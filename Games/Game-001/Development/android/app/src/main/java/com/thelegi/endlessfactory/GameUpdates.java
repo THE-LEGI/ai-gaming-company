@@ -26,6 +26,7 @@ final class GameUpdates {
     GameUpdates(Context context) { this.context = context.getApplicationContext(); }
 
     private File file() { return new File(context.getFilesDir(), "game.update"); }
+    private File offered() { return new File(context.getFilesDir(), "game.offered"); }
     private SharedPreferences prefs() { return context.getSharedPreferences("game", Context.MODE_PRIVATE); }
 
     private byte[] certificate() throws IOException {
@@ -53,6 +54,9 @@ final class GameUpdates {
         return null;
     }
 
+    /** The player said yes: this version is used from now on. Its signature is checked again at every start. */
+    boolean accept() { return offered().isFile() && offered().renameTo(file()); }
+
     void starting() { prefs().edit().putBoolean("starting", true).commit(); }
     void started() { prefs().edit().remove("starting").commit(); }
 
@@ -60,7 +64,8 @@ final class GameUpdates {
     boolean due() { return SystemClock.elapsedRealtime() - lastCheck >= PAUSE_MS; }
 
     /**
-     * Loads the newest version and stores it when it is newer than currentCode, otherwise returns null.
+     * Loads the newest version when it is newer than currentCode, otherwise returns null.
+     * It is only put aside: without accept() it is never started.
      * Throws when the check failed, for example without internet. Runs in the background.
      */
     GameFile fetchNewer(long currentCode) throws Exception {
@@ -77,7 +82,7 @@ final class GameUpdates {
             GameFile game = GameFile.read(bytes, certificate());
             if (game.code <= currentCode) { lastCheck = SystemClock.elapsedRealtime(); return null; }
             try (FileOutputStream out = new FileOutputStream(part)) { out.write(bytes); out.getFD().sync(); }
-            if (!part.renameTo(file())) throw new IOException("cannot store the update");
+            if (!part.renameTo(offered())) throw new IOException("cannot store the update");
             lastCheck = SystemClock.elapsedRealtime();
             Log.i("EndlessFactory", "update stored: " + game.version);
             return game;

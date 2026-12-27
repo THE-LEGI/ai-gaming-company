@@ -21,9 +21,12 @@ button:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
 
 .app { max-width: 480px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 
+/* Clear of the phone's status and navigation bar. */
+.under-bars .app { padding-top: 56px; padding-bottom: 64px; }
+.under-bars .overlay { padding: 56px 16px 64px; }
+
 .top { display: flex; flex-direction: column; gap: 2px; }
-.brand { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.brand span { letter-spacing: 0; text-transform: none; }
+.brand { font-size: 16px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
 .money { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--molten); line-height: 1.1; }
 .money .unit { font-size: 18px; font-weight: 600; color: var(--text); }
 .income { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -59,7 +62,9 @@ button:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
 .research-head h2 { font-size: 20px; }
 .progress { font-size: 14px; font-weight: 700; color: var(--steel); font-variant-numeric: tabular-nums; }
 .hint { font-size: 13px; color: var(--muted); }
-.research-list { display: flex; flex-direction: column; gap: 8px; }
+.research-list, .stage, .stages { display: flex; flex-direction: column; gap: 8px; }
+.research-list[hidden], .hint[hidden] { display: none; }
+.stage > h3 { font-size: 16px; margin-top: 6px; }
 .tech { background: var(--panel); border: 1px solid var(--panel-edge); border-left: 4px solid var(--steel); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .tech.locked { border-left-color: var(--panel-edge); }
 .tech.done { border-left-color: #8fe0b0; }

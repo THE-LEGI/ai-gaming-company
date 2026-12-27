@@ -121,9 +121,9 @@ const STRATEGIES = {
   S6: { name: 'Fastest return + 3 taps/s', taps: 3, next: (M, s, t) => bestInvestment(M, s, t, true) }
 };
 
-function run(M, S) {
+function run(M, S, end = END) {
   const s = newState(), log = { buys: [], marks: [], res: {}, limit: { mine: 0, smelter: 0, depot: 0 }, plans: [] };
-  let plan = [], cur = null; const steps = Math.round(END / DT);
+  let plan = [], cur = null; const steps = Math.round(end / DT);
   const every = Math.round((S.look || 1) / DT);              // at most one purchase per second (casual: per 5 s)
   for (let i = 1; i <= steps; i++) {
     step(M, s, S.taps); const t = i * DT;

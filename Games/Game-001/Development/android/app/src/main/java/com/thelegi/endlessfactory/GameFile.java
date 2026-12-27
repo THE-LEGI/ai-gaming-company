@@ -32,6 +32,9 @@ final class GameFile {
         return Long.parseLong(p[0]) * 1000 + Long.parseLong(p[1]);
     }
 
+    /** "0.5" -> "5", "1.4" stays: the number players see. */
+    static String number(String version) { return version.startsWith("0.") ? version.substring(2) : version; }
+
     /** Returns the game only when the owner signed exactly these bytes. Throws for everything else. */
     static GameFile read(byte[] file, byte[] certificate) throws IOException, GeneralSecurityException {
         int end = indexOf(file, 0);

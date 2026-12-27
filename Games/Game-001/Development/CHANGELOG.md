@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5
+
+- New economy, see `../Game-Design/Economy-v0.5/README.md`: machine prices of model D, ten research entries in three stages.
+- Offline limit 2 h, with R00 4 h, R04 6 h, R09 8 h. The absence that ends with the update still counts up to 8 h.
+- Save format 3 in its own place (`endless-factory-save-3`). Formats 1 and 2 are read; the old save stays untouched. Damaged saves are copied before anything is written.
+- The game stays clear of the status and navigation bar (Android 15 and newer).
+- The version is part of the name: "Endless Factory 5" in the game and under the icon.
+- A downloaded version is only used after the player agrees; new answer "Nicht jetzt".
+- New emulator check: the published app gets the new version in both ways and keeps its save.
+- Removed `tools/simulate-economy.js`, replaced by `Economy-v0.5/final.js`.
+
 ## 0.4
 
 - The app fetches new game versions by itself (`GameUpdates.java`). They are signed with the owner's key; the app refuses anything else and falls back to the built-in version when a downloaded one does not start.

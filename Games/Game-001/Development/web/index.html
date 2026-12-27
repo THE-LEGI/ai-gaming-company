@@ -2,14 +2,14 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Endless Factory</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="app">
   <header class="top">
-    <p class="brand">Endless Factory <span id="version"></span></p>
+    <p class="brand" id="brand">Endless Factory</p>
     <p class="money"><span id="money">0</span> <span class="unit">Geld</span></p>
     <p class="income"><span id="income">0</span> Geld pro Sekunde</p>
   </header>
@@ -26,10 +26,10 @@
   <section class="research" aria-labelledby="research-title">
     <div class="research-head">
       <h2 id="research-title">Forschung</h2>
-      <span class="progress" id="research-progress">0/5 erforscht</span>
+      <span class="progress" id="research-progress">0/10 erforscht</span>
     </div>
-    <p class="hint">Jede Forschung kaufst du einmal. Sie bleibt für immer.</p>
-    <div class="research-list" id="research"></div>
+    <p class="hint">Jede Forschung kaufst du einmal. Sie bleibt für immer. <span id="offline"></span></p>
+    <div class="stages" id="research"></div>
   </section>
 
   <footer class="foot">

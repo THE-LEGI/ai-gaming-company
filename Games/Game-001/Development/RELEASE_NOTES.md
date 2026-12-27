@@ -1,9 +1,11 @@
-## Endless Factory 0.4
+## Endless Factory 5
 
-- Neu: Ganz unten im Spiel gibt es den Knopf „Nach Update suchen“. Er sagt dir, ob es eine neue Version gibt.
-- Gibt es eine, tippst du auf „Jetzt starten“. Kein Herunterladen von Hand mehr.
-- Das Spiel sucht auch beim Öffnen von selbst.
-- Dafür braucht die App Internetzugriff. Spielen geht weiter ohne Internet.
-- Dein Spielstand bleibt.
+- 10 statt 5 Forschungen in drei Stufen, mit neuen Preisen. Die nächste Stufe öffnet sich, wenn die vorherige fertig ist.
+- Neue Maschinenpreise: Weitere Maschinen werden schneller teurer, späte Verbesserungen günstiger.
+- Ohne dich arbeitet die Fabrik zuerst bis zu 2 Stunden weiter. Forschung verlängert das auf 4, 6 und 8 Stunden.
+- Die Leisten des Handys verdecken keine Knöpfe mehr.
+- Der Name zeigt jetzt die Version: „Endless Factory 5“.
+- Ein Update wird nur noch benutzt, wenn du zustimmst. Neu ist der Knopf „Nicht jetzt“.
+- Dein Spielstand bleibt: Geld, Maschinen, Verbesserungen und Forschungen.
 
-Diese Version einmal von Hand installieren: `EndlessFactory.apk` herunterladen, öffnen, auf „Aktualisieren“ tippen.
+Im Spiel auf „Nach Update suchen“ tippen genügt. Für den neuen Namen unter dem App-Symbol und den Knopf „Nicht jetzt“ einmal `EndlessFactory.apk` herunterladen, öffnen und auf „Aktualisieren“ tippen.

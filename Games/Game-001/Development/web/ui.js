@@ -2,7 +2,10 @@
 (function () {
   'use strict';
   var G = window.GameCore;
-  var SAVE_KEY = 'endless-factory-save';
+  // Since v0.5 the save has its own place. The save of an older version stays untouched in the old one, so
+  // the older app version still finds it if it ever has to step in for a failed update.
+  var SAVE_KEY = 'endless-factory-save-3';
+  var OLD_SAVE_KEY = 'endless-factory-save';
   var AUTOSAVE_MS = 5000;
 
   var TEXT = {
@@ -13,20 +16,26 @@
 
   var RESEARCH_TEXT = {
     R00: { name: 'Forschungslabor', about: 'Ein eigenes Labor für deine Fabrik.',
-           effect: 'Schaltet Bergbau, Metallurgie und Handel frei. Bringt selbst keinen Bonus.' },
+           effect: 'Schaltet Bergbau, Metallurgie und Handel frei. Ohne dich arbeitet die Fabrik bis zu 4 statt 2 Stunden weiter.' },
     R01: { name: 'Bergbau', about: 'Bessere Bohrer für alle Bergwerke.',
-           effect: 'Bergwerke fördern 25 % mehr Erz. Abbau von Hand bleibt bei +1 Erz.' },
+           effect: 'Bergwerke fördern 50 % mehr Erz. Abbau von Hand bleibt bei +1 Erz.' },
     R02: { name: 'Metallurgie', about: 'Heißere Öfen, die schneller schmelzen.',
-           effect: 'Schmelzöfen arbeiten 25 % schneller. Es bleibt bei 2 Erz für 1 Stahl.' },
+           effect: 'Schmelzöfen arbeiten 50 % schneller. Es bleibt bei 2 Erz für 1 Stahl.' },
     R03: { name: 'Handel', about: 'Bessere Verträge mit deinen Kunden.',
-           effect: '1 Stahl bringt 5 statt 4 Geld. Die Verkaufsmenge bleibt gleich.' },
+           effect: '1 Stahl bringt 1 Geld mehr. Die Verkaufsmenge bleibt gleich.' },
     R04: { name: 'Industrialisierung', about: 'Fließbänder in der ganzen Fabrik.',
-           effect: 'Bergwerke, Schmelzöfen und Verkaufslager arbeiten 20 % schneller.' }
+           effect: 'Alle Maschinen arbeiten 20 % schneller. Ohne dich arbeitet die Fabrik bis zu 6 Stunden weiter.' },
+    R05: { name: 'Tiefbau', about: 'Tiefere Schächte mit mehr Erz.', effect: 'Bergwerke fördern 20 % mehr Erz.' },
+    R06: { name: 'Hochofen', about: 'Große Öfen, die nie ausgehen.', effect: 'Schmelzöfen arbeiten 20 % schneller.' },
+    R07: { name: 'Logistik', about: 'Eigene Züge für deinen Stahl.', effect: 'Verkaufslager arbeiten 20 % schneller.' },
+    R08: { name: 'Edelstahl', about: 'Besserer Stahl für anspruchsvolle Kunden.', effect: '1 Stahl bringt 1 Geld mehr.' },
+    R09: { name: 'Automatik', about: 'Die Fabrik steuert sich selbst.',
+           effect: 'Alle Maschinen arbeiten 20 % schneller. Ohne dich arbeitet die Fabrik bis zu 8 Stunden weiter.' }
   };
   var STATUS_TEXT = { locked: 'Gesperrt', available: 'Verfügbar', poor: 'Nicht genug Geld', done: 'Erforscht' };
 
   var $ = function (id) { return document.getElementById(id); };
-  var state, lastTick, cards = {}, techs = {};
+  var state, lastTick, cards = {}, techs = {}, stages = {};
 
   // 1234 -> "1.234", 1500000 -> "1,5 Mio."
   function fmt(n) {
@@ -45,7 +54,24 @@
   }
 
   // Storage can be missing or blocked. The game then still runs, it just cannot keep the progress.
-  function readSave() { try { return window.localStorage.getItem(SAVE_KEY); } catch (e) { return null; } }
+  function stored(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  // Keeps a copy of a save this version cannot read (completely). Earlier copies stay.
+  function setAside(text) {
+    try {
+      var key = OLD_SAVE_KEY + '-unreadable';
+      while (window.localStorage.getItem(key) !== null) { if (window.localStorage.getItem(key) === text) return; key += '+'; }
+      window.localStorage.setItem(key, text);
+    } catch (e) { /* no storage */ }
+  }
+  function load(texts, now) {
+    for (var i = 0; i < texts.length; i++) {
+      if (!texts[i]) continue;
+      if (G.isDamaged(texts[i])) setAside(texts[i]);
+      var found = G.deserialize(texts[i], now);
+      if (found) return found;
+    }
+    return null;
+  }
   function save() {
     state.lastSeen = Date.now();
     try {
@@ -103,6 +129,17 @@
     list.textContent = '';
     G.RESEARCH_IDS.forEach(function (id) {
       var def = G.RESEARCH[id], text = RESEARCH_TEXT[id];
+      if (!stages[def.stage]) {
+        // The first research of a stage names what opens the whole stage.
+        var part = document.createElement('section');
+        part.className = 'stage';
+        part.id = 'stage-' + def.stage;
+        part.innerHTML = '<h3></h3><p class="hint"></p><div class="research-list"></div>';
+        part.querySelector('h3').textContent = 'Stufe ' + def.stage;
+        part.querySelector('.hint').textContent = 'Öffnet sich nach: ' + def.requires.map(function (r) { return RESEARCH_TEXT[r].name; }).join(', ');
+        list.appendChild(part);
+        stages[def.stage] = { requires: def.requires, hint: part.querySelector('.hint'), list: part.querySelector('.research-list') };
+      }
       var needs = def.requires.map(function (r) { return RESEARCH_TEXT[r].name; });
       var card = document.createElement('article');
       card.className = 'tech';
@@ -119,7 +156,7 @@
       card.querySelector('.needs').textContent = needs.length === 0 ? 'Keine'
         : needs.length === 1 ? needs[0] : needs.slice(0, -1).join(', ') + ' und ' + needs[needs.length - 1];
       card.querySelector('button').onclick = function () { if (G.buyResearch(state, id)) { render(); save(); } };
-      list.appendChild(card);
+      stages[def.stage].list.appendChild(card);
       techs[id] = { card: card, badge: card.querySelector('.badge'), button: card.querySelector('button') };
     });
   }
@@ -158,6 +195,12 @@
       t.button.hidden = status === 'done';
       t.button.disabled = status !== 'available';
     });
+    Object.keys(stages).forEach(function (n) {
+      var open = stages[n].requires.every(function (r) { return G.hasResearch(state, r); });
+      stages[n].hint.hidden = open;
+      stages[n].list.hidden = !open;
+    });
+    setText($('offline'), 'Ohne dich arbeitet die Fabrik bis zu ' + G.offlineCap(state) / 3600 + ' Stunden weiter.');
     setText($('research-progress'), state.research.length + '/' + G.RESEARCH_IDS.length + ' erforscht');
   }
 
@@ -165,7 +208,7 @@
     var now = Date.now();
     var dt = (now - lastTick) / 1000;
     lastTick = now;
-    // A long gap means the app was in the background: that time is handled like offline time (with the 8-hour cap).
+    // A long gap means the app was in the background: that time is handled like offline time (with the same limit).
     if (dt > 5) { state.lastSeen = now - dt * 1000; G.applyOffline(state, now); }
     else if (dt > 0) G.simulate(state, dt);
     render();
@@ -173,10 +216,7 @@
 
   function start(hot) {
     var now = Date.now();
-    var text = hot && hot.save ? hot.save : readSave();
-    var loaded = text ? G.deserialize(text, now) : null;
-    // A save this version cannot read is set aside, not overwritten.
-    if (text && !loaded) { try { window.localStorage.setItem(SAVE_KEY + '-unreadable', text); } catch (e) { /* no storage */ } }
+    var loaded = load([hot && hot.save, stored(SAVE_KEY), stored(OLD_SAVE_KEY)], now);
     state = loaded || G.newState(now);
     buildCards();
     buildResearch();
@@ -185,7 +225,7 @@
       if (r.countedSeconds >= 60) {
         dialog('Willkommen zurück',
           'Deine Fabrik hat ' + duration(r.countedSeconds) + ' ohne dich gearbeitet und ' + fmt(Math.floor(r.earned)) + ' Geld verdient.' +
-          (r.capped ? ' Mehr als 8 Stunden am Stück zählen nicht.' : ''), 'Weiter');
+          (r.capped ? ' Länger als ' + r.capSeconds / 3600 + ' Stunden am Stück arbeitet sie nicht ohne dich.' : ''), 'Weiter');
       }
     }
     lastTick = now;
@@ -196,7 +236,9 @@
     window.addEventListener('pagehide', save);
 
     $('tap').onclick = function () { G.mineByHand(state); render(); };
-    $('version').textContent = 'v' + G.VERSION;
+    $('brand').textContent = document.title = 'Endless Factory ' + G.VERSION.replace(/^0\./, '');   // 0.5 is "Endless Factory 5"
+    // App versions up to 0.4 let the page run under the phone's own bars. Newer ones keep it clear of them.
+    if (window.AndroidApp && window.innerHeight >= window.screen.height - 1) document.body.classList.add('under-bars');
     $('reset').onclick = function () {
       dialog('Wirklich neu anfangen?', 'Dein ganzer Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen', function () {
         state = G.newState(Date.now());

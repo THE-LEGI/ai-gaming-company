@@ -17,6 +17,8 @@ android {
         targetSdk 35
         versionCode gameVersion[1].toInteger() * 1000 + gameVersion[2].toInteger()
         versionName "${gameVersion[1]}.${gameVersion[2]}"
+        // Name under the icon: 0.5 -> "Endless Factory 5"
+        manifestPlaceholders = [gameNumber: gameVersion[1] == '0' ? gameVersion[2] : versionName]
     }
     buildTypes { release { minifyEnabled false } }  // signed afterwards by tools/sign-apk.sh
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

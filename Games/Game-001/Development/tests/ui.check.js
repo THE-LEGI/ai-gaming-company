@@ -16,19 +16,19 @@ const { chromium } = require('playwright');
 
   // Opens the game with a prepared save. The save is written from a page without the game (the style sheet):
   // written by an init script instead, the browser sometimes drops everything stored on that page at the next reload.
-  const openWith = async save => {
+  const openWith = async (save, key = 'endless-factory-save') => {
     await page.close();
     page = await context.newPage();
     page.on('pageerror', e => errors.push(String(e)));
     await page.goto(url.replace('index.html', 'style.css'));
-    await page.evaluate(text => localStorage.setItem('endless-factory-save', text), save);
+    await page.evaluate(([key, text]) => { localStorage.clear(); localStorage.setItem(key, text); }, [key, save]);
     await page.goto(url);
   };
 
   // 1. A new game produces by itself.
   await page.goto(url);
   assert.equal(await page.isVisible('#overlay'), false);
-  assert.match(await page.textContent('#version'), /^v\d+\.\d+$/);
+  assert.match(await page.textContent('#brand'), /^Endless Factory 5$/);
   await page.waitForTimeout(3200);
   assert.ok(await money() >= 5, 'money rises without input');
 
@@ -46,11 +46,11 @@ const { chromium } = require('playwright');
 
   // 4. One hour away: welcome-back message with the earnings (2 mines -> 4 money/s -> 14.400).
   const old = await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('endless-factory-save'));
+    const s = JSON.parse(localStorage.getItem('endless-factory-save-3'));
     s.lastSeen = Date.now() - 3600 * 1000; s.money = 0; s.ore = 0; s.steel = 0;
     return JSON.stringify(s);
   });
-  await openWith(old);
+  await openWith(old, 'endless-factory-save-3');
   assert.equal(await page.isVisible('#overlay'), true, 'welcome-back dialog shows');
   const text = await page.textContent('#dlg-text');
   assert.match(text, /1 Std\. 0 Min\./);
@@ -73,51 +73,63 @@ const { chromium } = require('playwright');
   const seed = (money, research) => openWith(JSON.stringify({ version: 1, money, ore: 0, steel: 0, totalEarned: 0,
     machines: { mine: { count: 1, level: 0 }, smelter: { count: 1, level: 0 }, depot: { count: 1, level: 0 } },
     research, lastSeen: Date.now() }));
-  // 6a. A v0.2 save without research data and with little money.
+  // 6a. A v0.2 save without research data and with little money. Stages 2 and 3 are still folded up.
   await seed(100, undefined);
-  assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
+  assert.equal(await page.textContent('#research-progress'), '0/10 erforscht');
   assert.equal(await status('R00'), 'Nicht genug Geld');
-  for (const id of ['R01', 'R02', 'R03', 'R04']) assert.equal(await status(id), 'Gesperrt');
-  for (const id of ['R00', 'R01', 'R02', 'R03', 'R04']) assert.equal(await page.isDisabled('#research-' + id), true);
-  assert.match(await page.textContent('#tech-R00'), /Forschungslabor.*Preis500 Geld.*VoraussetzungKeine/s);
-  assert.match(await page.textContent('#tech-R04'), /Preis1\.500 Geld.*VoraussetzungBergbau, Metallurgie und Handel/s);
-  assert.match(await page.textContent('#tech-R03 .effect'), /5 statt 4 Geld/);
+  for (const id of ['R01', 'R02', 'R03', 'R04', 'R05', 'R09']) { assert.equal(await status(id), 'Gesperrt'); assert.equal(await page.isDisabled('#research-' + id), true); }
+  assert.match(await page.textContent('#tech-R00'), /Forschungslabor.*Preis1\.500 Geld.*VoraussetzungKeine/s);
+  assert.match(await page.textContent('#tech-R04'), /Preis600\.000 Geld.*VoraussetzungBergbau, Metallurgie und Handel/s);
+  assert.equal(await page.isVisible('#tech-R05'), false);
+  assert.equal(await page.textContent('#stage-2 .hint'), 'Öffnet sich nach: Industrialisierung');
+  assert.equal(await page.textContent('#stage-3 .hint'), 'Öffnet sich nach: Tiefbau, Hochofen, Logistik');
+  assert.match(await page.textContent('#offline'), /bis zu 2 Stunden/);
   // 6b. Enough money for the laboratory and one technology.
-  await seed(800, undefined);
-  assert.equal(await status('R00'), 'Verfügbar');
+  await seed(4300, undefined);
   await page.click('#research-R00');
   assert.equal(await status('R00'), 'Erforscht');
   assert.equal(await page.isVisible('#research-R00'), false, 'a finished research has no button');
-  assert.equal(await page.textContent('#research-progress'), '1/5 erforscht');
-  assert.equal(await status('R01'), 'Verfügbar');
-  assert.equal(await status('R02'), 'Nicht genug Geld');   // about 300 money left, R02 costs 400
-  assert.equal(await status('R04'), 'Gesperrt');
+  assert.match(await page.textContent('#offline'), /bis zu 4 Stunden/);
+  assert.equal(await status('R02'), 'Nicht genug Geld');
   await page.click('#research-R01');
-  assert.equal(await status('R01'), 'Erforscht');
-  assert.ok(await money() < 100, 'the prices were paid: 800 - 500 - 250');
-  assert.match(await page.textContent('#chain .machine .does'), /fördert 1,25 Erz/);
-  // 6c. The purchase was saved at once: it is still there after a reload.
+  assert.ok(await money() < 400, 'the prices were paid: 4300 - 1500 - 2500');
+  assert.match(await page.textContent('#chain .machine .does'), /fördert 1,5 Erz/);
+  // 6c. The purchase was saved at once; the old save is still there, unchanged.
   await page.reload();
-  assert.equal(await page.textContent('#research-progress'), '2/5 erforscht');
-  assert.equal(await status('R01'), 'Erforscht');
-  // 6d. Everything researched: prices and speeds on screen follow the bonuses.
-  await seed(5000, ['R00', 'R01', 'R02', 'R03']);
-  assert.equal(await status('R04'), 'Verfügbar');
-  await page.click('#research-R04');
-  assert.equal(await page.textContent('#research-progress'), '5/5 erforscht');
+  assert.equal(await page.textContent('#research-progress'), '2/10 erforscht');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('endless-factory-save')).money), 4300);
+  // 6d. The stages open one after the other; a double click buys once.
+  await seed(1e8, ['R00', 'R01', 'R02', 'R03']);
+  await page.dblclick('#research-R04', { force: true });
+  assert.equal(await page.textContent('#research-progress'), '5/10 erforscht');
+  assert.equal(await page.isVisible('#tech-R05'), true);
+  assert.equal(await page.isVisible('#tech-R08'), false);
+  for (const id of ['R05', 'R06', 'R07', 'R08', 'R09']) await page.click('#research-' + id);
+  assert.equal(await page.textContent('#research-progress'), '10/10 erforscht');
+  assert.match(await page.textContent('#offline'), /bis zu 8 Stunden/);
   const does = await page.$$eval('#chain .machine .does', els => els.map(e => e.textContent));
-  assert.match(does[0], /fördert 1,5 Erz/);
-  assert.match(does[1], /aus 3 Erz 1,5 Stahl/);
-  assert.match(does[2], /verkauft 1,2 Stahl pro Sekunde für je 5 Geld/);
-  assert.equal(await page.textContent('#income'), '3,75');
+  assert.match(does[0], /fördert 2,59 Erz/);
+  assert.match(does[2], /verkauft 1,73 Stahl pro Sekunde für je 6 Geld/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'nothing sticks out sideways');
   if (process.argv[3]) await page.screenshot({ path: process.argv[3], fullPage: true });
   // 6e. A new game also clears the research.
   await page.click('#reset');
   await page.click('#dlg-ok');
-  assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
+  assert.equal(await page.textContent('#research-progress'), '0/10 erforscht');
   assert.equal(await status('R01'), 'Gesperrt');
   await page.reload();
-  assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
+  assert.equal(await page.textContent('#research-progress'), '0/10 erforscht');
+
+  // 6f. A save this version cannot read stays as a copy, also after the new game has saved itself.
+  for (const text of ['{"version":99,"machines":{}}', 'broken']) {
+    await openWith(text);
+    await page.click('#reset'); await page.click('#dlg-ok');
+    assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save-unreadable')), text);
+    assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save')), text);
+  }
+  // 6g. A damaged new save: the copy is kept and the last old save steps in.
+  await openWith('broken', 'endless-factory-save-3');
+  assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save-unreadable')), 'broken');
 
   // 7. The update button belongs to the Android app only.
   assert.equal(await page.isVisible('#update'), false);
@@ -125,6 +137,11 @@ const { chromium } = require('playwright');
   await page.reload();
   await page.click('#update');
   assert.deepEqual(await page.evaluate(() => window.calls), ['started', 'check']);
+  // 8. In the old app the page fills the whole screen: first and last line keep clear of the phone's bars.
+  const clear = await page.evaluate(() => { window.scrollTo(0, 0); const top = document.getElementById('brand').getBoundingClientRect().top;
+    window.scrollTo(0, 1e6); return [top, window.innerHeight - document.getElementById('reset').getBoundingClientRect().bottom]; });
+  assert.ok(clear[0] >= 50 && clear[1] >= 50, 'distance to the bars: ' + clear);
+  if (process.argv[4]) { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: process.argv[4] }); }
 
   assert.deepEqual(errors, []);
   await browser.close();

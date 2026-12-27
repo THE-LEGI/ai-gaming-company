@@ -6,24 +6,29 @@ Prototype of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.md).
 
 - Three machines in one chain: mine (ore) → smelter (2 ore → 1 steel) → sales depot (steel → money).
 - Two resources: ore and steel. Money is the currency.
-- Per machine type: buy one more (price ×1.15 each) or upgrade (speed ×2, price ×5 each).
-- Research (since 0.3): five permanent one-time purchases, see below.
+- Per machine type: buy one more (price ×1.2 each) or upgrade (speed ×2, price ×4 each).
+- Research (since 0.3): ten permanent one-time purchases, see below.
 - Autosave every 5 seconds, after each purchase and when the app goes to the background.
-- Offline production, counted for at most 8 hours.
+- Offline production, counted for at most 2 hours, with research 4, 6 or 8.
 - No server, no ads, no purchases. Internet only for updates.
 - Interface text is German only.
 
 ## Research
 
-| Id | Name | Cost | Requires | Effect |
-|---|---|---|---|---|
-| R00 | Forschungslabor | 500 | – | Unlocks R01, R02, R03. No bonus. |
-| R01 | Bergbau | 250 | R00 | Automatic ore production ×1.25. |
-| R02 | Metallurgie | 400 | R00 | Smelting throughput ×1.25. Still 2 ore per steel. |
-| R03 | Handel | 500 | R00 | Money per sold steel 5 instead of 4. |
-| R04 | Industrialisierung | 1,500 | R01, R02, R03 | Automatic throughput of all three machine types ×1.20. |
+| Id | Name | Stage | Cost | Requires | Effect |
+|---|---|---|---|---|---|
+| R00 | Forschungslabor | 1 | 1,500 | – | Unlocks R01–R03. Offline limit 4 h. |
+| R01 | Bergbau | 1 | 2,500 | R00 | Mine ×1.5 |
+| R02 | Metallurgie | 1 | 10,000 | R00 | Smelter ×1.5 |
+| R03 | Handel | 1 | 20,000 | R00 | +1 money per steel |
+| R04 | Industrialisierung | 1 | 600,000 | R01, R02, R03 | All machines ×1.2. Offline limit 6 h. |
+| R05 | Tiefbau | 2 | 1,000,000 | R04 | Mine ×1.2 |
+| R06 | Hochofen | 2 | 1,500,000 | R04 | Smelter ×1.2 |
+| R07 | Logistik | 2 | 1,500,000 | R04 | Depot ×1.2 |
+| R08 | Edelstahl | 3 | 6,000,000 | R05, R06, R07 | +1 money per steel |
+| R09 | Automatik | 3 | 12,000,000 | R08 | All machines ×1.2. Offline limit 8 h. |
 
-Bonuses multiply with each other and with machine upgrades. Mining by hand is never changed. The definitions stand in `RESEARCH` in `web/game-core.js`; the German texts in `web/ui.js`.
+Speed bonuses multiply with each other and with machine upgrades, money bonuses add up. Mining by hand is never changed. The definitions stand in `RESEARCH` in `web/game-core.js`; the German texts in `web/ui.js`.
 
 ## Layout
 
@@ -36,7 +41,7 @@ Bonuses multiply with each other and with machine upgrades. Mining by hand is ne
 | `tests/ui.check.js` | Browser check of the real page (needs Playwright). |
 | `android/` | Android app that shows the `web` folder in a WebView. |
 | `tools/build-single.js` | Packs the game into one HTML file. |
-| `tools/simulate-economy.js` | Plays fixed strategies and prints the time to each research milestone. |
+| `tools/emulator-upgrade.sh` | Gives the published app this build, inside the app and as an APK; the save must stay. |
 | `tools/sign-apk.sh` | Signs the built app. |
 | `tools/emulator-smoke.sh` | Starts the signed app in an emulator and fails on a crash. |
 | `RELEASE_NOTES.md` | Text of the next release, German, for players. |
@@ -50,7 +55,7 @@ All balance numbers are at the top of `web/game-core.js`.
 node --test tests/core.test.js tests/research.test.js
 bash tests/gamefile.sh
 node tests/ui.check.js
-node tools/simulate-economy.js
+node ../Game-Design/Economy-v0.5/final.js   # plays the economy
 cd android && ./gradlew assembleRelease     # needs JDK 17, Android SDK 35, ANDROID_HOME set
 bash tools/sign-apk.sh                      # writes dist/EndlessFactory.apk
 ```
@@ -63,7 +68,7 @@ The game also runs by opening `web/index.html` in a browser.
 - Every push to `main` that touches this folder runs the workflow `Endless Factory build`: rule tests, release build, signing, start in an Android emulator.
 - When `VERSION` is higher than the last published one, the workflow publishes the release `endless-factory-v<version>` with the file `EndlessFactory.apk`. Player-facing notes come from `RELEASE_NOTES.md`.
 - Fixed download link for the newest version: https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
-- The app updates itself since 0.4: on opening (at most every 10 minutes) it loads `EndlessFactory.game` from the newest release. That is the whole game as one page, signed by `tools/pack-game.sh`. The player starts it at once or gets it at the next opening.
+- The app updates itself since 0.4: on opening (at most every 10 minutes) it loads `EndlessFactory.game` from the newest release. That is the whole game as one page, signed by `tools/pack-game.sh`. It is used only after the player agrees: at once or at the next opening. "Nicht jetzt" keeps the old version.
 - A new APK is only needed when the Android part changes. Raise `GameFile.SHELL` and the shell number in `tools/pack-game.sh` only when a page relies on something new in the app; older apps then keep their version.
 - The button "Nach Update suchen" checks at once and always answers: new version, no update, or no connection. It only shows inside the Android app.
 - Without internet the app retries after 3, 10, 20, 30, 60 and 120 seconds while it is open.
@@ -84,5 +89,6 @@ The game also runs by opening `web/index.html` in a browser.
 
 - The emulator check proves that the app installs, starts twice and does not crash. Touch feel and readability need a real phone.
 - The only permission is internet access, for updates; `tools/sign-apk.sh` fails if another one appears.
-- Players on 0.3 or older must install 0.4 by hand once.
+- The name under the app icon belongs to the APK. After an update inside the app it still shows the number of the installed APK; the name inside the game is always right.
+- Players on 0.3 or older must install the APK by hand once.
 - The app id `com.thelegi.endlessfactory` can still be changed. It becomes permanent with the first store release.

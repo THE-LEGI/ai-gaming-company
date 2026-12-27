@@ -1,6 +1,6 @@
 name: Endless Factory build
 # Builds the Android app, runs it in an emulator and publishes it as the newest download.
-# A new version is published when VERSION in web/game-core.js was raised.
+# A new version is published when VERSION in web/game-core.js was raised and every check before it passed.
 on:
   workflow_dispatch:
     inputs:
@@ -55,6 +55,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Get the published app
+        run: mkdir -p /tmp/published && curl -fsSL -o /tmp/published/EndlessFactory.apk https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
       - name: Run the app in an Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
@@ -64,7 +66,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           working-directory: Games/Game-001/Development
-          script: bash tools/emulator-smoke.sh
+          script: |
+            bash tools/emulator-smoke.sh
+            bash tools/emulator-upgrade.sh /tmp/published/EndlessFactory.apk
       - name: Keep the app and the test pictures
         if: always()
         uses: actions/upload-artifact@v4

@@ -2,12 +2,16 @@ package com.thelegi.endlessfactory;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 
 /** Shows the game full screen: the newest downloaded version, or the one packed into the app. */
 public class MainActivity extends Activity {
@@ -40,7 +44,16 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);  // the game is written in JavaScript
         settings.setDomStorageEnabled(true);  // the game saves into the app's own storage
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
-        setContentView(web);
+        // Android 15 and newer draw apps under the status and navigation bar. The frame keeps the game clear of them.
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xFF171D27);
+        frame.addView(web);
+        if (Build.VERSION.SDK_INT >= 30) frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(frame);
         GameFile game = updates.downloaded();
         if (game != null) show(game);
         else { runningCode = updates.builtInCode(); web.loadUrl(PAGE); }
@@ -95,10 +108,11 @@ public class MainActivity extends Activity {
     private void offer(GameFile game) {
         offeredCode = game.code;
         new AlertDialog.Builder(this)
-            .setTitle("Neue Version " + game.version)
-            .setMessage("Das Update ist schon geladen. Dein Spielstand bleibt.")
-            .setPositiveButton("Jetzt starten", (d, w) -> show(game))   // leaving the old page makes it save
-            .setNegativeButton("Beim nächsten Öffnen", null)
+            .setTitle("Neue Version " + GameFile.number(game.version))
+            .setMessage("Möchtest du sie benutzen? Dein Spielstand bleibt.")
+            .setPositiveButton("Jetzt starten", (d, w) -> { if (updates.accept()) show(game); })   // leaving the old page makes it save
+            .setNegativeButton("Beim nächsten Öffnen", (d, w) -> updates.accept())
+            .setNeutralButton("Nicht jetzt", null)
             .show();
     }
 

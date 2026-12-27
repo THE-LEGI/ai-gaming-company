@@ -45,11 +45,11 @@ test('an upgrade doubles the speed of that machine type', () => {
   assert.equal(G.upgrade(s, 'mine'), true);
   assert.equal(s.money, 0);
   assert.equal(G.rate(s, 'mine'), 2);
-  assert.equal(G.upgradeCost(s, 'mine'), 750);
+  assert.equal(G.upgradeCost(s, 'mine'), 1200);
   assert.equal(G.upgrade(s, 'mine'), false);
 });
 
-test('offline production is credited and capped at 8 hours', () => {
+test('offline production is credited and capped at 2 hours without research', () => {
   const s = G.newState(0);
   let r = G.applyOffline(s, 60 * 1000);
   near(r.earned, 120);
@@ -59,8 +59,8 @@ test('offline production is credited and capped at 8 hours', () => {
   const t = G.newState(0);
   r = G.applyOffline(t, 24 * 3600 * 1000);
   assert.equal(r.capped, true);
-  assert.equal(r.countedSeconds, 8 * 3600);
-  near(r.earned, 8 * 3600 * 2, 1e-3);
+  assert.equal(r.countedSeconds, 2 * 3600);
+  near(r.earned, 2 * 3600 * 2, 1e-3);
 });
 
 test('a clock that was set back gives nothing and breaks nothing', () => {
