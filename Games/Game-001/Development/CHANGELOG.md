@@ -1,13 +1,10 @@
 # Changelog
 
-## 0.5
-
-- Self-update: when the phone is not online yet at the start, the app tries again after a few seconds. In 0.4 it waited ten minutes.
-- No gameplay change.
-
 ## 0.4
 
 - The app fetches new game versions by itself (`GameUpdates.java`). They are signed with the owner's key; the app refuses anything else and falls back to the built-in version when a downloaded one does not start.
+- Button "Nach Update suchen" at the bottom of the game: says whether there is a new version.
+- When the phone is not online yet at the start, the app tries again after a few seconds.
 - The app now needs the internet permission, for this only. The game still works offline.
 - A save that cannot be read is set aside instead of being overwritten.
 - No gameplay change.

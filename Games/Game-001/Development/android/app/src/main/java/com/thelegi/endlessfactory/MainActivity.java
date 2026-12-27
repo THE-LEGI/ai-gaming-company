@@ -17,7 +17,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private GameUpdates updates;
     private long runningCode, offeredCode;
-    private boolean checking, inFront;
+    private boolean checking, inFront, answerWanted;
+    private AlertDialog searching;
     private int tries;
     private static final int[] RETRY_SECONDS = {3, 10, 20, 30, 60, 120};
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -26,6 +27,7 @@ public class MainActivity extends Activity {
     /** What the game page may tell the app. Only pages signed by the owner are ever shown. */
     private final class Bridge {
         @JavascriptInterface public void started() { updates.started(); }
+        @JavascriptInterface public void checkForUpdate() { runOnUiThread(() -> check(true)); }
     }
 
     @Override
@@ -50,27 +52,47 @@ public class MainActivity extends Activity {
         web.loadDataWithBaseURL(PAGE, game.html, "text/html", "utf-8", null);
     }
 
-    private void lookForUpdate() {
-        if (checking || !updates.due()) return;
+    private void lookForUpdate() { if (updates.due()) check(false); }
+
+    /** asked = the player pressed the button, so every outcome gets an answer. */
+    private void check(boolean asked) {
+        if (asked && !answerWanted) {
+            answerWanted = true;
+            searching = new AlertDialog.Builder(this).setMessage("Ich suche nach einem Update …").setCancelable(false).show();
+        }
+        if (checking) return;
         checking = true;
-        final long current = Math.max(runningCode, offeredCode);
+        main.removeCallbacks(retry);
+        // A version that was put off is offered again when the player asks, not by itself.
+        final long current = asked ? runningCode : Math.max(runningCode, offeredCode);
         new Thread(() -> {
             GameFile game = null;
             boolean failed = false;
             try { game = updates.fetchNewer(current); } catch (Exception e) { failed = true; }
             final GameFile found = game;
-            final boolean again = failed;
-            runOnUiThread(() -> {
-                checking = false;
-                if (found != null) offer(found);
-                // Often the phone is just not online yet when the game opens.
-                else if (again && inFront && tries < RETRY_SECONDS.length) main.postDelayed(retry, RETRY_SECONDS[tries++] * 1000L);
-            });
+            final boolean offline = failed;
+            runOnUiThread(() -> finished(found, offline));
         }).start();
     }
 
-    private void offer(GameFile game) {
+    private void finished(GameFile found, boolean failed) {
+        checking = false;
+        boolean answer = answerWanted;
+        answerWanted = false;
+        if (searching != null) { searching.dismiss(); searching = null; }
         if (isFinishing() || isDestroyed()) return;
+        if (found != null) offer(found);
+        else if (answer) tell(failed ? "Suche nicht möglich" : "Kein Update",
+            failed ? "Ich erreiche GitHub nicht. Prüfe dein Internet und versuche es noch einmal." : "Du hast schon die neueste Version.");
+        // Often the phone is just not online yet when the game opens.
+        else if (failed && inFront && tries < RETRY_SECONDS.length) main.postDelayed(retry, RETRY_SECONDS[tries++] * 1000L);
+    }
+
+    private void tell(String title, String text) {
+        new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK", null).show();
+    }
+
+    private void offer(GameFile game) {
         offeredCode = game.code;
         new AlertDialog.Builder(this)
             .setTitle("Neue Version " + game.version)
@@ -83,5 +105,5 @@ public class MainActivity extends Activity {
     // Pausing tells the page it is hidden, which makes the game save; resuming credits the time away.
     @Override protected void onPause() { inFront = false; main.removeCallbacks(retry); web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); inFront = true; tries = 0; lookForUpdate(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (searching != null) searching.dismiss(); web.destroy(); super.onDestroy(); }
 }

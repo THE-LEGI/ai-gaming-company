@@ -14,6 +14,17 @@ const { chromium } = require('playwright');
   const url = 'file://' + path.resolve(__dirname, '../web/index.html');
   const money = async () => Number((await page.textContent('#money')).replace(/\./g, '').replace(',', '.'));
 
+  // Opens the game with a prepared save. The save is written from a page without the game (the style sheet):
+  // written by an init script instead, the browser sometimes drops everything stored on that page at the next reload.
+  const openWith = async save => {
+    await page.close();
+    page = await context.newPage();
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.goto(url.replace('index.html', 'style.css'));
+    await page.evaluate(text => localStorage.setItem('endless-factory-save', text), save);
+    await page.goto(url);
+  };
+
   // 1. A new game produces by itself.
   await page.goto(url);
   assert.equal(await page.isVisible('#overlay'), false);
@@ -39,13 +50,7 @@ const { chromium } = require('playwright');
     s.lastSeen = Date.now() - 3600 * 1000; s.money = 0; s.ore = 0; s.steel = 0;
     return JSON.stringify(s);
   });
-  await page.close();
-  page = await context.newPage();
-  page.on('pageerror', e => errors.push(String(e)));
-  await page.addInitScript(save => {
-    if (!sessionStorage.getItem('seeded')) { localStorage.setItem('endless-factory-save', save); sessionStorage.setItem('seeded', '1'); }
-  }, old);
-  await page.goto(url);
+  await openWith(old);
   assert.equal(await page.isVisible('#overlay'), true, 'welcome-back dialog shows');
   const text = await page.textContent('#dlg-text');
   assert.match(text, /1 Std\. 0 Min\./);
@@ -65,22 +70,9 @@ const { chromium } = require('playwright');
 
   // 6. Research: status labels, prices, prerequisites, buying, saving, reset.
   const status = id => page.textContent('#tech-' + id + ' .badge');
-  let seeds = 0;
-  const seed = async (money, research) => {
-    const p2 = await context.newPage();
-    p2.on('pageerror', e => errors.push(String(e)));
-    seeds += 1;
-    await p2.addInitScript(([money, research, mark]) => {
-      if (localStorage.getItem(mark)) return;   // only the first load of this page gets the prepared save
-      localStorage.setItem(mark, '1');
-      localStorage.setItem('endless-factory-save', JSON.stringify({ version: 1, money, ore: 0, steel: 0, totalEarned: 0,
-        machines: { mine: { count: 1, level: 0 }, smelter: { count: 1, level: 0 }, depot: { count: 1, level: 0 } },
-        research, lastSeen: Date.now() }));
-    }, [money, research, 'test-seed-' + seeds]);
-    await p2.goto(url);
-    await page.close();
-    page = p2;
-  };
+  const seed = (money, research) => openWith(JSON.stringify({ version: 1, money, ore: 0, steel: 0, totalEarned: 0,
+    machines: { mine: { count: 1, level: 0 }, smelter: { count: 1, level: 0 }, depot: { count: 1, level: 0 } },
+    research, lastSeen: Date.now() }));
   // 6a. A v0.2 save without research data and with little money.
   await seed(100, undefined);
   assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
@@ -126,6 +118,13 @@ const { chromium } = require('playwright');
   assert.equal(await status('R01'), 'Gesperrt');
   await page.reload();
   assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
+
+  // 7. The update button belongs to the Android app only.
+  assert.equal(await page.isVisible('#update'), false);
+  await page.addInitScript(() => { window.calls = []; window.AndroidApp = { started: () => window.calls.push('started'), checkForUpdate: () => window.calls.push('check') }; });
+  await page.reload();
+  await page.click('#update');
+  assert.deepEqual(await page.evaluate(() => window.calls), ['started', 'check']);
 
   assert.deepEqual(errors, []);
   await browser.close();

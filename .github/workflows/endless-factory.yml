@@ -8,6 +8,10 @@ on:
         description: Only test the self-update against the published version (builds and publishes nothing)
         type: boolean
         default: false
+      replace_version:
+        description: Replace the files of this already published version, for example 0.4 (leave empty normally)
+        type: string
+        default: ''
   push:
     branches: [main]
     paths:
@@ -95,6 +99,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.build.outputs.version }}
+          REPLACE: ${{ inputs.replace_version }}
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]{1,3}\.[0-9]{1,3}$ ]]
@@ -103,6 +108,12 @@ jobs:
           tag="endless-factory-v$VERSION"
           # A published version is never replaced: changes need a higher version number.
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [[ -n "$REPLACE" && "$REPLACE" == "$VERSION" ]]; then
+              gh release upload "$tag" dist/EndlessFactory.apk dist/EndlessFactory.game dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file Games/Game-001/Development/RELEASE_NOTES.md
+              echo "Version $VERSION was replaced."
+              exit 0
+            fi
             echo "::notice::Version $VERSION is already published. Raise VERSION in web/game-core.js to publish a new one."
             exit 0
           fi

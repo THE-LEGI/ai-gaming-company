@@ -125,7 +125,7 @@ If the owner wants a smaller step first: model B, knowing that the second half h
 
 ## 7. Proposed implementation specification
 
-**Version number:** 0.4 and 0.5 are taken by the self-update of the app (no gameplay change). This economy is therefore 0.6.
+**Version number:** 0.4 is the self-update of the app (no gameplay change). This economy is therefore 0.5.
 
 1. Machine prices as in section 2, column "C and D".
 2. Research R00–R09 as in section 2, column D. Definitions stay in `RESEARCH` in `web/game-core.js`; price bonuses add up (4, 6, 12).

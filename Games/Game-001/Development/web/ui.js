@@ -204,6 +204,11 @@
         save();
       }, true);
     };
+    // Only the Android app can update itself; it shows the answer in its own window.
+    if (window.AndroidApp && window.AndroidApp.checkForUpdate) {
+      $('update').hidden = false;
+      $('update').onclick = function () { save(); window.AndroidApp.checkForUpdate(); };
+    }
     // Tells the Android app that this version works; otherwise it goes back to the built-in one.
     if (window.AndroidApp && window.AndroidApp.started) window.AndroidApp.started();
   }

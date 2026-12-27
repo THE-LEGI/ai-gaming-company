@@ -65,7 +65,9 @@ The game also runs by opening `web/index.html` in a browser.
 - Fixed download link for the newest version: https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
 - The app updates itself since 0.4: on opening (at most every 10 minutes) it loads `EndlessFactory.game` from the newest release. That is the whole game as one page, signed by `tools/pack-game.sh`. The player starts it at once or gets it at the next opening.
 - A new APK is only needed when the Android part changes. Raise `GameFile.SHELL` and the shell number in `tools/pack-game.sh` only when a page relies on something new in the app; older apps then keep their version.
+- The button "Nach Update suchen" checks at once and always answers: new version, no update, or no connection. It only shows inside the Android app.
 - Without internet the app retries after 3, 10, 20, 30, 60 and 120 seconds while it is open.
+- A published version is not replaced. The owner can order it by starting the workflow by hand with `replace_version` set to that version; apps that already have it will not notice.
 - To run only the update test, start the workflow by hand with `only_update_check`.
 - After each publish the job `update-check` lets an app labelled 0.1 update itself in an emulator and checks that the save stays.
 - That link follows the newest release of the whole repository. When a second game publishes releases here, each game needs its own link or repository.
@@ -82,5 +84,5 @@ The game also runs by opening `web/index.html` in a browser.
 
 - The emulator check proves that the app installs, starts twice and does not crash. Touch feel and readability need a real phone.
 - The only permission is internet access, for updates; `tools/sign-apk.sh` fails if another one appears.
-- Players on 0.4 or older should install 0.5 by hand once (0.4 updates itself too, but only when online at the start).
+- Players on 0.3 or older must install 0.4 by hand once.
 - The app id `com.thelegi.endlessfactory` can still be changed. It becomes permanent with the first store release.

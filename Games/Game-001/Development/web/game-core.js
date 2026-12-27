@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '0.5';               // game version; the Android build and the release tag read it from this line
+  var VERSION = '0.4';               // game version; the Android build and the release tag read it from this line
   var SAVE_VERSION = 2;               // 1 = v0.1/v0.2 (no research), 2 = with research; both are read
   var OFFLINE_CAP_SECONDS = 8 * 3600; // offline production counts for at most 8 hours
   var ORE_PER_STEEL = 2;              // the smelter turns 2 ore into 1 steel

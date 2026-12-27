@@ -80,7 +80,8 @@ button:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
 .tech button[hidden] { display: none; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; gap: 8px; flex-wrap: wrap; }
-.link { background: none; color: var(--muted); text-decoration: underline; padding: 6px; }
+.link[hidden] { display: none; }
+.link { min-height: 44px; background: none; color: var(--muted); text-decoration: underline; padding: 6px; }
 
 .overlay { position: fixed; inset: 0; background: rgba(8, 11, 16, .72); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .overlay[hidden] { display: none; }

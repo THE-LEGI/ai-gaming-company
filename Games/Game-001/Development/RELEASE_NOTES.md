@@ -1,6 +1,8 @@
-## Endless Factory 0.5
+## Endless Factory 0.4
 
-- Das Spiel aktualisiert sich ab jetzt selbst. Beim Öffnen lädt es neue Versionen, wenn du Internet hast.
+- Neu: Ganz unten im Spiel gibt es den Knopf „Nach Update suchen“. Er sagt dir, ob es eine neue Version gibt.
+- Gibt es eine, tippst du auf „Jetzt starten“. Kein Herunterladen von Hand mehr.
+- Das Spiel sucht auch beim Öffnen von selbst.
 - Dafür braucht die App Internetzugriff. Spielen geht weiter ohne Internet.
 - Dein Spielstand bleibt.
 
