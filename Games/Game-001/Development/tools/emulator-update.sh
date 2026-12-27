@@ -30,7 +30,7 @@ wait_for "Neue Version $want"
 tap 'Beim nächsten'
 wait_for 'v0.1'
 sleep 8
-screen; tap 'Noch eins kaufen'
+wait_for 'Noch eins kaufen'; tap 'Noch eins kaufen'
 wait_for '2 Stück'
 adb shell am force-stop "$pkg"
 start
@@ -63,7 +63,7 @@ start
 wait_for "Neue Version $want"
 tap 'Beim nächsten'
 sleep 8
-screen; tap 'Noch eins kaufen'
+wait_for 'Noch eins kaufen'; tap 'Noch eins kaufen'
 wait_for '2 Stück'
 press_update
 wait_for "Neue Version $want"
