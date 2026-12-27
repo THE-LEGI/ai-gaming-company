@@ -9,7 +9,7 @@ Central company management for the AI Gaming Company.
 - Übersicht über alle Spiele-Projekte.
 - Vorlagen und Automatisierung, die jedes Spiel wiederverwendet.
 
-Spiele-Code liegt in eigenen Repositories. Dieses Repository enthält nur Verwaltung und Dokumentation.
+Jedes Spiel hat seinen eigenen Ordner unter `Games/`. Der Code liegt dort im Unterordner `Development/`.
 
 ## Geplante Struktur / Planned structure
 
@@ -40,6 +40,8 @@ Das Repository kann als Obsidian-Vault geöffnet werden.
 - [Communication Rules](Company/AI-Rules/Communication-Rules.md)
 - [Standard Development Workflow](Company/Workflows/Standard-Development-Workflow.md)
 - [Quality Standards](Company/Workflows/Quality-Standards.md)
+- [Game-001 Endless Factory: Konzept](Games/Game-001/Concept/Concept.md)
+- [Game-001 Endless Factory: Entwicklung](Games/Game-001/Development/README.md)
 
 ## Regeln / Rules
 

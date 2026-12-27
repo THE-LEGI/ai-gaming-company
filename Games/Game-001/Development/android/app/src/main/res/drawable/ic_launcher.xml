@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A factory with a saw-tooth roof and a glowing chimney. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#171D27" android:pathData="M8,0h32a8,8 0,0 1,8 8v32a8,8 0,0 1,-8 8h-32a8,8 0,0 1,-8 -8v-32a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#8FC1E3" android:pathData="M8,38V24l9,-6v6l9,-6v6l9,-6v20z" />
+    <path android:fillColor="#34415A" android:pathData="M35,38V10h5v28z" />
+    <path android:fillColor="#F28C28" android:pathData="M35,10h5v4h-5z" />
+    <path android:fillColor="#F28C28" android:pathData="M12,29h4v4h-4zM20,29h4v4h-4zM28,29h4v4h-4z" />
+</vector>

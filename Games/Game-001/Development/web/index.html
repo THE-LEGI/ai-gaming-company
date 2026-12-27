@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endless Factory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <p class="brand">Endless Factory <span id="version">v0.1</span></p>
+    <p class="money"><span id="money">0</span> <span class="unit">Geld</span></p>
+    <p class="income"><span id="income">0</span> Geld pro Sekunde</p>
+  </header>
+
+  <section class="stocks" aria-label="Lager">
+    <div class="stock ore"><span class="label">Erz im Lager</span><span class="value" id="ore">0</span></div>
+    <div class="stock steel"><span class="label">Stahl im Lager</span><span class="value" id="steel">0</span></div>
+  </section>
+
+  <button class="tap" id="tap" type="button">Erz von Hand abbauen <span>+1 Erz</span></button>
+
+  <section class="chain" id="chain" aria-label="Produktionskette"></section>
+
+  <footer class="foot">
+    <span id="saved">Noch nicht gespeichert</span>
+    <button class="link" id="reset" type="button">Neu anfangen</button>
+  </footer>
+</main>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h2 id="dlg-title"></h2>
+    <p id="dlg-text"></p>
+    <div class="dlg-buttons">
+      <button class="secondary" id="dlg-cancel" type="button">Abbrechen</button>
+      <button class="primary" id="dlg-ok" type="button">Weiter</button>
+    </div>
+  </div>
+</div>
+
+<script src="game-core.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
