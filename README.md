@@ -33,7 +33,13 @@ Templates/
 Automation/
 ```
 
-Die Ordner werden angelegt, sobald der erste Inhalt dafür vorliegt. Das Repository kann als Obsidian-Vault geöffnet werden.
+Das Repository kann als Obsidian-Vault geöffnet werden.
+
+## Dokumente / Documents
+
+- [Communication Rules](Company/AI-Rules/Communication-Rules.md)
+- [Standard Development Workflow](Company/Workflows/Standard-Development-Workflow.md)
+- [Quality Standards](Company/Workflows/Quality-Standards.md)
 
 ## Regeln / Rules
 
@@ -44,4 +50,4 @@ Die Ordner werden angelegt, sobald der erste Inhalt dafür vorliegt. Das Reposit
 
 ## Hinweis / Note
 
-Dieses Repository ist öffentlich sichtbar. Keine Zugangsdaten, Finanzdaten oder personenbezogenen Daten ablegen.
+Dieses Repository ist öffentlich sichtbar. Keine Zugangsdaten, Finanzdaten, personenbezogenen Daten oder vertraulichen Strategie- und Geschäftsunterlagen ablegen.
