@@ -5,11 +5,11 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '0.2';               // game version; the Android build and the release tag read it from this line
-  var SAVE_VERSION = 1;
+  var VERSION = '0.3';               // game version; the Android build and the release tag read it from this line
+  var SAVE_VERSION = 2;               // 1 = v0.1/v0.2 (no research), 2 = with research; both are read
   var OFFLINE_CAP_SECONDS = 8 * 3600; // offline production counts for at most 8 hours
   var ORE_PER_STEEL = 2;              // the smelter turns 2 ore into 1 steel
-  var STEEL_PRICE = 4;                // money for 1 sold steel
+  var STEEL_PRICE = 4;                // money for 1 sold steel (5 with the research R03)
   var UPGRADE_FACTOR = 2;             // each upgrade level doubles the speed of that machine type
 
   // baseRate: units per second of one machine at level 0 (mine: ore, smelter: steel made, depot: steel sold).
@@ -20,6 +20,17 @@
   };
   var MACHINE_IDS = ['mine', 'smelter', 'depot'];
 
+  // Research: bought once, kept for good. "speed" multiplies the automatic throughput of the named machine
+  // types, "steelPrice" replaces the money per sold steel. Mining by hand is never changed by research.
+  var RESEARCH = {
+    R00: { cost: 500,  requires: [] },
+    R01: { cost: 250,  requires: ['R00'], speed: { mine: 1.25 } },
+    R02: { cost: 400,  requires: ['R00'], speed: { smelter: 1.25 } },
+    R03: { cost: 500,  requires: ['R00'], steelPrice: 5 },
+    R04: { cost: 1500, requires: ['R01', 'R02', 'R03'], speed: { mine: 1.2, smelter: 1.2, depot: 1.2 } }
+  };
+  var RESEARCH_IDS = ['R00', 'R01', 'R02', 'R03', 'R04'];
+
   function newState(now) {
     return {
       version: SAVE_VERSION,
@@ -29,13 +40,50 @@
         smelter: { count: 1, level: 0 },
         depot: { count: 1, level: 0 }
       },
+      research: [],
       lastSeen: now
     };
   }
 
+  function hasResearch(state, id) { return state.research.indexOf(id) !== -1; }
+
+  // All research bonuses for one machine type, multiplied together (R01 and R04: 1.25 * 1.2 = 1.5).
+  function researchSpeed(state, id) {
+    var factor = 1;
+    RESEARCH_IDS.forEach(function (r) {
+      var speed = RESEARCH[r].speed;
+      if (speed && speed[id] && hasResearch(state, r)) factor *= speed[id];
+    });
+    return factor;
+  }
+
+  function steelPrice(state) {
+    var price = STEEL_PRICE;
+    RESEARCH_IDS.forEach(function (r) {
+      if (RESEARCH[r].steelPrice && hasResearch(state, r)) price = RESEARCH[r].steelPrice;
+    });
+    return price;
+  }
+
   function rate(state, id) {
     var m = state.machines[id];
-    return m.count * MACHINES[id].baseRate * Math.pow(UPGRADE_FACTOR, m.level);
+    return m.count * MACHINES[id].baseRate * Math.pow(UPGRADE_FACTOR, m.level) * researchSpeed(state, id);
+  }
+
+  // 'done', 'locked' (a prerequisite is missing), 'poor' (not enough money) or 'available'.
+  function researchStatus(state, id) {
+    if (hasResearch(state, id)) return 'done';
+    var open = RESEARCH[id].requires.every(function (r) { return hasResearch(state, r); });
+    if (!open) return 'locked';
+    return state.money >= RESEARCH[id].cost ? 'available' : 'poor';
+  }
+
+  // Buys a research once. Takes no money unless the purchase really happens.
+  function buyResearch(state, id) {
+    if (!RESEARCH[id] || researchStatus(state, id) !== 'available') return false;
+    state.money -= RESEARCH[id].cost;
+    state.research.push(id);
+    return true;
   }
 
   function buyCost(state, id) {
@@ -77,7 +125,7 @@
     state.steel += oreUsed / ORE_PER_STEEL;
     var sold = Math.min(state.steel, rate(state, 'depot') * dt);
     state.steel -= sold;
-    var earned = sold * STEEL_PRICE;
+    var earned = sold * steelPrice(state);
     state.money += earned;
     state.totalEarned += earned;
   }
@@ -111,7 +159,7 @@
     var steelSold = state.steel > 0.5 ? sellCapacity : Math.min(sellCapacity, steelMade);
     return {
       oreMade: oreMade, steelMade: steelMade, steelSold: steelSold,
-      moneyPerSecond: steelSold * STEEL_PRICE,
+      moneyPerSecond: steelSold * steelPrice(state),
       smelterWaits: steelMade < steelCapacity - 1e-9,  // not enough ore
       depotWaits: steelSold < sellCapacity - 1e-9,      // not enough steel
       steelPilesUp: steelMade > sellCapacity + 1e-9     // depot too slow
@@ -126,7 +174,7 @@
   function deserialize(text, now) {
     var raw;
     try { raw = JSON.parse(text); } catch (e) { return null; }
-    if (!raw || typeof raw !== 'object' || raw.version !== SAVE_VERSION || !raw.machines) return null;
+    if (!raw || typeof raw !== 'object' || (raw.version !== 1 && raw.version !== SAVE_VERSION) || !raw.machines) return null;
     var state = newState(now);
     state.money = num(raw.money, 0);
     state.ore = num(raw.ore, 0);
@@ -137,6 +185,13 @@
       state.machines[id].count = Math.max(1, Math.floor(num(m.count, 1)));
       state.machines[id].level = Math.floor(num(m.level, 0));
     });
+    // Saves from before v0.3 have no research. Unknown, repeated or out-of-order entries are dropped,
+    // so a research only counts when everything it requires is there too.
+    var saved = Array.isArray(raw.research) ? raw.research : [];
+    RESEARCH_IDS.forEach(function (id) {
+      var open = RESEARCH[id].requires.every(function (r) { return hasResearch(state, r); });
+      if (saved.indexOf(id) !== -1 && open) state.research.push(id);
+    });
     // A clock set back must not hand out production: a save from the future counts as "just now".
     state.lastSeen = Math.min(num(raw.lastSeen, now), now);
     return state;
@@ -144,7 +199,8 @@
 
   return {
     VERSION: VERSION, SAVE_VERSION: SAVE_VERSION, OFFLINE_CAP_SECONDS: OFFLINE_CAP_SECONDS, ORE_PER_STEEL: ORE_PER_STEEL,
-    STEEL_PRICE: STEEL_PRICE, MACHINES: MACHINES, MACHINE_IDS: MACHINE_IDS,
+    STEEL_PRICE: STEEL_PRICE, MACHINES: MACHINES, MACHINE_IDS: MACHINE_IDS, RESEARCH: RESEARCH, RESEARCH_IDS: RESEARCH_IDS,
+    hasResearch: hasResearch, researchSpeed: researchSpeed, steelPrice: steelPrice, researchStatus: researchStatus, buyResearch: buyResearch,
     newState: newState, rate: rate, buyCost: buyCost, upgradeCost: upgradeCost, buy: buy, upgrade: upgrade,
     mineByHand: mineByHand, step: step, simulate: simulate, applyOffline: applyOffline, flows: flows,
     serialize: serialize, deserialize: deserialize

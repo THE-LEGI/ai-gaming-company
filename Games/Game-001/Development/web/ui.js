@@ -8,11 +8,25 @@
   var TEXT = {
     mine:    { name: 'Bergwerk',     does: function (r) { return 'fördert ' + fmt(r) + ' Erz pro Sekunde'; } },
     smelter: { name: 'Schmelzofen',  does: function (r) { return 'macht aus ' + fmt(r * G.ORE_PER_STEEL) + ' Erz ' + fmt(r) + ' Stahl pro Sekunde'; } },
-    depot:   { name: 'Verkaufslager', does: function (r) { return 'verkauft ' + fmt(r) + ' Stahl pro Sekunde für je ' + G.STEEL_PRICE + ' Geld'; } }
+    depot:   { name: 'Verkaufslager', does: function (r) { return 'verkauft ' + fmt(r) + ' Stahl pro Sekunde für je ' + G.steelPrice(state) + ' Geld'; } }
   };
 
+  var RESEARCH_TEXT = {
+    R00: { name: 'Forschungslabor', about: 'Ein eigenes Labor für deine Fabrik.',
+           effect: 'Schaltet Bergbau, Metallurgie und Handel frei. Bringt selbst keinen Bonus.' },
+    R01: { name: 'Bergbau', about: 'Bessere Bohrer für alle Bergwerke.',
+           effect: 'Bergwerke fördern 25 % mehr Erz. Abbau von Hand bleibt bei +1 Erz.' },
+    R02: { name: 'Metallurgie', about: 'Heißere Öfen, die schneller schmelzen.',
+           effect: 'Schmelzöfen arbeiten 25 % schneller. Es bleibt bei 2 Erz für 1 Stahl.' },
+    R03: { name: 'Handel', about: 'Bessere Verträge mit deinen Kunden.',
+           effect: '1 Stahl bringt 5 statt 4 Geld. Die Verkaufsmenge bleibt gleich.' },
+    R04: { name: 'Industrialisierung', about: 'Fließbänder in der ganzen Fabrik.',
+           effect: 'Bergwerke, Schmelzöfen und Verkaufslager arbeiten 20 % schneller.' }
+  };
+  var STATUS_TEXT = { locked: 'Gesperrt', available: 'Verfügbar', poor: 'Nicht genug Geld', done: 'Erforscht' };
+
   var $ = function (id) { return document.getElementById(id); };
-  var state, lastTick, cards = {};
+  var state, lastTick, cards = {}, techs = {};
 
   // 1234 -> "1.234", 1500000 -> "1,5 Mio."
   function fmt(n) {
@@ -20,7 +34,7 @@
     for (var i = 0; i < units.length; i++) {
       if (n >= units[i][0]) return (n / units[i][0]).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + units[i][1];
     }
-    return n.toLocaleString('de-DE', { maximumFractionDigits: n < 100 && n % 1 !== 0 ? 1 : 0 });
+    return n.toLocaleString('de-DE', { maximumFractionDigits: n < 100 && n % 1 !== 0 ? 2 : 0 });
   }
 
   function duration(seconds) {
@@ -84,6 +98,32 @@
     });
   }
 
+  function buildResearch() {
+    var list = $('research');
+    list.textContent = '';
+    G.RESEARCH_IDS.forEach(function (id) {
+      var def = G.RESEARCH[id], text = RESEARCH_TEXT[id];
+      var needs = def.requires.map(function (r) { return RESEARCH_TEXT[r].name; });
+      var card = document.createElement('article');
+      card.className = 'tech';
+      card.id = 'tech-' + id;
+      card.innerHTML =
+        '<div class="tech-head"><h3></h3><span class="badge"></span></div>' +
+        '<p class="about"></p><p class="effect"></p>' +
+        '<dl><dt>Preis</dt><dd class="price"></dd><dt>Voraussetzung</dt><dd class="needs"></dd></dl>' +
+        '<button type="button" id="research-' + id + '">Erforschen</button>';
+      card.querySelector('h3').textContent = text.name;
+      card.querySelector('.about').textContent = text.about;
+      card.querySelector('.effect').textContent = 'Wirkung: ' + text.effect;
+      card.querySelector('.price').textContent = fmt(def.cost) + ' Geld';
+      card.querySelector('.needs').textContent = needs.length === 0 ? 'Keine'
+        : needs.length === 1 ? needs[0] : needs.slice(0, -1).join(', ') + ' und ' + needs[needs.length - 1];
+      card.querySelector('button').onclick = function () { if (G.buyResearch(state, id)) { render(); save(); } };
+      list.appendChild(card);
+      techs[id] = { card: card, badge: card.querySelector('.badge'), button: card.querySelector('button') };
+    });
+  }
+
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
 
   function render() {
@@ -110,6 +150,15 @@
       c.buy.disabled = state.money < buyCost;
       c.up.disabled = state.money < upCost;
     });
+    G.RESEARCH_IDS.forEach(function (id) {
+      var t = techs[id], status = G.researchStatus(state, id);
+      setText(t.badge, STATUS_TEXT[status]);
+      t.badge.className = 'badge ' + status;
+      t.card.className = 'tech ' + status;
+      t.button.hidden = status === 'done';
+      t.button.disabled = status !== 'available';
+    });
+    setText($('research-progress'), state.research.length + '/' + G.RESEARCH_IDS.length + ' erforscht');
   }
 
   function tick() {
@@ -128,6 +177,7 @@
     var loaded = text ? G.deserialize(text, now) : null;
     state = loaded || G.newState(now);
     buildCards();
+    buildResearch();
     if (loaded) {
       var r = G.applyOffline(state, now);
       if (r.countedSeconds >= 60) {

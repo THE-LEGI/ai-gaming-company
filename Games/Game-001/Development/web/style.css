@@ -54,6 +54,31 @@ button:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
 .actions button.up { background: var(--steel); color: #0c2233; }
 .actions button:disabled { background: #2d3748; color: #77859b; cursor: default; }
 
+.research { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.research-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.research-head h2 { font-size: 20px; }
+.progress { font-size: 14px; font-weight: 700; color: var(--steel); font-variant-numeric: tabular-nums; }
+.hint { font-size: 13px; color: var(--muted); }
+.research-list { display: flex; flex-direction: column; gap: 8px; }
+.tech { background: var(--panel); border: 1px solid var(--panel-edge); border-left: 4px solid var(--steel); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tech.locked { border-left-color: var(--panel-edge); }
+.tech.done { border-left-color: #8fe0b0; }
+.tech-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tech h3 { font-size: 17px; }
+.tech .about { font-size: 14px; color: var(--muted); }
+.tech .effect { font-size: 14px; }
+.tech dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+.tech dt { color: var(--muted); }
+.tech dd { margin: 0; font-variant-numeric: tabular-nums; }
+.badge { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.badge.locked { background: #2d3748; color: var(--muted); }
+.badge.available { background: #173550; color: var(--steel); }
+.badge.poor { background: #453a14; color: var(--warn); }
+.badge.done { background: #1d3a2c; color: #8fe0b0; }
+.tech button { background: var(--steel); color: #0c2233; padding: 12px 8px; font-weight: 700; min-height: 44px; }
+.tech button:disabled { background: #2d3748; color: #77859b; cursor: default; }
+.tech button[hidden] { display: none; }
+
 .foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; gap: 8px; flex-wrap: wrap; }
 .link { background: none; color: var(--muted); text-decoration: underline; padding: 6px; }
 

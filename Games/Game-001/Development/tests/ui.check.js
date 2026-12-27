@@ -1,4 +1,4 @@
-// Browser check of the real page: node tests/ui.check.js [screenshot.png]
+// Browser check of the real page: node tests/ui.check.js [dialog.png] [research.png]
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -62,6 +62,70 @@ const { chromium } = require('playwright');
   await page.click('#dlg-ok');
   assert.ok(await money() < 10);
   assert.match(await page.textContent('.machine .owned'), /^1 Stück/);
+
+  // 6. Research: status labels, prices, prerequisites, buying, saving, reset.
+  const status = id => page.textContent('#tech-' + id + ' .badge');
+  let seeds = 0;
+  const seed = async (money, research) => {
+    const p2 = await context.newPage();
+    p2.on('pageerror', e => errors.push(String(e)));
+    seeds += 1;
+    await p2.addInitScript(([money, research, mark]) => {
+      if (localStorage.getItem(mark)) return;   // only the first load of this page gets the prepared save
+      localStorage.setItem(mark, '1');
+      localStorage.setItem('endless-factory-save', JSON.stringify({ version: 1, money, ore: 0, steel: 0, totalEarned: 0,
+        machines: { mine: { count: 1, level: 0 }, smelter: { count: 1, level: 0 }, depot: { count: 1, level: 0 } },
+        research, lastSeen: Date.now() }));
+    }, [money, research, 'test-seed-' + seeds]);
+    await p2.goto(url);
+    await page.close();
+    page = p2;
+  };
+  // 6a. A v0.2 save without research data and with little money.
+  await seed(100, undefined);
+  assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
+  assert.equal(await status('R00'), 'Nicht genug Geld');
+  for (const id of ['R01', 'R02', 'R03', 'R04']) assert.equal(await status(id), 'Gesperrt');
+  for (const id of ['R00', 'R01', 'R02', 'R03', 'R04']) assert.equal(await page.isDisabled('#research-' + id), true);
+  assert.match(await page.textContent('#tech-R00'), /Forschungslabor.*Preis500 Geld.*VoraussetzungKeine/s);
+  assert.match(await page.textContent('#tech-R04'), /Preis1\.500 Geld.*VoraussetzungBergbau, Metallurgie und Handel/s);
+  assert.match(await page.textContent('#tech-R03 .effect'), /5 statt 4 Geld/);
+  // 6b. Enough money for the laboratory and one technology.
+  await seed(800, undefined);
+  assert.equal(await status('R00'), 'Verfügbar');
+  await page.click('#research-R00');
+  assert.equal(await status('R00'), 'Erforscht');
+  assert.equal(await page.isVisible('#research-R00'), false, 'a finished research has no button');
+  assert.equal(await page.textContent('#research-progress'), '1/5 erforscht');
+  assert.equal(await status('R01'), 'Verfügbar');
+  assert.equal(await status('R02'), 'Nicht genug Geld');   // about 300 money left, R02 costs 400
+  assert.equal(await status('R04'), 'Gesperrt');
+  await page.click('#research-R01');
+  assert.equal(await status('R01'), 'Erforscht');
+  assert.ok(await money() < 100, 'the prices were paid: 800 - 500 - 250');
+  assert.match(await page.textContent('#chain .machine .does'), /fördert 1,25 Erz/);
+  // 6c. The purchase was saved at once: it is still there after a reload.
+  await page.reload();
+  assert.equal(await page.textContent('#research-progress'), '2/5 erforscht');
+  assert.equal(await status('R01'), 'Erforscht');
+  // 6d. Everything researched: prices and speeds on screen follow the bonuses.
+  await seed(5000, ['R00', 'R01', 'R02', 'R03']);
+  assert.equal(await status('R04'), 'Verfügbar');
+  await page.click('#research-R04');
+  assert.equal(await page.textContent('#research-progress'), '5/5 erforscht');
+  const does = await page.$$eval('#chain .machine .does', els => els.map(e => e.textContent));
+  assert.match(does[0], /fördert 1,5 Erz/);
+  assert.match(does[1], /aus 3 Erz 1,5 Stahl/);
+  assert.match(does[2], /verkauft 1,2 Stahl pro Sekunde für je 5 Geld/);
+  assert.equal(await page.textContent('#income'), '3,75');
+  if (process.argv[3]) await page.screenshot({ path: process.argv[3], fullPage: true });
+  // 6e. A new game also clears the research.
+  await page.click('#reset');
+  await page.click('#dlg-ok');
+  assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
+  assert.equal(await status('R01'), 'Gesperrt');
+  await page.reload();
+  assert.equal(await page.textContent('#research-progress'), '0/5 erforscht');
 
   assert.deepEqual(errors, []);
   await browser.close();

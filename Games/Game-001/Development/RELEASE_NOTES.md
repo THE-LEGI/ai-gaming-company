@@ -1,7 +1,10 @@
-## Endless Factory 0.2
+## Endless Factory 0.3
 
-- Erste Version mit festem Schlüssel. Ab jetzt lassen sich neue Versionen über die alte installieren, der Spielstand bleibt.
-- Die Versionsnummer steht oben im Spiel.
-- Am Spiel selbst hat sich nichts geändert.
+Neu: Forschung.
 
-Installieren: Datei `EndlessFactory.apk` herunterladen und öffnen.
+- Unter den Maschinen gibt es jetzt den Bereich „Forschung“ mit fünf Forschungen.
+- Zuerst baust du das Forschungslabor (500 Geld). Danach kannst du Bergbau, Metallurgie und Handel erforschen, zuletzt die Industrialisierung.
+- Jede Forschung kaufst du einmal. Sie bleibt für immer und zählt auch, während die App geschlossen ist.
+- Dein Spielstand aus Version 0.2 bleibt erhalten.
+
+Installieren: Datei `EndlessFactory.apk` herunterladen, öffnen und auf „Aktualisieren“ tippen.

@@ -30,7 +30,7 @@ jobs:
       - name: Use Java 17
         run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
       - name: Test the game rules
-        run: node --test tests/core.test.js
+        run: node --test tests/core.test.js tests/research.test.js
       - name: Build the app
         run: cd android && ./gradlew --no-daemon assembleRelease
       - name: Sign the app

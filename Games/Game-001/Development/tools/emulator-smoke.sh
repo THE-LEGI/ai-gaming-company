@@ -19,5 +19,5 @@ adb logcat -d > dist/logcat.txt
 if grep -E "FATAL EXCEPTION|Process: $pkg" dist/logcat.txt; then echo 'The app crashed.' >&2; exit 1; fi
 # The page text only shows up here when Android exposes the WebView content, so this is a hint, not a gate.
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > dist/ui.xml || true
-if grep -q 'Bergwerk' dist/ui.xml 2>/dev/null; then echo 'Game text is on the screen.'; else echo '::warning::Game text was not found in the screen dump; look at the screenshots.'; fi
+if grep -q 'Bergwerk' dist/ui.xml 2>/dev/null && grep -q 'Forschung' dist/ui.xml; then echo 'Game text is on the screen (machines and research).'; else echo '::warning::Game text was not found in the screen dump; look at the screenshots.'; fi
 echo 'Emulator check passed.'
