@@ -1,4 +1,8 @@
 plugins { id 'com.android.application' }
+
+// One version for everything: it stands in web/game-core.js. 0.2 -> versionCode 2, 1.4 -> 1004.
+def gameVersion = (file('../../web/game-core.js').text =~ /var VERSION = '(\d{1,3})\.(\d{1,3})';/)[0]
+
 android {
     namespace 'com.thelegi.endlessfactory'
     compileSdk 35
@@ -9,8 +13,9 @@ android {
         applicationId 'com.thelegi.endlessfactory'
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName '0.1'
+        versionCode gameVersion[1].toInteger() * 1000 + gameVersion[2].toInteger()
+        versionName "${gameVersion[1]}.${gameVersion[2]}"
     }
+    buildTypes { release { minifyEnabled false } }  // signed afterwards by tools/sign-apk.sh
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

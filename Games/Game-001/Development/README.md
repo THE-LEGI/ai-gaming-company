@@ -1,15 +1,15 @@
 # Endless Factory – Development
 
-Prototype v0.1 of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.md).
+Prototype of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.md).
 
-## What v0.1 contains
+## What the prototype contains
 
 - Three machines in one chain: mine (ore) → smelter (2 ore → 1 steel) → sales depot (steel → money).
 - Two resources: ore and steel. Money is the currency.
 - Per machine type: buy one more (price ×1.15 each) or upgrade (speed ×2, price ×5 each).
 - Autosave every 5 seconds, after each purchase and when the app goes to the background.
 - Offline production, counted for at most 8 hours.
-- No server, no internet permission, no ads, no purchases.
+- No server, no permissions, no ads, no purchases.
 - Interface text is German only.
 
 ## Layout
@@ -22,6 +22,9 @@ Prototype v0.1 of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.
 | `tests/ui.check.js` | Browser check of the real page (needs Playwright). |
 | `android/` | Android app that shows the `web` folder in a WebView. |
 | `tools/build-single.js` | Packs the game into one HTML file. |
+| `tools/sign-apk.sh` | Signs the built app. |
+| `tools/emulator-smoke.sh` | Starts the signed app in an emulator and fails on a crash. |
+| `RELEASE_NOTES.md` | Text of the next release, German, for players. |
 
 All balance numbers are at the top of `web/game-core.js`.
 
@@ -30,13 +33,30 @@ All balance numbers are at the top of `web/game-core.js`.
 ```
 node --test tests/core.test.js
 node tests/ui.check.js
-cd android && gradle assembleDebug     # needs JDK 17, Android SDK 35, build-tools 35.0.0, ANDROID_HOME set
+cd android && ./gradlew assembleRelease     # needs JDK 17, Android SDK 35, ANDROID_HOME set
+bash tools/sign-apk.sh                      # writes dist/EndlessFactory.apk
 ```
 
 The game also runs by opening `web/index.html` in a browser.
 
+## Versions and download
+
+- The version stands in one place: `VERSION` in `web/game-core.js`. The Android build and the release tag read it from there (0.2 → versionCode 2, 1.4 → 1004).
+- Every push to `main` that touches this folder runs the workflow `Endless Factory build`: rule tests, release build, signing, start in an Android emulator.
+- When `VERSION` is higher than the last published one, the workflow publishes the release `endless-factory-v<version>` with the file `EndlessFactory.apk`. Player-facing notes come from `RELEASE_NOTES.md`.
+- Fixed download link for the newest version: https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
+- That link follows the newest release of the whole repository. When a second game publishes releases here, each game needs its own link or repository.
+
+## Signing
+
+- Every published app is signed with one permanent key, so a new version installs over the old one and the save stays.
+- The private key is the repository secret `ENDLESS_FACTORY_SIGNING_KEY` (base64 of the PKCS#8 key). It is never stored in the repository.
+- The matching public certificate is `android/signing/release-cert.pem`. `tools/sign-apk.sh` refuses a key that does not match it.
+- Without the secret the workflow signs with a throwaway key, tests, and publishes nothing.
+- If the key is lost, a new one is needed and players must uninstall once (the save is lost).
+
 ## Known limits
 
-- The APK was built and inspected, but not yet run on a phone or emulator.
-- `assembleDebug` signs with a throwaway key. A build from another machine cannot be installed over it; uninstall first (this deletes the save).
+- The emulator check proves that the app installs, starts twice and does not crash. Touch feel and readability need a real phone.
+- The app asks for no permission and has no update function of its own; `tools/sign-apk.sh` fails if a permission appears.
 - The app id `com.thelegi.endlessfactory` can still be changed. It becomes permanent with the first store release.

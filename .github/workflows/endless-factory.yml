@@ -1,0 +1,102 @@
+name: Endless Factory build
+# Builds the Android app, runs it in an emulator and publishes it as the newest download.
+# A new version is published when VERSION in web/game-core.js was raised.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Games/Game-001/Development/**'
+      - '.github/workflows/endless-factory.yml'
+permissions:
+  contents: read
+concurrency:
+  group: endless-factory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+      version: ${{ steps.sign.outputs.version }}
+    defaults:
+      run:
+        working-directory: Games/Game-001/Development
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Use Java 17
+        run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Test the game rules
+        run: node --test tests/core.test.js
+      - name: Build the app
+        run: cd android && ./gradlew --no-daemon assembleRelease
+      - name: Sign the app
+        id: sign
+        env:
+          ENDLESS_FACTORY_SIGNING_KEY: ${{ secrets.ENDLESS_FACTORY_SIGNING_KEY }}
+        run: bash tools/sign-apk.sh
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the app in an Android emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          working-directory: Games/Game-001/Development
+          script: bash tools/emulator-smoke.sh
+      - name: Keep the app and the test pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: endless-factory
+          path: Games/Game-001/Development/dist/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Say why nothing is published
+        if: steps.sign.outputs.signed != 'owner'
+        run: echo "::warning::The secret ENDLESS_FACTORY_SIGNING_KEY is not set. The app was built and tested with a throwaway key and is not published."
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'owner'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: endless-factory-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: endless-factory
+          path: dist
+      - name: Publish the new version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]{1,3}\.[0-9]{1,3}$ ]]
+          test "$(cat dist/SIGNED_BY)" = owner
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          tag="endless-factory-v$VERSION"
+          # A published version is never replaced: changes need a higher version number.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::Version $VERSION is already published. Raise VERSION in web/game-core.js to publish a new one."
+            exit 0
+          fi
+          gh release create "$tag" dist/EndlessFactory.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Endless Factory $VERSION" --notes-file Games/Game-001/Development/RELEASE_NOTES.md --latest

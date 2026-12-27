@@ -17,6 +17,7 @@ const { chromium } = require('playwright');
   // 1. A new game produces by itself.
   await page.goto(url);
   assert.equal(await page.isVisible('#overlay'), false);
+  assert.match(await page.textContent('#version'), /^v\d+\.\d+$/);
   await page.waitForTimeout(3200);
   assert.ok(await money() >= 5, 'money rises without input');
 

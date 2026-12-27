@@ -5,6 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  var VERSION = '0.2';               // game version; the Android build and the release tag read it from this line
   var SAVE_VERSION = 1;
   var OFFLINE_CAP_SECONDS = 8 * 3600; // offline production counts for at most 8 hours
   var ORE_PER_STEEL = 2;              // the smelter turns 2 ore into 1 steel
@@ -142,7 +143,7 @@
   }
 
   return {
-    SAVE_VERSION: SAVE_VERSION, OFFLINE_CAP_SECONDS: OFFLINE_CAP_SECONDS, ORE_PER_STEEL: ORE_PER_STEEL,
+    VERSION: VERSION, SAVE_VERSION: SAVE_VERSION, OFFLINE_CAP_SECONDS: OFFLINE_CAP_SECONDS, ORE_PER_STEEL: ORE_PER_STEEL,
     STEEL_PRICE: STEEL_PRICE, MACHINES: MACHINES, MACHINE_IDS: MACHINE_IDS,
     newState: newState, rate: rate, buyCost: buyCost, upgradeCost: upgradeCost, buy: buy, upgrade: upgrade,
     mineByHand: mineByHand, step: step, simulate: simulate, applyOffline: applyOffline, flows: flows,

@@ -144,6 +144,7 @@
     window.addEventListener('pagehide', save);
 
     $('tap').onclick = function () { G.mineByHand(state); render(); };
+    $('version').textContent = 'v' + G.VERSION;
     $('reset').onclick = function () {
       dialog('Wirklich neu anfangen?', 'Dein ganzer Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen', function () {
         state = G.newState(Date.now());
