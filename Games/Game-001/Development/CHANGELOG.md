@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6
+
+- Production contracts: ore or steel, three sizes, reservation, ranks. Formulas: `../Game-Design/Contracts-v0.6/README.md`.
+- Save format 4 in its own place (`endless-factory-save-4`). Formats 1 to 3 are read; older saves stay untouched.
+- Economy, offline limits and the Android part are unchanged.
+
 ## 0.5
 
 - New economy, see `../Game-Design/Economy-v0.5/README.md`: machine prices of model D, ten research entries in three stages.

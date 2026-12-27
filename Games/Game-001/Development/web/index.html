@@ -23,6 +23,43 @@
 
   <section class="chain" id="chain" aria-label="Produktionskette"></section>
 
+  <section class="research" id="contracts" aria-labelledby="contracts-title">
+    <div class="research-head">
+      <h2 id="contracts-title">Produktionsaufträge</h2>
+      <span class="progress" id="contract-rank"></span>
+    </div>
+    <p class="hint" id="contracts-locked">Öffnet sich nach: Forschungslabor</p>
+    <div class="stages" id="contracts-open" hidden>
+      <p class="hint">Freiwillig und ohne Zeitlimit: Liefere Erz oder Stahl und bekomme dafür Geld auf einmal. Was du lieferst, wird nicht mehr normal verkauft. Am meisten lohnt sich, was sich im Lager staut. Die Belohnung ist höher, wenn deine drei Maschinen gleich schnell sind.</p>
+      <p class="hint" id="contract-points"></p>
+      <div class="stages" id="offer-area">
+        <div class="choice" role="group" aria-label="Was willst du liefern?">
+          <button type="button" id="good-steel">Stahl</button><button type="button" id="good-ore">Erz</button>
+        </div>
+        <div class="research-list" id="offers"></div>
+      </div>
+      <article class="tech" id="active" hidden>
+        <div class="tech-head"><h3 id="active-title"></h3><span id="active-status" class="badge"></span></div>
+        <dl>
+          <dt>Gebraucht</dt><dd id="active-need"></dd>
+          <dt>Vorhanden</dt><dd id="active-have"></dd>
+          <dt>Geliefert</dt><dd id="active-delivered"></dd>
+          <dt>Belohnung</dt><dd id="active-reward"></dd>
+        </dl>
+        <progress id="active-bar" max="100" value="0" aria-labelledby="active-percent"></progress>
+        <p class="hint" id="active-percent"></p>
+        <div class="stages" id="reserve-area">
+          <p class="effect">Für den Auftrag reservieren:</p>
+          <div class="choice" id="reserve" role="group" aria-label="Für den Auftrag reservieren"></div>
+          <p class="hint" id="reserve-text"></p>
+        </div>
+        <button type="button" id="deliver"></button>
+        <button type="button" id="complete" hidden></button>
+        <button type="button" class="link" id="cancel">Auftrag abbrechen</button>
+      </article>
+    </div>
+  </section>
+
   <section class="research" aria-labelledby="research-title">
     <div class="research-head">
       <h2 id="research-title">Forschung</h2>

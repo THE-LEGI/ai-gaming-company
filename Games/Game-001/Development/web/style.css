@@ -82,7 +82,13 @@ button:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
 .badge.done { background: #1d3a2c; color: #8fe0b0; }
 .tech button { background: var(--steel); color: #0c2233; padding: 12px 8px; font-weight: 700; min-height: 44px; }
 .tech button:disabled { background: #2d3748; color: #77859b; cursor: default; }
-.tech button[hidden] { display: none; }
+.tech button[hidden], .stages[hidden], .tech[hidden] { display: none; }
+.choice { display: flex; gap: 6px; }
+.choice button, .tech .choice button { flex: 1; min-height: 44px; padding: 10px 6px; background: #2d3748; color: var(--text); font-weight: 700; }
+.choice button[aria-pressed="true"], .tech .choice button[aria-pressed="true"] { background: var(--steel); color: #0c2233; }
+.tech #complete { background: var(--molten); color: #2a1602; }
+.tech button.link { background: none; color: var(--muted); font-weight: 400; }
+progress { width: 100%; height: 10px; accent-color: var(--steel); }
 
 .foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; gap: 8px; flex-wrap: wrap; }
 .link[hidden] { display: none; }

@@ -30,6 +30,10 @@ Prototype of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.md).
 
 Speed bonuses multiply with each other and with machine upgrades, money bonuses add up. Mining by hand is never changed. The definitions stand in `RESEARCH` in `web/game-core.js`; the German texts in `web/ui.js`.
 
+## Contracts
+
+Since 0.6, opened by R00. Rules in `CONTRACTS` in `web/game-core.js`, formulas and simulation in [Contracts-v0.6](../Game-Design/Contracts-v0.6/README.md).
+
 ## Layout
 
 | Path | Content |
@@ -38,6 +42,7 @@ Speed bonuses multiply with each other and with machine upgrades, money bonuses 
 | `web/ui.js`, `web/index.html`, `web/style.css` | Screen, input, saving. |
 | `tests/core.test.js` | Tests of the base rules. |
 | `tests/research.test.js` | Tests of the research rules and of loading old saves. |
+| `tests/contracts.test.js` | Tests of the contracts. |
 | `tests/ui.check.js` | Browser check of the real page (needs Playwright). |
 | `android/` | Android app that shows the `web` folder in a WebView. |
 | `tools/build-single.js` | Packs the game into one HTML file. |
@@ -52,7 +57,7 @@ All balance numbers are at the top of `web/game-core.js`.
 ## Commands
 
 ```
-node --test tests/core.test.js tests/research.test.js
+node --test tests/*.test.js
 bash tests/gamefile.sh
 node tests/ui.check.js
 node ../Game-Design/Economy-v0.5/final.js   # plays the economy

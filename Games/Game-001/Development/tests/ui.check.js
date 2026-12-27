@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   // 1. A new game produces by itself.
   await page.goto(url);
   assert.equal(await page.isVisible('#overlay'), false);
-  assert.match(await page.textContent('#brand'), /^Endless Factory 5$/);
+  assert.match(await page.textContent('#brand'), /^Endless Factory 6$/);
   await page.waitForTimeout(3200);
   assert.ok(await money() >= 5, 'money rises without input');
 
@@ -46,11 +46,11 @@ const { chromium } = require('playwright');
 
   // 4. One hour away: welcome-back message with the earnings (2 mines -> 4 money/s -> 14.400).
   const old = await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('endless-factory-save-3'));
+    const s = JSON.parse(localStorage.getItem('endless-factory-save-4'));
     s.lastSeen = Date.now() - 3600 * 1000; s.money = 0; s.ore = 0; s.steel = 0;
     return JSON.stringify(s);
   });
-  await openWith(old, 'endless-factory-save-3');
+  await openWith(old, 'endless-factory-save-4');
   assert.equal(await page.isVisible('#overlay'), true, 'welcome-back dialog shows');
   const text = await page.textContent('#dlg-text');
   assert.match(text, /1 Std\. 0 Min\./);
@@ -128,8 +128,56 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save')), text);
   }
   // 6g. A damaged new save: the copy is kept and the last old save steps in.
-  await openWith('broken', 'endless-factory-save-3');
+  await openWith('broken', 'endless-factory-save-4');
   assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save-unreadable')), 'broken');
+
+  // 6h. Contracts: locked without a laboratory, then accept, reserve, deliver, complete - paid exactly once.
+  await seed(0, undefined);
+  assert.equal(await page.isVisible('#offers'), false);
+  assert.match(await page.textContent('#contracts-locked'), /Forschungslabor/);
+  const v5 = JSON.stringify({ version: 3, money: 0, ore: 50, steel: 40, totalEarned: 0,
+    machines: { mine: { count: 2, level: 0 }, smelter: { count: 1, level: 0 }, depot: { count: 1, level: 0 } }, research: ['R00'], lastSeen: Date.now() });
+  await openWith(v5, 'endless-factory-save-3');   // a v0.5 save: 1 steel/s, so a small order is 120 steel for 504 money
+  assert.match(await page.textContent('#offer-small'), /Gebraucht120 Stahl.*Belohnung504 Geld, 1 Punkt.*Normal verkauft480 Geld/s);
+  await page.click('#good-ore');
+  assert.match(await page.textContent('#offer-small'), /Gebraucht240 Erz.*Belohnung384 Geld.*als Stahl 480 Geld/s);
+  await page.click('#good-steel');
+  await page.click('#accept-small');
+  assert.equal(await page.isVisible('#offers'), false);
+  assert.equal(await page.textContent('#active-title'), 'Kleiner Auftrag: Stahl');
+  assert.equal(await page.textContent('#active-status'), 'Angenommen');
+  await page.click('#reserve-100');
+  assert.match(await page.textContent('#active-have'), /davon \d+ reserviert/);
+  assert.equal(await page.textContent('#income'), '0', 'all steel is held back');
+  if (process.argv[5]) await page.locator('#contracts').screenshot({ path: process.argv[5] });
+  await page.click('#reserve-0');
+  assert.doesNotMatch(await page.textContent('#active-have'), /reserviert/);
+  await page.click('#reserve-50');
+  await page.click('#deliver');
+  assert.match(await page.textContent('#active-percent'), /^3\d % geliefert$/);
+  await page.reload();
+  assert.match(await page.textContent('#active-percent'), /^3\d % geliefert$/, 'the contract survives a restart');
+  assert.equal(await page.getAttribute('#reserve-50', 'aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save-3')), v5, 'the v0.5 save is untouched');
+  await page.click('#cancel'); await page.click('#dlg-ok');
+  assert.equal(await page.isVisible('#offers'), true);
+  await openWith(v5.replace('"steel":40', '"steel":500'), 'endless-factory-save-3');
+  await page.click('#accept-small');
+  assert.equal(await page.textContent('#active-status'), 'Bereit zum Liefern');
+  await page.click('#deliver');
+  assert.equal(await page.textContent('#active-status'), 'Fertig');
+  const beforePay = await money();
+  await page.dblclick('#complete', { force: true });
+  const paid = await money() - beforePay;
+  assert.ok(paid >= 504 && paid < 540, 'paid once: ' + paid);
+  assert.equal(await page.isVisible('#offers'), true, 'a double tap does not accept the next contract');
+  await page.reload();
+  assert.ok(await money() < beforePay + 560, 'no second reward after a restart');
+  assert.match(await page.textContent('#contract-points'), /Noch 9 Punkte bis Rang 1/);
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('#contracts button')].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)), 'buttons are large enough to tap');
+  if (process.argv[6]) await page.locator('#contracts').screenshot({ path: process.argv[6] });
+  await page.click('#reset'); await page.click('#dlg-ok');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('endless-factory-save-4')).contracts.points), 0, 'a new game clears the contracts');
 
   // 7. The update button belongs to the Android app only.
   assert.equal(await page.isVisible('#update'), false);

@@ -116,7 +116,7 @@ test('saves of all older versions keep everything', () => {
     ['money', 'ore', 'steel', 'totalEarned', 'lastSeen'].forEach(k => assert.equal(s[k], raw[k]));
     assert.deepEqual(s.machines, raw.machines);
     assert.deepEqual(s.research, research);
-    assert.equal(s.version, 3);
+    assert.equal(s.version, G.SAVE_VERSION);
     assert.equal(G.isDamaged(text), false);
     G.applyOffline(s, 5000);
     assert.deepEqual(G.deserialize(G.serialize(s), 5000), s, 'saving and loading again changes nothing');
@@ -156,7 +156,7 @@ test('damaged and foreign saves are recognised, so a copy can be kept', () => {
   assert.equal(G.isDamaged(G.serialize(G.newState(0))), false);
   ['', 'x', 'null', '{}', '[]', V04.replace('98765.4', 'null'), V04.replace('"count":30', '"count":"30"'), V04.replace('"count":30', '"count":0'),
     V04.replace('["R00","R01","R02","R03","R04"]', '7'), V04.slice(0, 80)].forEach(text => assert.equal(G.isDamaged(text), true, text));
-  assert.equal(G.deserialize(V04.replace('"version":2', '"version":4'), 0), null, 'a save of a later version is not touched');
+  assert.equal(G.deserialize(V04.replace('"version":2', '"version":5'), 0), null, 'a save of a later version is not touched');
 });
 
 test('very large numbers stay finite', () => {

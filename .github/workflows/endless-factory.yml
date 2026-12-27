@@ -40,7 +40,7 @@ jobs:
       - name: Use Java 17
         run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
       - name: Test the game rules
-        run: node --test tests/core.test.js tests/research.test.js
+        run: node --test tests/core.test.js tests/research.test.js tests/contracts.test.js
       - name: Test the check of downloaded versions
         run: bash tests/gamefile.sh
       - name: Build the app

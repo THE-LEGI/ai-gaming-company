@@ -1,11 +1,9 @@
-## Endless Factory 5
+## Endless Factory 6
 
-- 10 statt 5 Forschungen in drei Stufen, mit neuen Preisen. Die nächste Stufe öffnet sich, wenn die vorherige fertig ist.
-- Neue Maschinenpreise: Weitere Maschinen werden schneller teurer, späte Verbesserungen günstiger.
-- Ohne dich arbeitet die Fabrik zuerst bis zu 2 Stunden weiter. Forschung verlängert das auf 4, 6 und 8 Stunden.
-- Die Leisten des Handys verdecken keine Knöpfe mehr.
-- Der Name zeigt jetzt die Version: „Endless Factory 5“.
-- Ein Update wird nur noch benutzt, wenn du zustimmst. Neu ist der Knopf „Nicht jetzt“.
-- Dein Spielstand bleibt: Geld, Maschinen, Verbesserungen und Forschungen.
+- Neu: Produktionsaufträge. Liefere Erz oder Stahl und bekomme dafür Geld auf einmal. Sie öffnen sich mit dem Forschungslabor.
+- Freiwillig, ohne Zeitlimit und ohne Strafe. Du kannst jederzeit abbrechen und bekommst alles zurück.
+- Du kannst Material für einen Auftrag reservieren: nichts, die Hälfte oder alles.
+- Mit jedem Auftrag steigt dein Rang. Er bringt bis zu 10 % mehr Belohnung.
+- Dein Spielstand bleibt.
 
-Im Spiel auf „Nach Update suchen“ tippen genügt. Für den neuen Namen unter dem App-Symbol und den Knopf „Nicht jetzt“ einmal `EndlessFactory.apk` herunterladen, öffnen und auf „Aktualisieren“ tippen.
+Im Spiel auf „Nach Update suchen“ tippen genügt.

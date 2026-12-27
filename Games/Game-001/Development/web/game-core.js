@@ -5,8 +5,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '0.5';               // game version; the Android build and the release tag read it from this line
-  var SAVE_VERSION = 3;               // 1 = v0.1/v0.2 (no research), 2 = v0.3/v0.4 (R00-R04), 3 = R00-R09; all are read
+  var VERSION = '0.6';               // game version; the Android build and the release tag read it from this line
+  var SAVE_VERSION = 4;               // 1 = v0.1/v0.2, 2 = v0.3/v0.4 (R00-R04), 3 = v0.5 (R00-R09), 4 = with contracts; all are read
   var OFFLINE_START_HOURS = 2;        // offline production counts for at most this long; research raises it
   var OLD_OFFLINE_HOURS = 8;          // limit up to v0.4, still granted for the absence that ends with the update
   var MAX_NUMBER = 1e300;             // money and stocks stop here, so they never become "infinite"
@@ -39,6 +39,31 @@
   };
   var RESEARCH_IDS = Object.keys(RESEARCH);
 
+  // Contracts: optional deliveries for money. One at a time, no deadline. Size and reward follow from the
+  // factory at the moment of accepting and then stay fixed.
+  //   need   = seconds * step, where step is the production per second of that good, rounded down to a power of 1.25
+  //   reward = need * usual value * balance * factor * (1 + rank bonus)
+  // The usual value of 1 steel is its selling price, of 1 ore half of that (2 ore make 1 steel).
+  // balance = what the whole chain carries / what is made of that good. It is 1 in a balanced factory and keeps
+  // players from leaving out depots or smelters and living on contracts alone.
+  var CONTRACTS = {
+    requires: 'R00',
+    levelStep: 1.25,
+    sizes: {
+      small:  { seconds: 120, points: 1, factor: { ore: 0.80, steel: 1.05 } },
+      medium: { seconds: 300, points: 3, factor: { ore: 0.90, steel: 1.15 } },
+      large:  { seconds: 600, points: 6, factor: { ore: 1.00, steel: 1.30 } }
+    },
+    pointsPerRank: 10,      // rank n -> n + 1 takes 10 * (n + 1) points
+    bonusPerRank: 0.01,     // each rank adds 1 % to rewards ...
+    maxRankBonus: 0.10      // ... up to 10 %; ranks themselves go on
+  };
+  var CONTRACT_SIZES = Object.keys(CONTRACTS.sizes);
+  var CONTRACT_GOODS = ['ore', 'steel'];
+  var RESERVE_SHARES = [0, 0.5, 1];
+
+  function noContracts() { return { active: null, reserve: 0, held: 0, points: 0, completed: 0 }; }
+
   function newState(now) {
     return {
       version: SAVE_VERSION,
@@ -49,6 +74,7 @@
         depot: { count: 1, level: 0 }
       },
       research: [],
+      contracts: noContracts(),
       lastSeen: now
     };
   }
@@ -133,13 +159,122 @@
 
   function mineByHand(state) { state.ore += 1; }
 
+  // ---------- contracts ----------
+  function contractsOpen(state) { return hasResearch(state, CONTRACTS.requires); }
+
+  function contractRank(state) {
+    var rank = 0, left = state.contracts.points;
+    while (left >= CONTRACTS.pointsPerRank * (rank + 1) && rank < 1e5) { left -= CONTRACTS.pointsPerRank * (rank + 1); rank += 1; }
+    return { rank: rank, points: left, next: CONTRACTS.pointsPerRank * (rank + 1), bonus: Math.min(CONTRACTS.maxRankBonus, rank * CONTRACTS.bonusPerRank) };
+  }
+
+  // Two leading digits, so 1.234 becomes 1.200.
+  function roundNice(n) {
+    var unit = Math.pow(10, Math.max(0, Math.floor(Math.log(n) / Math.LN10 + 1e-9) - 1));
+    return Math.max(1, Math.round(n / unit) * unit);
+  }
+
+  // Steel per second the whole chain can carry, from mine to depot.
+  function chainFlow(state) { return Math.min(rate(state, 'mine') / ORE_PER_STEEL, rate(state, 'smelter'), rate(state, 'depot')); }
+
+  // Units of this good made per second, counted in steel (2 ore = 1 steel).
+  function production(state, good) {
+    var ore = rate(state, 'mine') / ORE_PER_STEEL;
+    return good === 'ore' ? ore : Math.min(ore, rate(state, 'smelter'));
+  }
+
+  function contractOffer(state, good, size) {
+    var def = CONTRACTS.sizes[size], made = production(state, good);
+    var level = Math.floor(Math.log(made) / Math.log(CONTRACTS.levelStep) + 1e-9);
+    var need = roundNice(Math.min(1e250, def.seconds * Math.pow(CONTRACTS.levelStep, level) * (good === 'ore' ? ORE_PER_STEEL : 1)));
+    var usual = need * steelPrice(state) / (good === 'ore' ? ORE_PER_STEEL : 1);
+    var reward = Math.max(1, Math.round(usual * (chainFlow(state) / made) * def.factor[good] * (1 + contractRank(state).bonus)));
+    return { good: good, size: size, need: need, reward: reward, usual: Math.round(usual), points: def.points };
+  }
+
+  function acceptContract(state, good, size) {
+    if (!contractsOpen(state) || state.contracts.active || CONTRACT_GOODS.indexOf(good) === -1 || CONTRACT_SIZES.indexOf(size) === -1) return false;
+    var o = contractOffer(state, good, size);
+    state.contracts.active = { good: o.good, size: o.size, need: o.need, reward: o.reward, delivered: 0 };
+    return true;
+  }
+
+  // What is still missing and not reserved yet.
+  function reserveRoom(state) {
+    var c = state.contracts, a = c.active;
+    return a ? Math.max(0, a.need - a.delivered - c.held) : 0;
+  }
+
+  // share: 0 (nothing), 0.5 or 1. First the stock is reserved, then this share of everything newly made,
+  // until the contract is covered. 0 gives everything reserved back to the stock.
+  function setReserve(state, share) {
+    var c = state.contracts;
+    if (!c.active || RESERVE_SHARES.indexOf(share) === -1) return false;
+    c.reserve = share;
+    if (share === 0) { state[c.active.good] += c.held; c.held = 0; }
+    else { var take = Math.min(state[c.active.good], reserveRoom(state)); state[c.active.good] -= take; c.held += take; }
+    return true;
+  }
+
+  function contractAvailable(state) {
+    var c = state.contracts;
+    return c.active ? c.held + state[c.active.good] : 0;
+  }
+
+  function contractDone(state) { var a = state.contracts.active; return !!a && a.delivered >= a.need; }
+
+  // Hands over what is there, reserved goods first. Returns the delivered amount.
+  function deliver(state) {
+    var c = state.contracts, a = c.active;
+    if (!a) return 0;
+    var missing = a.need - a.delivered, amount = Math.min(missing, contractAvailable(state));
+    if (!(amount > 0)) return 0;
+    var fromHeld = Math.min(c.held, amount);
+    c.held -= fromHeld;
+    state[a.good] = Math.max(0, state[a.good] - (amount - fromHeld));
+    // The last delivery sets the exact amount, so rounding can never leave a tiny rest.
+    a.delivered = amount === missing ? a.need : a.delivered + amount;
+    if (a.delivered >= a.need) { state[a.good] += c.held; c.held = 0; c.reserve = 0; }
+    return amount;
+  }
+
+  // Pays once: the contract is gone in the same moment.
+  function completeContract(state) {
+    if (!contractDone(state)) return false;
+    var c = state.contracts, a = c.active;
+    c.active = null; c.held = 0; c.reserve = 0;
+    c.points += CONTRACTS.sizes[a.size].points;
+    c.completed += 1;
+    state.money = Math.min(MAX_NUMBER, state.money + a.reward);
+    state.totalEarned = Math.min(MAX_NUMBER, state.totalEarned + a.reward);
+    return true;
+  }
+
+  // Everything delivered or reserved comes back.
+  function cancelContract(state) {
+    var c = state.contracts, a = c.active;
+    if (!a) return false;
+    state[a.good] += c.held + a.delivered;
+    c.active = null; c.held = 0; c.reserve = 0;
+    return true;
+  }
+
+  // Moves the reserved share of newly made goods out of reach of smelter and depot. Returns what is left.
+  function holdBack(state, good, made) {
+    var c = state.contracts;
+    if (!c.active || c.active.good !== good || !c.reserve) return made;
+    var take = Math.min(made * c.reserve, reserveRoom(state));
+    c.held += take;
+    return made - take;
+  }
+
   // One production step of dt seconds: mine -> smelter -> depot.
   function step(state, dt) {
     if (!(dt > 0)) return;
-    state.ore += rate(state, 'mine') * dt;
+    state.ore += holdBack(state, 'ore', rate(state, 'mine') * dt);
     var oreUsed = Math.min(state.ore, rate(state, 'smelter') * ORE_PER_STEEL * dt);
     state.ore -= oreUsed;
-    state.steel += oreUsed / ORE_PER_STEEL;
+    state.steel += holdBack(state, 'steel', oreUsed / ORE_PER_STEEL);
     var sold = Math.min(state.steel, rate(state, 'depot') * dt);
     state.steel -= sold;
     var earned = sold * steelPrice(state);
@@ -177,14 +312,17 @@
     var oreMade = rate(state, 'mine');
     var steelCapacity = rate(state, 'smelter');
     var sellCapacity = rate(state, 'depot');
-    var steelMade = state.ore > 0.5 ? steelCapacity : Math.min(steelCapacity, oreMade / ORE_PER_STEEL);
-    var steelSold = state.steel > 0.5 ? sellCapacity : Math.min(sellCapacity, steelMade);
+    // Goods held back for a contract do not flow on.
+    var c = state.contracts, held = function (good) { return c.active && c.active.good === good && reserveRoom(state) > 0 ? c.reserve : 0; };
+    var steelMade = state.ore > 0.5 ? steelCapacity : Math.min(steelCapacity, oreMade * (1 - held('ore')) / ORE_PER_STEEL);
+    var steelLeft = steelMade * (1 - held('steel'));
+    var steelSold = state.steel > 0.5 ? sellCapacity : Math.min(sellCapacity, steelLeft);
     return {
       oreMade: oreMade, steelMade: steelMade, steelSold: steelSold,
       moneyPerSecond: steelSold * steelPrice(state),
       smelterWaits: steelMade < steelCapacity - 1e-9,  // not enough ore
       depotWaits: steelSold < sellCapacity - 1e-9,      // not enough steel
-      steelPilesUp: steelMade > sellCapacity + 1e-9     // depot too slow
+      steelPilesUp: steelLeft > sellCapacity + 1e-9     // depot too slow
     };
   }
 
@@ -195,6 +333,7 @@
     var bad = function (v) { return typeof v !== 'number' || !isFinite(v) || v < 0; };
     if (!raw || !raw.machines || bad(raw.money) || bad(raw.ore) || bad(raw.steel)) return true;
     if (raw.version > 1 && !Array.isArray(raw.research)) return true;
+    if (raw.version > 3 && !goodContracts(raw.contracts)) return true;
     return MACHINE_IDS.some(function (id) { var m = raw.machines[id]; return !m || bad(m.count) || m.count < 1 || bad(m.level); });
   }
 
@@ -202,11 +341,21 @@
 
   function num(v, fallback) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, MAX_NUMBER) : fallback; }
 
+  // A contract is only taken over when every value fits; a half-read contract could pay too much.
+  function goodContracts(c) {
+    var ok = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= MAX_NUMBER; };
+    if (!c || !ok(c.points) || !ok(c.completed) || !ok(c.held) || RESERVE_SHARES.indexOf(c.reserve) === -1) return false;
+    var a = c.active;
+    if (a === null) return c.held === 0 && c.reserve === 0;
+    return !!a && CONTRACT_GOODS.indexOf(a.good) !== -1 && CONTRACT_SIZES.indexOf(a.size) !== -1 && ok(a.need) && a.need >= 1 && ok(a.reward) &&
+      ok(a.delivered) && a.delivered <= a.need && c.held <= (a.need - a.delivered) * (1 + 1e-9);
+  }
+
   // Reads a save. Returns null when the text is not a usable save, so the caller starts a new game.
   function deserialize(text, now) {
     var raw;
     try { raw = JSON.parse(text); } catch (e) { return null; }
-    if (!raw || typeof raw !== 'object' || [1, 2, SAVE_VERSION].indexOf(raw.version) === -1 || !raw.machines) return null;
+    if (!raw || typeof raw !== 'object' || [1, 2, 3, SAVE_VERSION].indexOf(raw.version) === -1 || !raw.machines) return null;
     var state = newState(now);
     state.money = num(raw.money, 0);
     state.ore = num(raw.ore, 0);
@@ -224,9 +373,10 @@
       var open = RESEARCH[id].requires.every(function (r) { return hasResearch(state, r); });
       if (saved.indexOf(id) !== -1 && open) state.research.push(id);
     });
+    if (goodContracts(raw.contracts)) state.contracts = JSON.parse(JSON.stringify(raw.contracts));
     // A clock set back must not hand out production: a save from the future counts as "just now".
     state.lastSeen = Math.min(num(raw.lastSeen, now), now);
-    if (raw.version < SAVE_VERSION) state.fromOldVersion = true;   // used up by applyOffline, never saved
+    if (raw.version < 3) state.fromOldVersion = true;   // used up by applyOffline, never saved
     return state;
   }
 
@@ -234,6 +384,9 @@
     VERSION: VERSION, SAVE_VERSION: SAVE_VERSION, ORE_PER_STEEL: ORE_PER_STEEL,
     STEEL_PRICE: STEEL_PRICE, MACHINES: MACHINES, MACHINE_IDS: MACHINE_IDS, RESEARCH: RESEARCH, RESEARCH_IDS: RESEARCH_IDS,
     hasResearch: hasResearch, researchSpeed: researchSpeed, steelPrice: steelPrice, researchStatus: researchStatus, buyResearch: buyResearch,
+    CONTRACTS: CONTRACTS, CONTRACT_SIZES: CONTRACT_SIZES, CONTRACT_GOODS: CONTRACT_GOODS, RESERVE_SHARES: RESERVE_SHARES,
+    contractsOpen: contractsOpen, contractRank: contractRank, contractOffer: contractOffer, acceptContract: acceptContract, setReserve: setReserve,
+    contractAvailable: contractAvailable, contractDone: contractDone, deliver: deliver, completeContract: completeContract, cancelContract: cancelContract,
     newState: newState, rate: rate, buyCost: buyCost, upgradeCost: upgradeCost, buy: buy, upgrade: upgrade,
     mineByHand: mineByHand, step: step, simulate: simulate, applyOffline: applyOffline, offlineCap: offlineCap, flows: flows,
     serialize: serialize, deserialize: deserialize, isDamaged: isDamaged

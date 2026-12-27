@@ -2,10 +2,10 @@
 (function () {
   'use strict';
   var G = window.GameCore;
-  // Since v0.5 the save has its own place. The save of an older version stays untouched in the old one, so
+  // Each save format has its own place. The save of an older version stays untouched in the old one, so
   // the older app version still finds it if it ever has to step in for a failed update.
-  var SAVE_KEY = 'endless-factory-save-3';
-  var OLD_SAVE_KEY = 'endless-factory-save';
+  var SAVE_KEY = 'endless-factory-save-4';
+  var OLD_SAVE_KEYS = ['endless-factory-save-3', 'endless-factory-save'];   // v0.5, then v0.1 to v0.4
   var AUTOSAVE_MS = 5000;
 
   var TEXT = {
@@ -16,7 +16,7 @@
 
   var RESEARCH_TEXT = {
     R00: { name: 'Forschungslabor', about: 'Ein eigenes Labor für deine Fabrik.',
-           effect: 'Schaltet Bergbau, Metallurgie und Handel frei. Ohne dich arbeitet die Fabrik bis zu 4 statt 2 Stunden weiter.' },
+           effect: 'Schaltet Bergbau, Metallurgie, Handel und Produktionsaufträge frei. Ohne dich arbeitet die Fabrik bis zu 4 statt 2 Stunden weiter.' },
     R01: { name: 'Bergbau', about: 'Bessere Bohrer für alle Bergwerke.',
            effect: 'Bergwerke fördern 50 % mehr Erz. Abbau von Hand bleibt bei +1 Erz.' },
     R02: { name: 'Metallurgie', about: 'Heißere Öfen, die schneller schmelzen.',
@@ -32,9 +32,13 @@
     R09: { name: 'Automatik', about: 'Die Fabrik steuert sich selbst.',
            effect: 'Alle Maschinen arbeiten 20 % schneller. Ohne dich arbeitet die Fabrik bis zu 8 Stunden weiter.' }
   };
+  var GOOD_TEXT = { ore: 'Erz', steel: 'Stahl' };
+  var SIZE_TEXT = { small: 'Kleiner Auftrag', medium: 'Mittlerer Auftrag', large: 'Großer Auftrag' };
+  var SHARE_TEXT = { 0: 'Nichts', 0.5: 'Hälfte', 1: 'Alles' };
   var STATUS_TEXT = { locked: 'Gesperrt', available: 'Verfügbar', poor: 'Nicht genug Geld', done: 'Erforscht' };
 
   var $ = function (id) { return document.getElementById(id); };
+  var shownGood = 'steel', completedAt = 0, offers = {}, shares = {};
   var state, lastTick, cards = {}, techs = {}, stages = {};
 
   // 1234 -> "1.234", 1500000 -> "1,5 Mio."
@@ -58,7 +62,7 @@
   // Keeps a copy of a save this version cannot read (completely). Earlier copies stay.
   function setAside(text) {
     try {
-      var key = OLD_SAVE_KEY + '-unreadable';
+      var key = 'endless-factory-save-unreadable';
       while (window.localStorage.getItem(key) !== null) { if (window.localStorage.getItem(key) === text) return; key += '+'; }
       window.localStorage.setItem(key, text);
     } catch (e) { /* no storage */ }
@@ -161,6 +165,98 @@
     });
   }
 
+  function el(tag, className, text) {
+    var e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function change(done) { if (done) { render(); save(); } }
+
+  function buildContracts() {
+    G.CONTRACT_SIZES.forEach(function (size) {
+      var card = el('article', 'tech offer');
+      card.id = 'offer-' + size;
+      card.innerHTML = '<div class="tech-head"><h3></h3><span class="badge available">Angebot</span></div>' +
+        '<dl><dt>Gebraucht</dt><dd class="need"></dd><dt>Im Lager</dt><dd class="have"></dd><dt>Belohnung</dt><dd class="reward"></dd><dt>Normal verkauft</dt><dd class="usual"></dd></dl>' +
+        '<button type="button" id="accept-' + size + '">Annehmen</button>';
+      card.querySelector('h3').textContent = SIZE_TEXT[size];
+      card.querySelector('button').onclick = function () {
+        // The second tap of a double tap on "Abschließen" must not accept the next contract.
+        if (Date.now() - completedAt > 600) change(G.acceptContract(state, shownGood, size));
+      };
+      $('offers').appendChild(card);
+      offers[size] = { need: card.querySelector('.need'), have: card.querySelector('.have'), reward: card.querySelector('.reward'), usual: card.querySelector('.usual') };
+    });
+    G.CONTRACT_GOODS.forEach(function (good) {
+      $('good-' + good).onclick = function () { shownGood = good; render(); };
+    });
+    G.RESERVE_SHARES.forEach(function (share) {
+      var b = el('button', '', SHARE_TEXT[share]);
+      b.type = 'button';
+      b.id = 'reserve-' + share * 100;
+      b.onclick = function () { change(G.setReserve(state, share)); };
+      $('reserve').appendChild(b);
+      shares[share] = b;
+    });
+    $('deliver').onclick = function () { change(G.deliver(state) > 0); };
+    $('complete').onclick = function () { completedAt = Date.now(); change(G.completeContract(state)); };
+    $('cancel').onclick = function () {
+      dialog('Auftrag abbrechen?', 'Alles, was du geliefert oder reserviert hast, kommt zurück ins Lager. Es kostet dich nichts.', 'Auftrag abbrechen',
+        function () { change(G.cancelContract(state)); }, true);
+    };
+  }
+
+  function renderContracts() {
+    var open = G.contractsOpen(state), c = state.contracts, a = c.active;
+    $('contracts-locked').hidden = open;
+    $('contracts-open').hidden = !open;
+    if (!open) return;
+    var rank = G.contractRank(state);
+    setText($('contract-rank'), 'Rang ' + rank.rank);
+    setText($('contract-points'), 'Noch ' + (rank.next - rank.points) + (rank.next - rank.points === 1 ? ' Punkt' : ' Punkte') + ' bis Rang ' + (rank.rank + 1) + '. Dein Rang bringt ' + Math.round(rank.bonus * 100) +
+      ' % mehr Belohnung (höchstens ' + Math.round(G.CONTRACTS.maxRankBonus * 100) + ' %).');
+    $('offer-area').hidden = !!a;
+    $('active').hidden = !a;
+    if (!a) {
+      G.CONTRACT_GOODS.forEach(function (good) { $('good-' + good).setAttribute('aria-pressed', String(good === shownGood)); });
+      G.CONTRACT_SIZES.forEach(function (size) {
+        var o = G.contractOffer(state, shownGood, size), t = offers[size];
+        setText(t.need, fmt(o.need) + ' ' + GOOD_TEXT[shownGood]);
+        setText(t.have, fmt(Math.floor(state[shownGood])) + ' ' + GOOD_TEXT[shownGood]);
+        setText(t.reward, fmt(o.reward) + ' Geld, ' + o.points + (o.points === 1 ? ' Punkt' : ' Punkte'));
+        setText(t.usual, (shownGood === 'ore' ? 'als Stahl ' : '') + fmt(o.usual) + ' Geld');
+      });
+      return;
+    }
+    var good = GOOD_TEXT[a.good], available = G.contractAvailable(state), done = G.contractDone(state), left = a.need - a.delivered;
+    var covered = available >= left;
+    setText($('active-title'), SIZE_TEXT[a.size] + ': ' + good);
+    setText($('active-status'), done ? 'Fertig' : covered ? 'Bereit zum Liefern' : 'Angenommen');
+    $('active-status').className = 'badge ' + (done ? 'done' : covered ? 'available' : 'poor');
+    setText($('active-need'), fmt(a.need) + ' ' + good);
+    setText($('active-have'), fmt(Math.floor(available)) + ' ' + good + (c.held > 0 ? ', davon ' + fmt(Math.floor(c.held)) + ' reserviert' : ''));
+    setText($('active-delivered'), fmt(Math.floor(a.delivered)) + ' ' + good);
+    setText($('active-reward'), fmt(a.reward) + ' Geld');
+    // Never shows 100 % before it is really done.
+    var percent = done ? 100 : Math.min(99, Math.floor(100 * a.delivered / a.need));
+    setText($('active-percent'), percent + ' % geliefert');
+    $('active-bar').value = percent;
+    $('reserve-area').hidden = done;
+    G.RESERVE_SHARES.forEach(function (share) { shares[share].setAttribute('aria-pressed', String(share === c.reserve)); });
+    setText($('reserve-text'), c.reserve === 0
+      ? (a.good === 'ore' ? 'Reserviertes Erz wird nicht geschmolzen' : 'Reservierter Stahl wird nicht verkauft') + '. Das füllt den Auftrag schneller, bringt bis dahin aber weniger Geld.'
+      : c.held >= left ? 'Es ist genug ' + good + ' reserviert. Alles Weitere läuft normal.'
+      : (c.reserve === 1 ? (a.good === 'ore' ? 'Alles neue ' : 'Aller neue ') : 'Die Hälfte vom neuen ') + good + ' wird für den Auftrag zurückgelegt. Bis dahin verdienst du weniger.');
+    $('deliver').hidden = done;
+    $('deliver').disabled = available < 1 && !covered;
+    setText($('deliver'), covered ? 'Alles liefern' : 'Liefern, was da ist');
+    $('complete').hidden = !done;
+    setText($('complete'), 'Abschließen: +' + fmt(a.reward) + ' Geld');
+    $('cancel').hidden = done;
+  }
+
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
 
   function render() {
@@ -195,6 +291,7 @@
       t.button.hidden = status === 'done';
       t.button.disabled = status !== 'available';
     });
+    renderContracts();
     Object.keys(stages).forEach(function (n) {
       var open = stages[n].requires.every(function (r) { return G.hasResearch(state, r); });
       stages[n].hint.hidden = open;
@@ -216,9 +313,10 @@
 
   function start(hot) {
     var now = Date.now();
-    var loaded = load([hot && hot.save, stored(SAVE_KEY), stored(OLD_SAVE_KEY)], now);
+    var loaded = load([hot && hot.save, stored(SAVE_KEY)].concat(OLD_SAVE_KEYS.map(stored)), now);
     state = loaded || G.newState(now);
     buildCards();
+    buildContracts();
     buildResearch();
     if (loaded) {
       var r = G.applyOffline(state, now);
