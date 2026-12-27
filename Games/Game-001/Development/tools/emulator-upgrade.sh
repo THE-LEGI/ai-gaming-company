@@ -13,7 +13,8 @@ adb install "$old"
 adb logcat -c
 start
 sleep 8
-wait_for 'Noch eins kaufen'; tap 'Noch eins kaufen'
+no_intro
+buy_mine
 wait_for '2 Stück'
 sleep 6
 adb shell am force-stop "$pkg"

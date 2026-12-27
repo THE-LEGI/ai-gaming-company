@@ -38,16 +38,22 @@ Since 0.6, opened by R00. Rules in `CONTRACTS` in `web/game-core.js`, formulas a
 
 Since 0.7. Stages and achievements in `COMPANY` and `ACHIEVEMENTS` in `web/game-core.js`, thresholds and simulation in [Company-v0.7](../Game-Design/Company-v0.7/README.md).
 
+## Screen
+
+Since 0.8. Pictures in `web/art.js`, screen in `web/ui.js`. Reasons and measurements in [Experience-v0.8](../Game-Design/Experience-v0.8/README.md).
+
 ## Layout
 
 | Path | Content |
 |---|---|
 | `web/game-core.js` | Game rules and save format. No screen code. |
 | `web/ui.js`, `web/index.html`, `web/style.css` | Screen, input, saving. |
+| `web/art.js` | All pictures, drawn as SVG in code. |
 | `tests/core.test.js` | Tests of the base rules. |
 | `tests/research.test.js` | Tests of the research rules and of loading old saves. |
 | `tests/contracts.test.js` | Tests of the contracts. |
 | `tests/company.test.js` | Tests of company stages and achievements. |
+| `tests/experience.check.js` | Browser check of sections, picture, messages, introduction, settings and small phones. |
 | `tests/ui.check.js` | Browser check of the real page (needs Playwright). |
 | `android/` | Android app that shows the `web` folder in a WebView. |
 | `tools/build-single.js` | Packs the game into one HTML file. |

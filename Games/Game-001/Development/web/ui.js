@@ -1,7 +1,7 @@
 // Endless Factory - screen, input, saving. The rules live in game-core.js.
 (function () {
   'use strict';
-  var G = window.GameCore;
+  var G = window.GameCore, Art = window.Art;
   // Each save format has its own place. The save of an older version stays untouched in the old one, so
   // the older app version still finds it if it ever has to step in for a failed update.
   var SAVE_KEY = 'endless-factory-save-5';
@@ -32,6 +32,16 @@
     R09: { name: 'Automatik', about: 'Die Fabrik steuert sich selbst.',
            effect: 'Alle Maschinen arbeiten 20 % schneller. Ohne dich arbeitet die Fabrik bis zu 8 Stunden weiter.' }
   };
+  var TABS = [['factory', 'Fabrik'], ['research', 'Forschung'], ['contracts', 'Aufträge'], ['company', 'Unternehmen']];
+  // The introduction: where it happens, what it points at, what it says. It never asks for a purchase.
+  var INTRO = [
+    { tab: 'factory', at: 'plant', title: 'Alles läuft von allein', text: 'Dein Bergwerk fördert Erz, auch wenn du nichts tust.' },
+    { tab: 'factory', at: 'station-smelter', title: 'Aus Erz wird Stahl', text: 'Der Schmelzofen macht aus 2 Erz 1 Stahl.' },
+    { tab: 'factory', at: 'station-depot', title: 'Aus Stahl wird Geld', text: 'Das Verkaufslager verkauft den Stahl. Dein Geld steht immer ganz oben.' },
+    { tab: 'factory', at: 'bottleneck', title: 'Der Engpass', text: 'Die langsamste Maschinenart bremst alle anderen. Hier steht, welche es gerade ist.' },
+    { tab: 'factory', at: 'buy-mine', title: 'Maschinen kaufen', text: 'Mit „Noch eins kaufen“ wächst deine Fabrik. Der Preis steht im Knopf. Du musst jetzt nichts kaufen.' },
+    { tab: 'research', at: 'tech-R00', title: 'Forschung', text: 'Spare 1.500 Geld für das Forschungslabor. Es öffnet weitere Forschungen und die Aufträge.' }
+  ];
   var GOOD_TEXT = { ore: 'Erz', steel: 'Stahl' };
   var SIZE_TEXT = { small: 'Kleiner Auftrag', medium: 'Mittlerer Auftrag', large: 'Großer Auftrag' };
   var SHARE_TEXT = { 0: 'Nichts', 0.5: 'Hälfte', 1: 'Alles' };
@@ -60,7 +70,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var shownGood = 'steel', completedAt = 0, offers = {}, shares = {};
-  var state, lastTick, cards = {}, techs = {}, stages = {};
+  var state, lastTick, cards = {}, techs = {}, stages = {}, stations = {};
+  var tab = 'factory', places = {}, tabButtons = {}, introStep = -1, toastTimer, shownStage = -1;
 
   // 1234 -> "1.234", 1500000 -> "1,5 Mio."
   function fmt(n) {
@@ -107,6 +118,46 @@
     }
   }
 
+  // Settings of this phone, apart from the save: calm (true, false or null = like the phone), intro ('offer' or 'done').
+  var SETTINGS_KEY = 'endless-factory-settings', settings = { calm: null, intro: 'done' };
+  var systemCalm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function loadSettings() {
+    try {
+      var raw = JSON.parse(stored(SETTINGS_KEY)) || {};
+      if (typeof raw.calm === 'boolean') settings.calm = raw.calm;
+      if (raw.intro === 'offer') settings.intro = 'offer';
+    } catch (e) { /* damaged settings: the normal ones */ }
+  }
+  function saveSettings() { try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* no storage */ } }
+  function isCalm() { return settings.calm === null ? systemCalm.matches : settings.calm; }
+  // Movement runs only when it is wanted and can be seen.
+  function applyMotion() {
+    $('calm').checked = isCalm();
+    document.body.classList.toggle('moves', !isCalm());
+    $('scene').classList.toggle('moving', !isCalm() && !document.hidden && tab === 'factory');
+  }
+
+  // A short line above the section buttons. It blocks nothing and goes away by itself.
+  function say(text, kind) {
+    var t = $('toast');
+    t.textContent = text;
+    t.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast ' + kind; }, kind === 'no' ? 3500 : 2200);
+  }
+  function mark(el) {
+    el.classList.remove('fresh');
+    void el.offsetWidth;   // starts the movement again
+    el.classList.add('fresh');
+    clearTimeout(el.freshTimer);
+    el.freshTimer = setTimeout(function () { el.classList.remove('fresh'); }, 900);
+  }
+  function block(button, blocked) { button.setAttribute('aria-disabled', String(blocked)); }
+  function tooLittle(cost) {
+    var missing = cost - state.money, perSecond = G.flows(state).moneyPerSecond, wait = missing / perSecond;
+    say('Dir fehlen noch ' + fmt(Math.ceil(missing)) + ' Geld.' + (perSecond > 0 && wait < 360000 ? ' Das dauert etwa ' + duration(Math.max(1, Math.ceil(wait))) : ''), 'no');
+  }
+
   function dialog(title, text, okLabel, onOk, withCancel) {
     $('dlg-title').textContent = title;
     $('dlg-text').textContent = text;
@@ -119,34 +170,130 @@
   }
 
   function buildCards() {
-    var chain = $('chain');
-    chain.textContent = '';
-    G.MACHINE_IDS.forEach(function (id, i) {
-      if (i > 0) {
-        var arrow = document.createElement('p');
-        arrow.className = 'arrow';
-        arrow.textContent = i === 1 ? '▼ Erz' : '▼ Stahl';
-        chain.appendChild(arrow);
-      }
-      var card = document.createElement('article');
-      card.className = 'machine';
+    G.MACHINE_IDS.forEach(function (id) {
+      var card = el('article', 'machine'), name = TEXT[id].name;
+      card.id = 'machine-' + id;
       card.innerHTML =
-        '<div class="machine-head"><h3></h3><span class="owned"></span></div>' +
-        '<p class="does"></p><span class="status"></span>' +
+        '<div class="machine-top">' + Art.machine(id) + '<div class="machine-info"><div class="machine-head"><h3></h3><span class="owned"></span></div>' +
+        '<p class="does"></p><p class="status"></p></div></div>' +
         '<div class="actions">' +
         '<button type="button" class="buy" id="buy-' + id + '"><span>Noch eins kaufen</span><small></small></button>' +
         '<button type="button" class="up" id="up-' + id + '"><span>Doppelt so schnell</span><small></small></button>' +
         '</div>';
-      card.querySelector('h3').textContent = TEXT[id].name;
-      card.querySelector('.buy').onclick = function () { if (G.buy(state, id)) { render(); save(); } };
-      card.querySelector('.up').onclick = function () { if (G.upgrade(state, id)) { render(); save(); } };
-      chain.appendChild(card);
+      card.querySelector('h3').textContent = name;
+      card.querySelector('.buy').onclick = function () {
+        if (!G.buy(state, id)) return tooLittle(G.buyCost(state, id));
+        done(card, name + ' gekauft. Du hast jetzt ' + state.machines[id].count + '.');
+      };
+      card.querySelector('.up').onclick = function () {
+        if (!G.upgrade(state, id)) return tooLittle(G.upgradeCost(state, id));
+        done(card, name + ' arbeitet jetzt doppelt so schnell.');
+      };
+      $('chain').appendChild(card);
       cards[id] = {
         owned: card.querySelector('.owned'), does: card.querySelector('.does'), status: card.querySelector('.status'),
         buy: card.querySelector('.buy'), buyCost: card.querySelector('.buy small'),
         up: card.querySelector('.up'), upCost: card.querySelector('.up small')
       };
+      var s = el('div', 'station');
+      s.id = 'station-' + id;
+      s.innerHTML = '<b></b><span class="count-of"></span><span class="flow"></span>';
+      $('stations').appendChild(s);
+      stations[id] = { box: s, name: s.querySelector('b'), count: s.querySelector('.count-of'), flow: s.querySelector('.flow') };
     });
+    $('money-icon').innerHTML = $('coin').innerHTML = Art.good('money');
+    G.CONTRACT_GOODS.forEach(function (good) {
+      $(good + '-icon').innerHTML = Art.good(good);
+      $('belt-' + good).firstChild.innerHTML = Art.strip(good);
+    });
+    $('wheel').innerHTML = Art.wheel();
+  }
+
+  // After every successful purchase: refresh, save, show where it happened and say it once.
+  function done(card, text) { render(); save(); mark(card); say(text, 'good'); }
+
+  function buildTabs() {
+    TABS.forEach(function (t) {
+      var b = el('button');
+      b.type = 'button';
+      b.id = 'tab-' + t[0];
+      b.innerHTML = Art.icon(Art.nav[t[0]]) + '<span></span><i class="lock" hidden>' + Art.icon(Art.nav.lock) + '</i><i class="mark" hidden>!</i>';
+      b.querySelector('span').textContent = t[1];
+      b.onclick = function () { stopIntro(); show(t[0]); };
+      $('tabs').appendChild(b);
+      tabButtons[t[0]] = { button: b, name: t[1], lock: b.querySelector('.lock'), mark: b.querySelector('.mark') };
+    });
+    $('to-research').onclick = function () { show('research'); };
+  }
+
+  // Opens a section. Each one remembers how far it was scrolled.
+  function show(next) {
+    places[tab] = $('scroll').scrollTop;
+    tab = next;
+    TABS.forEach(function (t) {
+      $('view-' + t[0]).hidden = t[0] !== tab;
+      if (t[0] === tab) tabButtons[t[0]].button.setAttribute('aria-current', 'page');
+      else tabButtons[t[0]].button.removeAttribute('aria-current');
+    });
+    applyMotion();
+    render();
+    $('scroll').scrollTop = places[tab] || 0;
+  }
+
+  function renderTabs() {
+    var c = state.contracts, note = function (id, text, locked) {
+      var t = tabButtons[id];
+      t.lock.hidden = !locked;
+      t.mark.hidden = !text;
+      t.button.setAttribute('aria-label', t.name + (locked ? ', gesperrt' : text ? ', ' + text : ''));
+    };
+    note('research', G.RESEARCH_IDS.some(function (id) { return G.researchStatus(state, id) === 'available'; }) ? 'Forschung verfügbar' : '');
+    note('contracts', c.active && G.contractDone(state) ? 'Auftrag fertig' : '', !G.contractsOpen(state));
+  }
+
+  // ---------- introduction ----------
+  function introShow(step) {
+    var old = document.querySelector('.pointed'), i = INTRO[step];
+    if (old) old.classList.remove('pointed');
+    introStep = step;
+    $('intro').hidden = false;
+    $('intro-offer').hidden = true;
+    if (tab !== i.tab) show(i.tab);
+    setText($('intro-count'), 'Schritt ' + (step + 1) + ' von ' + INTRO.length);
+    setText($('intro-title'), i.title);
+    setText($('intro-text'), i.text);
+    setText($('intro-next'), step === INTRO.length - 1 ? 'Fertig' : 'Weiter');
+    var target = $(i.at), box = $('scroll');
+    target.classList.add('pointed');
+    var gap = target.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTop += gap - Math.max(12, (box.clientHeight - target.offsetHeight) / 2);
+  }
+  function endOffer() { settings.intro = 'done'; saveSettings(); $('intro-offer').hidden = true; }
+  function stopIntro() {
+    if (introStep < 0) return;
+    var old = document.querySelector('.pointed');
+    if (old) old.classList.remove('pointed');
+    introStep = -1;
+    $('intro').hidden = true;
+  }
+  function buildIntro() {
+    $('intro-yes').onclick = $('intro-again').onclick = function () { $('menu').hidden = true; endOffer(); introShow(0); };
+    $('intro-no').onclick = endOffer;
+    $('intro-skip').onclick = stopIntro;
+    $('intro-next').onclick = function () {
+      if (introStep < INTRO.length - 1) return introShow(introStep + 1);
+      stopIntro();
+      show('factory');
+    };
+  }
+
+  function buildMenu() {
+    $('menu-open').onclick = function () { $('menu').hidden = false; $('menu-close').focus(); };
+    $('menu-close').onclick = function () { $('menu').hidden = true; $('menu-open').focus(); };
+    $('menu').onclick = function (e) { if (e.target === $('menu')) $('menu').hidden = true; };
+    $('calm').onchange = function () { settings.calm = $('calm').checked; saveSettings(); applyMotion(); };
+    var changed = function () { applyMotion(); };
+    if (systemCalm.addEventListener) systemCalm.addEventListener('change', changed);
   }
 
   function buildResearch() {
@@ -163,7 +310,7 @@
         part.querySelector('h3').textContent = 'Stufe ' + def.stage;
         part.querySelector('.hint').textContent = 'Öffnet sich nach: ' + def.requires.map(function (r) { return RESEARCH_TEXT[r].name; }).join(', ');
         list.appendChild(part);
-        stages[def.stage] = { requires: def.requires, hint: part.querySelector('.hint'), list: part.querySelector('.research-list') };
+        stages[def.stage] = { part: part, requires: def.requires, hint: part.querySelector('.hint'), list: part.querySelector('.research-list') };
       }
       var needs = def.requires.map(function (r) { return RESEARCH_TEXT[r].name; });
       var card = document.createElement('article');
@@ -180,7 +327,12 @@
       card.querySelector('.price').textContent = fmt(def.cost) + ' Geld';
       card.querySelector('.needs').textContent = needs.length === 0 ? 'Keine'
         : needs.length === 1 ? needs[0] : needs.slice(0, -1).join(', ') + ' und ' + needs[needs.length - 1];
-      card.querySelector('button').onclick = function () { if (G.buyResearch(state, id)) { render(); save(); } };
+      card.querySelector('button').onclick = function () {
+        if (G.buyResearch(state, id)) return done(card, text.name + ' ist erforscht.');
+        var open = def.requires.filter(function (r) { return !G.hasResearch(state, r); });
+        if (open.length) say('Erforsche zuerst: ' + open.map(function (r) { return RESEARCH_TEXT[r].name; }).join(', '), 'no');
+        else if (!G.hasResearch(state, id)) tooLittle(def.cost);
+      };
       stages[def.stage].list.appendChild(card);
       techs[id] = { card: card, badge: card.querySelector('.badge'), button: card.querySelector('button') };
     });
@@ -193,7 +345,7 @@
     return e;
   }
 
-  function change(done) { if (done) { render(); save(); } }
+  function change(ok, text) { if (ok) { render(); save(); if (text) { mark($('active')); say(text, 'good'); } } }
 
   function buildContracts() {
     G.CONTRACT_SIZES.forEach(function (size) {
@@ -205,7 +357,7 @@
       card.querySelector('h3').textContent = SIZE_TEXT[size];
       card.querySelector('button').onclick = function () {
         // The second tap of a double tap on "Abschließen" must not accept the next contract.
-        if (Date.now() - completedAt > 600) change(G.acceptContract(state, shownGood, size));
+        if (Date.now() - completedAt > 600) change(G.acceptContract(state, shownGood, size), 'Auftrag angenommen. Er läuft ohne Zeitlimit.');
       };
       $('offers').appendChild(card);
       offers[size] = { need: card.querySelector('.need'), have: card.querySelector('.have'), reward: card.querySelector('.reward'), usual: card.querySelector('.usual') };
@@ -221,11 +373,22 @@
       $('reserve').appendChild(b);
       shares[share] = b;
     });
-    $('deliver').onclick = function () { change(G.deliver(state) > 0); };
-    $('complete').onclick = function () { completedAt = Date.now(); change(G.completeContract(state)); };
+    $('deliver').onclick = function () {
+      var a = state.contracts.active, amount = $('deliver').getAttribute('aria-disabled') === 'true' ? 0 : G.deliver(state);
+      if (!(amount > 0)) return say('Es ist noch kein ' + GOOD_TEXT[a.good] + ' zum Liefern da.', 'no');
+      change(true, G.contractDone(state) ? 'Alles geliefert. Hol dir jetzt deine Belohnung.' : fmt(Math.floor(amount)) + ' ' + GOOD_TEXT[a.good] + ' geliefert.');
+    };
+    $('complete').onclick = function () {
+      var a = state.contracts.active;
+      completedAt = Date.now();
+      if (!G.completeContract(state)) return;
+      change(true);
+      $('scroll').scrollTop = 0;
+      say('Auftrag abgeschlossen: +' + fmt(a.reward) + ' Geld', 'good');
+    };
     $('cancel').onclick = function () {
       dialog('Auftrag abbrechen?', 'Alles, was du geliefert oder reserviert hast, kommt zurück ins Lager. Es kostet dich nichts.', 'Auftrag abbrechen',
-        function () { change(G.cancelContract(state)); }, true);
+        function () { change(G.cancelContract(state)); say('Auftrag abgebrochen. Du hast alles zurück.', 'good'); }, true);
     };
   }
 
@@ -271,7 +434,7 @@
       : c.held >= left ? 'Es ist genug ' + good + ' reserviert. Alles Weitere läuft normal.'
       : (c.reserve === 1 ? (a.good === 'ore' ? 'Alles neue ' : 'Aller neue ') : 'Die Hälfte vom neuen ') + good + ' wird für den Auftrag zurückgelegt. Bis dahin verdienst du weniger.');
     $('deliver').hidden = done;
-    $('deliver').disabled = available < 1 && !covered;
+    block($('deliver'), available < 1 && !covered);
     setText($('deliver'), covered ? 'Alles liefern' : 'Liefern, was da ist');
     $('complete').hidden = !done;
     setText($('complete'), 'Abschließen: +' + fmt(a.reward) + ' Geld');
@@ -301,7 +464,8 @@
   function buildCompany() {
     G.COMPANY.forEach(function (c) {
       var item = el('li');
-      item.appendChild(el('span', '', COMPANY_TEXT[c.id].name));
+      item.innerHTML = Art.stage(stageItems.length);
+      item.appendChild(el('span', '', COMPANY_TEXT[c.id].name.replace('Industrieunter', 'Industrie\u00adunter')));
       item.appendChild(el('span', 'count'));
       $('company-stages').appendChild(item);
       stageItems.push(item);
@@ -317,17 +481,16 @@
       achievementRows[a.id] = goalRow(list, ACHIEVEMENT_TEXT[a.id], NEED_TEXT[a.measure](fmt(a.goal)), a.goal);
       list.lastChild.id = 'achievement-' + a.id;
     });
-    $('company-open').onclick = function () { $('company').scrollIntoView(); };
     $('notice-ok').onclick = function () { G.stageSeen(state); render(); save(); };
   }
 
   function renderCompany() {
     var c = state.company, now = COMPANY_TEXT[G.COMPANY[c.stage].id], needs = G.stageNeeds(state), next = needs && COMPANY_TEXT[G.COMPANY[c.stage + 1].id];
-    setText($('company-open'), now.name);
     setText($('company-name'), now.name);
+    if ($('company-picture').stage !== c.stage) { $('company-picture').stage = c.stage; $('company-picture').innerHTML = Art.stage(c.stage); }
     setText($('company-about'), now.about);
     stageItems.forEach(function (item, i) {
-      item.className = i <= c.stage ? 'done' : '';
+      item.className = i === c.stage ? 'done now' : i < c.stage ? 'done' : '';
       setText(item.lastChild, i < c.stage ? '✓ Geschafft' : i === c.stage ? '✓ Jetzt' : 'Noch nicht');
     });
     setText($('company-next'), next ? 'Nächste Stufe: ' + next.name : 'Du hast die höchste Stufe erreicht.');
@@ -338,55 +501,98 @@
     (needs || []).forEach(function (n, i) { companyRows.rows[i](n.now, n.done); });
     G.ACHIEVEMENTS.forEach(function (a) { achievementRows[a.id](G.measure(state, a.measure), c.achievements.indexOf(a.id) !== -1); });
     setText($('achievement-count'), 'Erfolge: ' + c.achievements.length + ' von ' + G.ACHIEVEMENTS.length);
-    $('notice').hidden = c.seen >= c.stage;
-    setText($('notice-text'), 'Glückwunsch! Deine Firma ist jetzt: ' + now.name);
   }
 
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  // What the stock on top does right now, in words.
+  function trend(good, f) {
+    var perSecond = good === 'ore' ? f.oreMade - f.steelMade * G.ORE_PER_STEEL : f.steelMade - f.steelSold;
+    var most = good === 'ore' ? f.oreMade : Math.max(f.steelMade, f.steelSold);
+    if (perSecond > most * 1e-9) return '▲ ' + fmt(perSecond) + '/s';
+    if (perSecond < -most * 1e-9) return good === 'ore' ? '▼ in den Ofen' : '▼ wird verkauft';
+    return G.owned(state, good).total >= 1 ? '● bleibt gleich' : good === 'ore' ? '● in den Ofen' : '● wird verkauft';
+  }
 
   function render() {
     var f = G.flows(state);
     setText($('money'), fmt(Math.floor(state.money)));
     setText($('income'), fmt(f.moneyPerSecond));
-    // Reserved goods are still the player's: the stock on top counts them, so it keeps rising.
     G.CONTRACT_GOODS.forEach(function (good) {
-      var c = state.contracts, held = c.active && c.active.good === good ? c.held : 0;
-      setText($(good), fmt(Math.floor(state[good] + held)));
-      $(good + '-held').hidden = !(held >= 1);
-      setText($(good + '-held'), 'davon ' + fmt(Math.floor(held)) + ' reserviert');
+      var have = G.owned(state, good);
+      setText($(good), fmt(Math.floor(have.total)));
+      setText($(good + '-trend'), trend(good, f));
     });
+    var a = state.contracts.active, set = a ? G.owned(state, a.good).inContract : 0;
+    $('held').hidden = !(set >= 1);
+    if (set >= 1) setText($('held'), 'Davon für deinen Auftrag: ' + fmt(Math.floor(set)) + ' ' + GOOD_TEXT[a.good]);
+    var c = state.company;
+    $('notice').hidden = c.seen >= c.stage;
+    setText($('notice-text'), 'Glückwunsch! Deine Firma ist jetzt: ' + COMPANY_TEXT[G.COMPANY[c.stage].id].name);
+    renderTabs();
+    // Only the section that can be seen.
+    ({ factory: renderFactory, research: renderResearch, contracts: renderContracts, company: renderCompany })[tab](f);
+  }
+
+  // The picture shows the state and never changes it.
+  function renderFactory(f) {
+    var slow = G.bottleneck(state), c = state.contracts, a = c.active;
+    var flow = { mine: [f.oreMade, ' Erz'], smelter: [f.steelMade, ' Stahl'], depot: [f.moneyPerSecond, ' Geld'] };
     var status = {
       mine: ['Läuft', false],
-      smelter: f.smelterWaits ? ['Wartet auf Erz – mehr Bergwerke helfen', true] : ['Läuft', false],
-      depot: f.steelPilesUp ? ['Zu langsam – Stahl staut sich', true]
-        : f.depotWaits ? ['Wartet auf Stahl', true] : ['Läuft', false]
+      smelter: f.smelterWaits ? ['Wartet auf Erz', true] : ['Läuft', false],
+      depot: f.steelPilesUp ? ['Zu langsam, Stahl staut sich', true] : f.depotWaits ? ['Wartet auf Stahl', true] : ['Läuft', false]
     };
     G.MACHINE_IDS.forEach(function (id) {
-      var c = cards[id], m = state.machines[id];
-      setText(c.owned, m.count + ' Stück · Stufe ' + (m.level + 1));
-      setText(c.does, TEXT[id].does(G.rate(state, id)));
-      setText(c.status, status[id][0]);
-      c.status.classList.toggle('wait', status[id][1]);
-      var buyCost = G.buyCost(state, id), upCost = G.upgradeCost(state, id);
-      setText(c.buyCost, fmt(buyCost) + ' Geld');
-      setText(c.upCost, fmt(upCost) + ' Geld');
-      c.buy.disabled = state.money < buyCost;
-      c.up.disabled = state.money < upCost;
+      var card = cards[id], m = state.machines[id], s = stations[id], buyCost = G.buyCost(state, id), upCost = G.upgradeCost(state, id);
+      setText(card.owned, m.count + ' Stück · Stufe ' + (m.level + 1));
+      setText(card.does, TEXT[id].does(G.rate(state, id)));
+      setText(card.status, (status[id][1] ? '⚠ ' : '✓ ') + status[id][0]);
+      card.status.classList.toggle('wait', status[id][1]);
+      setText(card.buyCost, fmt(buyCost) + ' Geld');
+      setText(card.upCost, fmt(upCost) + ' Geld');
+      block(card.buy, state.money < buyCost);
+      block(card.up, state.money < upCost);
+      s.box.classList.toggle('is-slow', slow.indexOf(id) !== -1);
+      setText(s.name, TEXT[id].name);
+      setText(s.count, (slow.indexOf(id) !== -1 ? '⚠ ' : '') + '× ' + m.count.toLocaleString('de-DE'));
+      setText(s.flow, fmt(flow[id][0]) + flow[id][1] + '/s');
     });
+    setText($('bottleneck'), slow.length ? '⚠ Engpass: ' + slow.map(function (id) { return TEXT[id].name; }).join(' und ')
+      : '✓ Kein Engpass: alle gleich schnell');
+    $('scene-held').hidden = !(a && c.reserve);
+    if (a && c.reserve) setText($('scene-held'), 'Reserviert: ' + fmt(Math.floor(c.held)) + ' ' + GOOD_TEXT[a.good]);
+    var level = function (n) { return n < 5 ? '2.4s' : n < 1000 ? '1.5s' : '0.9s'; };
+    [['ore', f.steelMade * G.ORE_PER_STEEL], ['steel', f.steelSold]].forEach(function (b) {
+      var belt = $('belt-' + b[0]), beat = level(b[1]);
+      belt.classList.toggle('stopped', !(b[1] > 0));
+      if (belt.beat !== beat) { belt.beat = beat; belt.style.setProperty('--beat', beat); }
+    });
+    $('scene').classList.toggle('melting', f.steelMade > 0);
+    $('scene').classList.toggle('selling', f.steelSold > 0);
+    if (shownStage !== state.company.stage) {
+      shownStage = state.company.stage;
+      $('scenery').innerHTML = Art.factory(shownStage);
+      $('scene').setAttribute('data-stage', shownStage);
+      setText($('scene-stage'), COMPANY_TEXT[G.COMPANY[shownStage].id].name);
+    }
+  }
+
+  function renderResearch() {
     G.RESEARCH_IDS.forEach(function (id) {
       var t = techs[id], status = G.researchStatus(state, id);
       setText(t.badge, STATUS_TEXT[status]);
       t.badge.className = 'badge ' + status;
-      t.card.className = 'tech ' + status;
+      ['locked', 'available', 'poor', 'done'].forEach(function (s) { t.card.classList.toggle(s, s === status); });
       t.button.hidden = status === 'done';
-      t.button.disabled = status !== 'available';
+      block(t.button, status !== 'available');
     });
-    renderContracts();
-    renderCompany();
     Object.keys(stages).forEach(function (n) {
       var open = stages[n].requires.every(function (r) { return G.hasResearch(state, r); });
       stages[n].hint.hidden = open;
       stages[n].list.hidden = !open;
+      // Finished stages move to the end, so the next step is always on top.
+      stages[n].part.classList.toggle('finished', G.RESEARCH_IDS.every(function (id) { return G.RESEARCH[id].stage !== +n || G.hasResearch(state, id); }));
     });
     setText($('offline'), 'Ohne dich arbeitet die Fabrik bis zu ' + G.offlineCap(state) / 3600 + ' Stunden weiter.');
     setText($('research-progress'), state.research.length + '/' + G.RESEARCH_IDS.length + ' erforscht');
@@ -406,6 +612,12 @@
     var now = Date.now();
     var loaded = load([hot && hot.save, stored(SAVE_KEY)].concat(OLD_SAVE_KEYS.map(stored)), now);
     state = loaded || G.newState(now);
+    loadSettings();
+    if (!loaded && !stored(SETTINGS_KEY)) { settings.intro = 'offer'; saveSettings(); }   // new players only
+    buildTabs();
+    buildIntro();
+    buildMenu();
+    $('intro-offer').hidden = settings.intro !== 'offer';
     buildCards();
     buildContracts();
     buildResearch();
@@ -419,10 +631,10 @@
       }
     }
     lastTick = now;
-    render();
+    show('factory');
     setInterval(tick, 200);
     setInterval(save, AUTOSAVE_MS);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); else tick(); });
+    document.addEventListener('visibilitychange', function () { applyMotion(); if (document.hidden) save(); else tick(); });
     window.addEventListener('pagehide', save);
 
     $('tap').onclick = function () { G.mineByHand(state); render(); };
@@ -430,16 +642,19 @@
     // App versions up to 0.4 let the page run under the phone's own bars. Newer ones keep it clear of them.
     if (window.AndroidApp && window.innerHeight >= window.screen.height - 1) document.body.classList.add('under-bars');
     $('reset').onclick = function () {
+      $('menu').hidden = true;
+      stopIntro();
       dialog('Wirklich neu anfangen?', 'Dein ganzer Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen', function () {
         state = G.newState(Date.now());
-        render();
+        places = {};
+        show('factory');
         save();
       }, true);
     };
     // Only the Android app can update itself; it shows the answer in its own window.
     if (window.AndroidApp && window.AndroidApp.checkForUpdate) {
       $('update').hidden = false;
-      $('update').onclick = function () { save(); window.AndroidApp.checkForUpdate(); };
+      $('update').onclick = function () { $('menu').hidden = true; save(); window.AndroidApp.checkForUpdate(); };
     }
     // Tells the Android app that this version works; otherwise it goes back to the built-in one.
     if (window.AndroidApp && window.AndroidApp.started) window.AndroidApp.started();

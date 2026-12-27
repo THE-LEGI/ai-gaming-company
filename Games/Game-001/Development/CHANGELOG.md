@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8
+
+- New screen: four sections, balances always on top, picture of the factory (`web/art.js`), messages after every action, optional introduction, setting for less movement. Audit and measurements: `../Game-Design/Experience-v0.8/README.md`.
+- The stock on top also counts goods already delivered to an open contract and says why it rises or falls.
+- Rules, economy, save format (5) and the Android part are unchanged. Settings are stored apart from the save (`endless-factory-settings`).
+- The emulator check now plays: buy a machine, open all sections, restart.
+
 ## 0.7
 
 - Section "Unternehmen": four company stages and twelve achievements, without bonus. Thresholds: `../Game-Design/Company-v0.7/README.md`.

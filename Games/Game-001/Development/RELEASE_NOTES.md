@@ -1,9 +1,11 @@
-## Endless Factory 7
+## Endless Factory 8
 
-- Neu: Unternehmen. Entwickle deine Firma vom Kleinbetrieb über Fabrik und Industrieunternehmen bis zum Industrieimperium.
-- Neu: zwölf Erfolge. Sie bleiben für immer.
-- Was dein Spielstand schon beweist, bekommst du sofort.
-- Behoben: Oben im Lager zählt jetzt auch mit, was du für einen Auftrag reserviert hast.
+- Neues Aussehen: Du siehst deine Fabrik jetzt arbeiten. Mit jeder Firmenstufe wächst sie.
+- Vier Bereiche unten: Fabrik, Forschung, Aufträge, Unternehmen. Weniger Scrollen.
+- Der Engpass wird angezeigt: Du siehst sofort, welche Maschine bremst.
+- Das Spiel sagt dir nach jedem Kauf, was passiert ist, und wie viel Geld noch fehlt.
+- Erz und Stahl oben zählen weiter, auch wenn du für einen Auftrag lieferst.
+- Freiwillige Einführung und „Weniger Bewegung“ im Menü.
 - Dein Spielstand bleibt.
 
-Im Spiel auf „Nach Update suchen“ tippen genügt.
+„Nach Update suchen“ findest du ab jetzt oben rechts im Menü.

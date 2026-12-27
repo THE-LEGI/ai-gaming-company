@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '0.7';               // game version; the Android build and the release tag read it from this line
+  var VERSION = '0.8';               // game version; the Android build and the release tag read it from this line
   var SAVE_VERSION = 5;               // 1 = v0.1/v0.2, 2 = v0.3/v0.4 (R00-R04), 3 = v0.5 (R00-R09), 4 = v0.6 (contracts), 5 = with company; all are read
   var OFFLINE_START_HOURS = 2;        // offline production counts for at most this long; research raises it
   var OLD_OFFLINE_HOURS = 8;          // limit up to v0.4, still granted for the absence that ends with the update
@@ -398,6 +398,21 @@
     };
   }
 
+  // For the display only. The machine types that hold the whole chain back; empty when all three keep pace.
+  function bottleneck(state) {
+    var can = { mine: rate(state, 'mine') / ORE_PER_STEEL, smelter: rate(state, 'smelter'), depot: rate(state, 'depot') };
+    var least = Math.min(can.mine, can.smelter, can.depot), most = Math.max(can.mine, can.smelter, can.depot);
+    return most <= least * (1 + 1e-9) ? [] : MACHINE_IDS.filter(function (id) { return can[id] <= least * (1 + 1e-9); });
+  }
+
+  // For the display only. Everything the player owns of a good: stock, reserved, and what lies in the open contract.
+  // Goods for a contract count until it is completed, because cancelling gives them back.
+  function owned(state, good) {
+    var c = state.contracts, mine = c.active && c.active.good === good;
+    var set = mine ? c.held + c.active.delivered : 0;
+    return { total: state[good] + set, inContract: set };
+  }
+
   // True when deserialize has to replace a damaged value. The caller then keeps a copy of the original text.
   function isDamaged(text) {
     var raw;
@@ -472,6 +487,7 @@
     contractsOpen: contractsOpen, contractRank: contractRank, contractOffer: contractOffer, acceptContract: acceptContract, setReserve: setReserve,
     contractAvailable: contractAvailable, contractDone: contractDone, deliver: deliver, completeContract: completeContract, cancelContract: cancelContract,
     COMPANY: COMPANY, ACHIEVEMENTS: ACHIEVEMENTS, measure: measure, stageNeeds: stageNeeds, updateCompany: updateCompany, stageSeen: stageSeen,
+    bottleneck: bottleneck, owned: owned,
     newState: newState, rate: rate, buyCost: buyCost, upgradeCost: upgradeCost, buy: buy, upgrade: upgrade,
     mineByHand: mineByHand, step: step, simulate: simulate, applyOffline: applyOffline, offlineCap: offlineCap, flows: flows,
     serialize: serialize, deserialize: deserialize, isDamaged: isDamaged

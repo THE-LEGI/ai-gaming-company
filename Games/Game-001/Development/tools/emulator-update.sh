@@ -24,7 +24,8 @@ wait_for "Neue Version $want"
 tap 'Beim nächsten'
 wait_for 'Endless Factory 1'
 sleep 8
-wait_for 'Noch eins kaufen'; tap 'Noch eins kaufen'
+no_intro
+buy_mine
 wait_for '2 Stück'
 adb shell am force-stop "$pkg"
 start
@@ -38,8 +39,7 @@ start
 wait_for "Endless Factory $want"
 wait_for '2 Stück'
 echo '3. Button in the newest version: no update.'
-bottom() { local size w h; size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}; for _ in 1 2 3 4 5; do adb shell input swipe $((w / 2)) $((h * 4 / 5)) $((w / 2)) $((h / 5)) 200; done; sleep 1; }
-press_update() { bottom; wait_for 'Nach Update suchen'; tap 'Nach Update suchen'; }
+press_update() { wait_for 'Menü'; tap 'Menü'; wait_for 'Nach Update suchen'; tap 'Nach Update suchen'; }
 press_update
 wait_for 'Suche nicht möglich'
 tap 'OK'
@@ -57,7 +57,8 @@ start
 wait_for "Neue Version $want"
 tap 'Beim nächsten'
 sleep 8
-wait_for 'Noch eins kaufen'; tap 'Noch eins kaufen'
+no_intro
+buy_mine
 wait_for '2 Stück'
 press_update
 wait_for "Neue Version $want"

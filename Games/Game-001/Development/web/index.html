@@ -7,96 +7,147 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="app">
-  <div class="notice" id="notice" role="status" hidden>
-    <p id="notice-text"></p>
-    <button type="button" id="notice-ok">OK</button>
-  </div>
+<div class="app">
   <header class="top">
-    <div class="brand-row"><p class="brand" id="brand">Endless Factory</p><button class="link" type="button" id="company-open"></button></div>
-    <p class="money"><span id="money">0</span> <span class="unit">Geld</span></p>
-    <p class="income"><span id="income">0</span> Geld pro Sekunde</p>
+    <div class="brand-row"><p class="brand" id="brand">Endless Factory</p><button class="menu-button" type="button" id="menu-open">Menü</button></div>
+    <div class="money-row">
+      <p class="money"><span id="money-icon"></span><span id="money">0</span> <span class="unit">Geld</span></p>
+      <p class="income">+<span id="income">0</span>/Sek.</p>
+    </div>
+    <section class="stocks" aria-label="Lager">
+      <div class="stock"><div class="good"><span id="ore-icon"></span><span class="label">Erz</span></div><div><p class="value" id="ore">0</p><p class="label" id="ore-trend"></p></div></div>
+      <div class="stock"><div class="good"><span id="steel-icon"></span><span class="label">Stahl</span></div><div><p class="value" id="steel">0</p><p class="label" id="steel-trend"></p></div></div>
+    </section>
+    <p class="held" id="held" hidden></p>
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" id="notice-ok">OK</button>
+    </div>
   </header>
 
-  <section class="stocks" aria-label="Lager">
-    <div class="stock ore"><span class="label">Erz im Lager</span><span class="value" id="ore">0</span><span class="label" id="ore-held" hidden></span></div>
-    <div class="stock steel"><span class="label">Stahl im Lager</span><span class="value" id="steel">0</span><span class="label" id="steel-held" hidden></span></div>
-  </section>
-
-  <button class="tap" id="tap" type="button">Erz von Hand abbauen <span>+1 Erz</span></button>
-
-  <section class="chain" id="chain" aria-label="Produktionskette"></section>
-
-  <section class="research" id="contracts" aria-labelledby="contracts-title">
-    <div class="research-head">
-      <h2 id="contracts-title">Produktionsaufträge</h2>
-      <span class="progress" id="contract-rank"></span>
-    </div>
-    <p class="hint" id="contracts-locked">Öffnet sich nach: Forschungslabor</p>
-    <div class="stages" id="contracts-open" hidden>
-      <p class="hint">Freiwillig und ohne Zeitlimit: Liefere Erz oder Stahl und bekomme dafür Geld auf einmal. Was du lieferst, wird nicht mehr normal verkauft. Am meisten lohnt sich, was sich im Lager staut. Die Belohnung ist höher, wenn deine drei Maschinen gleich schnell sind.</p>
-      <p class="hint" id="contract-points"></p>
-      <div class="stages" id="offer-area">
-        <div class="choice" role="group" aria-label="Was willst du liefern?">
-          <button type="button" id="good-steel">Stahl</button><button type="button" id="good-ore">Erz</button>
-        </div>
-        <div class="research-list" id="offers"></div>
-      </div>
-      <article class="tech" id="active" hidden>
-        <div class="tech-head"><h3 id="active-title"></h3><span id="active-status" class="badge"></span></div>
-        <dl>
-          <dt>Gebraucht</dt><dd id="active-need"></dd>
-          <dt>Vorhanden</dt><dd id="active-have"></dd>
-          <dt>Geliefert</dt><dd id="active-delivered"></dd>
-          <dt>Belohnung</dt><dd id="active-reward"></dd>
-        </dl>
-        <progress id="active-bar" max="100" value="0" aria-labelledby="active-percent"></progress>
-        <p class="hint" id="active-percent"></p>
-        <div class="stages" id="reserve-area">
-          <p class="effect">Für den Auftrag reservieren:</p>
-          <div class="choice" id="reserve" role="group" aria-label="Für den Auftrag reservieren"></div>
-          <p class="hint" id="reserve-text"></p>
-        </div>
-        <button type="button" id="deliver"></button>
-        <button type="button" id="complete" hidden></button>
-        <button type="button" class="link" id="cancel">Auftrag abbrechen</button>
+  <main class="scroll" id="scroll">
+    <section class="view" id="view-factory" aria-label="Fabrik">
+      <article class="offer-intro" id="intro-offer" hidden>
+        <p>Neu hier? In 6 kurzen Schritten siehst du, wie deine Fabrik läuft.</p>
+        <div class="two"><button type="button" class="secondary" id="intro-no">Nein danke</button><button type="button" class="primary" id="intro-yes">Zeig es mir</button></div>
       </article>
+      <div class="plant" id="plant">
+        <div class="scene" id="scene" role="img" aria-label="Deine Fabrik: Bergwerk, Schmelzofen, Verkaufslager">
+          <div class="fill" id="scenery"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="smoke"></div><div class="smoke late"></div>
+          <div class="glow"></div>
+          <div class="belt" id="belt-ore"><div class="strip"></div></div>
+          <div class="belt" id="belt-steel"><div class="strip"></div></div>
+          <div class="coin" id="coin"></div>
+          <span class="stage-name" id="scene-stage"></span>
+        </div>
+        <div class="stations" id="stations"></div>
+        <p class="bottleneck" id="bottleneck"></p>
+        <p class="bottleneck" id="scene-held" hidden></p>
+      </div>
+      <button class="tap" id="tap" type="button">Erz von Hand abbauen <span>+1 Erz</span></button>
+      <div class="chain" id="chain"></div>
+    </section>
+
+    <section class="view" id="view-research" aria-labelledby="research-title" hidden>
+      <div class="view-head">
+        <h2 id="research-title">Forschung</h2>
+        <span class="progress" id="research-progress">0/10 erforscht</span>
+      </div>
+      <p class="hint">Jede Forschung kaufst du einmal. Sie bleibt für immer. <span id="offline"></span></p>
+      <div class="stages" id="research"></div>
+    </section>
+
+    <section class="view" id="view-contracts" aria-labelledby="contracts-title" hidden>
+      <div class="view-head">
+        <h2 id="contracts-title">Produktionsaufträge</h2>
+        <span class="progress" id="contract-rank"></span>
+      </div>
+      <article class="tech locked" id="contracts-locked">
+        <h3>Noch gesperrt</h3>
+        <p class="hint">Öffnet sich nach: Forschungslabor. Danach kannst du Erz oder Stahl liefern und bekommst dafür Geld auf einmal.</p>
+        <button type="button" id="to-research">Zur Forschung</button>
+      </article>
+      <div class="stages" id="contracts-open" hidden>
+        <article class="tech" id="active" hidden>
+          <div class="tech-head"><h3 id="active-title"></h3><span id="active-status" class="badge"></span></div>
+          <dl>
+            <dt>Gebraucht</dt><dd id="active-need"></dd>
+            <dt>Vorhanden</dt><dd id="active-have"></dd>
+            <dt>Geliefert</dt><dd id="active-delivered"></dd>
+            <dt>Belohnung</dt><dd id="active-reward"></dd>
+          </dl>
+          <progress id="active-bar" max="100" value="0" aria-labelledby="active-percent"></progress>
+          <p class="hint" id="active-percent"></p>
+          <div class="stages" id="reserve-area">
+            <p class="effect">Für den Auftrag reservieren:</p>
+            <div class="choice" id="reserve" role="group" aria-label="Für den Auftrag reservieren"></div>
+            <p class="hint" id="reserve-text"></p>
+          </div>
+          <button type="button" id="deliver"></button>
+          <button type="button" id="complete" hidden></button>
+          <button type="button" class="link" id="cancel">Auftrag abbrechen</button>
+        </article>
+        <div class="stages" id="offer-area">
+          <p class="hint">Freiwillig und ohne Zeitlimit. Was willst du liefern?</p>
+          <div class="choice" role="group" aria-label="Was willst du liefern?">
+            <button type="button" id="good-steel">Stahl</button><button type="button" id="good-ore">Erz</button>
+          </div>
+          <div class="research-list" id="offers"></div>
+        </div>
+        <p class="hint" id="contract-points"></p>
+        <details class="tech">
+          <summary>Wann lohnt sich ein Auftrag?</summary>
+          <p class="hint">Was du lieferst, wird nicht mehr normal verkauft. Am meisten lohnt sich, was sich im Lager staut. Die Belohnung ist höher, wenn deine drei Maschinen gleich schnell sind.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="view" id="view-company" aria-labelledby="company-title" hidden>
+      <h2 id="company-title">Unternehmen</h2>
+      <article class="tech picture-card">
+        <div id="company-picture"></div>
+        <h3 id="company-name"></h3>
+        <p class="about" id="company-about"></p>
+        <ol class="company-stages" id="company-stages"></ol>
+        <p class="hint">Das Bild zeigt deine Firmenstufe. Auf die Produktion hat es keinen Einfluss.</p>
+      </article>
+      <article class="tech">
+        <h3 id="company-next"></h3>
+        <ul class="goals" id="company-needs"></ul>
+      </article>
+      <details class="tech" id="achievement-box">
+        <summary id="achievement-count"></summary>
+        <p class="hint">Erfolge bleiben für immer. Sie bringen keinen Bonus.</p>
+        <div class="stages" id="achievements"></div>
+      </details>
+    </section>
+  </main>
+
+  <div class="dock">
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <div class="intro" id="intro" role="region" aria-label="Einführung" hidden>
+      <p class="hint" id="intro-count"></p>
+      <h3 id="intro-title"></h3>
+      <p id="intro-text"></p>
+      <div class="two"><button type="button" class="secondary" id="intro-skip">Überspringen</button><button type="button" class="primary" id="intro-next">Weiter</button></div>
     </div>
-  </section>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
+</div>
 
-  <section class="research" aria-labelledby="research-title">
-    <div class="research-head">
-      <h2 id="research-title">Forschung</h2>
-      <span class="progress" id="research-progress">0/10 erforscht</span>
-    </div>
-    <p class="hint">Jede Forschung kaufst du einmal. Sie bleibt für immer. <span id="offline"></span></p>
-    <div class="stages" id="research"></div>
-  </section>
-
-  <section class="research" id="company" aria-labelledby="company-title">
-    <h2 id="company-title">Unternehmen</h2>
-    <article class="tech">
-      <h3 id="company-name"></h3>
-      <p class="about" id="company-about"></p>
-      <ol class="company-stages" id="company-stages"></ol>
-    </article>
-    <article class="tech">
-      <h3 id="company-next"></h3>
-      <ul class="goals" id="company-needs"></ul>
-    </article>
-    <details class="tech">
-      <summary id="achievement-count"></summary>
-      <p class="hint">Erfolge bleiben für immer. Sie bringen keinen Bonus.</p>
-      <div class="stages" id="achievements"></div>
-    </details>
-  </section>
-
-  <footer class="foot">
-    <span id="saved">Noch nicht gespeichert</span>
-    <button class="link" id="update" type="button" hidden>Nach Update suchen</button>
-    <button class="link" id="reset" type="button">Neu anfangen</button>
-  </footer>
-</main>
+<div class="overlay" id="menu" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <h2 id="menu-title">Menü</h2>
+    <button class="secondary" id="update" type="button" hidden>Nach Update suchen</button>
+    <button class="secondary" id="intro-again" type="button">Einführung zeigen</button>
+    <label class="switch"><input type="checkbox" id="calm"> <span>Weniger Bewegung<small>Bilder stehen still. Schont auch den Akku.</small></span></label>
+    <button class="secondary danger" id="reset" type="button">Neu anfangen</button>
+    <p class="hint" id="saved">Noch nicht gespeichert</p>
+    <button class="primary" id="menu-close" type="button">Schließen</button>
+  </div>
+</div>
 
 <div class="overlay" id="overlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
@@ -110,6 +161,7 @@
 </div>
 
 <script src="game-core.js"></script>
+<script src="art.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
