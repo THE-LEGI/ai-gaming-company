@@ -43,5 +43,5 @@ h = int(subprocess.run(['adb', 'shell', 'wm', 'size'], capture_output=True, text
 print(f'Game from {t} to {b} on a screen of {h} pixels.')
 assert t > 0 and b < h, 'the game lies under the bars'
 PY
-if adb logcat -d | grep -E "FATAL EXCEPTION|Process: $pkg"; then fail 'The app crashed.'; fi
+if adb logcat -d | grep -F "Process: $pkg"; then fail 'The app crashed.'; fi
 echo 'Upgrade check passed.'

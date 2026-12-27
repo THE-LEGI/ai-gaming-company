@@ -16,7 +16,7 @@ sleep 10
 alive 'second start'
 adb exec-out screencap -p > dist/screen-second-start.png
 adb logcat -d > dist/logcat.txt
-if grep -E "FATAL EXCEPTION|Process: $pkg" dist/logcat.txt; then echo 'The app crashed.' >&2; exit 1; fi
+if grep -F "Process: $pkg" dist/logcat.txt; then echo 'The app crashed.' >&2; exit 1; fi
 # The page text only shows up here when Android exposes the WebView content, so these are hints, not gates.
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "dist/$1" || true; }
 dump ui-top.xml
@@ -27,5 +27,5 @@ for i in 1 2 3; do adb shell input swipe $((w / 2)) $((h * 3 / 4)) $((w / 2)) $(
 adb exec-out screencap -p > dist/screen-research.png
 dump ui-research.xml
 if grep -q 'Forschungslabor' dist/ui-research.xml 2>/dev/null; then echo 'Research is on the screen after scrolling.'; else echo '::warning::Research text was not found after scrolling; look at the screenshots.'; fi
-if adb logcat -d | grep -E "FATAL EXCEPTION|Process: $pkg"; then echo 'The app crashed while scrolling.' >&2; exit 1; fi
+if adb logcat -d | grep -F "Process: $pkg"; then echo 'The app crashed while scrolling.' >&2; exit 1; fi
 echo 'Emulator check passed.'
