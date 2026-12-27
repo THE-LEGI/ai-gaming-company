@@ -1,4 +1,4 @@
-## Endless Factory 0.4
+## Endless Factory 0.5
 
 - Das Spiel aktualisiert sich ab jetzt selbst. Beim Öffnen lädt es neue Versionen, wenn du Internet hast.
 - Dafür braucht die App Internetzugriff. Spielen geht weiter ohne Internet.

@@ -125,7 +125,7 @@ If the owner wants a smaller step first: model B, knowing that the second half h
 
 ## 7. Proposed implementation specification
 
-**Version number:** the label 0.4 is already used in the code by the unpublished self-update version of the app. This economy should therefore be 0.5, or both are published together as 0.4. Owner decision.
+**Version number:** 0.4 and 0.5 are taken by the self-update of the app (no gameplay change). This economy is therefore 0.6.
 
 1. Machine prices as in section 2, column "C and D".
 2. Research R00–R09 as in section 2, column D. Definitions stay in `RESEARCH` in `web/game-core.js`; price bonuses add up (4, 6, 12).
@@ -151,7 +151,7 @@ Income never drops, because every bonus is at least as large as before. Further 
 **Migration**
 - Raise the save format to 3. Read formats 1, 2 and 3.
 - Keep money, stocks, machines, upgrades and bought R00–R04. No refund, no extra charge. R05–R09 start as not bought.
-- A version that cannot read a save must set it aside instead of overwriting it. This is already in the unpublished self-update version.
+- A version that cannot read a save must set it aside instead of overwriting it. This is in the game since 0.4.
 
 **Tests to add**
 1. Every price and effect of section 2.
