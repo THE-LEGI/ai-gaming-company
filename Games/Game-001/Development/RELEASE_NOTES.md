@@ -1,9 +1,6 @@
-## Endless Factory 6
+## Endless Factory 7
 
-- Neu: Produktionsaufträge. Liefere Erz oder Stahl und bekomme dafür Geld auf einmal. Sie öffnen sich mit dem Forschungslabor.
-- Freiwillig, ohne Zeitlimit und ohne Strafe. Du kannst jederzeit abbrechen und bekommst alles zurück.
-- Du kannst Material für einen Auftrag reservieren: nichts, die Hälfte oder alles.
-- Mit jedem Auftrag steigt dein Rang. Er bringt bis zu 10 % mehr Belohnung.
+- Behoben: Oben im Lager zählt jetzt auch Erz und Stahl mit, die du für einen Auftrag reserviert hast. Darunter steht, wie viel reserviert ist.
 - Dein Spielstand bleibt.
 
 Im Spiel auf „Nach Update suchen“ tippen genügt.

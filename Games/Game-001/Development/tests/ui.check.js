@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   // 1. A new game produces by itself.
   await page.goto(url);
   assert.equal(await page.isVisible('#overlay'), false);
-  assert.match(await page.textContent('#brand'), /^Endless Factory 6$/);
+  assert.match(await page.textContent('#brand'), /^Endless Factory 7$/);
   await page.waitForTimeout(3200);
   assert.ok(await money() >= 5, 'money rises without input');
 
@@ -149,9 +149,18 @@ const { chromium } = require('playwright');
   await page.click('#reserve-100');
   assert.match(await page.textContent('#active-have'), /davon \d+ reserviert/);
   assert.equal(await page.textContent('#income'), '0', 'all steel is held back');
+  // The stock on top counts reserved steel and keeps rising.
+  const onTop = async () => Number(await page.textContent('#steel'));
+  const first = await onTop();
+  assert.ok(first >= 40, 'reserved steel is counted: ' + first);
+  await page.waitForTimeout(2500);
+  assert.ok(await onTop() >= first + 2, 'and keeps rising');
+  assert.match(await page.textContent('#steel-held'), /^davon \d+ reserviert$/);
+  if (process.argv[7]) await page.screenshot({ path: process.argv[7] });
   if (process.argv[5]) await page.locator('#contracts').screenshot({ path: process.argv[5] });
   await page.click('#reserve-0');
   assert.doesNotMatch(await page.textContent('#active-have'), /reserviert/);
+  assert.equal(await page.isVisible('#steel-held'), false);
   await page.click('#reserve-50');
   await page.click('#deliver');
   assert.match(await page.textContent('#active-percent'), /^3\d % geliefert$/);

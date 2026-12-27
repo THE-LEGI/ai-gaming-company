@@ -36,6 +36,7 @@ button:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
 .stock.ore { border-left-color: var(--ore); }
 .stock.steel { border-left-color: var(--steel); }
 .stock .label { font-size: 13px; color: var(--muted); }
+.stock .label[hidden] { display: none; }
 .stock .value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .tap { background: var(--ore); color: #24160c; font-weight: 700; padding: 14px; display: flex; justify-content: space-between; align-items: center; }

@@ -263,8 +263,13 @@
     var f = G.flows(state);
     setText($('money'), fmt(Math.floor(state.money)));
     setText($('income'), fmt(f.moneyPerSecond));
-    setText($('ore'), fmt(Math.floor(state.ore)));
-    setText($('steel'), fmt(Math.floor(state.steel)));
+    // Reserved goods are still the player's: the stock on top counts them, so it keeps rising.
+    G.CONTRACT_GOODS.forEach(function (good) {
+      var c = state.contracts, held = c.active && c.active.good === good ? c.held : 0;
+      setText($(good), fmt(Math.floor(state[good] + held)));
+      $(good + '-held').hidden = !(held >= 1);
+      setText($(good + '-held'), 'davon ' + fmt(Math.floor(held)) + ' reserviert');
+    });
     var status = {
       mine: ['Läuft', false],
       smelter: f.smelterWaits ? ['Wartet auf Erz – mehr Bergwerke helfen', true] : ['Läuft', false],

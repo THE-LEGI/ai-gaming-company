@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '0.6';               // game version; the Android build and the release tag read it from this line
+  var VERSION = '0.7';               // game version; the Android build and the release tag read it from this line
   var SAVE_VERSION = 4;               // 1 = v0.1/v0.2, 2 = v0.3/v0.4 (R00-R04), 3 = v0.5 (R00-R09), 4 = with contracts; all are read
   var OFFLINE_START_HOURS = 2;        // offline production counts for at most this long; research raises it
   var OLD_OFFLINE_HOURS = 8;          // limit up to v0.4, still granted for the absence that ends with the update

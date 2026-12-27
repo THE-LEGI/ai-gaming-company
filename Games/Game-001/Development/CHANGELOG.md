@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7
+
+- The stock on top now counts goods reserved for a contract and says how many are reserved. Before, it stayed at 0 while everything was reserved.
+- Rules and economy are unchanged.
+
 ## 0.6
 
 - Production contracts: ore or steel, three sizes, reservation, ranks. Formulas: `../Game-Design/Contracts-v0.6/README.md`.
