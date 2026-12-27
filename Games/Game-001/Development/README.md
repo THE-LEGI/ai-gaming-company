@@ -10,7 +10,7 @@ Prototype of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.md).
 - Research (since 0.3): five permanent one-time purchases, see below.
 - Autosave every 5 seconds, after each purchase and when the app goes to the background.
 - Offline production, counted for at most 8 hours.
-- No server, no permissions, no ads, no purchases.
+- No server, no ads, no purchases. Internet only for updates.
 - Interface text is German only.
 
 ## Research
@@ -48,6 +48,7 @@ All balance numbers are at the top of `web/game-core.js`.
 
 ```
 node --test tests/core.test.js tests/research.test.js
+bash tests/gamefile.sh
 node tests/ui.check.js
 node tools/simulate-economy.js
 cd android && ./gradlew assembleRelease     # needs JDK 17, Android SDK 35, ANDROID_HOME set
@@ -62,6 +63,9 @@ The game also runs by opening `web/index.html` in a browser.
 - Every push to `main` that touches this folder runs the workflow `Endless Factory build`: rule tests, release build, signing, start in an Android emulator.
 - When `VERSION` is higher than the last published one, the workflow publishes the release `endless-factory-v<version>` with the file `EndlessFactory.apk`. Player-facing notes come from `RELEASE_NOTES.md`.
 - Fixed download link for the newest version: https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
+- The app updates itself since 0.4: on opening (at most every 10 minutes) it loads `EndlessFactory.game` from the newest release. That is the whole game as one page, signed by `tools/pack-game.sh`. The player starts it at once or gets it at the next opening.
+- A new APK is only needed when the Android part changes. Raise `GameFile.SHELL` and the shell number in `tools/pack-game.sh` only when a page relies on something new in the app; older apps then keep their version.
+- After each publish the job `update-check` lets an app labelled 0.1 update itself in an emulator and checks that the save stays.
 - That link follows the newest release of the whole repository. When a second game publishes releases here, each game needs its own link or repository.
 
 ## Signing
@@ -75,5 +79,6 @@ The game also runs by opening `web/index.html` in a browser.
 ## Known limits
 
 - The emulator check proves that the app installs, starts twice and does not crash. Touch feel and readability need a real phone.
-- The app asks for no permission and has no update function of its own; `tools/sign-apk.sh` fails if a permission appears.
+- The only permission is internet access, for updates; `tools/sign-apk.sh` fails if another one appears.
+- Players on 0.3 or older must install 0.4 by hand once.
 - The app id `com.thelegi.endlessfactory` can still be changed. It becomes permanent with the first store release.

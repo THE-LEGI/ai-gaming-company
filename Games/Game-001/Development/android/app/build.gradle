@@ -9,6 +9,8 @@ android {
     buildToolsVersion '35.0.0'
     // The game itself is the web folder; the app only shows it.
     sourceSets.main.assets.srcDir('../../web')
+    // The public certificate that downloaded game versions are checked against.
+    sourceSets.main.assets.srcDir('../signing')
     defaultConfig {
         applicationId 'com.thelegi.endlessfactory'
         minSdk 24

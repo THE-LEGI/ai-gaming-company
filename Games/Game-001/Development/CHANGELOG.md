@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4
+
+- The app fetches new game versions by itself (`GameUpdates.java`). They are signed with the owner's key; the app refuses anything else and falls back to the built-in version when a downloaded one does not start.
+- The app now needs the internet permission, for this only. The game still works offline.
+- A save that cannot be read is set aside instead of being overwritten.
+- No gameplay change.
+
 ## 0.3
 
 - Added the research system: five permanent one-time purchases (R00 laboratory, R01 mining, R02 metallurgy, R03 trade, R04 industrialisation) with prerequisites.

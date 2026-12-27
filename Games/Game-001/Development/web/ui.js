@@ -175,6 +175,8 @@
     var now = Date.now();
     var text = hot && hot.save ? hot.save : readSave();
     var loaded = text ? G.deserialize(text, now) : null;
+    // A save this version cannot read is set aside, not overwritten.
+    if (text && !loaded) { try { window.localStorage.setItem(SAVE_KEY + '-unreadable', text); } catch (e) { /* no storage */ } }
     state = loaded || G.newState(now);
     buildCards();
     buildResearch();
@@ -202,6 +204,8 @@
         save();
       }, true);
     };
+    // Tells the Android app that this version works; otherwise it goes back to the built-in one.
+    if (window.AndroidApp && window.AndroidApp.started) window.AndroidApp.started();
   }
 
   // Inside a Claude page a new version reloads the page; this hands the running game over to it.

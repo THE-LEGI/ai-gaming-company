@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Signs the built app and writes dist/EndlessFactory.apk.
+# Signs the built app and the update file: dist/EndlessFactory.apk and dist/EndlessFactory.game.
 # With ENDLESS_FACTORY_SIGNING_KEY set (the owner's private key, base64): the real, installable-as-update app.
 # Without it: a throwaway key, good for the emulator test only. Such a file is never published.
 set -euo pipefail
@@ -35,10 +35,12 @@ actual=$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}' dist/si
 badging=$("$tools/aapt2" dump badging "$tmp/signed.apk")
 if grep -q '^application-debuggable' <<<"$badging"; then echo 'Refusing a debuggable app.' >&2; exit 1; fi
 grep -q "versionName='$version'" <<<"$badging" || { echo 'App version differs from web/game-core.js.' >&2; exit 1; }
-if grep -q '^uses-permission' <<<"$badging"; then echo 'The app must not ask for any permission.' >&2; exit 1; fi
+if grep '^uses-permission' <<<"$badging" | grep -qv "name='android.permission.INTERNET'"; then echo 'The app may ask for internet access only.' >&2; exit 1; fi
 chmod 644 "$tmp/signed.apk"
 mv "$tmp/signed.apk" dist/EndlessFactory.apk
-(cd dist && sha256sum EndlessFactory.apk > SHA256SUMS.txt)
+bash tools/pack-game.sh "$tmp/key.pk8" dist/EndlessFactory.game
+chmod 644 dist/EndlessFactory.game
+(cd dist && sha256sum EndlessFactory.apk EndlessFactory.game > SHA256SUMS.txt)
 echo "$version" > dist/VERSION
 echo "$signed" > dist/SIGNED_BY
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then { echo "signed=$signed"; echo "version=$version"; } >> "$GITHUB_OUTPUT"; fi

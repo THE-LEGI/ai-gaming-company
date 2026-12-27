@@ -31,6 +31,8 @@ jobs:
         run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
       - name: Test the game rules
         run: node --test tests/core.test.js tests/research.test.js
+      - name: Test the check of downloaded versions
+        run: bash tests/gamefile.sh
       - name: Build the app
         run: cd android && ./gradlew --no-daemon assembleRelease
       - name: Sign the app
@@ -98,5 +100,52 @@ jobs:
             echo "::notice::Version $VERSION is already published. Raise VERSION in web/game-core.js to publish a new one."
             exit 0
           fi
-          gh release create "$tag" dist/EndlessFactory.apk dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "$tag" dist/EndlessFactory.apk dist/EndlessFactory.game dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Endless Factory $VERSION" --notes-file Games/Game-001/Development/RELEASE_NOTES.md --latest
+
+  # Afterwards: does an older app really fetch what was just published?
+  update-check:
+    needs: [build, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Games/Game-001/Development
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the same app as version 0.1
+        env:
+          ENDLESS_FACTORY_SIGNING_KEY: ${{ secrets.ENDLESS_FACTORY_SIGNING_KEY }}
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          sed -i "s/var VERSION = '[0-9.]*'/var VERSION = '0.1'/" web/game-core.js
+          (cd android && ./gradlew --no-daemon assembleRelease)
+          bash tools/sign-apk.sh
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Let the old app update itself in an Android emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          working-directory: Games/Game-001/Development
+          script: bash tools/emulator-update.sh ${{ needs.build.outputs.version }}
+      - name: Keep the test pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-check
+          path: |
+            Games/Game-001/Development/dist/*.png
+            Games/Game-001/Development/dist/*.txt
+            Games/Game-001/Development/dist/ui.xml
+          if-no-files-found: warn
+          retention-days: 14
