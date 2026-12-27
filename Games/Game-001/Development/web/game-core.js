@@ -6,7 +6,7 @@
   'use strict';
 
   var VERSION = '0.7';               // game version; the Android build and the release tag read it from this line
-  var SAVE_VERSION = 4;               // 1 = v0.1/v0.2, 2 = v0.3/v0.4 (R00-R04), 3 = v0.5 (R00-R09), 4 = with contracts; all are read
+  var SAVE_VERSION = 5;               // 1 = v0.1/v0.2, 2 = v0.3/v0.4 (R00-R04), 3 = v0.5 (R00-R09), 4 = v0.6 (contracts), 5 = with company; all are read
   var OFFLINE_START_HOURS = 2;        // offline production counts for at most this long; research raises it
   var OLD_OFFLINE_HOURS = 8;          // limit up to v0.4, still granted for the absence that ends with the update
   var MAX_NUMBER = 1e300;             // money and stocks stop here, so they never become "infinite"
@@ -64,6 +64,33 @@
 
   function noContracts() { return { active: null, reserve: 0, held: 0, points: 0, completed: 0 }; }
 
+  // Company stages: earned for good, one after the other, free of charge. Contracts are never needed.
+  // earned = money earned in total, each = machines of every type, flow = steel per second the whole chain can carry.
+  var COMPANY = [
+    { id: 'C01', needs: {} },
+    { id: 'C02', needs: { earned: 50000, each: 10, flow: 50 } },
+    { id: 'C03', needs: { earned: 150e6, each: 45, flow: 25000, research: 5 } },
+    { id: 'C04', needs: { earned: 15e9, each: 75, flow: 400000, research: 10 } }
+  ];
+  // Achievements: earned for good, no bonus. "steelMade" is counted since v0.7 only.
+  var ACHIEVEMENTS = [
+    { id: 'F1', group: 'finance',    measure: 'earned',    goal: 10000 },
+    { id: 'F2', group: 'finance',    measure: 'earned',    goal: 100e6 },
+    { id: 'F3', group: 'finance',    measure: 'earned',    goal: 10e9 },
+    { id: 'P1', group: 'production', measure: 'machines',  goal: 100 },
+    { id: 'P2', group: 'production', measure: 'flow',      goal: 1000 },
+    { id: 'P3', group: 'production', measure: 'steelMade', goal: 1e9 },
+    { id: 'R1', group: 'research',   measure: 'research',  goal: 1 },
+    { id: 'R2', group: 'research',   measure: 'research',  goal: 5 },
+    { id: 'R3', group: 'research',   measure: 'research',  goal: 10 },
+    { id: 'K1', group: 'contracts',  measure: 'contracts', goal: 1 },
+    { id: 'K2', group: 'contracts',  measure: 'contracts', goal: 25 },
+    { id: 'K3', group: 'contracts',  measure: 'rank',      goal: 5 }
+  ];
+
+  // stage: index in COMPANY; seen: the highest stage whose message the player has closed.
+  function newCompany() { return { stage: 0, seen: 0, achievements: [], steelMade: 0 }; }
+
   function newState(now) {
     return {
       version: SAVE_VERSION,
@@ -75,6 +102,7 @@
       },
       research: [],
       contracts: noContracts(),
+      company: newCompany(),
       lastSeen: now
     };
   }
@@ -126,6 +154,7 @@
     if (!RESEARCH[id] || researchStatus(state, id) !== 'available') return false;
     state.money -= RESEARCH[id].cost;
     state.research.push(id);
+    updateCompany(state);
     return true;
   }
 
@@ -145,6 +174,7 @@
     if (state.money < cost) return false;
     state.money -= cost;
     state.machines[id].count += 1;
+    updateCompany(state);
     return true;
   }
 
@@ -154,6 +184,7 @@
     if (state.money < cost) return false;
     state.money -= cost;
     state.machines[id].level += 1;
+    updateCompany(state);
     return true;
   }
 
@@ -247,6 +278,7 @@
     c.completed += 1;
     state.money = Math.min(MAX_NUMBER, state.money + a.reward);
     state.totalEarned = Math.min(MAX_NUMBER, state.totalEarned + a.reward);
+    updateCompany(state);
     return true;
   }
 
@@ -268,6 +300,44 @@
     return made - take;
   }
 
+  // ---------- company ----------
+  function measure(state, what) {
+    var counts = MACHINE_IDS.map(function (id) { return state.machines[id].count; });
+    switch (what) {
+      case 'earned': return state.totalEarned;
+      case 'each': return Math.min.apply(null, counts);
+      case 'machines': return counts.reduce(function (a, b) { return a + b; }, 0);
+      case 'flow': return chainFlow(state);
+      case 'research': return state.research.length;
+      case 'steelMade': return state.company.steelMade;
+      case 'contracts': return state.contracts.completed;
+      case 'rank': return contractRank(state).rank;
+    }
+  }
+
+  // What the next stage asks for: [{ measure, goal, now, done }], or null at the highest stage.
+  function stageNeeds(state) {
+    var next = COMPANY[state.company.stage + 1];
+    return next ? Object.keys(next.needs).map(function (what) {
+      var now = measure(state, what), goal = next.needs[what];
+      return { measure: what, goal: goal, now: now, done: now >= goal };
+    }) : null;
+  }
+
+  // Grants what has been reached. Nothing is ever taken away again.
+  function updateCompany(state) {
+    var c = state.company, needs;
+    while ((needs = stageNeeds(state)) && needs.every(function (n) { return n.done; })) c.stage += 1;
+    ACHIEVEMENTS.forEach(function (a) {
+      if (c.achievements.indexOf(a.id) === -1 && measure(state, a.measure) >= a.goal) c.achievements.push(a.id);
+    });
+    var order = ACHIEVEMENTS.map(function (a) { return a.id; });
+    c.achievements.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+  }
+
+  // The player closed the message about the reached stage; it does not come again.
+  function stageSeen(state) { state.company.seen = state.company.stage; }
+
   // One production step of dt seconds: mine -> smelter -> depot.
   function step(state, dt) {
     if (!(dt > 0)) return;
@@ -275,6 +345,7 @@
     var oreUsed = Math.min(state.ore, rate(state, 'smelter') * ORE_PER_STEEL * dt);
     state.ore -= oreUsed;
     state.steel += holdBack(state, 'steel', oreUsed / ORE_PER_STEEL);
+    state.company.steelMade = Math.min(MAX_NUMBER, state.company.steelMade + oreUsed / ORE_PER_STEEL);
     var sold = Math.min(state.steel, rate(state, 'depot') * dt);
     state.steel -= sold;
     var earned = sold * steelPrice(state);
@@ -292,6 +363,7 @@
       step(state, dt);
       left -= dt;
     }
+    updateCompany(state);   // everything measured only ever grows, so once at the end is enough
   }
 
   // Credits the production since state.lastSeen. Returns what happened, for the welcome-back message.
@@ -334,6 +406,7 @@
     if (!raw || !raw.machines || bad(raw.money) || bad(raw.ore) || bad(raw.steel)) return true;
     if (raw.version > 1 && !Array.isArray(raw.research)) return true;
     if (raw.version > 3 && !goodContracts(raw.contracts)) return true;
+    if (raw.version > 4 && !goodCompany(raw.company)) return true;
     return MACHINE_IDS.some(function (id) { var m = raw.machines[id]; return !m || bad(m.count) || m.count < 1 || bad(m.level); });
   }
 
@@ -351,11 +424,17 @@
       ok(a.delivered) && a.delivered <= a.need && c.held <= (a.need - a.delivered) * (1 + 1e-9);
   }
 
+  function goodCompany(c) {
+    var stage = function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 0 && v < COMPANY.length; };
+    return !!c && stage(c.stage) && stage(c.seen) && c.seen <= c.stage && Array.isArray(c.achievements) &&
+      typeof c.steelMade === 'number' && isFinite(c.steelMade) && c.steelMade >= 0;
+  }
+
   // Reads a save. Returns null when the text is not a usable save, so the caller starts a new game.
   function deserialize(text, now) {
     var raw;
     try { raw = JSON.parse(text); } catch (e) { return null; }
-    if (!raw || typeof raw !== 'object' || [1, 2, 3, SAVE_VERSION].indexOf(raw.version) === -1 || !raw.machines) return null;
+    if (!raw || typeof raw !== 'object' || [1, 2, 3, 4, SAVE_VERSION].indexOf(raw.version) === -1 || !raw.machines) return null;
     var state = newState(now);
     state.money = num(raw.money, 0);
     state.ore = num(raw.ore, 0);
@@ -374,6 +453,11 @@
       if (saved.indexOf(id) !== -1 && open) state.research.push(id);
     });
     if (goodContracts(raw.contracts)) state.contracts = JSON.parse(JSON.stringify(raw.contracts));
+    if (goodCompany(raw.company)) {
+      state.company = { stage: raw.company.stage, seen: raw.company.seen, steelMade: num(raw.company.steelMade, 0),
+        achievements: ACHIEVEMENTS.map(function (a) { return a.id; }).filter(function (id) { return raw.company.achievements.indexOf(id) !== -1; }) };
+    }
+    updateCompany(state);   // older saves get what their numbers prove
     // A clock set back must not hand out production: a save from the future counts as "just now".
     state.lastSeen = Math.min(num(raw.lastSeen, now), now);
     if (raw.version < 3) state.fromOldVersion = true;   // used up by applyOffline, never saved
@@ -387,6 +471,7 @@
     CONTRACTS: CONTRACTS, CONTRACT_SIZES: CONTRACT_SIZES, CONTRACT_GOODS: CONTRACT_GOODS, RESERVE_SHARES: RESERVE_SHARES,
     contractsOpen: contractsOpen, contractRank: contractRank, contractOffer: contractOffer, acceptContract: acceptContract, setReserve: setReserve,
     contractAvailable: contractAvailable, contractDone: contractDone, deliver: deliver, completeContract: completeContract, cancelContract: cancelContract,
+    COMPANY: COMPANY, ACHIEVEMENTS: ACHIEVEMENTS, measure: measure, stageNeeds: stageNeeds, updateCompany: updateCompany, stageSeen: stageSeen,
     newState: newState, rate: rate, buyCost: buyCost, upgradeCost: upgradeCost, buy: buy, upgrade: upgrade,
     mineByHand: mineByHand, step: step, simulate: simulate, applyOffline: applyOffline, offlineCap: offlineCap, flows: flows,
     serialize: serialize, deserialize: deserialize, isDamaged: isDamaged

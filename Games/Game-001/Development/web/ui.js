@@ -4,8 +4,8 @@
   var G = window.GameCore;
   // Each save format has its own place. The save of an older version stays untouched in the old one, so
   // the older app version still finds it if it ever has to step in for a failed update.
-  var SAVE_KEY = 'endless-factory-save-4';
-  var OLD_SAVE_KEYS = ['endless-factory-save-3', 'endless-factory-save'];   // v0.5, then v0.1 to v0.4
+  var SAVE_KEY = 'endless-factory-save-5';
+  var OLD_SAVE_KEYS = ['endless-factory-save-4', 'endless-factory-save-3', 'endless-factory-save'];   // v0.6, v0.5, then v0.1 to v0.4
   var AUTOSAVE_MS = 5000;
 
   var TEXT = {
@@ -35,6 +35,27 @@
   var GOOD_TEXT = { ore: 'Erz', steel: 'Stahl' };
   var SIZE_TEXT = { small: 'Kleiner Auftrag', medium: 'Mittlerer Auftrag', large: 'Großer Auftrag' };
   var SHARE_TEXT = { 0: 'Nichts', 0.5: 'Hälfte', 1: 'Alles' };
+  var COMPANY_TEXT = {
+    C01: { name: 'Kleinbetrieb', about: 'Der Anfang: ein paar Maschinen und viel vor dir.' },
+    C02: { name: 'Fabrik', about: 'Dein Betrieb läuft und ist fest im Geschäft.' },
+    C03: { name: 'Industrieunternehmen', about: 'Du produzierst im großen Stil.' },
+    C04: { name: 'Industrieimperium', about: 'Kaum jemand macht so viel Stahl wie du.' }
+  };
+  var NEED_TEXT = {
+    earned: function (n) { return 'Insgesamt ' + n + ' Geld verdienen'; },
+    each: function (n) { return 'Von jeder Maschine ' + n + ' Stück besitzen'; },
+    machines: function (n) { return 'Zusammen ' + n + ' Maschinen besitzen'; },
+    flow: function (n) { return n + ' Stahl pro Sekunde schaffen (es zählt die langsamste Maschinenart)'; },
+    research: function (n) { return n === '1' ? 'Das Forschungslabor erforschen' : n + ' Forschungen abschließen'; },
+    steelMade: function (n) { return n + ' Stahl herstellen (gezählt seit Version 7)'; },
+    contracts: function (n) { return n === '1' ? 'Einen Auftrag abschließen' : n + ' Aufträge abschließen'; },
+    rank: function (n) { return 'Auftragsrang ' + n + ' erreichen'; }
+  };
+  var ACHIEVEMENT_TEXT = {
+    F1: 'Erstes Geld', F2: 'Großverdiener', F3: 'Milliardär', P1: 'Maschinenpark', P2: 'Volle Kraft', P3: 'Stahlgigant',
+    R1: 'Forschergeist', R2: 'Erste Stufe geschafft', R3: 'Alles erforscht', K1: 'Erster Kunde', K2: 'Stammlieferant', K3: 'Gefragter Partner'
+  };
+  var GROUP_TEXT = { finance: 'Geld', production: 'Produktion', research: 'Forschung', contracts: 'Aufträge' };
   var STATUS_TEXT = { locked: 'Gesperrt', available: 'Verfügbar', poor: 'Nicht genug Geld', done: 'Erforscht' };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -257,6 +278,70 @@
     $('cancel').hidden = done;
   }
 
+  // One line with a goal, "now / goal" and a bar. Returns the function that refreshes it.
+  function goalRow(parent, title, text, goal) {
+    var row = el('li', 'goal'), head = el('div', 'goal-head'), count = el('span', 'count'), bar = el('progress');
+    head.appendChild(el('span', title ? 'goal-title' : '', title || text));
+    head.appendChild(count);
+    row.appendChild(head);
+    if (title) row.appendChild(el('p', 'hint', text));
+    bar.max = 100;
+    bar.setAttribute('aria-label', title || text);
+    row.appendChild(bar);
+    parent.appendChild(row);
+    return function (now, done) {
+      row.classList.toggle('done', done);
+      setText(count, done ? '✓ Geschafft' : fmt(Math.floor(Math.min(now, goal))) + ' / ' + fmt(goal));
+      bar.value = done ? 100 : Math.min(99, Math.floor(100 * now / goal));
+      bar.hidden = done;
+    };
+  }
+
+  var companyRows = null, achievementRows = {}, stageItems = [];
+  function buildCompany() {
+    G.COMPANY.forEach(function (c) {
+      var item = el('li');
+      item.appendChild(el('span', '', COMPANY_TEXT[c.id].name));
+      item.appendChild(el('span', 'count'));
+      $('company-stages').appendChild(item);
+      stageItems.push(item);
+    });
+    G.ACHIEVEMENTS.forEach(function (a) {
+      var list = $('achievements-' + a.group);
+      if (!list) {
+        $('achievements').appendChild(el('h3', '', GROUP_TEXT[a.group]));
+        list = el('ul', 'goals');
+        list.id = 'achievements-' + a.group;
+        $('achievements').appendChild(list);
+      }
+      achievementRows[a.id] = goalRow(list, ACHIEVEMENT_TEXT[a.id], NEED_TEXT[a.measure](fmt(a.goal)), a.goal);
+      list.lastChild.id = 'achievement-' + a.id;
+    });
+    $('company-open').onclick = function () { $('company').scrollIntoView(); };
+    $('notice-ok').onclick = function () { G.stageSeen(state); render(); save(); };
+  }
+
+  function renderCompany() {
+    var c = state.company, now = COMPANY_TEXT[G.COMPANY[c.stage].id], needs = G.stageNeeds(state), next = needs && COMPANY_TEXT[G.COMPANY[c.stage + 1].id];
+    setText($('company-open'), now.name);
+    setText($('company-name'), now.name);
+    setText($('company-about'), now.about);
+    stageItems.forEach(function (item, i) {
+      item.className = i <= c.stage ? 'done' : '';
+      setText(item.lastChild, i < c.stage ? '✓ Geschafft' : i === c.stage ? '✓ Jetzt' : 'Noch nicht');
+    });
+    setText($('company-next'), next ? 'Nächste Stufe: ' + next.name : 'Du hast die höchste Stufe erreicht.');
+    if (!companyRows || companyRows.stage !== c.stage) {
+      $('company-needs').textContent = '';
+      companyRows = { stage: c.stage, rows: (needs || []).map(function (n) { return goalRow($('company-needs'), '', NEED_TEXT[n.measure](fmt(n.goal)), n.goal); }) };
+    }
+    (needs || []).forEach(function (n, i) { companyRows.rows[i](n.now, n.done); });
+    G.ACHIEVEMENTS.forEach(function (a) { achievementRows[a.id](G.measure(state, a.measure), c.achievements.indexOf(a.id) !== -1); });
+    setText($('achievement-count'), 'Erfolge: ' + c.achievements.length + ' von ' + G.ACHIEVEMENTS.length);
+    $('notice').hidden = c.seen >= c.stage;
+    setText($('notice-text'), 'Glückwunsch! Deine Firma ist jetzt: ' + now.name);
+  }
+
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
 
   function render() {
@@ -297,6 +382,7 @@
       t.button.disabled = status !== 'available';
     });
     renderContracts();
+    renderCompany();
     Object.keys(stages).forEach(function (n) {
       var open = stages[n].requires.every(function (r) { return G.hasResearch(state, r); });
       stages[n].hint.hidden = open;
@@ -323,6 +409,7 @@
     buildCards();
     buildContracts();
     buildResearch();
+    buildCompany();
     if (loaded) {
       var r = G.applyOffline(state, now);
       if (r.countedSeconds >= 60) {

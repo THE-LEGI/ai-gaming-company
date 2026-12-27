@@ -34,6 +34,10 @@ Speed bonuses multiply with each other and with machine upgrades, money bonuses 
 
 Since 0.6, opened by R00. Rules in `CONTRACTS` in `web/game-core.js`, formulas and simulation in [Contracts-v0.6](../Game-Design/Contracts-v0.6/README.md).
 
+## Company
+
+Since 0.7. Stages and achievements in `COMPANY` and `ACHIEVEMENTS` in `web/game-core.js`, thresholds and simulation in [Company-v0.7](../Game-Design/Company-v0.7/README.md).
+
 ## Layout
 
 | Path | Content |
@@ -43,6 +47,7 @@ Since 0.6, opened by R00. Rules in `CONTRACTS` in `web/game-core.js`, formulas a
 | `tests/core.test.js` | Tests of the base rules. |
 | `tests/research.test.js` | Tests of the research rules and of loading old saves. |
 | `tests/contracts.test.js` | Tests of the contracts. |
+| `tests/company.test.js` | Tests of company stages and achievements. |
 | `tests/ui.check.js` | Browser check of the real page (needs Playwright). |
 | `android/` | Android app that shows the `web` folder in a WebView. |
 | `tools/build-single.js` | Packs the game into one HTML file. |

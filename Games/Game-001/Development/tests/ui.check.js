@@ -46,11 +46,11 @@ const { chromium } = require('playwright');
 
   // 4. One hour away: welcome-back message with the earnings (2 mines -> 4 money/s -> 14.400).
   const old = await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('endless-factory-save-4'));
+    const s = JSON.parse(localStorage.getItem('endless-factory-save-5'));
     s.lastSeen = Date.now() - 3600 * 1000; s.money = 0; s.ore = 0; s.steel = 0;
     return JSON.stringify(s);
   });
-  await openWith(old, 'endless-factory-save-4');
+  await openWith(old, 'endless-factory-save-5');
   assert.equal(await page.isVisible('#overlay'), true, 'welcome-back dialog shows');
   const text = await page.textContent('#dlg-text');
   assert.match(text, /1 Std\. 0 Min\./);
@@ -128,7 +128,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save')), text);
   }
   // 6g. A damaged new save: the copy is kept and the last old save steps in.
-  await openWith('broken', 'endless-factory-save-4');
+  await openWith('broken', 'endless-factory-save-5');
   assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save-unreadable')), 'broken');
 
   // 6h. Contracts: locked without a laboratory, then accept, reserve, deliver, complete - paid exactly once.
@@ -186,7 +186,39 @@ const { chromium } = require('playwright');
   assert.ok(await page.evaluate(() => [...document.querySelectorAll('#contracts button')].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)), 'buttons are large enough to tap');
   if (process.argv[6]) await page.locator('#contracts').screenshot({ path: process.argv[6] });
   await page.click('#reset'); await page.click('#dlg-ok');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('endless-factory-save-4')).contracts.points), 0, 'a new game clears the contracts');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('endless-factory-save-5')).contracts.points), 0, 'a new game clears the contracts');
+
+  // 6i. Company: a v0.6 save gets what it has proven, one message, closed for good.
+  const v6 = JSON.stringify({ version: 4, money: 1e6, ore: 0, steel: 0, totalEarned: 2e8, research: ['R00', 'R01', 'R02', 'R03', 'R04'],
+    machines: { mine: { count: 60, level: 11 }, smelter: { count: 50, level: 10 }, depot: { count: 50, level: 10 } },
+    contracts: { active: null, reserve: 0, held: 0, points: 1, completed: 1 }, lastSeen: Date.now() });
+  await openWith(v6, 'endless-factory-save-4');
+  assert.equal(await page.textContent('#notice-text'), 'Glückwunsch! Deine Firma ist jetzt: Industrieunternehmen');
+  if (process.argv[8]) await page.screenshot({ path: process.argv[8] });
+  await page.reload();
+  assert.equal(await page.isVisible('#notice'), true, 'still there until it is closed');
+  await page.click('#notice-ok');
+  assert.equal(await page.isVisible('#notice'), false);
+  await page.reload();
+  assert.equal(await page.isVisible('#notice'), false, 'not shown again');
+  assert.equal(await page.evaluate(() => localStorage.getItem('endless-factory-save-4')), v6, 'the v0.6 save is untouched');
+  await page.click('#company-open');
+  await page.waitForTimeout(300);
+  assert.ok(await page.evaluate(() => { const r = document.getElementById('company-title').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'the name on top leads to the section');
+  assert.equal(await page.textContent('#company-next'), 'Nächste Stufe: Industrieimperium');
+  assert.equal(await page.locator('#company-needs li').count(), 4);
+  assert.match(await page.textContent('#company-needs'), /15 Mrd\. Geld verdienen.*200,\d+ Mio\. \/ 15 Mrd\..*Von jeder Maschine 75 Stück besitzen50 \/ 75.*400\.000 Stahl pro Sekunde.*10 Forschungen abschließen5 \/ 10/s);
+  assert.equal(await page.textContent('#achievement-count'), 'Erfolge: 7 von 12');
+  assert.equal(await page.isVisible('#achievement-F1'), false, 'folded up at first');
+  await page.click('#achievement-count');
+  assert.equal(await page.locator('#achievements li').count(), 12);
+  assert.match(await page.textContent('#achievement-F1'), /Erstes Geld.*Geschafft/s);
+  assert.match(await page.textContent('#achievement-K2'), /Stammlieferant1 \/ 2525 Aufträge abschließen/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'nothing sticks out sideways');
+  if (process.argv[9]) await page.locator('#company').screenshot({ path: process.argv[9] });
+  await page.click('#reset'); await page.click('#dlg-ok');
+  assert.equal(await page.textContent('#company-name'), 'Kleinbetrieb');
+  assert.match(await page.textContent('#achievement-count'), /^Erfolge: 0 von/);
 
   // 7. The update button belongs to the Android app only.
   assert.equal(await page.isVisible('#update'), false);

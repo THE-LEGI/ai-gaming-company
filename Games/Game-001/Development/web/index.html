@@ -8,8 +8,12 @@
 </head>
 <body>
 <main class="app">
+  <div class="notice" id="notice" role="status" hidden>
+    <p id="notice-text"></p>
+    <button type="button" id="notice-ok">OK</button>
+  </div>
   <header class="top">
-    <p class="brand" id="brand">Endless Factory</p>
+    <div class="brand-row"><p class="brand" id="brand">Endless Factory</p><button class="link" type="button" id="company-open"></button></div>
     <p class="money"><span id="money">0</span> <span class="unit">Geld</span></p>
     <p class="income"><span id="income">0</span> Geld pro Sekunde</p>
   </header>
@@ -67,6 +71,24 @@
     </div>
     <p class="hint">Jede Forschung kaufst du einmal. Sie bleibt für immer. <span id="offline"></span></p>
     <div class="stages" id="research"></div>
+  </section>
+
+  <section class="research" id="company" aria-labelledby="company-title">
+    <h2 id="company-title">Unternehmen</h2>
+    <article class="tech">
+      <h3 id="company-name"></h3>
+      <p class="about" id="company-about"></p>
+      <ol class="company-stages" id="company-stages"></ol>
+    </article>
+    <article class="tech">
+      <h3 id="company-next"></h3>
+      <ul class="goals" id="company-needs"></ul>
+    </article>
+    <details class="tech">
+      <summary id="achievement-count"></summary>
+      <p class="hint">Erfolge bleiben für immer. Sie bringen keinen Bonus.</p>
+      <div class="stages" id="achievements"></div>
+    </details>
   </section>
 
   <footer class="foot">

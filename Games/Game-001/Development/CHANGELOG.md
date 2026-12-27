@@ -2,6 +2,8 @@
 
 ## 0.7
 
+- Section "Unternehmen": four company stages and twelve achievements, without bonus. Thresholds: `../Game-Design/Company-v0.7/README.md`.
+- Save format 5 in its own place (`endless-factory-save-5`). Formats 1 to 4 are read; older saves stay untouched.
 - The stock on top now counts goods reserved for a contract and says how many are reserved. Before, it stayed at 0 while everything was reserved.
 - Rules and economy are unchanged.
 

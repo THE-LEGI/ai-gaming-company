@@ -133,6 +133,7 @@ test('random play never creates goods, negative stocks or extra money', () => {
       near(s.ore + inContract('ore') + delivered.ore + 2 * (s.steel + inContract('steel') + delivered.steel + sold), mined, 1e-6);
     }
     assert.equal(G.isDamaged(G.serialize(s)), false);
+    G.updateCompany(s);   // single steps do not check the company; loading does
     assert.deepEqual(round(s), s);
   }
 });
@@ -161,7 +162,7 @@ test('v0.5 saves load with everything and without a contract', () => {
   const text = '{"version":3,"money":5e6,"ore":12.5,"steel":7,"totalEarned":9e6,"machines":{"mine":{"count":30,"level":3},"smelter":{"count":21,"level":3},"depot":{"count":22,"level":2}},"research":["R00","R01","R02","R03","R04","R05"],"lastSeen":5000}';
   const raw = JSON.parse(text), s = G.deserialize(text, 5000);
   ['money', 'ore', 'steel', 'totalEarned', 'machines', 'research', 'lastSeen'].forEach(k => assert.deepEqual(s[k], raw[k]));
-  assert.equal(s.version, 4); assert.deepEqual(s.contracts, G.newState(0).contracts);
+  assert.equal(s.version, G.SAVE_VERSION); assert.deepEqual(s.contracts, G.newState(0).contracts);
   assert.equal(G.isDamaged(text), false);
   assert.equal(G.applyOffline(s, 5000 + 24 * 3600 * 1000).countedSeconds, 6 * 3600, 'no extra 8 hours for v0.5 saves');
 });
