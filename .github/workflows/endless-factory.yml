@@ -3,6 +3,11 @@ name: Endless Factory build
 # A new version is published when VERSION in web/game-core.js was raised.
 on:
   workflow_dispatch:
+    inputs:
+      only_update_check:
+        description: Only test the self-update against the published version (builds and publishes nothing)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -15,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: ${{ !inputs.only_update_check }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     outputs:
@@ -106,6 +112,7 @@ jobs:
   # Afterwards: does an older app really fetch what was just published?
   update-check:
     needs: [build, publish]
+    if: ${{ !cancelled() && (inputs.only_update_check || needs.publish.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -120,6 +127,7 @@ jobs:
           ENDLESS_FACTORY_SIGNING_KEY: ${{ secrets.ENDLESS_FACTORY_SIGNING_KEY }}
         run: |
           export JAVA_HOME=$JAVA_HOME_17_X64
+          echo "WANT=$(sed -n "s/^ *var VERSION = '\([0-9.]*\)';.*/\1/p" web/game-core.js)" >> "$GITHUB_ENV"
           sed -i "s/var VERSION = '[0-9.]*'/var VERSION = '0.1'/" web/game-core.js
           (cd android && ./gradlew --no-daemon assembleRelease)
           bash tools/sign-apk.sh
@@ -137,7 +145,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           working-directory: Games/Game-001/Development
-          script: bash tools/emulator-update.sh ${{ needs.build.outputs.version }}
+          script: bash tools/emulator-update.sh ${{ env.WANT }}
       - name: Keep the test pictures
         if: always()
         uses: actions/upload-artifact@v4

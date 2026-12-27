@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 want=$1
 pkg=com.thelegi.endlessfactory
 screen() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb exec-out cat /sdcard/ui.xml 2>/dev/null > dist/ui.xml || true; }
-fail() { echo "$1" >&2; adb exec-out screencap -p > dist/update-failed.png || true; adb logcat -d -t 300 > dist/logcat.txt || true; exit 1; }
+fail() { echo "$1" >&2; echo 'Texts on the screen:' >&2; grep -oE 'text="[^"]+"' dist/ui.xml | head -20 >&2 || true
+  echo 'App messages:' >&2; adb logcat -d -s EndlessFactory AndroidRuntime chromium | tail -30 >&2 || true; adb exec-out screencap -p > dist/update-failed.png || true; adb logcat -d -t 300 > dist/logcat.txt || true; exit 1; }
 wait_for() { for _ in $(seq 1 30); do screen; if grep -qF -- "$1" dist/ui.xml; then return 0; fi; sleep 2; done; fail "Not on the screen: $1"; }
 tap() { # taps the middle of the first element whose text contains $1 (any letter case)
   local xy

@@ -3,6 +3,8 @@ package com.thelegi.endlessfactory;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -14,7 +16,12 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private GameUpdates updates;
-    private long runningCode;
+    private long runningCode, offeredCode;
+    private boolean checking, inFront;
+    private int tries;
+    private static final int[] RETRY_SECONDS = {3, 10, 20, 30, 60, 120};
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable retry = this::lookForUpdate;
 
     /** What the game page may tell the app. Only pages signed by the owner are ever shown. */
     private final class Bridge {
@@ -44,16 +51,27 @@ public class MainActivity extends Activity {
     }
 
     private void lookForUpdate() {
-        if (!updates.due()) return;
-        final long current = runningCode;
+        if (checking || !updates.due()) return;
+        checking = true;
+        final long current = Math.max(runningCode, offeredCode);
         new Thread(() -> {
-            GameFile game = updates.fetchNewer(current);
-            if (game != null) runOnUiThread(() -> offer(game));
+            GameFile game = null;
+            boolean failed = false;
+            try { game = updates.fetchNewer(current); } catch (Exception e) { failed = true; }
+            final GameFile found = game;
+            final boolean again = failed;
+            runOnUiThread(() -> {
+                checking = false;
+                if (found != null) offer(found);
+                // Often the phone is just not online yet when the game opens.
+                else if (again && inFront && tries < RETRY_SECONDS.length) main.postDelayed(retry, RETRY_SECONDS[tries++] * 1000L);
+            });
         }).start();
     }
 
     private void offer(GameFile game) {
         if (isFinishing() || isDestroyed()) return;
+        offeredCode = game.code;
         new AlertDialog.Builder(this)
             .setTitle("Neue Version " + game.version)
             .setMessage("Das Update ist schon geladen. Dein Spielstand bleibt.")
@@ -63,7 +81,7 @@ public class MainActivity extends Activity {
     }
 
     // Pausing tells the page it is hidden, which makes the game save; resuming credits the time away.
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); lookForUpdate(); }
+    @Override protected void onPause() { inFront = false; main.removeCallbacks(retry); web.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); inFront = true; tries = 0; lookForUpdate(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }

@@ -3,6 +3,7 @@ package com.thelegi.endlessfactory;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
+import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -20,7 +21,7 @@ final class GameUpdates {
     private static final long PAUSE_MS = 10 * 60 * 1000;
 
     private final Context context;
-    private long lastCheck = -PAUSE_MS;
+    private volatile long lastCheck = -PAUSE_MS;
 
     GameUpdates(Context context) { this.context = context.getApplicationContext(); }
 
@@ -55,15 +56,14 @@ final class GameUpdates {
     void starting() { prefs().edit().putBoolean("starting", true).commit(); }
     void started() { prefs().edit().remove("starting").commit(); }
 
-    boolean due() {
-        long now = SystemClock.elapsedRealtime();
-        if (now - lastCheck < PAUSE_MS) return false;
-        lastCheck = now;
-        return true;
-    }
+    /** True when the last successful check is long enough ago. A failed check does not count. */
+    boolean due() { return SystemClock.elapsedRealtime() - lastCheck >= PAUSE_MS; }
 
-    /** Loads the newest version and stores it when it is newer than currentCode. Runs in the background. */
-    GameFile fetchNewer(long currentCode) {
+    /**
+     * Loads the newest version and stores it when it is newer than currentCode, otherwise returns null.
+     * Throws when the check failed, for example without internet. Runs in the background.
+     */
+    GameFile fetchNewer(long currentCode) throws Exception {
         HttpsURLConnection h = null;
         File part = new File(context.getFilesDir(), "game.part");
         try {
@@ -71,15 +71,19 @@ final class GameUpdates {
             h.setConnectTimeout(15000);
             h.setReadTimeout(20000);
             h.setRequestProperty("User-Agent", "EndlessFactory");
-            if (h.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
+            if (h.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + h.getResponseCode());
             byte[] bytes;
             try (InputStream in = h.getInputStream()) { bytes = GameFile.readAll(in); }
             GameFile game = GameFile.read(bytes, certificate());
-            if (game.code <= currentCode) return null;
+            if (game.code <= currentCode) { lastCheck = SystemClock.elapsedRealtime(); return null; }
             try (FileOutputStream out = new FileOutputStream(part)) { out.write(bytes); out.getFD().sync(); }
-            return part.renameTo(file()) ? game : null;
+            if (!part.renameTo(file())) throw new IOException("cannot store the update");
+            lastCheck = SystemClock.elapsedRealtime();
+            Log.i("EndlessFactory", "update stored: " + game.version);
+            return game;
         } catch (Exception e) {
-            return null;
+            Log.i("EndlessFactory", "update check failed: " + e);
+            throw e;
         } finally {
             part.delete();
             if (h != null) h.disconnect();
