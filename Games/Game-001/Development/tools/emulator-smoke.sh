@@ -5,7 +5,9 @@ cd "$(dirname "$0")/.."
 pkg=com.thelegi.endlessfactory
 source tools/emulator-lib.sh
 adb install -r dist/EndlessFactory.apk
-adb logcat -c
+fresh_log
+# The game runs in the browser part of Android (WebView). Its version decides how a page gets its storage.
+echo "This emulator: Android $(adb shell getprop ro.build.version.release | tr -d '\r'), $(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | sed 's/^ *//' | tr -d '\r')"
 alive() { adb shell pidof "$pkg" >/dev/null || { echo "The app is not running ($1)." >&2; adb logcat -d -t 200 >&2; exit 1; }; }
 adb shell am start -W -n "$pkg/.MainActivity"
 sleep 20
@@ -28,7 +30,10 @@ tap 'Weiter' exact; wait_for 'Schritt 2 von 6'
 tap 'Überspringen'
 sleep 1; screen
 if grep -qF 'Schritt 2 von 6' dist/ui.xml; then fail 'The introduction did not close.'; fi
-echo '2. A mine is bought.'
+echo '2. With the movement of the picture switched on, a mine is bought.'
+# The emulator runs with the phone's animations off, and the game follows that. The check switches the movement on
+# in the menu, so everything after this runs with the moving picture.
+wait_for 'Menü'; tap 'Menü'; wait_for 'Weniger Bewegung'; tap 'Weniger Bewegung'; tap 'Schließen'
 buy_mine
 wait_for '2 Stück'
 adb exec-out screencap -p > dist/play-factory.png
@@ -43,6 +48,11 @@ tab 'Fabrik'; wait_for '× 2'
 echo '4. The update button in the menu reaches the app.'
 wait_for 'Menü'; tap 'Menü'; wait_for 'Nach Update suchen'
 adb exec-out screencap -p > dist/play-menu.png
+python3 - <<'PY' || fail 'The movement is not switched on any more.'
+import xml.etree.ElementTree as E
+boxes = [n for n in E.parse('dist/ui.xml').iter('node') if n.get('checkable') == 'true']
+assert len(boxes) == 1 and boxes[0].get('checked') == 'false', [(n.get('text'), n.get('checked')) for n in boxes]
+PY
 tap 'Nach Update suchen'
 wait_for_any 'Kein Update' 'Suche nicht möglich'
 tap 'OK'
@@ -54,5 +64,7 @@ start
 wait_for '× 2'
 adb exec-out screencap -p > dist/play-restart.png
 if grep -qF 'Zeig es mir' dist/ui.xml; then fail 'The introduction was offered again.'; fi
+echo '6. The game finds its save at every start.'
+more_starts 10 '× 2'
 if adb logcat -d | grep -F "Process: $pkg"; then fail 'The app crashed while playing.'; fi
 echo 'Emulator check passed.'

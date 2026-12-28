@@ -12,16 +12,24 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
 
 (async () => {
   const browser = await chromium.launch(), errors = [], jobs = [];
+  // The game touches its storage only after an answer from the browser (whenStorageIsReady in web/ui.js), so it starts a
+  // moment after the page has loaded. Every load here waits for that.
+  const started = page => page.waitForSelector('body:not(.starting)');
   // Every check has a phone of its own, so all run at the same time.
+  // start: the save the phone begins with. before: runs in the page before the game. raw: the check waits for the start itself.
+  // faulty: the check makes the game fail on purpose and looks at page.faults itself.
   const check = (name, options, start, run) => jobs.push((async () => {
-    const { before, ...rest } = options;
+    const { before, raw, faulty, ...rest } = options;
     const context = await browser.newContext({ viewport: { width: 360, height: 640 }, ...rest });
     const page = await context.newPage();
-    if (before) await page.addInitScript(before);
     page.setDefaultTimeout(10000);
-    page.on('pageerror', e => errors.push(name + ': ' + e));
+    page.faults = []; page.on('pageerror', e => { if (faulty) page.faults.push(String(e)); else errors.push(name + ': ' + e); });
     page.on('request', r => { if (!r.url().startsWith('file:')) errors.push(name + ': wants the internet: ' + r.url()); });
-    if (start) { await page.goto(url.replace('index.html', 'style.css')); await page.evaluate(t => localStorage.setItem('endless-factory-save-5', t), JSON.stringify(start)); }
+    page.said = []; page.on('console', m => page.said.push(m.text()));   // the game logs one line at every start
+    // The save is written from a page without the game (the style sheet), and just as carefully as the game reads it.
+    if (start) { await page.goto(url.replace('index.html', 'style.css')); await page.evaluate(async t => { await navigator.locks.query(); localStorage.setItem('endless-factory-save-5', t); }, JSON.stringify(start)); }
+    if (before) await page.addInitScript(before);
+    if (!raw) for (const way of ['goto', 'reload']) { const go = page[way].bind(page); page[way] = async (...a) => { const r = await go(...a); await started(page); return r; }; }
     await page.goto(url);
     if (process.env.FONT) await page.addStyleTag({ content: ':root { --font: "' + process.env.FONT + '", sans-serif; }' });
     try { await run(page, context); } catch (e) { errors.push(name + ': ' + e.message); }
@@ -114,6 +122,70 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
       GameCore.bottleneck(s); GameCore.owned(s, 'ore'); GameCore.flows(s); return before === GameCore.serialize(s); });
     assert.equal(rules, true);
   });
+  // The save. A page that touches its storage in its first moments can be given an empty one by the browser, so the game
+  // waits for an answer from the browser first. These checks prove the waiting; tests/storage.check.js counts blind starts.
+  const mine = async page => (await shows(page)).stations[0];
+  const there = 'Bergwerk⚠ × 33 Erz/s';
+  // A start that fails half way must not leave an empty page: up to 0.7 the page was never hidden. And the app must not
+  // hear that this version works, so that it goes back to its built-in one.
+  check('start: a fault does not leave an empty page', { faulty: true, before: () => {
+    window.AndroidApp = { started() { window.told = true; }, checkForUpdate() {} };
+    window.setInterval = () => { throw new Error('made up for this check'); };
+  } }, save([3, 5, 5]), async page => {
+    assert.equal(await page.evaluate(() => document.body.classList.contains('starting')), false, 'the page is shown');
+    assert.equal(await page.isVisible('#brand'), true);
+    assert.equal(await page.evaluate(() => window.told), undefined, 'the app is not told');
+    assert.deepEqual(page.faults.map(f => /made up for this check/.test(f)), [true], 'only the fault of this check: ' + page.faults);
+    assert.equal(page.said.filter(t => /started after/.test(t)).length, 0, 'no start is logged');
+  });
+  check('save: seen at every start', {}, save([3, 5, 5]), async page => {
+    for (let i = 1; i <= 12; i++) { assert.equal(await mine(page), there, 'start ' + i); await page.reload(); }
+    answered(page, '(lock list|database)');
+  });
+  // Counts how often the page asks for its storage, and lets the check decide what the browser answers.
+  const watch = () => { const real = Object.getOwnPropertyDescriptor(window, 'localStorage'); window.touched = 0;
+    Object.defineProperty(window, 'localStorage', { configurable: true, get() { window.touched++; return real.get.call(window); } });
+    window.addEventListener('load', () => { window.loadedAt = performance.now(); }); };
+  const startedAt = page => page.evaluate(() => performance.getEntriesByName('game-started')[0].startTime);
+  // What the two questions of the game get as an answer: 'real', 'never', 'no' (refused), 'missing', or 'later' (when the check calls window.answer).
+  const browser2 = (locks, database) => `(${watch})(); (${(locks, database) => {
+    const set = (where, name, value) => Object.defineProperty(where, name, { configurable: true, value });
+    const later = new Promise(done => { window.answer = done; }), never = new Promise(() => {});
+    if (locks === 'missing') set(navigator, 'locks', undefined);
+    else if (locks !== 'real') set(navigator, 'locks', { query: () => locks === 'no' ? Promise.reject(new Error('no')) : locks === 'later' ? later : never });
+    const real = IDBFactory.prototype.deleteDatabase; window.asked = [];
+    if (database === 'missing') set(window, 'indexedDB', undefined);
+    else IDBFactory.prototype.deleteDatabase = function (name) {
+      window.asked.push([name, window.touched]);
+      if (database === 'real') return real.call(this, name);
+      const request = {}; if (database === 'no') setTimeout(() => request.onerror(), 0); return request;
+    };
+  }})(${JSON.stringify(locks)}, ${JSON.stringify(database)});`;
+  const waiting = async (page, why) => assert.deepEqual(await page.evaluate(() => [document.body.className, window.touched]), ['starting', 0], why);
+  // The line the game writes into the log at its start says what it waited for.
+  const answered = (page, answer) => { const line = page.said.filter(t => /^Endless Factory /.test(t)).pop() || ''; assert.match(line, new RegExp('^Endless Factory 0\\.8 started after \\d+ ms \\(the browser answered: ' + answer + '\\)$'), 'the log says: ' + line); };
+  check('save: not touched before the browser has answered', { raw: true, before: browser2('later', 'never') }, save([3, 5, 5]), async page => {
+    await page.waitForTimeout(600);
+    await waiting(page, 'the game waits and has not asked for its storage');
+    assert.equal(await page.isVisible('#brand'), false, 'and shows nothing that is not ready');
+    await page.evaluate(() => window.answer({})); await started(page);
+    assert.ok(await page.evaluate(() => window.touched) > 0); assert.equal(await mine(page), there); answered(page, 'lock list');
+  });
+  check('save: one answer is enough (the database)', { before: browser2('no', 'real') }, save([3, 5, 5]), async page => {
+    assert.deepEqual(await page.evaluate(() => window.asked), [['endless-factory-ready', 0]], 'asked once, before touching the storage'); assert.equal(await mine(page), there);
+    assert.deepEqual(await page.evaluate(() => indexedDB.databases().then(d => d.map(x => x.name))), [], 'the question leaves nothing behind'); answered(page, 'database');
+  });
+  check('save: one answer is enough (the other question)', { before: browser2('real', 'never') }, save([3, 5, 5]), async page => { assert.equal(await mine(page), there); assert.ok(await startedAt(page) < 3000, 'without waiting for the limit'); answered(page, 'lock list'); });
+  for (const [locks, database] of [['missing', 'missing'], ['no', 'no'], ['missing', 'no'], ['no', 'missing']]) check(`save: nobody to ask (${locks}, ${database})`, { before: browser2(locks, database) }, save([3, 5, 5]), async page => {
+    const [at, loaded] = [await startedAt(page), await page.evaluate(() => window.loadedAt)];
+    assert.ok(at - loaded >= 100 && at < 3000, 'starts a little after the page has loaded: ' + Math.round(at - loaded)); assert.equal(await mine(page), there); answered(page, 'nobody to ask');
+  });
+  check('save: a browser that never answers', { raw: true, before: browser2('never', 'never') }, save([3, 5, 5]), async page => {
+    await page.waitForTimeout(1500); await waiting(page, 'still waiting after one and a half seconds');
+    await started(page);
+    assert.ok(await startedAt(page) >= 3000, 'the game waits three seconds'); assert.equal(await mine(page), there, 'and then starts'); answered(page, 'no answer');
+  });
+
   ['Kleinbetrieb', 'Fabrik', 'Industrieunternehmen', 'Industrieimperium'].forEach((name, stage) => check('stage ' + name, {}, save([4, 2, 2], { company: { stage, seen: stage, achievements: [], steelMade: 0 } }), async page => {
     assert.equal(await page.getAttribute('#scene', 'data-stage'), String(stage)); assert.equal(await text(page, '#scene-stage'), name);
     const own = await page.evaluate(n => [0, 1, 2, 3].filter(i => Art.factory(i).length === Art.factory(n).length), stage);

@@ -4,8 +4,14 @@
 
 - New screen: four sections, balances always on top, picture of the factory (`web/art.js`), messages after every action, optional introduction, setting for less movement. Audit and measurements: `../Game-Design/Experience-v0.8/README.md`.
 - The stock on top also counts goods already delivered to an open contract and says why it rises or falls.
+- "Nach Update suchen" and "Neu anfangen" moved into the menu at the top right. Players with a game from before 0.8 are told so once.
 - Rules, economy, save format (5) and the Android part are unchanged. Settings are stored apart from the save (`endless-factory-settings`).
-- The emulator check now plays: buy a machine, open all sections, restart.
+- Fixed, in every version so far: the game could start without seeing its save, as a new game, and lose what was done in that session (the old save came back at the next start). Chromium gives a page that asks for its storage too early an empty one. The game now waits for an answer from the browser before it touches its storage (`whenStorageIsReady` in `web/ui.js`). Found by a browser check that failed now and then; measurements in the Experience report.
+- The game writes one line into the phone's log at every start: how long the start took and what it waited for.
+- Until the game has started the page shows nothing. It is shown also when the start fails half way, as before.
+- The emulator check now plays: introduction, buy a machine, open all sections, update button, restart. The upgrade check also runs with the published app of version 0.4, which is still on phones that only updated the game inside it.
+- New checks: `tests/experience.check.js`, `tests/storage.check.js` (456 starts, each must see the save), `tests/packed.sh` (all browser checks with the game packed into one page). The emulator checks start the app 10 more times, as the new app and with this build as the game inside the published apps of 0.7 and 0.4; each start must show the save and must have waited for the browser's answer. The workflow can run with `test_only`: it builds and tests but publishes nothing.
+- A first build of 0.8 was not published: the emulator check waited for a message that had already gone.
 
 ## 0.7
 

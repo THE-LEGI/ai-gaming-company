@@ -9,6 +9,7 @@ Prototype of Game-001. Concept: [../Concept/Concept.md](../Concept/Concept.md).
 - Per machine type: buy one more (price ×1.2 each) or upgrade (speed ×2, price ×4 each).
 - Research (since 0.3): ten permanent one-time purchases, see below.
 - Autosave every 5 seconds, after each purchase and when the app goes to the background.
+- At the start the game waits for an answer from the browser before it reads its save (since 0.8, `whenStorageIsReady` in `web/ui.js`): a page that asks too early can be given an empty storage.
 - Offline production, counted for at most 2 hours, with research 4, 6 or 8.
 - No server, no ads, no purchases. Internet only for updates.
 - Interface text is German only.
@@ -53,13 +54,17 @@ Since 0.8. Pictures in `web/art.js`, screen in `web/ui.js`. Reasons and measurem
 | `tests/research.test.js` | Tests of the research rules and of loading old saves. |
 | `tests/contracts.test.js` | Tests of the contracts. |
 | `tests/company.test.js` | Tests of company stages and achievements. |
-| `tests/experience.check.js` | Browser check of sections, picture, messages, introduction, settings and small phones. |
+| `tests/experience.check.js` | Browser check of sections, picture, messages, introduction, settings, small phones and the app of version 0.4 (needs Playwright). |
 | `tests/ui.check.js` | Browser check of the real page (needs Playwright). |
+| `tests/storage.check.js` | Opens the game 456 times in 38 tabs at once; every start must see the save. `WEB=<folder>` checks another build. |
+| `tests/packed.sh` | All browser checks with the game packed into one page, the form an update has. |
 | `android/` | Android app that shows the `web` folder in a WebView. |
 | `tools/build-single.js` | Packs the game into one HTML file. |
-| `tools/emulator-upgrade.sh` | Gives the published app this build, inside the app and as an APK; the save must stay. |
+| `tools/emulator-upgrade.sh` | Gives a published app this build, inside the app and as an APK; the save must stay, also over 10 more starts, and the game must lie between the phone's bars. Runs with the newest app and with the app of version 0.4. |
 | `tools/sign-apk.sh` | Signs the built app. |
-| `tools/emulator-smoke.sh` | Starts the signed app in an emulator and fails on a crash. |
+| `tools/emulator-smoke.sh` | Starts the signed app in an emulator, plays it (introduction, purchase, sections, update button, restart, 10 more starts that must show the save) and fails on a crash. |
+| `tools/emulator-update.sh` | After publishing: an older app fetches the published version by itself and keeps the save, also over 5 more starts. |
+| `tools/emulator-lib.sh` | Shared by the emulator checks: read the screen, wait for a text, tap a text, start the app again and again and read what the game logged about its starts. |
 | `RELEASE_NOTES.md` | Text of the next release, German, for players. |
 | `CHANGELOG.md` | What changed in each version. |
 
@@ -71,6 +76,9 @@ All balance numbers are at the top of `web/game-core.js`.
 node --test tests/*.test.js
 bash tests/gamefile.sh
 node tests/ui.check.js
+node tests/experience.check.js              # FONT=Roboto in front uses the font of Android phones
+node tests/storage.check.js
+bash tests/packed.sh
 node ../Game-Design/Economy-v0.5/final.js   # plays the economy
 cd android && ./gradlew assembleRelease     # needs JDK 17, Android SDK 35, ANDROID_HOME set
 bash tools/sign-apk.sh                      # writes dist/EndlessFactory.apk
@@ -90,6 +98,8 @@ The game also runs by opening `web/index.html` in a browser.
 - Without internet the app retries after 3, 10, 20, 30, 60 and 120 seconds while it is open.
 - A published version is not replaced. The owner can order it by starting the workflow by hand with `replace_version` set to that version; apps that already have it will not notice.
 - To run only the update test, start the workflow by hand with `only_update_check`.
+- To build and test without publishing, start the workflow by hand with `test_only`. It also prints the emulator pictures into the log (base64 between `PICTURE-START` and `PICTURE-END`). A push whose message contains `[skip ci]` starts nothing.
+- Version 0.4 was the last app that had to be installed by hand. Phones that only updated the game since then still run that app, so every build is also checked inside it. It lets the page run under the phone's bars; the page keeps clear of them by itself (`under-bars` in `web/style.css`).
 - After each publish the job `update-check` lets an app labelled 0.1 update itself in an emulator and checks that the save stays.
 - That link follows the newest release of the whole repository. When a second game publishes releases here, each game needs its own link or repository.
 
@@ -103,7 +113,10 @@ The game also runs by opening `web/index.html` in a browser.
 
 ## Known limits
 
-- The emulator check proves that the app installs, starts twice and does not crash. Touch feel and readability need a real phone.
+- The emulator checks prove that the app installs, starts, can be played through its main steps and does not crash, on one Android version (15) and one screen (320×640). Touch feel, readability and battery use need a real phone.
+- The browser checks (`ui.check.js`, `experience.check.js`, `storage.check.js`, `packed.sh`) need Playwright and do not run in the workflow. They are run before every push.
+- The save lives in one place, the storage of the app's browser part. The game cannot notice if a phone hides that storage from it. Since 0.8 it avoids the one known cause (see `whenStorageIsReady`).
+- A browser check that fails only sometimes is a finding, not noise: the storage problem of 0.1–0.7 showed itself that way.
 - The only permission is internet access, for updates; `tools/sign-apk.sh` fails if another one appears.
 - The name under the app icon belongs to the APK. After an update inside the app it still shows the number of the installed APK; the name inside the game is always right.
 - Players on 0.3 or older must install the APK by hand once.

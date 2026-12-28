@@ -33,6 +33,7 @@ button[aria-disabled="true"] { background: var(--off) !important; color: var(--m
 .app { max-width: 480px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
 /* App versions up to 0.4 draw the page under the phone's own bars. */
 .app { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.starting .app { visibility: hidden; }   /* until the game has read its save: see whenStorageIsReady in ui.js */
 .under-bars .app { padding-top: 48px; padding-bottom: 52px; }
 .under-bars .overlay { padding: 56px 16px 64px; }
 

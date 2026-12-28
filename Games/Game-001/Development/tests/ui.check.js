@@ -8,9 +8,16 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   context.setDefaultTimeout(8000);
-  let page = await context.newPage();
   const errors = [];
-  page.on('pageerror', e => errors.push(String(e)));
+  // The game touches its storage only after an answer from the browser (whenStorageIsReady in web/ui.js), so it starts a
+  // moment after the page has loaded. Every load here waits for that.
+  const open = async () => {
+    const p = await context.newPage();
+    p.on('pageerror', e => errors.push(String(e)));
+    for (const way of ['goto', 'reload']) { const go = p[way].bind(p); p[way] = async (...a) => { const r = await go(...a); await p.waitForSelector('body:not(.starting)'); return r; }; }
+    return p;
+  };
+  let page = await open();
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const url = 'file://' + path.resolve(process.env.WEB || path.join(__dirname, '../web'), 'index.html');
   const money = async () => Number((await page.textContent('#money')).replace(/\./g, '').replace(',', '.'));
@@ -19,14 +26,13 @@ const { chromium } = require('playwright');
   const reset = async () => { await page.click('#menu-open'); await page.click('#reset'); };
   const blocked = async id => (await page.getAttribute(id, 'aria-disabled')) === 'true';
 
-  // Opens the game with a prepared save. The save is written from a page without the game (the style sheet):
-  // written by an init script instead, the browser sometimes drops everything stored on that page at the next reload.
+  // Opens the game with a prepared save. The save is written from a page without the game (the style sheet), and only
+  // after an answer from the browser: a page that touches its storage in its first moments can be given one that forgets.
   const openWith = async (save, key = 'endless-factory-save') => {
     await page.close();
-    page = await context.newPage();
-    page.on('pageerror', e => errors.push(String(e)));
+    page = await open();
     await page.goto(url.replace('index.html', 'style.css'));
-    await page.evaluate(([key, text]) => { localStorage.clear(); localStorage.setItem(key, text); }, [key, save]);
+    await page.evaluate(async ([key, text]) => { await navigator.locks.query(); localStorage.clear(); localStorage.setItem(key, text); }, [key, save]);
     await page.goto(url);
   };
 

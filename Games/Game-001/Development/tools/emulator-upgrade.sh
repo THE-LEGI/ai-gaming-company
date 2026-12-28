@@ -17,7 +17,7 @@ source tools/emulator-lib.sh
 adb root >/dev/null; sleep 3; adb wait-for-device
 adb uninstall "$pkg" >/dev/null 2>&1 || true
 adb install "$old"
-adb logcat -c
+fresh_log
 start
 if [[ $offers == offers-update ]]; then
   wait_for 'Neue Version'
@@ -46,6 +46,10 @@ press_update
 wait_for_any 'Kein Update' 'Suche nicht möglich'
 tap 'OK'
 echo "$name: the update button of version $number reaches the published app. It answered: $seen."
+# Inside the published app this build is one page that the app hands to its browser part: the form it has on the phones
+# of players who update inside the app.
+echo "$name: version $number finds its save at every start inside the published app."
+more_starts 10 '× 2'
 sleep 6
 adb shell am force-stop "$pkg"
 adb install -r dist/EndlessFactory.apk

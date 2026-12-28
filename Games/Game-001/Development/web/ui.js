@@ -103,6 +103,37 @@
     return Math.floor(seconds) + ' Sek.';
   }
 
+  // A page that touches its storage in its first moments can be given an empty one that also forgets whatever is saved:
+  // Chromium, the browser inside the app, does this when the page asks before the browser itself has finished opening
+  // the page. The page cannot notice it later. An answer from the browser to any question shows that it has finished,
+  // so the game asks two harmless ones and touches its storage after the first answer.
+  // Measurements: ../../Game-Design/Experience-v0.8/README.md
+  var STORAGE_SETTLE_MS = 100, STORAGE_LIMIT_MS = 3000;
+  // then(answer): answer names what the game waited for: 'lock list', 'database', 'nobody to ask' or 'no answer'.
+  function whenStorageIsReady(then) {
+    var went = false, pending = 0;
+    function go(answer) { if (!went) { went = true; then(answer); } }
+    // Nobody could be asked: the first moments are over a little after the page has loaded.
+    function afterLoad() {
+      function soon() { setTimeout(function () { go('nobody to ask'); }, STORAGE_SETTLE_MS); }
+      if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon);
+    }
+    function ask(name, question) {
+      var counted = false;
+      function no() { if (!counted) { counted = true; if (--pending === 0) afterLoad(); } }
+      pending++;
+      try { question(function () { go(name); }, no); } catch (e) { no(); }
+    }
+    pending++;   // keeps a quick "no" from counting as the last one while the second question is not asked yet
+    ask('lock list', function (yes, no) { window.navigator.locks.query().then(yes, no); });
+    ask('database', function (yes, no) {
+      var request = window.indexedDB.deleteDatabase('endless-factory-ready');   // it never exists: only the answer counts
+      request.onsuccess = yes;
+      request.onerror = request.onblocked = no;
+    });
+    if (--pending === 0) afterLoad();
+    setTimeout(function () { go('no answer'); }, STORAGE_LIMIT_MS);   // a browser that answers nothing does not keep the player out
+  }
   // Storage can be missing or blocked. The game then still runs, it just cannot keep the progress.
   function stored(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
   // Keeps a copy of a save this version cannot read (completely). Earlier copies stay.
@@ -169,9 +200,9 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.className = 'toast ' + kind; }, kind === 'no' ? 3500 : 2200);
   }
-  function mark(el) {
-    el.classList.remove('fresh');
-    void el.offsetWidth;   // starts the movement again
+  // Marks for a moment what has just changed. restart: the small movement of a card begins again.
+  function mark(el, restart) {
+    if (restart) { el.classList.remove('fresh'); void el.offsetWidth; }
     el.classList.add('fresh');
     clearTimeout(el.freshTimer);
     el.freshTimer = setTimeout(function () { el.classList.remove('fresh'); }, 900);
@@ -234,7 +265,7 @@
   }
 
   // After every successful purchase: refresh, save, show where it happened and say it once.
-  function done(card, text) { render(); save(); mark(card); say(text, 'good'); }
+  function done(card, text) { render(); save(); mark(card, true); say(text, 'good'); }
 
   function buildTabs() {
     TABS.forEach(function (t) {
@@ -371,7 +402,7 @@
     return e;
   }
 
-  function change(ok, text) { if (ok) { render(); save(); if (text) { mark($('active')); say(text, 'good'); } } }
+  function change(ok, text) { if (ok) { render(); save(); if (text) { mark($('active'), true); say(text, 'good'); } } }
 
   function buildContracts() {
     G.CONTRACT_SIZES.forEach(function (size) {
@@ -689,6 +720,7 @@
       $('update').hidden = false;
       $('update').onclick = function () { $('menu').hidden = true; save(); window.AndroidApp.checkForUpdate(); };
     }
+    if (window.performance && window.performance.mark) window.performance.mark('game-started');
     // Tells the Android app that this version works; otherwise it goes back to the built-in one.
     if (window.AndroidApp && window.AndroidApp.started) window.AndroidApp.started();
   }
@@ -696,5 +728,13 @@
   // Inside a Claude page a new version reloads the page; this hands the running game over to it.
   var hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(function () { return state ? { save: G.serialize(state) } : {}; });
-  if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+  whenStorageIsReady(function (answer) {
+    // Until the start is over the page shows nothing, so nobody sees or taps a screen that is not ready. It is shown
+    // also when the start fails half way, as before 0.8; the Android app then never hears that this version works.
+    function begin(data) { try { start(data); } finally { document.body.classList.remove('starting'); } }
+    if (hot && hot.ready) hot.ready(begin); else begin(hot && hot.data);
+    // One line in the phone's log for whoever looks into a problem: how long the start took and what the game waited for.
+    var took = window.performance && window.performance.now ? Math.round(window.performance.now()) : '?';
+    if (window.console && window.console.info) window.console.info('Endless Factory ' + G.VERSION + ' started after ' + took + ' ms (the browser answered: ' + answer + ')');
+  });
 })();

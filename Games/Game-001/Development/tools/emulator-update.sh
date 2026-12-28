@@ -7,7 +7,7 @@ pkg=com.thelegi.endlessfactory
 source tools/emulator-lib.sh
 
 adb install -r dist/EndlessFactory.apk
-adb logcat -c
+fresh_log
 echo '0. Not now: the old version stays, also after the next start.'
 start
 wait_for "Neue Version $want"
@@ -66,5 +66,7 @@ adb exec-out screencap -p > dist/update-found.png
 tap 'Jetzt starten'
 wait_for "Endless Factory $want"
 wait_for '× 2'
+echo '5. The fetched version finds its save at every start.'
+more_starts 5 '× 2'
 if adb logcat -d | grep -F "Process: $pkg"; then fail 'The app crashed.'; fi
 echo "Update check passed: 0.1 -> $1."

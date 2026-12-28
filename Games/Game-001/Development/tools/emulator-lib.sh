@@ -39,6 +39,29 @@ PY
   adb shell input tap $xy
 }
 start() { adb shell am start -W -n "$pkg/.MainActivity" >/dev/null; }
+# Empties the phone's log and gives it room for a whole check.
+fresh_log() { adb logcat -G 16M >/dev/null 2>&1 || true; adb logcat -c; }
+# Starts the app $1 more times. Every start must show $2, a text that only the saved game shows: a page that touches its
+# storage too early can be given an empty one (whenStorageIsReady in web/ui.js) and then looks like a new game.
+# The game says in the log how long each start took and which answer of the browser it waited for.
+more_starts() {
+  local log unanswered
+  for _ in $(seq 1 "$1"); do adb shell am force-stop "$pkg"; start; wait_for "$2"; done
+  log=$(adb logcat -d | grep -oE 'Endless Factory [0-9.]+ started after [^"]*' || true)
+  [[ -n "$log" ]] || fail 'The game did not log its starts.'
+  echo "   $1 more starts, each showed the save. All starts the game logged in this check:"
+  python3 - "$log" <<'PY'
+import collections, re, sys
+seen = collections.defaultdict(list)
+for line in sys.argv[1].splitlines():
+    m = re.match(r'Endless Factory ([0-9.]+) started after (\S+) ms \(the browser answered: (.*)\)$', line.strip())
+    seen[(m.group(1), m.group(3)) if m else ('?', line)].append(m.group(2) if m else '?')
+for (version, answer), ms in sorted(seen.items()):
+    print(f'   version {version}, the browser answered "{answer}": {len(ms)} starts, after {" ".join(ms)} ms')
+PY
+  unanswered=$(echo "$log" | grep -vE 'the browser answered: (lock list|database)\)$' || true)
+  [[ -z "$unanswered" ]] || fail "The game read its save without an answer from the browser: $unanswered"
+}
 # Since 0.8: opens a section with the buttons at the bottom (they are the last matching texts of the page).
 tab() {
   local xy
