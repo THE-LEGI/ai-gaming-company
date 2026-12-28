@@ -12,6 +12,7 @@
 - The emulator check now plays: introduction, buy a machine, open all sections, update button, restart. The upgrade check also runs with the published app of version 0.4, which is still on phones that only updated the game inside it.
 - New checks: `tests/experience.check.js`, `tests/storage.check.js` (456 starts, each must see the save), `tests/packed.sh` (all browser checks with the game packed into one page). The emulator checks start the app 10 more times, as the new app and with this build as the game inside the published apps of 0.7 and 0.4; each start must show the save and must have waited for the browser's answer. The workflow can run with `test_only`: it builds and tests but publishes nothing.
 - A first build of 0.8 was not published: the emulator check waited for a message that had already gone.
+- The emulator checks never take an old description of the screen for the present one, and they read the motion setting from the picture of the screen: the browser part of the emulator does not report whether a box is ticked. A test-only run failed on that question before; the game itself was right.
 
 ## 0.7
 

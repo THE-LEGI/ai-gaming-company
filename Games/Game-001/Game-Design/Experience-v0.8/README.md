@@ -43,7 +43,7 @@ First start of 0.8 with a game from before (the note is shown once):
 
 From the Android emulator of the release check (Android 15, 320×640), not from a real phone:
 
-| New game | After the update, in the app of version 0.4 | Menu in the app | Factory with movement |
+| New game | After the update, in the app of version 0.4 | Menu in the app, movement switched on | After buying a mine |
 |---|---|---|---|
 | ![](screenshots/android-new-game.png) | ![](screenshots/android-after-update-app-0.4.png) | ![](screenshots/android-menu.png) | ![](screenshots/android-factory.png) |
 
@@ -93,11 +93,13 @@ Found on 2026-12-28 because one browser check failed now and then. It concerns e
 | Game 0.8, as a folder | 0 of 150 | 0 of 456 |
 | Game 0.8, packed into one page | 0 of 150 | 0 of 1,368 |
 
-The lines of 0.8 are from the final code. Earlier states of 0.8 with the same wait: 0 of 3,648 packed starts in 38 tabs.
+The lines of 0.8 are from the final code. Earlier states of 0.8 with the same wait: 0 of 5,472 packed starts in 38 tabs.
 
 Without any test tool attached, a page that reads at once saw nothing in 3 of 40 fresh starts of the browser with the value on disk, and in 51 of 300 changes from one page to the next. With Chromium's `RenderDocument` switched off, a page opened after another one was not affected (0 of 100, against 5 of 100 with it on).
 
-**On Android.** Not measured on a real phone. The Android part that shows the game (WebView) is built from the same source, and in version 159 the same switch is on by default. The emulator of the release check never showed a start without the save; its WebView is older. So the risk on phones is unproven in both directions, and the game no longer depends on it.
+**On Android.** Not measured on a real phone. The Android part that shows the game (WebView) is built from the same source; in version 159 the switch named above is on by default there too (`kWebViewRenderDocument`). The emulator of the release check has WebView 124. No emulator run ever showed a start without the save, with 0.7 or with 0.8. So whether phones were ever affected is unproven in both directions, and the game no longer depends on it. The form in which 0.7 missed its save in the table above, one page, is the form the game has on phones that updated inside the app.
+
+In the test run of 2026-12-28 the game logged 35 starts of 0.8 in the emulator: 13 as the new app, 11 as one page inside the published app of 0.7 and 11 inside the published app of 0.4. Every time the browser had answered before the game touched its storage (the lock list came first 33 times, the database twice). 33 of the starts came after a purchase, and each of them showed the saved game. The game had started 239–385 ms after the page began to load; the first two starts after installing took about one second.
 
 **What 0.8 does.** Before it touches its storage, the game asks the browser two harmless questions (the list of locks, and deleting a database that never exists) and waits for the first answer. An answer can only arrive after the browser has finished opening the page: the line that carries such questions is opened in the same step that gives the page its storage key (`RenderFrameHostImpl::DidCommitNavigation`). With nobody to ask, the game waits until 100 ms after the page has loaded; with no answer at all, 3 seconds. Until then the page shows nothing; it is shown also when the start fails half way, as before 0.8. In the measurements the game was ready as fast as 0.7 (see Performance). One line in the phone's log says how long the start took and what the game waited for.
 
@@ -106,7 +108,7 @@ Without any test tool attached, a page that reads at once saw nothing in 3 of 40
 ## Accessibility
 
 - Bottleneck, status, locks and messages use words or signs besides color.
-- "Weniger Bewegung" follows the phone's setting until the player changes it. Seen in the emulator: with the phone's animations off the game starts calm.
+- "Weniger Bewegung" follows the phone's setting until the player changes it. Checked in the emulator: with the phone's animations off the box is ticked at the first start; after the tick is taken away the movement stays on.
 - Movement also stops in other sections, in the background and while the picture is scrolled out of sight.
 - Messages are announced to screen readers and disappear by themselves.
 - The menu button is drawn as a button.
@@ -126,8 +128,8 @@ Same method for both versions (`performance.js`): 360×740, processor slowed dow
 
 Ready = the page has loaded and the game has started; for 0.8 that includes waiting for the browser's answer.
 
-- Regression: with this method the main thread is busy 10–12 % instead of 6–8 %. The files are 36 KB larger and there are about 500 more page elements.
-- Better: a tap is handled in half the time, because only the visible section is refreshed.
+- Regression: with this method the main thread is busy 10–12 % instead of 6–8 %. The files are 36 KB larger and there are 500 to 620 more page elements.
+- Better: a tap is handled in less than half the time, because only the visible section is refreshed.
 - The frame rate is the same.
 - Ready: between 22 ms earlier and 12 ms later than 0.7 in the two tables. Single runs differ by as much, so the wait for the browser's answer cannot be seen in these numbers.
 
@@ -154,13 +156,13 @@ So the extra load of the first table comes from drawing the movement on request.
 | `tests/experience.check.js`, 48 phones | Sections, locked section, messages, picture against the rules, reserved goods, stage pictures, introduction, returning players, movement, settings, the app of version 0.4, five screen sizes with new and huge games, no internet. The save: not touched before the browser has answered, every combination of answers, 12 starts in a row. A start that fails half way still shows the page. | Computer with Playwright |
 | `tests/storage.check.js` | 456 starts of the game in 38 tabs at once: every one sees the save. | Computer with Playwright |
 | `tests/packed.sh` | All three browser checks with the game packed into one page, the form an update has. | Computer with Playwright |
-| `tools/emulator-smoke.sh` | In the real app: introduction, switching the movement on, buying a mine, every section, the update button, restart, 10 more starts that each must show the save and must have waited for the browser's answer. | Release workflow |
+| `tools/emulator-smoke.sh` | In the real app: introduction, the motion setting follows the phone, switching the movement on, buying a mine, every section, the update button, restart, 10 more starts that each must show the save and must have waited for the browser's answer. | Release workflow |
 | `tools/emulator-upgrade.sh` | The published app and the app of version 0.4 get this build, in the app and as a new app. Inside each published app this build is one page; 10 more starts there must each show the save and must have waited for the browser's answer. | Release workflow |
 | `tools/emulator-update.sh` | An older app fetches the published version by itself. Then 5 more starts that must show the save. | Release workflow, after publishing |
 
-Messages that disappear after two seconds are checked in the browser only: reading the screen of the emulator takes longer.
+Messages that disappear after two seconds are checked in the browser only: reading the screen of the emulator takes longer. The browser part of the emulator does not say whether a box is ticked (it reports `checkable=false` for it), so the check reads the box from the picture of the screen.
 
-Before the wait for the browser's answer existed, the packed-page check failed in 4 of 9 runs, always because a page had not seen a save. Since then it passed in all 11 runs, the last 3 on the final code.
+Before the wait for the browser's answer existed, the packed-page check failed in 4 of 9 runs, always because a page had not seen a save. Since then it passed in all 15 runs, the last 3 on the final code.
 
 ## Usability test on a real phone (15 minutes)
 

@@ -62,9 +62,9 @@ Since 0.8. Pictures in `web/art.js`, screen in `web/ui.js`. Reasons and measurem
 | `tools/build-single.js` | Packs the game into one HTML file. |
 | `tools/emulator-upgrade.sh` | Gives a published app this build, inside the app and as an APK; the save must stay, also over 10 more starts, and the game must lie between the phone's bars. Runs with the newest app and with the app of version 0.4. |
 | `tools/sign-apk.sh` | Signs the built app. |
-| `tools/emulator-smoke.sh` | Starts the signed app in an emulator, plays it (introduction, purchase, sections, update button, restart, 10 more starts that must show the save) and fails on a crash. |
+| `tools/emulator-smoke.sh` | Starts the signed app in an emulator, plays it (introduction, motion setting, purchase, sections, update button, restart, 10 more starts that must show the save) and fails on a crash. |
 | `tools/emulator-update.sh` | After publishing: an older app fetches the published version by itself and keeps the save, also over 5 more starts. |
-| `tools/emulator-lib.sh` | Shared by the emulator checks: read the screen, wait for a text, tap a text, start the app again and again and read what the game logged about its starts. |
+| `tools/emulator-lib.sh` | Shared by the emulator checks: read the screen, wait for a text, tap a text, read from the picture whether a box is ticked, start the app again and again and read what the game logged about its starts. |
 | `RELEASE_NOTES.md` | Text of the next release, German, for players. |
 | `CHANGELOG.md` | What changed in each version. |
 
