@@ -1,5 +1,9 @@
 # Independent audit of asset package "S3 trial 01" and of its integration
 
+> Record only. Package "S3 trial 01" and its integration were discarded on 2026-12-28 and replaced by "S3 v2"
+> (`PROTOTYPE-002.md`). The package files are no longer in the repository. Sections 6–10 (root cause, methods, Blender
+> test) remain valid.
+
 Date 2026-12-28. Auditor: Claude (development). Package: `assets/source/S3-trial-01/` (mine_s3.png, furnace_s3.png,
 depot_s3_back.png, depot_s3_front.png, ground_yard_stone.png, ground_grass.png, ports.json).
 

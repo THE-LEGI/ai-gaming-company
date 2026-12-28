@@ -1,7 +1,0 @@
-{
-  "stage":3,"level":40,"canvas":[1024,1024],"anchor":[512,300],"tile":[120,60],
-  "units":"absolute pixels from top left, measured visual hooks (approximate)",
-  "mine_s3":{"bearings":[[502,103],[569,80]],"hopperInterior":[637,374],"outlet":[711,490],"portal":[418,446]},
-  "furnace_s3":{"chimneys":[[456,117],[652,162]],"intake":[260,411],"archCenter":[375,432],"pourLip":[375,481],"fireClip":[[332,458],[332,404],[344,381],[360,376],[386,384],[413,411],[427,444],[427,503]]},
-  "depot_s3":{"stockClip":[[223,291],[491,421],[491,583],[223,450]],"floor":[[234,430],[335,405],[489,480],[489,583],[234,454]],"doorGround":[[242,465],[368,528]]}
-}

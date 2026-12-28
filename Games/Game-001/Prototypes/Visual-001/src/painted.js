@@ -1,32 +1,30 @@
-// Delivered, painted pictures for the buildings of level 40 (the third look), and everything needed to make the moving
-// parts fit them. The pictures do not sit exactly where the plan put the connections, so each building gets a local
-// adapter here: a small shift of the picture and its own ends for the belt, the casting place and the cooling bed.
-// The planned layout (VP.LAYOUT) and the simulation stay as they are. Without the pictures, or when they are switched
-// off, the code-drawn buildings are used.
+// Delivered pictures for the buildings of level 40 (the third look), package "S3 v2", and everything needed to make the
+// moving parts fit them. TEMPORARY ART until reviewed. The planned layout (VP.LAYOUT) and the simulation stay as they are.
+// Without the pictures, or when they are switched off, the code-drawn buildings are used.
 'use strict';
 (function () {
-  // Places inside the 1024 x 1024 pictures, in their pixels. The first lines are the delivered ports.json; the rest was
-  // measured on the pictures for this integration.
+  // Places inside the 1024 x 1024 pictures, in their pixels. First line of each building: the delivered ports.json.
+  // The rest (clips, lips, rope ends, windows) was measured on the pictures for this integration.
   const PORTS = {
     anchor: [512, 300],
-    mine: { bearings: [[502, 103], [569, 80]], hopperInterior: [637, 374], outlet: [711, 490], portal: [418, 446],
-      portalClip: [[402, 418], [424, 426], [443, 442], [443, 482], [402, 462]], hopperClip: [[556, 378], [638, 352], [726, 386], [638, 412]],
-      deck: [[538, 170], [556, 163]], shedRoof: [352, 262], tip: [598, 292],
-      glows: [[422, 448, 11, 0.8], [322, 344, 7, 0.6], [470, 250, 8, 0.5]] },
-    furnace: { chimneys: [[456, 117], [652, 162]], intake: [260, 411], archCenter: [375, 432], pourLip: [375, 481],
-      fireClip: [[332, 458], [332, 404], [344, 381], [360, 376], [386, 384], [413, 411], [427, 444], [427, 503]],
-      glows: [[322, 298, 7, 0.7], [381, 318, 7, 0.7], [440, 355, 7, 0.7], [652, 380, 7, 0.6], [705, 352, 7, 0.6], [375, 212, 6, 0.5], [560, 230, 6, 0.5]] },
-    depot: { stockClip: [[223, 291], [491, 421], [491, 583], [223, 450]], floor: [[234, 430], [335, 405], [489, 480], [489, 583], [234, 454]], doorGround: [[242, 465], [368, 528]],
-      glows: [[360, 440, 26, 0.55], [595, 456, 7, 0.6], [683, 413, 7, 0.6], [763, 376, 7, 0.6]] }
+    mine: { bearings: [[464, 110], [532, 81]], hopperInterior: [572, 399], outlet: [614, 514], portal: [409, 457],
+      portalClip: [[399, 421], [428, 435], [440, 457], [440, 486], [399, 506]], hopperClip: [[512, 401], [571, 431], [638, 401], [638, 330], [512, 330]],
+      ropeDown: [[25, 12, 34], [25, 12, 30]], shedRoof: [338, 290], tip: [560, 352],
+      glows: [[415, 462, 10, 0.8], [308, 342, 6, 0.6], [335, 355, 6, 0.6]] },
+    furnace: { chimneys: [[453, 53], [619, 104]], intake: [309, 395], archCenter: [411, 456], pourLip: [411, 510],
+      fireClip: [[372, 482], [372, 421], [378, 405], [388, 394], [399, 391], [413, 398], [426, 406], [441, 424], [451, 442], [459, 472], [459, 529]],
+      intakeClip: [[276, 391], [321, 413], [345, 395], [345, 300], [276, 300]], beltEnd: [302, 384],
+      glows: [[347, 300, 7, 0.7], [400, 317, 7, 0.7], [455, 341, 7, 0.7], [639, 370, 7, 0.6], [692, 353, 7, 0.6]] },
+    depot: { stockClip: [[283, 320], [510, 404], [510, 582], [283, 465]], floor: [[286, 447], [396, 411], [509, 453], [509, 581], [286, 467]], doorGround: [[292, 471], [404, 527]],
+      glows: [[390, 470, 26, 0.55], [622, 436, 7, 0.6], [715, 389, 7, 0.6]] }
   };
-  const FILES = ['mine_s3', 'furnace_s3', 'depot_s3_back', 'depot_s3_front', 'ground_yard_stone', 'ground_grass'];
-  // OFF: how far a picture is moved from its planned plot, in tiles (right-down, left-down).
-  //   mine: its spout lies 1.3 tiles beyond the planned start of the belt.
-  //   furnace: its intake box lies at the front left corner, 1.65 tiles nearer to the viewer than planned.
-  const art = VP.art = { on: true, ready: false, failed: false, img: {}, STAGE: 2, ports: PORTS, OFF: { mine: [-1.3, 0], furnace: [0, -1.65], depot: [1.2, 1.2] } };
-  //   warehouse: moved 1.2 tiles straight towards the viewer, so its roof no longer covers the casting place of the furnace.
+  const FILES = ['mine_s3', 'furnace_s3', 'depot_s3_back', 'depot_s3_front', 'wheel_yellow', 'ground_yard_stone', 'ground_grass'];
+  // OFF: how far a picture is drawn from its planned plot, in tiles (right-down, left-down).
+  //   Mine and furnace: their outlet and intake lie 70 picture pixels lower than the planned belt line. Both pictures are
+  //   therefore drawn 1.05 tiles straight up the screen, so outlet and intake meet the planned belt. The warehouse is on its plot.
+  const art = VP.art = { on: true, ready: false, failed: false, img: {}, STAGE: 2, ports: PORTS, OFF: { mine: [-1.05, -1.05], furnace: [-1.05, -1.05], depot: [0, 0] } };
   // FRONT: the line in front of the open side of the warehouse, where the cooling bed ends and the crane stands.
-  const FRONT = { bedY: 10.95, bedEnd: 14.35, pick: [14.8, 10.95], near: 10.56, laneY: 11.7, stopX: 15.3 };
+  const FRONT = { bedY: 9.65, bedEnd: 13.5, pick: [14.0, 9.65], near: 9.28, laneY: 10.5, stopX: 14.5 };
   art.use = stage => art.on && art.ready && stage === art.STAGE;
   art.load = function (done) {
     const src = VP.ART_SRC || {}; let left = FILES.length;
@@ -48,7 +46,7 @@
     if (name === 'furnace') lights.push({ kind: 'fire', x: P.archCenter[0] * f, y: P.archCenter[1] * f, pts: P.fireClip.map(q => [q[0] * f, q[1] * f]) });
     const one = file => ({ canvas: scaled(file, s), ax: 512 * f, ay: 300 * f, lights: [], s: s });
     const rec = { art: true, off: art.OFF[name], dyn: Object.assign({}, proc(name, art.STAGE, s).dyn) };
-    if (name === 'depot') { rec.back = one('depot_s3_back'); rec.front = one('depot_s3_front'); rec.dyn.area = [0.2, 3.3, 3.2, 4.9]; }
+    if (name === 'depot') { rec.back = one('depot_s3_back'); rec.front = one('depot_s3_front'); rec.dyn.area = [0.9, 2.9, 4.5, 4.7]; }
     else rec.front = one(name + '_s3');
     rec.front.lights = lights;
     return (cache[key] = rec);
@@ -56,12 +54,12 @@
   const proc = VP.buildingSprites, drop = VP.dropSprites;
   VP.buildingSprites = (name, stage, s) => art.use(stage) ? sprites(name, s) : proc(name, stage, s);
   VP.dropSprites = function () { drop(); for (const k in cache) delete cache[k]; };
-  // The two pulley wheels, for the scene and for the small pictures. x0, y0: where the picture's upper left corner is.
+  // The two pulley wheels (delivered wheel picture), for the scene and for the small pictures. ax, ay: where the anchor
+  // of the mine picture is. The wheel is turned first and then laid into the plane of the tower, so it stays an ellipse.
   art.wheels = function (g, ax, ay, s, angle) {
-    const k = s / 3, b = PORTS.mine.bearings, at = p => [ax + (p[0] - 512) * k, ay + (p[1] - 300) * k], r = 11.5 * s;
-    const q1 = at(b[1]), q0 = at(b[0]);
-    VP.drawWheel(g, q1[0], q1[1], r * 0.92, -angle, '#d9a02a', s); VP.drawWheel(g, q0[0], q0[1], r, angle, '#e9b23a', s);
-    return [q0, q1, r];
+    const k = s / 3, b = PORTS.mine.bearings, at = p => [ax + (p[0] - 512) * k, ay + (p[1] - 300) * k], im = art.img.wheel_yellow, out = [];
+    for (const i of [1, 0]) { const q = at(b[i]); g.save(); g.translate(q[0], q[1]); g.transform(0.21 * k, 0.105 * k, 0, 0.257 * k, 0, 0); g.rotate(i ? -angle : angle); if (im) g.drawImage(im, -128, -128); g.restore(); out[i] = q; }
+    return [out[0], out[1], 124 * k];
   };
 
   const S = VP.Scene.prototype;
@@ -74,20 +72,28 @@
   // ---- local adapters: where belt, casting and cooling bed begin and end
   S.beltPath = function () {
     const L = VP.LAYOUT, m = this.isArt('mine'), f = this.isArt('furnace');
-    return { from: m ? [5.22, L.beltFrom[1], 0.3] : L.beltFrom, to: f ? [7.42, L.beltTo[1], 0.4] : L.beltTo, lead: m ? 0 : 0.8 };
+    return { from: m ? [5.17, L.beltFrom[1], 0.24] : L.beltFrom, to: f ? [6.9, L.beltTo[1], 0.82] : L.beltTo, lead: m ? 0 : 0.8, late: f };
   };
+  const BX = 9.14;   // the line in front of the arch of the painted furnace
   S.castPath = function () {
     const L = VP.LAYOUT;
     if (!this.isArt('furnace')) return { lipS: this.W(L.furnace.x + 2.2, L.furnace.y + 4.4, 0.42), mould: L.mould };
-    return { lipS: this.A('furnace', PORTS.furnace.pourLip), mould: [9.33, 5.0, 0.3] };
+    return { lipS: this.A('furnace', PORTS.furnace.pourLip), mould: [BX, 5.35, 0.3] };
   };
   // The cooling bed. With the painted warehouse it turns towards the viewer and ends in front of the open side;
   // with the painted furnace it begins in front of the arch.
   S.bedPath = function () {
-    const L = VP.LAYOUT, f = this.isArt('furnace'), d = this.isArt('depot'), z = L.bedFrom[2], a = f ? [9.33, 5.35, z] : L.bedFrom, pts = [a];
-    if (d) { const x = f ? 9.33 : 10.7; if (!f) pts.push([x, a[1], z]); pts.push([x, FRONT.bedY, z], [FRONT.bedEnd, FRONT.bedY, z]); }
-    else { if (f) pts.push([9.33, L.bedTo[1], z]); pts.push(L.bedTo); }
+    const L = VP.LAYOUT, f = this.isArt('furnace'), d = this.isArt('depot'), z = L.bedFrom[2], a = f ? [BX, 5.72, z] : L.bedFrom, pts = [a];
+    if (d) { const x = f ? BX : 10.7; if (!f) pts.push([x, a[1], z]); pts.push([x, FRONT.bedY, z], [FRONT.bedEnd, FRONT.bedY, z]); }
+    else { if (f) pts.push([BX, L.bedTo[1], z]); pts.push(L.bedTo); }
     return pts;
+  };
+  // Drawn after the belt when the furnace is painted: the near walls of its intake cover the ore that falls in.
+  S.beltOver = function () {
+    if (!this.isArt('furnace')) return;
+    const g = this.g, P = PORTS.furnace, sp = VP.buildingSprites('furnace', art.STAGE, this.s).front, q = this.A('furnace', PORTS.anchor);
+    g.save(); g.beginPath(); const c = [[262, 386], [276, 391], [321, 413], [345, 395], [356, 392], [356, 446], [321, 462], [262, 432]]; c.forEach((p, i) => { const w = this.A('furnace', p); if (i) g.lineTo(w[0], w[1]); else g.moveTo(w[0], w[1]); }); g.closePath(); g.clip();
+    g.drawImage(sp.canvas, q[0] - sp.ax, q[1] - sp.ay); g.restore();
   };
   S.groundArt = function () {
     if (!art.on || !art.ready) return null;
@@ -108,15 +114,17 @@
     const vis = VP.clamp((lift - 0.5) / 0.5, 0, 1);
     if (vis > 0.01) {
       g.save(); poly(this, 'mine', P.portalClip); g.clip();
-      const c = this.A('mine', [470 - vis * 48, 447 + vis * 24]), w = 27 * k, h = 19 * k;
+      const c = this.A('mine', [446 - vis * 30, 468 + vis * 15]), w = 24 * k, h = 17 * k;
       g.fillStyle = '#2f343b'; g.fillRect(c[0] - w / 2, c[1] - h, w, h); g.fillStyle = '#596069'; g.fillRect(c[0] - w / 2, c[1] - h, w, 3 * k);
-      g.fillStyle = '#17181b'; g.beginPath(); g.arc(c[0] - w * 0.28, c[1], 3.4 * k, 0, 7); g.arc(c[0] + w * 0.28, c[1], 3.4 * k, 0, 7); g.fill();
-      if (up) { g.fillStyle = '#7a5a48'; g.beginPath(); g.ellipse(c[0], c[1] - h, w * 0.42, 5 * k, 0, Math.PI, 0); g.fill(); }
+      g.fillStyle = '#17181b'; g.beginPath(); g.arc(c[0] - w * 0.28, c[1], 3.2 * k, 0, 7); g.arc(c[0] + w * 0.28, c[1], 3.2 * k, 0, 7); g.fill();
+      if (up) { g.fillStyle = '#7a5a48'; g.beginPath(); g.ellipse(c[0], c[1] - h, w * 0.42, 4.5 * k, 0, Math.PI, 0); g.fill(); }
       g.restore();
     }
-    // Ropes: from the wheels down through the deck, and back to the engine house. Marks on them show which way they run.
-    const wq = art.wheels(g, this.A('mine', PORTS.anchor)[0], this.A('mine', PORTS.anchor)[1], s, this.wheel), r = wq[2];
-    const ropes = [[[wq[0][0] + r * 0.72, wq[0][1] + r * 0.6], this.A('mine', P.deck[0])], [[wq[1][0] + r * 0.66, wq[1][1] + r * 0.56], this.A('mine', P.deck[1])], [[wq[0][0] - r * 0.86, wq[0][1] - r * 0.42], this.A('mine', P.shedRoof)]];
+    // Wheels, then the ropes. Their ends are fixed: each rope leaves its wheel at the same place and goes straight down to
+    // the deck; one more runs back to the engine house. Marks on them show which way they run.
+    const an = this.A('mine', PORTS.anchor), wq = art.wheels(g, an[0], an[1], s, this.wheel), r = wq[2];
+    const ropes = P.ropeDown.map((d, i) => [[wq[i][0] + d[0] * k, wq[i][1] + d[1] * k], [wq[i][0] + d[0] * k, wq[i][1] + (d[1] + d[2]) * k]]);
+    ropes.push([[wq[0][0] - 25 * k, wq[0][1] - 12 * k], this.A('mine', P.shedRoof)]);
     g.lineCap = 'butt';
     ropes.forEach((q, i) => {
       g.strokeStyle = '#1d1d21'; g.lineWidth = 0.9 * s; g.setLineDash([]); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke();
@@ -133,7 +141,7 @@
       const a = this.A('mine', P.tip);
       for (let i = 0; i < 3; i++) { const u = VP.clamp((age - i * 0.09) / 0.42, 0, 1); if (u <= 0 || u >= 1) continue; const o = VP.oreSprite(311 + i * 77, s), w = o.canvas.width * 0.62; g.drawImage(o.canvas, VP.lerp(a[0], hp[0], u) - w / 2 + (i - 1) * 3 * s, VP.lerp(a[1], hp[1] - 5 * s, u * u) - w / 2, w, w); }
     }
-    this.dustAt = this.AD('mine', [P.hopperInterior[0], P.hopperInterior[1] - 18]);
+    this.dustAt = this.AD('mine', [P.hopperInterior[0], P.hopperInterior[1] - 14]);
   };
 
   // ---- furnace: fire inside the arch (drawn with the lights), smoke from both rims, sparks at the sill
@@ -147,7 +155,7 @@
   };
 
   // ---- warehouse: back picture, the stock cut to the opening, front picture
-  const STOCK = { cols: 5, rows: 2, x0: 0.55, dx: 0.62, y0: 3.7, dy: 0.72 };
+  const STOCK = { cols: 5, rows: 2, x0: 1.25, dx: 0.6, y0: 3.35, dy: 0.72 };
   S.depotArt = function () {
     const sim = this.sim, L0 = VP.LAYOUT.depot, L = this.at('depot'), g = this.g, s = this.s, per = STOCK.cols * STOCK.rows, layers = Math.ceil(sim.stock / per);
     this.depotPart = 'back'; this.building('depot', L0, 0);
@@ -175,7 +183,7 @@
       g.strokeStyle = '#ffe14a'; g.lineWidth = 0.8 * s;
       const ring = (name, p) => { const q = this.A(name, p); g.beginPath(); g.arc(q[0], q[1], 3 * s, 0, 7); g.stroke(); };
       if (this.isArt('mine')) { PORTS.mine.bearings.forEach(p => ring('mine', p)); ring('mine', PORTS.mine.outlet); ring('mine', PORTS.mine.hopperInterior); ring('mine', PORTS.mine.portal); poly(this, 'mine', PORTS.mine.portalClip); g.stroke(); }
-      if (this.isArt('furnace')) { PORTS.furnace.chimneys.forEach(p => ring('furnace', p)); ring('furnace', PORTS.furnace.intake); ring('furnace', PORTS.furnace.pourLip); poly(this, 'furnace', PORTS.furnace.fireClip); g.stroke(); }
+      if (this.isArt('furnace')) { PORTS.furnace.chimneys.forEach(p => ring('furnace', p)); ring('furnace', PORTS.furnace.intake); ring('furnace', PORTS.furnace.pourLip); poly(this, 'furnace', PORTS.furnace.fireClip); g.stroke(); poly(this, 'furnace', PORTS.furnace.intakeClip.slice(0, 3).concat([[304, 376]])); g.stroke(); }
       if (this.isArt('depot')) { poly(this, 'depot', PORTS.depot.stockClip); g.stroke(); }
     }
   };

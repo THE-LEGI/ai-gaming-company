@@ -1,142 +1,157 @@
-# Visual Prototype 002 – painted asset integration (S3 art trial 01)
+# Visual Prototype 002 – asset integration, package "S3 v2"
 
-> **Correction, 2026-12-28.** The asset package was audited afterwards and is **not approved**: see
-> `ASSET-AUDIT-S3-trial-01.md`. The pictures are TEMPORARY diagnostic art. Statements below that are withdrawn are marked.
+Date 2026-12-28. This replaces the first attempt (package "S3 trial 01"), which was discarded together with its
+integration. The audit of the discarded package stays as a record: `ASSET-AUDIT-S3-trial-01.md`.
 
 Status words: **Implemented**, **Tested** (automated check or looked at on rendered pictures), **Simulated** (desktop
-imitating a phone), **Missing**, **Pending owner validation** (needs the owner's phone).
-Nothing here ran on a physical phone. The published game, its saves and its release pipeline were not touched.
+imitating a phone), **Missing**, **Pending owner validation**. Nothing ran on a physical phone. The pictures are
+**TEMPORARY ART, not approved** until reviewed on the owner's phone. The published game, its saves and its release
+pipeline were not touched.
 
-## 1. Result in one paragraph
+Files: `dist/EndlessFactory-Visual-001.html` (one file, 339 KB, offline; 122 KB without pictures), package as delivered
+in `assets/source/S3-v2/`, compact copies used by the page in `assets/painted/` (WebP, 143 KB), code `src/painted.js`,
+pictures `docs/screenshots/v2/`, video `docs/demo-v2.mp4` (30 s).
 
-The six delivered pictures are integrated for level 40. ~~They raise the quality of the buildings to the level of the
-concept reference.~~ (Withdrawn: true for surface and colour only; the geometry is defective.) All moving parts run on them. The buildings did not fit the planned connection points, so each got a local
-visual adapter (section 3). Everything that is still code-drawn (trees, vehicles, crane, workers, ore, ingots, belt, rollers)
-now looks clearly simpler than the buildings; that is the largest remaining gap.
+## 1. Audit of package S3 v2 (before integration)
 
-Files: `dist/EndlessFactory-Visual-001.html` (one file, 443 KB, offline; 122 KB before the pictures),
-pictures as delivered in `assets/source/S3-trial-01/`, compact copies used by the page in `assets/painted/` (WebP, 229 KB
-together), code in `src/painted.js`, pictures in `docs/screenshots/v2/`, video `docs/demo-v2.mp4` (30 s).
+Method as in the first audit: every file at full size, enlarged, at phone size, on grey; straight edges measured
+(`tools/audit-lines.py`); transparency counted. Evidence: `docs/audit/11-v2-edge-directions.jpg`
+(green = correct direction within 1.5°, orange = too flat, pink = too steep).
 
-## 2. Requirements of the assignment
+### Fixed compared with trial 01 (confirmed by measurement)
+
+- Mine: long edges 25.3°–28.1° (correct: 26.57°). Trial 01: about 21°.
+- Roofs of furnace and warehouse are straight and regular. No kinked lantern, no bent ridge.
+- Furnace has an open intake hopper where the belt arrives. Fire mask fits the arch.
+- Pulley bearings are a proper pair on one axle line; the wheel is a separate picture; the given wheel transform works.
+- Outlet of the mine is at x 614 (planned 620).
+- Cut-out: fully opaque pixels now exist (alpha 255), stray pixels 158–258 per file (before 1,772–3,593), no colour fringe.
+- Warehouse layers: 0 overlapping pixels; side wall eave and base parallel within 1°; windows equal.
+
+### Remaining defects of the pictures
+
+| # | Picture | Defect | Size |
+|---|---|---|---|
+| 1 | furnace_s3 | Eave of the right wall is too flat: 22.2° against 24.6°–26.0° for sill and plinth of the same wall. Plinth of the arch wall 28.3°. | 4° = 17 px over the wall |
+| 2 | depot_s3_front | Beam over the opening 20.0°, floor edge 26.5°: the opening is lower on the right. | 6.5° = 30 px |
+| 3 | depot_s3_front | Slate rows 23.8°–25.1°, eave 25.8°: rows fan slightly. | 2° |
+| 4 | depot | Visible interior is 1.85 tiles deep, the outside wall 4.4 tiles long. Stock area 3.8 × 1.85 tiles. | – |
+| 5 | mine_s3 | Still no shaft, no rope passage through the deck, no winding engine or rope entry. Headframe over a tunnel portal. | function |
+| 6 | mine_s3 | No path for ore from tower or portal into the hopper. | function |
+| 7 | all | Outlet and intake lie 70 px lower than the planned belt line (see 2.1). | 1.05 tiles |
+| 8 | all | No masks for window light, roof snow, or parts in front of moving parts (tower braces, portal trim). | – |
+| 9 | ground_yard_stone | Unchanged: visible cross-faded join, wall bond pattern, baked edge light, repeat every 3.4 tiles. | – |
+| 10 | ground_grass | Unchanged: flat colour (variation 0.9 of 255), saturation 190 of 255. Toned down in the scene with a 42 % veil. | – |
+| 11 | furnace_s3 | Arch opens into an empty room; pipes and tank without function. | function |
+
+README of the package states the limits itself ("no claim of exact 3D reconstruction"); rows 1–3 are the measured size
+of that.
+
+## 2. Integration
+
+### 2.1 The one registration adapter (not silent)
+
+Drawn exactly on their plots, the mine outlet and the furnace intake lie on one straight line, but 70 picture pixels
+(1.05 tiles) below the planned belt line. A chute cannot bridge that, because the planned belt would be above the
+outlet. Solution: **mine and furnace pictures are drawn 1.05 tiles straight up the screen** (`art.OFF`), so outlet and
+intake meet the planned belt line (belt start x 5.17 against planned 5.1). The warehouse is on its plot. The
+simulation and `VP.LAYOUT` are unchanged. A clean fix needs a decision: move the planned belt line or the plots.
+
+Other local adapters: the belt rises from the outlet (height 0.24) to above the intake (0.82), about 18°; the cooling
+bed starts in front of the arch, runs towards the viewer and turns to end in front of the open warehouse side
+(`FRONT`), because the planned bed entered the warehouse on a side that cannot be seen.
+
+### 2.2 Requirements
 
 | # | Requirement | Status |
 |---|---|---|
-| 1 | Keep the procedural graphics as fallback | Implemented, tested. Levels other than 40–59 are code-drawn as before; if the pictures fail to load the page runs code-drawn. |
-| 2 | Painted assets for level 40 | Implemented, tested (stage 3 = levels 40–59, each building on its own). |
-| 3 | Animated parts aligned with the pictures | Implemented with the delivered ports plus own measurements (listed in `PORTS` in `src/painted.js`). |
-| 4 | Connection differences solved locally | Implemented. `VP.LAYOUT` and `sim.js` unchanged (8 of 8 simulation tests pass unchanged). |
-| 5 | Pulleys, cables, cage, ore, fire, smoke, casting, stock, crane, vehicles | Implemented, see section 4. |
-| 6 | Stock between back and front layer | Implemented: back, stock clipped to `stockClip`, front. Tested empty, half, full. |
-| 7 | Miniatures from the new pictures, no frames | Implemented, tested (miniature changes with stage and with the switch). |
-| 8 | Ground textures, repetition and seams | Implemented. ~~No seam found.~~ Withdrawn: the stone texture has a visible cross-faded join (audit 2.5). The stone rows repeat every 3.4 tiles; visible as a faint regular pattern in observation mode. Grass was too saturated next to the rest and is toned down with a 42 % colour veil. |
+| 1 | Procedural fallback kept | Implemented, tested. Other levels are code-drawn; without pictures the page runs code-drawn. |
+| 2 | Pictures for level 40 | Implemented, tested (levels 40–59, each building on its own). |
+| 3 | Animated parts aligned | Implemented with ports.json plus own measured clips (`PORTS` in `src/painted.js`). |
+| 4 | Local adapters, simulation untouched | Implemented, see 2.1. 8 of 8 simulation tests pass unchanged. |
+| 5 | Wheels, cables, cage, ore, fire, smoke, casting, stock, crane, vehicles | Implemented, see 2.3. |
+| 6 | Stock between back and front layer | Implemented, tested empty, half, full. |
+| 7 | Miniatures from the pictures, no frames | Implemented, tested. |
+| 8 | Ground textures, repetition and seams | Implemented; defects in section 1, rows 9–10. |
 | 9 | Day, sunset, night, weather | Implemented, tested on pictures. |
-| 10 | Switch painted / procedural | Implemented: test menu "Gebäudebilder", or `#art=procedural` in the address. |
+| 10 | Switch | Implemented: test menu "Gebäudebilder", or `#art=procedural`. Preview opens on level 40. |
 
-Mobile interface fixes:
+Phone interface fixes (all six sizes tested: 320×568, 360×640, 360×740, 412×915, 412×700, 360×520): navigation never
+covers a card; no text cut off; capacity with two decimals ("Leistung 4,00 → 4,05 /s"); income separate ("Gewinn +0,50
+Geld/s" or "Gewinn +0 · Engpass: Ofen"); measurements overlay one line, off by default; touch targets ≥ 48 px
+(×1/×10/Max 30–34 px high with a 48 px touch area). Factory picture share: 51 % at 412×915, 47 % at 360×740, 40 % at
+360×640, 33 % at 320×568. Capacity and income numbers are stand-in values of the prototype.
 
-| Problem | Fix | Tested |
-|---|---|---|
-| Navigation covered the warehouse card | The controls now take the height the three cards need; the factory picture gives way first; on very short screens the card list scrolls inside itself. Page height follows the visible browser area. | 320×568, 360×640, 360×740, 412×915, 412×700, 360×520: navigation on screen, last card not covered |
-| Status text cut off | Texts wrap; shorter wording; status line only when something is wrong | no element with cut text on all six sizes |
-| Upgrade preview showed identical values | Capacity with two decimals ("Leistung 4,00 → 4,05 /s") | before and after always differ |
-| Capacity vs income | Second line: "Gewinn +0,50 Geld/s", or "Gewinn +0 · Engpass: Ofen" when the upgraded machine is not the slowest one | yes |
-| Performance overlay too large | One short line, off by default; full numbers only in the test menu | hidden by default |
-| Touch targets | Buy, navigation, gear, eye, menu buttons ≥ 48 px. ×1/×10/Max are 30–34 px high with an enlarged touch area of 48 px | yes |
+### 2.3 Animation
 
-Measured split (factory picture / controls): 412×915 51 % / 40 %; 360×740 47 % / 43 %; 412×700 45 % / 45 %;
-360×640 40 % / 49 %; 320×568 33 % / 54 %; 360×520 27 % / 59 %. The factory is scaled down on low pictures so nothing is cut off.
-Capacity and income numbers are the prototype's own stand-in values, not the economy of the published game.
-
-## 3. Integration problems and how each was solved
-
-Canvas, anchor (512,300), scale (120 × 60 px per tile), transparency, light direction and the two warehouse layers were
-correct and usable as delivered. The problems are all about **where things connect**:
-
-| # | Problem | Local adapter | Effect |
-|---|---|---|---|
-| 1 | Mine spout at (711,490), 1.3–1.5 tiles beyond the planned belt start (620,444). A chute back to the planned point would run uphill. | Picture drawn 1.3 tiles to the upper left; belt starts under the spout. | Believable. Mine touches the left picture edge (4 design px spare). |
-| 2 | Furnace intake box at (260,411) is on the front left corner at ground level; planned intake (323,323) lies inside the wall. The belt would vanish behind the building. | Picture drawn 1.65 tiles to the upper right so the box lies on the belt line; belt ends low at the box. | Believable. The box is painted as an air louvre, not as an ore intake. |
-| 3 | All three pictures open towards the lower left. The plan brought the cooling bed into the warehouse from the upper left, a side that cannot be seen; the painted roof hid the whole bed and the casting place. | Warehouse drawn 1.2 tiles towards the viewer. Bed starts in front of the arch, runs towards the viewer, turns and ends in front of the open side. Road, crane and truck stop moved 1.2 tiles with it. | Believable. Ingots reaching the bed end are counted into stock without a visible move into the hall. |
-| 4 | Pictures are larger than the code-drawn buildings. | View widened from 360 to 400 design pixels; fit by height on low pictures. | Buildings about 10 % smaller on screen than they could be. |
-| 5 | Mine shows a headframe and a tunnel portal. | Tub rolls out of the dark portal when the cage is at the top (clipped to a hand-measured opening); ore tips from the tower into the hopper. | An interpretation; a real mine has one or the other. |
-| 6 | No mask for the tower: ropes are drawn over the braces. | Thin ropes from the wheels to the deck and to the engine house. | Small inaccuracy. |
-| 7 | No light or window masks. | Soft glow dots at hand-measured window positions at night; fire fills `fireClip`. | Windows do not light as shapes. |
-| 8 | No roof mask. | Snow only as a thin line on upper edges. | Painted roofs stay free of snow while the ground is white. |
-| 9 | Rebuild from 39 to 40 and 59 to 60 fades between code-drawn and painted pictures at different positions. | none | Short jump during the construction animation. |
-
-Positions of the adapters: `art.OFF` and `FRONT` in `src/painted.js`. The test menu entry "Anschlusspunkte zeigen" draws
-planned points (blue), used points (pink) and delivered ports (yellow): `docs/screenshots/v2/ports.jpg`.
-
-## 4. Animation on the painted buildings
-
-- Mine: two yellow pulley wheels at the bearings turning in opposite directions, reversing with the cage; rope marks
-  running; tub in the portal; three lumps tipping into the hopper per load with dust; waiting ore visible in the hopper.
-- Belt: unchanged logic (irregular gaps, stop, restart, each lump keeps its look), from the spout to the intake box.
-- Furnace: fire in the arch following activity, off when stopped, dim on shortage; smoke at both rims; sparks; pouring
-  stream from the sill along a runner into the mould; glowing ingots cooling on the bed.
-- Warehouse: 10 places × 2 layers inside the opening; gantry crane in front of the open side; truck.
+- Mine: delivered wheel on both bearings with the given transform, turning in opposite directions and reversing with the
+  hoist; ropes with fixed contact points (short run down to the deck, one run to the shed); tub in the portal, cut to the
+  opening; ore tipping into the hopper; waiting ore visible in the hopper.
+- Belt: irregular loading, stop and restart; ore leaves the outlet, climbs, falls into the intake; the near walls of the
+  intake cover it.
+- Furnace: fire in the arch by activity (off when stopped, dim on shortage), smoke at both rims, sparks, pouring stream
+  from the sill to a mould, glowing ingots cooling on the bed.
+- Warehouse: stock inside the opening; gantry crane and truck in front.
 - Reduced motion: wheels, particles, sway and flicker stop; state changes still show.
-- Clipping: belt and bed end under picture edges; workers' rounds avoid belt, bed and road with painted buildings.
 
-## 5. Tests
+### 2.4 Tests
 
-- `node --test tests/sim.test.js`: 8 of 8 pass.
-- `node tests/visual.check.js`: passes (six screen sizes, every test-menu button, purchase with rebuild 39 → 40 into a
-  painted building, switch, card lines, tap selection, observation mode, offline, no storage, no network request).
-- Looked at on pictures (`docs/screenshots/v2/`): level 40 day, sunset, night, rain at night, snow (each painted and
-  procedural); low and high production; stopped; congested; empty and full warehouse; mixed levels 20/40/60, 60/20/40,
-  40/60/20; reduced motion; LOW profile; observation mode; close-ups of the four hand-over places and the pulleys;
-  320×568, 360×640, 412×700.
+- `node --test tests/sim.test.js`: 8 of 8.
+- `node tests/visual.check.js`: passes (six sizes, every menu button, purchase with rebuild 39 → 40, switch, card
+  lines, tap, observation mode, offline, no storage, no network).
+- Looked at on pictures: level 40 day, sunset, night, rain at night, snow (painted and procedural); low, high, stopped,
+  congested; empty and full warehouse; mixed 20/40/60, 60/20/40, 40/60/20; reduced motion; LOW profile; ports overlay;
+  six close-ups; three small screens.
 
-## 6. Performance, painted against procedural (simulated)
+### 2.5 Performance, pictures against code-drawn (simulated)
 
-Headless desktop Chromium **without graphics chip**, 412×915 at ratio 2.625, level 40, 6 s per run, resolution adaptation
-off. "heavy" = high production, rain, night. cpu/4 = processor slowed four times. Not a prediction for a phone.
+Headless desktop Chromium without graphics chip, 412×915 at ratio 2.625, level 40, 6 s per run. "heavy" = high
+production, rain, night. Not a prediction for a phone.
 
-| Processor | Profile | Scene | Painted: pictures/s, frame avg | Procedural: pictures/s, frame avg |
+| Processor | Profile | Scene | Pictures: frames/s, frame avg | Code-drawn: frames/s, frame avg |
 |---|---|---|---|---|
-| full | LOW | day | 30.0, 33.3 ms | 30.0, 33.3 ms |
-| full | LOW | heavy | 30.0, 33.3 ms | 30.0, 33.3 ms |
-| full | STANDARD | day | 60.0, 16.7 ms | 60.0, 16.7 ms |
-| full | STANDARD | heavy | 60.0, 16.7 ms | 60.0, 16.7 ms |
-| full | HIGH | day | 51.3, 19.5 ms | 59.7, 16.8 ms |
-| full | HIGH | heavy | 50.2, 19.9 ms | 55.8, 17.9 ms |
-| cpu/4 | LOW | day | 30.0, 33.3 ms | 30.0, 33.3 ms |
-| cpu/4 | LOW | heavy | 29.9, 33.4 ms | 30.0, 33.3 ms |
-| cpu/4 | STANDARD | day | 20.6, 48.5 ms | 27.8, 36.0 ms |
-| cpu/4 | STANDARD | heavy | 18.0, 55.5 ms | 22.3, 44.8 ms |
-| cpu/4 | HIGH | day | 11.9, 84.3 ms | 12.4, 80.9 ms |
-| cpu/4 | HIGH | heavy | 8.7, 115.4 ms | 9.8, 102.3 ms |
+| full | LOW | day / heavy | 30.0, 33.3 ms / 30.0, 33.3 ms | 30.0, 33.3 ms / 30.0, 33.3 ms |
+| full | STANDARD | day / heavy | 60.0, 16.7 ms / 60.0, 16.7 ms | 60.0, 16.7 ms / 60.0, 16.7 ms |
+| full | HIGH | day / heavy | 48.0, 20.8 ms / 47.2, 21.2 ms | 60.0, 16.7 ms / 56.7, 17.6 ms |
+| 4× slower | LOW | day / heavy | 30.0, 33.3 ms / 29.9, 33.4 ms | 30.0, 33.3 ms / 29.8, 33.5 ms |
+| 4× slower | STANDARD | day / heavy | 23.5, 42.6 ms / 18.9, 52.8 ms | 27.1, 36.9 ms / 21.1, 47.5 ms |
+| 4× slower | HIGH | day / heavy | 12.3, 81.1 ms / 10.7, 93.1 ms | 15.0, 66.8 ms / 11.4, 87.7 ms |
 
-Own drawing work per frame: 0.8–1.0 ms painted, 0.6–0.9 ms procedural (full speed); 3.0–6.8 ms against 2.8–6.0 ms
-(cpu/4). First picture after 175–231 ms painted, 71–115 ms procedural (decoding six pictures). JavaScript heap 4–11 MB
-(decoded pictures are held outside it: four pictures of 1024 × 1024 are about 16 MB, plus the scaled copies).
-The painted version costs 0–25 % more frame time in software drawing; the picture itself is also 9 % taller than in
-prototype 001 because the controls became lower. Phone numbers: **pending owner validation**.
+Own drawing work per frame 0.7–1.0 ms against 0.6–0.9 ms (full speed). First picture after 174–264 ms against 69–103 ms.
+JavaScript heap 3–10 MB; decoded pictures are held outside it (about 4 MB per 1024 × 1024 picture).
 
-## 7. Remaining deviations from the desired quality
+## 3. Remaining deviations from the desired quality
 
-1. Trees, rocks, flowers, river, truck, crane, hand-over place, workers, ore lumps, ingots, belt, rollers and smoke are
-   code-drawn and visibly simpler than the buildings.
-2. Light on the painted buildings is one colour tint per time of day: no warm rim light, no cast shadows from the real
-   shapes (shadows are simple blocks on the ground), no reflections of buildings in puddles.
-3. Night windows are glow dots; snow does not lie on painted roofs (section 3, rows 7 and 8).
-4. Only level 40 is painted. Mixed levels put painted and code-drawn buildings side by side.
-5. Buildings stand apart instead of overlapping as in the concept reference; with all three opening to the lower left the
-   line needs about 17 tiles across.
-6. Stone texture shows a faint regular pattern; grass needed toning down.
+1. Picture defects of section 1.
+2. Everything else is code-drawn and visibly simpler than the buildings: belt, rollers, mould, runner, ore, ingots,
+   crane, truck, workers, trees, rocks, river, smoke.
+3. No snow on the painted roofs; night windows are soft glow dots at hand-measured places (no masks).
+4. Ropes are drawn over the tower and end on the deck and on the shed roof, because the picture has no rope passage.
+5. The cage is shown as a tub in the portal (as the package README asks); a headframe would lift a cage in a shaft.
+6. Ingots that reach the end of the bed are counted into the stock without a visible move into the hall.
+7. Light on the pictures is one tint per time of day; shadows on the ground are simple blocks.
+8. Rebuild 39 → 40 and 59 → 60 fades between a code-drawn and a painted building at different positions.
+9. Only level 40 is painted.
 
-## 8. Exact requirements for the next assets
+## 4. Requirements for the next assets
 
-Withdrawn. The connection places of trial 01 are defects, not a standard. Current requirements: `ASSET-AUDIT-S3-trial-01.md`,
-sections 9 and 10.
+1. Decide the belt line (2.1), then deliver all later stages with outlet, intake, arch sill and warehouse opening at
+   fixed, agreed pixels.
+2. Correct furnace eave (row 1) and warehouse opening beam (row 2).
+3. Masks on the same canvas for each building: window panes (light), upward-facing surfaces (snow), and for the mine
+   the parts in front of moving parts (portal trim, hopper front walls, front braces).
+4. Mine: a visible way for ore into the hopper (tipping chute), a rope opening in the deck and in the shed.
+5. Ground: new stone tile (top-down paving, no join, no edge light, irregular slabs); new grass (lower saturation, real
+   variation, patches).
+6. Next pictures in the same style: gantry crane, truck (empty and loaded), ingot, ore lumps, belt segment, roller bed
+   segments and corner, mould with runner, trees, rocks, worker.
+7. The alternative production method (3D-rendered sprites) is described in `ASSET-AUDIT-S3-trial-01.md`, sections 7–10.
 
-## 9. Test on the phone (owner)
+## 5. Test on the phone (owner)
 
-1. Open the preview link.
-2. Check: all three cards are fully visible above the navigation; no text is cut off.
-3. Gear → "Ausbaustufe" 40. Watch one minute.
+1. Open the preview. It starts on level 40 with the pictures.
+2. Check: three cards fully visible above the navigation, no text cut off.
+3. Watch one minute: wheels, belt, fire, casting, warehouse, truck.
 4. Gear → "Gebäudebilder" → "Vom Programm", then "Gemalt": compare.
-5. Gear → "Messwerte im Bild" → "An". Note the number before "Bilder/s" with "Gemalt" and with "Vom Programm".
-6. Report phone model, both numbers, and anything that looks wrong.
+5. Gear → "Messwerte im Bild" → "An": note the number before "Bilder/s" for both.
+6. Report phone model, both numbers and anything that looks wrong.

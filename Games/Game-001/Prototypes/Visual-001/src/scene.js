@@ -26,13 +26,13 @@
   S.q = function () { return QUALITY[this.opt.quality]; };
   S.moves = function () { return !this.opt.calm; };
   // The picture has VIEW design pixels across; its height follows the place it is given. The camera never moves.
-  const VIEW = 400, NEED = 372;
+  const VIEW = 368, NEED = 358;
   S.resize = function (cssW, cssH, ratio) {
     this.canvas.width = Math.max(2, Math.round(cssW * ratio)); this.canvas.height = Math.max(2, Math.round(cssH * ratio));
     // The factory needs VIEW design pixels across and NEED down. On a low picture it is made smaller, so nothing is cut off.
     this.w = this.canvas.width; this.h = this.canvas.height; this.s = Math.round(Math.min(this.w / VIEW, this.h / NEED) * 100) / 100;
     const hd = this.h / this.s; this.wd = this.w / this.s;
-    this.ox = ((this.wd - VIEW) / 2 + 132) * this.s; this.oy = (hd * 0.5 - 108) * this.s;
+    this.ox = ((this.wd - VIEW) / 2 + 107) * this.s; this.oy = (hd * 0.5 - 100) * this.s;
     this.painted = null; VP.dropSprites(); VP.dropSmall();
   };
   S.W = function (x, y, z) { return [this.ox + (x - y) * 20 * this.s, this.oy + ((x + y) * 10 - (z || 0) * 22) * this.s]; };
@@ -163,7 +163,10 @@
   S.drawBelt = function () {
     const sim = this.sim, s = this.s, bp = this.beltPath(), from = bp.from, to = bp.to;
     this.strip([from[0] - bp.lead, from[1], from[2] - (bp.lead ? 0.3 : 0)], to, 0.26, '#2b2d33', sim.beltShift * (to[0] - from[0]), 'rgba(120,125,135,.35)', 4);
-    for (const b of sim.belt) { const t = Math.min(1, b.pos), q = this.W(VP.lerp(from[0], to[0], t), from[1], VP.lerp(from[2], to[2], t) + 0.06); VP.drawBatch(this.g, b, q[0], q[1], s); }
+    for (const b of sim.belt) {
+      const t = Math.min(1, b.pos), q = this.W(VP.lerp(from[0], to[0], t), from[1], VP.lerp(from[2], to[2], t) + 0.06), fall = bp.late ? VP.clamp((t - 0.9) / 0.1, 0, 1) : 0;   // into the open intake
+      VP.drawBatch(this.g, b, q[0] + fall * 3 * s, q[1] + fall * fall * 7 * s, s);
+    }
   };
   S.drawFurnace = function (dt) {
     const sim = this.sim, L = VP.LAYOUT.furnace, sp = VP.buildingSprites('furnace', this.stages().furnace, this.s), d = sp.dyn;
@@ -358,7 +361,7 @@
     this.drawWater();
     const sway = this.q().sway && this.moves();
     if (sway) this.drawTrees(this.backTrees);
-    this.drawBelt(); this.drawMine(dt); this.drawFurnace(dt); this.drawCooling(); this.drawDepot(); this.drawYard(dt);
+    const late = this.beltPath().late; if (!late) this.drawBelt(); this.drawMine(dt); this.drawFurnace(dt); if (late) { this.drawBelt(); this.beltOver(); } this.drawCooling(); this.drawDepot(); this.drawYard(dt);
     this.scaffold();
     this.drawTrees(this.frontTrees);
     this.runParticles(dt); this.drawParticles(); this.stats.parts = this.parts.length;

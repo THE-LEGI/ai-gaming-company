@@ -3,9 +3,10 @@
 An independent graphical and technical prototype. It is **not** part of the published game: it shares no code, no save data
 and no release pipeline with `Games/Game-001/Development/`, stores nothing on the device and is never built into the app.
 
-**Prototype 002 (painted assets for level 40): see `docs/PROTOTYPE-002.md`.** The three buildings of level 40 and two ground
-textures are pictures delivered by the art direction. **They failed the audit (`docs/ASSET-AUDIT-S3-trial-01.md`) and are
-TEMPORARY diagnostic art, not approved for production.** Everything else is temporary art drawn by code.
+**Prototype 002 (delivered pictures for level 40, package S3 v2): see `docs/PROTOTYPE-002.md`.** The three buildings of
+level 40, a pulley wheel and two ground textures are pictures delivered by the art direction. **They are TEMPORARY ART, not
+approved until reviewed on the owner's phone**; remaining defects are listed in that document. Everything else is
+temporary art drawn by code. The first package (S3 trial 01) was discarded; its audit is `docs/ASSET-AUDIT-S3-trial-01.md`.
 `tools/blender/mine3d.py` is a feasibility test for 3D-rendered sprites (needs `pip install bpy`; not part of the game).
 
 **Apart from that, all artwork in this prototype is TEMPORARY ART, drawn by code.** It shows layout, production flow, animation, lighting and

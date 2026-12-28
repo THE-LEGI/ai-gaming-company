@@ -1,0 +1,20 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endless Factory · S3.2</title>
+<style>body{margin:0 auto;max-width:980px;background:#10262d;color:#faf3da;font:16px system-ui;padding:20px}h1{font-size:23px}canvas{width:100%;display:block;background:#597675;border-radius:12px}button,select{font:inherit;background:#fbc455;color:#092023;border:none;padding:10px;border-radius:6px;margin:3px}p{line-height:1.55}small{color:#8fcebd}</style>
+<small>ENDLESS FACTORY &nbsp; / &nbsp; S3.2 &nbsp; / &nbsp; STUFE 40</small><h1>Gebäude prüfen</h1>
+<select id="obj"><option>Bergwerk</option><option>Schmelzofen</option><option>Lager</option></select>
+<button id="bg">Hintergrund</button><button id="pins">Anschlüsse</button>
+<canvas id="pic" width="740" height="660"></canvas>
+<p id="info"></p><label id="stock" hidden>Testfüllung <input type="range" min="0" max="3" value="0" id="level"></label>
+<p>Die farbigen Markierungen sind Prüfhilfen. Diese Ansicht zeigt die statischen Ebenen ohne Spielsimulation.</p>
+<script>
+const $=s=>document.getElementById(s),c=$('pic').getContext('2d'),xyz={"stage":3,"level":40,"canvas":[1024,1024],"anchor":[512,300],"tile":[120,60],"units":"absolute pixels from top left, measured visual hooks (approximate)","mine_s3":{"bearings":[[464,110],[532,81]],"hopperInterior":[572,399],"outlet":[614,514],"portal":[409,457]},"furnace_s3":{"chimneys":[[453,53],[619,104]],"intake":[309,395],"archCenter":[411,456],"pourLip":[411,510],"fireClip":[[372,482],[372,421],[378,405],[388,394],[399,391],[413,398],[426,406],[441,424],[451,442],[459,472],[459,529]]},"depot_s3":{"stockClip":[[283,320],[510,404],[510,582],[283,465]],"floor":[[286,447],[396,411],[509,453],[509,581],[286,467]],"doorGround":[[292,471],[404,527]]}};
+let marks=false,b=0,images=[];
+function poly(q){c.beginPath();q.forEach(([x,y])=>c.lineTo(x,y));c.closePath()}
+function paint(){
+let i=$('obj').selectedIndex;c.setTransform(1,0,0,1,-142,0);c.clearRect(142,0,740,660);c.drawImage(images[i],0,0);
+$('stock').hidden=i!==2;
+if(i===2){c.save();poly(xyz.depot_s3.stockClip);c.clip();const q=xyz.depot_s3.floor;let [x,y]=q[0];for(let j=0;j<+$('level').value;j++)for(let k=0;k<4;k++){let a=x+18+42*k,d=y+4+21*k-23*j;c.fillStyle='#618096';c.fillRect(a,d-22,39,22);c.fillStyle='#d3e2e8';c.fillRect(a,d-22,39,6)}c.restore();c.drawImage(images[3],0,0)}
+$('info').textContent=['Räder, Seile und Förderkorb werden separat gezeichnet.','Rauch und Feuer ergänzt die Spielszene.','Rückwand und Boden → Testfüllung → Dach und Fassade.'][i];
+if(marks){c.strokeStyle='#22ffda';c.lineWidth=2;for(let q of Object.values([xyz.mine_s3,xyz.furnace_s3,xyz.depot_s3][i])){if(typeof q[0]==='number')q=[q];if(q.length>2){poly(q);c.stroke()}else for(let [x,y] of q){c.beginPath();c.arc(x,y,6,0,7);c.stroke()}}}}
+Promise.all(['mine_s3','furnace_s3','depot_s3_back','depot_s3_front'].map(f=>new Promise((ok,fail)=>{let im=new Image;im.onload=()=>ok(im);im.onerror=fail;im.src=f+'.png'}))).then(a=>{images=a;paint();$('obj').onchange=$('level').oninput=paint;$('pins').onclick=()=>{marks=!marks;paint()};$('bg').onclick=()=>$('pic').style.background=['#faf4e5','#101418','#597675'][b++%3]}).catch(()=>$('info').textContent='Bitte zuerst das ganze Archiv entpacken.')
+</script></html>
