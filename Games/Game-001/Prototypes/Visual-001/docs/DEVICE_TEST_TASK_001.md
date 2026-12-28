@@ -4,7 +4,7 @@ tags: [endless-factory, task, device-test]
 ---
 # TASK 001 — device test checklist
 
-For the owner on the real phone. Nothing in [[CURRENT_TASK]] counts as phone-verified before this list is done. Note per step: **ok** / **not ok + what happened**. Phone model and browser (Chrome version) at the top.
+For the owner on the real phone. Nothing in [[TASK_001_CAMERA]] counts as phone-verified before this list is done. Note per step: **ok** / **not ok + what happened**. Phone model and browser (Chrome version) at the top.
 
 Setup: open the preview page in Chrome, portrait, screen brightness normal, battery saver off. Menu → quality "Standard" unless a step says otherwise.
 

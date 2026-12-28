@@ -15,7 +15,7 @@
 <polyline points="50,581 296,704 530,821" fill="none" stroke="#0a8a3a" stroke-width="3" stroke-dasharray="9 5" marker-end="url(#arr)"/>
 <g stroke="#d0021b" stroke-width="2" fill="none"><circle cx="272.6" cy="630.5" r="6"/><path d="M261.6,630.5 h22 M272.6,619.5 v22"/></g><text x="281.6" y="622.5" font-size="15" font-weight="bold" fill="#d0021b" stroke="#fff" stroke-width="3" paint-order="stroke">1</text>
 <g stroke="#d0021b" stroke-width="2" fill="none"><circle cx="368" cy="624.5" r="6"/><path d="M357,624.5 h22 M368,613.5 v22"/></g><text x="377" y="616.5" font-size="15" font-weight="bold" fill="#d0021b" stroke="#fff" stroke-width="3" paint-order="stroke">2</text>
-<g stroke="#d0021b" stroke-width="2" fill="none"><circle cx="296" cy="663.6" r="6"/><path d="M285,663.6 h22 M296,652.6 v22"/></g><text x="305" y="655.6" font-size="15" font-weight="bold" fill="#d0021b" stroke="#fff" stroke-width="3" paint-order="stroke">3</text>
+<g stroke="#d0021b" stroke-width="2" fill="none"><circle cx="281" cy="671.1" r="6"/><path d="M270,671.1 h22 M281,660.1 v22"/></g><text x="290" y="663.1" font-size="15" font-weight="bold" fill="#d0021b" stroke="#fff" stroke-width="3" paint-order="stroke">3</text>
 <g stroke="#d0021b" stroke-width="2" fill="none"><circle cx="272.6" cy="511.4" r="6"/><path d="M261.6,511.4 h22 M272.6,500.4 v22"/></g><text x="281.6" y="503.4" font-size="15" font-weight="bold" fill="#d0021b" stroke="#fff" stroke-width="3" paint-order="stroke">4</text>
 <g stroke="#d0021b" stroke-width="2" fill="none"><circle cx="362" cy="591.5" r="6"/><path d="M351,591.5 h22 M362,580.5 v22"/></g><text x="371" y="583.5" font-size="15" font-weight="bold" fill="#d0021b" stroke="#fff" stroke-width="3" paint-order="stroke">5</text>
 <g stroke="#111" stroke-width="2"><path d="M498,440 h28 M512,426 v28"/></g>
@@ -30,7 +30,7 @@
 <text x="12" y="984" font-size="12"  fill="#111">Green dashes = movement paths. Red crosses = connection places (right).</text>
 <text x="560" y="856" font-size="12" fill="#111">1  tableEnd  pixel (272.6, 630.5)  tiles (1.4, 5.39, 0.18)</text>
 <text x="560" y="872" font-size="12" fill="#111">2  stackOrigin  pixel (368, 624.5)  tiles (1.9, 4.3, 0.02)</text>
-<text x="560" y="888" font-size="12" fill="#111">3  truckBed  pixel (296, 663.6)  tiles (2.6, 6.2, 0.55)</text>
+<text x="560" y="888" font-size="12" fill="#111">3  truckBed  pixel (281, 671.1)  tiles (2.6, 6.45, 0.55)</text>
 <text x="560" y="904" font-size="12" fill="#111">4  craneHome  pixel (272.6, 511.4)  tiles (1.4, 5.39, 1.8)</text>
 <text x="560" y="920" font-size="12" fill="#111">5  opening  pixel (362, 591.5)  tiles (2.5, 5, 1)</text>
 </svg>

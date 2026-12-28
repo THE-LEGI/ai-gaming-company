@@ -282,13 +282,14 @@
       const nL = cr.load.length, lf = 1 / (1 + CR.loadFactor * nL), tr = S.truck, x0 = cr.x, L0 = cr.L, y0 = cr.y;
       const goXY = (x, y) => { const a = drive(cr, 'x', x, CR.trolley.v, CR.trolley.acc * lf), b = drive(cr, 'y', y, CR.bridge.v, CR.bridge.acc * lf); return a && b; };
       const stay = () => { drive(cr, 'x', cr.x, 1, CR.trolley.acc * 2); drive(cr, 'y', cr.y, 1, CR.bridge.acc * 2); };
-      const hoist = (clawZ, creepZone) => { const L = CR.zT - CR.tong - clawZ, near = Math.abs(L - cr.L) < (creepZone || 0); return drive(cr, 'L', L, near ? CR.hoist.creep : CR.hoist.v, CR.hoist.acc * lf); };
+      const hoist = (clawZ, creepZone) => { const L = Math.max(CR.Lmin, CR.zT - CR.tong - clawZ), near = Math.abs(L - cr.L) < (creepZone || 0); return drive(cr, 'L', L, near ? CR.hoist.creep : CR.hoist.v, CR.hoist.acc * lf); };
       const holdL = () => drive(cr, 'L', cr.L, 1, CR.hoist.acc * 2);
       // while the load stands on the truck with the rope slack, the tongs follow the bed as the springs give way (contact, not drive)
       const follow = z => { const L = (CR.zT - CR.tong - z) / (Math.cos(cr.thx) * Math.cos(cr.thy)); cr.LV = (L - cr.L) / DT; cr.LA = 0; cr.L = L; };
       const J = cr.job;
       const srcXY = () => J.kind === 'store' ? [J.ids[0].p[0], J.ids[0].p[1]] : [J.ids[0].p[0], J.ids[0].p[1]];
       const dstXY = () => J.kind === 'store' ? [J.stack.x + (F.stackOffset && J.stack.list.length ? 0.09 : 0), J.stack.y] : tr.toWorld(D.truck.places[J.place], 0);
+      const gateY = D.truck.y - CR.gate, clearZ = () => tr.bedZ() + GR.layers * IH + CR.clearLift, xOk = x => Math.abs(cr.x - x) < 0.004 && Math.abs(cr.xV) < 0.01 && Math.abs(cr.L * cr.thx) < CR.gateSway.pos && Math.abs(cr.L * cr.thxV) < CR.gateSway.vel;
       const dstSupport = () => J.kind === 'store' ? (J.stack.list.length ? J.stack.list[J.stack.list.length - 1].p[2] + IH / 2 : D.depot.floor) : S.truck.bedZ();
       switch (cr.ph) {
         case 'idle': stay(); hoist(CR.travelClaw); cr.grip = Math.max(0, cr.grip - DT * 3); if (!S.hold && steady()) { cr.job = pickJob(); if (cr.job) { cr.ph = 'toSrc'; cr.tries = 0; } } break;
@@ -305,7 +306,8 @@
           if (cr.tension >= 1) { const c = clawP(); J.ids.forEach(it => { it.off = [it.p[0] - c[0], it.p[1] - c[1], it.p[2] - c[2]]; it.gripped = false; own(it, 'tong'); }); cr.load = J.ids.slice();
             if (J.kind === 'load') J.stack.list = []; ev('attach', { ids: J.ids.map(i => i.id) }); cr.ph = 'lift'; } break;
         case 'lift': stay(); if (hoist(CR.travelClaw)) cr.ph = 'toDst'; break;
-        case 'toDst': { hoist(CR.travelClaw); const p = dstXY(); if (goXY(p[0], p[1])) cr.ph = 'settleDst'; break; }
+        case 'toDst': { hoist(CR.travelClaw); const p = dstXY();       // a stack for the carrier first lines up with its lane between the stanchions, then crosses the gate line
+          const ty = J.kind === 'load' && !F.noGate && !xOk(p[0]) ? Math.min(p[1], Math.max(gateY, Math.min(cr.y, p[1]))) : p[1]; if (goXY(p[0], ty) && ty === p[1]) cr.ph = 'settleDst'; break; }       // the bridge waits at the gate line until the trolley stands in the lane of the place
         case 'settleDst': { const p = dstXY(); goXY(p[0], p[1]); holdL(); if (!S.hold && steady()) cr.ph = 'lowerDst'; break; }
         case 'lowerDst': { const p = dstXY(); goXY(p[0], p[1]); const sup = dstSupport() + (F.earlyRelease ? 0.03 : 0); hoist(sup, 0.06);
           if (bottomOf(cr.load[0]) <= sup + 0.0006) { ev('supportContact', { ids: cr.load.map(i => i.id), gap: bottomOf(cr.load[0]) - dstSupport() }); cr.ph = 'transfer'; } break; }
@@ -315,7 +317,8 @@
             else { tr.load[J.place] = cr.load.slice(); cr.load.forEach(it => { const l = tr.toLocal(it.p[0], it.p[1]); it.off = [l[0], l[1], it.p[2] - tr.bedZ()]; own(it, 'truck'); }); J.stack.busy = false; }
             ev('release', { ids: cr.load.map(i => i.id), kind: J.kind }); cr.load = []; cr.ph = 'open'; } break;
         case 'open': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.grip = Math.max(0, cr.grip - DT / 0.3); if (cr.grip <= 0) cr.ph = 'retract'; break;
-        case 'retract': stay(); if (hoist(CR.travelClaw)) { cr.ph = 'idle'; cr.job = null; } break;
+        case 'retract': stay(); if (J.kind === 'load' && !F.lowRetract) { if (hoist(clearZ())) cr.ph = 'leave'; } else if (hoist(CR.travelClaw)) { cr.ph = 'idle'; cr.job = null; } break;
+        case 'leave': hoist(clearZ()); if (goXY(cr.x, gateY)) { cr.ph = 'idle'; cr.job = null; } break;       // the open jaws clear the stack upwards, then leave the carrier towards the hall
         case 'abort': stay(); cr.grip = Math.max(0, cr.grip - DT * 3); if (hoist(CR.travelClaw)) { if (J.stack) J.stack.busy = false; J.ids.forEach(i => { i.gripped = false; }); cr.ph = 'idle'; cr.job = null; } break;
       }
       // pendulum of the hook block under the trolley (two axes), driven by the accelerations of trolley and bridge
@@ -340,7 +343,7 @@
       if (tr.state === 'away') { tr.xV = 0; tr.xA = 0; if (!S.hold && opt.trucks && coolStacks().length * GR.layers >= TK.call) { tr.state = 'in'; tr.x = TK.xIn; tr.h = 0; } }
       else if (tr.state === 'in') { if (drive(tr, 'x', TK.stopX, TK.vmax, TK.acc, TK.brake)) { tr.state = 'stand'; tr.timer = 0.6; } }
       else if (tr.state === 'stand') { drive(tr, 'x', TK.stopX, 1, TK.brake); if (!S.hold && Math.abs(tr.xV) < 1e-9) tr.prep = Math.min(1, tr.prep + DT / TK.prepTime);       // parking brake on, wheel chocks down, bed stanchions checked
-        const clear = cr.ph === 'idle' || (cr.job && cr.job.kind !== 'load') || (cr.ph === 'retract' && clawP()[2] > tr.bedZ() + 4 * IH + 0.1);
+        const clear = !cr.job || cr.job.kind !== 'load';       // the keeper bars swing only when the tongs have left the carrier
         if (!S.hold && n === 2 * GR.layers && clear) { if (F.noRestraint) tr.restraint = 0; else tr.restraint = Math.min(1, tr.restraint + DT / TK.secureTime);       // the chain binder bar closes over both stacks
           if (tr.restraint >= 1 || F.noRestraint) { tr.timer -= DT; if (tr.timer <= 0) tr.state = 'out'; } } }
       else if (tr.state === 'out') { if (drive(tr, 'x', TK.xOut, TK.vmax, TK.accLoaded * lf / (TK.mass / (TK.mass + 8 * TK.ingotMass)), TK.brake)) tr.state = 'gone'; }
@@ -379,8 +382,8 @@
       add('elevHead', 'elevHead', [E.x, E.y, E.zHead], E.r, S.elev.sprocketA, 0); add('elevTail', 'elevTail', [E.x, E.y, E.zTail], E.r, S.elev.sprocketA, 0);
       add('castTail', 'castTail', [C.x, C.y0, C.z - C.r], C.r, S.cast_.sprocketA, Q); add('castHead', 'castHead', [C.x, C.y1, C.z - C.r], C.r, S.cast_.sprocketA, Q);
       for (let x = T.x0 - 0.25, i = 0; x <= T.x1 + 0.27; x += T.rollerPitch, i++) add('roller' + i, 'roller', [x, T.y, T.z - T.rollerR], T.rollerR, S.table.rollA, 0);
-      for (let i = 0; i < 2; i++) for (const o of [-0.1, 0.1]) add('craneWheel' + i + (o > 0 ? 'b' : 'a'), 'craneWheel', [Rw.x[i], S.crane.y + o, CRd.wheelZ], CRd.wheelR, S.crane.wheelA, Q);
-      add('craneDrum', 'craneDrum', [S.crane.x, S.crane.y + 0.16, CRd.zT + 0.06], CRd.drumR, S.crane.drumA, Q);
+      for (let i = 0; i < 2; i++) for (const o of [-0.2, 0.2]) add('craneWheel' + i + (o > 0 ? 'b' : 'a'), 'craneWheel', [Rw.x[i], S.crane.y + o, CRd.wheelZ], CRd.wheelR, S.crane.wheelA, Q);
+      add('craneDrum', 'craneDrum', [S.crane.x + 0.205, S.crane.y, CRd.zT + 0.065], CRd.drumR, S.crane.drumA, Q);
       if (S.truck.state !== 'away') { const P = S.truck.pose(), TKd = D.truck; add('truckFront', 'truckFront', [P.F[0], P.F[1], TKd.wheelR], TKd.wheelR, S.truck.wheelA, P.psi); add('truckRear', 'truckRear', [P.R[0], P.R[1], TKd.wheelR], TKd.wheelR, S.truck.wheelRA, P.h); }
       return out; };
     function step() {

@@ -35,9 +35,9 @@
     const inRiver = (x, y, m) => Math.abs(y - rc(x)) < rhalf(x) + (m || 0);
     for (let i = 0; i < 26; i++) { const x = bounds.x[0] + (bounds.x[1] - bounds.x[0]) * hash2(seed, i, 50), q = (hash2(seed, i, 51) - 0.5) * 1.5; river.rocks.push({ x, y: rc(x) + q * rhalf(x), r: 0.08 + 0.2 * hash2(seed, i, 52) }); }
     // ---- roads. main: through road; bay: the loading lay-by (the lane of the mechanical design); branch: side road over the bridge; service: gravel lane into the yard
-    const main = [[bounds.x[0] - 4, TK.mainY], [bounds.x[1] + 4, TK.mainY]], bay = []; for (let u = TK.bay[0] - TK.blend; u <= TK.bay[1] + TK.blend + 1e-9; u += 0.25) bay.push([u, TK.lane(u)]);
-    const bx = 21.4, branch = [[bx, TK.mainY - 0.7]]; for (let y = TK.mainY - 2; y >= bounds.y[0] - 4; y -= 1) branch.push([bx + 0.9 * Math.sin((TK.mainY - y) * 0.16) + (y < -8 ? (-8 - y) * 0.22 : 0), y]);
-    const bridgeY = rc(bx + 0.9 * Math.sin((TK.mainY - rc(bx)) * 0.16)), bxAt = y => { for (let i = 1; i < branch.length; i++) if (branch[i][1] <= y) { const a = branch[i - 1], b = branch[i], t = (y - a[1]) / (b[1] - a[1]); return a[0] + (b[0] - a[0]) * t; } return bx; };
+    const main = [[bounds.x[0] - 4, TK.mainY], [bounds.x[1] + 4, TK.mainY]], bay = []; for (let u = TK.lay[0] - TK.blend; u <= TK.lay[1] + TK.blend + 1e-9; u += 0.25) bay.push([u, TK.lane(u)]);
+    const bx = 21.4, branch = [[bx, TK.mainY - 0.7]]; for (let y = 9.9; y >= bounds.y[0] - 4; y -= 1) branch.push([bx + 0.9 * Math.sin((11.9 - y) * 0.16) + (y < -8 ? (-8 - y) * 0.22 : 0), y]);
+    const bridgeY = rc(bx + 0.9 * Math.sin((11.9 - rc(bx)) * 0.16)), bxAt = y => { for (let i = 1; i < branch.length; i++) if (branch[i][1] <= y) { const a = branch[i - 1], b = branch[i], t = (y - a[1]) / (b[1] - a[1]); return a[0] + (b[0] - a[0]) * t; } return bx; };
     const bHalf = rhalf(bxAt(bridgeY)) + 0.55, bridge = { a: [bxAt(bridgeY + bHalf), bridgeY + bHalf], b: [bxAt(bridgeY - bHalf), bridgeY - bHalf], w: 1.3, z: 0.42, piers: [[bxAt(bridgeY), bridgeY]] };
     const service = [[18.4, TK.mainY - 0.7], [18.4, 9.2], [17.6, 3.6], [15.2, 2.0], [12.4, 1.2]];
     const roads = [{ id: 'main', pts: main, w: 1.5, kind: 'asphalt', centreLine: true }, { id: 'bay', pts: bay, w: 1.4, kind: 'concrete' }, { id: 'branch', pts: branch, w: 1.2, kind: 'asphalt' }, { id: 'service', pts: service, w: 0.9, kind: 'gravel' }];
@@ -68,8 +68,8 @@
     if (F.puddleUnderRoof) lowPoints.push({ x: (fb.min[0] + fb.max[0]) / 2, y: (fb.min[1] + fb.max[1]) / 2, r: 0.5 });
     // ---- props with a function: lamps, signal post, barrier, gatehouse, mirror, sign, wheel stops, utility covers, valve boxes
     const props = { lamps: [[0.7, 9.4], [6.2, 9.4], [TK.bay[0] + 0.6, 9.4], [18.3, 9.5], [5.6, 1.4], [12.2, 1.4], [bx - 0.2, TK.mainY - 2.6]].map(p => ({ x: p[0], y: p[1], h: 1.5 })),
-      signal: { x: TK.stopX + 2.1, y: TK.y - 0.95, h: 1.15 }, barrier: { x: TK.bay[0] - 2.2, y: TK.lane(TK.bay[0] - 2.2) - 0.85, len: 1.6 }, gatehouse: { x: TK.bay[0] - 3.1, y: TK.y - 2.0, w: 0.9, d: 0.8, h: 1.1 },
-      mirror: { x: TK.bay[1] + 4.6, y: TK.mainY - 1.05, h: 1.2 }, sign: { x: TK.bay[0] - 7.4, y: TK.mainY - 1.05, h: 1.1, text: 'LADEZONE' }, wheelStops: [[TK.stopX + 1.35, TK.y - 0.45], [TK.stopX + 1.35, TK.y + 0.45]], stopLine: [[TK.stopX + 1.62, TK.y - 0.6], [TK.stopX + 1.62, TK.y + 0.6]],
+      signal: { x: TK.stopX + 2.1, y: TK.y - 0.95, h: 1.15 }, barrier: { x: TK.bay[0] - 2.2, y: TK.lane(TK.bay[0] - 2.2) - 1.1, len: 1.85 }, gatehouse: { x: TK.bay[0] - 3.1, y: TK.y - 2.0, w: 0.9, d: 0.8, h: 1.1 },
+      mirror: { x: TK.bay[1] + 4.6, y: TK.mainY + 1.05, h: 1.2 }, sign: { x: TK.bay[0] - 7.4, y: TK.mainY - 1.05, h: 1.1, text: 'LADEZONE' }, wheelStops: [[TK.stopX + 1.35, TK.y - 0.45], [TK.stopX + 1.35, TK.y + 0.45]], stopLine: [[TK.stopX + 1.62, TK.y - 0.6], [TK.stopX + 1.62, TK.y + 0.6]],
       covers: [[4.4, 7.2], [9.9, 9.0], [15.9, 3.0], [1.4, 1.9]], valves: [[C.x - 0.9, C.y0 + 1.2], [fb.min[0] - 0.5, fb.max[1] - 0.6]], powerPoles: [[-3.5, 0.4], [3.0, 0.2], [9.8, 0.2], [16.4, 0.2], [23.5, 0.6], [30.5, 0.9]], transformer: { x: 0.9, y: 1.5 } };
     if (F.lampInSweep) props.lamps.push({ x: TK.stopX - 3, y: TK.y, h: 1.5 });
     // ---- walking routes: nodes and edges on pedestrian lanes; tasks use them (people.js)

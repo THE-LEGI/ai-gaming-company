@@ -6,7 +6,15 @@ tags: [endless-factory]
 
 The published game has its own versions (latest 8.1) and is not part of this list.
 
-## 2026-12-28 — TASK-001 correction round 001a (READY FOR REVIEW)
+## 2026-12-28 — TASK-002 Loading bay (READY FOR REVIEW)
+- TASK-001 including 001a approved and closed by owner and ChatGPT; its note moved to [[TASK_001_CAMERA]]. Device models, full checklist and sustained performance remain unverified.
+- Fixed: 43 real part penetrations in the bay (cab through bracing, jaws through cab and placed stack, crane through gable, columns in table, stock and lane); wrong depth order of carrier, crane, bracing and stacks (K-007).
+- New: solid tongs with frame, pivots, jaws and toes; notched ingots with faces and contact shadows; double-girder crane; keeper bars with latch and locking pin; leaf springs; part-level depth order; clearance measurement; flat-colour test view; `#next=load`.
+- Changed: lane 0.25 further out; runway columns and bracing; gable portal; crane phases "rise clear" and "leave"; loading cycle about 11 s longer.
+- Tests: new `loading.check.js` (45); camera 93, regression 7, physics 40, world 69, mechanism 17, visual, simulation 8. Two existing tests moved in time (criterion unchanged), see [[CURRENT_TASK]] V7/V8.
+- Evidence: videos `demo-task-002-*.mp4`, sheets and logs in `handover/diagnostics/task-002/`. Handover: [[HANDOVER_TASK_002]].
+
+## 2026-12-28 — TASK-001 correction round 001a (approved)
 - Fixed: buttons dead after rotation/resize during a pinch or pan; zoom above 300 % during contact; dead travel when reversing at the limit; double tap across a resize (ChatGPT review, 7 regression tests: 1/7 → 7/7).
 - Fixed (own findings): gesture left open when a fixed test view is chosen; sharp ground copy never built on slow devices during continuous movement.
 - Changed: no elastic over-zoom; scaled ground copies unsmoothed while moving on slow devices only; build slice follows frame time.

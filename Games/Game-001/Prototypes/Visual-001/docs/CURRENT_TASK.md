@@ -1,128 +1,128 @@
 ---
-title: "TASK 001 — Camera, zoom and inspection system"
-id: TASK-001
-priority: P0
-status: READY FOR REVIEW (after correction round 001a)
+title: "TASK 002 — Loading bay: crane, tongs, steel stacks, truck loading"
+id: TASK-002
+priority: P1
+status: READY FOR REVIEW
 approval: pending (owner, ChatGPT)
-dependencies: none (builds on Prototype 005, commit 2ea754e)
+dependencies: TASK-001 (approved 2026-12-28), baseline commit d1add55
 tags: [endless-factory, task]
 ---
-# TASK 001 — Camera, zoom and inspection system
+# TASK 002 — Loading bay: crane, tongs, steel stacks, truck loading
 
-Status: **READY FOR REVIEW** after correction round 001a · Approval: **pending** (ChatGPT re-review; owner tests Galaxy A52/A54 with [[DEVICE_TEST_TASK_001]] before final approval) · Next task: not started (see [[MASTER_BACKLOG]])
+Status: **READY FOR REVIEW** (2026-12-28) · Approval: **pending** (owner, ChatGPT) · Next task: **not started** (see [[MASTER_BACKLOG]]) · Previous task: [[TASK_001_CAMERA]] (approved)
 
-References: ChatGPT package 006 (`Factory-006.html`, `START_HERE.md`, `controls.js`) as technical reference. Only its camera and inspection points are implemented here; the rest is in the backlog.
+Brief: package `EndlessFactory-002.zip`, `START_HERE.md` (binding). Reference recording 005, seconds 36–42, is historical evidence only; everything below was reproduced on baseline d1add55.
 
-## A · What existed
-- Fixed camera only (`render.js fit()`); the 005 brief forbade pan and zoom.
-- A manual switch "Schnitt / Geschlossen" opened **every** hall at once.
-- One ground picture per view; any change of scale threw it away and rebuilt it.
-- Reference 006: CSS scaling during the gesture (blurred), synchronous rebuild on release, zoom-out only on release, building chosen by nearest centre (opens a building over open ground), no cancel handling.
+> All measurements come from the simulation and from a headless desktop browser. **Nothing here is verified on a phone.** Sound was not part of this task and was not tested.
 
-## B · Defects found (existing code and reference)
-| # | Defect | State |
+Units: 1 world unit = 2 m. Clearances are given in thousandths of a unit (1 = 2 mm).
+
+## A · What existed (baseline d1add55)
+- `world/scene.js`: the whole carrier was drawn before or after the whole crane, switched at `tr.pose().B[1] < D.truck.y + 0.5`; crane and runway changed drawing pass at the hall boundary (`cr.y < hall.max[1] − 0.2`).
+- `mech/draw.js`: jaws were two polylines; a closed grip was shown by turning them green. No frame, no pivots, no toes with depth.
+- Ingots: one tapered block, no notches; the claws had nothing to hold.
+- Restraint: a symbolic bar per stack that changed shape (length not constant), drawn green when locked.
+- Collision tests in the monitor used a few sample points, not the occupied shapes.
+
+## B · Diagnosis: projected overlap or penetration?
+New module `mech/loadbay.js` describes every part of the bay as solid boxes in world coordinates (runway columns, base plates, rails, bracing, gable, portal posts, roller table, bridge girders, end carriages, trolley, lifting frame, cross arms, jaw arms as chains of 14 boxes, toes, every ingot, bed, heat shield, cab, wheels, stanchions, keeper bars). `scan()` measures the signed distance of every relevant pair in every second simulation step and keeps the minimum with time, pair and state. Intended contacts (support, grip, hinge/latch, jaw beside its own stack, toe over the support) are listed apart.
+
+Result on the **previous build** (stage 3, normal speed, 440 s, log `../handover/diagnostics/task-002/clearances.log`): **43 pairs of parts intersect**. These were real penetrations, not only projected overlap:
+
+| # | Pair | Depth | Cause | Fix at the source |
+|---|---|---|---|---|
+| 1 | cab / runway bracing (both sides, bay 3) | −359 | the X-bracing stood across the carrier lane | bracing moved to bay 2; the bay over table and carrier is a portal without bracing |
+| 2 | open jaw at the roller table / passing cab | −161 | lane too close to the pick position | lane moved 0.25 units outward (0.5 m), straight section lengthened |
+| 3 | bridge girder / gable wall, trolley / gable | −140 / −50 | gable opening lower than the crane | portal open to the eaves; trolley runs between two girders |
+| 4 | bed and wheels / far runway column | −90 | a column stood in the carrier path; another stood inside the roller table; one inside a stock position | columns re-spaced clear of stock, table and carrier; near rail moved 0.2 outward |
+| 5 | open jaws / stack just placed | −53 … −72 | after release the jaws rose only to travel height and swept through the stack | new phases: rise clear above the stack, then leave towards the hall |
+| 6 | jaws / stanchions | −13 … −23 | stanchions in the path of the jaws | stanchion layout with two free lanes from the hall side |
+| 7 | toe inside the ingot body | −30 | no notch existed | lifting notches in every ingot; toes sized to the notch |
+| 8 | restraint | — | bar changed length and passed through the stack top | two keeper bars of constant length on fixed hinges |
+
+Draw-order defects (projected, not physical): the near runway bracing popped over or under the cab depending on where the crane was (K-007); the second stack was drawn over the cab while crossing; the carried stack and the tongs changed order with the whole carrier in one step.
+
+## C · Method
+- **One geometry for mechanism, drawing and tests.** `mech/loadbay.js` gives the tong pose (`tong(S)`: frame, pivots, jaw angle from the live grip value, toe tips), the keeper-bar pose (`bars(S)`) and the solids. The world view (`world/bay.js`), the blueprint (`mech/draw.js`) and the tests all read it.
+- **Part-level depth order.** `world/bay.js` builds about 95 drawing units per frame (each column, girder, wheel, post, bar segment, jaw arm, ingot …) with a world box. For every pair whose screen rectangles overlap it decides "A is wholly behind, beside or below B" from the boxes; a topological sort gives the order. Pairs separated in two opposite directions can never cover each other and get no rule. Two explicit rules cover interlocking parts: a jaw and the ingots it holds (hall-side jaw behind the stack, road-side jaw in front), and the forked cross-arm end over the head of a jaw arm. No blanket "carrier on top" rule, no bracing deleted, camera untouched. What stands under the roof is still drawn before the roof (split at the hall front).
+- **Proof independent of simulation flags.** The page can draw a flat-colour test view: one colour per part class, one per ingot id, in exactly the order of the normal view. The test shoots a view ray through every third pixel, finds the first solid from the geometry alone and compares.
+
+## D · What was implemented
+1. **Ingots**: tapered solid with top, side and end faces, bevel highlight, two lifting notches on each long side, dark underside line and gap between layers, casting mark, slight per-ingot tone from its id, temperature colour from the ingot's own temperature. Identity, orientation and colour are properties of the item, so they stay through store → tongs → carrier. Contact shadow under a moving stack lies on the actual receiver below it (bed, stack top, roller table, floor, ground), is clipped to that receiver and tightens as the gap closes.
+2. **Tongs**: yellow lifting frame with two forked cross arms, two opposed jaws swinging about pins, each jaw two arms with inward toes; four ropes attached at trolley and frame at both ends. The far jaw is drawn behind the stack, the near jaw in front. No colour change for "gripped": the jaws are simply where the mechanism has them. The toes close into the notches of the lowest ingot (40 deep of 50, top of toe 26 high in a 32 notch) before the ropes take the weight.
+3. **Crane**: double-girder bridge on end carriages, trolley with rope drum between the girders. Sequence per stack: travel → settle (sway) → lower → contact check → grip → tension → lift clear → travel; the bridge crosses the gate line 1.0 before the carrier only when the trolley stands in the lane of its place and the sway is small → settle → lower to the sprung bed → weight transfer → open → **rise clear above the stack → leave** → next job. Keeper bars close only after the tongs have left.
+4. **Carrier**: bed on leaf springs (sinks 24 per stack, 48 loaded, settles), heat shield, cab, seven stanchions. Two keeper bars (lengths 1.396 and 1.339, constant) swing level about pins on the road-side posts, 19 above the top ingot, and seat at the tall hall-side post; a locking pin drops when both are home. Departure only when locked. One sale at the existing booking point (carrier gone).
+5. **Preserved**: pick tolerances 35 / 8, settle rules, 350 °C loading limit, spring rate, mass balance, all monitors, camera, economy of the game, saves, published 8.1.
+
+## E/F · Results
+`tests/loading.check.js` (new, **45 checks**, log `../handover/diagnostics/task-002/loading-check.log`). Part A needs only Node; part B uses the built page in headless Chromium.
+
+| # | Requirement | Result (measured) |
 |---|---|---|
-| 1 | No zoom, no pan | fixed |
-| 2 | Building chosen by nearest centre (reference) | fixed: projected geometry |
-| 3 | Blurred picture while zooming, full rebuild on release (reference) | fixed: two cached copies, built in slices |
-| 4 | All buildings opened together | fixed: only the selected one |
-| 5 | Hard switch between closed and open | fixed: 150–175 % fade with hysteresis |
-| 6 | Third finger, cancelled gesture, lifted finger not handled (reference) | fixed |
-| 7 | Gesture could end as a press on a control | fixed: clicks blocked during and 0.4 s after a gesture |
-| 8 | Ground shadow of a building changed with the cut switch (roof "missing" in shadow) | fixed: shadow always of the whole building |
-| 9 | Quality change or rotation lost the view | fixed: zoom, target and centre are kept |
+| 1 | No unintended penetration, any stage and speed | stages 1, 3, 5 and speeds 0–3, 560 s each: smallest clearance of parts that must not touch **16** (keeper bar over the stack), then 35 (trolley / gable), 46 (toes approaching the stack). Limit of the check: 10. Previous build: 43 intersecting pairs, deepest −359 |
+| 2 | Both pickups | jaws fully closed and ropes taut before lift; toes 40 into the notches; contact check 8/0 and 5/0 (limits 35/8) |
+| 3 | Ownership | 8 ingots store → tongs → carrier → sold, one owner at a time; largest position step per 1/120 s: 20 (no jump) |
+| 4 | Lift clear, lane | underside 150 above the bed while travelling; crossing only in the lane (offset 0) |
+| 5 | Both releases | support contact at gap 0, ropes slack before opening, jaws open only with 4 ingots on the bed; toes 61 above the stack before leaving |
+| 6 | Suspension | 24 after stack 1 (static 24), 48 at departure (static 48), peak 54 |
+| 7 | Restraint | constant length, fixed hinges, tip at the latch (error 0), 19 above the real stack top (481 above the bed), departure only when locked |
+| 8 | Temperature | hottest loaded ingot 275 °C (limit 350 °C) |
+| 9 | Sale | one booking of 8 when the carrier has left |
+| 10 | Partial load (labelled fixture: remaining stock made too hot for 60 s) | carrier waits unsecured with one stack, then takes the second and leaves |
+| 11 | Stop 20 s and restart with the second stack in travel, lowering, transfer, leaving | load at rest, nothing dropped, cycle completes, clearances kept |
+| 12 | Negative controls | premature release → monitor "support before release"; jaws leaving without rising → −75 against the stack; no gate (labelled fixture: trolley 8× slower) → lane offset 126; no restraint, hot load → monitor "loading sequence" |
+| 13 | Draw order against geometry | 16 moments, about 106 700 sample points: worst 0.08 % differ (limit of the check 0.5 %). Controls: carrier on top 3.3 %, previous whole-object order 1.3 % |
+| 14 | Jaws drawn where the mechanism is | 7 moments at 300 %: at most 1.2 % of drawn jaw pixels further than 3 px from the jaws of the mechanism, no expected jaw pixel missing (limit of the check 3 %); control: jaws drawn 0.07 beside their place → 64 % off |
+| 15 | No doubled or lost ingot | 1290 frames from pickup to departure: every ingot of the bay drawn exactly once per frame |
+| 16 | Views | roof closed/open, day/night, rain, stages 1 and 5, 360×640 and 480×1040, 100/250/300 %: 42 views without error |
+| 17 | Test-only quick start | `#next=load` runs the normal simulation step by step to the start of the next loading job (t = 380.42 s) and places the camera at 250 %; normal start unchanged |
 
-## C · Techniques used
-- Anchor zoom: the camera is solved so that the picture point under the pinch midpoint stays under it (map/CAD viewers).
-- Tile-pyramid idea reduced to two levels: a 100 % copy that always covers the screen, plus one detail copy at the next zoom level (×1.26 steps) that is only ever scaled down; at rest one more copy at exactly the shown zoom, drawn 1:1.
-- Time-sliced builds (3–5 ms per frame), stale builds dropped, canvases reused from a pool.
-- Hit test on convex hulls of the projected parts, nearest part wins (painter's depth).
-- Backlash filter on the zoom value for hysteresis; reduced motion uses one cut with a dead band.
+Existing suites: see the table in [[HANDOVER_TASK_002]] (final run).
 
-## D · Acceptance criteria and E/F results
-Measured by `tests/camera.check.js` (93 checks, all pass, incl. the round-001a checks) and `tests/camera.regression.cjs` (ChatGPT's 7 tests: 7/7; log: `../handover/diagnostics/camera-check.log`). Real two- and three-finger touch events are sent through the browser's debugging interface. Headless desktop Chromium — **not a phone**.
+### Frame time against the previous build
+Same machine, same moment (first stack being lowered), 412×915 at 1.5, STANDARD, simulation step plus drawing, median of 240 frames; the better of two runs each. Headless software-drawn browser, not a phone. Final run: 100 % 2.5 → 3.3 ms, 250 % 2.6 → 3.4 ms, 300 % 2.5 → 3.5 ms (ratio of medians at most 1.40; limit of the check 1.5). Six undisturbed runs gave ratios 1.31–1.43. **One run failed this check with 1.63** (250 %: 2.7 → 4.4 ms) while another program was running on the test machine; its log is kept as `loading-check-run-with-failed-timing.log`. The measurement is noisy and close to its limit. So the new bay costs about **0.5–1.0 ms per frame** here; the ordering itself measures 0.2 ms, the rest is the larger number of faces. Both builds show the same isolated frames above 50 ms about four times a second in this browser (software rasteriser), so p95 is not comparable; counts are logged.
 
-| # | Criterion | Result |
-|---|---|---|
-| 1 | Fixed 2:1 projection, no rotation | camera has only zoom and shift; no angle exists in the code |
-| 2 | Zoom range exactly 100–300 % | hard limit: checked after every pointer event and every frame, maximum seen 3.000; no over-zoom, no settle animation (corrected in 001a) |
-| 3 | Point under the fingers preserved, error < 1 px | 0.000 px (slow pinch, 60 steps); rapid pinch (4 events) same end state |
-| 4 | Accurate two-finger handling | third finger ignored; lifting one finger continues as pan with no jump; cancel leaves a valid camera |
-| 5 | One-finger pan while zoomed, 1:1 | exact; first 6 px arm the pan so nothing jumps |
-| 6 | Smooth boundary | picture always fills the screen; stops at the site edge and follows at once when the finger turns back |
-| 7 | Double tap focus / return | focus zoom fits the building (≥ 190 %); second double tap restores the previous camera |
-| 8 | Accessible buttons, reset | +, −, reset: real buttons, 48 px, spoken names, keys + − 0, status line with `aria-live` |
-| 9 | Orientation change | portrait → landscape → portrait: zoom and target kept, centre moved 0.00 tiles |
-| 10 | No unintended presses | gestures ending on menu or zoom buttons: 0 presses |
-| 11 | Selection from geometry | roofs, visible walls, apron, headframe, caster, footprints: correct in all 5 stages; road, water, trees (80), open ground (≈240 points) select nothing; overlaps: nearer building wins |
-| 12 | Open ground opens nothing | pinch on meadow and double tap on water/road/meadow: no target, all buildings closed |
-| 13 | 100–149 % exterior, 150–175 % gradual, > 175 % interior, hysteresis | opening value at 100 / 120 / 149 / 160 / 170 / 180 %: 0 / 0 / 0 / 0.35 / 0.90 / 1; ±1.2 % finger tremor at 150, 162, 175 %: no flicker; zoom-out fades 171 → 146 % |
-| 14 | Only the selected building opens | furnace roof colour unchanged next to the open warehouse; negative control proves the probe sees an opened roof |
-| 15 | Smooth restore | roof colour after zoom-out equals before (difference < 3 of 255) |
-| 16 | Sharp picture | after the gesture the ground comes from a copy at or above the shown zoom, at rest 1:1 |
-| 17 | No black frame | 0.00 % dark or missing pixels in every sampled frame of all pinch tests; weather and night: picture complete in every frame |
-| 18 | No full regeneration per gesture | 4 s continuous pinch: 1 detail build; six zoom cycles: 0 new canvases |
-| 19 | Production untouched | 68 s through a complete truck loading with constant camera work is identical second by second to a run without camera work; one sale booking; simulation set up once |
-| 20 | Scenarios | truck loading, ore discharge, casting, rain, snow, fog, night, cloudy night, background during pinch, reduced motion, six screen sizes, rapid switching, all five stages |
-| 21 | Earlier tests still pass | physics 40, world 69, mechanism 17, visual, simulation 8 |
+## Deviations from the previous build that the reviewer should know
+| # | Change | Why | Effect |
+|---|---|---|---|
+| V1 | Carrier lane 0.25 units (0.5 m) further from the hall; main road follows; straight section 2 units longer at each end | cab cleared the open tongs at the table by −161 | site plan, road props (barrier, mirror) moved accordingly |
+| V2 | Runway: near rail +0.2; columns re-spaced; bracing in bay 2 instead of bay 3 | columns and bracing stood in table, stock and carrier | bracing is not deleted, it stands where nothing passes |
+| V3 | Gable portal open to the eaves | bridge passed through the gable | larger opening in the gable |
+| V4 | Double-girder crane, trolley between the girders; tong length 0.62 → 0.56, jaw opening 0.16 → 0.09 | hook path too low to lift open tongs over a loaded stack; wide jaws hit stanchions | different crane silhouette |
+| V5 | New crane phases "rise clear" and "leave", gate line | jaws swept through the placed stack | **one loading cycle takes about 11 s longer** (sale at 425.0 s instead of 413.9 s in the reference run). Prototype simulation only; the game economy is not touched |
+| V6 | Restraint redesigned as two swinging keeper bars | old bar changed length | — |
+| V7 | `tests/camera.check.js`: start of the 68 s production window moved from t = 350 s to 362 s | the window must contain the sale, which is 11 s later (V5) | criterion unchanged (identical state second by second, one booking) |
+| V8 | `tests/world.check.js` closed-hall test: moment 445 s → 437 s; its probe also blanks the new drawing module | at 445 s the crane is now at the table, and the interior is drawn by `bay.js` | criterion unchanged (0 pixels through roof and wall; negative control still caught) |
 
-### Performance comparison (frame interval median / p95 / p99 in ms)
-| Quality | CPU | Before (005) | After, 100 % | Continuous pinch | Pan at 300 % | Interior 240 % |
-|---|---|---|---|---|---|---|
-| LOW | full | 33.3 / 33.4 / 33.4 | 33.3 / 33.4 / 33.4 | 33.3 / 33.4 / 33.4 | 33.3 / 33.4 / 33.4 | 33.3 / 33.4 / 33.4 |
-| STANDARD | full | 16.7 / 16.8 / 16.8 | 16.7 / 16.8 / 16.8 | 16.7 / 33.4 / 50.0 | 16.7 / 33.3 / 49.9 | 16.7 / 16.8 / 16.8 |
-| HIGH | full | 16.7 / 16.7 / 16.8 | 16.7 / 16.8 / 16.8 | 16.7 / 33.4 / 50.0 | 16.7 / 33.4 / 50.0 | 16.7 / 33.3 / 33.4 |
-| LOW | 4× slower | 50 / 67 / 83 | 50 / 83 / 83 | 67 / 100 / 117 | 50 / 67 / 83 | 50 / 67 / 83 |
-| STANDARD | 4× slower | 50 / 67 / 83 | 50 / 100 / 117 | 83 / 117 / 133 | 67 / 100 / 117 | 67 / 117 / 133 |
-| HIGH | 4× slower | 50 / 83 / 100 | 50 / 67 / 67 | 83 / 100 / 100 | 67 / 117 / 150 | 83 / 133 / 183 |
+No threshold of an existing test was relaxed.
 
-Script time for drawing stays 2.5–3.7 ms per frame (full speed) in every mode; the extra time while zoomed is spent by the test browser's software rasteriser on larger shapes and scaled copies. A phone GPU behaves differently; this is unmeasured.
+## Limits and remaining defects
+See [[KNOWN_ISSUES]] section TASK-002 (K-013 …). Short list: **second stack largely hidden by heat shield and cab while it is set down — the requirement "see what supports each stack" is met for stack 1 only (K-014)**; at 100 % the pickup is seen only small through the portal, grip detail needs 250 % or more; rope tension has no visible cue of its own; boxes are approximations (tapered ingots as blocks, bracing as box chains); carrier pitch is not part of the clearance measurement; cycle 11 s longer; frame cost +0.5–1.0 ms; not tested on a phone.
+
+## Open decisions for owner and ChatGPT
+1. Accept the longer cycle (V5) or speed up crane travel later (would change tuned motion values).
+2. Second stack visibility (K-014, requirement not met): move both places 0.5–0.7 towards the tail (new stanchion and bar layout, re-measurement) or lower the shield — as a correction round of TASK-002, or in TASK-012?
+3. At 100 % the sequence is readable as a whole but the grip detail is too small. Accept, or enlarge parts at 100 % (stylised scale) in a later task.
+4. `Plan.txt` items 017–053 of the package are planning proposals including monetisation and release topics. They were **not** added to the public repository. Decide whether and where they should be kept.
 
 ## H · Review evidence
 | What | File |
 |---|---|
-| Offline page | `../handover/world-preview.html` (also inside `../dist/EndlessFactory-Visual-001.html`) |
-| Video (52 s) | `../handover/demo-task-001-camera.mp4` |
-| Zoom thresholds 100/149/150/162/175/176/220/300 % | `../handover/diagnostics/task-001/thresholds_depot.jpg`, `thresholds_mine.jpg`, `thresholds_furnace.jpg` |
-| Rain, snow, night, stages 1/2/4/5 at 220 % | `../handover/diagnostics/task-001/conditions.jpg` |
-| Test log and timing table | `../handover/diagnostics/camera-check.log`, `camera-perf.json` |
-| ZIP | `../dist/EndlessFactory-Task-001-Camera.zip` |
+| Offline page | `../handover/world-preview.html` (quick start: add `#next=load`) · app: `../dist/EndlessFactory-Visual-001.html` |
+| Uncut loading cycle, normal speed | `../handover/demo-task-002-loading-normal-250.mp4`, `demo-task-002-loading-normal-100.mp4` |
+| Slow close-ups of both transfers and the securing | `../handover/demo-task-002-transfers-slow-300.mp4` (quarter speed, 300 %) |
+| Before/after | `../handover/diagnostics/task-002/before-after-100.jpg`, `before-after-250a/b.jpg`, `before-after-300a/b.jpg`, `crossings-250.jpg` |
+| Top and side diagnostics | `../handover/diagnostics/task-002/top-side-over2.jpg`, `top-side-lower1.jpg`, `top-side-arrive.jpg` |
+| Conditions | `../handover/diagnostics/task-002/conditions.jpg` |
+| Draw-order test view | `../handover/diagnostics/task-002/test-view-flat-colours.jpg` |
+| Logs | `../handover/diagnostics/task-002/loading-check.log`, `clearances.log`, `suites.log` |
 
-## Supporting changes outside the camera (purpose and scope)
-- `scene.js` hall and engine house: the roof and near walls take a transparency value instead of the on/off switch. Geometry and art unchanged.
-- `render.js`: ground cache split into the two copies; static building shadows no longer depend on the cut state.
-- `page.src.html`: the "Schnitt" button is replaced by the zoom controls. The hash option `cut=0/1` still forces all buildings closed/open for tests.
-- Test views in the menu (fixed close-ups from 005) remain; the camera is off while one of them is shown.
-
-## Remaining defects of this task
-See [[KNOWN_ISSUES]] section TASK-001.
+## Supporting changes outside the bay (purpose and scope)
+- `world/site.js`: bay road follows the longer straight section; barrier and mirror moved out of the swept path; branch road unchanged in place.
+- `world/page.src.html`: hash option `next=load` (test only).
+- `world/render.js`: one comment (document name).
+- Templates and `GEOMETRY.json` in `handover/` are regenerated from the design.
 
 ## Files
-`tools/handover/world/camera.js` (new) · `render.js` · `scene.js` · `page.src.html` · `tools/handover/build.js` · `tests/camera.check.js` (new) · `tests/baseline/world-preview-005.html` (timing baseline)
-
-## Correction round 001a (2026-12-28, review by ChatGPT: NEEDS CORRECTION → corrected)
-Package `Camera-001a.zip`: candidate `camera.js`, patch, 7 regression tests. Reviewed independently, reproduced (old controller 1/7, corrected 7/7 — `../handover/diagnostics/camera-regression-before.log`, `camera-regression.log`), applied to the maintained source `tools/handover/world/camera.js`; both packed pages rebuilt from source.
-
-| # | Defect | Cause | Fix | Check |
-|---|---|---|---|---|
-| R1 | After a rotation or resize in the middle of a pinch or pan, every button stayed dead | `resize()` cleared the fingers but left the click guard at "forever"; the later finger-up was ignored | `resize()` ends the gesture through `cancelAll(now)` on the page clock; guard runs out 400 ms later | regression 1+2; browser: rotation during pinch and during pan, then + and menu work after 450 ms |
-| R2 | Zoom went up to 315 % during contact and animated back | deliberate soft over-zoom | hard clamp 100–300 % in every event; no settle animation | regression 3+4; per-event and per-frame limit check; rendered point at the cap error 0.000 px; position unchanged on release and 30 frames later |
-| R3 | At the cap, pulling back had dead travel | gesture origin stayed at the start of the pinch | origin is re-based at the cap | regression 5; browser: 8 px back → 293.7 % |
-| R4 | Two taps on either side of a resize counted as a double tap | stale first tap kept | `cancelAll` clears it | regression 6; browser |
-| R5 (own finding) | Fixed test view chosen while fingers were down left the gesture half open; finger moves still changed the camera | no cancel on switching the camera off | `disable()` ends the gesture; moves are ignored while off | code review; view switch path |
-| R6 (own finding) | After a cancelled finger the gesture name stayed "pinch" | state not updated | set to pan/touch | controller check |
-| R7 (own finding, performance) | On a slow device the sharp ground copy was **never** built while the camera kept moving | a build that no longer fitted the camera was neither continued nor dropped | stale builds are dropped at once; refresh interval follows the measured build time; build slice scales with the frame interval (5–12 ms) | new check under 4× CPU throttle |
-
-Unchanged on purpose (accepted decisions): fade 150–175 % in, 171–146 % out; focus fit ≥ 190 %; 300 % relative to the fitted view also in landscape; reduced-motion cut; selection rules. Regression 7 confirms the fade values.
-
-### Performance investigation (camera only)
-Measured with variants in the test browser (5 s each, STANDARD, continuous pinch 100↔300 % / pan at 300 %):
-- Script time for drawing is 2.6–3.9 ms per frame at full speed in every camera state. The dropped frames while moving are **not** script time.
-- Cause 1: bilinear smoothing of the scaled ground copies in the software rasteriser. Without smoothing: pinch p95 33.4 → 16.7 ms; with 4× throttle median 83–100 → 67 ms.
-- Cause 2: defect R7 above.
-- Not a cause: slice size and refresh interval (no measurable effect at full speed).
-- Change: smoothing of the scaled copies is switched off **only while the camera moves and only when the smoothed frame interval exceeds 24 ms (LOW: 42 ms)**, with a 20 % return margin. Fast devices keep the smooth picture; at rest the picture is always the exact 1:1 copy. A phone GPU scales with smoothing at no cost, so this may never trigger there — unmeasured.
-- Latest table: `../handover/diagnostics/camera-check.log`. STANDARD full speed: before 16.7/16.7/16.8 · 100 % 16.7/16.8/16.8 · pinch 16.7/33.4/33.4 · pan 16.7/33.4/49.9 · interior 16.7/16.8/33.3 ms (median/p95/p99). Throttled values vary by about ±30 % between runs on this machine and are only a rough guide.
-
-### Evidence of round 001a
-`../handover/demo-task-001a-corrections.mp4` (23 s: hard limit, reversal at the limit, rotation in the middle of a pinch, buttons and menu afterwards) · `../handover/diagnostics/camera-regression*.log` · `camera-check.log` · [[DEVICE_TEST_TASK_001]]
+New: `tools/handover/mech/loadbay.js` · `tools/handover/world/bay.js` · `tests/loading.check.js`, `loading.browser.js`, `loading.order.js` · `tests/baseline/world-preview-001a.html`, `tests/baseline/mech-001a/` · `tools/handover/task002.lib.js`, `task002.evidence.js`, `task002.video.js`
+Changed: `mech/design.js`, `mech/sim.js`, `mech/draw.js`, `world/scene.js`, `world/site.js`, `world/page.src.html`, `tools/handover/build.js`, `tests/camera.check.js` (V7), `tests/world.check.js` (V8)

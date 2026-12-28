@@ -4,7 +4,7 @@
 (function (root) {
   function create(cv, o) {
     const K = root.EFWorldCore.create(cv, o), { g, P, DR, ui, Q, stats, lit, col, css, poly, line, sbox, prism, circle, shadow, boxPts, contact, glow, hotRGB, hopperFront, site, env, NX, NY, NZ, hash, clamp, lerp, sm, TAU, ZPX } = K;
-    const C = DR.C, parts = [], NYm = [0, -1, 0], NXm = [-1, 0, 0]; let rainPhase = 0;
+    const C = DR.C, parts = [], NYm = [0, -1, 0], NXm = [-1, 0, 0]; let rainPhase = 0, BAY = null;
     const spawn = (p, v, c, r, life, a, kind) => { const cap = Q.level === 'LOW' ? 90 : Q.level === 'HIGH' ? 420 : 240; if (parts.length < cap) parts.push({ p: p.slice(), v, c, r, life, max: life, a, kind: kind || 'puff' }); };
     const theme = () => [{ wall: [150, 112, 78], roof: [104, 84, 66], trim: [98, 74, 52], name: 'Holz' }, { wall: [158, 96, 70], roof: [96, 84, 78], trim: [104, 78, 56], name: 'Ziegel und Holz' }, { wall: [164, 88, 64], roof: [70, 78, 98], trim: [62, 98, 132], name: 'Ziegel und Stahl' }, { wall: [150, 146, 138], roof: [64, 76, 96], trim: [58, 92, 126], name: 'Stahl und Beton' }, { wall: [176, 182, 186], roof: [58, 72, 92], trim: [52, 110, 140], name: 'Stahl und Glas' }];
     // brick or board pattern on a wall face (u along the wall, v up)
@@ -63,7 +63,7 @@
       wallFace([h.max[0], h.min[1]], [h.max[0], h.max[1]], 0.03, w, th.wall, NX, kind); for (const u of [0.18, 0.42, 0.66]) windowPane([h.max[0], h.min[1]], [h.max[0], h.max[1]], u - 0.06, u + 0.06, w - 0.75, w - 0.25, NX, K.S.crane.ph !== 'idle');
       poly(g, [[h.max[0], lerp(h.min[1], h.max[1], 0.84), 0.03], [h.max[0], lerp(h.min[1], h.max[1], 0.94), 0.03], [h.max[0], lerp(h.min[1], h.max[1], 0.94), 1.0], [h.max[0], lerp(h.min[1], h.max[1], 0.84), 1.0]], col(th.trim, NX));       // service door
       // open crane portal in the gable: only the frame and the gable triangle are solid
-      poly(g, [[h.min[0], h.max[1], w - 0.25], [h.max[0], h.max[1], w - 0.25], [h.max[0], h.max[1], w], [rx, h.max[1], D.depot.ridge], [h.min[0], h.max[1], w]], col(th.wall.map(v => v * 0.96), NY)); for (const x of [h.min[0], h.max[0] - 0.14]) sbox(g, [x, h.max[1] - 0.14, 0.03], [x + 0.14, h.max[1], w - 0.25], [70, 84, 100]);
+      { const gz = D.depot.gableZ; poly(g, [[h.min[0], h.max[1], gz], [h.max[0], h.max[1], gz], [h.max[0], h.max[1], w], [rx, h.max[1], D.depot.ridge], [h.min[0], h.max[1], w]], col(th.wall.map(v => v * 0.96), NY)); for (const x of [h.min[0], h.max[0] - 0.14]) sbox(g, [x, h.max[1] - 0.14, 0.03], [x + 0.14, h.max[1], gz], [70, 84, 100]); line(g, [[h.min[0], h.max[1], gz], [h.max[0], h.max[1], gz]], col([70, 84, 100], NY), Math.max(1.5, 4 * K.sc)); }       // the portal is open up to the eaves: the bridge passes under the lintel
       const e = 0.12, sl = Math.atan2(D.depot.ridge - w, rx - h.min[0]), r1 = [[h.min[0] - e, h.min[1] - e, w - 0.03], [h.min[0] - e, h.max[1] + e, w - 0.03], [rx, h.max[1] + e, D.depot.ridge], [rx, h.min[1] - e, D.depot.ridge]], r2 = [[h.max[0] + e, h.min[1] - e, w - 0.03], [h.max[0] + e, h.max[1] + e, w - 0.03], [rx, h.max[1] + e, D.depot.ridge], [rx, h.min[1] - e, D.depot.ridge]];
       poly(g, r1, col(th.roof, [-Math.sin(sl), 0, Math.cos(sl)])); poly(g, r2, col(th.roof, [Math.sin(sl), 0, Math.cos(sl)])); snowTop(r1, 1); snowTop(r2, 1); line(g, [[rx, h.min[1] - e, D.depot.ridge], [rx, h.max[1] + e, D.depot.ridge]], col(th.roof.map(v => v * 0.7), NZ), Math.max(1, 3 * K.sc)); g.globalAlpha = 1; }
     // ---------------------------------------------------------------- mine: engine house, shaft collar with gates, service platform
@@ -90,45 +90,6 @@
       for (const p of [[x0 + 0.04, y0 + 0.04], [x0 + 0.04, y1 - 0.04], [x1 - 0.04, y1 - 0.04]]) line(g, [[p[0], p[1], 0], [p[0], p[1], z]], col(st, null), Math.max(1, 3 * K.sc)); line(g, [[x0 + 0.04, y1 - 0.04, 0.1], [x1 - 0.04, y1 - 0.04, z - 0.1]], col(st, null), Math.max(1, 1.8 * K.sc));
       sbox(g, [x0, y0, z - 0.05], [x1, y1, z], st, { top: deck, edge: 1 });
       const rl = [[x0, y0, z + 0.42], [x0, y1, z + 0.42], [x1, y1, z + 0.42]]; line(g, rl, col(rail, null), Math.max(1, 2 * K.sc)); line(g, rl.map(p => [p[0], p[1], z + 0.21]), col(rail, null), Math.max(1, 1.4 * K.sc)); for (const p of [[x0, y0], [x0, D.YA], [x0, y1], [x1, y1]]) line(g, [[p[0], p[1], z], [p[0], p[1], z + 0.42]], col(rail, null), Math.max(1, 1.6 * K.sc)); }
-    // crane runway: girders on columns with footings and bracing; the far one before the stock, the near one after it
-    function runway(near) { const D = K.D, Rw = D.depot.runway, x = Rw.x[near ? 1 : 0], st = [58, 92, 122];
-      for (let y = Rw.y[0]; y <= Rw.y[1] + 1e-6; y += (Rw.y[1] - Rw.y[0]) / 4) { sbox(g, [x - 0.1, y - 0.1, 0], [x + 0.1, y + 0.1, 0.07], [150, 148, 140]); sbox(g, [x - 0.045, y - 0.045, 0.07], [x + 0.045, y + 0.045, Rw.z - 0.14], st); }
-      for (const k of [0, 3]) { const ya = Rw.y[0] + k * (Rw.y[1] - Rw.y[0]) / 4, yb = ya + (Rw.y[1] - Rw.y[0]) / 4; line(g, [[x, ya, 0.1], [x, yb, Rw.z - 0.2]], col(st, null), Math.max(1, 1.8 * K.sc)); line(g, [[x, yb, 0.1], [x, ya, Rw.z - 0.2]], col(st, null), Math.max(1, 1.8 * K.sc)); }
-      sbox(g, [x - 0.06, Rw.y[0] - 0.1, Rw.z - 0.14], [x + 0.06, Rw.y[1] + 0.1, Rw.z - 0.012], st, { edge: 1 }); sbox(g, [x - 0.07, Rw.y[1] + 0.02, Rw.z - 0.012], [x + 0.07, Rw.y[1] + 0.1, Rw.z + 0.1], [196, 160, 50]); }
-    // ---------------------------------------------------------------- hot-ingot carrier
-    function truck() { const D = K.D, S = K.S, T = D.truck, tr = S.truck; if (tr.state === 'away') return; const z = tr.bedZ(), pz = dx => z + tr.pitch * dx, Pz = tr.pose(), w = T.w / 2, at = (dx, dy, zz) => { const q = tr.toWorld(dx, dy); return [q[0], q[1], zz]; }, c = Math.cos(Pz.h), s = Math.sin(Pz.h), nF = [c, s, 0], nR = [-s, c, 0], nL = [s, -c, 0], nB = [-c, -s, 0];
-      const face = (pts, rgb, n) => poly(g, pts, col(rgb, n)), vis = n => n[0] + n[1] > 0, body = [196, 120, 44], steel = [86, 92, 98];
-      // shadow on the road and contact shadows under the tyres
-      shadow(g, [at(-1.5, -w, 0), at(1.5, -w, 0), at(1.5, w, 0), at(-1.5, w, 0), at(-1.5, -w, z + 0.2), at(0.78, w, z + 0.2), at(1.5, w, z + 0.85), at(0.8, -w, z + 0.85)], 1);
-      const wheels = (far) => { for (const [hub, ang, hd] of [[Pz.R, DR.WA.truckRear, Pz.h], [Pz.F, DR.WA.truckFront, Pz.psi]]) for (const o_ of [-(w - 0.08), w - 0.08]) { const isFar = (o_ * nR[0] + o_ * nR[1]) < 0; if (isFar !== far) continue; const cc = [hub[0] - o_ * s, hub[1] + o_ * c, T.wheelR]; contact(g, cc[0], cc[1], 0.2, 0.12, 0.5); DR.pen.wheel(cc, T.wheelR, ang, hd, '#e8e2d0', 5, 1.3); } };
-      wheels(true);
-      // frame, axle beams and leaf springs: the gap between axle and frame closes with the load
-      for (const o_ of [-0.28, 0.28]) face([at(-1.48, o_ - 0.05, pz(-1.48) - 0.14), at(1.45, o_ - 0.05, pz(1.45) - 0.14), at(1.45, o_ + 0.05, pz(1.45) - 0.02), at(-1.48, o_ + 0.05, pz(-1.48) - 0.02)], steel.map(v => v * 0.7), nR);
-      for (const ax of T.axles) line(g, [at(ax - 0.22, w - 0.2, pz(ax) - 0.06), at(ax, w - 0.2, T.wheelR + 0.05), at(ax + 0.22, w - 0.2, pz(ax) - 0.06)], col([40, 42, 46], null), Math.max(1, 2.4 * K.sc));
-      // steel bed with stops and spacers for two stacks; the far stanchions first
-      const bedTop = [at(-1.5, -w, pz(-1.5)), at(0.75, -w, pz(0.75)), at(0.75, w, pz(0.75)), at(-1.5, w, pz(-1.5))]; const side = (y0, n) => face([at(-1.5, y0, pz(-1.5) - 0.1), at(0.75, y0, pz(0.75) - 0.1), at(0.75, y0, pz(0.75)), at(-1.5, y0, pz(-1.5))], steel, n);
-      if (vis(nR)) side(w, nR); else side(-w, nL); if (vis(nB)) face([at(-1.5, -w, pz(-1.5) - 0.1), at(-1.5, w, pz(-1.5) - 0.1), at(-1.5, w, pz(-1.5)), at(-1.5, -w, pz(-1.5))], steel.map(v => v * 0.9), nB);
-      face(bedTop, [104, 108, 112], NZ); for (const pl of T.places) for (const dx of [-0.2, 0.2]) line(g, [at(pl + dx, -0.2, pz(pl) + 0.012), at(pl + dx, 0.2, pz(pl) + 0.012)], col([60, 62, 64], NZ), Math.max(1, 3 * K.sc));       // spacer bars: the tong claws reach under the lowest ingot
-      const farY = vis(nR) ? -w : w, nearY = -farY, stan = y0 => { for (const dx of [-1.45, -0.84, 0, 0.72]) line(g, [at(dx, y0, pz(dx)), at(dx, y0, pz(dx) + 0.34)], col(steel, null), Math.max(1, 3 * K.sc)); };
-      stan(farY);
-      // heat shield between bed and cab
-      face([at(0.78, -w, pz(0.78)), at(0.78, w, pz(0.78)), at(0.78, w, pz(0.78) + 0.9), at(0.78, -w, pz(0.78) + 0.9)], [120, 124, 126], nB); 
-      // load: the ingots that are really on the bed
-      const mine = S.items.filter(i => i.owner === 'truck').sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 3) - (b.p[0] + b.p[1] + b.p[2] * 3)); for (const it of mine) DR.pen.ingot(it);
-      // restraint: a steel binder bar over each stack, hinged at the far stanchion, pinned at the near one; closes before departure
-      for (const pl of T.places) { const top = pz(pl) + 4 * D.ING.h + 0.02, r = tr.restraint, a0 = at(pl, farY, pz(pl) + 0.34), tipY = lerp(farY, nearY, r), tipZ = lerp(pz(pl) + 0.34 + 1.2 * w, top, r); line(g, [a0, at(pl, farY, Math.max(top, pz(pl) + 0.34)), at(pl, tipY, tipZ)], col(r >= 1 ? [70, 130, 80] : [196, 160, 50], null), Math.max(1.2, 3 * K.sc)); if (r >= 1) line(g, [at(pl, nearY, top), at(pl, nearY, pz(pl) + 0.3)], col([70, 130, 80], null), Math.max(1.2, 3 * K.sc)); }
-      stan(nearY);
-      // cab: body, windows, driver, lamps
-      const cz0 = pz(1.1) - 0.12, cz1 = pz(1.1) + 0.82, cabF = [at(1.5, -w, cz0), at(1.5, w, cz0), at(1.5, w, cz1), at(1.5, -w, cz1)], cabS = y0 => [at(0.82, y0, cz0), at(1.5, y0, cz0), at(1.5, y0, cz1), at(0.82, y0, cz1)];
-      if (vis(nB)) face([at(0.82, -w, cz0), at(0.82, w, cz0), at(0.82, w, cz1), at(0.82, -w, cz1)], body.map(v => v * 0.8), nB); if (vis(nF)) face(cabF, body, nF); face(cabS(vis(nR) ? w : -w), body.map(v => v * 0.92), vis(nR) ? nR : nL); face([at(0.82, -w, cz1), at(1.5, -w, cz1), at(1.5, w, cz1), at(0.82, w, cz1)], body.map(v => v * 1.08), NZ);
-      { const y0 = vis(nR) ? w : -w, n = vis(nR) ? nR : nL, win = [at(0.95, y0, cz0 + 0.48), at(1.42, y0, cz0 + 0.48), at(1.42, y0, cz1 - 0.08), at(0.95, y0, cz1 - 0.08)]; poly(g, win, env.dark > 0.5 ? 'rgb(64,74,84)' : col([94, 128, 146], n)); const hd = at(1.16, y0, cz0 + 0.66); const q = P(hd); g.fillStyle = 'rgba(30,28,26,.85)'; g.beginPath(); g.arc(q[0], q[1], 4.2 * K.sc, 0, TAU); g.fill(); g.fillRect(q[0] - 4.5 * K.sc, q[1] + 3 * K.sc, 9 * K.sc, 6 * K.sc); }
-      if (vis(nF)) { poly(g, [at(1.5, -w + 0.1, cz0 + 0.46), at(1.5, w - 0.1, cz0 + 0.46), at(1.5, w - 0.1, cz1 - 0.08), at(1.5, -w + 0.1, cz1 - 0.08)], col([94, 128, 146], nF)); }
-      wheels(false);
-      // lamps follow the state: brake, indicator (flashing), reversing is not used on a drive-through bay, headlights in the dark
-      const blink = Math.floor(S.t * 2.6) % 2 === 0; if (tr.brakeLight) for (const o_ of [-w + 0.1, w - 0.1]) { DR.pen.disc(at(-1.5, o_, pz(-1.5) - 0.05), 0.03, '#ff3b30'); } if (tr.indicator && blink) { DR.pen.disc(at(1.5, tr.indicator * (w - 0.06), cz0 + 0.2), 0.03, '#ffb020'); DR.pen.disc(at(-1.5, tr.indicator * (w - 0.06), pz(-1.5) - 0.05), 0.03, '#ffb020'); }
-      if (env.dark > 0.4) { for (const o_ of [-w + 0.14, w - 0.14]) { DR.pen.disc(at(1.5, o_, cz0 + 0.18), 0.03, 'rgb(255,246,210)'); } const a0 = at(1.5, 0, 0.02), a1 = at(4.6, -1.0, 0.02), a2 = at(4.6, 1.0, 0.02); g.globalCompositeOperation = 'lighter'; const q0 = P(a0), q1 = P(at(4.8, 0, 0.02)), gr = g.createLinearGradient(q0[0], q0[1], q1[0], q1[1]); gr.addColorStop(0, 'rgba(255,240,190,' + (0.2 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,240,190,0)'); poly(g, [at(1.5, -0.4, 0.02), a1, a2, at(1.5, 0.4, 0.02)], gr); g.globalCompositeOperation = 'source-over'; }
-      // wet road: spray only behind moving tyres; dry road: dust
-      const v = Math.abs(tr.speed || 0); if (v > 0.6 && !ui.reduceMotion) { const rp = [Pz.R[0], Pz.R[1], 0.05]; if (env.wetness > 0.3) { if (Math.random() < v * 0.5) spawn([rp[0] - 0.2 * c, rp[1] - 0.2 * s + (Math.random() - 0.5) * 0.8, 0.08], [-0.5 * v * c, -0.5 * v * s, 0.5], 'rgba(200,214,226,', 0.05, 0.5, 0.4, 'spray'); } else if (env.dust > 0.5 && Math.random() < v * 0.12) spawn(rp, [-0.2 * c, -0.2 * s, 0.15], 'rgba(170,150,120,', 0.09, 1.1, 0.2); } }
     // ---------------------------------------------------------------- props that stand in the yard (drawn in depth order with the machines)
     function lamp(l) { contact(g, l.x, l.y, 0.1, 0.1, 0.4); line(g, [[l.x, l.y, 0], [l.x, l.y, l.h], [l.x + 0.22, l.y + 0.22, l.h + 0.04]], col([52, 58, 64], null), Math.max(1, 2.6 * K.sc)); const on = env.dark > 0.3 && !RF().noLights; DR.pen.disc([l.x + 0.22, l.y + 0.22, l.h], 0.03, on ? 'rgb(255,226,160)' : col([190, 190, 180], null)); if (on) { K.lampPools.push([l.x + 0.22, l.y + 0.22]); glow([l.x + 0.22, l.y + 0.22, l.h], 0.5, 'rgb(255,214,140)', 0.6 * env.dark); if (env.fog > 0.2 || env.precip.rate > 0.3) { const a = P([l.x + 0.22, l.y + 0.22, l.h]), b = P([l.x + 0.22, l.y + 0.22, 0]); const gr = g.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, 'rgba(255,226,170,' + (0.2 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] - 40 * K.sc, b[1]); g.lineTo(b[0] + 40 * K.sc, b[1]); g.fill(); } } }
     function bayProps() { const pr = site.props, S = K.S, tr = S.truck, sg = pr.signal, T = K.D.truck;
@@ -228,7 +189,8 @@
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
       g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); K.water(dtReal); K.surface(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
       DR.bind(S, K.sc); K.solidPen();
-      const items = S.items.filter(i => i.owner !== 'truck').sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
+      if (!BAY) BAY = root.EFBay.create(K, { spawn }); K.bay = BAY; BAY.stats.drawn = {}; BAY.stats.ms = 0; { const old = DR.pen.ingot; DR.pen.ingot = it => { if (!BAY.restIngot(it)) { BAY.stats.drawn[it.id] = (BAY.stats.drawn[it.id] || 0) + 1; old(it); } }; }
+      const items = S.items.filter(i => !BAY.inBay(i)).sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
       const tr = S.truck, cr = S.crane, lamps = site.props.lamps.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
       for (const l of lamps) if (l.y < 3) lamp(l);
       // far: mine with engine house and shaft
@@ -236,16 +198,15 @@
       // conveyor, charging hopper, elevator; then the furnace house in front of the elevator foot
       DR.drawBelt(); drawItems(i => i.owner === 'belt' || i.owner === 'hopF' || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A')); hopperFront(D.hopF);
       furnace(); DR.drawFurnace(); drawItems(i => i.kind === 'ore' && (i.owner === 'boot' || i.owner === 'bucket' || (i.owner === 'flight' && i.plane !== 'A')));
-      hallBack(); runway(false); DR.drawDepot(false); drawItems(i => i.owner === 'store');
-      const inHall = cr.y < D.depot.hall.max[1] - 0.2; if (inHall) { DR.drawDepot(true); drawItems(i => i.owner === 'tong'); runway(true); }
-      hallFront(); if (RF().interiorThroughWall) { drawItems(i => i.owner === 'store'); DR.drawDepot(true); }
+      if (ui.bayDiag) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, K.CW, K.CH); const bay = BAY.build(S); BAY.paint(bay.inside); BAY.paint(bay.outside); return; }       // test view: the parts of the bay in flat colours, in the order of the normal view
+      // warehouse and loading bay: every part of runway, crane, tongs, stock and carrier is ordered on its own (world/bay.js); what stands under the roof is drawn before the roof
+      hallBack(); DR.drawDepot(false); const bay = BAY.build(S); BAY.paint(bay.inside);
+      hallFront(); if (RF().interiorThroughWall) BAY.paint(bay.inside);
       DR.drawCaster(); drawItems(i => i.kind === 'ingot' && (i.owner === 'mould' || i.owner === 'flight' || i.owner === 'table'));
       for (const w of (K.people ? K.people.list : []).filter(w => w.pos[1] < 9.6)) person(w);
       for (const l of lamps) if (l.y >= 3) lamp(l);
       bayProps();
-      if (tr.state !== 'away' && tr.pose().B[1] < D.truck.y + 0.5) { DR.bind(S, K.sc); truck(); }
-      if (!inHall) { DR.drawDepot(true); drawItems(i => i.owner === 'tong'); runway(true); }
-      if (tr.state !== 'away' && tr.pose().B[1] >= D.truck.y + 0.5) truck();
+      BAY.truckUnder(); BAY.paint(bay.outside);
       for (const w of (K.people ? K.people.list : []).filter(w => w.pos[1] >= 9.6)) person(w);
       if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } }
       lampWash(); drawParts(); K.flushGlows(); precipitation(); fogAndGrade();

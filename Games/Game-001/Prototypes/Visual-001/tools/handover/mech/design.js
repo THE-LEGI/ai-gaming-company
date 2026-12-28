@@ -25,7 +25,7 @@
   function design(km, kf, kd) {
     km = km === undefined ? 2 : km; kf = kf === undefined ? km : kf; kd = kd === undefined ? kf : kd;
     const PM = [1.2, 2.2], PF = [7.4, 1.3], PD = [12.1, 4.3], YA = 4.3;       // plots; YA: the ore line (mine, belt and charging hopper share y = 4.3)
-    const LUMP = 0.105, ING = { lx: 0.5, ly: 0.25, h: 0.12 };                  // mean lump radius; ingot: long side along x
+    const LUMP = 0.105, ING = { lx: 0.5, ly: 0.25, h: 0.12, taper: 0.86, notch: { x: 0.15, w: 0.08, d: 0.05, h: 0.032 } };                  // mean lump radius; ingot: long side along x
     // ---------------- mine: balanced drum hoist ----------------
     const deck = st(km, [2.9, 3.3, 3.8, 4.5, 5.2]), R = st(km, [0.40, 0.40, 0.45, 0.45, 0.50]), axle = deck + 0.2 + R, bank = 2.0;
     const cx = PM[0] + 1.9, cwy = PM[1] + 2.6, sx = cx - R, Rd = 0.30, drum = [PM[0] + 0.5, st(km, [0.5, 0.5, 0.55, 0.6, 0.65])];
@@ -89,21 +89,31 @@
       D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
     };
     // ---------------- warehouse, crane, truck ----------------
-    const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2;
-    const depot = { hall: { min: [PD[0] + 0.3, PD[1] + 0.3, 0], max: [PD[0] + 4.7, PD[1] + 5.0, dWall] }, wall: dWall, ridge: dWall + st(kd, [0.9, 1.0, 1.2, 1.3, 1.4]), floor: 0.02,
-      grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.25], y: [PD[1] + 1.0, PD[1] + 6.8], z: rail } };
-    const crane = { wheelR: 0.07, wheelZ: rail + 0.07, drumR: 0.08, zT: rail - 0.12, tong: 0.62, clawW: 0.1, open: 0.16, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
+    const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2, truckY = PD[1] + 6.45;       // lay-by lane: 0.1 clear of the open tongs at the roller table
+    const depot = { hall: { min: [PD[0] + 0.3, PD[1] + 0.3, 0], max: [PD[0] + 4.7, PD[1] + 5.0, dWall] }, wall: dWall, gableZ: dWall, ridge: dWall + st(kd, [0.9, 1.0, 1.2, 1.3, 1.4]), floor: 0.02,
+      grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.45], y: [PD[1] + 1.0, truckY + 0.8], z: rail,
+        // columns stand clear of the stock, the roller table and the carrier; the bay over table and carrier is a portal without bracing
+        cols: [PD[1] + 1.0, PD[1] + 2.45, PD[1] + 3.9, PD[1] + 5.08, truckY + 0.8], braced: [0, 2], col: 0.045, plate: 0.1 } };
+    const crane = { wheelR: 0.07, wheelZ: rail + 0.07, drumR: 0.08, zT: rail + 0.02, tong: 0.56, clawW: 0.1, open: 0.09, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
+      // double-girder bridge: the trolley runs between the girders, so the hook path is high enough to lift the tongs over a stack on the carrier at every stage
+      girder: { y: [0.085, 0.165], h: 0.16 }, trolleyBox: { hx: 0.2, hy: 0.075, z: [0, 0.13] }, Lmin: 0.08, clearLift: 0.05, gate: 1.0, gateSway: { pos: 0.02, vel: 0.05 },
+      // pack tongs: lifting frame, two jaws that swing about pivots on the frame, each with two arms and inward toes for the lifting notches
+      tg: { beamX: 0.2, beamY: 0.035, frameH: 0.05, armX: 0.15, armW: 0.05, armT: 0.03, pivotY: 0.16, clevis: 0.006, pivotDrop: 0.03, toeTip: 0.085, toeH: 0.022, toeGap: 0.004, toeW: 0.06, ropeTop: [0.17, 0.05], ropeBot: [0.18, 0.025] },
       bridge: { v: 1.8, acc: 1.4 }, trolley: { v: 1.6, acc: 1.4 }, hoist: { v: 1.3, acc: 2.4, creep: 0.14 }, loadFactor: 0.12, damping: 0.30, reeving: 3.0, settle: { pos: 0.012, vel: 0.03 }, tol: { xy: 0.035, z: 0.008 },
       home: [table.x1, ty] };
     // Hot-ingot carrier on a lay-by: the through lane runs at y = mainY, the loading bay at y = 10.5 under the crane runway.
     // u is the x of the front axle; lane(u) is the path the front axle follows, the rear axle tracks behind it (see sim.js).
-    const truck = { y: 10.5, mainY: 11.9, bay: [PD[0] - 0.9, PD[0] + 5.1], blend: 6.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
+    const truck = { y: truckY, mainY: truckY + 1.6, bay: [PD[0] - 0.9, PD[0] + 5.1], lay: [PD[0] - 2.9, PD[0] + 7.1], blend: 6.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
       spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -6, xOut: 28, call: 8,
       maxLoadT: 350,            // a stack is loaded only when its hottest ingot is below this; the warehouse is the cooling step
-      prepTime: 1.4, secureTime: 1.6 };
+      prepTime: 1.4, secureTime: 1.6,
+      // bed furniture in carrier coordinates (x forward, y to the road side, z above the bed): stanchions leave two lanes for the stacks from the hall side;
+      // two keeper bars swing level about pins on the road-side posts and seat in the latch of the tall hall-side post
+      post: 0.02, posts: [[-1.45, -1, 0.34], [-0.84, -1, 0.34], [0, -1, 0.62], [-1.45, 1, 0.34], [-0.84, 1, 0.58], [0, 1, 0.34], [0.74, 1, 0.62]], postY: 0.57,
+      bars: [{ hinge: [-0.84, 0.57], z: 0.515, stow: 0 }, { hinge: [0.74, 0.57], z: 0.555, stow: Math.PI }], latch: [0, -0.57], barT: 0.03 };
     const smooth = q => q <= 0 ? 0 : q >= 1 ? 1 : q * q * q * (q * (6 * q - 15) + 10), dsmooth = q => q <= 0 || q >= 1 ? 0 : 30 * q * q * (q - 1) * (q - 1);
-    truck.lane = u => { const a = truck.bay[0], b = truck.bay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
-    truck.laneSlope = u => { const a = truck.bay[0], b = truck.bay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
+    truck.lane = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
+    truck.laneSlope = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
     // Sense of every drawn wheel: drawn angle = sense x stored travel angle. One drawing rule for all renderers (wheelPoint below).
     const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
     return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, cast, table, planes, depot, crane, truck,

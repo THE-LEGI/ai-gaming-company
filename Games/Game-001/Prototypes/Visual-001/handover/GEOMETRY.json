@@ -168,7 +168,7 @@
     "note": "driven roller table along the open front of the warehouse; end stop at x 13.77; the crane picks up at x 13.5"
    },
    "road": {
-    "y": 10.5,
+    "y": 10.75,
     "from": -6,
     "to": 28,
     "note": "loading lane and exit road, runs along x"
@@ -8206,16 +8206,16 @@
       "truckBed": {
        "tiles": [
         2.6,
-        6.2,
+        6.45,
         0.55
        ],
        "pixel": [
-        296,
-        663.6
+        281,
+        671.1
        ],
        "world": [
         14.7,
-        10.5,
+        10.75,
         0.55
        ],
        "note": "centre of the truck bed when unloaded (world 14.7, 10.5); two stack places at x -0.42 and +0.42 from here"
@@ -8651,16 +8651,16 @@
       "truckBed": {
        "tiles": [
         2.6,
-        6.2,
+        6.45,
         0.55
        ],
        "pixel": [
-        296,
-        663.6
+        281,
+        671.1
        ],
        "world": [
         14.7,
-        10.5,
+        10.75,
         0.55
        ],
        "note": "centre of the truck bed when unloaded (world 14.7, 10.5); two stack places at x -0.42 and +0.42 from here"
@@ -9096,16 +9096,16 @@
       "truckBed": {
        "tiles": [
         2.6,
-        6.2,
+        6.45,
         0.55
        ],
        "pixel": [
-        296,
-        663.6
+        281,
+        671.1
        ],
        "world": [
         14.7,
-        10.5,
+        10.75,
         0.55
        ],
        "note": "centre of the truck bed when unloaded (world 14.7, 10.5); two stack places at x -0.42 and +0.42 from here"
@@ -9541,16 +9541,16 @@
       "truckBed": {
        "tiles": [
         2.6,
-        6.2,
+        6.45,
         0.55
        ],
        "pixel": [
-        296,
-        663.6
+        281,
+        671.1
        ],
        "world": [
         14.7,
-        10.5,
+        10.75,
         0.55
        ],
        "note": "centre of the truck bed when unloaded (world 14.7, 10.5); two stack places at x -0.42 and +0.42 from here"
@@ -9986,16 +9986,16 @@
       "truckBed": {
        "tiles": [
         2.6,
-        6.2,
+        6.45,
         0.55
        ],
        "pixel": [
-        296,
-        663.6
+        281,
+        671.1
        ],
        "world": [
         14.7,
-        10.5,
+        10.75,
         0.55
        ],
        "note": "centre of the truck bed when unloaded (world 14.7, 10.5); two stack places at x -0.42 and +0.42 from here"

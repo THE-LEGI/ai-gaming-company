@@ -38,7 +38,7 @@ Status: corrected, READY FOR REVIEW. Base fc00a8b. TASK-002 not started. Nothing
 - `evidence/demo-task-001a-corrections.mp4` (23 s: hard limit, immediate reversal, rotation during pinch, working buttons and menu)
 - `evidence/camera-check.log`, `camera-perf.json`, `camera-regression.log`, `camera-regression-before.log`
 - `docs/DEVICE_TEST_TASK_001.md` — exact 20-step checklist for Galaxy A52 5G / A54 5G
-- `docs/CURRENT_TASK.md` (section "Correction round 001a"), `DESIGN_DECISIONS.md` (D-013…D-016), `KNOWN_ISSUES.md`, `CHANGELOG.md`
+- `docs/TASK_001_CAMERA.md` (was `CURRENT_TASK.md` until TASK-001 was approved; section "Correction round 001a"), `DESIGN_DECISIONS.md` (D-013…D-016), `KNOWN_ISSUES.md`, `CHANGELOG.md`
 - `source/` world modules, mech, tests
 
 ## Still open (unchanged scope)

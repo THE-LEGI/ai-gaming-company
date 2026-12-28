@@ -167,7 +167,7 @@
     // region around the camera at the next zoom level at or above the current zoom (levels x1.26), with a margin for panning; it is
     // shown scaled DOWN, never up. Both are built in time slices; a build that no longer fits the camera is dropped and its canvases reused.
     const LEVELS = [1.26, 1.59, 2, 2.52, 3.18], MARGIN = 0.18;
-    // camera cache tuning (measured in docs/CURRENT_TASK.md): build slice per frame in ms, pause between cache refreshes during a pan, smoothing of scaled copies
+    // camera cache tuning (measured in docs/TASK_001_CAMERA.md): build slice per frame in ms, pause between cache refreshes during a pan, smoothing of scaled copies
     const tune = { slice: 5, sliceLow: 3, sliceShare: 0.15, sliceMax: 12, panRefreshMs: 220, coarseAbove: 24, coarseAboveLow: 42, coarse: 'auto' };       // coarse: 'auto' | true | false
     let coarse = false, lastBuildWall = 0;       // coarse: scaled copies are drawn without smoothing while the camera moves, only on devices that fall behind
     let frameMs = 16.7, lastFrameAt = 0;       // smoothed interval between frames, to scale the build slice on slow devices

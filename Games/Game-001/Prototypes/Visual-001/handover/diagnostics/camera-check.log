@@ -16,19 +16,19 @@ ok   controller: 100-149 % exterior, 150-175 % gradual, above 175 % interior  [0
 ok   controller: exterior comes back gradually when zooming out  [1.00 1.00 1.00 0.59 0.00 0.00]
 ok   controller: reduced motion - button zoom is immediate
 ok   controller: reduced motion - one cut instead of a fade, with a dead band (open at 165 %, close at 155 %)
-ok   selection stage 1: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 245 ground points]
+ok   selection stage 1: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 239 ground points]
 ok   stage 1: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
-ok   selection stage 2: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 245 ground points]
+ok   selection stage 2: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 239 ground points]
 ok   stage 2: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
-ok   selection stage 3: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 243 ground points]
+ok   selection stage 3: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 237 ground points]
 ok   selection: where buildings overlap on screen the nearer one is selected  [117 overlapping points]
-ok   selection negative control: a nearest-centre rule would select a building at 330 of 400 sampled points without one; the geometry rule selects none
+ok   selection negative control: a nearest-centre rule would select a building at 329 of 400 sampled points without one; the geometry rule selects none
 ok   double tap on water, open ground and road opens no building and does not move the camera
 ok   selection near the screen edges at 300 %  [12 of 12 edge positions reachable, all correct]
 ok   stage 3: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
-ok   selection stage 4: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 240 ground points]
+ok   selection stage 4: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 234 ground points]
 ok   stage 4: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
-ok   selection stage 5: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 239 ground points]
+ok   selection stage 5: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 233 ground points]
 ok   stage 5: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
 ok   touch: slow pinch over the warehouse zooms in and keeps the world point under the fingers  [250.00 %, error 0.000 px]
 ok   touch: no dark or missing frame during the slow pinch  [0.00 %]
@@ -44,8 +44,8 @@ ok   touch: releasing at the cap changes nothing - same zoom, same rendered posi
 ok   touch: six zoom cycles with direction changes inside one gesture end at 100 % with no offset  [peak 300.00 %]
 ok   touch: no dark frame in the cycles; exterior fully restored  [0.00 %]
 ok   cache: repeated zoom cycles reuse their canvases (bounded allocation, stale builds dropped)  [0 new canvases, 11 detail builds, 8 dropped]
-ok   rotation in the middle of a pinch: the gesture ends, stale finger moves do nothing, and 450 ms later the buttons and the menu work  [guard left after rotation 136 ms; zoom 266.67 -> 205.13 %; menu open true]
-ok   rotation in the middle of a pan: the gesture ends, stale finger moves do nothing, and 450 ms later the buttons and the menu work  [guard left after rotation 120 ms; zoom 200.00 -> 153.85 %; menu open true]
+ok   rotation in the middle of a pinch: the gesture ends, stale finger moves do nothing, and 450 ms later the buttons and the menu work  [guard left after rotation 144 ms; zoom 266.67 -> 205.13 %; menu open true]
+ok   rotation in the middle of a pan: the gesture ends, stale finger moves do nothing, and 450 ms later the buttons and the menu work  [guard left after rotation 132 ms; zoom 200.00 -> 153.85 %; menu open true]
 ok   a plain button press with no gesture before it works at once  [130.00 %]
 ok   a double tap split across a resize does not focus anything  [100 % · Übersicht]
 ok   menu press during a pinch is refused; a quality switch during the pinch ends it cleanly; the menu opens afterwards  [zoom kept 245.77 %]
@@ -64,14 +64,14 @@ ok   buttons: real buttons with a spoken name, at least 48 px  [Vergrößern | V
 ok   keyboard: + - 0 zoom and reset
 ok   status line names zoom and mode for screen readers  [status/polite/100 % · Übersicht]
 ok   real-touch block: no page error
-ok   picture: at 145 % the warehouse roof is closed, at 162 % it is part-way, at 190 % the interior shows  [roof colour 100,112,142 / 110,97,110 / 128,81,71]
+ok   picture: at 145 % the warehouse roof is closed, at 162 % it is part-way, at 190 % the interior shows  [roof colour 100,112,142 / 109,98,112 / 125,82,75]
 ok   picture: zooming out restores exactly the exterior  [100,112,142]
 ok   picture: only the selected building opens - the furnace roof next to the open warehouse is unchanged  [85,96,124 / 85,96,124 target depot]
 ok   negative control: forcing all buildings open changes the engine-house roof probe (the probe can see an opened roof)  [76,87,113 / 161,120,100]
 ok   transition block: no page error, simulation never set up again
-ok   production: 68 s through a complete truck loading with constant camera work is identical, second by second, to a run without it  [states seen: away in stand out]
-ok   production: nothing lost or duplicated - one sale booking, mass balance equal, simulation set up once  [sold 0 -> 8 in 1 booking(s), mass 184]
-ok   zoomed during truck loading, ore discharge and casting  [seconds zoomed: loading 21, discharge 38, casting 52 (owners store table mould bucket flight hopF belt hopM)]
+ok   production: 68 s through a complete truck loading with constant camera work is identical, second by second, to a run without it  [states seen: in stand out away]
+ok   production: nothing lost or duplicated - one sale booking, mass balance equal, simulation set up once  [sold 0 -> 8 in 1 booking(s), mass 192]
+ok   zoomed during truck loading, ore discharge and casting  [seconds zoomed: loading 22, discharge 41, casting 52 (owners store table mould flight bucket hopF belt hopM tub)]
 ok   production run: no dark frame, no page error  [0.00 %]
 ok   zoom in rain: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
 ok   zoom in snow: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
@@ -87,10 +87,10 @@ ok   screen 412×700: zoom controls inside the screen, clear of bar and status l
 ok   screen 412×915: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
 ok   rotation portrait → landscape → portrait: zoom, target and the ground point in the middle are kept  [centre moved 0.00 / 0.00 tiles]
 ok   quality change while inspecting keeps zoom, target and place  [quality HIGH]
-ok   frame time STANDARD, no throttle: 100 % view not slower than before the change (median within 1 ms)  [before 16.7/16.7/16.8 ms, after 16.7/16.8/16.8 ms (median/p95/p99)]
-ok   frame time STANDARD, no throttle: continuous pinch and pan stay at display rate in the median, 99 % of frames within 3 display frames (50 ms)  [pinch 16.7/33.4/33.4, pan 16.7/33.4/49.9, interior 16.7/16.8/33.3]
-ok   cache during 4 s of continuous pinch: canvases are reused  [detail builds 1, dropped 1, canvases allocated 5, last detail build 31.2 ms]
-ok   slow device (4x CPU throttle): the sharp copy is still produced during continuous panning (the build is not stalled by movement)  [detail builds in 5.5 s: 1, dropped 5]
+ok   frame time STANDARD, no throttle: 100 % view not slower than before the change (median within 1 ms)  [before 16.7/16.7/16.8 ms, after 16.7/16.7/16.8 ms (median/p95/p99)]
+ok   frame time STANDARD, no throttle: continuous pinch and pan stay at display rate in the median, 99 % of frames within 3 display frames (50 ms)  [pinch 16.7/33.3/33.4, pan 16.7/33.4/50.0, interior 16.7/33.3/33.4]
+ok   cache during 4 s of continuous pinch: canvases are reused  [detail builds 1, dropped 1, canvases allocated 5, last detail build 22.6 ms]
+ok   slow device (4x CPU throttle): the sharp copy is still produced during continuous panning (the build is not stalled by movement)  [detail builds in 5.5 s: 4, dropped 2]
 
 camera checks passed (93 checks)
 
@@ -100,9 +100,9 @@ median / p95 / p99 frame interval in ms · median draw time in ms
 
 | quality | CPU | before (005, fixed camera) | after 100 % | after continuous pinch 100↔300 % | after pan at 300 % | after interior 240 % |
 |---|---|---|---|---|---|---|
-| LOW | full | 33.3 / 33.4 / 33.4 · 3.2 | 33.3 / 33.4 / 33.4 · 2.7 | 33.3 / 33.4 / 33.4 · 2.9 | 33.3 / 33.4 / 33.4 · 3.4 | 33.3 / 33.4 / 33.4 · 3.3 |
-| STANDARD | full | 16.7 / 16.7 / 16.8 · 3.3 | 16.7 / 16.8 / 16.8 · 3.6 | 16.7 / 33.4 / 33.4 · 3.5 | 16.7 / 33.4 / 49.9 · 3.9 | 16.7 / 16.8 / 33.3 · 3.6 |
-| HIGH | full | 16.7 / 16.7 / 16.8 · 3.0 | 16.7 / 16.8 / 16.8 · 3.0 | 16.7 / 33.4 / 33.4 · 3.0 | 16.7 / 33.4 / 33.4 · 3.5 | 16.7 / 33.3 / 33.4 · 3.9 |
-| LOW | 4× slower | 50.0 / 66.6 / 66.7 · 13.1 | 50.0 / 66.7 / 83.2 · 12.7 | 50.0 / 66.7 / 83.4 · 12.4 | 50.1 / 83.4 / 100.0 · 17.2 | 66.7 / 116.7 / 150.0 · 18.8 |
-| STANDARD | 4× slower | 50.0 / 66.8 / 100.0 · 13.8 | 83.3 / 100.0 / 100.1 · 21.3 | 83.3 / 133.3 / 216.7 · 16.5 | 100.0 / 133.3 / 150.0 · 31.7 | 100.0 / 166.7 / 200.0 · 23.6 |
-| HIGH | 4× slower | 66.8 / 116.7 / 133.3 · 20.5 | 66.7 / 116.7 / 116.7 · 18.6 | 83.4 / 116.7 / 116.7 · 18.0 | 100.0 / 150.0 / 166.7 · 30.4 | 66.7 / 150.0 / 166.7 · 15.4 |
+| LOW | full | 33.3 / 33.4 / 33.4 · 3.0 | 33.3 / 33.4 / 33.5 · 3.7 | 33.3 / 33.4 / 33.5 · 3.4 | 33.3 / 33.4 / 33.4 · 4.2 | 33.3 / 33.4 / 33.5 · 3.5 |
+| STANDARD | full | 16.7 / 16.7 / 16.8 · 2.8 | 16.7 / 16.7 / 16.8 · 3.6 | 16.7 / 33.3 / 33.4 · 3.2 | 16.7 / 33.4 / 50.0 · 3.8 | 16.7 / 33.3 / 33.4 · 4.8 |
+| HIGH | full | 16.7 / 16.8 / 16.8 · 3.4 | 16.7 / 16.7 / 16.8 · 4.4 | 16.7 / 33.4 / 33.4 · 4.1 | 16.7 / 33.4 / 33.5 · 4.1 | 16.7 / 16.8 / 16.8 · 3.3 |
+| LOW | 4× slower | 33.3 / 50.1 / 66.6 · 10.1 | 50.0 / 50.1 / 66.7 · 13.9 | 50.0 / 66.7 / 66.8 · 14.7 | 50.0 / 83.3 / 133.3 · 19.0 | 50.0 / 66.7 / 100.0 · 14.9 |
+| STANDARD | 4× slower | 50.0 / 50.1 / 66.7 · 11.8 | 50.0 / 66.7 / 66.7 · 15.0 | 66.7 / 100.0 / 116.7 · 16.7 | 66.7 / 116.7 / 116.7 · 21.5 | 66.7 / 133.4 / 150.0 · 16.1 |
+| HIGH | 4× slower | 50.0 / 50.1 / 66.7 · 12.3 | 50.1 / 116.7 / 133.3 · 15.8 | 83.3 / 133.4 / 183.3 · 18.4 | 66.7 / 116.8 / 133.4 · 26.8 | 66.7 / 83.3 / 83.4 · 16.8 |

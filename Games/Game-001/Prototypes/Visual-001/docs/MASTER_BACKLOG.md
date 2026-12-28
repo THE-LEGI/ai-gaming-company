@@ -10,8 +10,8 @@ Every requirement that is not part of the active task lives here. Sources: brief
 
 | ID | Title | Priority | Depends on | Status | Approval |
 |---|---|---|---|---|---|
-| [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | READY FOR REVIEW | pending |
-| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | APPROVED | owner + ChatGPT, 2026-12-28 |
+| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | READY FOR REVIEW | pending |
 | [[#TASK-003]] | Mine: real S3 Blender geometry in the runtime picture | P1 | TASK-001 | BACKLOG | — |
 | [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | BACKLOG | — |
 | [[#TASK-005]] | Warehouse: layered interior, full gripping sequence at high zoom | P2 | TASK-001, TASK-002 | BACKLOG | — |
@@ -32,7 +32,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Prototype only; published game 8.1, saves, keys, release path and economy untouched; no publication, no purchases, no paid service, offline.
 - No engine switch before measurements and owner decision. Canvas 2D stays.
 - One simulation, one coordinate system, fixed step 1/120 s; visible batch counts are separate from the economy (2 ore : 1 steel).
-- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 93 + regression 7) or document a changed count.
+- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 93 + regression 7, loading — see [[CURRENT_TASK]]) or document a changed count.
 - Placeholders are marked as placeholders. Measured results and estimates are kept apart. Nothing is called phone-verified before the owner tested it.
 
 ## TASK-001
@@ -40,24 +40,24 @@ Every requirement that is not part of the active task lives here. Sources: brief
 
 - Priority: P0
 - Dependencies: —
-- Status: `READY FOR REVIEW`
-- Requirements: See [[CURRENT_TASK]].
-- Acceptance criteria: See [[CURRENT_TASK]] section D.
-- Known defects: See [[KNOWN_ISSUES]].
-- Test evidence: `camera-check.log`, video, sheets
-- Approval: pending
+- Status: `APPROVED` (closed 2026-12-28, including correction round 001a)
+- Requirements: See [[TASK_001_CAMERA]].
+- Acceptance criteria: See [[TASK_001_CAMERA]] section D.
+- Known defects: See [[KNOWN_ISSUES]] (K-001…K-012 stay open where listed; K-007 closed by TASK-002).
+- Test evidence: `camera-check.log`, `camera-regression.log`, videos, sheets
+- Approval: owner and ChatGPT. Owner feedback: zoom "fühlt sich relativ valide an". Not verified: device models A52/A54, full checklist [[DEVICE_TEST_TASK_001]], sustained performance on a phone (TASK-014). Camera behaviour is frozen.
 
 ## TASK-002
 **Loading bay: steel stacks, tongs, truck — depth order and readable grip**
 
 - Priority: P1
 - Dependencies: TASK-001
-- Status: `BACKLOG`
-- Requirements: 006 §3. Review the 005 loading video at 36–42 s: second stack projects across the cab; tong contact hard to read. Reproduce in 3D coordinates before calling it a collision. Check `scene.js` truck, tong load, runway and column order, also when `tr.pose().B[1]` crosses the draw-order threshold. Solid side faces on stacks, contact shadows, visible jaw depth, binder height. Keep the 350 °C threshold; keep economic conversion separate from visible batch counts.
+- Status: `READY FOR REVIEW` (2026-12-28) — details, measurements and limits in [[CURRENT_TASK]]
+- Requirements: package `EndlessFactory-002.zip` `START_HERE.md` (binding) and 006 §3. Review the 005 loading video at 36–42 s: second stack projects across the cab; tong contact hard to read. Reproduce in 3D coordinates before calling it a collision. Check `scene.js` truck, tong load, runway and column order, also when `tr.pose().B[1]` crosses the draw-order threshold. Solid side faces on stacks, contact shadows, visible jaw depth, binder height. Keep the 350 °C threshold; keep economic conversion separate from visible batch counts.
 - Acceptance criteria: Before/after, side and top diagnostics; load ownership and clearance numbers for both stacks; no part of the truck drawn through nearer structure at 100 % and 300 %.
-- Known defects: Near runway bracing is drawn over the truck cab (visible at 250 % in the TASK-001 video).
-- Test evidence: —
-- Approval: —
+- Known defects: See [[KNOWN_ISSUES]] section TASK-002 (K-013…).
+- Test evidence: `tests/loading.check.js`, `../handover/diagnostics/task-002/` (logs, before/after sheets), videos `demo-task-002-*.mp4`
+- Approval: pending (owner, ChatGPT). TASK-003 is not started.
 
 ## TASK-003
 **Mine: real S3 Blender geometry in the runtime picture**
@@ -90,7 +90,8 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Dependencies: TASK-001, TASK-002
 - Status: `BACKLOG`
 - Requirements: 006 §5, 005 §09. Truck, rack and the whole gripping sequence readable at high zoom; interior light separate from daylight; driver leaving the cab.
-- Acceptance criteria: Closed/open comparison sheets for every stage; 18 crane phases unchanged.
+- Acceptance criteria: Closed/open comparison sheets for every stage; 18 crane phases unchanged. (TASK-002 added the phases "gate" inside travel and "leave"; see [[CURRENT_TASK]] V5.)
+- From TASK-002: visible rope tension cue (K-017), worker-operated securing hardware (K-022), stack 2 visibility (K-014), grip detail at 100 % (K-015).
 - Known defects: Interior lit like exterior.
 - Test evidence: —
 - Approval: —
@@ -175,7 +176,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Status: `BACKLOG`
 - Requirements: 005 §03. Tyre spray and dust, road crown, traffic on the bridge road, trailer articulation, rail option, pedestrian crossing.
 - Acceptance criteria: Vehicle path rule (side slip) stays within limit.
-- Known defects: Carrier is rigid.
+- Known defects: Carrier is rigid. From TASK-002: carrier layout so that the second stack is not hidden by shield and cab (K-014); loading cycle time (K-016).
 - Test evidence: physics checks
 - Approval: —
 

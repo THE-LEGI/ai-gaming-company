@@ -6,6 +6,20 @@ tags: [endless-factory, decisions]
 
 Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.md` and `../handover/ARCHITECTURE.md`.
 
+## TASK-002 Loading bay (2026-12-28)
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-017 | One geometry module (`mech/loadbay.js`) for mechanism pose, world drawing, blueprint and tests. | Visible tips must be the actual grip points; a test must measure what is drawn. | Boxes only (K-018). |
+| D-018 | Depth order per part: pairwise "wholly behind / beside / below" on world boxes, topological sort, depth as fallback; two explicit rules for interlocking parts (jaw / held ingot, fork / jaw head). | A whole-object switch cannot be right when a column is nearer than the cab and the cab nearer than the stack. | About 95 units; ordering 0.2 ms, whole bay +0.5–1.0 ms per frame (K-019). |
+| D-019 | Geometry errors are fixed at the source: lane 0.25 further out, columns re-spaced, bracing in bay 2, gable portal to the eaves, near rail +0.2. | 43 real penetrations measured. | Site plan changed slightly. |
+| D-020 | Double-girder crane, trolley between the girders, tong length 0.56, jaw opening 0.09. | Needed hook height to lift open tongs over a stack on the carrier at every stage; narrow jaws pass the stanchions. | — |
+| D-021 | Ingots have two lifting notches per long side; toes hold the lowest ingot of a four-high stack from below. | The claws need a real surface; "gripped" must be visible without a colour signal. | Notch 0.08 × 0.05 × 0.032. |
+| D-022 | After release the tongs rise clear above the stack and leave towards the hall before anything else moves; the bridge enters the carrier only in the lane of the place. | Open jaws swept through the placed stack. | Cycle about 11 s longer (K-016). |
+| D-023 | Restraint: two keeper bars of constant length on fixed hinges, seated at one tall latch post, locking pin as "locked" sign. Bars close only after the tongs have left. | Old bar changed length and crossed the stack. | Simplified hardware (K-022). |
+| D-024 | No green or other status colour on tongs or bars in the normal view. | "Use solid materials and contact cues consistent with the world." | — |
+| D-025 | Flat-colour test view and `#next=load` exist only behind test switches; the normal start is unchanged. | Evidence independent of simulation flags; quick review. | — |
+| D-026 | Tests tied to a moment of the cycle were moved in time, not in criterion (camera production window, closed-hall probe). | The cycle is longer; the checks must still see the sale and the crane inside. | Documented as V7/V8 in [[CURRENT_TASK]]. |
+
 ## TASK-001 Camera (2026-12-28)
 | ID | Decision | Reason | Limit |
 |---|---|---|---|
