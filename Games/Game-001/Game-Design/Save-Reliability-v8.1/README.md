@@ -97,3 +97,18 @@ Not tested: a real phone. Real damage to the storage files was imitated by remov
 
 The results of the publishing run are in `Development/CHANGELOG.md` only if something differed.
 
+
+## Publishing (2026-12-28)
+
+- Run 28 (commit bd1c316): failed in the new backup check on the emulator, step 4. Cause: the test read the log while the
+  emulator was reconnecting after flight mode and got an old line; the game had logged the correct result. Test script
+  corrected (b199524). Nothing was published.
+- Run 29, first attempt (commit b199524): the emulator dropped the connection in the old, unchanged start check (exit code
+  255, no message). Not caused by the game. Nothing was published.
+- Run 29, second attempt: all jobs passed. Emulator Android 15: start check, backup check (6 steps), upgrade from the
+  published 0.8 app and from 0.4 including a restore from the copy, then the update check 0.1 → 8.1.
+- Release `endless-factory-v8.1`, published 2026-12-28 10:36 UTC, marked latest. Verified after publishing: versionCode
+  8001, versionName 8.1, only permission INTERNET, signer certificate SHA-256
+  82b85ec184f37f8689b115439356fa0c18b1fe4d5786a7245a653b7011445bed (unchanged), checksums of APK and `.game` match
+  `SHA256SUMS.txt`.
+- Not tested on a physical phone.
