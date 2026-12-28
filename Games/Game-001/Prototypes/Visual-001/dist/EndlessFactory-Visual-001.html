@@ -1669,7 +1669,8 @@ VP.MECH_SRC = "<!doctype html>\n<html lang=\"de\"><head><meta charset=\"utf-8\">
   function openMech() {
     if (!VP.MECH_SRC || $('mech')) return;
     const box = document.createElement('div'); box.id = 'mech'; box.innerHTML = '<iframe title="Bauplan der Mechanik"></iframe><button type="button">Schließen</button>';
-    box.querySelector('iframe').srcdoc = VP.MECH_SRC; box.querySelector('button').addEventListener('click', () => { box.remove(); ui.paused = false; last = 0; });
+    // a hosted copy may keep the preview as a file of its own (window.EF_MECH_URL)
+    const fr = box.querySelector('iframe'); if (window.EF_MECH_URL) fr.src = window.EF_MECH_URL; else fr.srcdoc = VP.MECH_SRC; box.querySelector('button').addEventListener('click', () => { box.remove(); ui.paused = false; last = 0; });
     document.body.appendChild(box); ui.paused = true;
   }
   // ---- size and loop
