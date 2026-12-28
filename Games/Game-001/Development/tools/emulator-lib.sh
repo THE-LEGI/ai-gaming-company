@@ -186,3 +186,30 @@ line = min(first, key=lambda n: box(n)[3] - box(n)[1])
 print(box(line)[1], max(box(n)[3] for n in last))
 PY
 }
+# Since 8.1 the game keeps its save in one place of the browser part ("Local Storage") and a backup copy in another
+# ("IndexedDB"). Prints the folder of one of them inside the app's data. Needs adb root.
+kept_in() { adb shell "find /data/data/$pkg -type d -name '$1' 2>/dev/null" | tr -d '\r' | head -1; }
+# Stops the app and takes one of the two places away, the way a damage to that place would. The game writes its save
+# every five seconds and the browser part puts it on the disk a second later, so the check waits before it stops the app.
+lose() {
+  local dir
+  sleep 8
+  adb shell am force-stop "$pkg"; sleep 1
+  dir=$(kept_in "$1")
+  [[ -n "$dir" ]] || fail "The app's data has no folder \"$1\"."
+  echo "   Removing $dir ($(adb shell "du -sk '$dir'" | cut -f1 | tr -d '\r') KB)."
+  adb shell "rm -rf '$dir'"
+  [[ -z "$(kept_in "$1")" ]] || fail "The folder \"$1\" could not be removed."
+}
+# What the game said in the log about the save it went on with at its last start.
+said_loaded() { adb logcat -d | grep -oE 'Endless Factory [0-9.]+ loaded [^"]*' | tail -1 || true; }
+# The game must have gone on with its backup copy and must say so on the screen. Closes the message.
+restored() {
+  wait_for 'Spielstand wiederhergestellt'
+  adb exec-out screencap -p > "dist/$1.png"
+  tap 'Weiter' exact
+  wait_gone 'Spielstand wiederhergestellt'
+  local said; said=$(said_loaded)
+  echo "   $said"
+  [[ $said == *'loaded the backup copy, the save was missing'* ]] || fail 'The game did not say in the log that it went on with the backup copy.'
+}

@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { VERSION } = require('../web/game-core.js');   // 0.5 is shown as "Endless Factory 5", 8.1 as "Endless Factory 8.1"
 
 (async () => {
   const browser = await chromium.launch();
@@ -28,18 +29,23 @@ const { chromium } = require('playwright');
 
   // Opens the game with a prepared save. The save is written from a page without the game (the style sheet), and only
   // after an answer from the browser: a page that touches its storage in its first moments can be given one that forgets.
+  // The backup copy of the game before goes as well (since 8.1): it would be the newer save, and the game would take it.
   const openWith = async (save, key = 'endless-factory-save') => {
     await page.close();
     page = await open();
     await page.goto(url.replace('index.html', 'style.css'));
-    await page.evaluate(async ([key, text]) => { await navigator.locks.query(); localStorage.clear(); localStorage.setItem(key, text); }, [key, save]);
+    await page.evaluate(async ([key, text]) => {
+      await navigator.locks.query();
+      await new Promise((done, failed) => { const gone = indexedDB.deleteDatabase('endless-factory-backup'); gone.onsuccess = done; gone.onerror = gone.onblocked = failed; });
+      localStorage.clear(); localStorage.setItem(key, text);
+    }, [key, save]);
     await page.goto(url);
   };
 
   // 1. A new game produces by itself.
   await page.goto(url);
   assert.equal(await page.isVisible('#overlay'), false);
-  assert.match(await page.textContent('#brand'), /^Endless Factory 8$/);
+  assert.equal(await page.textContent('#brand'), 'Endless Factory ' + VERSION.replace(/^0\./, ''));
   await page.waitForTimeout(3200);
   assert.ok(await money() >= 5, 'money rises without input');
 

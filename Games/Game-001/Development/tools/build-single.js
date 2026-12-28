@@ -14,6 +14,7 @@ swap('<title>Endless Factory</title>', '<title>Endless Factory</title>\n<meta na
 swap('<link rel="stylesheet" href="style.css">', '<style>\n' + read('style.css') + '</style>');
 swap('<script src="game-core.js"></script>', '<script>\n' + read('game-core.js') + '</script>');
 swap('<script src="art.js"></script>', '<script>\n' + read('art.js') + '</script>');
+swap('<script src="saves.js"></script>', '<script>\n' + read('saves.js') + '</script>');
 swap('<script src="ui.js"></script>', '<script>\n' + read('ui.js') + '</script>');
 fs.writeFileSync(process.argv[2], html);
 console.log('wrote', process.argv[2], html.length, 'bytes');

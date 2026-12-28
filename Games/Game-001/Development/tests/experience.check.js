@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { VERSION } = require('../web/game-core.js');
 const url = 'file://' + path.resolve(process.env.WEB || path.join(__dirname, '../web'), 'index.html');   // WEB: see tests/packed.sh
 const ALL = ['R00', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09'];
 const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalEarned: 0, research: [],
@@ -163,7 +164,7 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
   }})(${JSON.stringify(locks)}, ${JSON.stringify(database)});`;
   const waiting = async (page, why) => assert.deepEqual(await page.evaluate(() => [document.body.className, window.touched]), ['starting', 0], why);
   // The line the game writes into the log at its start says what it waited for.
-  const answered = (page, answer) => { const line = page.said.filter(t => /^Endless Factory /.test(t)).pop() || ''; assert.match(line, new RegExp('^Endless Factory 0\\.8 started after \\d+ ms \\(the browser answered: ' + answer + '\\)$'), 'the log says: ' + line); };
+  const answered = (page, answer) => { const line = page.said.filter(t => /^Endless Factory \S+ started after /.test(t)).pop() || ''; assert.match(line, new RegExp('^Endless Factory ' + VERSION.replace('.', '\\.') + ' started after \\d+ ms \\(the browser answered: ' + answer + '\\)$'), 'the log says: ' + line); };
   check('save: not touched before the browser has answered', { raw: true, before: browser2('later', 'never') }, save([3, 5, 5]), async page => {
     await page.waitForTimeout(600);
     await waiting(page, 'the game waits and has not asked for its storage');
@@ -173,7 +174,7 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
   });
   check('save: one answer is enough (the database)', { before: browser2('no', 'real') }, save([3, 5, 5]), async page => {
     assert.deepEqual(await page.evaluate(() => window.asked), [['endless-factory-ready', 0]], 'asked once, before touching the storage'); assert.equal(await mine(page), there);
-    assert.deepEqual(await page.evaluate(() => indexedDB.databases().then(d => d.map(x => x.name))), [], 'the question leaves nothing behind'); answered(page, 'database');
+    assert.deepEqual(await page.evaluate(() => indexedDB.databases().then(d => d.map(x => x.name))), ['endless-factory-backup'], 'the question leaves nothing behind: only the database of the backup copy is there'); answered(page, 'database');
   });
   check('save: one answer is enough (the other question)', { before: browser2('real', 'never') }, save([3, 5, 5]), async page => { assert.equal(await mine(page), there); assert.ok(await startedAt(page) < 3000, 'without waiting for the limit'); answered(page, 'lock list'); });
   for (const [locks, database] of [['missing', 'missing'], ['no', 'no'], ['missing', 'no'], ['no', 'missing']]) check(`save: nobody to ask (${locks}, ${database})`, { before: browser2(locks, database) }, save([3, 5, 5]), async page => {

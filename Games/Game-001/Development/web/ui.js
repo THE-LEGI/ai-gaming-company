@@ -1,7 +1,7 @@
 // Endless Factory - screen, input, saving. The rules live in game-core.js.
 (function () {
   'use strict';
-  var G = window.GameCore, Art = window.Art;
+  var G = window.GameCore, Art = window.Art, Saves = window.Saves;
   // Each save format has its own place. The save of an older version stays untouched in the old one, so
   // the older app version still finds it if it ever has to step in for a failed update.
   var SAVE_KEY = 'endless-factory-save-5';
@@ -153,23 +153,134 @@
     }
     return null;
   }
+
+  // The save lies in the storage of the page. A copy of it lies in a database of the browser: on the phone that is a
+  // place of its own, so what happens to one of the two does not happen to the other. Every save carries a revision,
+  // and at its start the game goes on with the newer one of the two that is complete and undamaged.
+  // Rules, tests and limits: ../../Game-Design/Save-Reliability-v8.1/README.md
+  var COPY_LIMIT_MS = 2000;     // the start waits this long for the copy, then it goes on without it
+  var CHECK = {
+    usable: function (text) { return !!G.deserialize(text, Date.now()); },
+    damaged: function (text) { return G.isDamaged(text); },
+    progress: function (text) { var s = G.deserialize(text, Date.now()); return s ? s.totalEarned : -1; }
+  };
+  var backup = Saves.store(function () { return window.indexedDB; });
+  // "Neu anfangen" notes its generation here. A copy from before it is never taken, and neither is the save of an older version.
+  var RESET_KEY = 'endless-factory-reset';
+  function lastReset() { var at = Number(stored(RESET_KEY)); return at > 0 && isFinite(at) ? at : 0; }
+  var afterLastReset = function (found) { return found && found.revision.generation >= lastReset() ? found : null; };
+  var revision = null;          // of the running game. A game from before 8.1 has none until its copy is known.
+  var knowsCopy = false;        // this start has seen what the backup store holds
+  var copying = false, toCopy = null, looking = false, loadedFrom = '', beganNew = false;
+  var own = function (r) { return { game: r.game, generation: r.generation, number: r.number }; };
+
+  function saveText() { var text = G.serialize(state); return revision ? Saves.stamp(text, revision) : text; }
   function save() {
     state.lastSeen = Date.now();
+    if (revision) revision.number++;
+    var text = saveText();
     try {
-      window.localStorage.setItem(SAVE_KEY, G.serialize(state));
+      window.localStorage.setItem(SAVE_KEY, text);
       $('saved').textContent = 'Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
     } catch (e) {
       $('saved').textContent = 'Speichern ist hier nicht möglich';
     }
+    // The save is written. Whatever happens to its copy must not get in the way of the game.
+    try { copy(text); } catch (e) { copyStatus('failed'); }
+  }
+  function copyStatus(how) {
+    if (how === 'written') setText($('backup'), 'Sicherungskopie um ' + new Date().toLocaleTimeString('de-DE'));
+    if (how === 'failed') setText($('backup'), 'Sicherungskopie ist hier nicht möglich');
+  }
+  // Sends a save to the backup store. A game that has not seen its copy yet looks at it first: the copy could be the newer one.
+  function copy(text) {
+    if (!knowsCopy) return lookAtCopy();
+    toCopy = text;
+    if (!copying) sendCopy();
+  }
+  function sendCopy() {
+    var text = toCopy, mine = { text: text, revision: Saves.revisionOf(text) };
+    toCopy = null;
+    // A game with a damaged value never replaces a good copy, and a copy is always a save with a revision.
+    if (!mine.revision || !Saves.intact(text, CHECK)) return;
+    copying = true;
+    backup.visit(function (stored) {
+      try {
+        var there = Saves.open(stored, CHECK);
+        if (there && Saves.order(mine, there, CHECK.progress) < 0) return null;   // the copy is the newer one: it stays
+        return Saves.record(text, JSON.stringify(settings));
+      } catch (e) { return null; }
+    }, function (how) {
+      copying = false;
+      copyStatus(how);
+      if (toCopy) sendCopy();
+    });
+  }
+  function lookAtCopy() {
+    if (looking) return;
+    looking = true;
+    var got, seen = false;
+    backup.visit(function (stored) { seen = true; got = stored; }, function () {
+      looking = false;
+      if (seen) meetCopy(Saves.open(got, CHECK)); else copyStatus('failed');   // the next save looks again
+    }, true);
+  }
+  // The first look at the copy in a start that could not wait for it: the newer one of the two goes on.
+  function meetCopy(found) {
+    if (knowsCopy || !state) return;
+    knowsCopy = true;
+    found = afterLastReset(found);
+    var choice = found ? Saves.choose(saveText(), found, CHECK) : { from: 'primary' };
+    // A game that began in this start because nothing was found is no other save: the save was missing.
+    if (choice.from === 'copy') return takeCopy(found, beganNew ? 'missing' : choice.why);
+    if (!revision) revision = found ? own(found.revision) : Saves.first(lastReset());
+    save();
+  }
+  // Goes on with the copy in place of the running game.
+  function takeCopy(found, why) {
+    var now = Date.now();
+    if (why === 'other') setAside(saveText());   // the game that makes way is kept as a text, like every save the game passes over
+    state = G.deserialize(found.text, now);
+    revision = own(found.revision);
+    var savedAt = state.lastSeen, away = G.applyOffline(state, now);
+    if (madeSettings && found.settings) {
+      settings = { calm: null, intro: 'done' };
+      loadSettings(found.settings);
+      saveSettings();
+      $('intro-offer').hidden = settings.intro === 'done';
+    }
+    stopIntro();
+    places = {};
+    lastTick = now;
+    show('factory');
+    save();
+    greet(why, savedAt, away);
+  }
+  // What the player is told at the start: about a save that came from the copy, and about the time away.
+  var RESTORED = {
+    missing: 'Dein Spielstand war auf diesem Gerät nicht mehr zu finden.',
+    unreadable: 'Dein Spielstand war nicht mehr lesbar.',
+    damaged: 'Dein Spielstand war beschädigt.',
+    other: 'Auf diesem Gerät lag ein anderer Spielstand mit weniger Fortschritt.'
+  };
+  function greet(why, savedAt, away) {
+    var gone = away.countedSeconds < 60 ? '' :
+      'Deine Fabrik hat ' + duration(away.countedSeconds) + ' ohne dich gearbeitet und ' + fmt(Math.floor(away.earned)) + ' Geld verdient.' +
+      (away.capped ? ' Länger als ' + away.capSeconds / 3600 + ' Stunden am Stück arbeitet sie nicht ohne dich.' : '');
+    if (RESTORED[why]) {
+      dialog('Spielstand wiederhergestellt', RESTORED[why] + ' Deine Fabrik wurde aus der Sicherungskopie vom ' +
+        new Date(savedAt).toLocaleString('de-DE') + ' geladen.' + (gone ? ' ' + gone : ''), 'Weiter');
+    } else if (gone) dialog('Willkommen zurück', gone, 'Weiter');
   }
 
   // Settings of this phone, apart from the save: calm (true, false or null = like the phone) and
   // intro: 'offer' (a new player is asked), 'news' (a player from before 0.8 is told about the new screen) or 'done'.
   var SETTINGS_KEY = 'endless-factory-settings', settings = { calm: null, intro: 'done' };
+  var madeSettings = false;   // this start found no settings and no copy of them, and made the first ones
   var systemCalm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  function loadSettings() {
+  function loadSettings(text) {
     try {
-      var raw = JSON.parse(stored(SETTINGS_KEY)) || {};
+      var raw = JSON.parse(text) || {};
       if (typeof raw.calm === 'boolean') settings.calm = raw.calm;
       if (raw.intro === 'offer' || raw.intro === 'news') settings.intro = raw.intro;
     } catch (e) { /* damaged settings: the normal ones */ }
@@ -667,14 +778,44 @@
     render();
   }
 
-  function start(hot) {
-    var now = Date.now();
-    var loaded = load([hot && hot.save, stored(SAVE_KEY)].concat(OLD_SAVE_KEYS.map(stored)), now);
+  // found: what the backup store said in time for the start (see the end of this file): { state, copy, note }.
+  function start(hot, found) {
+    var now = Date.now(), kept = afterLastReset(found.copy);
+    var texts = [hot && hot.save, stored(SAVE_KEY)].filter(Boolean);
+    var primary = texts.filter(function (text) { return CHECK.usable(text); })[0] || texts[0] || null;
+    var choice, loaded;
+    // If the choice itself fails, the game starts the way it did before 8.1: with its save, without a look at the copy.
+    try { choice = Saves.choose(primary, kept, CHECK); } catch (e) { kept = null; choice = { from: null }; }
+    if (choice.from === 'copy') {
+      // A save that could not be read (completely) stays as a text, as before; so does a game that makes way for the copy.
+      texts.forEach(function (text) { if (!Saves.intact(text, CHECK) || choice.why === 'other') setAside(text); });
+      loaded = G.deserialize(kept.text, now);
+      revision = own(kept.revision);
+    } else {
+      // As before 8.1: the save, repaired where it has to be, or else the save of an older version in its older format.
+      loaded = load(choice.from === 'primary' ? [primary] : texts.concat(lastReset() ? [] : OLD_SAVE_KEYS.map(stored)), now);
+      revision = choice.from === 'primary' ? Saves.revisionOf(primary) : null;
+    }
+    knowsCopy = found.state === 'read';
+    // A game without a revision gets one: it goes on as the game of the copy it has just won against, or as a new game.
+    // Only a game from before 8.1 whose copy is not known yet stays without one until the copy has been seen (meetCopy).
+    if (!revision && (knowsCopy || !loaded)) revision = kept && loaded ? own(kept.revision) : Saves.first(lastReset());
     state = loaded || G.newState(now);
-    loadSettings();
+    beganNew = !loaded;
+    var savedAt = state.lastSeen;
+    loadedFrom = choice.from === 'copy' ? 'the backup copy, the save was ' + { missing: 'missing', unreadable: 'unreadable', damaged: 'damaged',
+      other: 'another game with less progress', reset: 'from before a reset', newer: 'older' }[choice.why]
+      : !loaded ? 'nothing: a new game' : choice.from === 'primary' ? 'its save' : 'a save of an older format';
+    if (found.state === 'failed') copyStatus('failed');
+    loadSettings(stored(SETTINGS_KEY));
     // Settings exist since 0.8. Without them this is the first start with the new screen: new players are offered the
     // introduction, players with a game from before are told once what has moved. Nobody has to look at it.
-    if (!stored(SETTINGS_KEY)) { settings.intro = loaded ? 'news' : 'offer'; saveSettings(); }
+    // Settings that went missing together with the save come back from the copy.
+    if (!stored(SETTINGS_KEY)) {
+      if (kept && kept.settings) loadSettings(kept.settings);
+      else { settings.intro = loaded ? 'news' : 'offer'; madeSettings = true; }
+      saveSettings();
+    }
     buildTabs();
     buildIntro();
     buildMenu();
@@ -686,14 +827,7 @@
     buildContracts();
     buildResearch();
     buildCompany();
-    if (loaded) {
-      var r = G.applyOffline(state, now);
-      if (r.countedSeconds >= 60) {
-        dialog('Willkommen zurück',
-          'Deine Fabrik hat ' + duration(r.countedSeconds) + ' ohne dich gearbeitet und ' + fmt(Math.floor(r.earned)) + ' Geld verdient.' +
-          (r.capped ? ' Länger als ' + r.capSeconds / 3600 + ' Stunden am Stück arbeitet sie nicht ohne dich.' : ''), 'Weiter');
-      }
-    }
+    if (loaded) greet(choice.from === 'copy' ? choice.why : '', savedAt, G.applyOffline(state, now));
     lastTick = now;
     show('factory');
     setInterval(tick, 200);
@@ -710,6 +844,10 @@
       stopIntro();
       dialog('Wirklich neu anfangen?', 'Dein ganzer Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen', function () {
         state = G.newState(Date.now());
+        // A new game of a later generation: no save and no copy from before the reset wins against it, and the saves
+        // of older versions, which stay where they are, are not read again.
+        revision = Saves.afterReset(Math.max(lastReset(), revision ? revision.generation : 0), Date.now());
+        try { window.localStorage.setItem(RESET_KEY, String(revision.generation)); } catch (e) { /* no storage */ }
         places = {};
         show('factory');
         save();
@@ -720,6 +858,9 @@
       $('update').hidden = false;
       $('update').onclick = function () { $('menu').hidden = true; save(); window.AndroidApp.checkForUpdate(); };
     }
+    // The game that was just loaded is written to both places at once: a save that came from the copy is back in its
+    // place, a save of an older version has its new format, and the copy is as new as the save.
+    save();
     if (window.performance && window.performance.mark) window.performance.mark('game-started');
     // Tells the Android app that this version works; otherwise it goes back to the built-in one.
     if (window.AndroidApp && window.AndroidApp.started) window.AndroidApp.started();
@@ -727,14 +868,38 @@
 
   // Inside a Claude page a new version reloads the page; this hands the running game over to it.
   var hot = window.claude && window.claude.hot;
-  if (hot && hot.snapshot) hot.snapshot(function () { return state ? { save: G.serialize(state) } : {}; });
+  if (hot && hot.snapshot) hot.snapshot(function () { return state ? { save: saveText() } : {}; });
+  // The backup store is asked for the copy as soon as the page is there. Unlike the storage of the page it cannot be
+  // asked too early: its answer comes the same way as the answers whenStorageIsReady waits for.
+  var clock = function () { return window.performance && window.performance.now ? Math.round(window.performance.now()) : 0; };
+  var found = { state: 'waiting', copy: null, note: 'no answer yet' }, whenFound = null, began = false;
+  (function () {
+    var got, seen = false, since = clock();
+    backup.visit(function (stored) { seen = true; got = stored; }, function () {
+      var kept = seen ? Saves.open(got, CHECK) : null, after = ', read after ' + (clock() - since) + ' ms';
+      if (began) return;   // too late for the start: the running game looks at its copy itself, with its first save (lookAtCopy)
+      found = { state: seen ? 'read' : 'failed', copy: kept,
+        note: !seen ? 'not available' : kept ? 'revision ' + kept.revision.number + after : got ? 'not usable' + after : 'none' + after };
+      if (whenFound) whenFound();
+    }, true);
+  })();
   whenStorageIsReady(function (answer) {
-    // Until the start is over the page shows nothing, so nobody sees or taps a screen that is not ready. It is shown
-    // also when the start fails half way, as before 0.8; the Android app then never hears that this version works.
-    function begin(data) { try { start(data); } finally { document.body.classList.remove('starting'); } }
-    if (hot && hot.ready) hot.ready(begin); else begin(hot && hot.data);
-    // One line in the phone's log for whoever looks into a problem: how long the start took and what the game waited for.
-    var took = window.performance && window.performance.now ? Math.round(window.performance.now()) : '?';
-    if (window.console && window.console.info) window.console.info('Endless Factory ' + G.VERSION + ' started after ' + took + ' ms (the browser answered: ' + answer + ')');
+    function go() {
+      if (began) return;
+      began = true;
+      // Until the start is over the page shows nothing, so nobody sees or taps a screen that is not ready. It is shown
+      // also when the start fails half way, as before 0.8; the Android app then never hears that this version works.
+      function begin(data) { try { start(data, found); } finally { document.body.classList.remove('starting'); } }
+      if (hot && hot.ready) hot.ready(begin); else begin(hot && hot.data);
+      // Two lines in the phone's log for whoever looks into a problem: how long the start took and what the game waited
+      // for, and which save it went on with.
+      if (!window.console || !window.console.info) return;
+      window.console.info('Endless Factory ' + G.VERSION + ' started after ' + (clock() || '?') + ' ms (the browser answered: ' + answer + ')');
+      window.console.info('Endless Factory ' + G.VERSION + ' loaded ' + loadedFrom + ' (backup copy: ' + found.note + ')');
+    }
+    // The copy is part of the decision which save the game goes on with, so the start waits for it, but not for long.
+    if (found.state !== 'waiting') return go();
+    whenFound = go;
+    setTimeout(go, COPY_LIMIT_MS);
   });
 })();

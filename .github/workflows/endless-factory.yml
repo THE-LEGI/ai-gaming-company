@@ -44,7 +44,7 @@ jobs:
       - name: Use Java 17
         run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
       - name: Test the game rules
-        run: node --test tests/core.test.js tests/research.test.js tests/contracts.test.js tests/company.test.js
+        run: node --test tests/core.test.js tests/research.test.js tests/contracts.test.js tests/company.test.js tests/saves.test.js
       - name: Test the check of downloaded versions
         run: bash tests/gamefile.sh
       - name: Build the app
@@ -77,6 +77,7 @@ jobs:
           working-directory: Games/Game-001/Development
           script: |
             bash tools/emulator-smoke.sh
+            bash tools/emulator-backup.sh
             bash tools/emulator-upgrade.sh /tmp/published/EndlessFactory.apk newest
             bash tools/emulator-upgrade.sh /tmp/published/EndlessFactory-0.4.apk v0.4 offers-update
       - name: Keep the app and the test pictures

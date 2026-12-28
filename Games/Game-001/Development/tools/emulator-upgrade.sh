@@ -65,6 +65,13 @@ echo "$name: the update button of version $number reaches the published app. It 
 # of players who update inside the app.
 echo "$name: version $number finds its save at every start inside the published app."
 more_starts 10 '× 2'
+# Since 8.1: inside the published app the game keeps a backup copy as well. The save is taken away; the copy brings it back.
+echo "$name: the save is removed from the published app's data."
+lose 'Local Storage'
+start
+restored "upgrade-$name-restored"
+wait_for '× 2'
+echo "$name: inside the published app version $number went on with its backup copy."
 sleep 6
 adb shell am force-stop "$pkg"
 adb install -r dist/EndlessFactory.apk
