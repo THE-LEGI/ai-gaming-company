@@ -107,3 +107,60 @@ Made automatically by scaling the building sprites; no separate pictures needed.
 File name, canvas size, anchor pixel actually used, and for furnaces the pixel positions of the chimney tops and of the
 centre of the arch opening. If a rule above could not be met (for example light direction), say so; the asset can then be
 marked temporary instead of being forced in.
+
+---
+
+# Delivery 2 – requirements after S3 art trial 01
+
+Trial 01 (mine_s3, furnace_s3, depot_s3_back/front, two ground tiles) is integrated. Canvas, anchor, scale, transparency
+and light direction were right. Keep all of that. What follows replaces the connection points of the table above.
+
+## A. Connection places are now fixed by trial 01
+
+The scene was adapted to the delivered pictures. Every further stage of a building must keep these places **at the same
+pixel**, so the adapters keep working:
+
+| Building | Place | Pixel in the 1024 canvas | Rule |
+|---|---|---|---|
+| Mine | pulley bearings | (502,103) and (569,80) | may move up for taller stages; report the new pixels |
+| Mine | hopper interior centre | (637,374) | open from above, empty |
+| Mine | spout mouth | (711,490) | points to the lower right, about 25 px above ground |
+| Mine | portal opening | around (418,446) | dark, empty |
+| Furnace | ore intake | (260,411) | at the left end of the lower-left wall, at ground level. **Paint it as an intake hopper or chute opening that a belt can feed from the left, not as an air louvre.** |
+| Furnace | arch | centre (375,432), sill (375,481) | dark interior, no fire painted |
+| Furnace | chimney rims | (456,117), (652,162) | more chimneys allowed; report every rim centre |
+| Warehouse | open side | whole lower-left face, opening polygon (223,291) (491,421) (491,583) (223,450) | goods arrive along the ground in front of this side |
+
+Free ground must stay in front of every lower-left face: nothing painted beyond the plot edge there.
+
+## B. Extra layers for the three trial buildings (same canvas, same registration)
+
+| File | Content | Why |
+|---|---|---|
+| `mine_s3_lights.png`, `furnace_s3_lights.png`, `depot_s3_lights.png` | only the window panes and lamps, painted bright warm yellow, everything else transparent | windows light up as shapes at night (now: glow dots) |
+| `mine_s3_roofs.png`, `furnace_s3_roofs.png`, `depot_s3_roofs.png` | all upward-facing surfaces filled white, everything else transparent | snow can lie on roofs (now: none) |
+| `mine_s3_front.png` | only what stands in front of the moving parts: portal stone arch and timber frame, the hopper's front and right walls, the tower's front legs and braces | tub passes behind the portal trim, ore lies inside the hopper, ropes run behind the braces (now: hand-measured clip shapes) |
+| `ports.json` | add: polygon of the portal opening, polygon of the hopper opening, centre of every window, rim centre of every chimney | replaces own measurements |
+
+## C. Next pictures, in this order
+
+1. `crane_gantry.png` + `crane_trolley.png`, `truck_empty.png` + `truck_loaded.png` (manifest priority 3). They stand directly
+   in front of the painted warehouse and are the most visible mismatch.
+2. `ingot.png`, `ingot_stack.png`, `ore_lumps_sheet.png`, `icon_ore.png`, `icon_steel.png`, `icon_money.png` (priority 4).
+3. `conifer_1..4.png`, `leaftree_1..3.png`, `rock_1..4.png`, `flowers_sheet.png` (priority 5).
+4. `worker_walk_sheet.png`.
+5. New pieces that did not exist in the first manifest:
+   - `belt_segment.png`: one tile (120 × 60 footprint) of conveyor with legs, running to the lower right, canvas 256 × 192, belt surface empty and plain so marks can be animated on it.
+   - `roller_bed_segment_x.png` and `roller_bed_segment_y.png`: one tile of roller bed running to the lower right and to the lower left, canvas 256 × 192; `roller_bed_corner.png` for the turn.
+   - `casting_mould.png`: runner channel 1 tile long from the arch sill towards the lower left with a mould at its end, canvas 256 × 192, empty (metal is animated).
+6. Stages 1, 2, 4, 5 of the three buildings, with section A kept.
+
+## D. Ground tiles
+
+- `ground_grass.png`: 30–40 % less saturated and slightly darker, to sit with painted trees later.
+- `ground_yard_stone.png`: fine. Optional second tile with irregular slab sizes to break the row pattern.
+- Still needed: `ground_dirt.png`, `water_tile.png`.
+
+## E. Report with each delivery
+
+As before, plus: confirm every pixel of section A, or list each one that moved.

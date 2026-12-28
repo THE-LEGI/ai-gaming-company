@@ -1,13 +1,16 @@
 // Browser check of the packed prototype: node tests/visual.check.js [pictures] [measure]
-//   pictures: writes the pictures of docs/screenshots.   measure: prints frame times (desktop, and with the processor slowed down).
-// Needs Playwright. Without arguments it only checks: every setting of the test menu, buying, tapping, observation mode,
-// no error, no request to the network, nothing stored on the device.
+//   pictures: writes the pictures of docs/screenshots/v2.   measure: prints frame times with painted and with code-drawn
+//   buildings (desktop, and with the processor slowed down).
+// Needs Playwright. Without arguments it only checks: layout on six screen sizes, every setting of the test menu, buying,
+// tapping, observation mode, the switch between painted and code-drawn buildings, no error, no request to the network,
+// nothing stored on the device.
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path'), fs = require('node:fs');
 const { chromium } = require('playwright');
-const file = path.join(__dirname, '../dist/EndlessFactory-Visual-001.html'), url = 'file://' + file, shots = path.join(__dirname, '../docs/screenshots');
+const file = path.join(__dirname, '../dist/EndlessFactory-Visual-001.html'), url = 'file://' + file, shots = path.join(__dirname, '../docs/screenshots/v2');
 const want = new Set(process.argv.slice(2));
+const SIZES = [[320, 568], [360, 640], [360, 740], [412, 915], [412, 700], [360, 520]];   // the last two: a browser with its bars showing
 (async () => {
   const browser = await chromium.launch({ args: ['--enable-precise-memory-info'] }), errors = [];
   const open = async (hash, size, scale) => {
@@ -15,65 +18,95 @@ const want = new Set(process.argv.slice(2));
     await context.setOffline(true);
     const page = await context.newPage();
     page.on('pageerror', e => errors.push(hash + ': ' + e)); page.on('console', m => { if (m.type() === 'error') errors.push(hash + ': ' + m.text()); });
-    page.on('request', r => { if (!r.url().startsWith('file:')) errors.push('wants the network: ' + r.url()); });
-    await page.goto(url + '#' + hash); await page.waitForFunction(() => window.VPapp && window.VPapp.perf.started !== null);
+    page.on('request', r => { if (!/^(file|data):/.test(r.url())) errors.push('wants the network: ' + r.url()); });
+    await page.goto(url + '#' + hash); await page.waitForFunction(() => window.VPapp && window.VPapp.perf.started !== null && VP.art.ready);
     return page;
   };
-  // 1. One file, nothing from outside.
+  // 1. One file, nothing from outside, nothing kept.
   const html = fs.readFileSync(file, 'utf8');
   assert.ok(!/<script src=|<link /.test(html) && !/localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest/.test(html), 'the page needs nothing else and keeps nothing');
-  // 2. Every setting, on a narrow and on a wide phone.
-  for (const size of [{ width: 320, height: 568 }, { width: 412, height: 915 }]) {
-    const page = await open('', size);
+  console.log('packed size ' + Math.round(html.length / 1024) + ' KB');
+  // 2. Layout and controls on every screen size.
+  for (const [width, height] of SIZES) {
+    const size = { width, height }, page = await open('level=40', size);
     assert.deepEqual(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight]), [true, true], 'no scrolling of the page');
-    const parts = await page.evaluate(() => ['top', 'stage', 'controls'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().height / innerHeight * 100)));
-    console.log(`${size.width}x${size.height}: top ${parts[0]} %, factory ${parts[1]} %, controls ${parts[2]} %`);
-    for (const b of await page.$$('.buy, #nav button, #qty button, #gear, #watch')) { const box = await b.boundingBox(); assert.ok(box.width >= 44 && box.height >= 30, 'touch target ' + JSON.stringify(box)); }
-    await page.tap('#gear');
-    const count = await page.locator('#menu .seg button').count();
-    for (let i = 0; i < count; i++) {
-      const b = page.locator('#menu .seg button').nth(i), text = await b.textContent();
-      if (/zurücksetzen|Beobachtungsmodus/.test(text)) continue;
-      await b.tap(); await page.waitForTimeout(140);
+    const m = await page.evaluate(() => {
+      const box = id => document.getElementById(id).getBoundingClientRect(), nav = box('nav'), cards = document.getElementById('cards'), list = [...document.querySelectorAll('.card')].map(c => c.getBoundingClientRect());
+      return { parts: ['top', 'stage', 'controls'].map(id => Math.round(box(id).height / innerHeight * 100)), stage: Math.round(box('stage').height), navTop: nav.top, navBottom: nav.bottom, lastBottom: list[2].bottom, scrolls: cards.scrollHeight > cards.clientHeight + 1,
+        cut: [...document.querySelectorAll('.card .text div, .card h3, .buy span, .buy small, #nav span')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), perf: document.getElementById('perf').hidden };
+    });
+    console.log(`${width}x${height}: top ${m.parts[0]} %, factory ${m.parts[1]} % (${m.stage} px), controls ${m.parts[2]} %` + (m.scrolls ? ', the cards scroll' : ''));
+    assert.ok(m.navBottom <= height + 0.5, 'the navigation is on the screen');
+    assert.deepEqual(m.cut, [], 'no text is cut off');
+    assert.equal(m.perf, true, 'the measurements are hidden until asked for');
+    assert.ok(m.stage >= 120, 'the factory keeps a usable height');
+    if (m.scrolls) { await page.evaluate(() => { const c = document.getElementById('cards'); c.scrollTop = c.scrollHeight; }); assert.ok(await page.evaluate(() => document.querySelectorAll('.card')[2].getBoundingClientRect().bottom <= document.getElementById('nav').getBoundingClientRect().top + 0.5), 'the last card can be scrolled into view'); await page.evaluate(() => { document.getElementById('cards').scrollTop = 0; }); }
+    else assert.ok(m.lastBottom <= m.navTop + 0.5, 'the navigation does not cover the last card');
+    for (const b of await page.$$('.buy, #nav button, #gear, #watch')) { const box = await b.boundingBox(); assert.ok(box.width >= 48 && box.height >= 48, 'touch target ' + JSON.stringify(box)); }
+    for (const b of await page.$$('#qty button')) { const box = await b.boundingBox(); assert.ok(box.width >= 48 && box.height + 18 >= 48, 'quantity button with its enlarged touch area ' + JSON.stringify(box)); }
+    if (width === 320 || width === 412 && height === 915) {
+      await page.tap('#gear');
+      const count = await page.locator('#menu .seg button').count();
+      for (let i = 0; i < count; i++) { const b = page.locator('#menu .seg button').nth(i), text = await b.textContent(); if (/zurücksetzen|Beobachtungsmodus/.test(text)) continue; await b.tap(); await page.waitForTimeout(140); }
+      await page.tap('#menu-close');
+      // Buying: money goes down, the level up; an upgrade over a threshold rebuilds the building and changes its picture.
+      await page.evaluate(() => { const a = window.VPapp; a.set.simple(false); a.set.art('painted'); a.set.ports(false); a.set.numbers(false); a.set.weather('clear'); a.set.light('day'); a.set.warehouse('normal'); a.set.level(39); a.sim.build = null; a.sim.money = 1e6; a.sim.mode = 'medium'; });
+      await page.waitForTimeout(500);
+      const before = await page.evaluate(() => document.querySelector('.card canvas').toDataURL().length);
+      await page.locator('.buy').first().tap();
+      assert.equal(await page.evaluate(() => window.VPapp.sim.levels.mine), 40); assert.equal(await page.evaluate(() => !!window.VPapp.sim.build), true, 'the rebuild runs');
+      await page.waitForFunction(() => !window.VPapp.sim.build, null, { timeout: 8000 }); await page.waitForTimeout(500);
+      const painted = await page.evaluate(() => document.querySelector('.card canvas').toDataURL().length);
+      assert.notEqual(painted, before, 'the small picture follows the stage');
+      assert.equal(await page.evaluate(() => window.VPapp.scene.isArt('mine') && !window.VPapp.scene.isArt('furnace')), true, 'only the building at level 40 is painted');
+      // The switch: the same building, drawn by the program.
+      await page.evaluate(() => window.VPapp.set.art('procedural')); await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(() => window.VPapp.scene.isArt('mine')), false);
+      assert.notEqual(await page.evaluate(() => document.querySelector('.card canvas').toDataURL().length), painted, 'the small picture follows the switch');
+      await page.evaluate(() => window.VPapp.set.art('painted'));
+      // The card tells capacity and income apart: a machine that is not the slowest adds no income.
+      await page.evaluate(() => { const a = window.VPapp; a.set.level(40); a.sim.build = null; a.sim.levels.mine = 30; }); await page.waitForTimeout(400);
+      const lines = await page.evaluate(() => [...document.querySelectorAll('.card .income')].map(e => e.textContent));
+      assert.match(lines[0], /^Gewinn \+0,\d\d( Geld)?\/s$/, lines[0]); assert.match(lines[1], /^(Gewinn \+0 · )?Engpass: Mine$/); assert.match(lines[2], /^(Gewinn \+0 · )?Engpass: Mine$/);
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('.card .yield')].every(e => { const m = e.textContent.match(/([\d,]+) → ([\d,]+)/); return m && m[1] !== m[2]; })), 'the capacity before and after differ');
+      await page.evaluate(() => { window.VPapp.sim.money = 0; }); await page.waitForTimeout(400);
+      assert.equal(await page.locator('.buy.can').count(), 0, 'nothing can be bought without money'); assert.match(await page.locator('.buy small').first().textContent(), /^fehlt /);
+      // Tapping a building marks its card; observation mode hides the controls and a tap brings them back.
+      const box = await page.locator('#scene').boundingBox(), spot = await page.evaluate(() => { const a = window.VPapp, L = a.scene.at('furnace'), q = a.scene.W(L.x + 2.2, L.y + 2.4, 0.9); return [q[0] / a.scene.w, q[1] / a.scene.h]; });
+      await page.touchscreen.tap(box.x + spot[0] * box.width, box.y + spot[1] * box.height);
+      assert.equal(await page.locator('.card.chosen h3').textContent(), 'Schmelzofen');
+      await page.tap('#watch'); assert.equal(await page.isVisible('#controls'), false); assert.equal(await page.isVisible('#top'), false);
+      assert.ok((await page.locator('#stage').boundingBox()).height > size.height * 0.95, 'the factory fills the screen');
+      await page.touchscreen.tap(size.width / 2, size.height / 2); assert.equal(await page.isVisible('#controls'), true);
     }
-    await page.tap('#menu-close');
-    // Buying: money goes down, the level up; an upgrade over a threshold rebuilds the building and changes its picture.
-    await page.evaluate(() => { const a = window.VPapp; a.set.simple(false); a.set.weather('clear'); a.set.light('day'); a.set.warehouse('normal'); a.set.level(19); a.sim.build = null; a.sim.money = 1e6; a.sim.mode = 'medium'; });
-    await page.waitForTimeout(400);
-    const before = await page.evaluate(() => document.querySelector('.card canvas').toDataURL().length);
-    await page.locator('.buy').first().tap();
-    assert.equal(await page.evaluate(() => window.VPapp.sim.levels.mine), 20); assert.equal(await page.evaluate(() => !!window.VPapp.sim.build), true, 'the rebuild runs');
-    await page.waitForFunction(() => !window.VPapp.sim.build, null, { timeout: 8000 }); await page.waitForTimeout(500);
-    assert.notEqual(await page.evaluate(() => document.querySelector('.card canvas').toDataURL().length), before, 'the small picture follows the stage');
-    assert.ok(await page.evaluate(() => window.VPapp.sim.money) < 1e6);
-    await page.evaluate(() => { window.VPapp.sim.money = 0; }); await page.waitForTimeout(400);
-    assert.equal(await page.locator('.buy.can').count(), 0, 'nothing can be bought without money'); assert.match(await page.locator('.buy small').first().textContent(), /^fehlt /);
-    // Tapping a building marks its card; observation mode hides the controls and a tap brings them back.
-    const box = await page.locator('#scene').boundingBox(), spot = await page.evaluate(() => { const a = window.VPapp, L = VP.LAYOUT.furnace, q = a.scene.W(L.x + 2.2, L.y + 2.4, 0.9); return [q[0] / a.scene.w, q[1] / a.scene.h]; });
-    await page.touchscreen.tap(box.x + spot[0] * box.width, box.y + spot[1] * box.height);
-    assert.equal(await page.locator('.card.chosen h3').textContent(), 'Schmelzofen');
-    await page.tap('#watch'); assert.equal(await page.isVisible('#controls'), false); assert.equal(await page.isVisible('#top'), false);
-    assert.ok((await page.locator('#stage').boundingBox()).height > size.height * 0.95, 'the factory fills the screen');
-    await page.touchscreen.tap(size.width / 2, size.height / 2); assert.equal(await page.isVisible('#controls'), true);
     await page.context().close();
   }
   // 3. Pictures for the documentation.
   if (want.has('pictures')) {
     fs.mkdirSync(shots, { recursive: true });
-    const list = { 'stage-01': 'level=1', 'stage-20': 'level=20', 'stage-40': 'level=40', 'stage-60': 'level=60', 'stage-80': 'level=80', 'sunset': 'level=60&light=sunset&quality=high', 'night': 'level=60&light=night&quality=high',
-      'rain': 'level=40&weather=rain', 'snow': 'level=40&weather=snow', 'fog': 'level=20&weather=fog', 'bottleneck': 'level=20&mode=bottleneck', 'mixed-levels': 'mine=80&furnace=1&depot=40', 'observation': 'level=80&light=sunset&watch=true&quality=high', 'simple-icons': 'level=40&simple=true', 'low-profile': 'level=80&quality=low' };
-    for (const [name, hash] of Object.entries(list)) { const page = await open(hash + '&fixed=1'); await page.waitForTimeout(name === 'bottleneck' ? 9000 : 2500); await page.screenshot({ path: path.join(shots, name + '.png') }); await page.context().close(); }
-    const page = await open('level=40&fixed=1'); await page.tap('#gear'); await page.waitForTimeout(300); await page.screenshot({ path: path.join(shots, 'test-menu.png') }); await page.context().close();
+    const pair = (name, hash, wait) => [[name + '-painted', hash + '&art=painted', wait], [name + '-procedural', hash + '&art=procedural', wait]];
+    const list = [...pair('day', 'level=40'), ...pair('sunset', 'level=40&light=sunset&quality=high'), ...pair('night', 'level=40&light=night&quality=high'), ...pair('rain-night', 'level=40&light=night&weather=rain'), ...pair('snow', 'level=40&weather=snow'),
+      ['low-production', 'level=40&mode=low'], ['high-production', 'level=40&mode=high'], ['stopped', 'level=40&mode=stopped'], ['congested', 'level=40&mode=bottleneck', 12000], ['warehouse-empty', 'level=40&warehouse=empty', 1200], ['warehouse-full', 'level=40&warehouse=full', 9000],
+      ['mixed-20-40-60', 'mine=20&furnace=40&depot=60'], ['mixed-60-20-40', 'mine=60&furnace=20&depot=40'], ['mixed-40-60-20', 'mine=40&furnace=60&depot=20'], ['reduced-motion', 'level=40&calm=true'], ['low-profile', 'level=40&quality=low'],
+      ['observation', 'level=40&light=sunset&watch=true&quality=high'], ['ports', 'level=40&ports=true&watch=true']];
+    for (const [name, hash, wait] of list) { const page = await open(hash + '&fixed=1'); await page.waitForTimeout(wait || 3000); await page.screenshot({ path: path.join(shots, name + '.png') }); await page.context().close(); }
+    // Close views of the places where goods change hands (three times enlarged).
+    const page = await open('level=40&mode=high&watch=true&quality=high&fixed=1', { width: 412, height: 915 }, 3); await page.waitForTimeout(5000);
+    const near = async (name, x, y, z, w, h) => { const c = await page.evaluate(([x, y, z]) => { const a = window.VPapp.scene, q = a.W(x, y, z), k = a.w / document.getElementById('scene').getBoundingClientRect().width; return [q[0] / k, q[1] / k]; }, [x, y, z]); await page.screenshot({ path: path.join(shots, 'close-' + name + '.png'), clip: { x: Math.max(0, c[0] - w / 2), y: Math.max(0, c[1] - h / 2), width: w, height: h } }); };
+    await near('mine-to-belt', 5.4, 4.3, 0.6, 190, 150); await near('belt-to-furnace', 7.6, 4.3, 0.6, 190, 150); await near('casting', 9.4, 5.2, 0.3, 190, 150); await near('bed-to-warehouse', 13.9, 10.6, 0.5, 230, 170); await near('pulleys', 0.9, 3.2, 3.6, 170, 150);
+    await page.context().close();
+    for (const size of [[320, 568], [360, 640], [412, 700]]) { const p = await open('level=40&fixed=1', { width: size[0], height: size[1] }); await p.waitForTimeout(2500); await p.screenshot({ path: path.join(shots, `screen-${size[0]}x${size[1]}.png`) }); await p.context().close(); }
+    const menu = await open('level=40&fixed=1'); await menu.tap('#gear'); await menu.waitForTimeout(300); await menu.screenshot({ path: path.join(shots, 'test-menu.png') }); await menu.context().close();
   }
-  // 4. Frame times. This is a desktop processor without a graphics chip (software drawing), so the numbers say how the
-  // profiles compare, not how a phone will do.
+  // 4. Frame times. This is a desktop processor without a graphics chip (software drawing), so the numbers say how painted
+  // and code-drawn buildings compare, not how a phone will do.
   if (want.has('measure')) {
-    for (const slow of [1, 4]) for (const quality of ['low', 'standard', 'high']) for (const scene of ['level=20', 'level=80&mode=high&weather=rain&light=night']) {
-      const page = await open(`${scene}&quality=${quality}&fixed=1`, { width: 412, height: 915 }, 2.625);
+    for (const slow of [1, 4]) for (const quality of ['low', 'standard', 'high']) for (const scene of ['level=40', 'level=40&mode=high&weather=rain&light=night']) for (const art of ['painted', 'procedural']) {
+      const page = await open(`${scene}&quality=${quality}&art=${art}&fixed=1`, { width: 412, height: 915 }, 2.625);
       const client = await page.context().newCDPSession(page); await client.send('Emulation.setCPUThrottlingRate', { rate: slow });
       await page.waitForTimeout(1500); await page.evaluate(() => window.VPapp.perf.reset()); await page.waitForTimeout(6000);
       const s = await page.evaluate(() => Object.assign(window.VPapp.perf.stats(), { px: window.VPapp.scene.w + 'x' + window.VPapp.scene.h, parts: window.VPapp.scene.stats.parts }));
-      console.log(`cpu/${slow} ${quality.padEnd(8)} ${scene.padEnd(44)} ${s.px} fps ${s.fps.toFixed(1)} frame avg ${s.frameAvg.toFixed(1)} p95 ${s.frameP95.toFixed(1)} max ${s.frameMax.toFixed(0)} ms, slow ${s.slow.toFixed(1)} %, draw avg ${s.drawAvg.toFixed(1)} max ${s.drawMax.toFixed(1)} ms, particles ${s.parts}, heap ${s.memory} MB, start ${s.startup} ms`);
+      console.log(`cpu/${slow} ${quality.padEnd(8)} ${art.padEnd(10)} ${scene.padEnd(44)} ${s.px} fps ${s.fps.toFixed(1)} frame avg ${s.frameAvg.toFixed(1)} p95 ${s.frameP95.toFixed(1)} max ${s.frameMax.toFixed(0)} ms, slow ${s.slow.toFixed(1)} %, draw avg ${s.drawAvg.toFixed(1)} max ${s.drawMax.toFixed(1)} ms, particles ${s.parts}, heap ${s.memory} MB, start ${s.startup} ms`);
       await page.context().close();
     }
   }

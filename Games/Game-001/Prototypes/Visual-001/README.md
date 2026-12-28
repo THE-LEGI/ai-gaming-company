@@ -3,7 +3,10 @@
 An independent graphical and technical prototype. It is **not** part of the published game: it shares no code, no save data
 and no release pipeline with `Games/Game-001/Development/`, stores nothing on the device and is never built into the app.
 
-**All artwork in this prototype is TEMPORARY ART, drawn by code.** It shows layout, production flow, animation, lighting and
+**Prototype 002 (painted assets for level 40): see `docs/PROTOTYPE-002.md`.** The three buildings of level 40 and two ground
+textures are painted pictures delivered by the art direction; everything else is still temporary art drawn by code.
+
+**Apart from that, all artwork in this prototype is TEMPORARY ART, drawn by code.** It shows layout, production flow, animation, lighting and
 performance. It does not reach the painted quality of the concept reference (see "Comparison" in `docs/README.md`).
 
 | What | Where |

@@ -4,7 +4,8 @@
   const $ = id => document.getElementById(id);
   const NAMES = { mine: 'Bergwerk', furnace: 'Schmelzofen', depot: 'Verkaufslager' };
   const STAGE_NAMES = { mine: ['Holzgerüst', 'Stahlgerüst', 'Fördermaschine', 'Brechanlage', 'Moderne Zeche'], furnace: ['Steinofen', 'Ziegelhütte', 'Hüttenwerk', 'Hochofenanlage', 'Stahlwerk'], depot: ['Offener Schuppen', 'Lagerscheune', 'Lager mit Kran', 'Lager mit Gleis', 'Logistikhalle'] };
-  const STATE = { runs: ['Läuft', false], stopped: ['Steht still', true], empty: ['Kein Erz im Berg', true], blocked: ['Staut sich: Ofen kommt nicht nach', true], waits: ['Wartet auf Erz', true], full: ['Lager voll: kein Abtransport', true] };
+  const STATE = { runs: ['', false], stopped: ['Steht still', true], empty: ['Kein Erz im Berg', true], blocked: ['Stau: Ofen zu langsam', true], waits: ['Wartet auf Erz', true], full: ['Lager voll', true] };
+  const SHORT = { mine: 'Mine', furnace: 'Ofen', depot: 'Lager' };
   const TEMP = { day: 12, sunset: 9, night: 4 };
   VP.makeTextures();
   const sim = new VP.Sim(7), scene = new VP.Scene($('scene'), sim), perf = new VP.Perf();
@@ -38,9 +39,9 @@
   function buildCards() {
     VP.SIM_NAMES.forEach(name => {
       const el = document.createElement('div'); el.className = 'card';
-      el.innerHTML = '<canvas width="280" height="240"></canvas><div class="text"><h3></h3><div class="level"></div><div class="yield"></div><div class="state"></div></div><button class="buy" type="button"><span class="what">Kaufen</span><span class="price"><canvas width="44" height="32"></canvas><b></b></span><small></small></button>';
+      el.innerHTML = '<canvas width="280" height="240"></canvas><div class="text"><h3></h3><div class="level"></div><div class="yield"></div><div class="income"></div><div class="state"></div></div><button class="buy" type="button"><span class="what">Kaufen</span><span class="price"><canvas width="44" height="32"></canvas><b></b></span><small></small></button>';
       $('cards').appendChild(el);
-      const c = cards[name] = { el: el, pic: el.querySelector('canvas'), h: el.querySelector('h3'), level: el.querySelector('.level'), yield: el.querySelector('.yield'), state: el.querySelector('.state'), buy: el.querySelector('.buy'), price: el.querySelector('.price b'), small: el.querySelector('small'), what: el.querySelector('.what'), shown: '' };
+      const c = cards[name] = { el: el, pic: el.querySelector('canvas'), h: el.querySelector('h3'), level: el.querySelector('.level'), yield: el.querySelector('.yield'), income: el.querySelector('.income'), state: el.querySelector('.state'), buy: el.querySelector('.buy'), price: el.querySelector('.price b'), small: el.querySelector('small'), what: el.querySelector('.what'), shown: '' };
       coins(el.querySelector('.price canvas'));
       c.h.textContent = NAMES[name];
       el.addEventListener('click', e => { if (!e.target.closest('.buy')) choose(name); });
@@ -48,7 +49,13 @@
     });
   }
   const UNIT = { mine: 'Erz', furnace: 'Stahl', depot: 'Verkauf' };
-  const perSecond = (name, level) => Math.round((1 + level / 40) * (name === 'depot' ? 3 : 2) * 10) / 10;
+  // Two different things, kept apart: what one machine could do alone (its capacity), and what the whole line earns.
+  // The line is only as fast as its slowest machine, so raising a machine that is not the slowest adds no income.
+  // These are the prototype's own stand-in numbers, not the economy of the published game.
+  const VALUE = 10;
+  const perSecond = (name, level) => (1 + level / 40) * (name === 'depot' ? 3 : 2);
+  const line = levels => { let low = null; for (const n of VP.SIM_NAMES) if (!low || perSecond(n, levels[n]) < perSecond(low, levels[low])) low = n; return { rate: perSecond(low, levels[low]), slowest: low }; };
+  const num = (v, d) => v.toFixed(d).replace('.', ',');
   function count(name) { if (ui.qty === '1') return 1; if (ui.qty === '10') return 10; let n = 0, money = sim.money, lv = sim.levels[name]; const keep = sim.levels[name]; while (lv + n < 99) { sim.levels[name] = lv + n; const p = sim.price(name); if (p > money) break; money -= p; n++; } sim.levels[name] = keep; return Math.max(1, n); }
   function cost(name, n) { const keep = sim.levels[name]; let sum = 0; for (let i = 0; i < n && keep + i < 99; i++) { sim.levels[name] = keep + i; sum += sim.price(name); } sim.levels[name] = keep; return sum; }
   function buy(name) {
@@ -58,7 +65,7 @@
     const before = sim.stage(name);
     sim.money -= price; sim.buy(name, n); choose(name);
     cards[name].el.animate([{ background: '#2a5a3a' }, { background: 'transparent' }], { duration: 500 });
-    if (sim.stage(name) === before) toast(NAMES[name] + ': Stufe ' + sim.levels[name] + ' · +' + String(Math.round((perSecond(name, sim.levels[name]) - perSecond(name, sim.levels[name] - n)) * 100) / 100).replace('.', ',') + ' ' + UNIT[name] + '/s');
+    if (sim.stage(name) === before) toast(NAMES[name] + ': Stufe ' + sim.levels[name]);
   }
   function choose(name) {
     scene.selected = name;
@@ -67,15 +74,18 @@
     if (name) { box.textContent = NAMES[name] + ' · ' + STAGE_NAMES[name][sim.stage(name)] + ' · Stufe ' + sim.levels[name]; cards[name].el.scrollIntoView({ block: 'nearest' }); }
   }
   function refresh() {
-    const c = sim.counters();
+    const c = sim.counters(), narrow = window.innerWidth < 350;
     $('c-ore').textContent = VP.fmt(c.ore); $('c-steel').textContent = VP.fmt(c.steel); $('c-money').textContent = VP.fmt(c.money);
     VP.SIM_NAMES.forEach(name => {
-      const card = cards[name], lv = sim.levels[name], stage = sim.stage(name), key = name + stage + ui.simple;
+      const card = cards[name], lv = sim.levels[name], stage = sim.stage(name), key = name + stage + ui.simple + VP.art.use(stage);
       if (card.shown !== key && !(sim.build && sim.build.name === name)) { card.shown = key; VP.miniature(card.pic, name, stage, ui.simple); }
       const n = Math.min(count(name), 99 - lv), price = cost(name, n), next = VP.STAGES.find(s => s > lv), st = STATE[sim.shown(name)];
-      card.level.textContent = 'Stufe ' + lv + (sim.build && sim.build.name === name ? ' · wird ausgebaut …' : '');
-      card.yield.textContent = 'Ertrag ' + String(perSecond(name, lv)).replace('.', ',') + '/s' + (lv < 99 ? ' → ' + String(perSecond(name, lv + n)).replace('.', ',') + '/s' : '');
-      card.state.textContent = st[0] + (next ? ' · Ausbau bei Stufe ' + next : ''); card.state.classList.toggle('bad', st[1]);
+      card.level.textContent = 'Stufe ' + lv + (sim.build && sim.build.name === name ? ' · wird ausgebaut' : next ? (narrow ? ' → ' : ' · Ausbau bei ') + next : '');
+      card.yield.textContent = (narrow ? '' : 'Leistung ') + num(perSecond(name, lv), 2) + (lv < 99 ? ' → ' + num(perSecond(name, lv + n), 2) : '') + ' /s';
+      const now = line(sim.levels), then = line(Object.assign({}, sim.levels, { [name]: Math.min(99, lv + n) })), gain = (then.rate - now.rate) * VALUE;
+      card.income.textContent = lv >= 99 ? '' : gain > 0.004 ? 'Gewinn +' + num(gain, 2) + (narrow ? '/s' : ' Geld/s') : (narrow ? '' : 'Gewinn +0 · ') + 'Engpass: ' + SHORT[then.slowest];
+      card.income.classList.toggle('none', gain <= 0.004);
+      card.state.textContent = st[0]; card.state.hidden = !st[0];
       card.what.textContent = lv >= 99 ? 'Maximal' : n > 1 ? 'Kaufen ×' + n : 'Kaufen';
       card.price.textContent = lv >= 99 ? '–' : VP.fmt(price);
       const can = lv < 99 && price <= sim.money; card.buy.classList.toggle('can', can);
@@ -97,8 +107,10 @@
   const set = {
     mode: v => { sim.mode = v; },
     warehouse: v => { ui.warehouse = v; sim.trucks = v !== 'full'; if (v === 'full') sim.stock = sim.cap(); if (v === 'empty') { sim.stock = 0; sim.bed.length = 0; } },
-    light: v => { scene.opt.light = v; }, weather: v => { scene.opt.weather = v; scene.jump = ui.jump; },
-    quality: v => { scene.opt.quality = v; perf.adapt = 1; perf.reset(); layout(); },
+    light: v => { scene.opt.light = v; },
+    art: v => { VP.art.on = v !== 'procedural'; VP.dropSprites(); scene.painted = null; },
+    ports: v => { scene.opt.ports = v; }, weather: v => { scene.opt.weather = v; scene.jump = ui.jump; },
+    quality: v => { scene.opt.quality = v; perf.adapt = 1; perf.reset(); ui.size = ''; layout(); },
     calm: v => { scene.opt.calm = v; }, simple: v => { ui.simple = v; }, numbers: v => { ui.numbers = v; $('perf').hidden = !v; },
     watch: v => { ui.watch = v; document.body.classList.toggle('watch', v); $('menu').hidden = true; $('back').hidden = !v; if (v) setTimeout(() => { $('back').hidden = true; }, 3500); layout(); },
     level: v => { ui.levelAll = v; VP.SIM_NAMES.forEach(n => sim.setLevel(n, v)); if (ui.jump) sim.build = null; }
@@ -109,11 +121,13 @@
     VP.SIM_NAMES.forEach(n => group(NAMES[n] + ' einzeln', lv.concat([['+1', '+1'], ['-1', '−1']]), () => sim.levels[n], v => { sim.setLevel(n, v === '+1' ? sim.levels[n] + 1 : v === '-1' ? sim.levels[n] - 1 : v); }));
     group('Produktion', [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch'], ['stopped', 'Gestoppt'], ['shortage', 'Erzmangel'], ['bottleneck', 'Engpass am Ofen']], () => sim.mode, set.mode);
     group('Lager', [['normal', 'Normal'], ['empty', 'Leer'], ['full', 'Voll (kein Abtransport)']], () => ui.warehouse, set.warehouse);
+    group('Gebäudebilder (nur Stufe 40)', [['painted', 'Gemalt'], ['procedural', 'Vom Programm']], () => VP.art.on ? 'painted' : 'procedural', set.art);
     group('Tageszeit', [['day', 'Tag'], ['sunset', 'Abend'], ['night', 'Nacht']], () => scene.opt.light, set.light);
     group('Wetter', [['clear', 'Klar'], ['rain', 'Regen'], ['snow', 'Schnee'], ['fog', 'Nebel']], () => scene.opt.weather, set.weather);
     group('Grafik', [['low', 'Niedrig'], ['standard', 'Standard'], ['high', 'Hoch']], () => scene.opt.quality, set.quality);
     group('Weniger Bewegung', [[false, 'Aus'], [true, 'An']], () => scene.opt.calm, set.calm);
     group('Symbole in den Karten', [[false, 'Gebäudebild'], [true, 'Einfaches Symbol']], () => ui.simple, set.simple);
+    group('Anschlusspunkte zeigen', [[false, 'Aus'], [true, 'An']], () => !!scene.opt.ports, set.ports);
     group('Messwerte im Bild', [[false, 'Aus'], [true, 'An']], () => ui.numbers, set.numbers);
     group('Sonstiges', [['watch', 'Beobachtungsmodus'], ['money', 'Geld +10.000'], ['reset', 'Alles zurücksetzen']], () => null, v => { if (v === 'watch') set.watch(true); if (v === 'money') sim.money += 10000; if (v === 'reset') location.reload(); });
     mark();
@@ -121,9 +135,11 @@
 
   // ---- size and loop
   function layout() {
+    document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight) + 'px');
     const box = $('stage').getBoundingClientRect(), q = scene.q(), ratio = Math.min(window.devicePixelRatio || 1, q.ratio) * perf.adapt;
-    if (box.width < 2 || box.height < 2) return;
-    scene.resize(box.width, box.height, ratio);
+    const key = [Math.round(box.width), Math.round(box.height), ratio].join();
+    if (box.width < 2 || box.height < 2 || key === ui.size) return;
+    ui.size = key; scene.resize(box.width, box.height, ratio);
   }
   let last = 0, lastDraw = 0, lastText = 0, running = true, raf = 0;
   function loop(now) {
@@ -140,11 +156,13 @@
     if (now - lastText > 250) { lastText = now; refresh(); if (ui.numbers || !$('menu').hidden) numbers(); }
   }
   function numbers() {
-    const s = perf.stats(), text = `${s.fps.toFixed(0)} Bilder/s · Bild ${s.frameAvg.toFixed(1)} ms (95 %: ${s.frameP95.toFixed(1)})\nZeichnen ${s.drawAvg.toFixed(1)} ms (max ${s.drawMax.toFixed(1)}) · langsam ${s.slow.toFixed(1)} %\n${scene.w}×${scene.h} px · Auflösung ×${s.adapt} · Teilchen ${scene.stats.parts}` + (s.memory ? ` · ${s.memory} MB` : '') + `\nStart ${s.startup} ms`;
-    $('perf').textContent = text; $('numbers').textContent = text;
+    const s = perf.stats(), text = `${s.fps.toFixed(0)} Bilder/s · Bild ${s.frameAvg.toFixed(1)} ms (95 %: ${s.frameP95.toFixed(1)})\nZeichnen ${s.drawAvg.toFixed(1)} ms (max ${s.drawMax.toFixed(1)}) · langsam ${s.slow.toFixed(1)} %\n${scene.w}×${scene.h} px · Auflösung ×${s.adapt} · Teilchen ${scene.stats.parts}` + (s.memory ? ` · ${s.memory} MB` : '') + `\nStart ${s.startup} ms · Bilder: ${VP.art.ready ? (VP.art.on ? 'gemalt' : 'Programm') : VP.art.failed ? 'nicht geladen' : 'laden'}`;
+    $('perf').textContent = `${s.fps.toFixed(0)} Bilder/s · ${s.frameAvg.toFixed(0)} ms`; $('numbers').textContent = text;
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); running = false; } else if (!running) { running = true; last = 0; raf = requestAnimationFrame(loop); } });   // nothing is drawn while nobody looks
   window.addEventListener('resize', layout);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+  if (window.ResizeObserver) new ResizeObserver(layout).observe($('stage'));
 
   $('scene').addEventListener('click', e => {
     if (ui.watch) return set.watch(false);
@@ -168,7 +186,8 @@
   sim.build = null; ui.jump = false; mark();
   for (let i = 0; i < 900; i++) sim.step(1 / 30);   // the factory is already at work when the picture appears
   sim.events.length = 0;
-  layout(); refresh();
+  refresh(); layout();
+  VP.art.load(() => { VP.dropSprites(); scene.painted = null; refresh(); });
   raf = requestAnimationFrame(loop);
   window.VPapp = { sim: sim, scene: scene, perf: perf, set: set, layout: layout };
 })();

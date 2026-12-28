@@ -4,7 +4,10 @@ const fs = require('node:fs'), path = require('node:path');
 const src = path.join(__dirname, '../src'), read = f => fs.readFileSync(path.join(src, f), 'utf8');
 let html = read('index.html');
 html = html.replace('<link rel="stylesheet" href="style.css">', () => '<style>\n' + read('style.css') + '</style>');
-html = html.replace(/<script src="([a-z]+\.js)"><\/script>/g, (m, f) => '<script>\n' + read(f).replace(/<\/script/g, '<\\/script') + '</script>');
+// The delivered pictures go into the page itself, so it still needs no other file.
+const artDir = path.join(__dirname, '../assets/painted'), art = {};
+for (const f of fs.readdirSync(artDir).sort()) if (f.endsWith('.webp')) art[f.replace('.webp', '')] = 'data:image/webp;base64,' + fs.readFileSync(path.join(artDir, f)).toString('base64');
+html = html.replace(/<script src="([a-z]+\.js)"><\/script>/g, (m, f) => (f === 'painted.js' ? '<script>\nVP.ART_SRC = ' + JSON.stringify(art) + ';\n</script>\n' : '') + '<script>\n' + read(f).replace(/<\/script/g, '<\\/script') + '</script>');
 if (/<script src=|<link rel="stylesheet"|https?:\/\//.test(html.replace(/http:\/\/www\.w3\.org\/[0-9a-z/]+/g, ''))) throw new Error('The page still needs other files or addresses.');
 const out = path.join(__dirname, '../dist/EndlessFactory-Visual-001.html');
 fs.writeFileSync(out, html);

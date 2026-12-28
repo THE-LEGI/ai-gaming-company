@@ -14,38 +14,56 @@
     this.canvas = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.sim = sim;
     this.opt = { light: 'day', weather: 'clear', quality: 'standard', calm: false, wind: 0.5 };
     this.t = 0; this.wheel = 0; this.parts = []; this.texts = []; this.birds = []; this.nextBird = 6;
-    this.snow = 0; this.wet = 0; this.painted = null; this.ground = null; this.selected = ''; this.flash = null;
+    this.snow = 0; this.wet = 0; this.dumped = -9; this.painted = null; this.ground = null; this.selected = ''; this.flash = null;
     this.trees = VP.plantTrees(); this.lit = []; this.stats = { parts: 0, sprites: 0 };
     this.workers = [
-      { path: [[5.4, 5.2], [7.0, 5.3], [7.0, 5.9], [5.7, 6.0]], seed: 1, at: 0, wait: 0, pos: 0 },
-      { path: [[8.9, 7.1], [11.4, 7.2], [12.2, 7.4], [10.0, 7.6]], seed: 5, at: 1, wait: 1, pos: 0 },
-      { path: [[12.3, 9.7], [15.1, 9.6], [15.5, 11.3], [11.8, 11.4]], seed: 6, at: 2, wait: 2, pos: 0 }
+      { path: [[5.4, 5.2], [7.0, 5.3], [7.0, 5.9], [5.7, 6.0]], art: [[5.2, 5.2], [7.0, 5.3], [7.6, 6.2], [5.6, 6.3]], seed: 1, at: 0, wait: 0, pos: 0 },
+      { path: [[8.9, 7.1], [11.4, 7.2], [12.2, 7.4], [10.0, 7.6]], art: [[6.2, 7.2], [8.6, 7.1], [8.6, 8.9], [6.4, 8.8]], seed: 5, at: 1, wait: 1, pos: 0 },
+      { path: [[12.3, 9.7], [15.1, 9.6], [15.5, 11.3], [11.8, 11.4]], art: [[15.6, 12.5], [17.2, 12.4], [17.3, 12.6], [15.2, 12.6]], seed: 6, at: 2, wait: 2, pos: 0 }
     ];
   }
   const S = Scene.prototype;
   S.q = function () { return QUALITY[this.opt.quality]; };
   S.moves = function () { return !this.opt.calm; };
   // The picture has VIEW design pixels across; its height follows the place it is given. The camera never moves.
-  const VIEW = 360;
+  const VIEW = 400, NEED = 372;
   S.resize = function (cssW, cssH, ratio) {
     this.canvas.width = Math.max(2, Math.round(cssW * ratio)); this.canvas.height = Math.max(2, Math.round(cssH * ratio));
-    this.s = Math.round(this.canvas.width / VIEW * 100) / 100; this.w = this.canvas.width; this.h = this.canvas.height;
-    const hd = this.h / this.s;
-    this.ox = 110 * this.s; this.oy = (hd * 0.5 - 84) * this.s;
+    // The factory needs VIEW design pixels across and NEED down. On a low picture it is made smaller, so nothing is cut off.
+    this.w = this.canvas.width; this.h = this.canvas.height; this.s = Math.round(Math.min(this.w / VIEW, this.h / NEED) * 100) / 100;
+    const hd = this.h / this.s; this.wd = this.w / this.s;
+    this.ox = ((this.wd - VIEW) / 2 + 132) * this.s; this.oy = (hd * 0.5 - 108) * this.s;
     this.painted = null; VP.dropSprites(); VP.dropSmall();
   };
   S.W = function (x, y, z) { return [this.ox + (x - y) * 20 * this.s, this.oy + ((x + y) * 10 - (z || 0) * 22) * this.s]; };
   S.stages = function () { const sim = this.sim, b = sim.build, st = n => b && b.name === n && b.t < 0.5 ? b.from : sim.stage(n); return { mine: st('mine'), furnace: st('furnace'), depot: st('depot') }; };
 
+  // Where things connect. These are the planned places; painted.js replaces the four functions for delivered pictures.
+  S.isArt = function () { return false; };
+  S.at = function (name) { return VP.LAYOUT[name]; };
+  S.beltPath = function () { const L = VP.LAYOUT; return { from: L.beltFrom, to: L.beltTo, lead: 0.8 }; };
+  S.castPath = function () { const L = VP.LAYOUT; return { lipS: this.W(L.furnace.x + 2.2, L.furnace.y + 4.4, 0.42), mould: L.mould }; };
+  S.bedPath = function () { const L = VP.LAYOUT; return [L.bedFrom, L.bedTo]; };
+  S.groundArt = function () { return null; };
+  S.yardArt = function () { return null; };
+  // A point on a path of straight pieces, t from 0 to 1 along its whole length.
+  S.along = function (pts, t) {
+    let total = 0; const len = []; for (let i = 1; i < pts.length; i++) { len.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); total += len[i - 1]; }
+    let u = VP.clamp(t, 0, 1) * total;
+    for (let i = 0; i < len.length; i++) { if (u <= len[i] || i === len.length - 1) { const f = len[i] ? Math.min(1, u / len[i]) : 0, a = pts[i], b = pts[i + 1]; return [VP.lerp(a[0], b[0], f), VP.lerp(a[1], b[1], f), VP.lerp(a[2], b[2], f)]; } u -= len[i]; }
+    return pts[0];
+  };
+  S.pathLength = function (pts) { let total = 0; for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return total; };
+
   S.paintGround = function () {
     const st = this.stages(), snow = Math.round(this.snow * 5) / 5, wet = Math.round(this.wet * 4) / 4, sway = this.q().sway && this.moves();
-    const key = [st.mine, st.furnace, st.depot, snow, wet, sway, this.w, this.h].join();
+    const ga = this.groundArt(), key = [st.mine, st.furnace, st.depot, snow, wet, sway, this.w, this.h, ga ? ga.key : ''].join();
     if (this.painted === key) return;
     this.painted = key;
     if (!this.ground || this.ground.width !== this.w || this.ground.height !== this.h) this.ground = VP.canvas(this.w, this.h);
     const split = this.trees.findIndex(t => t.x + t.y > 13);
     this.backTrees = this.trees.slice(0, split); this.frontTrees = this.trees.slice(split);
-    VP.paintGround({ g: this.ground.getContext('2d'), s: this.s, w: this.w, h: this.h, W: (x, y, z) => this.W(x, y, z) }, { stages: st, snow: snow, wet: wet, trees: sway ? null : this.backTrees });
+    VP.paintGround({ g: this.ground.getContext('2d'), s: this.s, w: this.w, h: this.h, W: (x, y, z) => this.W(x, y, z) }, { stages: st, snow: snow, wet: wet, trees: sway ? null : this.backTrees, art: ga });
   };
 
   // ---- particles: one list, reused entries
@@ -91,21 +109,24 @@
   };
 
   // A strip that carries goods: the belt or the cooling bed.
+  // It may run along either ground direction. shift: how far its surface has moved, in tiles. The side towards the viewer gets the edge and the legs.
   S.strip = function (from, to, half, color, shift, marks, legs) {
-    const g = this.g, s = this.s, a0 = this.W(from[0], from[1] - half, from[2]), a1 = this.W(from[0], from[1] + half, from[2]), b0 = this.W(to[0], to[1] - half, to[2]), b1 = this.W(to[0], to[1] + half, to[2]);
-    const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    for (let i = 0; i <= legs; i++) { const t = i / legs, x = VP.lerp(from[0], to[0], t), z = VP.lerp(from[2], to[2], t), p = this.W(x, from[1] + half, z), q = this.W(x, from[1] + half, 0); g.strokeStyle = '#3b3f46'; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+    const g = this.g, s = this.s, len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+    let nx = -(to[1] - from[1]) / len * half, ny = (to[0] - from[0]) / len * half; if (nx + ny < 0) { nx = -nx; ny = -ny; }
+    const a0 = this.W(from[0] - nx, from[1] - ny, from[2]), a1 = this.W(from[0] + nx, from[1] + ny, from[2]), b0 = this.W(to[0] - nx, to[1] - ny, to[2]), b1 = this.W(to[0] + nx, to[1] + ny, to[2]);
+    for (let i = 0; i <= legs; i++) { const t = i / legs, x = VP.lerp(from[0], to[0], t) + nx, y = VP.lerp(from[1], to[1], t) + ny, z = VP.lerp(from[2], to[2], t), p = this.W(x, y, z), q = this.W(x, y, 0); g.strokeStyle = '#3b3f46'; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
     g.fillStyle = '#4b5059'; g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.lineTo(b1[0], b1[1] + 3 * s); g.lineTo(a1[0], a1[1] + 3 * s); g.fill();
     g.fillStyle = color; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.lineTo(a1[0], a1[1]); g.fill();
     g.strokeStyle = marks; g.lineWidth = 0.8 * s; g.beginPath();
     const step = 0.22 / len;
-    for (let t = (shift % step + step) % step; t < 1; t += step) { g.moveTo(VP.lerp(a0[0], b0[0], t), VP.lerp(a0[1], b0[1], t)); g.lineTo(VP.lerp(a1[0], b1[0], t), VP.lerp(a1[1], b1[1], t)); }
+    for (let t = ((shift / len) % step + step) % step; t < 1; t += step) { g.moveTo(VP.lerp(a0[0], b0[0], t), VP.lerp(a0[1], b0[1], t)); g.lineTo(VP.lerp(a1[0], b1[0], t), VP.lerp(a1[1], b1[1], t)); }
     g.stroke();
     g.strokeStyle = 'rgba(15,16,20,.6)'; g.lineWidth = 0.7 * s; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], b0[1]); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
   };
 
   S.drawMine = function (dt) {
     const sim = this.sim, L = VP.LAYOUT.mine, st = this.stages().mine, sp = VP.buildingSprites('mine', st, this.s), d = sp.dyn, g = this.g, s = this.s;
+    if (sp.art) return this.mineArt(dt, sp);
     const shake = this.moves() && sim.act.mine > 0.5 ? Math.sin(this.t * 43) * 0.012 : 0;
     this.building('mine', L, shake);
     const up = sim.cage < 0.5, lift = VP.smooth(up ? sim.cage * 2 : (1 - sim.cage) * 2), cz = 0.15 + lift * (d.top - 0.75);
@@ -124,14 +145,14 @@
   // A building: its picture, or during a rebuild the old one going and the new one coming, inside a scaffold.
   S.building = function (name, L, shake) {
     const b = this.sim.build, s = this.s;
-    const draw = (stage, alpha, part) => { const sp = VP.buildingSprites(name, stage, s); if (sp[part]) this.put(sp[part], L.x + (shake || 0), L.y, alpha); };
+    const draw = (stage, alpha, part) => { const sp = VP.buildingSprites(name, stage, s), o = sp.off || [0, 0]; if (sp[part]) this.put(sp[part], L.x + o[0] + (shake || 0), L.y + o[1], alpha); };
     const part = this.depotPart || 'front';
     if (b && b.name === name) { if (b.t < 0.75) draw(b.from, 1 - VP.smooth(VP.clamp((b.t - 0.25) * 2, 0, 1)), part); if (b.t > 0.25) draw(b.to, VP.smooth(VP.clamp((b.t - 0.25) * 2, 0, 1)), part); }
     else draw(this.sim.stage(name), 1, part);
   };
   S.scaffold = function () {
     const b = this.sim.build; if (!b) return;
-    const L = VP.LAYOUT[b.name], g = this.g, s = this.s, hgt = 2.2 + b.to * 0.4, rise = VP.clamp(b.t * 3, 0, 1) * (b.t > 0.85 ? (1 - b.t) / 0.15 : 1);
+    const L = this.at(b.name), g = this.g, s = this.s, hgt = 2.2 + b.to * 0.4, rise = VP.clamp(b.t * 3, 0, 1) * (b.t > 0.85 ? (1 - b.t) / 0.15 : 1);
     g.strokeStyle = '#c9a46a'; g.lineWidth = 1.1 * s; g.beginPath();
     for (let i = 0; i <= 4; i++) { [[L.x + i * 1.1, L.y + 4.5], [L.x + 4.5, L.y + 4.5 - i * 1.1]].forEach(q => { const a = this.W(q[0], q[1], 0), c = this.W(q[0], q[1], hgt * rise); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); }); }
     for (let z = 0.7; z < hgt * rise; z += 0.7) { let a = this.W(L.x, L.y + 4.5, z), c = this.W(L.x + 4.5, L.y + 4.5, z), e = this.W(L.x + 4.5, L.y, z); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.lineTo(e[0], e[1]); }
@@ -140,12 +161,13 @@
   };
 
   S.drawBelt = function () {
-    const sim = this.sim, L = VP.LAYOUT, s = this.s, from = L.beltFrom, to = L.beltTo;
-    this.strip([from[0] - 0.8, from[1], from[2] - 0.3], to, 0.26, '#2b2d33', sim.beltShift * (to[0] - from[0]) / (to[0] - from[0] + 0.8), 'rgba(120,125,135,.35)', 4);
+    const sim = this.sim, s = this.s, bp = this.beltPath(), from = bp.from, to = bp.to;
+    this.strip([from[0] - bp.lead, from[1], from[2] - (bp.lead ? 0.3 : 0)], to, 0.26, '#2b2d33', sim.beltShift * (to[0] - from[0]), 'rgba(120,125,135,.35)', 4);
     for (const b of sim.belt) { const t = Math.min(1, b.pos), q = this.W(VP.lerp(from[0], to[0], t), from[1], VP.lerp(from[2], to[2], t) + 0.06); VP.drawBatch(this.g, b, q[0], q[1], s); }
   };
   S.drawFurnace = function (dt) {
     const sim = this.sim, L = VP.LAYOUT.furnace, sp = VP.buildingSprites('furnace', this.stages().furnace, this.s), d = sp.dyn;
+    if (sp.art) return this.furnaceArt(dt, sp);
     this.building('furnace', L, 0);
     if (!this.moves()) return;
     const q = this.q().particles / 130;
@@ -153,22 +175,28 @@
     if (sim.fire > 0.5 && Math.random() < dt * 2.5 * q) { const p = this.D(L.x + d.sparks[0] + (Math.random() - 0.5) * 0.5, L.y + d.sparks[1], d.sparks[2]); this.emit('spark', p[0], p[1], (Math.random() - 0.3) * 26, -22 - Math.random() * 18, 0.7, 1); }
   };
   S.drawCooling = function () {
-    const sim = this.sim, L = VP.LAYOUT, g = this.g, s = this.s, m = this.W(L.mould[0], L.mould[1], L.mould[2]), mouth = this.W(L.furnace.x + 2.2, L.furnace.y + 4.4, 0.42);
+    const sim = this.sim, g = this.g, s = this.s, cp = this.castPath(), m = this.W(cp.mould[0], cp.mould[1], cp.mould[2]), mouth = cp.lipS, bed = this.bedPath(), bedLen = this.pathLength(bed), roofed = !this.isArt('depot');
     // Runner from the furnace mouth to the mould; the metal runs while steel is cast.
     g.strokeStyle = '#3d3a3a'; g.lineWidth = 3.4 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(mouth[0], mouth[1]); g.lineTo(m[0], m[1]); g.stroke();
     if (sim.pour > 0) { g.strokeStyle = '#ffd36a'; g.lineWidth = 1.8 * s; g.beginPath(); g.moveTo(mouth[0], mouth[1]); g.lineTo(VP.lerp(mouth[0], m[0], Math.min(1, sim.pour * 3)), VP.lerp(mouth[1], m[1], Math.min(1, sim.pour * 3))); g.stroke(); }
     g.fillStyle = '#34363c'; g.beginPath(); g.ellipse(m[0], m[1], 7 * s, 3.6 * s, 0, 0, 7); g.fill();
     if (sim.pour > 0.2 || sim.smelt >= 1) { g.fillStyle = VP.ingotColor(1); g.globalAlpha = sim.pour > 0 ? Math.min(1, sim.pour * 2) : 0.25; g.beginPath(); g.ellipse(m[0], m[1], 5.4 * s, 2.5 * s, 0, 0, 7); g.fill(); g.globalAlpha = 1; this.glows.push([m[0], m[1], 16 * s, '#ff9a3a', 0.5]); }
-    this.strip(L.bedFrom, L.bedTo, 0.24, '#565b63', sim.bedShift, 'rgba(20,22,26,.55)', 5);
+    let before = 0;
+    for (let i = 1; i < bed.length; i++) {   // each straight piece, lengthened a little where two meet so the corner is closed
+      const a = bed[i - 1], b = bed[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, e0 = i > 1 ? 0.24 : 0, e1 = i < bed.length - 1 ? 0.24 : 0;
+      this.strip([a[0] - ux * e0, a[1] - uy * e0, a[2]], [b[0] + ux * e1, b[1] + uy * e1, b[2]], 0.24, '#565b63', sim.bedShift * bedLen - before + e0, 'rgba(20,22,26,.55)', Math.max(2, Math.round(l * 1.6)));
+      before += l;
+    }
     for (let i = sim.bed.length - 1; i >= 0; i--) {
-      const b = sim.bed[i], t = Math.min(1, b.pos), heat = VP.clamp(1 - (sim.t - b.born) / 16, 0, 1), q = this.W(VP.lerp(L.bedFrom[0], L.bedTo[0], t), L.bedFrom[1], L.bedFrom[2] + 0.08);
-      if (t > 0.93) continue;   // under the roof of the warehouse
+      const b = sim.bed[i], t = Math.min(1, b.pos), heat = VP.clamp(1 - (sim.t - b.born) / 16, 0, 1), w = this.along(bed, t), q = this.W(w[0], w[1], w[2] + 0.08);
+      if (roofed && t > 0.93) continue;   // under the roof of the warehouse
       VP.drawIngot(g, q[0], q[1], s, heat, b.seed, 1);
       if (heat > 0.45) this.glows.push([q[0], q[1], 11 * s, '#ff7a2a', (heat - 0.45) * 0.9]);
     }
   };
   S.drawDepot = function () {
     const sim = this.sim, L = VP.LAYOUT.depot, st = this.stages().depot, sp = VP.buildingSprites('depot', st, this.s), d = sp.dyn, g = this.g, s = this.s;
+    if (sp.art) return this.depotArt(sp);
     this.depotPart = 'back'; this.building('depot', L, 0);
     // Stored steel: bundles in rows, stacked up to three high. How full the warehouse is can be seen.
     const nx = Math.max(2, Math.floor((d.area[2] - d.area[0]) / 0.55)), ny = Math.max(2, Math.floor((d.area[3] - d.area[1]) / 0.62)), per = nx * ny;
@@ -182,7 +210,7 @@
   // The yard: the vehicle, the load on its way to it, the crane or the hand cart, workers. Painted from back to front.
   S.drawYard = function (dt) {
     const sim = this.sim, L = VP.LAYOUT, g = this.g, s = this.s, st = this.stages().depot, tr = sim.truck, c = sim.carry, items = [];
-    const stop = tr.rail ? [L.pallet[0] - 0.6, L.railY] : [L.truckStop[0], L.roadY], laneY = stop[1];
+    const ya = this.yardArt(), stop = tr.rail ? [L.pallet[0] - 0.6, L.railY] : ya ? [ya.stopX, ya.laneY] : [L.truckStop[0], L.roadY], laneY = stop[1];
     if (tr.state !== 'away') {
       const x = tr.pos <= 1 ? VP.lerp(-9, stop[0], VP.smooth(tr.pos) * 0.35 + tr.pos * 0.65) : VP.lerp(stop[0], 31, tr.pos - 1);
       items.push({ d: x + laneY, draw: () => {
@@ -193,16 +221,16 @@
       } });
     }
     // The load on its way: lifted by the crane (from stage 40) or pushed on a hand cart.
-    const pick = [L.pallet[0] - 0.6, L.pallet[1] + 0.15], drop = [stop[0] - 0.35, laneY];
+    const pick = ya ? ya.pick : [L.pallet[0] - 0.6, L.pallet[1] + 0.15], near = ya ? ya.near : pick[1] - 0.45, drop = [stop[0] - 0.35, laneY];
     const go = c.phase < 0.12 ? 0 : c.phase < 0.5 ? VP.smooth((c.phase - 0.12) / 0.38) : c.phase < 0.6 ? 1 : 1 - VP.smooth((c.phase - 0.6) / 0.4);
     const cy = VP.lerp(pick[1], drop[1], c.busy ? go : 0), cx = VP.lerp(pick[0], drop[0], c.busy ? go : 0);
     if (st >= 2) {
-      const far = st >= 3 ? L.railY + 0.75 : L.roadY + 0.85, bx = pick[0], top = 2.0 + (st - 2) * 0.25, col = '#e2a82c';
+      const far = st >= 3 ? L.railY + 0.75 : laneY + 0.85, bx = pick[0], top = 2.0 + (st - 2) * 0.25, col = '#e2a82c';
       const leg = y => { [-0.55, 0.55].forEach(o => { const a = this.W(bx + o, y, 0), b = this.W(bx, y, top); g.strokeStyle = VP.shade(col, o < 0 ? 0.7 : 1); g.lineWidth = 2.6 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }); };
-      items.push({ d: bx + pick[1] - 0.5, draw: () => leg(pick[1] - 0.45) });
+      items.push({ d: bx + near - 0.05, draw: () => leg(near) });
       items.push({ d: bx + far + 0.3, draw: () => {
         leg(far);
-        const a = this.W(bx, pick[1] - 0.45, top), b = this.W(bx, far, top); g.strokeStyle = col; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.strokeStyle = VP.shade(col, 0.6); g.lineWidth = 0.8 * s; g.stroke();
+        const a = this.W(bx, near, top), b = this.W(bx, far, top); g.strokeStyle = col; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.strokeStyle = VP.shade(col, 0.6); g.lineWidth = 0.8 * s; g.stroke();
         const lower = c.busy ? (c.phase < 0.12 ? 1 - c.phase / 0.12 : c.phase > 0.5 && c.phase < 0.6 ? (c.phase - 0.5) / 0.1 : c.phase >= 0.6 && c.phase < 0.66 ? 1 - (c.phase - 0.6) / 0.06 : 0) : 0;
         const hz = VP.lerp(top - 0.75, 0.55, lower), t0 = this.W(bx, cy, top), hk = this.W(bx, cy, hz);
         g.fillStyle = '#4a4f57'; g.fillRect(t0[0] - 3 * s, t0[1] - 2 * s, 6 * s, 3.4 * s);
@@ -220,7 +248,7 @@
     // Workers walk their rounds and stop for a moment at each corner.
     const n = this.q().workers;
     for (let i = 0; i < n; i++) {
-      const w = this.workers[i], a = w.path[w.at % w.path.length], b = w.path[(w.at + 1) % w.path.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const w = this.workers[i], path = this.isArt('depot') || this.isArt('furnace') ? w.art : w.path, a = path[w.at % path.length], b = path[(w.at + 1) % path.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const running = this.moves() && this.sim.mode !== 'stopped';
       if (w.wait > 0) w.wait -= running ? dt : 0; else { w.pos += dt * 0.55 / len * (running ? 1 : 0); if (w.pos >= 1) { w.pos = 0; w.at++; w.wait = 1 + VP.hash(w.at * 17 + w.seed) * 3.5; } }
       const x = VP.lerp(a[0], b[0], w.pos), y = VP.lerp(a[1], b[1], w.pos);
@@ -258,7 +286,7 @@
     this.nextBird -= dt;
     if (this.nextBird <= 0) { this.nextBird = (this.opt.quality === 'high' ? 7 : 14) + Math.random() * 10; const y = 30 + Math.random() * 120, n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) this.birds.push({ x: -20 - i * 14, y: y + i * 7, v: 26 + Math.random() * 6, p: Math.random() * 7 }); }
     g.strokeStyle = 'rgba(30,32,40,.75)'; g.lineWidth = 1 * s; g.beginPath();
-    for (let i = this.birds.length - 1; i >= 0; i--) { const b = this.birds[i]; b.x += b.v * dt; b.y -= dt * 2; if (b.x > VIEW + 30) { this.birds.splice(i, 1); continue; } const f = Math.sin(this.t * 9 + b.p) * 2.2; g.moveTo((b.x - 3.5) * s, (b.y - f) * s); g.lineTo(b.x * s, b.y * s); g.lineTo((b.x + 3.5) * s, (b.y - f) * s); }
+    for (let i = this.birds.length - 1; i >= 0; i--) { const b = this.birds[i]; b.x += b.v * dt; b.y -= dt * 2; if (b.x > this.wd + 30) { this.birds.splice(i, 1); continue; } const f = Math.sin(this.t * 9 + b.p) * 2.2; g.moveTo((b.x - 3.5) * s, (b.y - f) * s); g.lineTo(b.x * s, b.y * s); g.lineTo((b.x + 3.5) * s, (b.y - f) * s); }
     g.stroke();
   };
 
@@ -284,6 +312,7 @@
         g.globalCompositeOperation = 'lighter'; glow(x, y, (l.kind === 'fire' ? 34 : 14) * s, '#ff8a2a', f * (l.kind === 'fire' ? 0.55 : 0.3));
         if (l.kind === 'fire') { glow(x - 10 * s, y + 20 * s, 30 * s, '#ff7a2a', f * (0.22 + wetRef * 0.25)); }
       } else if (l.kind === 'lamp') { if (lamps <= 0) continue; g.globalCompositeOperation = 'lighter'; glow(x, y, 9 * s, '#ffd99a', lamps * 0.85); glow(x - 4 * s, y + 22 * s, 20 * s, '#ffc46a', lamps * (0.2 + wetRef * 0.3)); }
+      else if (l.kind === 'glow') { if (lamps <= 0) continue; g.globalCompositeOperation = 'lighter'; glow(x, y, l.r * s, '#ffc46a', lamps * (l.a || 0.75)); }
       else if (l.kind === 'head') { if (lamps <= 0) continue; g.globalCompositeOperation = 'lighter'; glow(x, y, 8 * s, '#fff2c8', lamps); glow(x + 16 * s, y + 9 * s, 22 * s, '#ffe9b0', lamps * 0.4); }
     }
     g.globalCompositeOperation = 'lighter';
@@ -294,12 +323,12 @@
     const g = this.g, s = this.s, o = this.opt, q = this.q(), tt = this.moves() ? this.t : 0;
     if (o.weather === 'rain') {
       g.strokeStyle = 'rgba(215,230,245,.5)'; g.lineWidth = 0.9 * s; g.beginPath();
-      for (let i = 0; i < q.rain; i++) { const x = ((VP.hash(i) * 460 + tt * 60 * o.wind) % 460 - 30) * s, y = ((VP.hash(i + 500) * this.h / s + tt * (330 + VP.hash(i + 9) * 120)) % (this.h / s + 20) - 10) * s; g.moveTo(x, y); g.lineTo(x + 2.2 * o.wind * s, y + 9 * s); }
+      for (let i = 0; i < q.rain; i++) { const span = this.wd + 60, x = ((VP.hash(i) * span + tt * 60 * o.wind) % span - 30) * s, y = ((VP.hash(i + 500) * this.h / s + tt * (330 + VP.hash(i + 9) * 120)) % (this.h / s + 20) - 10) * s; g.moveTo(x, y); g.lineTo(x + 2.2 * o.wind * s, y + 9 * s); }
       g.stroke();
       if (this.moves()) { g.strokeStyle = 'rgba(220,235,250,.4)'; g.lineWidth = 0.7 * s; for (let i = 0; i < q.rain / 8; i++) { const k = Math.floor(tt * 3 + i * 0.37), ph = (tt * 3 + i * 0.37) % 1, c = this.W(1.5 + VP.hash(k * 13 + i) * 15, 6.3 + VP.hash(k * 7 + i * 3) * 5); g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(c[0], c[1], (1 + ph * 5) * s, (0.5 + ph * 2) * s, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
     } else if (o.weather === 'snow') {
       g.fillStyle = 'rgba(250,252,255,.9)'; g.beginPath();
-      for (let i = 0; i < q.snow; i++) { const fall = 22 + VP.hash(i + 3) * 24, x = ((VP.hash(i) * 440 + Math.sin(tt * 0.9 + i) * 7 + tt * 12 * o.wind) % 440 - 20) * s, y = ((VP.hash(i + 700) * this.h / s + tt * fall) % (this.h / s + 10) - 5) * s, r = (0.8 + VP.hash(i + 5) * 1.1) * s; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
+      for (let i = 0; i < q.snow; i++) { const fall = 22 + VP.hash(i + 3) * 24, x = ((VP.hash(i) * (this.wd + 40) + Math.sin(tt * 0.9 + i) * 7 + tt * 12 * o.wind) % (this.wd + 40) - 20) * s, y = ((VP.hash(i + 700) * this.h / s + tt * fall) % (this.h / s + 10) - 5) * s, r = (0.8 + VP.hash(i + 5) * 1.1) * s; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
       g.fill();
     } else if (o.weather === 'fog') {
       const grd = g.createLinearGradient(0, 0, 0, this.h); grd.addColorStop(0, 'rgba(214,222,228,.78)'); grd.addColorStop(0.45, 'rgba(214,222,228,.42)'); grd.addColorStop(1, 'rgba(214,222,228,.16)'); g.fillStyle = grd; g.fillRect(0, 0, this.w, this.h);
@@ -316,9 +345,10 @@
     const snowTo = o.weather === 'snow' ? 1 : 0, wetTo = o.weather === 'rain' ? 1 : this.snow > 0.2 && o.weather !== 'snow' ? 0.5 : 0, pace = this.jump ? 1 : dt / 9;
     this.snow += VP.clamp(snowTo - this.snow, -pace * 0.6, pace); this.wet += VP.clamp(wetTo - this.wet, -pace * 0.5, pace * 1.6); this.jump = false;
     for (const e of sim.events.splice(0)) {
+      if (e.type === 'dump') this.dumped = this.t;
       if (e.type === 'dump' && this.dustAt && this.moves()) for (let i = 0; i < 5; i++) this.emit('dust', this.dustAt[0] + (Math.random() - 0.5) * 8, this.dustAt[1], (Math.random() - 0.5) * 12, -5 - Math.random() * 6, 1.3, 3.5);
-      if (e.type === 'cast' && this.moves()) { const m = this.D(VP.LAYOUT.mould[0], VP.LAYOUT.mould[1], 0.4); for (let i = 0; i < 9; i++) this.emit('spark', m[0], m[1], (Math.random() - 0.5) * 44, -18 - Math.random() * 26, 0.8, 1); }
-      if (e.type === 'sale') { const q = this.D(22, VP.LAYOUT.roadY - 1.2, 1.2); this.texts.push({ x: Math.min(q[0], VIEW - 45), y: Math.min(q[1], this.h / s - 30), text: '+' + VP.fmt(e.pay), life: 2.2 }); }
+      if (e.type === 'cast' && this.moves()) { const cm = this.castPath().mould, m = this.D(cm[0], cm[1], 0.4); for (let i = 0; i < 9; i++) this.emit('spark', m[0], m[1], (Math.random() - 0.5) * 44, -18 - Math.random() * 26, 0.8, 1); }
+      if (e.type === 'sale') { const q = this.D(22, VP.LAYOUT.roadY - 1.2, 1.2); this.texts.push({ x: Math.min(q[0], this.wd - 45), y: Math.min(q[1], this.h / s - 30), text: '+' + VP.fmt(e.pay), life: 2.2 }); }
       if (e.type === 'built') { this.flash = { name: e.name, t: 0 }; }
       if (this.onEvent) this.onEvent(e);
     }
@@ -336,15 +366,16 @@
     this.drawLight();
     this.drawWeather(dt);
     // What was tapped is marked on the ground; a finished rebuild shines for a moment.
-    if (this.selected) { const L = VP.LAYOUT[this.selected], c = this.W(L.x + 2.2, L.y + 2.6, 0), pulse = this.moves() ? 0.6 + 0.4 * Math.sin(this.t * 4) : 0.8; g.strokeStyle = `rgba(245,196,84,${pulse})`; g.lineWidth = 2 * s; g.beginPath(); g.ellipse(c[0], c[1] + 8 * s, 62 * s, 31 * s, 0, 0, 7); g.stroke(); }
-    if (this.flash) { this.flash.t += dt / 0.9; const L = VP.LAYOUT[this.flash.name], c = this.W(L.x + 2.2, L.y + 2.6, 1); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - this.flash.t) * 0.7; g.drawImage(VP.puff('#ffe9a8'), c[0] - 90 * s, c[1] - 90 * s, 180 * s, 180 * s); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; if (this.flash.t >= 1) this.flash = null; }
+    if (this.selected) { const L = this.at(this.selected), c = this.W(L.x + 2.2, L.y + 2.6, 0), pulse = this.moves() ? 0.6 + 0.4 * Math.sin(this.t * 4) : 0.8; g.strokeStyle = `rgba(245,196,84,${pulse})`; g.lineWidth = 2 * s; g.beginPath(); g.ellipse(c[0], c[1] + 8 * s, 62 * s, 31 * s, 0, 0, 7); g.stroke(); }
+    if (this.flash) { this.flash.t += dt / 0.9; const L = this.at(this.flash.name), c = this.W(L.x + 2.2, L.y + 2.6, 1); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - this.flash.t) * 0.7; g.drawImage(VP.puff('#ffe9a8'), c[0] - 90 * s, c[1] - 90 * s, 180 * s, 180 * s); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; if (this.flash.t >= 1) this.flash = null; }
     // A machine that cannot work gets a sign over it, so the place where the line is stuck can be found at a glance.
     for (const name of ['mine', 'furnace', 'depot']) {
       const st = sim.shown(name); if (st === 'runs' || st === 'stopped') continue;
-      const L = VP.LAYOUT[name], c = this.W(L.x + 2.2, L.y + 2.4, 3.1 + this.stages()[name] * 0.35), bob = this.moves() ? Math.sin(this.t * 3) * 1.5 * s : 0;
+      const L = this.at(name), c = this.W(L.x + 2.2, L.y + 2.4, 3.1 + this.stages()[name] * 0.35 + (this.isArt(name) ? 0.9 : 0)), bob = this.moves() ? Math.sin(this.t * 3) * 1.5 * s : 0;
       g.fillStyle = 'rgba(10,31,38,.85)'; g.strokeStyle = '#ffb347'; g.lineWidth = 1.6 * s; g.beginPath(); g.arc(c[0], c[1] + bob, 9 * s, 0, 7); g.fill(); g.stroke();
       g.fillStyle = '#ffb347'; g.fillRect(c[0] - 3.6 * s, c[1] + bob - 4 * s, 2.6 * s, 8 * s); g.fillRect(c[0] + 1 * s, c[1] + bob - 4 * s, 2.6 * s, 8 * s);
     }
+    if (o.ports && this.drawPorts) this.drawPorts();
     g.font = `700 ${13 * s}px system-ui, sans-serif`; g.textAlign = 'center';
     for (let i = this.texts.length - 1; i >= 0; i--) { const t = this.texts[i]; t.life -= dt; if (t.life <= 0) { this.texts.splice(i, 1); continue; } t.y -= dt * 9; g.globalAlpha = Math.min(1, t.life); g.lineWidth = 3 * s; g.strokeStyle = 'rgba(10,30,36,.8)'; g.strokeText(t.text, t.x * s, t.y * s); g.fillStyle = '#f7c948'; g.fillText(t.text, t.x * s, t.y * s); }
     g.globalAlpha = 1;
@@ -352,7 +383,7 @@
   // Which building lies under a point of the canvas (real pixels), front ones first.
   S.hit = function (px, py) {
     for (const name of ['depot', 'furnace', 'mine']) {
-      const L = VP.LAYOUT[name], c = this.W(L.x + 2.2, L.y + 2.4, 0.9), dx = (px - c[0]) / (64 * this.s), dy = (py - c[1]) / (52 * this.s);
+      const L = this.at(name), c = this.W(L.x + 2.2, L.y + 2.4, 0.9), dx = (px - c[0]) / (64 * this.s), dy = (py - c[1]) / (52 * this.s);
       if (dx * dx + dy * dy < 1) return name;
     }
     return '';
@@ -380,7 +411,8 @@
     if (sp.back) g.drawImage(sp.back.canvas, ax - sp.back.ax, ay - sp.back.ay);
     if (name === 'depot') for (let i = 0; i < 4 + stage * 2; i++) { const p = VP.P(sp.dyn.area[0] + 0.3 + (i % 3) * 0.55, sp.dyn.area[1] + 0.4 + Math.floor(i / 3) % 3 * 0.6, 0.05); VP.drawIngot(g, ax + p[0] * s, ay + p[1] * s, s, 0, i, 1.25); }
     g.drawImage(sp.front.canvas, ax - sp.front.ax, ay - sp.front.ay);
-    if (name === 'mine') { const d = sp.dyn, p = VP.P(d.shaft[0], d.shaft[1], d.top + 0.12 + d.r * 1.15); VP.drawWheel(g, ax + p[0] * s, ay + p[1] * s, d.r * 26 * s, 0.4, d.wheelColor, s); }
+    if (name === 'mine' && sp.art) VP.art.wheels(g, ax, ay, s, 0.4);
+    else if (name === 'mine') { const d = sp.dyn, p = VP.P(d.shaft[0], d.shaft[1], d.top + 0.12 + d.r * 1.15); VP.drawWheel(g, ax + p[0] * s, ay + p[1] * s, d.r * 26 * s, 0.4, d.wheelColor, s); }
     if (name === 'furnace') { const l = sp.front.lights.find(q => q.kind === 'fire'); if (l) { const grd = g.createRadialGradient(l.x, l.y + 4, 1, l.x, l.y, 22); grd.addColorStop(0, '#fff3b0'); grd.addColorStop(0.5, '#ff9a2a'); grd.addColorStop(1, '#b23a12'); g.fillStyle = grd; g.beginPath(); l.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.fill(); } }
     const data = g.getImageData(0, 0, big.width, big.height).data; let x0 = big.width, y0 = big.height, x1 = 0, y1 = 0;
     for (let y = 0; y < big.height; y += 2) for (let x = 0; x < big.width; x += 2) if (data[(y * big.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
