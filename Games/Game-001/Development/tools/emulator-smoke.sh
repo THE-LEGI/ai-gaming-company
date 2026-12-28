@@ -31,9 +31,18 @@ tap 'Überspringen'
 sleep 1; screen
 if grep -qF 'Schritt 2 von 6' dist/ui.xml; then fail 'The introduction did not close.'; fi
 echo '2. With the movement of the picture switched on, a mine is bought.'
-# The emulator runs with the phone's animations off, and the game follows that. The check switches the movement on
-# in the menu, so everything after this runs with the moving picture.
-wait_for 'Menü'; tap 'Menü'; wait_for 'Weniger Bewegung'; tap 'Weniger Bewegung'; tap 'Schließen'
+# The game follows the phone: with the phone's animations off (as in this emulator) "Weniger Bewegung" is ticked at
+# the first start. The check takes the tick away, so everything after this runs with the moving picture.
+wait_for 'Menü'; tap 'Menü'; wait_for 'Weniger Bewegung'
+scale=$(adb shell settings get global animator_duration_scale | tr -d '\r')
+[[ $scale == 0 || $scale == 0.0 ]] && phone=ticked || phone=empty
+before=$(box_state 'Weniger Bewegung')
+[[ $before == unclear || $before == "$phone" ]] || fail "The game does not follow the phone: its animations are at \"$scale\", but \"Weniger Bewegung\" is $before."
+if [[ $before != empty ]]; then tap 'Weniger Bewegung'; sleep 1; fi
+after=$(box_state 'Weniger Bewegung')
+echo "   The phone's animations are at \"$scale\". \"Weniger Bewegung\" was $before and is $after now."
+[[ $after != ticked ]] || fail 'The movement could not be switched on.'
+tap 'Schließen'
 buy_mine
 wait_for '2 Stück'
 adb exec-out screencap -p > dist/play-factory.png
@@ -48,11 +57,9 @@ tab 'Fabrik'; wait_for '× 2'
 echo '4. The update button in the menu reaches the app.'
 wait_for 'Menü'; tap 'Menü'; wait_for 'Nach Update suchen'
 adb exec-out screencap -p > dist/play-menu.png
-python3 - <<'PY' || fail 'The movement is not switched on any more.'
-import xml.etree.ElementTree as E
-boxes = [n for n in E.parse('dist/ui.xml').iter('node') if n.get('checkable') == 'true']
-assert len(boxes) == 1 and boxes[0].get('checked') == 'false', [(n.get('text'), n.get('checked')) for n in boxes]
-PY
+still=$(box_state 'Weniger Bewegung')
+[[ $still != ticked ]] || fail 'The movement is not switched on any more.'
+echo "   \"Weniger Bewegung\" is still $still."
 tap 'Nach Update suchen'
 wait_for_any 'Kein Update' 'Suche nicht möglich'
 tap 'OK'
