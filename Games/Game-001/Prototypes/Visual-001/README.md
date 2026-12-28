@@ -4,7 +4,9 @@ An independent graphical and technical prototype. It is **not** part of the publ
 and no release pipeline with `Games/Game-001/Development/`, stores nothing on the device and is never built into the app.
 
 **Prototype 002 (painted assets for level 40): see `docs/PROTOTYPE-002.md`.** The three buildings of level 40 and two ground
-textures are painted pictures delivered by the art direction; everything else is still temporary art drawn by code.
+textures are pictures delivered by the art direction. **They failed the audit (`docs/ASSET-AUDIT-S3-trial-01.md`) and are
+TEMPORARY diagnostic art, not approved for production.** Everything else is temporary art drawn by code.
+`tools/blender/mine3d.py` is a feasibility test for 3D-rendered sprites (needs `pip install bpy`; not part of the game).
 
 **Apart from that, all artwork in this prototype is TEMPORARY ART, drawn by code.** It shows layout, production flow, animation, lighting and
 performance. It does not reach the painted quality of the concept reference (see "Comparison" in `docs/README.md`).

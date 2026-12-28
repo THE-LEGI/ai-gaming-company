@@ -1,13 +1,16 @@
 # Visual Prototype 002 – painted asset integration (S3 art trial 01)
 
+> **Correction, 2026-12-28.** The asset package was audited afterwards and is **not approved**: see
+> `ASSET-AUDIT-S3-trial-01.md`. The pictures are TEMPORARY diagnostic art. Statements below that are withdrawn are marked.
+
 Status words: **Implemented**, **Tested** (automated check or looked at on rendered pictures), **Simulated** (desktop
 imitating a phone), **Missing**, **Pending owner validation** (needs the owner's phone).
 Nothing here ran on a physical phone. The published game, its saves and its release pipeline were not touched.
 
 ## 1. Result in one paragraph
 
-The six delivered pictures are integrated for level 40 and raise the quality of the buildings to the level of the concept
-reference. All moving parts run on them. The buildings did not fit the planned connection points, so each got a local
+The six delivered pictures are integrated for level 40. ~~They raise the quality of the buildings to the level of the
+concept reference.~~ (Withdrawn: true for surface and colour only; the geometry is defective.) All moving parts run on them. The buildings did not fit the planned connection points, so each got a local
 visual adapter (section 3). Everything that is still code-drawn (trees, vehicles, crane, workers, ore, ingots, belt, rollers)
 now looks clearly simpler than the buildings; that is the largest remaining gap.
 
@@ -26,7 +29,7 @@ together), code in `src/painted.js`, pictures in `docs/screenshots/v2/`, video `
 | 5 | Pulleys, cables, cage, ore, fire, smoke, casting, stock, crane, vehicles | Implemented, see section 4. |
 | 6 | Stock between back and front layer | Implemented: back, stock clipped to `stockClip`, front. Tested empty, half, full. |
 | 7 | Miniatures from the new pictures, no frames | Implemented, tested (miniature changes with stage and with the switch). |
-| 8 | Ground textures, repetition and seams | Implemented. No seam found in the 3 × 3 repeat or in the scene. The stone rows repeat every 3.4 tiles; visible as a faint regular pattern in observation mode. Grass was too saturated next to the rest and is toned down with a 42 % colour veil. |
+| 8 | Ground textures, repetition and seams | Implemented. ~~No seam found.~~ Withdrawn: the stone texture has a visible cross-faded join (audit 2.5). The stone rows repeat every 3.4 tiles; visible as a faint regular pattern in observation mode. Grass was too saturated next to the rest and is toned down with a 42 % colour veil. |
 | 9 | Day, sunset, night, weather | Implemented, tested on pictures. |
 | 10 | Switch painted / procedural | Implemented: test menu "Gebäudebilder", or `#art=procedural` in the address. |
 
@@ -126,8 +129,8 @@ prototype 001 because the controls became lower. Phone numbers: **pending owner 
 
 ## 8. Exact requirements for the next assets
 
-See `ASSET-MANIFEST.md`, section "Delivery 2". In short: keep the connection places of trial 01 as the new standard for
-all stages; deliver light, roof and front-trim masks; deliver crane, truck, ingots, trees next.
+Withdrawn. The connection places of trial 01 are defects, not a standard. Current requirements: `ASSET-AUDIT-S3-trial-01.md`,
+sections 9 and 10.
 
 ## 9. Test on the phone (owner)
 

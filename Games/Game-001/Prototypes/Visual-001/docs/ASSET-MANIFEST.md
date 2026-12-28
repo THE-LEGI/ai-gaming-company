@@ -112,6 +112,10 @@ marked temporary instead of being forced in.
 
 # Delivery 2 – requirements after S3 art trial 01
 
+> **WITHDRAWN on 2026-12-28.** This section proposed to keep the connection places of trial 01 for all later stages. The
+> audit (`ASSET-AUDIT-S3-trial-01.md`) shows those places are defects of the pictures. Do not produce assets from this
+> section. It stays here only as a record.
+
 Trial 01 (mine_s3, furnace_s3, depot_s3_back/front, two ground tiles) is integrated. Canvas, anchor, scale, transparency
 and light direction were right. Keep all of that. What follows replaces the connection points of the table above.
 

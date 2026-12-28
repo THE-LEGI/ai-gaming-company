@@ -1,0 +1,95 @@
+{
+ "sheave1": {
+  "axle": [
+   489.2,
+   42.8
+  ],
+  "radius_tiles": 0.4
+ },
+ "sheave2": {
+  "axle": [
+   462.8,
+   56.0
+  ],
+  "radius_tiles": 0.4
+ },
+ "drum_opening": [
+  450.2,
+  340.0
+ ],
+ "shaft_collar": [
+  476.0,
+  400.7
+ ],
+ "cage_travel": {
+  "bottom": [
+   476.0,
+   400.7
+  ],
+  "top": [
+   476.0,
+   216.9
+  ],
+  "pixels_per_tile_of_height": 73.48
+ },
+ "cage_sprite_origin": [
+  476.0,
+  319.8
+ ],
+ "tip": [
+  524.0,
+  263.0
+ ],
+ "chute_end": [
+  575.0,
+  343.6
+ ],
+ "hopper_interior": [
+  584.0,
+  370.1
+ ],
+ "outlet": [
+  620.0,
+  439.6
+ ],
+ "outlet_tiles": [
+  3.9,
+  2.1,
+  0.55
+ ],
+ "rope_points": {
+  "sheave1_top": [
+   489.2,
+   13.4
+  ],
+  "sheave2_top": [
+   462.8,
+   26.6
+  ],
+  "cage_side_tangent": [
+   500.0,
+   61.4
+  ],
+  "house_side_tangent": [
+   452.0,
+   37.4
+  ]
+ },
+ "_meta": {
+  "canvas": 1024,
+  "anchor": [
+   512,
+   300
+  ],
+  "tile_px": [
+   120,
+   60
+  ],
+  "height_px_per_tile": 73.48,
+  "projection": "orthographic, 45 deg azimuth, 30 deg elevation",
+  "plot_tiles": [
+   4,
+   4
+  ]
+ }
+}

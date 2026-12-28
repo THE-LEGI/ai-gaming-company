@@ -38,6 +38,7 @@ Das Repository kann als Obsidian-Vault geöffnet werden.
 ## Dokumente / Documents
 
 - [Communication Rules](Company/AI-Rules/Communication-Rules.md)
+- [Critical Review Rules](Company/AI-Rules/Critical-Review-Rules.md)
 - [Standard Development Workflow](Company/Workflows/Standard-Development-Workflow.md)
 - [Quality Standards](Company/Workflows/Quality-Standards.md)
 - [Game-001 Endless Factory: Konzept](Games/Game-001/Concept/Concept.md)

@@ -121,7 +121,7 @@
     VP.SIM_NAMES.forEach(n => group(NAMES[n] + ' einzeln', lv.concat([['+1', '+1'], ['-1', '−1']]), () => sim.levels[n], v => { sim.setLevel(n, v === '+1' ? sim.levels[n] + 1 : v === '-1' ? sim.levels[n] - 1 : v); }));
     group('Produktion', [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch'], ['stopped', 'Gestoppt'], ['shortage', 'Erzmangel'], ['bottleneck', 'Engpass am Ofen']], () => sim.mode, set.mode);
     group('Lager', [['normal', 'Normal'], ['empty', 'Leer'], ['full', 'Voll (kein Abtransport)']], () => ui.warehouse, set.warehouse);
-    group('Gebäudebilder (nur Stufe 40)', [['painted', 'Gemalt'], ['procedural', 'Vom Programm']], () => VP.art.on ? 'painted' : 'procedural', set.art);
+    group('Gebäudebilder (nur Stufe 40, vorläufig)', [['painted', 'Gemalt'], ['procedural', 'Vom Programm']], () => VP.art.on ? 'painted' : 'procedural', set.art);
     group('Tageszeit', [['day', 'Tag'], ['sunset', 'Abend'], ['night', 'Nacht']], () => scene.opt.light, set.light);
     group('Wetter', [['clear', 'Klar'], ['rain', 'Regen'], ['snow', 'Schnee'], ['fog', 'Nebel']], () => scene.opt.weather, set.weather);
     group('Grafik', [['low', 'Niedrig'], ['standard', 'Standard'], ['high', 'Hoch']], () => scene.opt.quality, set.quality);
@@ -182,6 +182,7 @@
   buildCards(); buildMenu(); icons(); weatherIcon();
   // For pictures and measurements: settings can be given behind a # in the address, like #light=night&weather=rain&level=40
   ui.jump = true;
+  if (!/(^|[#&])(level|mine|furnace|depot)=/.test(location.hash)) set.level(40);   // open on the stage that has the delivered pictures
   new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { const val = v === 'true' ? true : v === 'false' ? false : k === 'level' ? +v : v; if (k === 'fixed') ui.fixed = true; else if (VP.SIM_NAMES.includes(k)) sim.setLevel(k, +v); else if (set[k]) set[k](val); });
   sim.build = null; ui.jump = false; mark();
   for (let i = 0; i < 900; i++) sim.step(1 / 30);   // the factory is already at work when the picture appears
