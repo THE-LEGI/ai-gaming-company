@@ -3,7 +3,7 @@
 'use strict';
 (function (root) {
   const CAP = { tub: 3.4, flight: 7, hopM: 6, hopF: 6, belt: 2.2, boot: 0.1, bucket: 2.8, mould: 3.2, table: 1.2, tong: 3.8, store: 0.05, truck: 3.6, spill: 0.05 };   // highest plausible speed per owner, tiles/s
-  const TOL = { jump: 0.03, dv: 0.15, sync: 1e-6, support: 0.002, stackXY: 0.04, stackZ: 0.002, overlap: 0.004, mass: 1e-6, bucket: 0.06, stretch: 0.03 };
+  const TOL = { jump: 0.03, dv: 0.15, sync: 1e-6, rim: 1e-6, vehicle: 0.02, slip: 0.01, support: 0.002, stackXY: 0.04, stackZ: 0.002, overlap: 0.004, mass: 1e-6, bucket: 0.06, stretch: 0.03 };
   function monitor(S) {
     const D = S.D, DT = S.DT, IH = D.ING.h, prev = new Map(), max = {}, fails = [], count = {}, contactOk = new Map(), tableTravel = { s: 0 }, truckTravel = { s: 0, x: S.truck.x };
     const z0 = S.mine.z, drum0 = S.mine.drumA, L0 = S.crane.L, cd0 = S.crane.drumA; let lastT = new Map(), pendingDv = [];
@@ -15,6 +15,31 @@
       if (it.owner === 'store') { const i = it.stack.list.indexOf(it); return i > 0 ? it.stack.list[i - 1].p[2] + IH / 2 : D.depot.floor; }
       if (it.owner === 'truck') { const l = S.truck.load.find(a => a.includes(it)), i = l.indexOf(it); return i > 0 ? l[i - 1].p[2] + IH / 2 : S.truck.bedZ() + S.truck.pitch * it.off[0]; }
       return null;
+    }
+    // Visible rotation: the rim of every drawn wheel must move exactly with what touches it. The velocity of the drawn rim follows from the
+    // one drawing rule (wheelPoint): r * da/dt * (-sin phi * u + cos phi * up). What it must equal is measured here from positions only.
+    const wp = new Map(), st0 = { z: S.mine.z, belt: S.belt.travel, el: S.elev.s, cs: S.cast_.s, cy: S.crane.y, tb: 0, F: null, R: null, motor: null, drum: null };
+    function rim() {
+      const H = D.hoist, B = D.belt, vz = (S.mine.z - st0.z) / DT, vb = (S.belt.travel - st0.belt) / DT, ve = (S.elev.s - st0.el) / DT, vc = (S.cast_.s - st0.cs) / DT, vy = (S.crane.y - st0.cy) / DT, Q = Math.PI / 2;
+      const un = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]); return [d[0] / L, 0, d[1] / L]; }, mul = (v, k) => [v[0] * k, v[1] * k, v[2] * k], ang = (p, c) => Math.atan2(p[1] - c[2], p[0] - c[0]);
+      const r1 = H.rope1, r2 = H.rope2, toDrum1 = un(r1[1], r1[0]), toSheave2 = un(r2[0], r2[1]), bphi = Math.atan2(B.n[1], B.n[0]), bt = [B.t[0], 0, B.t[1]];
+      const P = S.truck.state !== 'away' ? S.truck.pose() : null; if (P && st0.F && Math.hypot(P.F[0] - st0.F[0], P.F[1] - st0.F[1]) > 1) st0.F = st0.R = null;       // a new carrier has entered at the far end of the road
+      const vF = P && st0.F ? [(P.F[0] - st0.F[0]) / DT, (P.F[1] - st0.F[1]) / DT, 0] : null, vR = P && st0.R ? [(P.R[0] - st0.R[0]) / DT, (P.R[1] - st0.R[1]) / DT, 0] : null;
+      const want = {       // per wheel: [contact angle, expected velocity of the rim relative to the hub]
+        sheave1: [[0, [0, 0, vz]], [ang(r1[1], H.sheave1), mul(toDrum1, vz)]], sheave2: [[0, [0, 0, -vz]], [ang(r2[1], H.sheave2), mul(toSheave2, vz)]],
+        drum: [[ang(r1[0], H.drum), mul(toDrum1, vz)], [ang(r2[0], H.drum), mul(toSheave2, vz)]],
+        beltTail: [[bphi, mul(bt, vb)]], beltHead: [[bphi, mul(bt, vb)]], idler: [[bphi, mul(bt, vb)]],
+        elevHead: [[Q, [ve, 0, 0]]], elevTail: [[-Q, [-ve, 0, 0]]], castTail: [[Q, [0, vc, 0]]], castHead: [[Q, [0, vc, 0]]], roller: [[Q, [S.table.v, 0, 0]]],
+        craneWheel: [[-Q, [0, -vy, 0]]], truckFront: vF ? [[-Q, mul(vF, -1)]] : [], truckRear: vR ? [[-Q, mul(vR, -1)]] : [] };
+      let dMotor = null, dDrum = null;
+      for (const w of S.wheels()) { const a0 = wp.get(w.name); wp.set(w.name, w.a); if (a0 === undefined) continue; const om = (w.a - a0) / DT, u = [Math.cos(w.h), Math.sin(w.h)];
+        if (w.name === 'motor') dMotor = om; if (w.name === 'drum') dDrum = om;
+        for (const [phi, v] of want[w.name] || want[w.kind] || []) { const k = w.r * om, got = [-k * Math.sin(phi) * u[0], -k * Math.sin(phi) * u[1], k * Math.cos(phi)];
+          lim('visible rotation', 'rim vs contact: ' + w.kind, Math.hypot(got[0] - v[0], got[1] - v[1], got[2] - v[2]), /^truck/.test(w.kind) ? TOL.vehicle : TOL.rim, w.name); } }
+      if (dMotor !== null) lim('visible rotation', 'motor vs drum through ' + H.gearStages + ' gear stages', Math.abs(dMotor - (H.gearStages % 2 ? -1 : 1) * H.gear * dDrum) * H.drumR / H.gear, TOL.rim);
+      if (vR) { const P_ = P; lim('vehicle path', 'rear axle side slip', Math.abs(-vR[0] * Math.sin(P_.h) + vR[1] * Math.cos(P_.h)), TOL.slip); rec('steering angle, degrees', Math.abs(S.truck.steer) * 180 / Math.PI); rec('heading at standstill in the bay, degrees', S.truck.state === 'stand' ? Math.abs(S.truck.h) * 180 / Math.PI : 0); }
+      const n = S.truck.load[0].length + S.truck.load[1].length; if (n && Math.abs(S.truck.xV) > 1e-6 && S.truck.state === 'out' && S.truck.restraint < 1) fail('loading sequence', 'carrier moves with an unsecured load');
+      st0.z = S.mine.z; st0.belt = S.belt.travel; st0.el = S.elev.s; st0.cs = S.cast_.s; st0.cy = S.crane.y; st0.F = P && P.F; st0.R = P && P.R;
     }
     function check() {
       const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
@@ -42,7 +67,7 @@
           if (e.to === 'boot' && !(Math.abs(x - D.planes.B.x) < 0.02 && y > D.elev.y - 0.08 && y < D.elev.y + 0.16 && z < 0.10 + it.r + 0.01)) fail('receiving volume', 'boot took ore at ' + [x, y, z].map(v => v.toFixed(3)));
           if (e.to === 'table' && !(Math.abs(y - D.table.y) < D.table.width / 2 && Math.abs(z - D.table.z - IH / 2) < 0.01 && Math.abs(x - D.table.x0) < 0.02)) fail('receiving volume', 'table took ingot at ' + [x, y, z].map(v => v.toFixed(3)));
           if (e.to === 'store' && Math.hypot(x - it.stack.x, y - it.stack.y) > 0.09) fail('receiving volume', 'ingot ' + it.id + ' stored ' + Math.hypot(x - it.stack.x, y - it.stack.y).toFixed(3) + ' beside its place');
-          if (e.to === 'truck' && !(Math.abs(x - S.truck.x) < D.truck.len / 2 - 0.3 && Math.abs(y - D.truck.y) < D.truck.w / 2 - 0.1)) fail('receiving volume', 'truck took ingot outside its bed');
+          if (e.to === 'truck') { const l = S.truck.toLocal(x, y); if (!(l[0] > -1.5 + D.ING.lx / 2 && l[0] < 0.75 - D.ING.lx / 2 && Math.abs(l[1]) < D.truck.w / 2 - 0.1)) fail('receiving volume', 'truck took ingot outside its bed'); if (!(S.truck.prep >= 1)) fail('loading sequence', 'load set down before the carrier was braked and ready'); if (it.T > D.truck.maxLoadT + 1e-6) fail('loading sequence', 'ingot ' + it.id + ' loaded at ' + it.T.toFixed(0) + ' C, limit ' + D.truck.maxLoadT); rec('temperature at loading, C', it.T); }
           if (e.to === 'spill') fail('receiving volume', it.kind + ' ' + it.id + ' fell to the ground at ' + [x, y, z].map(v => v.toFixed(2)));
         }
         // support: nothing rests or hangs without something holding it
@@ -78,8 +103,8 @@
       lim('wheel and belt synchronisation', 'belt vs drive pulley', Math.abs(S.belt.travel - S.belt.pulleyA * D.belt.pulleyR), TOL.sync); lim('wheel and belt synchronisation', 'belt vs idlers', Math.abs(S.belt.travel - S.belt.idlerA * D.belt.idlerR), TOL.sync);
       tableTravel.s += S.table.v * DT; lim('wheel and belt synchronisation', 'table rollers vs surface speed', Math.abs(tableTravel.s - S.table.rollA * D.table.rollerR), TOL.sync);
       lim('wheel and belt synchronisation', 'elevator chain vs sprocket', Math.abs(S.elev.s - S.elev.sprocketA * D.elev.r), TOL.sync); lim('wheel and belt synchronisation', 'mould chain vs sprocket', Math.abs(S.cast_.s - S.cast_.sprocketA * D.cast.r), TOL.sync);
-      const dx = S.truck.x - truckTravel.x; if (Math.abs(dx) < 1) truckTravel.s += dx; truckTravel.x = S.truck.x; lim('wheel and belt synchronisation', 'truck wheels vs distance', Math.abs(truckTravel.s - S.truck.wheelA * D.truck.wheelR), TOL.sync);
-      for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
+      rim();
+      for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0 && it.s < D.belt.len) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
       // capacities and conservation
       if (S.hop.M.list.length > D.hopM.cap) fail('capacity', 'mine hopper over capacity'); if (S.hop.F.list.length > D.hopF.cap) fail('capacity', 'charging hopper over capacity');
       if (S.fur.solid > D.fur.capSolid + 1e-9 || S.fur.melt > D.fur.capMelt + 1e-9) fail('capacity', 'furnace over capacity'); if (S.stock() > 64) fail('capacity', 'stock over 64');

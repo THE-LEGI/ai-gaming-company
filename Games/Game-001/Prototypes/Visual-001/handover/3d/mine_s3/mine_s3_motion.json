@@ -1,0 +1,73 @@
+{
+ "poses": {
+  "0 %": [
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ],
+  "25 %": [
+   "bank gate | bank gate hinge post",
+   "gate plate | gate guide",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ],
+  "50 %": [
+   "bank gate | bank gate hinge post",
+   "gate plate | gate guide",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ],
+  "75 %": [
+   "bank gate | bank gate hinge post",
+   "gate plate | gate guide",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ],
+  "100 %": [
+   "bank gate | bank gate hinge post",
+   "gate plate | gate guide",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ]
+ },
+ "intended_contacts": {
+  "tippler cradle | tippler pivot shaft": "the cradle turns on this shaft",
+  "gate plate | gate guide": "the plate slides in its guide",
+  "tipping cylinder trunnion pin | cylinder stand": "the pin sits in the two cheeks of the stand",
+  "bank gate | bank gate hinge post": "hinge",
+  "tipping cylinder barrel | hydraulic hose": "the two hoses end on the barrel ports; the hoses are fixed in the model although the barrel swings by a few degrees"
+ },
+ "extremes": {
+  "cage at the overshoot (+0.04)": [
+   "bank gate | bank gate hinge post",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ],
+  "cage at the shaft bottom (3.25 below the bank), counterweight at the top": [
+   "bank gate | bank gate hinge post",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ],
+  "counterweight 0.04 below its lowest place": [
+   "bank gate | bank gate hinge post",
+   "tipping cylinder barrel | hydraulic hose",
+   "tipping cylinder trunnion pin | cylinder stand",
+   "tippler cradle | tippler pivot shaft"
+  ]
+ },
+ "unintended": [],
+ "cylinder_length": {
+  "barrel": 0.42,
+  "rod": 0.46,
+  "eye_to_trunnion_flat": 0.4817,
+  "eye_to_trunnion_full_tilt": 0.7776,
+  "rod_left_in_barrel_at_full_tilt": 0.1024,
+  "rod_end_above_trunnion_flat": 0.0217
+ }
+}

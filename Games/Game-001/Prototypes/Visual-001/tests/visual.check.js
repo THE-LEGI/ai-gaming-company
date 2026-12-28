@@ -47,7 +47,7 @@ const SIZES = [[320, 568], [360, 640], [360, 740], [412, 915], [412, 700], [360,
     if (width === 320 || width === 412 && height === 915) {
       await page.tap('#gear');
       const count = await page.locator('#menu .seg button').count();
-      for (let i = 0; i < count; i++) { const b = page.locator('#menu .seg button').nth(i), text = await b.textContent(); if (/zurücksetzen|Beobachtungsmodus|Bauplan/.test(text)) continue; await b.tap(); await page.waitForTimeout(140); }
+      for (let i = 0; i < count; i++) { const b = page.locator('#menu .seg button').nth(i), text = await b.textContent(); if (/zurücksetzen|Beobachtungsmodus|Bauplan|Ganze Welt/.test(text)) continue; await b.tap(); await page.waitForTimeout(140); }
       await page.tap('#menu-close');
       // Buying: money goes down, the level up; an upgrade over a threshold rebuilds the building and changes its picture.
       await page.evaluate(() => { const a = window.VPapp; a.set.simple(false); a.set.art('painted'); a.set.ports(false); a.set.numbers(false); a.set.weather('clear'); a.set.light('day'); a.set.warehouse('normal'); a.set.level(39); a.sim.build = null; a.sim.money = 1e6; a.sim.mode = 'medium'; });

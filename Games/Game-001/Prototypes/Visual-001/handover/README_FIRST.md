@@ -1,3 +1,5 @@
+> **Prototype 005 (latest):** read `REPORT_005.md` first (in the repository: `docs/PROTOTYPE-005.md`). It has the status of every section of the brief. New: `world-preview.html`, `screens-harness.html`, `demo-005-*.mp4`, `diagnostics/005/`, `diagnostics/world-check.log`, the rebuilt `3d/mine_s3/`.
+
 # Endless Factory – Visual Prototype 004 – Handover for ChatGPT
 
 Read this file first. Everything in this package follows from one mechanical design (`tools/mech/design.js`): the

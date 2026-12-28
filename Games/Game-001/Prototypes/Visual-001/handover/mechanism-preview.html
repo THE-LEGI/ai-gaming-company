@@ -59,7 +59,8 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       cage: { x: cx, y: YA, zBottom: -1.25, zBank: bank, w: 0.6, h: 0.9, overshoot: 0.04 }, counter: { x: cx, y: cwy, h: 0.7 },
       sheaveR: R, sheave1: [sx, YA, axle], sheave2: [sx, cwy, axle], drumR: Rd, drum: [drum[0], (YA + cwy) / 2, drum[1]], drumY: [YA - 0.12, cwy + 0.12],
       rope1: t1, rope2: t2,                       // [touch point on the drum, touch point on the sheave] as [x, z]; rope 1 runs at y = YA, rope 2 at y = cwy
-      gear: 12, motor: [PM[0] + 0.5, PM[1] + 1.75, drum[1]], gearbox: [PM[0] + 0.5, PM[1] + 1.95, drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
+      gear: 12, gearStages: 2,      // two reductions (3 : 1 and 4 : 1): the drum turns in the same sense as the motor, the intermediate shaft against it
+      motor: [PM[0] + 0.5, PM[1] + 1.75, drum[1]], gearbox: [PM[0] + 0.5, PM[1] + 1.95, drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
       house: { min: [PM[0] + 0.1, PM[1] + 1.5, 0], max: [PM[0] + 0.9, PM[1] + 3.2, st(km, [1.1, 1.2, 1.3, 1.5, 1.7])] },
       deckZ: deck, deckSlot: { x: [sx - R - 0.08, cx + 0.12], y: [YA - 0.1, cwy + 0.1] },
       guides: [[cx - 0.33, YA - 0.33], [cx - 0.33, YA + 0.33]], keps: { z: bank, y: [YA - 0.3, YA + 0.3] },
@@ -116,15 +117,27 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2;
     const depot = { hall: { min: [PD[0] + 0.3, PD[1] + 0.3, 0], max: [PD[0] + 4.7, PD[1] + 5.0, dWall] }, wall: dWall, ridge: dWall + st(kd, [0.9, 1.0, 1.2, 1.3, 1.4]), floor: 0.02,
       grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.25], y: [PD[1] + 1.0, PD[1] + 6.8], z: rail } };
-    const crane = { zT: rail - 0.12, tong: 0.62, clawW: 0.1, open: 0.16, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
+    const crane = { wheelR: 0.07, wheelZ: rail + 0.07, drumR: 0.08, zT: rail - 0.12, tong: 0.62, clawW: 0.1, open: 0.16, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
       bridge: { v: 1.8, acc: 1.4 }, trolley: { v: 1.6, acc: 1.4 }, hoist: { v: 1.3, acc: 2.4, creep: 0.14 }, loadFactor: 0.12, damping: 0.30, reeving: 3.0, settle: { pos: 0.012, vel: 0.03 }, tol: { xy: 0.035, z: 0.008 },
       home: [table.x1, ty] };
-    const truck = { y: 10.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
-      spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -3, xOut: 23, call: 8 };
+    // Hot-ingot carrier on a lay-by: the through lane runs at y = mainY, the loading bay at y = 10.5 under the crane runway.
+    // u is the x of the front axle; lane(u) is the path the front axle follows, the rear axle tracks behind it (see sim.js).
+    const truck = { y: 10.5, mainY: 11.9, bay: [PD[0] - 0.9, PD[0] + 5.1], blend: 6.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
+      spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -6, xOut: 28, call: 8,
+      maxLoadT: 350,            // a stack is loaded only when its hottest ingot is below this; the warehouse is the cooling step
+      prepTime: 1.4, secureTime: 1.6 };
+    const smooth = q => q <= 0 ? 0 : q >= 1 ? 1 : q * q * q * (q * (6 * q - 15) + 10), dsmooth = q => q <= 0 || q >= 1 ? 0 : 30 * q * q * (q - 1) * (q - 1);
+    truck.lane = u => { const a = truck.bay[0], b = truck.bay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
+    truck.laneSlope = u => { const a = truck.bay[0], b = truck.bay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
+    // Sense of every drawn wheel: drawn angle = sense x stored travel angle. One drawing rule for all renderers (wheelPoint below).
+    const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
     return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, cast, table, planes, depot, crane, truck,
-      ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
+      sense, site: { lat: 47.45, lon: 11.2, tz: 'Europe/Berlin', name: 'Alpental (Beispielstandort)' }, ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
   }
-  const api = { design, tangent, GRAV };
+  // The one rule for drawing a wheel: h is the horizontal direction of its plane (0: plane x-z, PI/2: plane y-z), a the drawn angle.
+  // A point of the rim: c + r (cos a * u + sin a * up) with u = (cos h, sin h, 0). Its velocity for a rate w of a is r w (-sin a * u + cos a * up).
+  const wheelPoint = (c, r, a, h) => [c[0] + r * Math.cos(a) * Math.cos(h), c[1] + r * Math.cos(a) * Math.sin(h), c[2] + r * Math.sin(a)];
+  const api = { design, tangent, GRAV, wheelPoint };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFDesign = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script><script>// Fixed-step simulation of the complete production chain. Pure JavaScript, no drawing: it runs in the browser preview and
@@ -242,7 +255,8 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       if (it.kind === 'ore') {
         if (it.plane === 'A') {
           const B = D.belt, rx = it.p[0] - B.T0[0], rz = it.p[2] - B.T0[1], s = rx * B.t[0] + rz * B.t[1], h = rx * B.n[0] + rz * B.n[1] - it.r, vn = it.v[0] * B.n[0] + it.v[2] * B.n[1];
-          if (it.dest === 'F' && s >= -0.03 && s <= B.len && h <= 0 && vn < 0) { it.s = s; it.sv = it.v[0] * B.t[0] + it.v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; own(it, 'belt'); return; }
+          if (it.dest === 'F' && s >= -0.03 && s <= B.len && h - sag(Math.max(0, s)) <= 0 && h - vn * DT > -0.012 && vn < 0) {       // it must arrive from above; a lump already below the belt line beside the head pulley is not picked up again       // contact with the belt where it really is, sag included
+            it.s = s; it.sv = it.v[0] * B.t[0] + it.v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; own(it, 'belt'); return; }
           for (const k of ['M', 'F']) { const o = D['hop' + k].open; if (z0 > o.z && it.p[2] <= o.z && it.p[0] >= o.x[0] && it.p[0] <= o.x[1]) { it.dest = null; it.rest = false; hop[k].list.push(it); own(it, 'hop' + k); return; } }
         } else if (it.plane === 'B') {
           it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.12 ? (it.still || 0) + DT : 0;
@@ -273,14 +287,22 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     function beltPoint(s, up) { const B = D.belt; return [B.T0[0] + B.t[0] * s + B.n[0] * up, D.YA, B.T0[1] + B.t[1] * s + B.n[1] * up]; }
     function sag(s) { const B = D.belt, x = (s / B.idlerPitch) % 1; return s <= 0 || s >= B.len ? 0 : -0.016 * x * (1 - x); }
     function stepBelt() {
-      const B = D.belt, target = S.hold ? 0 : B.speed[opt.speed], v0 = bl.v; bl.v += clamp(target - bl.v, -B.brake * DT, B.acc * DT); bl.vA = (bl.v - v0) / DT;
+      const B = D.belt, target = S.hold ? 0 : B.speed[opt.speed], v0 = bl.v, eH = beltPoint(B.len, 0), headC = [eH[0] - B.n[0] * B.pulleyR, eH[2] - B.n[1] * B.pulleyR]; bl.v += clamp(target - bl.v, -B.brake * DT, B.acc * DT); bl.vA = (bl.v - v0) / DT;
       bl.travel += bl.v * DT; bl.pulleyA += bl.v * DT / B.pulleyR; bl.idlerA += bl.v * DT / B.idlerR;
       for (const it of by('belt')) {
         const prev = it.p;
         if (it.h > 0 || it.hv !== 0) { it.hv -= G * B.t[0] * DT; it.h += it.hv * DT; if (it.h <= 0) { it.h = 0; it.hv = it.hv < -0.35 ? -0.25 * it.hv : 0; } }
+        if (it.s >= B.len && it.h === 0) {
+          // On the head pulley the lump rides round with the belt until its weight no longer presses it on (discharge of a slow belt):
+          // normal force N = g sin(phi) - v^2 / R, friction up to mu N, gravity along the arc g cos(phi); phi is the angle of the contact normal.
+          const R = B.pulleyR + it.r, phiN = Math.atan2(B.n[1], B.n[0]), phi = phiN - (it.s - B.len) / R, N = G * Math.sin(phi) - it.sv * it.sv / R, c = [headC[0], headC[1]];
+          if (N <= 0 || phi < 0.2) { it.v = [it.sv * Math.sin(phi), 0, -it.sv * Math.cos(phi)]; it.w = 0; own(it, 'flight'); continue; }
+          const ga = G * Math.cos(phi) * DT, f = clamp(bl.v - it.sv - ga, -B.mu * N * DT, B.mu * N * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += ga + f; it.s += it.sv * DT;
+          const ph2 = phiN - (it.s - B.len) / R; it.p = [c[0] + R * Math.cos(ph2), B.y, c[1] + R * Math.sin(ph2)]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; continue;
+        }
         if (it.h === 0) { const dv = clamp(bl.v - it.sv, -B.mu * G * B.t[0] * DT, B.mu * G * B.t[0] * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += dv; } else it.sv -= G * B.t[1] * DT;
         it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
-        if (it.s >= B.len) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
+        if (it.s >= B.len && it.h > 0) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
       }
     }
     // ------------------------------------------------------------------ bucket elevator
@@ -386,12 +408,16 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     const clawP = () => { const h = hookP(); return [h[0], h[1], h[2] - CR.tong]; };
     S.crane.hook = hookP; S.crane.claw = clawP;
     const bottomOf = it => it.p[2] - IH / 2, steady = () => Math.abs(cr.L * cr.thx) < CR.settle.pos && Math.abs(cr.L * cr.thy) < CR.settle.pos && Math.abs(cr.L * cr.thxV) < CR.settle.vel && Math.abs(cr.L * cr.thyV) < CR.settle.vel;
+    // full stacks that have cooled below the loading limit of the carrier, coolest first (the warehouse is the cooling step before transport)
+    const hottest = s => s.list.reduce((a, i) => Math.max(a, i.T), 0);
+    const coolStacks = () => st.stacks.filter(s => s.list.length === GR.layers && !s.busy && (F.hotLoad || hottest(s) <= D.truck.maxLoadT)).sort((a, b) => hottest(a) - hottest(b));
+    S.coolStacks = coolStacks;
     function pickJob() {
       const tr = S.truck;
-      if (tr.state === 'stand') { const place = tr.load.findIndex(l => !l.length), full = st.stacks.filter(s => s.list.length === GR.layers).pop();
+      if (tr.state === 'stand' && tr.prep >= 1) { const place = tr.load.findIndex(l => !l.length), full = coolStacks()[0];
         if (place >= 0 && full) { full.busy = true; return { kind: 'load', stack: full, place, ids: full.list.slice() }; } }
       const it = by('table').find(i => i.atEnd), free = st.stacks.find(s => s.list.length < GR.layers && !s.busy);
-      if (it && free && !(tr.state === 'stand' && st.stacks.some(s => s.list.length === GR.layers) && tr.load.some(l => !l.length))) return { kind: 'store', stack: free, ids: [it] };
+      if (it && free && !(tr.state === 'stand' && coolStacks().length && tr.load.some(l => !l.length))) return { kind: 'store', stack: free, ids: [it] };
       return null;
     }
     function stepCrane() {
@@ -404,7 +430,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       const follow = z => { const L = (CR.zT - CR.tong - z) / (Math.cos(cr.thx) * Math.cos(cr.thy)); cr.LV = (L - cr.L) / DT; cr.LA = 0; cr.L = L; };
       const J = cr.job;
       const srcXY = () => J.kind === 'store' ? [J.ids[0].p[0], J.ids[0].p[1]] : [J.ids[0].p[0], J.ids[0].p[1]];
-      const dstXY = () => J.kind === 'store' ? [J.stack.x + (F.stackOffset && J.stack.list.length ? 0.09 : 0), J.stack.y] : [tr.x + D.truck.places[J.place], D.truck.y];
+      const dstXY = () => J.kind === 'store' ? [J.stack.x + (F.stackOffset && J.stack.list.length ? 0.09 : 0), J.stack.y] : tr.toWorld(D.truck.places[J.place], 0);
       const dstSupport = () => J.kind === 'store' ? (J.stack.list.length ? J.stack.list[J.stack.list.length - 1].p[2] + IH / 2 : D.depot.floor) : S.truck.bedZ();
       switch (cr.ph) {
         case 'idle': stay(); hoist(CR.travelClaw); cr.grip = Math.max(0, cr.grip - DT * 3); if (!S.hold && steady()) { cr.job = pickJob(); if (cr.job) { cr.ph = 'toSrc'; cr.tries = 0; } } break;
@@ -428,7 +454,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
         case 'transfer': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.tension = Math.max(0, cr.tension - DT / 0.25);
           if (cr.tension <= 0) {       // step 16: release. The load now belongs to the surface it stands on.
             if (J.kind === 'store') { cr.load.forEach(it => { it.v = [0, 0, 0]; it.stack = J.stack; own(it, 'store'); J.stack.list.push(it); }); }
-            else { tr.load[J.place] = cr.load.slice(); cr.load.forEach(it => { it.off = [it.p[0] - tr.x, it.p[1] - D.truck.y, it.p[2] - tr.bedZ()]; own(it, 'truck'); }); J.stack.busy = false; }
+            else { tr.load[J.place] = cr.load.slice(); cr.load.forEach(it => { const l = tr.toLocal(it.p[0], it.p[1]); it.off = [l[0], l[1], it.p[2] - tr.bedZ()]; own(it, 'truck'); }); J.stack.busy = false; }
             ev('release', { ids: cr.load.map(i => i.id), kind: J.kind }); cr.load = []; cr.ph = 'open'; } break;
         case 'open': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.grip = Math.max(0, cr.grip - DT / 0.3); if (cr.grip <= 0) cr.ph = 'retract'; break;
         case 'retract': stay(); if (hoist(CR.travelClaw)) { cr.ph = 'idle'; cr.job = null; } break;
@@ -438,26 +464,40 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       const w2 = G / cr.L * CR.reeving, w = Math.sqrt(w2);       // CR.reeving: the four ropes are spread (anti-sway reeving), which stiffens the pendulum
       cr.thxV += (-w2 * Math.sin(cr.thx) - cr.xA / cr.L * Math.cos(cr.thx) - 2 * CR.damping * w * cr.thxV) * DT; cr.thx += cr.thxV * DT;
       cr.thyV += (-w2 * Math.sin(cr.thy) - cr.yA / cr.L * Math.cos(cr.thy) - 2 * CR.damping * w * cr.thyV) * DT; cr.thy += cr.thyV * DT;
-      cr.drumA += (cr.L - L0) / 0.08; cr.wheelA += (cr.y - y0) / 0.07;
+      cr.drumA += (cr.L - L0) / CR.drumR; cr.wheelA += (cr.y - y0) / (F.bridgeR ? 0.045 : CR.wheelR);
       if (cr.load.length) { const c = clawP(); cr.load.forEach(it => { const prev = it.p; it.p = [c[0] + it.off[0], c[1] + it.off[1], c[2] + it.off[2]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }); }
     }
     // ------------------------------------------------------------------ truck
-    const TK = D.truck, tr = S.truck = { state: 'away', x: TK.xIn, xV: 0, xA: 0, wheelA: 0, sz: 0, szV: 0, pitch: 0, load: [[], []], timer: 0, brakeLight: false, trips: 0 };
+    // The front axle follows the lane (through lane -> lay-by -> through lane); the rear axle is dragged behind it without side slip,
+    // which gives the heading, the steering angle and the off-tracking of the rear wheels.
+    const TK = D.truck, WB = TK.axles[1] - TK.axles[0];
+    const tr = S.truck = { state: 'away', x: TK.xIn, xV: 0, xA: 0, h: 0, steer: 0, wheelA: 0, wheelRA: 0, sz: 0, szV: 0, pitch: 0, load: [[], []], timer: 0, brakeLight: false, trips: 0, prep: 0, restraint: 0, signal: 'red', indicator: 0, speed: 0 };
     tr.bedZ = () => TK.bedZ - tr.sz;
+    tr.pose = () => { const u = tr.x + TK.axles[1], c = Math.cos(tr.h), s = Math.sin(tr.h), Fp = [u, TK.lane(u)], R = [Fp[0] - WB * c, Fp[1] - WB * s]; return { F: Fp, R, B: [R[0] - TK.axles[0] * c, R[1] - TK.axles[0] * s], h: tr.h, psi: Math.atan(TK.laneSlope(u)), steer: tr.steer }; };
+    tr.toWorld = (ox, oy) => { const P = tr.pose(), c = Math.cos(P.h), s = Math.sin(P.h); return [P.B[0] + ox * c - oy * s, P.B[1] + ox * s + oy * c]; };
+    tr.toLocal = (x, y) => { const P = tr.pose(), c = Math.cos(P.h), s = Math.sin(P.h), dx = x - P.B[0], dy = y - P.B[1]; return [dx * c + dy * s, -dx * s + dy * c]; };
     function stepTruck() {
-      if (tr.state === 'gone') { const ids = tr.load[0].concat(tr.load[1]); ids.forEach(it => { own(it, 'sold'); S.items.splice(S.items.indexOf(it), 1); }); S.sold += ids.length; ev('sale', { n: ids.length, units: ids.reduce((a, i) => a + i.units, 0) }); tr.load = [[], []]; tr.state = 'away'; tr.trips++; tr.x = TK.xIn; }
-      const n = tr.load[0].length + tr.load[1].length, x0 = tr.x, lf = TK.mass / (TK.mass + n * TK.ingotMass);
-      if (tr.state === 'away') { tr.xV = 0; tr.xA = 0; if (!S.hold && opt.trucks && st.stacks.filter(s => s.list.length === GR.layers).length * GR.layers >= TK.call) { tr.state = 'in'; tr.x = TK.xIn; } }
+      if (tr.state === 'gone') { const ids = tr.load[0].concat(tr.load[1]); ids.forEach(it => { own(it, 'sold'); S.items.splice(S.items.indexOf(it), 1); }); S.sold += ids.length; ev('sale', { n: ids.length, units: ids.reduce((a, i) => a + i.units, 0) }); tr.load = [[], []]; tr.state = 'away'; tr.trips++; tr.x = TK.xIn; tr.h = 0; tr.steer = 0; tr.prep = 0; tr.restraint = 0; }
+      const n = tr.load[0].length + tr.load[1].length, x0 = tr.x, lf = TK.mass / (TK.mass + n * TK.ingotMass), P0 = tr.pose();
+      if (tr.state === 'away') { tr.xV = 0; tr.xA = 0; if (!S.hold && opt.trucks && coolStacks().length * GR.layers >= TK.call) { tr.state = 'in'; tr.x = TK.xIn; tr.h = 0; } }
       else if (tr.state === 'in') { if (drive(tr, 'x', TK.stopX, TK.vmax, TK.acc, TK.brake)) { tr.state = 'stand'; tr.timer = 0.6; } }
-      else if (tr.state === 'stand') { drive(tr, 'x', TK.stopX, 1, TK.brake); const clear = cr.ph === 'idle' || (cr.job && cr.job.kind !== 'load') || (cr.ph === 'retract' && clawP()[2] > tr.bedZ() + 4 * IH + 0.1);
-        if (!S.hold && (n === 2 * GR.layers || !opt.trucks && n > 0 && false) && clear) { tr.timer -= DT; if (tr.timer <= 0) tr.state = 'out'; } }
+      else if (tr.state === 'stand') { drive(tr, 'x', TK.stopX, 1, TK.brake); if (!S.hold && Math.abs(tr.xV) < 1e-9) tr.prep = Math.min(1, tr.prep + DT / TK.prepTime);       // parking brake on, wheel chocks down, bed stanchions checked
+        const clear = cr.ph === 'idle' || (cr.job && cr.job.kind !== 'load') || (cr.ph === 'retract' && clawP()[2] > tr.bedZ() + 4 * IH + 0.1);
+        if (!S.hold && n === 2 * GR.layers && clear) { if (F.noRestraint) tr.restraint = 0; else tr.restraint = Math.min(1, tr.restraint + DT / TK.secureTime);       // the chain binder bar closes over both stacks
+          if (tr.restraint >= 1 || F.noRestraint) { tr.timer -= DT; if (tr.timer <= 0) tr.state = 'out'; } } }
       else if (tr.state === 'out') { if (drive(tr, 'x', TK.xOut, TK.vmax, TK.accLoaded * lf / (TK.mass / (TK.mass + 8 * TK.ingotMass)), TK.brake)) tr.state = 'gone'; }
-      tr.wheelA += (tr.x - x0) / TK.wheelR; tr.brakeLight = tr.xA < -0.15 || (tr.state === 'stand');
+      // steering geometry for the distance just driven
+      { const u0 = x0 + TK.axles[1], u1 = tr.x + TK.axles[1], dsF = Math.sign(u1 - u0) * Math.hypot(u1 - u0, TK.lane(u1) - TK.lane(u0)), psi = Math.atan(TK.laneSlope((u0 + u1) / 2));
+        tr.h += Math.sin(psi - tr.h) / WB * dsF; const P1 = tr.pose(); tr.steer = P1.psi - tr.h; const dsR = (P1.R[0] - P0.R[0]) * Math.cos(tr.h) + (P1.R[1] - P0.R[1]) * Math.sin(tr.h);
+        tr.wheelA += dsF / TK.wheelR; tr.wheelRA += dsR / TK.wheelR; tr.speed = dsF / DT; }
+      tr.brakeLight = tr.xA < -0.15 || (tr.state === 'stand');
+      tr.signal = tr.state === 'stand' ? (tr.restraint >= 1 ? 'green' : tr.prep >= 1 ? 'yellow' : 'red') : tr.state === 'out' ? 'green' : 'red';
+      tr.indicator = Math.abs(tr.steer) > 0.02 || (tr.state === 'out' && tr.x < TK.bay[1]) ? (tr.state === 'in' ? -1 : 1) : 0;
       // suspension: spring and damper; static deflection grows with the load, including the share the crane has already set down
       const part = cr.job && cr.job.kind === 'load' && (cr.ph === 'transfer') ? cr.load.length * (1 - cr.tension) : 0, w0 = 2 * Math.PI * TK.spring.hz;
       tr.szV += (-w0 * w0 * (tr.sz - TK.spring.perIngot * (n + part)) - 2 * TK.spring.damping * w0 * tr.szV) * DT; tr.sz += tr.szV * DT;
       tr.pitch += (-TK.pitchPerAcc * tr.xA - tr.pitch) * Math.min(1, 6 * DT);
-      for (const it of by('truck')) { const prev = it.p; it.p = [tr.x + it.off[0], TK.y + it.off[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; }
+      for (const it of by('truck')) { const prev = it.p, w = tr.toWorld(it.off[0], it.off[1]); it.p = [w[0], w[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }
     }
     // ------------------------------------------------------------------ cooling: every ingot, whoever holds it
     function stepCooling() {
@@ -465,8 +505,26 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
         const k = it.owner === 'mould' ? (cs.spray > 0.5 && it.p[1] > C.spray[0] && it.p[1] < C.spray[1] ? D.cool.spray : D.cool.mould) : D.cool.air; it.T += -k * (it.T - D.ambient) * DT; }
     }
     // ------------------------------------------------------------------ shared environment (interface; see ENVIRONMENT.md)
-    S.env = { wind: { dir: 0.6, speed: 0.4, gust: 0 }, ambient: D.ambient, rain: 0, snow: 0, wetness: 0, cloud: 0.3, dark: 0, time: 0 };
-    function stepEnv() { const e = S.env; e.time += DT; e.wind.gust = 0.25 * Math.sin(e.time * 0.37) + 0.15 * Math.sin(e.time * 1.13 + 1); }
+    // simSeconds is the machine clock only. Civil time, solar time and weather live in world/env.js and are written into S.env by the page;
+    // the simulation reads ambient temperature and wind from it and never treats simSeconds as a time of day.
+    S.env = { simSeconds: 0, wind: { dir: 0.6, speed: 0.4, gust: 0 }, ambient: D.ambient, rain: 0, snow: 0, wetness: 0, cloud: 0.3, dark: 0 };
+    function stepEnv() { const e = S.env; e.simSeconds += DT; e.wind.gust = 0.25 * Math.sin(e.simSeconds * 0.37) + 0.15 * Math.sin(e.simSeconds * 1.13 + 1); }
+    // Every wheel that is drawn, with the angle to draw it at (EFDesign.wheelPoint). Renderers use this list; the monitor checks it against
+    // the velocity of whatever touches the rim.
+    S.wheels = () => { const sn = D.sense, m = S.mine, H = D.hoist, B = D.belt, E = D.elev, C = D.cast, T = D.table, CRd = D.crane, Rw = D.depot.runway, out = [], Q = Math.PI / 2;
+      const add = (name, kind, c, r, a, h, extra) => out.push(Object.assign({ name, kind, c, r, a: sn[kind] * a, h }, extra));
+      add('sheave1', 'sheave1', H.sheave1, H.sheaveR, m.sheaveA * (F.drawSign ? -1 : 1), 0); add('sheave2', 'sheave2', H.sheave2, H.sheaveR, m.sheave2A, 0);
+      add('drum', 'drum', H.drum, H.drumR, m.drumA, 0); add('motor', 'motor', H.motor, 0.08, m.motorA, 0); add('brake', 'brake', H.brake, 0.24, m.drumA, 0);
+      const A = beltPoint(0, 0), Eh = beltPoint(B.len, 0);
+      add('beltTail', 'pulley', [A[0] - B.n[0] * B.pulleyR, B.y, A[2] - B.n[1] * B.pulleyR], B.pulleyR, S.belt.pulleyA, 0); add('beltHead', 'pulley', [Eh[0] - B.n[0] * B.pulleyR, B.y, Eh[2] - B.n[1] * B.pulleyR], B.pulleyR, S.belt.pulleyA, 0);
+      for (let s = B.idlerPitch, i = 0; s < B.len - 0.05; s += B.idlerPitch, i++) { const q = beltPoint(s, -B.idlerR); add('idler' + i, 'idler', [q[0], B.y, q[2]], B.idlerR, S.belt.idlerA, 0); }
+      add('elevHead', 'elevHead', [E.x, E.y, E.zHead], E.r, S.elev.sprocketA, 0); add('elevTail', 'elevTail', [E.x, E.y, E.zTail], E.r, S.elev.sprocketA, 0);
+      add('castTail', 'castTail', [C.x, C.y0, C.z - C.r], C.r, S.cast_.sprocketA, Q); add('castHead', 'castHead', [C.x, C.y1, C.z - C.r], C.r, S.cast_.sprocketA, Q);
+      for (let x = T.x0 - 0.25, i = 0; x <= T.x1 + 0.27; x += T.rollerPitch, i++) add('roller' + i, 'roller', [x, T.y, T.z - T.rollerR], T.rollerR, S.table.rollA, 0);
+      for (let i = 0; i < 2; i++) for (const o of [-0.1, 0.1]) add('craneWheel' + i + (o > 0 ? 'b' : 'a'), 'craneWheel', [Rw.x[i], S.crane.y + o, CRd.wheelZ], CRd.wheelR, S.crane.wheelA, Q);
+      add('craneDrum', 'craneDrum', [S.crane.x, S.crane.y + 0.16, CRd.zT + 0.06], CRd.drumR, S.crane.drumA, Q);
+      if (S.truck.state !== 'away') { const P = S.truck.pose(), TKd = D.truck; add('truckFront', 'truckFront', [P.F[0], P.F[1], TKd.wheelR], TKd.wheelR, S.truck.wheelA, P.psi); add('truckRear', 'truckRear', [P.R[0], P.R[1], TKd.wheelR], TKd.wheelR, S.truck.wheelRA, P.h); }
+      return out; };
     function step() {
       S.ev.length = 0; S.hold = !!opt.stop;
       stepMine(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it);
@@ -489,7 +547,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
 'use strict';
 (function (root) {
   const CAP = { tub: 3.4, flight: 7, hopM: 6, hopF: 6, belt: 2.2, boot: 0.1, bucket: 2.8, mould: 3.2, table: 1.2, tong: 3.8, store: 0.05, truck: 3.6, spill: 0.05 };   // highest plausible speed per owner, tiles/s
-  const TOL = { jump: 0.03, dv: 0.15, sync: 1e-6, support: 0.002, stackXY: 0.04, stackZ: 0.002, overlap: 0.004, mass: 1e-6, bucket: 0.06, stretch: 0.03 };
+  const TOL = { jump: 0.03, dv: 0.15, sync: 1e-6, rim: 1e-6, vehicle: 0.02, slip: 0.01, support: 0.002, stackXY: 0.04, stackZ: 0.002, overlap: 0.004, mass: 1e-6, bucket: 0.06, stretch: 0.03 };
   function monitor(S) {
     const D = S.D, DT = S.DT, IH = D.ING.h, prev = new Map(), max = {}, fails = [], count = {}, contactOk = new Map(), tableTravel = { s: 0 }, truckTravel = { s: 0, x: S.truck.x };
     const z0 = S.mine.z, drum0 = S.mine.drumA, L0 = S.crane.L, cd0 = S.crane.drumA; let lastT = new Map(), pendingDv = [];
@@ -501,6 +559,31 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       if (it.owner === 'store') { const i = it.stack.list.indexOf(it); return i > 0 ? it.stack.list[i - 1].p[2] + IH / 2 : D.depot.floor; }
       if (it.owner === 'truck') { const l = S.truck.load.find(a => a.includes(it)), i = l.indexOf(it); return i > 0 ? l[i - 1].p[2] + IH / 2 : S.truck.bedZ() + S.truck.pitch * it.off[0]; }
       return null;
+    }
+    // Visible rotation: the rim of every drawn wheel must move exactly with what touches it. The velocity of the drawn rim follows from the
+    // one drawing rule (wheelPoint): r * da/dt * (-sin phi * u + cos phi * up). What it must equal is measured here from positions only.
+    const wp = new Map(), st0 = { z: S.mine.z, belt: S.belt.travel, el: S.elev.s, cs: S.cast_.s, cy: S.crane.y, tb: 0, F: null, R: null, motor: null, drum: null };
+    function rim() {
+      const H = D.hoist, B = D.belt, vz = (S.mine.z - st0.z) / DT, vb = (S.belt.travel - st0.belt) / DT, ve = (S.elev.s - st0.el) / DT, vc = (S.cast_.s - st0.cs) / DT, vy = (S.crane.y - st0.cy) / DT, Q = Math.PI / 2;
+      const un = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]); return [d[0] / L, 0, d[1] / L]; }, mul = (v, k) => [v[0] * k, v[1] * k, v[2] * k], ang = (p, c) => Math.atan2(p[1] - c[2], p[0] - c[0]);
+      const r1 = H.rope1, r2 = H.rope2, toDrum1 = un(r1[1], r1[0]), toSheave2 = un(r2[0], r2[1]), bphi = Math.atan2(B.n[1], B.n[0]), bt = [B.t[0], 0, B.t[1]];
+      const P = S.truck.state !== 'away' ? S.truck.pose() : null; if (P && st0.F && Math.hypot(P.F[0] - st0.F[0], P.F[1] - st0.F[1]) > 1) st0.F = st0.R = null;       // a new carrier has entered at the far end of the road
+      const vF = P && st0.F ? [(P.F[0] - st0.F[0]) / DT, (P.F[1] - st0.F[1]) / DT, 0] : null, vR = P && st0.R ? [(P.R[0] - st0.R[0]) / DT, (P.R[1] - st0.R[1]) / DT, 0] : null;
+      const want = {       // per wheel: [contact angle, expected velocity of the rim relative to the hub]
+        sheave1: [[0, [0, 0, vz]], [ang(r1[1], H.sheave1), mul(toDrum1, vz)]], sheave2: [[0, [0, 0, -vz]], [ang(r2[1], H.sheave2), mul(toSheave2, vz)]],
+        drum: [[ang(r1[0], H.drum), mul(toDrum1, vz)], [ang(r2[0], H.drum), mul(toSheave2, vz)]],
+        beltTail: [[bphi, mul(bt, vb)]], beltHead: [[bphi, mul(bt, vb)]], idler: [[bphi, mul(bt, vb)]],
+        elevHead: [[Q, [ve, 0, 0]]], elevTail: [[-Q, [-ve, 0, 0]]], castTail: [[Q, [0, vc, 0]]], castHead: [[Q, [0, vc, 0]]], roller: [[Q, [S.table.v, 0, 0]]],
+        craneWheel: [[-Q, [0, -vy, 0]]], truckFront: vF ? [[-Q, mul(vF, -1)]] : [], truckRear: vR ? [[-Q, mul(vR, -1)]] : [] };
+      let dMotor = null, dDrum = null;
+      for (const w of S.wheels()) { const a0 = wp.get(w.name); wp.set(w.name, w.a); if (a0 === undefined) continue; const om = (w.a - a0) / DT, u = [Math.cos(w.h), Math.sin(w.h)];
+        if (w.name === 'motor') dMotor = om; if (w.name === 'drum') dDrum = om;
+        for (const [phi, v] of want[w.name] || want[w.kind] || []) { const k = w.r * om, got = [-k * Math.sin(phi) * u[0], -k * Math.sin(phi) * u[1], k * Math.cos(phi)];
+          lim('visible rotation', 'rim vs contact: ' + w.kind, Math.hypot(got[0] - v[0], got[1] - v[1], got[2] - v[2]), /^truck/.test(w.kind) ? TOL.vehicle : TOL.rim, w.name); } }
+      if (dMotor !== null) lim('visible rotation', 'motor vs drum through ' + H.gearStages + ' gear stages', Math.abs(dMotor - (H.gearStages % 2 ? -1 : 1) * H.gear * dDrum) * H.drumR / H.gear, TOL.rim);
+      if (vR) { const P_ = P; lim('vehicle path', 'rear axle side slip', Math.abs(-vR[0] * Math.sin(P_.h) + vR[1] * Math.cos(P_.h)), TOL.slip); rec('steering angle, degrees', Math.abs(S.truck.steer) * 180 / Math.PI); rec('heading at standstill in the bay, degrees', S.truck.state === 'stand' ? Math.abs(S.truck.h) * 180 / Math.PI : 0); }
+      const n = S.truck.load[0].length + S.truck.load[1].length; if (n && Math.abs(S.truck.xV) > 1e-6 && S.truck.state === 'out' && S.truck.restraint < 1) fail('loading sequence', 'carrier moves with an unsecured load');
+      st0.z = S.mine.z; st0.belt = S.belt.travel; st0.el = S.elev.s; st0.cs = S.cast_.s; st0.cy = S.crane.y; st0.F = P && P.F; st0.R = P && P.R;
     }
     function check() {
       const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
@@ -528,7 +611,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
           if (e.to === 'boot' && !(Math.abs(x - D.planes.B.x) < 0.02 && y > D.elev.y - 0.08 && y < D.elev.y + 0.16 && z < 0.10 + it.r + 0.01)) fail('receiving volume', 'boot took ore at ' + [x, y, z].map(v => v.toFixed(3)));
           if (e.to === 'table' && !(Math.abs(y - D.table.y) < D.table.width / 2 && Math.abs(z - D.table.z - IH / 2) < 0.01 && Math.abs(x - D.table.x0) < 0.02)) fail('receiving volume', 'table took ingot at ' + [x, y, z].map(v => v.toFixed(3)));
           if (e.to === 'store' && Math.hypot(x - it.stack.x, y - it.stack.y) > 0.09) fail('receiving volume', 'ingot ' + it.id + ' stored ' + Math.hypot(x - it.stack.x, y - it.stack.y).toFixed(3) + ' beside its place');
-          if (e.to === 'truck' && !(Math.abs(x - S.truck.x) < D.truck.len / 2 - 0.3 && Math.abs(y - D.truck.y) < D.truck.w / 2 - 0.1)) fail('receiving volume', 'truck took ingot outside its bed');
+          if (e.to === 'truck') { const l = S.truck.toLocal(x, y); if (!(l[0] > -1.5 + D.ING.lx / 2 && l[0] < 0.75 - D.ING.lx / 2 && Math.abs(l[1]) < D.truck.w / 2 - 0.1)) fail('receiving volume', 'truck took ingot outside its bed'); if (!(S.truck.prep >= 1)) fail('loading sequence', 'load set down before the carrier was braked and ready'); if (it.T > D.truck.maxLoadT + 1e-6) fail('loading sequence', 'ingot ' + it.id + ' loaded at ' + it.T.toFixed(0) + ' C, limit ' + D.truck.maxLoadT); rec('temperature at loading, C', it.T); }
           if (e.to === 'spill') fail('receiving volume', it.kind + ' ' + it.id + ' fell to the ground at ' + [x, y, z].map(v => v.toFixed(2)));
         }
         // support: nothing rests or hangs without something holding it
@@ -564,8 +647,8 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       lim('wheel and belt synchronisation', 'belt vs drive pulley', Math.abs(S.belt.travel - S.belt.pulleyA * D.belt.pulleyR), TOL.sync); lim('wheel and belt synchronisation', 'belt vs idlers', Math.abs(S.belt.travel - S.belt.idlerA * D.belt.idlerR), TOL.sync);
       tableTravel.s += S.table.v * DT; lim('wheel and belt synchronisation', 'table rollers vs surface speed', Math.abs(tableTravel.s - S.table.rollA * D.table.rollerR), TOL.sync);
       lim('wheel and belt synchronisation', 'elevator chain vs sprocket', Math.abs(S.elev.s - S.elev.sprocketA * D.elev.r), TOL.sync); lim('wheel and belt synchronisation', 'mould chain vs sprocket', Math.abs(S.cast_.s - S.cast_.sprocketA * D.cast.r), TOL.sync);
-      const dx = S.truck.x - truckTravel.x; if (Math.abs(dx) < 1) truckTravel.s += dx; truckTravel.x = S.truck.x; lim('wheel and belt synchronisation', 'truck wheels vs distance', Math.abs(truckTravel.s - S.truck.wheelA * D.truck.wheelR), TOL.sync);
-      for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
+      rim();
+      for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0 && it.s < D.belt.len) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
       // capacities and conservation
       if (S.hop.M.list.length > D.hopM.cap) fail('capacity', 'mine hopper over capacity'); if (S.hop.F.list.length > D.hopF.cap) fail('capacity', 'charging hopper over capacity');
       if (S.fur.solid > D.fur.capSolid + 1e-9 || S.fur.melt > D.fur.capMelt + 1e-9) fail('capacity', 'furnace over capacity'); if (S.stock() > 64) fail('capacity', 'stock over 64');
@@ -577,6 +660,157 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
   }
   const api = { monitor, TOL, CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMonitor = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>// Drawing of the machines from the state of the simulation. One geometry for every view: the blueprint (test mode) uses the wire pen
+// defined here; the world view (art mode) replaces the pen functions (pen.L, pen.fill, pen.box, pen.wheel, ...) with solid, lit ones.
+// Wheels are always drawn by EFDesign.wheelPoint at the angles S.wheels() gives.
+'use strict';
+(function (root) {
+  function create(h) {
+  const g = h.g, P = h.P, TAU = Math.PI * 2, EFDesign = h.design, pen = {}, WA = {}; let S, D, sc = 1;
+  const L = (a, b, c, d) => pen.L(a, b, c, d), fill = (a, b) => pen.fill(a, b), box = (a, b, c, d, e) => pen.box(a, b, c, d, e), wheel = (a, b, c, d, e, f, i) => pen.wheel(a, b, c, d, e, f, i), disc = (a, b, c) => pen.disc(a, b, c), lump = it => pen.lump(it), ingot = it => pen.ingot(it), hopper = (a, b) => pen.hopper(a, b);
+  pen.L = (pts, col, w, close) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (close) g.closePath(); g.strokeStyle = col; g.lineWidth = (w || 1) * Math.max(1, Math.min(2.4, sc * 1.3)); g.stroke(); };
+  pen.fill = (pts, col) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = col; g.fill(); };
+  pen.box = function (a, b, col, w, f) { const c = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
+    if (f) { fill([c[4], c[5], c[6], c[7]], f); fill([c[1], c[2], c[6], c[5]], f); fill([c[3], c[2], c[6], c[7]], f); }
+    L([c[4], c[5], c[6], c[7]], col, w, true); L([c[1], c[2], c[3]], col, w); L([c[1], c[5]], col, w); L([c[2], c[6]], col, w); L([c[3], c[7]], col, w); if (!f) { L([c[0], c[1]], col, w * 0.5); L([c[0], c[3]], col, w * 0.5); L([c[0], c[4]], col, w * 0.5); } }
+  // wheel in a vertical plane: axis 'y' = plane x-z (axle along y), axis 'x' = plane y-z
+  // Every wheel is drawn by the one rule EFDesign.wheelPoint at the angle S.wheels() gives (WA). The first spoke is drawn thick and ends in a
+  // white reference mark, so the direction of rotation can be read off.
+  pen.wheel = function (c, r, ang, axis, col, spokes, w) { const h = axis === 'y' ? 0 : axis === 'x' ? Math.PI / 2 : axis, pt = a => EFDesign.wheelPoint(c, r, a, h), pts = []; for (let i = 0; i <= 20; i++) pts.push(pt(i / 20 * TAU)); L(pts, col, w || 1);
+    for (let i = 0; i < (spokes || 0); i++) L([c, pt(ang + i * TAU / spokes)], col, i ? 0.6 : 1.5); if (spokes && r > 0.06) disc(pt(ang), 0.022, '#ffffff'); }
+  pen.disc = (p, r, col) => { const q = P(p); g.beginPath(); g.arc(q[0], q[1], r * 62 * sc, 0, TAU); g.fillStyle = col; g.fill(); };
+  const heat = T => { const s = [[20, [140, 152, 165]], [250, [120, 80, 80]], [500, [190, 50, 28]], [750, [255, 105, 40]], [1000, [255, 180, 70]], [1450, [255, 245, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return 'rgb(' + a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',') + ')'; };
+  const ORE = ['#a9825a', '#8d6e4f', '#b08b63', '#7d6a58', '#9c7a52', '#86705c'];
+  const C1 = '#7fb2de', C2 = '#f2c14e', C3 = '#4d7397', CD = '#ff5cf0';
+  pen.lump = function (it) { const q = P(it.p), r = it.r * 62 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
+  pen.ingot = function (it) {       // box 0.5 x 0.25 x 0.12, turned about the x axis by it.ang (in the mould and while it tumbles)
+    const I = D.ING, c = Math.cos(it.ang || 0), s = Math.sin(it.ang || 0), f = it.f === undefined ? 1 : it.f, hh = I.h * f, pts = [];
+    for (const dz of [-I.h / 2, -I.h / 2 + hh]) for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ly = dy * I.ly / 2 * (dz > -I.h / 2 ? 1 : 0.86), lz = dz; pts.push([it.p[0] + dx * I.lx / 2, it.p[1] + ly * c + lz * s, it.p[2] - ly * s + lz * c]); }
+    const col = heat(it.T); fill([pts[4], pts[5], pts[6], pts[7]], col); fill([pts[1], pts[2], pts[6], pts[5]], col); fill([pts[3], pts[2], pts[6], pts[7]], col); L([pts[4], pts[5], pts[6], pts[7]], '#1b1b1b', 0.5, true); L([pts[3], pts[2], pts[1]], '#1b1b1b', 0.5); L([pts[2], pts[6]], '#1b1b1b', 0.5);
+    if (it.T > 600 && f >= 0.2) { const q = P(it.p); g.globalAlpha = Math.min(0.35, (it.T - 600) / 2400); g.beginPath(); g.arc(q[0], q[1], 26 * sc, 0, TAU); g.fillStyle = col; g.fill(); g.globalAlpha = 1; } }
+  pen.hopper = function (h, col) { const q = (hw, z) => [[h.c[0] - hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] + hw, z], [h.c[0] - hw, h.c[1] + hw, z]], a = q(h.h0, h.z0), b = q(h.h1, h.z1); L(b, col, 1, true); L(a, col, 1, true); for (let i = 0; i < 4; i++) L([a[i], b[i]], col, 1); for (let i = 0; i < 4; i++) L([a[i], [a[i][0], a[i][1], 0]], C3, 0.6); }
+  const seg = (pl, s, col, w) => { const P_ = D.planes[pl]; L(P_.axis === 'x' ? [[s[0], P_.y, s[1]], [s[2], P_.y, s[3]]] : [[P_.x, s[0], s[1]], [P_.x, s[2], s[3]]], col, w); };
+  const trough = (pl, s, half) => { const P_ = D.planes[pl], a = P_.axis === 'x'; for (const o of [-half, half]) L(a ? [[s[0], P_.y + o, s[1]], [s[2], P_.y + o, s[3]]] : [[P_.x + o, s[0], s[1]], [P_.x + o, s[2], s[3]]], C1, 1); L(a ? [[s[0], P_.y - half, s[1]], [s[0], P_.y + half, s[1]]] : [[P_.x - half, s[0], s[1]], [P_.x + half, s[0], s[1]]], C1, 0.7); L(a ? [[s[2], P_.y - half, s[3]], [s[2], P_.y + half, s[3]]] : [[P_.x - half, s[2], s[3]], [P_.x + half, s[2], s[3]]], C1, 0.7); };
+  // ---------- scene
+  function drawMine() {
+    const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ;
+    L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
+    box(H.house.min, H.house.max, C3, 0.7);
+    // winding engine: motor - shaft - gearbox - drum - brake, all on one axis along y
+    const dz = H.drum[2]; wheel([H.drum[0], H.drumY[0], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
+    box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, WA.motor, 'y', C2, 2, 0.8);
+    box([H.gearbox[0] - 0.16, H.gearbox[1] - 0.06, dz - 0.18], [H.gearbox[0] + 0.16, H.gearbox[1] + 0.1, dz + 0.18], C2, 0.8);
+    wheel(H.brake, 0.24, WA.brake, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 0, 1.4); const bo = 0.05 * (1 - m.brake); L([[H.brake[0] - 0.24 - bo, H.brake[1], dz - 0.15], [H.brake[0] - 0.24 - bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2); L([[H.brake[0] + 0.24 + bo, H.brake[1], dz - 0.15], [H.brake[0] + 0.24 + bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2);
+    // headframe and guides
+    const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
+    box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
+    for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8);
+    L([[C.x - 0.4, y - 0.4, 0], [C.x + 0.4, y - 0.4, 0], [C.x + 0.4, H.counter.y + 0.2, 0], [C.x - 0.4, H.counter.y + 0.2, 0]], '#0a1522', 1.5, true);
+    // ropes: drum - tangent - over the sheave - down to cage / counterweight
+    const cz = S.cageFloor(), cwz = C.zBank - (m.z - C.zBottom) - 0.4 + 0.0, ax = H.sheave1[2];
+    const rope = (r, yy, zEnd) => { const pts = [[r[0][0], yy, r[0][1]], [r[1][0], yy, r[1][1]]], a0 = Math.atan2(r[1][1] - ax, r[1][0] - H.sheave1[0]); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; pts.push([H.sheave1[0] + H.sheaveR * Math.cos(a), yy, ax + H.sheaveR * Math.sin(a)]); } pts.push([C.x, yy, zEnd]); L(pts, '#e8e2d0', 0.8); };
+    rope(H.rope1, y, cz + C.h); rope(H.rope2, H.counter.y, cwz + H.counter.h);
+    wheel(H.sheave1, H.sheaveR, WA.sheave1, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, WA.sheave2, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
+    if (cwz + H.counter.h > 0) box([C.x - 0.12, H.counter.y - 0.12, Math.max(0, cwz)], [C.x + 0.12, H.counter.y + 0.12, cwz + H.counter.h], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    // bank, keps, rams, tippler
+    box([C.x + 0.36, y - 0.4, C.zBank - 0.06], [T.pivot[0] - T.tubL - 0.03, y + 0.4, C.zBank], C1, 0.8);
+    const kx = 0.3 - 0.12 * m.keps; for (const s of [-1, 1]) L([[C.x + s * 0.42, y - 0.2, C.zBank - 0.03], [C.x + s * kx, y - 0.2, C.zBank - 0.03]], m.keps > 0.5 ? '#7dff9a' : C2, 2);
+    const tp = S.tubPose(), tubIn = m.tubX < T.xCage + 0.02;
+    if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
+    const ramX = Math.max(T.ramOut.x0, m.tubX - T.tubL / 2 - 0.02); if (!tubIn || m.onKeps) L([[C.x - 0.9, y, C.zBank + 0.2], [ramX, y, C.zBank + 0.2]], C2, 1.6);
+    // tippler cradle with hydraulic cylinder
+    const cr0 = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL - 0.02, 0), cr1 = [T.pivot[0], y, C.zBank]; L([[cr0[0], y - 0.17, cr0[2]], [cr1[0], y - 0.17, cr1[2]]], C1, 1.6); L([[cr0[0], y + 0.17, cr0[2]], [cr1[0], y + 0.17, cr1[2]]], C1, 1.6);
+    const cyl = [T.cylinder.base[0], y, T.cylinder.base[1]], rod = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL * 0.8, 0); L([cyl, rod], '#c8d4e0', 2.2); L([cyl, [cyl[0] + (rod[0] - cyl[0]) * 0.55, y, cyl[2] + (rod[2] - cyl[2]) * 0.55]], C2, 3.4);
+    for (const o of [-0.62, 0.62]) L([[T.pivot[0], y + o, C.zBank], [T.pivot[0], y + o, 0]], C3, 0.8);
+    L([[T.pivot[0], y - 0.62, C.zBank - 0.03], [T.pivot[0], y + 0.62, C.zBank - 0.03]], C1, 1.2);
+    // tub (only visible above ground)
+    if (tp.pz > -0.1) { const tb = (lx, lz, oy) => { const q = S.tubPoint(tp, lx, lz); q[1] += oy; return q; }, w = T.tubW / 2;
+      for (const o of [-w, w]) L([tb(-0.005, T.floor, o), tb(-0.005 - T.tubL, T.floor, o), tb(-0.005 - T.tubL, T.tubH, o), tb(-0.005, T.tubH, o)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.floor, -w), tb(-0.005 - T.tubL, T.floor, w)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.tubH, -w), tb(-0.005 - T.tubL, T.tubH, w)], '#ffd98a', 1.2); L([tb(-0.005, T.floor, -w), tb(-0.005, T.floor, w)], '#ffd98a', 1.2);
+      const hinge = tb(-0.005, T.tubH, 0); L([[hinge[0], y - w, hinge[2]], [hinge[0], y + w, hinge[2]]], '#ffd98a', 1); L([[hinge[0], y - w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y - w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1); L([[hinge[0], y + w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y + w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1);
+      for (const lx of [-0.1, -0.36]) { const q = tb(lx, 0.025, 0); wheel([q[0], y - w, q[2]], 0.03, D.sense.tub * (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); wheel([q[0], y + w, q[2]], 0.03, D.sense.tub * (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); } }
+    trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
+    const gz = D.hopM.z0, go = m.gate * 0.3; L([[D.hopM.c[0] - 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y + 0.15 - go, gz], [D.hopM.c[0] - 0.15, y + 0.15 - go, gz]], '#7dff9a', 1.4, true); L([[D.hopM.c[0], y - 0.17 - go, gz], [D.hopM.c[0], y - 0.6, gz]], C2, 1.6);
+    trough('A', D.planes.A.segs[1], 0.17);
+  }
+  function drawBelt() {
+    const B = D.belt, bl = S.belt, y = D.YA, w = B.width / 2, A = S.beltPoint(0, 0), E = S.beltPoint(B.len, 0), cA = [A[0] - B.n[0] * B.pulleyR, y, A[2] - B.n[1] * B.pulleyR], cE = [E[0] - B.n[0] * B.pulleyR, y, E[2] - B.n[1] * B.pulleyR];
+    for (const l of B.legs) for (const o of [-w, w]) L([[l[0], y + o, l[1] - 0.12], [l[0], y + o, 0]], C3, 0.8);
+    for (const o of [-w, w]) { const up = []; for (let s = 0; s <= B.len + 1e-9; s += B.idlerPitch / 6) { const q = S.beltPoint(Math.min(s, B.len), S.sag(s)); q[1] = y + o; up.push(q); } L(up, '#cfd8e3', 1.3); const lo = []; for (let s = 0; s <= B.len; s += B.len / 12) { const q = S.beltPoint(s, -2 * B.pulleyR - 0.03 * Math.sin(Math.PI * s / B.len)); q[1] = y + o; lo.push(q); } L(lo, '#8ea0b3', 1); }
+    for (let s = (bl.travel % 0.25); s < B.len; s += 0.25) { const q = S.beltPoint(s, S.sag(s)); L([[q[0], y - w, q[2]], [q[0], y + w, q[2]]], '#5d7186', 0.6); }
+    for (let s = B.idlerPitch; s < B.len - 0.05; s += B.idlerPitch) { const q = S.beltPoint(s, -B.idlerR); wheel([q[0], y + w, q[2]], B.idlerR, WA.idler, 'y', C2, 2, 0.7); }
+    for (const c of [cA, cE]) { wheel([c[0], y - w, c[2]], B.pulleyR, WA.pulley, 'y', C2, 3, 1.2); wheel([c[0], y + w, c[2]], B.pulleyR, WA.pulley, 'y', C2, 3, 1.2); }
+    box([B.motor[0] - 0.12, B.motor[1] - 0.1, B.motor[2] - 0.1], [B.motor[0] + 0.12, B.motor[1] + 0.22, B.motor[2] + 0.1], C2, 0.8); L([[cE[0], y + w, cE[2]], [B.motor[0], B.motor[1] - 0.1, B.motor[2]]], C2, 1.2);
+    for (const o of [-w - 0.02, w + 0.02]) L([[A[0], y + o, A[2] + 0.12], [A[0] + 0.55, y + o, A[2] + 0.22]], C1, 0.8);
+    // deflector hood over the charging hopper
+    const s3 = D.planes.A.segs[3], s4 = D.planes.A.segs[4]; for (const o of [-0.28, 0.28]) { L([[s3[0], y + o, s3[1]], [s3[2], y + o, s3[3]], [s4[2], y + o, s4[3]]], C1, 1.3); } L([[s3[0], y - 0.28, s3[1]], [s3[0], y + 0.28, s3[1]]], C1, 1.3); L([[s3[2], y - 0.28, s3[3]], [s3[2], y + 0.28, s3[3]]], C1, 0.8);
+    L([[s3[0], y - 0.28, s3[1]], [E[0] - 0.1, y - 0.28, s3[1]]], C1, 0.8); L([[s3[0], y + 0.28, s3[1]], [E[0] - 0.1, y + 0.28, s3[1]]], C1, 0.8);
+  }
+  function drawFurnace() {
+    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace;
+    box(F.body.min, F.body.max, C3, 0.8); const b = F.body, ry = (b.min[1] + b.max[1]) / 2; L([[b.min[0], b.min[1], F.wall], [b.min[0], ry, F.ridge], [b.min[0], b.max[1], F.wall]], C3, 0.8); L([[b.max[0], b.min[1], F.wall], [b.max[0], ry, F.ridge], [b.max[0], b.max[1], F.wall]], C3, 0.8); L([[b.min[0], ry, F.ridge], [b.max[0], ry, F.ridge]], C3, 0.8);
+    box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
+    // arch with glow that follows the furnace heat
+    const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
+    if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
+    if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
+    hopper(D.hopF, C1); trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
+    // bucket elevator: both strands, sprockets, drive
+    const rb = E.r + E.bucketOut; box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
+    L([[E.x - E.r, E.y, E.zTail], [E.x - E.r, E.y, E.zHead]], '#8ea0b3', 0.8); L([[E.x + E.r, E.y, E.zTail], [E.x + E.r, E.y, E.zHead]], '#8ea0b3', 0.8); wheel([E.x, E.y, E.zHead], E.r, WA.elevHead, 'y', C2, 4, 1.2); wheel([E.x, E.y, E.zTail], E.r, WA.elevHead, 'y', C2, 4, 1.2);
+    box([E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], C2, 0.8); L([[E.x, E.y, E.zHead], [E.motor[0], E.motor[1] + 0.16, E.zHead]], C2, 1.2);
+    for (let i = 0; i < E.n; i++) { const p = S.bucketPose(i), c = Math.cos(p.a), s = Math.sin(p.a), pt = (u, v) => [p.p[0] + (-u * c + v * s) * 1, p.p[1], p.p[2] + (u * s + v * c)]; L([pt(-0.05, 0.05), pt(-0.05, -0.05), pt(0.06, -0.05), pt(0.03, 0.05)], '#ffd98a', 1.1); }
+    trough('C', D.planes.C.segs[0], 0.15); seg('C', D.planes.C.segs[1], C3, 0.8);
+    const h = D.hatch, da = fu.door * 1.3; L([[h.x, h.y - 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z + 0.3], [h.x, h.y - 0.15, h.z + 0.3]], C1, 1, true); L([[h.x, h.y - 0.15, h.z + 0.3], [h.x - 0.35 * Math.sin(da), h.y - 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x - 0.35 * Math.sin(da), h.y + 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x, h.y + 0.15, h.z + 0.3]], '#7dff9a', 1.3);
+    // tap hole with stopper rod, runner with the metal that is actually in it
+    const t0 = F.tapHole, t1 = F.spout; for (const o of [-0.07, 0.07]) L([[t0[0] + o, t0[1], t0[2]], [t1[0] + o, t1[1], t1[2]]], C1, 1.2); L([[t0[0], t0[1], t0[2] + 0.02 + 0.2 * fu.stopper], [t0[0], t0[1] - 0.3, t0[2] + 0.5 + 0.2 * fu.stopper]], '#7dff9a', 1.8);
+    const n = fu.pipe.length; for (let i = 0; i < n; i++) { const q = fu.pipe[(fu.pi - 1 - i + 2 * n) % n]; if (q > 0) { const f0 = i / n, f1 = (i + 1) / n; L([[t0[0], t0[1] + (t1[1] - t0[1]) * f0, t0[2] + (t1[2] - t0[2]) * f0 + 0.01], [t0[0], t0[1] + (t1[1] - t0[1]) * f1, t0[2] + (t1[2] - t0[2]) * f1 + 0.01]], heat(1450), 2.6); } }
+    if (fu.qOut > 0) L([t1, [t1[0], t1[1], D.cast.z + 0.03]], heat(1450), 2.2);
+    for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
+  }
+  function drawCaster() {
+    const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
+    for (const o of [-0.34, 0.34]) { L([[C.x + o, C.y0, C.z - 0.02], [C.x + o, C.y1, C.z - 0.02]], '#8ea0b3', 0.8); L([[C.x + o, C.y0, zc - C.r], [C.x + o, C.y1, zc - C.r]], '#8ea0b3', 0.8); wheel([C.x + o, C.y0, zc], C.r, WA.castHead, 'x', C2, 5, 1.2); wheel([C.x + o, C.y1, zc], C.r, WA.castHead, 'x', C2, 5, 1.2); for (const yy of [C.y0, C.y0 + 1.75, C.y1]) L([[C.x + o, yy, zc], [C.x + o, yy, 0]], C3, 0.7); }
+    box([C.motor[0] - 0.02, C.motor[1] - 0.12, C.motor[2] - 0.12], [C.motor[0] + 0.22, C.motor[1] + 0.12, C.motor[2] + 0.12], C2, 0.8);
+    for (let j = 0; j < C.n; j++) { const p = S.mouldPose(j), c = Math.cos(p.a), s = Math.sin(p.a), pt = (dx, u, v) => [C.x + dx, p.y + u * c + v * s, p.z - u * s + v * c], hx = M.lx / 2, hy = M.ly / 2;
+      for (const dx of [-hx, hx]) L([pt(dx, -hy, M.h), pt(dx, -hy * 0.8, 0), pt(dx, hy * 0.8, 0), pt(dx, hy, M.h)], '#b8c4d0', 1); L([pt(-hx, -hy * 0.8, 0), pt(hx, -hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, hy * 0.8, 0), pt(hx, hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, -hy, M.h), pt(hx, -hy, M.h)], '#b8c4d0', 0.7); L([pt(-hx, hy, M.h), pt(hx, hy, M.h)], '#b8c4d0', 0.7); }
+    if (cs.spray > 0.05) for (let yy = C.spray[0]; yy <= C.spray[1]; yy += 0.5) { L([[C.x - 0.4, yy, C.z + 0.55], [C.x + 0.4, yy, C.z + 0.55]], C1, 0.8); for (let k = -1; k <= 1; k++) L([[C.x + k * 0.25, yy, C.z + 0.55], [C.x + k * 0.25 + 0.04 * Math.sin(S.t * 9 + k), yy, C.z + 0.2]], 'rgba(150,210,255,' + 0.5 * cs.spray + ')', 0.6); }
+    trough('D', D.planes.D.segs[0], 0.3);
+    // roller table with driven rollers
+    const T = D.table, tb = S.table; for (const o of [-T.width / 2, T.width / 2]) { L([[T.x0 - 0.3, T.y + o, T.z - 0.02], [T.x1 + 0.3, T.y + o, T.z - 0.02]], C1, 1); for (let x = T.x0; x <= T.x1 + 0.3; x += 1.1) L([[x, T.y + o, T.z], [x, T.y + o, 0]], C3, 0.7); }
+    for (let x = T.x0 - 0.25; x <= T.x1 + 0.27; x += T.rollerPitch) { L([[x, T.y - T.width / 2, T.z - T.rollerR], [x, T.y + T.width / 2, T.z - T.rollerR]], '#8ea0b3', 1.4); const a = WA.roller; L([[x, T.y + T.width / 2, T.z - T.rollerR], [x + T.rollerR * Math.cos(a), T.y + T.width / 2, T.z - T.rollerR + T.rollerR * Math.sin(a)]], C2, 0.9); }
+    L([[T.x1 + 0.27, T.y - 0.17, T.z], [T.x1 + 0.27, T.y - 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z]], '#ff7a59', 1.4);
+    const gd = D.planes.D.segs[2]; L([[T.x0 - 0.3, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[3]], [T.x0 - 0.3, gd[0], gd[3]]], C1, 0.8, true);
+  }
+  function drawDepot(front) {
+    const Dp = D.depot, R = Dp.runway, cr = S.crane, CR = D.crane, h = Dp.hall;
+    if (!front) { box(h.min, [h.max[0], h.max[1], Dp.wall], C3, 0.7); const rx = (h.min[0] + h.max[0]) / 2; L([[h.min[0], h.min[1], Dp.wall], [rx, h.min[1], Dp.ridge], [h.max[0], h.min[1], Dp.wall]], C3, 0.7); L([[h.min[0], h.max[1], Dp.wall], [rx, h.max[1], Dp.ridge], [h.max[0], h.max[1], Dp.wall]], C3, 0.7); L([[rx, h.min[1], Dp.ridge], [rx, h.max[1], Dp.ridge]], C3, 0.7);
+      for (const s of S.store.stacks) L([[s.x - 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y + 0.14, Dp.floor], [s.x - 0.27, s.y + 0.14, Dp.floor]], '#2f4f6c', 0.6, true); return; }
+    for (const x of R.x) { L([[x, R.y[0], R.z], [x, R.y[1], R.z]], C1, 1.4); L([[x, R.y[1], R.z], [x, R.y[1], 0]], C1, 1); L([[x, R.y[1] - 1.8, R.z], [x, R.y[1] - 1.8, 0]], C3, 0.7); }
+    // bridge, trolley, four spread ropes, pack tongs
+    box([R.x[0] - 0.05, cr.y - 0.12, R.z], [R.x[1] + 0.05, cr.y + 0.12, R.z + 0.16], C2, 1.1); for (const x of R.x) for (const o of [-0.1, 0.1]) wheel([x, cr.y + o, CR.wheelZ], CR.wheelR, WA.craneWheel, 'x', C2, 2, 0.7);
+    box([cr.x - 0.2, cr.y - 0.16, CR.zT], [cr.x + 0.2, cr.y + 0.16, CR.zT + 0.12], C2, 1.2); wheel([cr.x, cr.y + 0.16, CR.zT + 0.06], CR.drumR, WA.craneDrum, 'x', C2, 3, 0.9);
+    const hk = cr.hook(), cl = cr.claw(); for (const [a, b] of [[-0.17, -0.12], [0.17, -0.12], [0.17, 0.12], [-0.17, 0.12]]) L([[cr.x + a, cr.y + b, CR.zT], [hk[0] + a * 0.55, hk[1] + b * 0.55, hk[2]]], cr.tension > 0.5 ? '#ffffff' : '#b9c2cc', 0.7);
+    L([[hk[0] - 0.12, hk[1], hk[2]], [hk[0] + 0.12, hk[1], hk[2]]], C2, 2); const op = D.ING.ly / 2 + 0.015 + CR.open * (1 - cr.grip);
+    for (const s of [-1, 1]) L([[hk[0], hk[1], hk[2]], [hk[0], hk[1] + s * (op + 0.04), hk[2] - 0.12], [hk[0], hk[1] + s * op, cl[2] + 0.02], [hk[0], hk[1] + s * (op - 0.045), cl[2] + 0.02]], cr.grip > 0.98 ? '#7dff9a' : C2, 1.8);
+  }
+  function drawTruck() {
+    const T = D.truck, tr = S.truck; if (tr.state === 'away') return; const z = tr.bedZ(), pz = dx => z + tr.pitch * dx, P_ = tr.pose(), w = T.w / 2 - 0.08, at = (dx, dy, zz) => { const q = tr.toWorld(dx, dy); return [q[0], q[1], zz]; };
+    const bed = [at(-1.5, -w, pz(-1.5)), at(0.75, -w, pz(0.75)), at(0.75, w, pz(0.75)), at(-1.5, w, pz(-1.5))]; fill(bed, 'rgba(60,80,100,.55)'); L(bed, '#cfd8e3', 1.2, true);
+    for (const dx of [-1.5, -0.75, 0, 0.75]) for (const o of [-w, w]) L([at(dx, o, pz(dx)), at(dx, o, pz(dx) + 0.3)], '#cfd8e3', 1);       // steel stanchions of the hot-ingot bed
+    L([at(0.78, -w, pz(0.78)), at(0.78, -w, pz(0.78) + 0.8), at(0.78, w, pz(0.78) + 0.8), at(0.78, w, pz(0.78))], '#cfd8e3', 1.4);            // heat shield behind the cab
+    const cab = [[0.8, -w], [1.5, -w], [1.5, w], [0.8, w]]; L(cab.map(c => at(c[0], c[1], pz(1) - 0.15)), '#cfd8e3', 1.1, true); L(cab.map(c => at(c[0], c[1], pz(1) + 0.75)), '#cfd8e3', 1.1, true); for (const c of cab) L([at(c[0], c[1], pz(1) - 0.15), at(c[0], c[1], pz(1) + 0.75)], '#cfd8e3', 1.1);
+    // restraint: a chain binder bar that swings over each stack; green when locked
+    const n = tr.load[0].length + tr.load[1].length; for (const pl of T.places) { const top = pz(pl) + 4 * D.ING.h + 0.03, up = (1 - tr.restraint) * 0.35; L([at(pl, -w, pz(pl) + 0.3), at(pl, -w, top + up), at(pl, w * (2 * tr.restraint - 1), top + up * 0.3), at(pl, w, pz(pl) + 0.3)].slice(0, tr.restraint > 0.02 ? 4 : 2), tr.restraint >= 1 ? '#7dff9a' : C2, 1.3); }
+    for (const [ax, hub, ang, hd] of [[T.axles[0], P_.R, WA.truckRear, P_.h], [T.axles[1], P_.F, WA.truckFront, P_.psi]]) for (const o of [-w, w]) { const c = [hub[0] - o * Math.sin(P_.h), hub[1] + o * Math.cos(P_.h), T.wheelR]; wheel(c, T.wheelR, ang, hd, '#e8e2d0', 4, 1.3); L([c, [c[0], c[1], pz(ax) - 0.02]], C2, 1.2); }
+    if (tr.brakeLight) for (const o of [-w, w]) disc(at(-1.5, o, pz(-1.5) - 0.06), 0.035, '#ff3b30'); if (tr.indicator && Math.floor(S.t * 2.5) % 2) disc(at(1.5, tr.indicator * w, pz(1.5) - 0.02), 0.035, '#ffb020'); if (S.env.dark > 0.5) disc(at(1.5, w, pz(1.5) + 0.1), 0.04, '#fff6c0');
+    disc([T.stopX + 2.1, T.y - 0.75, 1.1], 0.05, tr.signal === 'green' ? '#39d353' : tr.signal === 'yellow' ? '#ffd23f' : '#ff3b30'); L([[T.stopX + 2.1, T.y - 0.75, 0], [T.stopX + 2.1, T.y - 0.75, 1.1]], C3, 1);
+  }
+  function bind(sim, scale) { S = sim; D = S.D; sc = scale; for (const k in WA) delete WA[k]; for (const w of S.wheels()) { WA[w.name] = w.a; if (!(w.kind in WA)) WA[w.kind] = w.a; } }
+  return { pen, WA, bind, heat, seg, trough, drawMine, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck, C: { C1, C2, C3, CD }, ORE };
+  }
+  const api = { create };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFDraw = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>
@@ -598,136 +832,9 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
   }
   function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(50, Math.round(r.width * dpr)), h = Math.max(50, Math.round(r.height * dpr)); if (w === CW && h === CH) return; CW = cv.width = w; CH = cv.height = h; if (S) { fit(); draw(); } }
   // ---------- drawing helpers
-  const L = (pts, col, w, close) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (close) g.closePath(); g.strokeStyle = col; g.lineWidth = (w || 1) * Math.max(1, Math.min(2.4, sc * 1.3)); g.stroke(); };
-  const fill = (pts, col) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = col; g.fill(); };
-  function box(a, b, col, w, f) { const c = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
-    if (f) { fill([c[4], c[5], c[6], c[7]], f); fill([c[1], c[2], c[6], c[5]], f); fill([c[3], c[2], c[6], c[7]], f); }
-    L([c[4], c[5], c[6], c[7]], col, w, true); L([c[1], c[2], c[3]], col, w); L([c[1], c[5]], col, w); L([c[2], c[6]], col, w); L([c[3], c[7]], col, w); if (!f) { L([c[0], c[1]], col, w * 0.5); L([c[0], c[3]], col, w * 0.5); L([c[0], c[4]], col, w * 0.5); } }
-  // wheel in a vertical plane: axis 'y' = plane x-z (axle along y), axis 'x' = plane y-z
-  function wheel(c, r, ang, axis, col, spokes, w) { const pt = a => axis === 'y' ? [c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a)] : [c[0], c[1] + r * Math.cos(a), c[2] + r * Math.sin(a)], pts = []; for (let i = 0; i <= 20; i++) pts.push(pt(i / 20 * TAU)); L(pts, col, w || 1);
-    for (let i = 0; i < (spokes || 0); i++) L([c, pt(-ang + i * TAU / spokes)], col, 0.6); }
-  const disc = (p, r, col) => { const q = P(p); g.beginPath(); g.arc(q[0], q[1], r * 62 * sc, 0, TAU); g.fillStyle = col; g.fill(); };
-  const heat = T => { const s = [[20, [140, 152, 165]], [250, [120, 80, 80]], [500, [190, 50, 28]], [750, [255, 105, 40]], [1000, [255, 180, 70]], [1450, [255, 245, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return 'rgb(' + a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',') + ')'; };
-  const ORE = ['#a9825a', '#8d6e4f', '#b08b63', '#7d6a58', '#9c7a52', '#86705c'];
-  const C1 = '#7fb2de', C2 = '#f2c14e', C3 = '#4d7397', CD = '#ff5cf0';
-  function lump(it) { const q = P(it.p), r = it.r * 62 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
-  function ingot(it) {       // box 0.5 x 0.25 x 0.12, turned about the x axis by it.ang (in the mould and while it tumbles)
-    const I = D.ING, c = Math.cos(it.ang || 0), s = Math.sin(it.ang || 0), f = it.f === undefined ? 1 : it.f, hh = I.h * f, pts = [];
-    for (const dz of [-I.h / 2, -I.h / 2 + hh]) for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ly = dy * I.ly / 2 * (dz > -I.h / 2 ? 1 : 0.86), lz = dz; pts.push([it.p[0] + dx * I.lx / 2, it.p[1] + ly * c + lz * s, it.p[2] - ly * s + lz * c]); }
-    const col = heat(it.T); fill([pts[4], pts[5], pts[6], pts[7]], col); fill([pts[1], pts[2], pts[6], pts[5]], col); fill([pts[3], pts[2], pts[6], pts[7]], col); L([pts[4], pts[5], pts[6], pts[7]], '#1b1b1b', 0.5, true); L([pts[3], pts[2], pts[1]], '#1b1b1b', 0.5); L([pts[2], pts[6]], '#1b1b1b', 0.5);
-    if (it.T > 600 && f >= 0.2) { const q = P(it.p); g.globalAlpha = Math.min(0.35, (it.T - 600) / 2400); g.beginPath(); g.arc(q[0], q[1], 26 * sc, 0, TAU); g.fillStyle = col; g.fill(); g.globalAlpha = 1; } }
-  function hopper(h, col) { const q = (hw, z) => [[h.c[0] - hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] + hw, z], [h.c[0] - hw, h.c[1] + hw, z]], a = q(h.h0, h.z0), b = q(h.h1, h.z1); L(b, col, 1, true); L(a, col, 1, true); for (let i = 0; i < 4; i++) L([a[i], b[i]], col, 1); for (let i = 0; i < 4; i++) L([a[i], [a[i][0], a[i][1], 0]], C3, 0.6); }
-  const seg = (pl, s, col, w) => { const P_ = D.planes[pl]; L(P_.axis === 'x' ? [[s[0], P_.y, s[1]], [s[2], P_.y, s[3]]] : [[P_.x, s[0], s[1]], [P_.x, s[2], s[3]]], col, w); };
-  const trough = (pl, s, half) => { const P_ = D.planes[pl], a = P_.axis === 'x'; for (const o of [-half, half]) L(a ? [[s[0], P_.y + o, s[1]], [s[2], P_.y + o, s[3]]] : [[P_.x + o, s[0], s[1]], [P_.x + o, s[2], s[3]]], C1, 1); L(a ? [[s[0], P_.y - half, s[1]], [s[0], P_.y + half, s[1]]] : [[P_.x - half, s[0], s[1]], [P_.x + half, s[0], s[1]]], C1, 0.7); L(a ? [[s[2], P_.y - half, s[3]], [s[2], P_.y + half, s[3]]] : [[P_.x - half, s[2], s[3]], [P_.x + half, s[2], s[3]]], C1, 0.7); };
-  // ---------- scene
-  function drawMine() {
-    const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ;
-    L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
-    box(H.house.min, H.house.max, C3, 0.7);
-    // winding engine: motor - shaft - gearbox - drum - brake, all on one axis along y
-    const dz = H.drum[2]; wheel([H.drum[0], H.drumY[0], dz], H.drumR, m.drumA, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, m.drumA, 'y', C2, 4, 1.2); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
-    box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, m.motorA, 'y', C2, 2, 0.8);
-    box([H.gearbox[0] - 0.16, H.gearbox[1] - 0.06, dz - 0.18], [H.gearbox[0] + 0.16, H.gearbox[1] + 0.1, dz + 0.18], C2, 0.8);
-    wheel(H.brake, 0.24, m.drumA, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 0, 1.4); const bo = 0.05 * (1 - m.brake); L([[H.brake[0] - 0.24 - bo, H.brake[1], dz - 0.15], [H.brake[0] - 0.24 - bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2); L([[H.brake[0] + 0.24 + bo, H.brake[1], dz - 0.15], [H.brake[0] + 0.24 + bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2);
-    // headframe and guides
-    const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
-    box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
-    for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8);
-    L([[C.x - 0.4, y - 0.4, 0], [C.x + 0.4, y - 0.4, 0], [C.x + 0.4, H.counter.y + 0.2, 0], [C.x - 0.4, H.counter.y + 0.2, 0]], '#0a1522', 1.5, true);
-    // ropes: drum - tangent - over the sheave - down to cage / counterweight
-    const cz = S.cageFloor(), cwz = C.zBank - (m.z - C.zBottom) - 0.4 + 0.0, ax = H.sheave1[2];
-    const rope = (r, yy, zEnd) => { const pts = [[r[0][0], yy, r[0][1]], [r[1][0], yy, r[1][1]]], a0 = Math.atan2(r[1][1] - ax, r[1][0] - H.sheave1[0]); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; pts.push([H.sheave1[0] + H.sheaveR * Math.cos(a), yy, ax + H.sheaveR * Math.sin(a)]); } pts.push([C.x, yy, zEnd]); L(pts, '#e8e2d0', 0.8); };
-    rope(H.rope1, y, cz + C.h); rope(H.rope2, H.counter.y, cwz + H.counter.h);
-    wheel(H.sheave1, H.sheaveR, m.sheaveA, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, m.sheave2A, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
-    if (cwz + H.counter.h > 0) box([C.x - 0.12, H.counter.y - 0.12, Math.max(0, cwz)], [C.x + 0.12, H.counter.y + 0.12, cwz + H.counter.h], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
-    // bank, keps, rams, tippler
-    box([C.x + 0.36, y - 0.4, C.zBank - 0.06], [T.pivot[0] - T.tubL - 0.03, y + 0.4, C.zBank], C1, 0.8);
-    const kx = 0.3 - 0.12 * m.keps; for (const s of [-1, 1]) L([[C.x + s * 0.42, y - 0.2, C.zBank - 0.03], [C.x + s * kx, y - 0.2, C.zBank - 0.03]], m.keps > 0.5 ? '#7dff9a' : C2, 2);
-    const tp = S.tubPose(), tubIn = m.tubX < T.xCage + 0.02;
-    if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
-    const ramX = Math.max(T.ramOut.x0, m.tubX - T.tubL / 2 - 0.02); if (!tubIn || m.onKeps) L([[C.x - 0.9, y, C.zBank + 0.2], [ramX, y, C.zBank + 0.2]], C2, 1.6);
-    // tippler cradle with hydraulic cylinder
-    const cr0 = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL - 0.02, 0), cr1 = [T.pivot[0], y, C.zBank]; L([[cr0[0], y - 0.17, cr0[2]], [cr1[0], y - 0.17, cr1[2]]], C1, 1.6); L([[cr0[0], y + 0.17, cr0[2]], [cr1[0], y + 0.17, cr1[2]]], C1, 1.6);
-    const cyl = [T.cylinder.base[0], y, T.cylinder.base[1]], rod = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL * 0.8, 0); L([cyl, rod], '#c8d4e0', 2.2); L([cyl, [cyl[0] + (rod[0] - cyl[0]) * 0.55, y, cyl[2] + (rod[2] - cyl[2]) * 0.55]], C2, 3.4);
-    for (const o of [-0.62, 0.62]) L([[T.pivot[0], y + o, C.zBank], [T.pivot[0], y + o, 0]], C3, 0.8);
-    L([[T.pivot[0], y - 0.62, C.zBank - 0.03], [T.pivot[0], y + 0.62, C.zBank - 0.03]], C1, 1.2);
-    // tub (only visible above ground)
-    if (tp.pz > -0.1) { const tb = (lx, lz, oy) => { const q = S.tubPoint(tp, lx, lz); q[1] += oy; return q; }, w = T.tubW / 2;
-      for (const o of [-w, w]) L([tb(-0.005, T.floor, o), tb(-0.005 - T.tubL, T.floor, o), tb(-0.005 - T.tubL, T.tubH, o), tb(-0.005, T.tubH, o)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.floor, -w), tb(-0.005 - T.tubL, T.floor, w)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.tubH, -w), tb(-0.005 - T.tubL, T.tubH, w)], '#ffd98a', 1.2); L([tb(-0.005, T.floor, -w), tb(-0.005, T.floor, w)], '#ffd98a', 1.2);
-      const hinge = tb(-0.005, T.tubH, 0); L([[hinge[0], y - w, hinge[2]], [hinge[0], y + w, hinge[2]]], '#ffd98a', 1); L([[hinge[0], y - w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y - w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1); L([[hinge[0], y + w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y + w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1);
-      for (const lx of [-0.1, -0.36]) { const q = tb(lx, 0.025, 0); wheel([q[0], y - w, q[2]], 0.03, (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); wheel([q[0], y + w, q[2]], 0.03, (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); } }
-    trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
-    const gz = D.hopM.z0, go = m.gate * 0.3; L([[D.hopM.c[0] - 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y + 0.15 - go, gz], [D.hopM.c[0] - 0.15, y + 0.15 - go, gz]], '#7dff9a', 1.4, true); L([[D.hopM.c[0], y - 0.17 - go, gz], [D.hopM.c[0], y - 0.6, gz]], C2, 1.6);
-    trough('A', D.planes.A.segs[1], 0.17);
-  }
-  function drawBelt() {
-    const B = D.belt, bl = S.belt, y = D.YA, w = B.width / 2, A = S.beltPoint(0, 0), E = S.beltPoint(B.len, 0), cA = [A[0] - B.n[0] * B.pulleyR, y, A[2] - B.n[1] * B.pulleyR], cE = [E[0] - B.n[0] * B.pulleyR, y, E[2] - B.n[1] * B.pulleyR];
-    for (const l of B.legs) for (const o of [-w, w]) L([[l[0], y + o, l[1] - 0.12], [l[0], y + o, 0]], C3, 0.8);
-    for (const o of [-w, w]) { const up = []; for (let s = 0; s <= B.len + 1e-9; s += B.idlerPitch / 6) { const q = S.beltPoint(Math.min(s, B.len), S.sag(s)); q[1] = y + o; up.push(q); } L(up, '#cfd8e3', 1.3); const lo = []; for (let s = 0; s <= B.len; s += B.len / 12) { const q = S.beltPoint(s, -2 * B.pulleyR - 0.03 * Math.sin(Math.PI * s / B.len)); q[1] = y + o; lo.push(q); } L(lo, '#8ea0b3', 1); }
-    for (let s = (bl.travel % 0.25); s < B.len; s += 0.25) { const q = S.beltPoint(s, S.sag(s)); L([[q[0], y - w, q[2]], [q[0], y + w, q[2]]], '#5d7186', 0.6); }
-    for (let s = B.idlerPitch; s < B.len - 0.05; s += B.idlerPitch) { const q = S.beltPoint(s, -B.idlerR); wheel([q[0], y + w, q[2]], B.idlerR, bl.idlerA, 'y', C2, 2, 0.7); }
-    for (const c of [cA, cE]) { wheel([c[0], y - w, c[2]], B.pulleyR, bl.pulleyA, 'y', C2, 3, 1.2); wheel([c[0], y + w, c[2]], B.pulleyR, bl.pulleyA, 'y', C2, 3, 1.2); }
-    box([B.motor[0] - 0.12, B.motor[1] - 0.1, B.motor[2] - 0.1], [B.motor[0] + 0.12, B.motor[1] + 0.22, B.motor[2] + 0.1], C2, 0.8); L([[cE[0], y + w, cE[2]], [B.motor[0], B.motor[1] - 0.1, B.motor[2]]], C2, 1.2);
-    for (const o of [-w - 0.02, w + 0.02]) L([[A[0], y + o, A[2] + 0.12], [A[0] + 0.55, y + o, A[2] + 0.22]], C1, 0.8);
-    // deflector hood over the charging hopper
-    const s3 = D.planes.A.segs[3], s4 = D.planes.A.segs[4]; for (const o of [-0.28, 0.28]) { L([[s3[0], y + o, s3[1]], [s3[2], y + o, s3[3]], [s4[2], y + o, s4[3]]], C1, 1.3); } L([[s3[0], y - 0.28, s3[1]], [s3[0], y + 0.28, s3[1]]], C1, 1.3); L([[s3[2], y - 0.28, s3[3]], [s3[2], y + 0.28, s3[3]]], C1, 0.8);
-    L([[s3[0], y - 0.28, s3[1]], [E[0] - 0.1, y - 0.28, s3[1]]], C1, 0.8); L([[s3[0], y + 0.28, s3[1]], [E[0] - 0.1, y + 0.28, s3[1]]], C1, 0.8);
-  }
-  function drawFurnace() {
-    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace;
-    box(F.body.min, F.body.max, C3, 0.8); const b = F.body, ry = (b.min[1] + b.max[1]) / 2; L([[b.min[0], b.min[1], F.wall], [b.min[0], ry, F.ridge], [b.min[0], b.max[1], F.wall]], C3, 0.8); L([[b.max[0], b.min[1], F.wall], [b.max[0], ry, F.ridge], [b.max[0], b.max[1], F.wall]], C3, 0.8); L([[b.min[0], ry, F.ridge], [b.max[0], ry, F.ridge]], C3, 0.8);
-    box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
-    // arch with glow that follows the furnace heat
-    const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
-    if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
-    if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
-    hopper(D.hopF, C1); trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
-    // bucket elevator: both strands, sprockets, drive
-    const rb = E.r + E.bucketOut; box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
-    L([[E.x - E.r, E.y, E.zTail], [E.x - E.r, E.y, E.zHead]], '#8ea0b3', 0.8); L([[E.x + E.r, E.y, E.zTail], [E.x + E.r, E.y, E.zHead]], '#8ea0b3', 0.8); wheel([E.x, E.y, E.zHead], E.r, -el.sprocketA, 'y', C2, 4, 1.2); wheel([E.x, E.y, E.zTail], E.r, -el.sprocketA, 'y', C2, 4, 1.2);
-    box([E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], C2, 0.8); L([[E.x, E.y, E.zHead], [E.motor[0], E.motor[1] + 0.16, E.zHead]], C2, 1.2);
-    for (let i = 0; i < E.n; i++) { const p = S.bucketPose(i), c = Math.cos(p.a), s = Math.sin(p.a), pt = (u, v) => [p.p[0] + (-u * c + v * s) * 1, p.p[1], p.p[2] + (u * s + v * c)]; L([pt(-0.05, 0.05), pt(-0.05, -0.05), pt(0.06, -0.05), pt(0.03, 0.05)], '#ffd98a', 1.1); }
-    trough('C', D.planes.C.segs[0], 0.15); seg('C', D.planes.C.segs[1], C3, 0.8);
-    const h = D.hatch, da = fu.door * 1.3; L([[h.x, h.y - 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z + 0.3], [h.x, h.y - 0.15, h.z + 0.3]], C1, 1, true); L([[h.x, h.y - 0.15, h.z + 0.3], [h.x - 0.35 * Math.sin(da), h.y - 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x - 0.35 * Math.sin(da), h.y + 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x, h.y + 0.15, h.z + 0.3]], '#7dff9a', 1.3);
-    // tap hole with stopper rod, runner with the metal that is actually in it
-    const t0 = F.tapHole, t1 = F.spout; for (const o of [-0.07, 0.07]) L([[t0[0] + o, t0[1], t0[2]], [t1[0] + o, t1[1], t1[2]]], C1, 1.2); L([[t0[0], t0[1], t0[2] + 0.02 + 0.2 * fu.stopper], [t0[0], t0[1] - 0.3, t0[2] + 0.5 + 0.2 * fu.stopper]], '#7dff9a', 1.8);
-    const n = fu.pipe.length; for (let i = 0; i < n; i++) { const q = fu.pipe[(fu.pi - 1 - i + 2 * n) % n]; if (q > 0) { const f0 = i / n, f1 = (i + 1) / n; L([[t0[0], t0[1] + (t1[1] - t0[1]) * f0, t0[2] + (t1[2] - t0[2]) * f0 + 0.01], [t0[0], t0[1] + (t1[1] - t0[1]) * f1, t0[2] + (t1[2] - t0[2]) * f1 + 0.01]], heat(1450), 2.6); } }
-    if (fu.qOut > 0) L([t1, [t1[0], t1[1], D.cast.z + 0.03]], heat(1450), 2.2);
-    for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
-  }
-  function drawCaster() {
-    const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
-    for (const o of [-0.34, 0.34]) { L([[C.x + o, C.y0, C.z - 0.02], [C.x + o, C.y1, C.z - 0.02]], '#8ea0b3', 0.8); L([[C.x + o, C.y0, zc - C.r], [C.x + o, C.y1, zc - C.r]], '#8ea0b3', 0.8); wheel([C.x + o, C.y0, zc], C.r, -cs.sprocketA, 'x', C2, 5, 1.2); wheel([C.x + o, C.y1, zc], C.r, -cs.sprocketA, 'x', C2, 5, 1.2); for (const yy of [C.y0, C.y0 + 1.75, C.y1]) L([[C.x + o, yy, zc], [C.x + o, yy, 0]], C3, 0.7); }
-    box([C.motor[0] - 0.02, C.motor[1] - 0.12, C.motor[2] - 0.12], [C.motor[0] + 0.22, C.motor[1] + 0.12, C.motor[2] + 0.12], C2, 0.8);
-    for (let j = 0; j < C.n; j++) { const p = S.mouldPose(j), c = Math.cos(p.a), s = Math.sin(p.a), pt = (dx, u, v) => [C.x + dx, p.y + u * c + v * s, p.z - u * s + v * c], hx = M.lx / 2, hy = M.ly / 2;
-      for (const dx of [-hx, hx]) L([pt(dx, -hy, M.h), pt(dx, -hy * 0.8, 0), pt(dx, hy * 0.8, 0), pt(dx, hy, M.h)], '#b8c4d0', 1); L([pt(-hx, -hy * 0.8, 0), pt(hx, -hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, hy * 0.8, 0), pt(hx, hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, -hy, M.h), pt(hx, -hy, M.h)], '#b8c4d0', 0.7); L([pt(-hx, hy, M.h), pt(hx, hy, M.h)], '#b8c4d0', 0.7); }
-    if (cs.spray > 0.05) for (let yy = C.spray[0]; yy <= C.spray[1]; yy += 0.5) { L([[C.x - 0.4, yy, C.z + 0.55], [C.x + 0.4, yy, C.z + 0.55]], C1, 0.8); for (let k = -1; k <= 1; k++) L([[C.x + k * 0.25, yy, C.z + 0.55], [C.x + k * 0.25 + 0.04 * Math.sin(S.t * 9 + k), yy, C.z + 0.2]], 'rgba(150,210,255,' + 0.5 * cs.spray + ')', 0.6); }
-    trough('D', D.planes.D.segs[0], 0.3);
-    // roller table with driven rollers
-    const T = D.table, tb = S.table; for (const o of [-T.width / 2, T.width / 2]) { L([[T.x0 - 0.3, T.y + o, T.z - 0.02], [T.x1 + 0.3, T.y + o, T.z - 0.02]], C1, 1); for (let x = T.x0; x <= T.x1 + 0.3; x += 1.1) L([[x, T.y + o, T.z], [x, T.y + o, 0]], C3, 0.7); }
-    for (let x = T.x0 - 0.25; x <= T.x1 + 0.27; x += T.rollerPitch) { L([[x, T.y - T.width / 2, T.z - T.rollerR], [x, T.y + T.width / 2, T.z - T.rollerR]], '#8ea0b3', 1.4); const a = -tb.rollA; L([[x, T.y + T.width / 2, T.z - T.rollerR], [x + T.rollerR * Math.cos(a), T.y + T.width / 2, T.z - T.rollerR + T.rollerR * Math.sin(a)]], C2, 0.9); }
-    L([[T.x1 + 0.27, T.y - 0.17, T.z], [T.x1 + 0.27, T.y - 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z]], '#ff7a59', 1.4);
-    const gd = D.planes.D.segs[2]; L([[T.x0 - 0.3, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[3]], [T.x0 - 0.3, gd[0], gd[3]]], C1, 0.8, true);
-  }
-  function drawDepot(front) {
-    const Dp = D.depot, R = Dp.runway, cr = S.crane, CR = D.crane, h = Dp.hall;
-    if (!front) { box(h.min, [h.max[0], h.max[1], Dp.wall], C3, 0.7); const rx = (h.min[0] + h.max[0]) / 2; L([[h.min[0], h.min[1], Dp.wall], [rx, h.min[1], Dp.ridge], [h.max[0], h.min[1], Dp.wall]], C3, 0.7); L([[h.min[0], h.max[1], Dp.wall], [rx, h.max[1], Dp.ridge], [h.max[0], h.max[1], Dp.wall]], C3, 0.7); L([[rx, h.min[1], Dp.ridge], [rx, h.max[1], Dp.ridge]], C3, 0.7);
-      for (const s of S.store.stacks) L([[s.x - 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y + 0.14, Dp.floor], [s.x - 0.27, s.y + 0.14, Dp.floor]], '#2f4f6c', 0.6, true); return; }
-    for (const x of R.x) { L([[x, R.y[0], R.z], [x, R.y[1], R.z]], C1, 1.4); L([[x, R.y[1], R.z], [x, R.y[1], 0]], C1, 1); L([[x, R.y[1] - 1.8, R.z], [x, R.y[1] - 1.8, 0]], C3, 0.7); }
-    // bridge, trolley, four spread ropes, pack tongs
-    box([R.x[0] - 0.05, cr.y - 0.12, R.z], [R.x[1] + 0.05, cr.y + 0.12, R.z + 0.16], C2, 1.1); for (const x of R.x) for (const o of [-0.1, 0.1]) wheel([x, cr.y + o, R.z + 0.03], 0.045, cr.wheelA, 'x', C2, 2, 0.7);
-    box([cr.x - 0.2, cr.y - 0.16, CR.zT], [cr.x + 0.2, cr.y + 0.16, CR.zT + 0.12], C2, 1.2); wheel([cr.x, cr.y + 0.16, CR.zT + 0.06], 0.08, cr.drumA, 'x', C2, 3, 0.9);
-    const hk = cr.hook(), cl = cr.claw(); for (const [a, b] of [[-0.17, -0.12], [0.17, -0.12], [0.17, 0.12], [-0.17, 0.12]]) L([[cr.x + a, cr.y + b, CR.zT], [hk[0] + a * 0.55, hk[1] + b * 0.55, hk[2]]], cr.tension > 0.5 ? '#ffffff' : '#b9c2cc', 0.7);
-    L([[hk[0] - 0.12, hk[1], hk[2]], [hk[0] + 0.12, hk[1], hk[2]]], C2, 2); const op = D.ING.ly / 2 + 0.015 + CR.open * (1 - cr.grip);
-    for (const s of [-1, 1]) L([[hk[0], hk[1], hk[2]], [hk[0], hk[1] + s * (op + 0.04), hk[2] - 0.12], [hk[0], hk[1] + s * op, cl[2] + 0.02], [hk[0], hk[1] + s * (op - 0.045), cl[2] + 0.02]], cr.grip > 0.98 ? '#7dff9a' : C2, 1.8);
-  }
-  function drawTruck() {
-    const T = D.truck, tr = S.truck; if (tr.state === 'away') return; const z = tr.bedZ(), pz = dx => z + tr.pitch * dx, x = tr.x, y = T.y, w = T.w / 2 - 0.08;
-    fill([[x - 1.5, y - w, pz(-1.5)], [x + 0.75, y - w, pz(0.75)], [x + 0.75, y + w, pz(0.75)], [x - 1.5, y + w, pz(-1.5)]], 'rgba(60,80,100,.55)'); L([[x - 1.5, y - w, pz(-1.5)], [x + 0.75, y - w, pz(0.75)], [x + 0.75, y + w, pz(0.75)], [x - 1.5, y + w, pz(-1.5)]], '#cfd8e3', 1.2, true);
-    box([x + 0.8, y - w, pz(0.8) - 0.15], [x + 1.5, y + w, pz(1.2) + 0.75], '#cfd8e3', 1.1, 'rgba(40,60,80,.6)');
-    for (const a of T.axles) for (const o of [-w, w]) { wheel([x + a, y + o, T.wheelR], T.wheelR, tr.wheelA, 'y', '#e8e2d0', 4, 1.3); L([[x + a, y + o, T.wheelR], [x + a, y + o, pz(a) - 0.02]], C2, 1.2); }
-    if (tr.brakeLight) for (const o of [-w, w]) disc([x - 1.5, y + o, pz(-1.5) - 0.06], 0.035, '#ff3b30'); if (S.env.dark > 0.5) disc([x + 1.5, y + w, pz(1.5) + 0.1], 0.04, '#fff6c0');
-  }
+  // the machines are drawn by the shared module mech/draw.js (wire pen = this blueprint)
+  const DR = EFDraw.create({ g, P, design: EFDesign }), { pen, WA, heat, seg, trough, drawMine, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck } = DR, { C1, C2, C3, CD } = DR.C;
+  const L = pen.L, fill = pen.fill, box = pen.box, wheel = pen.wheel, disc = pen.disc, lump = pen.lump, ingot = pen.ingot;
   function overlays() {
     for (const k in D.planes) for (const s of D.planes[k].segs) seg(k, s, CD, 1.6);
     for (const h of [D.hopM, D.hopF]) { const o = h.open; L([[o.x[0], o.y[0], o.z], [o.x[1], o.y[0], o.z], [o.x[1], o.y[1], o.z], [o.x[0], o.y[1], o.z]], '#39ff88', 1.6, true); h.slots.forEach(s => disc(s, 0.015, '#39ff88')); }
@@ -739,9 +846,10 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     const nf = Object.values(W.count).reduce((a, b) => a + b, 0); g.fillStyle = nf ? '#ff6b6b' : '#7dff9a'; g.font = 12 * Math.max(1, CW / 500) + 'px system-ui'; g.fillText('Prüfer: ' + (nf ? nf + ' Fehler – ' + W.fails[0].check : 'keine Fehler') + '   Schritt ' + S.n, 8, CH - 8);
   }
   function draw() {
+    DR.bind(S, sc);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d2238'; g.fillRect(0, 0, CW, CH); g.lineJoin = g.lineCap = 'round';
     // ground: road and plots
-    const T = D.truck; fill([[-3, T.y - 0.65, 0], [23, T.y - 0.65, 0], [23, T.y + 0.65, 0], [-3, T.y + 0.65, 0]], '#12283f'); L([[-3, T.y, 0], [23, T.y, 0]], '#24425f', 0.6);
+    const T = D.truck, lane = o => { const a = []; for (let u = -6; u <= 28; u += 0.5) a.push([u, T.lane(u) + o, 0]); return a; }; fill([[-6, T.mainY - 0.7, 0], [28, T.mainY - 0.7, 0], [28, T.mainY + 0.7, 0], [-6, T.mainY + 0.7, 0]], '#12283f'); fill(lane(-0.65).concat(lane(0.65).reverse()), '#12283f'); L(lane(0), '#24425f', 0.6);
     drawDepot(false); drawMine(); drawFurnace(); drawBelt(); drawCaster();
     const items = S.items.slice().sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01));
     drawTruck(); for (const it of items) { if (it.kind === 'ore') { if (it.p[2] > -0.05) lump(it); } else if (it.f > 0.02) ingot(it); }

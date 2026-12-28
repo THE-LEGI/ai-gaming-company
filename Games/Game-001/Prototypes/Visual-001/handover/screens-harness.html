@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Endless Factory</title>
+<style>/* Layout: balances stay on top, one of four sections scrolls in the middle, the sections are switched at the bottom. */
+:root {
+  color-scheme: dark;
+  --bg: #171d27;        /* factory hall at night */
+  --panel: #232c3a;
+  --panel-edge: #3a4862;
+  --off: #2d3748;
+  --text: #e8edf4;
+  --muted: #a7b4c8;
+  --molten: #f28c28;    /* the one accent: glowing steel */
+  --ore: #c98a5a;
+  --steel: #8fc1e3;
+  --good: #8fe0b0;
+  --warn: #f2c94c;
+  --on-molten: #2a1602;
+  --on-steel: #0c2233;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.4; }
+p, h2, h3 { margin: 0; }
+h2 { font-size: 20px; text-wrap: balance; }
+h3 { font-size: 17px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 10px; touch-action: manipulation; min-height: 48px; font-weight: 700; padding: 8px; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--steel); outline-offset: 2px; }
+button:active { transform: translateY(1px); filter: brightness(1.12); }
+button[aria-disabled="true"] { background: var(--off) !important; color: var(--muted) !important; }
+.icon { width: 1.25em; height: 1.25em; flex: none; display: block; }
+.fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+
+.app { max-width: 480px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+/* App versions up to 0.4 draw the page under the phone's own bars. */
+.app { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.starting .app { visibility: hidden; }   /* until the game has read its save: see whenStorageIsReady in ui.js */
+.under-bars .app { padding-top: 48px; padding-bottom: 52px; }
+.under-bars .overlay { padding: 56px 16px 64px; }
+
+/* Balances */
+.top { flex: none; padding: 4px 14px 10px; display: flex; flex-direction: column; gap: 6px; background: #1c2431; border-bottom: 2px solid var(--molten); }
+.brand-row, .money-row { display: flex; justify-content: space-between; align-items: center; gap: 0 8px; }
+.money-row { flex-wrap: wrap; }
+.brand { font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+/* The button is 48 px high for the finger; what is drawn of it is smaller, so the top stays compact. */
+.menu-button { background: none; padding: 0 0 0 16px; margin: -8px 0 -10px; display: flex; align-items: center; }
+.menu-button .pill { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 8px; padding: 3px 10px 3px 8px; font-size: 14px; }
+.menu-button .icon { width: 16px; height: 16px; }
+.held { font-size: 13px; color: var(--steel); }
+.money { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.money .icon { width: 24px; height: 24px; }
+.money .unit { font-size: 15px; font-weight: 600; }
+.income { color: var(--good); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stock { background: var(--panel); border-radius: 10px; padding: 6px 8px; display: flex; gap: 8px; align-items: center; min-width: 0; line-height: 1.25; }
+.stock .good { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; }
+.stock .icon { width: 24px; height: 24px; }
+.stock p { white-space: nowrap; }
+.stock .label { font-size: 13px; color: var(--muted); }
+.stock .value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.notice { background: var(--molten); color: var(--on-molten); border-radius: 10px; padding: 6px 6px 6px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; }
+.notice button { background: var(--on-molten); color: #fff; min-width: 56px; }
+
+/* Sections */
+.scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.view { padding: 12px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+.view-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.progress { font-size: 14px; font-weight: 700; color: var(--steel); font-variant-numeric: tabular-nums; }
+.tabs { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #1c2431; border-top: 1px solid var(--panel-edge); }
+.tabs button { position: relative; background: none; border-radius: 0; color: var(--muted); font-size: 13px; font-weight: 600; min-height: 56px; padding: 6px 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-top: 3px solid transparent; }
+.tabs button .icon { width: 24px; height: 24px; }
+.tabs button[aria-current="page"] { color: var(--text); border-top-color: var(--molten); background: var(--panel); }
+.tabs .mark { position: absolute; top: 4px; left: calc(50% + 11px); font-size: 12px; line-height: 16px; min-width: 16px; border-radius: 8px; background: var(--steel); color: var(--on-steel); font-weight: 800; }
+.tabs .lock { position: absolute; top: 3px; left: calc(50% + 10px); }
+.tabs .lock .icon { width: 15px; height: 15px; }
+
+/* The factory picture */
+.plant { background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 12px; overflow: hidden; }
+.scene { position: relative; width: 100%; padding-top: 38.333%; overflow: hidden; }
+.stage-name { position: absolute; left: 8px; top: 6px; font-size: 13px; font-weight: 700; background: rgba(16, 21, 30, .8); border-radius: 6px; padding: 1px 8px; }
+.belt { position: absolute; top: 77.7%; width: 15.55%; height: 10.2%; overflow: hidden; }
+#belt-ore { left: 25.6%; }
+#belt-steel { left: 58.9%; }
+.strip { position: absolute; left: 0; top: 0; width: 150%; height: 100%; transform: translateX(-33.33%); }
+.belt.stopped .strip { opacity: 0; }
+.wheel { position: absolute; left: 15.45%; top: 45.1%; width: 5.1%; padding-top: 5.1%; }
+.smoke { position: absolute; left: 53%; top: 32.6%; width: 4.4%; padding-top: 4.4%; border-radius: 50%; background: #8593ab; opacity: 0; }
+.glow { position: absolute; left: 44.6%; top: 77.2%; width: 12%; padding-top: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 190, 90, .75), rgba(242, 140, 40, 0)); opacity: 0; }
+.coin { position: absolute; left: 87.5%; top: 39.1%; width: 4.6%; padding-top: 4.6%; opacity: 0; }
+.coin .icon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.melting .glow { opacity: .8; }
+@keyframes run { from { transform: translateX(-33.33%); } to { transform: translateX(0); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 25% { opacity: .5; } 100% { transform: translateY(-190%) scale(1.7); opacity: 0; } }
+@keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes sold { 0% { transform: translateY(40%); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-130%); opacity: 0; } }
+/* The speed follows the real flow in three steps: --beat is set from the state. */
+.moving .belt:not(.stopped) .strip { animation: run var(--beat, 2.4s) linear infinite; will-change: transform; }
+.moving .wheel { animation: turn 5s linear infinite; will-change: transform; }
+.moving.melting .smoke { animation: rise 3.6s ease-out infinite; }
+.moving.melting .smoke.late { animation-delay: 1.8s; }
+.moving.melting .glow { animation: pulse 2.4s ease-in-out infinite; }
+.moving.selling .coin { animation: sold 2.4s ease-out infinite; }
+
+.stations { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 13px; line-height: 1.35; padding: 4px 2px 6px; }
+.station { border-top: 3px solid transparent; padding: 3px 2px 0; }
+.station b { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
+.station span { color: var(--muted); font-variant-numeric: tabular-nums; display: block; }
+.station.is-slow b { color: var(--warn); }
+.station.is-slow { border-top-color: var(--warn); }
+.bottleneck { font-size: 14px; padding: 6px 12px; border-top: 1px solid var(--panel-edge); }
+
+/* Machines */
+.tap { background: var(--ore); color: #24160c; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; }
+.chain { display: flex; flex-direction: column; gap: 10px; }
+.machine { background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.machine-top { display: flex; gap: 10px; align-items: center; }
+.machine-icon { width: 60px; height: 60px; flex: none; background: var(--bg); border-radius: 10px; padding: 4px; }
+.machine-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.machine-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0 8px; flex-wrap: wrap; }
+.machine .owned { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.machine .does { font-size: 14px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.status { font-size: 13px; color: var(--good); }
+.status.wait { color: var(--warn); }
+.actions, .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions button { background: var(--molten); color: var(--on-molten); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; font-size: 15px; padding: 7px 4px; }
+.actions button small { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.actions button.up { background: var(--steel); color: var(--on-steel); }
+/* Shown for a moment after a purchase: a border for everyone, a small push unless movement is off. */
+.fresh { border-color: var(--good) !important; box-shadow: 0 0 0 1px var(--good); }
+@keyframes push { 40% { transform: scale(1.12); } }
+.moves .fresh .machine-icon, .moves .fresh .badge { animation: push .3s ease-out; }
+
+/* Research, contracts, company */
+.hint { font-size: 13px; color: var(--muted); }
+.research-list, .stage, .stages { display: flex; flex-direction: column; gap: 8px; }
+/* What can still be researched comes first. */
+.tech.done, .stage.finished { order: 1; }
+.stage > h3 { font-size: 16px; margin-top: 6px; }
+.tech { background: var(--panel); border: 1px solid var(--panel-edge); border-left: 4px solid var(--steel); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tech.locked { border-left-color: var(--panel-edge); }
+.tech.done { border-left-color: var(--good); }
+.tech.done .about, .tech.done dl, .tech.locked .about { display: none; }   /* only what still matters */
+.tech-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tech .about { font-size: 14px; color: var(--muted); }
+.tech .effect { font-size: 14px; }
+.tech dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 14px; }
+.tech dt { color: var(--muted); }
+.tech dd { margin: 0; font-variant-numeric: tabular-nums; }
+.badge { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.badge.locked { background: var(--off); color: var(--muted); }
+.badge.available { background: #173550; color: var(--steel); }
+.badge.poor { background: #453a14; color: var(--warn); }
+.badge.done { background: #1d3a2c; color: var(--good); }
+.tech button { background: var(--steel); color: var(--on-steel); }
+.choice { display: flex; gap: 6px; }
+.choice button, .tech .choice button { flex: 1; background: var(--off); color: var(--text); }
+.choice button[aria-pressed="true"], .tech .choice button[aria-pressed="true"] { background: var(--steel); color: var(--on-steel); }
+.choice button[aria-pressed="true"]::before { content: "✓ "; }
+.tech #complete { background: var(--molten); color: var(--on-molten); }
+.tech button.link { background: none; color: var(--muted); font-weight: 400; text-decoration: underline; }
+progress { width: 100%; height: 10px; accent-color: var(--steel); }
+.stage-picture { width: 100%; display: block; border-radius: 8px; }
+.goals, .company-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.company-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0; }
+.company-stages li { border: 1px solid var(--panel-edge); border-radius: 8px; padding: 5px; color: var(--muted); font-size: 13px; }
+.company-stages li > span { display: block; hyphens: manual; }
+.company-stages .stage-picture { border-radius: 5px; }
+.company-stages li:not(.done) .stage-picture { opacity: .35; }
+.company-stages .done { color: var(--text); }
+.company-stages .now { border-color: var(--good); }
+.goal-head { display: flex; justify-content: space-between; gap: 10px; }
+.goal-title { font-weight: 700; }
+.count { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.done .count { color: var(--good); }
+summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+summary::after { content: "▾"; margin-left: auto; }
+details[open] summary::after { content: "▴"; }
+details.tech { padding-top: 0; padding-bottom: 0; display: block; }
+details.tech[open] { padding-bottom: 12px; }
+
+/* Messages and introduction, just above the section buttons */
+.dock { position: relative; flex: none; }
+.toast { position: absolute; left: 14px; right: 14px; bottom: 8px; z-index: 2; background: #0f141d; border: 1px solid var(--panel-edge); border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; opacity: 0; visibility: hidden; }
+.toast.show { opacity: 1; visibility: visible; }
+.moves .toast { transition: opacity .15s; }
+.toast.good { border-color: var(--good); }
+.toast.no { border-color: var(--warn); }
+.intro { background: var(--panel); border-top: 2px solid var(--steel); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; }
+.intro p { font-size: 15px; }
+.intro .hint { font-size: 13px; }
+.intro .two { margin-top: 6px; }
+.dock .toast { bottom: calc(100% + 8px); }
+.offer-intro { background: var(--panel); border: 1px solid var(--steel); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.pointed { outline: 3px solid var(--steel); outline-offset: 2px; border-radius: 10px; }
+
+.overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8, 11, 16, .78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 5; }
+.dialog { background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 14px; padding: 18px; max-width: 380px; width: 100%; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.dlg-buttons { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.dlg-buttons button { padding: 10px 16px; }
+.primary { background: var(--molten); color: var(--on-molten); }
+.secondary { background: var(--off); color: var(--text); }
+.danger { color: #ffb3a7; }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 6px; }
+.switch input { width: 24px; height: 24px; accent-color: var(--steel); flex: none; }
+.switch small { display: block; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 340px) {
+  .view { padding-left: 10px; padding-right: 10px; }
+  .top { padding-left: 10px; padding-right: 10px; }
+  .money { font-size: 24px; }
+  .machine-icon { width: 52px; height: 52px; }
+  .stock { gap: 4px; padding: 5px 4px; }
+  .stock .good { width: 32px; }
+  .stock .value { font-size: 16px; }
+  .stock .label { font-size: 12px; }
+}
+</style>
+</head>
+<body class="starting">
+<div class="app">
+  <header class="top">
+    <div class="brand-row"><p class="brand" id="brand">Endless Factory</p><button class="menu-button" type="button" id="menu-open"><span class="pill"><span id="menu-icon"></span>Menü</span></button></div>
+    <div class="money-row">
+      <p class="money"><span id="money-icon"></span><span id="money">0</span> <span class="unit">Geld</span></p>
+      <p class="income">+<span id="income">0</span>/Sek.</p>
+    </div>
+    <section class="stocks" aria-label="Lager">
+      <div class="stock" id="ore-stock"><div class="good"><span id="ore-icon"></span><span class="label">Erz</span></div><div><p class="value" id="ore">0</p><p class="label" id="ore-trend"></p></div></div>
+      <div class="stock"><div class="good"><span id="steel-icon"></span><span class="label">Stahl</span></div><div><p class="value" id="steel">0</p><p class="label" id="steel-trend"></p></div></div>
+    </section>
+    <p class="held" id="held" hidden></p>
+    <div class="notice" id="notice" role="status" hidden>
+      <p id="notice-text"></p>
+      <button type="button" id="notice-ok">OK</button>
+    </div>
+  </header>
+
+  <main class="scroll" id="scroll">
+    <section class="view" id="view-factory" aria-label="Fabrik">
+      <article class="offer-intro" id="intro-offer" hidden>
+        <p id="intro-offer-text"></p>
+        <div class="two"><button type="button" class="secondary" id="intro-no">Nein danke</button><button type="button" class="primary" id="intro-yes">Zeig es mir</button></div>
+      </article>
+      <div class="plant" id="plant">
+        <div class="scene" id="scene" role="img" aria-label="Deine Fabrik: Bergwerk, Schmelzofen, Verkaufslager">
+          <div class="fill" id="scenery"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="smoke"></div><div class="smoke late"></div>
+          <div class="glow"></div>
+          <div class="belt" id="belt-ore"><div class="strip"></div></div>
+          <div class="belt" id="belt-steel"><div class="strip"></div></div>
+          <div class="coin" id="coin"></div>
+          <span class="stage-name" id="scene-stage"></span>
+        </div>
+        <div class="stations" id="stations"></div>
+        <p class="bottleneck" id="bottleneck"></p>
+        <p class="bottleneck" id="scene-held" hidden></p>
+      </div>
+      <button class="tap" id="tap" type="button">Erz von Hand abbauen <span>+1 Erz</span></button>
+      <div class="chain" id="chain"></div>
+    </section>
+
+    <section class="view" id="view-research" aria-labelledby="research-title" hidden>
+      <div class="view-head">
+        <h2 id="research-title">Forschung</h2>
+        <span class="progress" id="research-progress">0/10 erforscht</span>
+      </div>
+      <p class="hint">Jede Forschung kaufst du einmal. Sie bleibt für immer. <span id="offline"></span></p>
+      <div class="stages" id="research"></div>
+    </section>
+
+    <section class="view" id="view-contracts" aria-labelledby="contracts-title" hidden>
+      <div class="view-head">
+        <h2 id="contracts-title">Produktionsaufträge</h2>
+        <span class="progress" id="contract-rank"></span>
+      </div>
+      <article class="tech locked" id="contracts-locked">
+        <h3>Noch gesperrt</h3>
+        <p class="hint">Öffnet sich nach: Forschungslabor. Danach kannst du Erz oder Stahl liefern und bekommst dafür Geld auf einmal.</p>
+        <button type="button" id="to-research">Zur Forschung</button>
+      </article>
+      <div class="stages" id="contracts-open" hidden>
+        <article class="tech" id="active" hidden>
+          <div class="tech-head"><h3 id="active-title"></h3><span id="active-status" class="badge"></span></div>
+          <dl>
+            <dt>Gebraucht</dt><dd id="active-need"></dd>
+            <dt>Vorhanden</dt><dd id="active-have"></dd>
+            <dt>Geliefert</dt><dd id="active-delivered"></dd>
+            <dt>Belohnung</dt><dd id="active-reward"></dd>
+          </dl>
+          <progress id="active-bar" max="100" value="0" aria-labelledby="active-percent"></progress>
+          <p class="hint" id="active-percent"></p>
+          <div class="stages" id="reserve-area">
+            <p class="effect">Für den Auftrag reservieren:</p>
+            <div class="choice" id="reserve" role="group" aria-label="Für den Auftrag reservieren"></div>
+            <p class="hint" id="reserve-text"></p>
+          </div>
+          <button type="button" id="deliver"></button>
+          <button type="button" id="complete" hidden></button>
+          <button type="button" class="link" id="cancel">Auftrag abbrechen</button>
+        </article>
+        <div class="stages" id="offer-area">
+          <p class="hint">Freiwillig und ohne Zeitlimit. Was willst du liefern?</p>
+          <div class="choice" role="group" aria-label="Was willst du liefern?">
+            <button type="button" id="good-steel">Stahl</button><button type="button" id="good-ore">Erz</button>
+          </div>
+          <div class="research-list" id="offers"></div>
+        </div>
+        <p class="hint" id="contract-points"></p>
+        <details class="tech">
+          <summary>Wann lohnt sich ein Auftrag?</summary>
+          <p class="hint">Was du lieferst, wird nicht mehr normal verkauft. Am meisten lohnt sich, was sich im Lager staut. Die Belohnung ist höher, wenn deine drei Maschinen gleich schnell sind.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="view" id="view-company" aria-labelledby="company-title" hidden>
+      <h2 id="company-title">Unternehmen</h2>
+      <article class="tech picture-card">
+        <div id="company-picture"></div>
+        <h3 id="company-name"></h3>
+        <p class="about" id="company-about"></p>
+        <ol class="company-stages" id="company-stages"></ol>
+        <p class="hint">Das Bild zeigt deine Firmenstufe. Auf die Produktion hat es keinen Einfluss.</p>
+      </article>
+      <article class="tech">
+        <h3 id="company-next"></h3>
+        <ul class="goals" id="company-needs"></ul>
+      </article>
+      <details class="tech" id="achievement-box">
+        <summary id="achievement-count"></summary>
+        <p class="hint">Erfolge bleiben für immer. Sie bringen keinen Bonus.</p>
+        <div class="stages" id="achievements"></div>
+      </details>
+    </section>
+  </main>
+
+  <div class="dock">
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    <div class="intro" id="intro" role="region" aria-label="Einführung" hidden>
+      <p class="hint" id="intro-count"></p>
+      <h3 id="intro-title"></h3>
+      <p id="intro-text"></p>
+      <div class="two"><button type="button" class="secondary" id="intro-skip">Überspringen</button><button type="button" class="primary" id="intro-next">Weiter</button></div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
+</div>
+
+<div class="overlay" id="menu" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <h2 id="menu-title">Menü</h2>
+    <button class="secondary" id="update" type="button" hidden>Nach Update suchen</button>
+    <button class="secondary" id="intro-again" type="button">Einführung zeigen</button>
+    <label class="switch"><input type="checkbox" id="calm"> <span>Weniger Bewegung<small>Bilder stehen still. Schont auch den Akku.</small></span></label>
+    <button class="secondary danger" id="reset" type="button">Neu anfangen</button>
+    <p class="hint" id="saved">Noch nicht gespeichert</p>
+    <p class="hint" id="backup">Noch keine Sicherungskopie</p>
+    <button class="primary" id="menu-close" type="button">Schließen</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h2 id="dlg-title"></h2>
+    <p id="dlg-text"></p>
+    <div class="dlg-buttons">
+      <button class="secondary" id="dlg-cancel" type="button">Abbrechen</button>
+      <button class="primary" id="dlg-ok" type="button">Weiter</button>
+    </div>
+  </div>
+</div>
+
+<script>(function () { var mem = {}, st = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; }, clear: function () { mem = {}; }, key: function (i) { return Object.keys(mem)[i] || null; } };
+  Object.defineProperty(st, 'length', { get: function () { return Object.keys(mem).length; } });
+  Object.defineProperty(window, 'localStorage', { value: st, configurable: false }); Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: false }); Object.defineProperty(window, 'AndroidApp', { value: undefined, configurable: false, writable: false });
+  window.EF_HARNESS = { storage: st, note: 'in-memory only' }; })();</script>
+<script>// Endless Factory - game rules. No DOM access here, so the same file runs in the app and in the tests.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.GameCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var VERSION = '8.1';               // game version; the Android build and the release tag read it from this line
+  var SAVE_VERSION = 5;               // 1 = v0.1/v0.2, 2 = v0.3/v0.4 (R00-R04), 3 = v0.5 (R00-R09), 4 = v0.6 (contracts), 5 = with company; all are read
+  var OFFLINE_START_HOURS = 2;        // offline production counts for at most this long; research raises it
+  var OLD_OFFLINE_HOURS = 8;          // limit up to v0.4, still granted for the absence that ends with the update
+  var MAX_NUMBER = 1e300;             // money and stocks stop here, so they never become "infinite"
+  var ORE_PER_STEEL = 2;              // the smelter turns 2 ore into 1 steel
+  var STEEL_PRICE = 4;                // money for 1 sold steel (research adds to it)
+  var UPGRADE_FACTOR = 2;             // each upgrade level doubles the speed of that machine type
+
+  // baseRate: units per second of one machine at level 0 (mine: ore, smelter: steel made, depot: steel sold).
+  var MACHINES = {
+    mine:    { baseRate: 1, baseCost: 10, costGrowth: 1.20, upgradeBase: 300, upgradeGrowth: 4 },
+    smelter: { baseRate: 1, baseCost: 40, costGrowth: 1.20, upgradeBase: 800, upgradeGrowth: 4 },
+    depot:   { baseRate: 1, baseCost: 60, costGrowth: 1.20, upgradeBase: 1200, upgradeGrowth: 4 }
+  };
+  var MACHINE_IDS = ['mine', 'smelter', 'depot'];
+
+  // Research: bought once, kept for good. "speed" multiplies the automatic throughput of the named machine
+  // types, "steelBonus" adds to the money per sold steel, "offlineHours" raises the offline limit.
+  // Mining by hand is never changed by research. "stage" only groups the list on the screen.
+  var RESEARCH = {
+    R00: { stage: 1, cost: 1500,     requires: [], offlineHours: 4 },
+    R01: { stage: 1, cost: 2500,     requires: ['R00'], speed: { mine: 1.5 } },
+    R02: { stage: 1, cost: 10000,    requires: ['R00'], speed: { smelter: 1.5 } },
+    R03: { stage: 1, cost: 20000,    requires: ['R00'], steelBonus: 1 },
+    R04: { stage: 1, cost: 600000,   requires: ['R01', 'R02', 'R03'], speed: { mine: 1.2, smelter: 1.2, depot: 1.2 }, offlineHours: 6 },
+    R05: { stage: 2, cost: 1000000,  requires: ['R04'], speed: { mine: 1.2 } },
+    R06: { stage: 2, cost: 1500000,  requires: ['R04'], speed: { smelter: 1.2 } },
+    R07: { stage: 2, cost: 1500000,  requires: ['R04'], speed: { depot: 1.2 } },
+    R08: { stage: 3, cost: 6000000,  requires: ['R05', 'R06', 'R07'], steelBonus: 1 },
+    R09: { stage: 3, cost: 12000000, requires: ['R08'], speed: { mine: 1.2, smelter: 1.2, depot: 1.2 }, offlineHours: 8 }
+  };
+  var RESEARCH_IDS = Object.keys(RESEARCH);
+
+  // Contracts: optional deliveries for money. One at a time, no deadline. Size and reward follow from the
+  // factory at the moment of accepting and then stay fixed.
+  //   need   = seconds * step, where step is the production per second of that good, rounded down to a power of 1.25
+  //   reward = need * usual value * balance * factor * (1 + rank bonus)
+  // The usual value of 1 steel is its selling price, of 1 ore half of that (2 ore make 1 steel).
+  // balance = what the whole chain carries / what is made of that good. It is 1 in a balanced factory and keeps
+  // players from leaving out depots or smelters and living on contracts alone.
+  var CONTRACTS = {
+    requires: 'R00',
+    levelStep: 1.25,
+    sizes: {
+      small:  { seconds: 120, points: 1, factor: { ore: 0.80, steel: 1.05 } },
+      medium: { seconds: 300, points: 3, factor: { ore: 0.90, steel: 1.15 } },
+      large:  { seconds: 600, points: 6, factor: { ore: 1.00, steel: 1.30 } }
+    },
+    pointsPerRank: 10,      // rank n -> n + 1 takes 10 * (n + 1) points
+    bonusPerRank: 0.01,     // each rank adds 1 % to rewards ...
+    maxRankBonus: 0.10      // ... up to 10 %; ranks themselves go on
+  };
+  var CONTRACT_SIZES = Object.keys(CONTRACTS.sizes);
+  var CONTRACT_GOODS = ['ore', 'steel'];
+  var RESERVE_SHARES = [0, 0.5, 1];
+
+  function noContracts() { return { active: null, reserve: 0, held: 0, points: 0, completed: 0 }; }
+
+  // Company stages: earned for good, one after the other, free of charge. Contracts are never needed.
+  // earned = money earned in total, each = machines of every type, flow = steel per second the whole chain can carry.
+  var COMPANY = [
+    { id: 'C01', needs: {} },
+    { id: 'C02', needs: { earned: 50000, each: 10, flow: 50 } },
+    { id: 'C03', needs: { earned: 150e6, each: 45, flow: 25000, research: 5 } },
+    { id: 'C04', needs: { earned: 15e9, each: 75, flow: 400000, research: 10 } }
+  ];
+  // Achievements: earned for good, no bonus. "steelMade" is counted since v0.7 only.
+  var ACHIEVEMENTS = [
+    { id: 'F1', group: 'finance',    measure: 'earned',    goal: 10000 },
+    { id: 'F2', group: 'finance',    measure: 'earned',    goal: 100e6 },
+    { id: 'F3', group: 'finance',    measure: 'earned',    goal: 10e9 },
+    { id: 'P1', group: 'production', measure: 'machines',  goal: 100 },
+    { id: 'P2', group: 'production', measure: 'flow',      goal: 1000 },
+    { id: 'P3', group: 'production', measure: 'steelMade', goal: 1e9 },
+    { id: 'R1', group: 'research',   measure: 'research',  goal: 1 },
+    { id: 'R2', group: 'research',   measure: 'research',  goal: 5 },
+    { id: 'R3', group: 'research',   measure: 'research',  goal: 10 },
+    { id: 'K1', group: 'contracts',  measure: 'contracts', goal: 1 },
+    { id: 'K2', group: 'contracts',  measure: 'contracts', goal: 25 },
+    { id: 'K3', group: 'contracts',  measure: 'rank',      goal: 5 }
+  ];
+
+  // stage: index in COMPANY; seen: the highest stage whose message the player has closed.
+  function newCompany() { return { stage: 0, seen: 0, achievements: [], steelMade: 0 }; }
+
+  function newState(now) {
+    return {
+      version: SAVE_VERSION,
+      money: 0, ore: 0, steel: 0, totalEarned: 0,
+      machines: {
+        mine: { count: 1, level: 0 },
+        smelter: { count: 1, level: 0 },
+        depot: { count: 1, level: 0 }
+      },
+      research: [],
+      contracts: noContracts(),
+      company: newCompany(),
+      lastSeen: now
+    };
+  }
+
+  function hasResearch(state, id) { return state.research.indexOf(id) !== -1; }
+
+  // All research bonuses for one machine type, multiplied together (R01 and R04: 1.5 * 1.2 = 1.8).
+  function researchSpeed(state, id) {
+    var factor = 1;
+    RESEARCH_IDS.forEach(function (r) {
+      var speed = RESEARCH[r].speed;
+      if (speed && speed[id] && hasResearch(state, r)) factor *= speed[id];
+    });
+    return factor;
+  }
+
+  function steelPrice(state) {
+    var price = STEEL_PRICE;
+    RESEARCH_IDS.forEach(function (r) {
+      if (RESEARCH[r].steelBonus && hasResearch(state, r)) price += RESEARCH[r].steelBonus;
+    });
+    return price;
+  }
+
+  // How long the factory works without the player, in seconds.
+  function offlineCap(state) {
+    var hours = OFFLINE_START_HOURS;
+    RESEARCH_IDS.forEach(function (r) {
+      if (RESEARCH[r].offlineHours && hasResearch(state, r)) hours = Math.max(hours, RESEARCH[r].offlineHours);
+    });
+    return hours * 3600;
+  }
+
+  function rate(state, id) {
+    var m = state.machines[id];
+    return m.count * MACHINES[id].baseRate * Math.pow(UPGRADE_FACTOR, m.level) * researchSpeed(state, id);
+  }
+
+  // 'done', 'locked' (a prerequisite is missing), 'poor' (not enough money) or 'available'.
+  function researchStatus(state, id) {
+    if (hasResearch(state, id)) return 'done';
+    var open = RESEARCH[id].requires.every(function (r) { return hasResearch(state, r); });
+    if (!open) return 'locked';
+    return state.money >= RESEARCH[id].cost ? 'available' : 'poor';
+  }
+
+  // Buys a research once. Takes no money unless the purchase really happens.
+  function buyResearch(state, id) {
+    if (!RESEARCH[id] || researchStatus(state, id) !== 'available') return false;
+    state.money -= RESEARCH[id].cost;
+    state.research.push(id);
+    updateCompany(state);
+    return true;
+  }
+
+  function buyCost(state, id) {
+    var d = MACHINES[id];
+    return Math.ceil(d.baseCost * Math.pow(d.costGrowth, state.machines[id].count));
+  }
+
+  function upgradeCost(state, id) {
+    var d = MACHINES[id];
+    return Math.ceil(d.upgradeBase * Math.pow(d.upgradeGrowth, state.machines[id].level));
+  }
+
+  function buy(state, id) {
+    if (!MACHINES[id]) return false;
+    var cost = buyCost(state, id);
+    if (state.money < cost) return false;
+    state.money -= cost;
+    state.machines[id].count += 1;
+    updateCompany(state);
+    return true;
+  }
+
+  function upgrade(state, id) {
+    if (!MACHINES[id]) return false;
+    var cost = upgradeCost(state, id);
+    if (state.money < cost) return false;
+    state.money -= cost;
+    state.machines[id].level += 1;
+    updateCompany(state);
+    return true;
+  }
+
+  function mineByHand(state) { state.ore += 1; }
+
+  // ---------- contracts ----------
+  function contractsOpen(state) { return hasResearch(state, CONTRACTS.requires); }
+
+  function contractRank(state) {
+    var rank = 0, left = state.contracts.points;
+    while (left >= CONTRACTS.pointsPerRank * (rank + 1) && rank < 1e5) { left -= CONTRACTS.pointsPerRank * (rank + 1); rank += 1; }
+    return { rank: rank, points: left, next: CONTRACTS.pointsPerRank * (rank + 1), bonus: Math.min(CONTRACTS.maxRankBonus, rank * CONTRACTS.bonusPerRank) };
+  }
+
+  // Two leading digits, so 1.234 becomes 1.200.
+  function roundNice(n) {
+    var unit = Math.pow(10, Math.max(0, Math.floor(Math.log(n) / Math.LN10 + 1e-9) - 1));
+    return Math.max(1, Math.round(n / unit) * unit);
+  }
+
+  // Steel per second the whole chain can carry, from mine to depot.
+  function chainFlow(state) { return Math.min(rate(state, 'mine') / ORE_PER_STEEL, rate(state, 'smelter'), rate(state, 'depot')); }
+
+  // Units of this good made per second, counted in steel (2 ore = 1 steel).
+  function production(state, good) {
+    var ore = rate(state, 'mine') / ORE_PER_STEEL;
+    return good === 'ore' ? ore : Math.min(ore, rate(state, 'smelter'));
+  }
+
+  function contractOffer(state, good, size) {
+    var def = CONTRACTS.sizes[size], made = production(state, good);
+    var level = Math.floor(Math.log(made) / Math.log(CONTRACTS.levelStep) + 1e-9);
+    var need = roundNice(Math.min(1e250, def.seconds * Math.pow(CONTRACTS.levelStep, level) * (good === 'ore' ? ORE_PER_STEEL : 1)));
+    var usual = need * steelPrice(state) / (good === 'ore' ? ORE_PER_STEEL : 1);
+    var reward = Math.max(1, Math.round(usual * (chainFlow(state) / made) * def.factor[good] * (1 + contractRank(state).bonus)));
+    return { good: good, size: size, need: need, reward: reward, usual: Math.round(usual), points: def.points };
+  }
+
+  function acceptContract(state, good, size) {
+    if (!contractsOpen(state) || state.contracts.active || CONTRACT_GOODS.indexOf(good) === -1 || CONTRACT_SIZES.indexOf(size) === -1) return false;
+    var o = contractOffer(state, good, size);
+    state.contracts.active = { good: o.good, size: o.size, need: o.need, reward: o.reward, delivered: 0 };
+    return true;
+  }
+
+  // What is still missing and not reserved yet.
+  function reserveRoom(state) {
+    var c = state.contracts, a = c.active;
+    return a ? Math.max(0, a.need - a.delivered - c.held) : 0;
+  }
+
+  // share: 0 (nothing), 0.5 or 1. First the stock is reserved, then this share of everything newly made,
+  // until the contract is covered. 0 gives everything reserved back to the stock.
+  function setReserve(state, share) {
+    var c = state.contracts;
+    if (!c.active || RESERVE_SHARES.indexOf(share) === -1) return false;
+    c.reserve = share;
+    if (share === 0) { state[c.active.good] += c.held; c.held = 0; }
+    else { var take = Math.min(state[c.active.good], reserveRoom(state)); state[c.active.good] -= take; c.held += take; }
+    return true;
+  }
+
+  function contractAvailable(state) {
+    var c = state.contracts;
+    return c.active ? c.held + state[c.active.good] : 0;
+  }
+
+  function contractDone(state) { var a = state.contracts.active; return !!a && a.delivered >= a.need; }
+
+  // Hands over what is there, reserved goods first. Returns the delivered amount.
+  function deliver(state) {
+    var c = state.contracts, a = c.active;
+    if (!a) return 0;
+    var missing = a.need - a.delivered, amount = Math.min(missing, contractAvailable(state));
+    if (!(amount > 0)) return 0;
+    var fromHeld = Math.min(c.held, amount);
+    c.held -= fromHeld;
+    state[a.good] = Math.max(0, state[a.good] - (amount - fromHeld));
+    // The last delivery sets the exact amount, so rounding can never leave a tiny rest.
+    a.delivered = amount === missing ? a.need : a.delivered + amount;
+    if (a.delivered >= a.need) { state[a.good] += c.held; c.held = 0; c.reserve = 0; }
+    return amount;
+  }
+
+  // Pays once: the contract is gone in the same moment.
+  function completeContract(state) {
+    if (!contractDone(state)) return false;
+    var c = state.contracts, a = c.active;
+    c.active = null; c.held = 0; c.reserve = 0;
+    c.points += CONTRACTS.sizes[a.size].points;
+    c.completed += 1;
+    state.money = Math.min(MAX_NUMBER, state.money + a.reward);
+    state.totalEarned = Math.min(MAX_NUMBER, state.totalEarned + a.reward);
+    updateCompany(state);
+    return true;
+  }
+
+  // Everything delivered or reserved comes back.
+  function cancelContract(state) {
+    var c = state.contracts, a = c.active;
+    if (!a) return false;
+    state[a.good] += c.held + a.delivered;
+    c.active = null; c.held = 0; c.reserve = 0;
+    return true;
+  }
+
+  // Moves the reserved share of newly made goods out of reach of smelter and depot. Returns what is left.
+  function holdBack(state, good, made) {
+    var c = state.contracts;
+    if (!c.active || c.active.good !== good || !c.reserve) return made;
+    var take = Math.min(made * c.reserve, reserveRoom(state));
+    c.held += take;
+    return made - take;
+  }
+
+  // ---------- company ----------
+  function measure(state, what) {
+    var counts = MACHINE_IDS.map(function (id) { return state.machines[id].count; });
+    switch (what) {
+      case 'earned': return state.totalEarned;
+      case 'each': return Math.min.apply(null, counts);
+      case 'machines': return counts.reduce(function (a, b) { return a + b; }, 0);
+      case 'flow': return chainFlow(state);
+      case 'research': return state.research.length;
+      case 'steelMade': return state.company.steelMade;
+      case 'contracts': return state.contracts.completed;
+      case 'rank': return contractRank(state).rank;
+    }
+  }
+
+  // What the next stage asks for: [{ measure, goal, now, done }], or null at the highest stage.
+  function stageNeeds(state) {
+    var next = COMPANY[state.company.stage + 1];
+    return next ? Object.keys(next.needs).map(function (what) {
+      var now = measure(state, what), goal = next.needs[what];
+      return { measure: what, goal: goal, now: now, done: now >= goal };
+    }) : null;
+  }
+
+  // Grants what has been reached. Nothing is ever taken away again.
+  function updateCompany(state) {
+    var c = state.company, needs;
+    while ((needs = stageNeeds(state)) && needs.every(function (n) { return n.done; })) c.stage += 1;
+    ACHIEVEMENTS.forEach(function (a) {
+      if (c.achievements.indexOf(a.id) === -1 && measure(state, a.measure) >= a.goal) c.achievements.push(a.id);
+    });
+    var order = ACHIEVEMENTS.map(function (a) { return a.id; });
+    c.achievements.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+  }
+
+  // The player closed the message about the reached stage; it does not come again.
+  function stageSeen(state) { state.company.seen = state.company.stage; }
+
+  // One production step of dt seconds: mine -> smelter -> depot.
+  function step(state, dt) {
+    if (!(dt > 0)) return;
+    state.ore += holdBack(state, 'ore', rate(state, 'mine') * dt);
+    var oreUsed = Math.min(state.ore, rate(state, 'smelter') * ORE_PER_STEEL * dt);
+    state.ore -= oreUsed;
+    state.steel += holdBack(state, 'steel', oreUsed / ORE_PER_STEEL);
+    state.company.steelMade = Math.min(MAX_NUMBER, state.company.steelMade + oreUsed / ORE_PER_STEEL);
+    var sold = Math.min(state.steel, rate(state, 'depot') * dt);
+    state.steel -= sold;
+    var earned = sold * steelPrice(state);
+    state.money = Math.min(MAX_NUMBER, state.money + earned);
+    state.totalEarned = Math.min(MAX_NUMBER, state.totalEarned + earned);
+    state.ore = Math.min(MAX_NUMBER, state.ore);
+    state.steel = Math.min(MAX_NUMBER, state.steel);
+  }
+
+  // Runs a longer time span in steps of at most one second, so stocks fill and empty correctly.
+  function simulate(state, seconds) {
+    var left = seconds;
+    while (left > 0) {
+      var dt = Math.min(1, left);
+      step(state, dt);
+      left -= dt;
+    }
+    updateCompany(state);   // everything measured only ever grows, so once at the end is enough
+  }
+
+  // Credits the production since state.lastSeen. Returns what happened, for the welcome-back message.
+  function applyOffline(state, now) {
+    var away = Math.max(0, (now - state.lastSeen) / 1000);
+    // Research bought before leaving counts. A save from an older version gets its old limit one last time.
+    var cap = state.fromOldVersion ? OLD_OFFLINE_HOURS * 3600 : offlineCap(state);
+    delete state.fromOldVersion;
+    var counted = Math.min(away, cap);
+    var before = state.money;
+    simulate(state, counted);
+    state.lastSeen = now;
+    return { awaySeconds: away, countedSeconds: counted, earned: state.money - before, capped: away > cap, capSeconds: cap };
+  }
+
+  // What currently flows per second, and where the chain is held up.
+  function flows(state) {
+    var oreMade = rate(state, 'mine');
+    var steelCapacity = rate(state, 'smelter');
+    var sellCapacity = rate(state, 'depot');
+    // Goods held back for a contract do not flow on.
+    var c = state.contracts, held = function (good) { return c.active && c.active.good === good && reserveRoom(state) > 0 ? c.reserve : 0; };
+    var steelMade = state.ore > 0.5 ? steelCapacity : Math.min(steelCapacity, oreMade * (1 - held('ore')) / ORE_PER_STEEL);
+    var steelLeft = steelMade * (1 - held('steel'));
+    var steelSold = state.steel > 0.5 ? sellCapacity : Math.min(sellCapacity, steelLeft);
+    return {
+      oreMade: oreMade, steelMade: steelMade, steelSold: steelSold,
+      moneyPerSecond: steelSold * steelPrice(state),
+      smelterWaits: steelMade < steelCapacity - 1e-9,  // not enough ore
+      depotWaits: steelSold < sellCapacity - 1e-9,      // not enough steel
+      steelPilesUp: steelLeft > sellCapacity + 1e-9     // depot too slow
+    };
+  }
+
+  // For the display only. The machine types that hold the whole chain back; empty when all three keep pace.
+  function bottleneck(state) {
+    var can = { mine: rate(state, 'mine') / ORE_PER_STEEL, smelter: rate(state, 'smelter'), depot: rate(state, 'depot') };
+    var least = Math.min(can.mine, can.smelter, can.depot), most = Math.max(can.mine, can.smelter, can.depot);
+    return most <= least * (1 + 1e-9) ? [] : MACHINE_IDS.filter(function (id) { return can[id] <= least * (1 + 1e-9); });
+  }
+
+  // For the display only. Everything the player owns of a good: stock, reserved, and what lies in the open contract.
+  // Goods for a contract count until it is completed, because cancelling gives them back.
+  function owned(state, good) {
+    var c = state.contracts, mine = c.active && c.active.good === good;
+    var set = mine ? c.held + c.active.delivered : 0;
+    return { total: state[good] + set, inContract: set };
+  }
+
+  // True when deserialize has to replace a damaged value. The caller then keeps a copy of the original text.
+  function isDamaged(text) {
+    var raw;
+    try { raw = JSON.parse(text); } catch (e) { return true; }
+    var bad = function (v) { return typeof v !== 'number' || !isFinite(v) || v < 0; };
+    if (!raw || !raw.machines || bad(raw.money) || bad(raw.ore) || bad(raw.steel)) return true;
+    if (raw.version > 1 && !Array.isArray(raw.research)) return true;
+    if (raw.version > 3 && !goodContracts(raw.contracts)) return true;
+    if (raw.version > 4 && !goodCompany(raw.company)) return true;
+    return MACHINE_IDS.some(function (id) { var m = raw.machines[id]; return !m || bad(m.count) || m.count < 1 || bad(m.level); });
+  }
+
+  function serialize(state) { return JSON.stringify(state); }
+
+  function num(v, fallback) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, MAX_NUMBER) : fallback; }
+
+  // A contract is only taken over when every value fits; a half-read contract could pay too much.
+  function goodContracts(c) {
+    var ok = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= MAX_NUMBER; };
+    if (!c || !ok(c.points) || !ok(c.completed) || !ok(c.held) || RESERVE_SHARES.indexOf(c.reserve) === -1) return false;
+    var a = c.active;
+    if (a === null) return c.held === 0 && c.reserve === 0;
+    return !!a && CONTRACT_GOODS.indexOf(a.good) !== -1 && CONTRACT_SIZES.indexOf(a.size) !== -1 && ok(a.need) && a.need >= 1 && ok(a.reward) &&
+      ok(a.delivered) && a.delivered <= a.need && c.held <= (a.need - a.delivered) * (1 + 1e-9);
+  }
+
+  function goodCompany(c) {
+    var stage = function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 0 && v < COMPANY.length; };
+    return !!c && stage(c.stage) && stage(c.seen) && c.seen <= c.stage && Array.isArray(c.achievements) &&
+      typeof c.steelMade === 'number' && isFinite(c.steelMade) && c.steelMade >= 0;
+  }
+
+  // Reads a save. Returns null when the text is not a usable save, so the caller starts a new game.
+  function deserialize(text, now) {
+    var raw;
+    try { raw = JSON.parse(text); } catch (e) { return null; }
+    if (!raw || typeof raw !== 'object' || [1, 2, 3, 4, SAVE_VERSION].indexOf(raw.version) === -1 || !raw.machines) return null;
+    var state = newState(now);
+    state.money = num(raw.money, 0);
+    state.ore = num(raw.ore, 0);
+    state.steel = num(raw.steel, 0);
+    state.totalEarned = num(raw.totalEarned, 0);
+    MACHINE_IDS.forEach(function (id) {
+      var m = raw.machines[id] || {};
+      state.machines[id].count = Math.max(1, Math.floor(num(m.count, 1)));
+      state.machines[id].level = Math.floor(num(m.level, 0));
+    });
+    // Saves from before v0.3 have no research. Unknown, repeated or out-of-order entries are dropped,
+    // so a research only counts when everything it requires is there too.
+    var saved = Array.isArray(raw.research) ? raw.research : [];
+    RESEARCH_IDS.forEach(function (id) {
+      var open = RESEARCH[id].requires.every(function (r) { return hasResearch(state, r); });
+      if (saved.indexOf(id) !== -1 && open) state.research.push(id);
+    });
+    if (goodContracts(raw.contracts)) state.contracts = JSON.parse(JSON.stringify(raw.contracts));
+    if (goodCompany(raw.company)) {
+      state.company = { stage: raw.company.stage, seen: raw.company.seen, steelMade: num(raw.company.steelMade, 0),
+        achievements: ACHIEVEMENTS.map(function (a) { return a.id; }).filter(function (id) { return raw.company.achievements.indexOf(id) !== -1; }) };
+    }
+    updateCompany(state);   // older saves get what their numbers prove
+    // A clock set back must not hand out production: a save from the future counts as "just now".
+    state.lastSeen = Math.min(num(raw.lastSeen, now), now);
+    if (raw.version < 3) state.fromOldVersion = true;   // used up by applyOffline, never saved
+    return state;
+  }
+
+  return {
+    VERSION: VERSION, SAVE_VERSION: SAVE_VERSION, ORE_PER_STEEL: ORE_PER_STEEL,
+    STEEL_PRICE: STEEL_PRICE, MACHINES: MACHINES, MACHINE_IDS: MACHINE_IDS, RESEARCH: RESEARCH, RESEARCH_IDS: RESEARCH_IDS,
+    hasResearch: hasResearch, researchSpeed: researchSpeed, steelPrice: steelPrice, researchStatus: researchStatus, buyResearch: buyResearch,
+    CONTRACTS: CONTRACTS, CONTRACT_SIZES: CONTRACT_SIZES, CONTRACT_GOODS: CONTRACT_GOODS, RESERVE_SHARES: RESERVE_SHARES,
+    contractsOpen: contractsOpen, contractRank: contractRank, contractOffer: contractOffer, acceptContract: acceptContract, setReserve: setReserve,
+    contractAvailable: contractAvailable, contractDone: contractDone, deliver: deliver, completeContract: completeContract, cancelContract: cancelContract,
+    COMPANY: COMPANY, ACHIEVEMENTS: ACHIEVEMENTS, measure: measure, stageNeeds: stageNeeds, updateCompany: updateCompany, stageSeen: stageSeen,
+    bottleneck: bottleneck, owned: owned,
+    newState: newState, rate: rate, buyCost: buyCost, upgradeCost: upgradeCost, buy: buy, upgrade: upgrade,
+    mineByHand: mineByHand, step: step, simulate: simulate, applyOffline: applyOffline, offlineCap: offlineCap, flows: flows,
+    serialize: serialize, deserialize: deserialize, isDamaged: isDamaged
+  };
+});
+</script>
+<script>// Endless Factory - all pictures: machines, resources and the four company appearances, drawn as SVG in code.
+// Machines and goods look the same at every company stage; only the buildings in the background change.
+(function () {
+  'use strict';
+  var C = { line: '#5a6b87', dark: '#141a24', body: '#3b4960', light: '#6d7f9e', ore: '#c98a5a', oreDark: '#8f5c38', steel: '#8fc1e3', steelDark: '#5b8bad', hot: '#f28c28', glow: '#ffd27a', far: '#263145', near: '#2f3c53', lit: '#c9a45c' };
+  var p = function (d, fill, more) { return '<path d="' + d + '" fill="' + fill + '"' + (more || '') + '/>'; };
+  var line = function (d, color, w) { return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; };
+  var box = function (x, y, w, h, fill) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"/>'; };
+  var svg = function (w, h, inner, cls) { return '<svg class="' + (cls || 'icon') + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" focusable="false">' + inner + '</svg>'; };
+
+  // Goods, 16 x 16: ore is a jagged rock, steel a bar, money a coin. They differ in shape, not only in color.
+  var ORE = p('M2 11 4 5 9 2 14 6 14 12 9 14 4 14Z', C.ore) + p('M9 2 14 6 14 12 10 9Z', C.oreDark) + p('M4 5 9 2 10 9 5 8Z', '#e0a87c');
+  var STEEL = p('M4 5H14L12 9H2Z', '#c4e0f2') + p('M2 9H12V13H2Z', C.steel) + p('M12 9 14 5V9L12 13Z', C.steelDark);
+  var COIN = '<circle cx="8" cy="8" r="6.5" fill="' + C.hot + '"/><circle cx="8" cy="8" r="4.6" fill="none" stroke="#7a3f08" stroke-width="1.2"/><path d="M8 5.6V10.4" stroke="#7a3f08" stroke-width="1.6" stroke-linecap="round"/>';
+  var GOODS = { ore: ORE, steel: STEEL, money: COIN };
+
+  // Machines, 80 x 80, standing on y = 80.
+  var WHEEL = '<circle cx="10" cy="10" r="8" fill="' + C.dark + '" stroke="' + C.light + '" stroke-width="2.4"/>' + line('M10 3V17M3 10H17M5 5 15 15M15 5 5 15', C.light, 1.2);
+  var MACHINES = {
+    mine: p('M2 80 8 66 18 60 28 66 34 80Z', C.oreDark) + p('M8 66 18 60 22 70 12 74Z', C.ore) +
+      line('M30 80 42 20M66 80 50 20M34 62H61M38 42H56M33 80 60 58M64 80 36 58', C.light, 3) + line('M46 20V62', C.line, 1.6) +
+      box(38, 60, 18, 20, C.body) + box(43, 66, 8, 14, C.dark) + p('M36 60 47 52 58 60Z', C.line) + box(40, 17, 12, 5, C.light),
+    smelter: box(56, 14, 10, 40, C.line) + box(54, 12, 14, 4, C.light) + p('M14 80 20 34H50L56 80Z', C.body) + p('M20 34 25 22H45L50 34Z', C.line) + box(23, 18, 24, 5, C.light) +
+      line('M18 50H52M16 64H54', C.dark, 2) + box(54, 50, 20, 30, C.line) + box(58, 56, 12, 6, C.lit) + p('M26 80V68A9 9 0 0 1 44 68V80Z', C.dark) + p('M29 80V69A6 6 0 0 1 41 69V80Z', C.hot) + p('M32 80V72A3 3 0 0 1 38 72V80Z', C.glow),
+    depot: p('M4 80V42L40 24 76 42V80Z', C.body) + p('M1 44 40 24 79 44 76 48 40 30 4 48Z', C.light) + box(14, 54, 32, 26, C.dark) + line('M14 59H46M14 64H46', C.line, 1.6) +
+      '<g transform="translate(17 67) scale(.8)">' + STEEL + '</g><g transform="translate(29 67) scale(.8)">' + STEEL + '</g><g transform="translate(23 60) scale(.8)">' + STEEL + '</g>' +
+      box(53, 58, 14, 22, C.line) + '<circle cx="64" cy="70" r="1.4" fill="' + C.glow + '"/><g transform="translate(32 34)">' + COIN + '</g>'
+  };
+
+  // Buildings behind the machines, 360 x 138, ground at y = 128. Flat and dim on purpose: they are scenery, not machines.
+  var windows = function (x, y, cols, rows, lit) {
+    var out = '';
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) out += box(x + c * 9, y + r * 10, 5, 5, (r * 3 + c * 5) % 4 < lit ? C.lit : C.far);
+    return out;
+  };
+  var saw = function (x, y, n, fill) { var d = 'M' + x + ' 128V' + y; for (var i = 0; i < n; i++) d += 'L' + (x + i * 24) + ' ' + (y - 14) + 'L' + (x + i * 24 + 24) + ' ' + y; return p(d + 'V128Z', fill); };
+  var chimney = function (x, y, fill) { return p('M' + x + ' 128 ' + (x + 2) + ' ' + y + 'H' + (x + 10) + 'L' + (x + 12) + ' 128Z', fill) + box(x + 1, y + 6, 10, 4, C.line); };
+  var hills = p('M0 128V104Q60 78 130 100T260 94T360 102V128Z', '#1d2533');
+  var SCENES = [
+    hills + p('M108 128V104L128 92 148 104V128Z', C.near) + windows(118, 108, 2, 1, 4) + line('M228 128V100M222 106H234M340 128V96M334 102H346', C.near, 3) + p('M216 100 228 82 240 100ZM328 98 340 78 352 98Z', '#22303a'),
+    hills + chimney(222, 58, C.near) + saw(96, 84, 5, C.near) + windows(104, 96, 12, 2, 2),
+    p('M0 128V100Q90 84 180 96T360 92V128Z', '#1d2533') + box(18, 74, 46, 54, C.far) + chimney(100, 40, C.near) + chimney(118, 50, C.near) + saw(134, 70, 5, C.near) + box(262, 58, 40, 70, C.near) + windows(140, 84, 12, 3, 2) + windows(266, 66, 4, 5, 2) +
+      p('M314 128V76A14 8 0 0 1 342 76V128Z', C.far) + line('M314 90H342M314 104H342', C.near, 2),
+    box(6, 50, 34, 78, C.far) + box(46, 30, 28, 98, C.far) + box(300, 26, 30, 102, C.far) + box(334, 54, 26, 74, C.far) + windows(49, 38, 3, 8, 1) + windows(303, 34, 3, 8, 1) +
+      chimney(84, 26, C.near) + chimney(102, 34, C.near) + chimney(252, 22, C.near) + chimney(270, 34, C.near) + saw(118, 62, 5, C.near) + windows(124, 74, 12, 4, 3) + box(238, 66, 60, 62, C.near) + windows(243, 74, 6, 4, 3) +
+      line('M160 48V16M130 20H216M160 16 130 20M160 16 200 20M206 20V34', C.line, 2) + box(201, 34, 10, 6, C.line) + p('M10 50 23 38 40 50Z', C.near)
+  ];
+  var sky = ['#1b2331', '#1e2838', '#232c40', '#2a2f45'];
+  function scenery(stage) {
+    return box(0, 0, 360, 150, sky[stage]) + (stage > 1 ? '<ellipse cx="180" cy="128" rx="190" ry="' + (22 + stage * 12) + '" fill="' + C.hot + '" opacity="' + (stage - 1) * 0.05 + '"/>' : '') +
+      SCENES[stage] + box(0, 128, 360, 22, '#10151e') + box(0, 128, 360, 2, C.line);
+  }
+
+  window.Art = {
+    good: function (id) { return svg(16, 16, GOODS[id]); },
+    machine: function (id) { return svg(80, 80, MACHINES[id] + (id === 'mine' ? '<g transform="translate(36 6)">' + WHEEL + '</g>' : ''), 'machine-icon'); },
+    wheel: function () { return svg(20, 20, WHEEL, 'fill'); },
+    // The picture of a company stage alone.
+    stage: function (stage) { return svg(360, 138, scenery(stage), 'stage-picture'); },
+    // The factory: scenery, belts and the three machines. Moving parts lie above it as elements of their own.
+    factory: function (stage) {
+      var belt = function (x) { return box(x, 119, 56, 5, C.line) + box(x, 119, 56, 1.5, C.light) + '<circle cx="' + (x + 6) + '" cy="125" r="3" fill="' + C.line + '"/><circle cx="' + (x + 28) + '" cy="125" r="3" fill="' + C.line + '"/><circle cx="' + (x + 50) + '" cy="125" r="3" fill="' + C.line + '"/>'; };
+      var at = function (x, id) { return '<g transform="translate(' + x + ' 58) scale(.875)">' + MACHINES[id] + '</g>'; };
+      return svg(360, 138, scenery(stage) + belt(92) + belt(212) + at(25, 'mine') + at(145, 'smelter') + at(265, 'depot'), 'fill');
+    },
+    // Three pieces of a good in a row, one third longer than the belt, so the row can repeat without a gap.
+    strip: function (id) { return svg(84, 14, [0, 28, 56].map(function (x) { return '<g transform="translate(' + x + ' 0) scale(.85)">' + GOODS[id] + '</g>'; }).join(''), 'fill'); },
+    nav: {
+      factory: line('M3 20V10L8 13V10L13 13V6L16 4V20ZM19 20V9M3 20H21', 'currentColor', 1.8),
+      research: line('M9 3H15M10 3V9L4.5 18.5A1.6 1.6 0 0 0 6 21H18A1.6 1.6 0 0 0 19.5 18.5L14 9V3M7.5 15H16.5', 'currentColor', 1.8),
+      contracts: line('M6 4H18V21H6ZM9 4V2.8H15V4M9 10H15M9 14H15M9 18H12', 'currentColor', 1.8),
+      company: line('M4 21V8H12V21M12 21V3H20V21M2.5 21H21.5M7 12H9M7 16H9M15 7H17M15 11H17M15 15H17', 'currentColor', 1.8),
+      lock: line('M7 11V8A5 5 0 0 1 17 8V11M5 11H19V21H5ZM12 15V17', 'currentColor', 2),
+      menu: line('M4 7H20M4 12H20M4 17H20', 'currentColor', 2.4)
+    },
+    icon: function (inner) { return svg(24, 24, inner); }
+  };
+})();
+</script>
+<script>// Endless Factory - the save and its backup copy. No screen access here, so the same file runs in the app and in the tests.
+// What it protects against and what it cannot do: ../../Game-Design/Save-Reliability-v8.1/README.md
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Saves = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var FORMAT = 1;            // of a record in the backup store; the save inside it has its own format number
+  var MAX_TEXT = 200000;     // a save has well under two thousand characters; a text far beyond that is not one
+  var DATABASE = 'endless-factory-backup', STORE = 'saves', KEY = 'game';
+  var VISIT_LIMIT_MS = 10000;                        // a visit to the backup store that takes longer is given up
+  var FIRST_PAUSE_MS = 5000, MAX_PAUSE_MS = 300000;  // after visits that failed one after the other the store is left alone for a while
+
+  // A fingerprint of a text (FNV-1a, 32 bits, with the length in front). It shows that a text that comes out of the
+  // backup store is the text that went in.
+  function checksum(text) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return text.length.toString(36) + '-' + (h >>> 0).toString(16);
+  }
+
+  var whole = function (v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v % 1 === 0; };
+
+  // The revision a save carries, or null (saves from before version 8.1 carry none):
+  //   game: a random name. A new game gets a new one.
+  //   generation: 0, or the time of the last "Neu anfangen". A later generation always wins.
+  //   number: counts the saves of this game.
+  function revisionOf(text) {
+    var raw;
+    try { raw = JSON.parse(text); } catch (e) { return null; }
+    var r = raw && raw.revision;
+    if (!r || typeof r.game !== 'string' || !r.game || r.game.length > 64 || !whole(r.generation) || !whole(r.number)) return null;
+    return { game: r.game, generation: r.generation, number: r.number };
+  }
+
+  // Writes a revision into a save. Versions from before 8.1 read such a save as well: they pass over what they do not know.
+  function stamp(text, revision) {
+    var save = JSON.parse(text);
+    save.revision = { game: revision.game, generation: revision.generation, number: revision.number };
+    return JSON.stringify(save);
+  }
+
+  function newGame() { return Math.random().toString(36).slice(2, 12) + '-' + Date.now().toString(36); }
+  // A new game. generation: the last reset this phone knows of, or nothing.
+  function first(generation) { return { game: newGame(), generation: generation || 0, number: 0 }; }
+  // After "Neu anfangen": a new game of a later generation than the one before, so nothing from before the reset wins against it.
+  function afterReset(generation, now) { return { game: newGame(), generation: Math.max(Math.floor(now), generation + 1), number: 0 }; }
+
+  // Which of two usable saves is the newer one: above 0 the first, below 0 the second.
+  // A later generation wins; inside one game the higher number wins. Where the revisions say nothing - a save from
+  // before 8.1 has none, and two games of one generation never followed each other - the one with more progress wins:
+  // a game that has only just begun does not push a played one aside.
+  function order(a, b, progress) {
+    if (a.revision && b.revision) {
+      if (a.revision.generation !== b.revision.generation) return a.revision.generation - b.revision.generation;
+      if (a.revision.game === b.revision.game) return a.revision.number - b.revision.number;
+    }
+    return progress(a.text) - progress(b.text);
+  }
+
+  // check: { usable(text): the game can read it; damaged(text): it would have to replace a value; progress(text): a number }
+  function intact(text, check) {
+    try { return typeof text === 'string' && !!check.usable(text) && !check.damaged(text); } catch (e) { return false; }
+  }
+
+  function record(text, settings) {
+    return { format: FORMAT, text: text, sum: checksum(text), settings: typeof settings === 'string' ? settings : '' };
+  }
+
+  // Checks what came out of the backup store. Gives the copy, or null: a record that is incomplete, whose text is not
+  // the text that was stored, or whose text is not a complete and undamaged save is never used.
+  function open(stored, check) {
+    try {
+      if (!stored || stored.format !== FORMAT || typeof stored.text !== 'string' || stored.text.length > MAX_TEXT) return null;
+      if (stored.sum !== checksum(stored.text)) return null;
+      var revision = revisionOf(stored.text);
+      if (!revision || !intact(stored.text, check)) return null;
+      return { text: stored.text, revision: revision, settings: typeof stored.settings === 'string' ? stored.settings : '' };
+    } catch (e) { return null; }
+  }
+
+  // Decides which save the game goes on with. primary: the text of the save, or nothing. copy: an opened copy, or null.
+  // Gives { from: 'primary' }, { from: 'copy', why } or { from: null } when neither can be used.
+  // why: 'missing', 'unreadable' or 'damaged' (the save), 'other' (the save is another game with less progress),
+  //      'reset' (the save is from before a reset) or 'newer' (the copy is a later save of the same game).
+  function choose(primary, copy, check) {
+    var there = typeof primary === 'string' && primary !== '', usable = false;
+    try { usable = there && !!check.usable(primary); } catch (e) { usable = false; }
+    if (!copy) return { from: usable ? 'primary' : null };
+    if (!there) return { from: 'copy', why: 'missing' };
+    if (!usable) return { from: 'copy', why: 'unreadable' };
+    if (!intact(primary, check)) return { from: 'copy', why: 'damaged' };
+    var mine = { text: primary, revision: revisionOf(primary) };
+    if (order(mine, copy, check.progress) >= 0) return { from: 'primary' };
+    if (!mine.revision || (mine.revision.generation === copy.revision.generation && mine.revision.game !== copy.revision.game)) return { from: 'copy', why: 'other' };
+    return { from: 'copy', why: mine.revision.generation < copy.revision.generation ? 'reset' : 'newer' };
+  }
+
+  // The backup store: one record in a database of the browser (IndexedDB). On the phone that is another place than the
+  // storage the save itself lies in. factory() gives the browser's indexedDB; where there is none it may throw.
+  // A store that fails is asked again, but less and less often: twice at once, then after 5, 10, 20 ... seconds, in the
+  // end every 5 minutes. A visit in between fails at once. So a browser whose database is broken is not kept busy.
+  function store(factory) {
+    var db = null, waiting = null, failures = 0, pausedUntil = 0;
+    function connect(then) {
+      if (db) return then(db);
+      if (waiting) { waiting.push(then); return; }   // the browser has been asked for the database: one question is enough
+      waiting = [then];
+      var all = function (found) { var w = waiting || []; waiting = null; db = found; w.forEach(function (f) { f(found); }); };
+      try {
+        var request = factory().open(DATABASE, 1);
+        request.onupgradeneeded = function (e) { e.target.result.createObjectStore(STORE); };
+        request.onsuccess = function (e) {
+          var found = e.target.result;
+          found.onclose = found.onversionchange = function () { drop(found); };
+          all(found);
+        };
+        request.onerror = function () { all(null); };
+      } catch (e) { all(null); }
+    }
+    function drop(old) { try { old.close(); } catch (e) { /* closed already */ } if (db === old) db = null; }
+
+    // One visit. decide(stored) gets the record that is there (or undefined) and returns the record to put in its
+    // place, or nothing to leave it. done(how): 'written', 'kept' or 'failed'.
+    // A visit is all or nothing: if it is cut off, the record of before stays. With look = true nothing is written.
+    function visit(decide, done, look) {
+      if (Date.now() < pausedUntil) return done('failed');
+      var over = false, how = 'kept', used = null;
+      // A store that stops answering does not hold the game up: the visit is given up. If the database was there and
+      // went silent, the next visit asks for it anew; if the browser has not even answered the question for it, the
+      // question stays the only one.
+      var limit = setTimeout(function () {
+        if (used) drop(used); else if (waiting) waiting = waiting.filter(function (f) { return f !== arrive; });
+        end('failed');
+      }, VISIT_LIMIT_MS);
+      function end(result) {
+        if (over) return;
+        over = true;
+        clearTimeout(limit);
+        if (result !== 'failed') failures = 0;
+        else if (++failures > 1) pausedUntil = Date.now() + Math.min(MAX_PAUSE_MS, FIRST_PAUSE_MS * Math.pow(2, failures - 2));
+        done(result);
+      }
+      connect(arrive);
+      function arrive(d) {
+        if (over) return;
+        if (!d) return end('failed');
+        used = d;
+        try {
+          var visitOf = d.transaction(STORE, look ? 'readonly' : 'readwrite'), records = visitOf.objectStore(STORE);
+          records.get(KEY).onsuccess = function (e) {
+            var next = decide(e.target.result);
+            if (next && !look) { records.put(next, KEY); how = 'written'; }
+          };
+          visitOf.oncomplete = function () { end(how); };
+          visitOf.onabort = visitOf.onerror = function () { end('failed'); };
+        } catch (e) { drop(d); end('failed'); }
+      }
+    }
+    return { visit: visit };
+  }
+
+  return {
+    DATABASE: DATABASE, STORE: STORE, KEY: KEY, FORMAT: FORMAT,
+    checksum: checksum, revisionOf: revisionOf, stamp: stamp, first: first, afterReset: afterReset,
+    order: order, intact: intact, record: record, open: open, choose: choose, store: store
+  };
+});
+</script>
+<script>// Endless Factory - screen, input, saving. The rules live in game-core.js.
+(function () {
+  'use strict';
+  var G = window.GameCore, Art = window.Art, Saves = window.Saves;
+  // Each save format has its own place. The save of an older version stays untouched in the old one, so
+  // the older app version still finds it if it ever has to step in for a failed update.
+  var SAVE_KEY = 'endless-factory-save-5';
+  var OLD_SAVE_KEYS = ['endless-factory-save-4', 'endless-factory-save-3', 'endless-factory-save'];   // v0.6, v0.5, then v0.1 to v0.4
+  var AUTOSAVE_MS = 5000;
+
+  var TEXT = {
+    mine:    { name: 'Bergwerk',     does: function (r) { return 'fördert ' + fmt(r) + ' Erz pro Sekunde'; } },
+    smelter: { name: 'Schmelzofen',  does: function (r) { return 'macht aus ' + fmt(r * G.ORE_PER_STEEL) + ' Erz ' + fmt(r) + ' Stahl pro Sekunde'; } },
+    depot:   { name: 'Verkaufslager', does: function (r) { return 'verkauft ' + fmt(r) + ' Stahl pro Sekunde für je ' + G.steelPrice(state) + ' Geld'; } }
+  };
+
+  var RESEARCH_TEXT = {
+    R00: { name: 'Forschungslabor', about: 'Ein eigenes Labor für deine Fabrik.',
+           effect: 'Schaltet Bergbau, Metallurgie, Handel und Produktionsaufträge frei. Ohne dich arbeitet die Fabrik bis zu 4 statt 2 Stunden weiter.' },
+    R01: { name: 'Bergbau', about: 'Bessere Bohrer für alle Bergwerke.',
+           effect: 'Bergwerke fördern 50 % mehr Erz. Abbau von Hand bleibt bei +1 Erz.' },
+    R02: { name: 'Metallurgie', about: 'Heißere Öfen, die schneller schmelzen.',
+           effect: 'Schmelzöfen arbeiten 50 % schneller. Es bleibt bei 2 Erz für 1 Stahl.' },
+    R03: { name: 'Handel', about: 'Bessere Verträge mit deinen Kunden.',
+           effect: '1 Stahl bringt 1 Geld mehr. Die Verkaufsmenge bleibt gleich.' },
+    R04: { name: 'Industrialisierung', about: 'Fließbänder in der ganzen Fabrik.',
+           effect: 'Alle Maschinen arbeiten 20 % schneller. Ohne dich arbeitet die Fabrik bis zu 6 Stunden weiter.' },
+    R05: { name: 'Tiefbau', about: 'Tiefere Schächte mit mehr Erz.', effect: 'Bergwerke fördern 20 % mehr Erz.' },
+    R06: { name: 'Hochofen', about: 'Große Öfen, die nie ausgehen.', effect: 'Schmelzöfen arbeiten 20 % schneller.' },
+    R07: { name: 'Logistik', about: 'Eigene Züge für deinen Stahl.', effect: 'Verkaufslager arbeiten 20 % schneller.' },
+    R08: { name: 'Edelstahl', about: 'Besserer Stahl für anspruchsvolle Kunden.', effect: '1 Stahl bringt 1 Geld mehr.' },
+    R09: { name: 'Automatik', about: 'Die Fabrik steuert sich selbst.',
+           effect: 'Alle Maschinen arbeiten 20 % schneller. Ohne dich arbeitet die Fabrik bis zu 8 Stunden weiter.' }
+  };
+  var TABS = [['factory', 'Fabrik'], ['research', 'Forschung'], ['contracts', 'Aufträge'], ['company', 'Unternehmen']];
+  // The introduction: where it happens, what it points at, what it says. It never asks for a purchase.
+  // Texts are made when a step is shown, so they are also true for a player who looks at it again later.
+  var INTRO = [
+    { tab: 'factory', at: 'plant', title: 'Alles läuft von allein',
+      text: function () { return 'Dein Bergwerk fördert Erz, ohne dass du etwas tun musst. Auch wenn die App zu ist, arbeitet die Fabrik bis zu ' + G.offlineCap(state) / 3600 + ' Stunden weiter.'; } },
+    { tab: 'factory', at: 'station-smelter', title: 'Aus Erz wird Stahl',
+      text: function () { return 'Der Schmelzofen macht aus ' + G.ORE_PER_STEEL + ' Erz 1 Stahl.'; } },
+    { tab: 'factory', at: 'station-depot', title: 'Aus Stahl wird Geld',
+      text: function () { return 'Das Verkaufslager verkauft den Stahl: 1 Stahl bringt ' + fmt(G.steelPrice(state)) + ' Geld. Dein Geld steht immer ganz oben.'; } },
+    { tab: 'factory', at: 'bottleneck', title: 'Der Engpass',
+      text: function () { return 'Die langsamste Maschinenart bremst alle anderen. Hier steht, welche es gerade ist. Sie schneller zu machen bringt am meisten.'; } },
+    { tab: 'factory', at: 'buy-mine', title: 'Maschinen kaufen',
+      text: function () { return 'Mit „Noch eins kaufen“ wächst deine Fabrik. Der Preis steht im Knopf. Du musst jetzt nichts kaufen.'; } },
+    { tab: 'research', at: function () { var next = nextResearch(); return next ? 'tech-' + next : 'research-title'; }, title: 'Forschung',
+      text: function () {
+        if (!G.hasResearch(state, 'R00')) return 'Spare ' + fmt(G.RESEARCH.R00.cost) + ' Geld für das Forschungslabor. Es öffnet weitere Forschungen und die Aufträge.';
+        return nextResearch() ? 'Das Forschungslabor hast du schon. Weitere Forschungen öffnen sich, sobald ihre Voraussetzung erforscht ist.' : 'Du hast schon alles erforscht.';
+      } }
+  ];
+  // The first research the player could buy next (its requirements are met), or undefined when all is done.
+  function nextResearch() {
+    return G.RESEARCH_IDS.filter(function (id) { var s = G.researchStatus(state, id); return s === 'available' || s === 'poor'; })[0];
+  }
+  var GOOD_TEXT = { ore: 'Erz', steel: 'Stahl' };
+  var SIZE_TEXT = { small: 'Kleiner Auftrag', medium: 'Mittlerer Auftrag', large: 'Großer Auftrag' };
+  var SHARE_TEXT = { 0: 'Nichts', 0.5: 'Hälfte', 1: 'Alles' };
+  var COMPANY_TEXT = {
+    C01: { name: 'Kleinbetrieb', about: 'Der Anfang: ein paar Maschinen und viel vor dir.' },
+    C02: { name: 'Fabrik', about: 'Dein Betrieb läuft und ist fest im Geschäft.' },
+    C03: { name: 'Industrieunternehmen', about: 'Du produzierst im großen Stil.' },
+    C04: { name: 'Industrieimperium', about: 'Kaum jemand macht so viel Stahl wie du.' }
+  };
+  var NEED_TEXT = {
+    earned: function (n) { return 'Insgesamt ' + n + ' Geld verdienen'; },
+    each: function (n) { return 'Von jeder Maschine ' + n + ' Stück besitzen'; },
+    machines: function (n) { return 'Zusammen ' + n + ' Maschinen besitzen'; },
+    flow: function (n) { return n + ' Stahl pro Sekunde schaffen (es zählt die langsamste Maschinenart)'; },
+    research: function (n) { return n === '1' ? 'Das Forschungslabor erforschen' : n + ' Forschungen abschließen'; },
+    steelMade: function (n) { return n + ' Stahl herstellen (gezählt seit Version 7)'; },
+    contracts: function (n) { return n === '1' ? 'Einen Auftrag abschließen' : n + ' Aufträge abschließen'; },
+    rank: function (n) { return 'Auftragsrang ' + n + ' erreichen'; }
+  };
+  var ACHIEVEMENT_TEXT = {
+    F1: 'Erstes Geld', F2: 'Großverdiener', F3: 'Milliardär', P1: 'Maschinenpark', P2: 'Volle Kraft', P3: 'Stahlgigant',
+    R1: 'Forschergeist', R2: 'Erste Stufe geschafft', R3: 'Alles erforscht', K1: 'Erster Kunde', K2: 'Stammlieferant', K3: 'Gefragter Partner'
+  };
+  var GROUP_TEXT = { finance: 'Geld', production: 'Produktion', research: 'Forschung', contracts: 'Aufträge' };
+  var STATUS_TEXT = { locked: 'Gesperrt', available: 'Verfügbar', poor: 'Nicht genug Geld', done: 'Erforscht' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var shownGood = 'steel', completedAt = 0, offers = {}, shares = {};
+  var state, lastTick, cards = {}, techs = {}, stages = {}, stations = {};
+  var tab = 'factory', places = {}, tabButtons = {}, introStep = -1, toastTimer, shownStage = -1;
+
+  // 1234 -> "1.234", 1500000 -> "1,5 Mio."
+  function fmt(n) {
+    var units = [[1e15, ' Brd.'], [1e12, ' Bio.'], [1e9, ' Mrd.'], [1e6, ' Mio.']];
+    for (var i = 0; i < units.length; i++) {
+      if (n >= units[i][0]) return (n / units[i][0]).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + units[i][1];
+    }
+    return n.toLocaleString('de-DE', { maximumFractionDigits: n < 100 && n % 1 !== 0 ? 2 : 0 });
+  }
+
+  function duration(seconds) {
+    var h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60);
+    if (h > 0) return h + ' Std. ' + m + ' Min.';
+    if (m > 0) return m + ' Min.';
+    return Math.floor(seconds) + ' Sek.';
+  }
+
+  // A page that touches its storage in its first moments can be given an empty one that also forgets whatever is saved:
+  // Chromium, the browser inside the app, does this when the page asks before the browser itself has finished opening
+  // the page. The page cannot notice it later. An answer from the browser to any question shows that it has finished,
+  // so the game asks two harmless ones and touches its storage after the first answer.
+  // Measurements: ../../Game-Design/Experience-v0.8/README.md
+  var STORAGE_SETTLE_MS = 100, STORAGE_LIMIT_MS = 3000;
+  // then(answer): answer names what the game waited for: 'lock list', 'database', 'nobody to ask' or 'no answer'.
+  function whenStorageIsReady(then) {
+    var went = false, pending = 0;
+    function go(answer) { if (!went) { went = true; then(answer); } }
+    // Nobody could be asked: the first moments are over a little after the page has loaded.
+    function afterLoad() {
+      function soon() { setTimeout(function () { go('nobody to ask'); }, STORAGE_SETTLE_MS); }
+      if (document.readyState === 'complete') soon(); else window.addEventListener('load', soon);
+    }
+    function ask(name, question) {
+      var counted = false;
+      function no() { if (!counted) { counted = true; if (--pending === 0) afterLoad(); } }
+      pending++;
+      try { question(function () { go(name); }, no); } catch (e) { no(); }
+    }
+    pending++;   // keeps a quick "no" from counting as the last one while the second question is not asked yet
+    ask('lock list', function (yes, no) { window.navigator.locks.query().then(yes, no); });
+    ask('database', function (yes, no) {
+      var request = window.indexedDB.deleteDatabase('endless-factory-ready');   // it never exists: only the answer counts
+      request.onsuccess = yes;
+      request.onerror = request.onblocked = no;
+    });
+    if (--pending === 0) afterLoad();
+    setTimeout(function () { go('no answer'); }, STORAGE_LIMIT_MS);   // a browser that answers nothing does not keep the player out
+  }
+  // Storage can be missing or blocked. The game then still runs, it just cannot keep the progress.
+  function stored(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  // Keeps a copy of a save this version cannot read (completely). Earlier copies stay.
+  function setAside(text) {
+    try {
+      var key = 'endless-factory-save-unreadable';
+      while (window.localStorage.getItem(key) !== null) { if (window.localStorage.getItem(key) === text) return; key += '+'; }
+      window.localStorage.setItem(key, text);
+    } catch (e) { /* no storage */ }
+  }
+  function load(texts, now) {
+    for (var i = 0; i < texts.length; i++) {
+      if (!texts[i]) continue;
+      if (G.isDamaged(texts[i])) setAside(texts[i]);
+      var found = G.deserialize(texts[i], now);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  // The save lies in the storage of the page. A copy of it lies in a database of the browser: on the phone that is a
+  // place of its own, so what happens to one of the two does not happen to the other. Every save carries a revision,
+  // and at its start the game goes on with the newer one of the two that is complete and undamaged.
+  // Rules, tests and limits: ../../Game-Design/Save-Reliability-v8.1/README.md
+  var COPY_LIMIT_MS = 2000;     // the start waits this long for the copy, then it goes on without it
+  var CHECK = {
+    usable: function (text) { return !!G.deserialize(text, Date.now()); },
+    damaged: function (text) { return G.isDamaged(text); },
+    progress: function (text) { var s = G.deserialize(text, Date.now()); return s ? s.totalEarned : -1; }
+  };
+  var backup = Saves.store(function () { return window.indexedDB; });
+  // "Neu anfangen" notes its generation here. A copy from before it is never taken, and neither is the save of an older version.
+  var RESET_KEY = 'endless-factory-reset';
+  function lastReset() { var at = Number(stored(RESET_KEY)); return at > 0 && isFinite(at) ? at : 0; }
+  var afterLastReset = function (found) { return found && found.revision.generation >= lastReset() ? found : null; };
+  var revision = null;          // of the running game. A game from before 8.1 has none until its copy is known.
+  var knowsCopy = false;        // this start has seen what the backup store holds
+  var copying = false, toCopy = null, looking = false, loadedFrom = '', beganNew = false;
+  var own = function (r) { return { game: r.game, generation: r.generation, number: r.number }; };
+
+  function saveText() { var text = G.serialize(state); return revision ? Saves.stamp(text, revision) : text; }
+  function save() {
+    state.lastSeen = Date.now();
+    if (revision) revision.number++;
+    var text = saveText();
+    try {
+      window.localStorage.setItem(SAVE_KEY, text);
+      $('saved').textContent = 'Gespeichert um ' + new Date().toLocaleTimeString('de-DE');
+    } catch (e) {
+      $('saved').textContent = 'Speichern ist hier nicht möglich';
+    }
+    // The save is written. Whatever happens to its copy must not get in the way of the game.
+    try { copy(text); } catch (e) { copyStatus('failed'); }
+  }
+  function copyStatus(how) {
+    if (how === 'written') setText($('backup'), 'Sicherungskopie um ' + new Date().toLocaleTimeString('de-DE'));
+    if (how === 'failed') setText($('backup'), 'Sicherungskopie ist hier nicht möglich');
+  }
+  // Sends a save to the backup store. A game that has not seen its copy yet looks at it first: the copy could be the newer one.
+  function copy(text) {
+    if (!knowsCopy) return lookAtCopy();
+    toCopy = text;
+    if (!copying) sendCopy();
+  }
+  function sendCopy() {
+    var text = toCopy, mine = { text: text, revision: Saves.revisionOf(text) };
+    toCopy = null;
+    // A game with a damaged value never replaces a good copy, and a copy is always a save with a revision.
+    if (!mine.revision || !Saves.intact(text, CHECK)) return;
+    copying = true;
+    backup.visit(function (stored) {
+      try {
+        var there = Saves.open(stored, CHECK);
+        if (there && Saves.order(mine, there, CHECK.progress) < 0) return null;   // the copy is the newer one: it stays
+        return Saves.record(text, JSON.stringify(settings));
+      } catch (e) { return null; }
+    }, function (how) {
+      copying = false;
+      copyStatus(how);
+      if (toCopy) sendCopy();
+    });
+  }
+  function lookAtCopy() {
+    if (looking) return;
+    looking = true;
+    var got, seen = false;
+    backup.visit(function (stored) { seen = true; got = stored; }, function () {
+      looking = false;
+      if (seen) meetCopy(Saves.open(got, CHECK)); else copyStatus('failed');   // the next save looks again
+    }, true);
+  }
+  // The first look at the copy in a start that could not wait for it: the newer one of the two goes on.
+  function meetCopy(found) {
+    if (knowsCopy || !state) return;
+    knowsCopy = true;
+    found = afterLastReset(found);
+    var choice = found ? Saves.choose(saveText(), found, CHECK) : { from: 'primary' };
+    // A game that began in this start because nothing was found is no other save: the save was missing.
+    if (choice.from === 'copy') return takeCopy(found, beganNew ? 'missing' : choice.why);
+    if (!revision) revision = found ? own(found.revision) : Saves.first(lastReset());
+    save();
+  }
+  // Goes on with the copy in place of the running game.
+  function takeCopy(found, why) {
+    var now = Date.now();
+    if (why === 'other') setAside(saveText());   // the game that makes way is kept as a text, like every save the game passes over
+    state = G.deserialize(found.text, now);
+    revision = own(found.revision);
+    var savedAt = state.lastSeen, away = G.applyOffline(state, now);
+    if (madeSettings && found.settings) {
+      settings = { calm: null, intro: 'done' };
+      loadSettings(found.settings);
+      saveSettings();
+      $('intro-offer').hidden = settings.intro === 'done';
+    }
+    stopIntro();
+    places = {};
+    lastTick = now;
+    show('factory');
+    save();
+    greet(why, savedAt, away);
+  }
+  // What the player is told at the start: about a save that came from the copy, and about the time away.
+  var RESTORED = {
+    missing: 'Dein Spielstand war auf diesem Gerät nicht mehr zu finden.',
+    unreadable: 'Dein Spielstand war nicht mehr lesbar.',
+    damaged: 'Dein Spielstand war beschädigt.',
+    other: 'Auf diesem Gerät lag ein anderer Spielstand mit weniger Fortschritt.'
+  };
+  function greet(why, savedAt, away) {
+    var gone = away.countedSeconds < 60 ? '' :
+      'Deine Fabrik hat ' + duration(away.countedSeconds) + ' ohne dich gearbeitet und ' + fmt(Math.floor(away.earned)) + ' Geld verdient.' +
+      (away.capped ? ' Länger als ' + away.capSeconds / 3600 + ' Stunden am Stück arbeitet sie nicht ohne dich.' : '');
+    if (RESTORED[why]) {
+      dialog('Spielstand wiederhergestellt', RESTORED[why] + ' Deine Fabrik wurde aus der Sicherungskopie vom ' +
+        new Date(savedAt).toLocaleString('de-DE') + ' geladen.' + (gone ? ' ' + gone : ''), 'Weiter');
+    } else if (gone) dialog('Willkommen zurück', gone, 'Weiter');
+  }
+
+  // Settings of this phone, apart from the save: calm (true, false or null = like the phone) and
+  // intro: 'offer' (a new player is asked), 'news' (a player from before 0.8 is told about the new screen) or 'done'.
+  var SETTINGS_KEY = 'endless-factory-settings', settings = { calm: null, intro: 'done' };
+  var madeSettings = false;   // this start found no settings and no copy of them, and made the first ones
+  var systemCalm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function loadSettings(text) {
+    try {
+      var raw = JSON.parse(text) || {};
+      if (typeof raw.calm === 'boolean') settings.calm = raw.calm;
+      if (raw.intro === 'offer' || raw.intro === 'news') settings.intro = raw.intro;
+    } catch (e) { /* damaged settings: the normal ones */ }
+  }
+  function saveSettings() { try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* no storage */ } }
+  function isCalm() { return settings.calm === null ? systemCalm.matches : settings.calm; }
+  // Movement runs only when it is wanted and can be seen: not in the background, not in another section,
+  // and not while the picture is scrolled out of sight.
+  var sceneInSight = true;
+  function applyMotion() {
+    $('calm').checked = isCalm();
+    document.body.classList.toggle('moves', !isCalm());
+    $('scene').classList.toggle('moving', !isCalm() && !document.hidden && tab === 'factory' && sceneInSight);
+  }
+  function watchScene() {
+    if (!window.IntersectionObserver) return;
+    new window.IntersectionObserver(function (entries) {
+      sceneInSight = entries[entries.length - 1].isIntersecting;
+      applyMotion();
+    }).observe($('scene'));
+  }
+
+  // A short line above the section buttons. It blocks nothing and goes away by itself.
+  function say(text, kind) {
+    var t = $('toast');
+    t.textContent = text;
+    t.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast ' + kind; }, kind === 'no' ? 3500 : 2200);
+  }
+  // Marks for a moment what has just changed. restart: the small movement of a card begins again.
+  function mark(el, restart) {
+    if (restart) { el.classList.remove('fresh'); void el.offsetWidth; }
+    el.classList.add('fresh');
+    clearTimeout(el.freshTimer);
+    el.freshTimer = setTimeout(function () { el.classList.remove('fresh'); }, 900);
+  }
+  function block(button, blocked) { button.setAttribute('aria-disabled', String(blocked)); }
+  function tooLittle(cost) {
+    var missing = cost - state.money, perSecond = G.flows(state).moneyPerSecond, wait = missing / perSecond;
+    say('Dir fehlen noch ' + fmt(Math.ceil(missing)) + ' Geld.' + (perSecond > 0 && wait < 360000 ? ' Das dauert etwa ' + duration(Math.max(1, Math.ceil(wait))) : ''), 'no');
+  }
+
+  function dialog(title, text, okLabel, onOk, withCancel) {
+    $('dlg-title').textContent = title;
+    $('dlg-text').textContent = text;
+    $('dlg-ok').textContent = okLabel;
+    $('dlg-cancel').hidden = !withCancel;
+    $('overlay').hidden = false;
+    $('dlg-ok').onclick = function () { $('overlay').hidden = true; if (onOk) onOk(); };
+    $('dlg-cancel').onclick = function () { $('overlay').hidden = true; };
+    $('dlg-ok').focus();
+  }
+
+  function buildCards() {
+    G.MACHINE_IDS.forEach(function (id) {
+      var card = el('article', 'machine'), name = TEXT[id].name;
+      card.id = 'machine-' + id;
+      card.innerHTML =
+        '<div class="machine-top">' + Art.machine(id) + '<div class="machine-info"><div class="machine-head"><h3></h3><span class="owned"></span></div>' +
+        '<p class="does"></p><p class="status"></p></div></div>' +
+        '<div class="actions">' +
+        '<button type="button" class="buy" id="buy-' + id + '"><span>Noch eins kaufen</span><small></small></button>' +
+        '<button type="button" class="up" id="up-' + id + '"><span>Doppelt so schnell</span><small></small></button>' +
+        '</div>';
+      card.querySelector('h3').textContent = name;
+      card.querySelector('.buy').onclick = function () {
+        if (!G.buy(state, id)) return tooLittle(G.buyCost(state, id));
+        done(card, name + ' gekauft. Du hast jetzt ' + state.machines[id].count + '.');
+      };
+      card.querySelector('.up').onclick = function () {
+        if (!G.upgrade(state, id)) return tooLittle(G.upgradeCost(state, id));
+        done(card, name + ' arbeitet jetzt doppelt so schnell.');
+      };
+      $('chain').appendChild(card);
+      cards[id] = {
+        owned: card.querySelector('.owned'), does: card.querySelector('.does'), status: card.querySelector('.status'),
+        buy: card.querySelector('.buy'), buyCost: card.querySelector('.buy small'),
+        up: card.querySelector('.up'), upCost: card.querySelector('.up small')
+      };
+      var s = el('div', 'station');
+      s.id = 'station-' + id;
+      s.innerHTML = '<b></b><span class="count-of"></span><span class="flow"></span>';
+      $('stations').appendChild(s);
+      stations[id] = { box: s, name: s.querySelector('b'), count: s.querySelector('.count-of'), flow: s.querySelector('.flow') };
+    });
+    $('money-icon').innerHTML = $('coin').innerHTML = Art.good('money');
+    G.CONTRACT_GOODS.forEach(function (good) {
+      $(good + '-icon').innerHTML = Art.good(good);
+      $('belt-' + good).firstChild.innerHTML = Art.strip(good);
+    });
+    $('wheel').innerHTML = Art.wheel();
+  }
+
+  // After every successful purchase: refresh, save, show where it happened and say it once.
+  function done(card, text) { render(); save(); mark(card, true); say(text, 'good'); }
+
+  function buildTabs() {
+    TABS.forEach(function (t) {
+      var b = el('button');
+      b.type = 'button';
+      b.id = 'tab-' + t[0];
+      b.innerHTML = Art.icon(Art.nav[t[0]]) + '<span></span><i class="lock" hidden>' + Art.icon(Art.nav.lock) + '</i><i class="mark" hidden>!</i>';
+      b.querySelector('span').textContent = t[1];
+      b.onclick = function () { stopIntro(); show(t[0]); };
+      $('tabs').appendChild(b);
+      tabButtons[t[0]] = { button: b, name: t[1], lock: b.querySelector('.lock'), mark: b.querySelector('.mark') };
+    });
+    $('to-research').onclick = function () { show('research'); };
+  }
+
+  // Opens a section. Each one remembers how far it was scrolled.
+  function show(next) {
+    places[tab] = $('scroll').scrollTop;
+    tab = next;
+    TABS.forEach(function (t) {
+      $('view-' + t[0]).hidden = t[0] !== tab;
+      if (t[0] === tab) tabButtons[t[0]].button.setAttribute('aria-current', 'page');
+      else tabButtons[t[0]].button.removeAttribute('aria-current');
+    });
+    applyMotion();
+    render();
+    $('scroll').scrollTop = places[tab] || 0;
+  }
+
+  function renderTabs() {
+    var c = state.contracts, note = function (id, text, locked) {
+      var t = tabButtons[id];
+      t.lock.hidden = !locked;
+      t.mark.hidden = !text;
+      t.button.setAttribute('aria-label', t.name + (locked ? ', gesperrt' : text ? ', ' + text : ''));
+    };
+    note('research', G.RESEARCH_IDS.some(function (id) { return G.researchStatus(state, id) === 'available'; }) ? 'Forschung verfügbar' : '');
+    note('contracts', c.active && G.contractDone(state) ? 'Auftrag fertig' : '', !G.contractsOpen(state));
+  }
+
+  // ---------- introduction ----------
+  function introShow(step) {
+    var old = document.querySelector('.pointed'), i = INTRO[step];
+    if (old) old.classList.remove('pointed');
+    introStep = step;
+    $('intro').hidden = false;
+    $('intro-offer').hidden = true;
+    if (tab !== i.tab) show(i.tab);
+    setText($('intro-count'), 'Schritt ' + (step + 1) + ' von ' + INTRO.length);
+    setText($('intro-title'), i.title);
+    setText($('intro-text'), i.text());
+    setText($('intro-next'), step === INTRO.length - 1 ? 'Fertig' : 'Weiter');
+    var target = $(typeof i.at === 'function' ? i.at() : i.at), box = $('scroll');
+    target.classList.add('pointed');
+    var gap = target.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTop += gap - Math.max(12, (box.clientHeight - target.offsetHeight) / 2);
+  }
+  function endOffer() { settings.intro = 'done'; saveSettings(); $('intro-offer').hidden = true; }
+  function stopIntro() {
+    if (introStep < 0) return;
+    var old = document.querySelector('.pointed');
+    if (old) old.classList.remove('pointed');
+    introStep = -1;
+    $('intro').hidden = true;
+  }
+  function buildIntro() {
+    $('intro-yes').onclick = $('intro-again').onclick = function () { $('menu').hidden = true; endOffer(); introShow(0); };
+    $('intro-no').onclick = endOffer;
+    $('intro-skip').onclick = stopIntro;
+    $('intro-next').onclick = function () {
+      if (introStep < INTRO.length - 1) return introShow(introStep + 1);
+      stopIntro();
+      show('factory');
+    };
+  }
+
+  function buildMenu() {
+    $('menu-open').onclick = function () { $('menu').hidden = false; $('menu-close').focus(); };
+    $('menu-close').onclick = function () { $('menu').hidden = true; $('menu-open').focus(); };
+    $('menu').onclick = function (e) { if (e.target === $('menu')) $('menu').hidden = true; };
+    $('calm').onchange = function () { settings.calm = $('calm').checked; saveSettings(); applyMotion(); };
+    if (systemCalm.addEventListener) systemCalm.addEventListener('change', applyMotion);
+    else if (systemCalm.addListener) systemCalm.addListener(applyMotion);   // older phones
+    $('menu-icon').innerHTML = Art.icon(Art.nav.menu);
+    watchScene();
+  }
+
+  function buildResearch() {
+    var list = $('research');
+    list.textContent = '';
+    G.RESEARCH_IDS.forEach(function (id) {
+      var def = G.RESEARCH[id], text = RESEARCH_TEXT[id];
+      if (!stages[def.stage]) {
+        // The first research of a stage names what opens the whole stage.
+        var part = document.createElement('section');
+        part.className = 'stage';
+        part.id = 'stage-' + def.stage;
+        part.innerHTML = '<h3></h3><p class="hint"></p><div class="research-list"></div>';
+        part.querySelector('h3').textContent = 'Stufe ' + def.stage;
+        part.querySelector('.hint').textContent = 'Öffnet sich nach: ' + def.requires.map(function (r) { return RESEARCH_TEXT[r].name; }).join(', ');
+        list.appendChild(part);
+        stages[def.stage] = { part: part, requires: def.requires, hint: part.querySelector('.hint'), list: part.querySelector('.research-list') };
+      }
+      var needs = def.requires.map(function (r) { return RESEARCH_TEXT[r].name; });
+      var card = document.createElement('article');
+      card.className = 'tech';
+      card.id = 'tech-' + id;
+      card.innerHTML =
+        '<div class="tech-head"><h3></h3><span class="badge"></span></div>' +
+        '<p class="about"></p><p class="effect"></p>' +
+        '<dl><dt>Preis</dt><dd class="price"></dd><dt>Voraussetzung</dt><dd class="needs"></dd></dl>' +
+        '<button type="button" id="research-' + id + '">Erforschen</button>';
+      card.querySelector('h3').textContent = text.name;
+      card.querySelector('.about').textContent = text.about;
+      card.querySelector('.effect').textContent = 'Wirkung: ' + text.effect;
+      card.querySelector('.price').textContent = fmt(def.cost) + ' Geld';
+      card.querySelector('.needs').textContent = needs.length === 0 ? 'Keine'
+        : needs.length === 1 ? needs[0] : needs.slice(0, -1).join(', ') + ' und ' + needs[needs.length - 1];
+      card.querySelector('button').onclick = function () {
+        if (G.buyResearch(state, id)) return done(card, text.name + ' ist erforscht.');
+        var open = def.requires.filter(function (r) { return !G.hasResearch(state, r); });
+        if (open.length) say('Erforsche zuerst: ' + open.map(function (r) { return RESEARCH_TEXT[r].name; }).join(', '), 'no');
+        else if (!G.hasResearch(state, id)) tooLittle(def.cost);
+      };
+      stages[def.stage].list.appendChild(card);
+      techs[id] = { card: card, badge: card.querySelector('.badge'), button: card.querySelector('button') };
+    });
+  }
+
+  function el(tag, className, text) {
+    var e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function change(ok, text) { if (ok) { render(); save(); if (text) { mark($('active'), true); say(text, 'good'); } } }
+
+  function buildContracts() {
+    G.CONTRACT_SIZES.forEach(function (size) {
+      var card = el('article', 'tech offer');
+      card.id = 'offer-' + size;
+      card.innerHTML = '<div class="tech-head"><h3></h3><span class="badge available">Angebot</span></div>' +
+        '<dl><dt>Gebraucht</dt><dd class="need"></dd><dt>Im Lager</dt><dd class="have"></dd><dt>Belohnung</dt><dd class="reward"></dd><dt>Normal verkauft</dt><dd class="usual"></dd></dl>' +
+        '<button type="button" id="accept-' + size + '">Annehmen</button>';
+      card.querySelector('h3').textContent = SIZE_TEXT[size];
+      card.querySelector('button').onclick = function () {
+        // The second tap of a double tap on "Abschließen" must not accept the next contract.
+        if (Date.now() - completedAt > 600) change(G.acceptContract(state, shownGood, size), 'Auftrag angenommen. Er läuft ohne Zeitlimit.');
+      };
+      $('offers').appendChild(card);
+      offers[size] = { need: card.querySelector('.need'), have: card.querySelector('.have'), reward: card.querySelector('.reward'), usual: card.querySelector('.usual') };
+    });
+    G.CONTRACT_GOODS.forEach(function (good) {
+      $('good-' + good).onclick = function () { shownGood = good; render(); };
+    });
+    G.RESERVE_SHARES.forEach(function (share) {
+      var b = el('button', '', SHARE_TEXT[share]);
+      b.type = 'button';
+      b.id = 'reserve-' + share * 100;
+      b.onclick = function () { change(G.setReserve(state, share)); };
+      $('reserve').appendChild(b);
+      shares[share] = b;
+    });
+    $('deliver').onclick = function () {
+      var a = state.contracts.active, amount = $('deliver').getAttribute('aria-disabled') === 'true' ? 0 : G.deliver(state);
+      if (!(amount > 0)) return say('Es ist noch kein ' + GOOD_TEXT[a.good] + ' zum Liefern da.', 'no');
+      change(true, G.contractDone(state) ? 'Alles geliefert. Hol dir jetzt deine Belohnung.' : fmt(Math.floor(amount)) + ' ' + GOOD_TEXT[a.good] + ' geliefert.');
+    };
+    $('complete').onclick = function () {
+      var a = state.contracts.active;
+      completedAt = Date.now();
+      if (!G.completeContract(state)) return;
+      change(true);
+      $('scroll').scrollTop = 0;
+      say('Auftrag abgeschlossen: +' + fmt(a.reward) + ' Geld', 'good');
+    };
+    $('cancel').onclick = function () {
+      dialog('Auftrag abbrechen?', 'Alles, was du geliefert oder reserviert hast, kommt zurück ins Lager. Es kostet dich nichts.', 'Auftrag abbrechen',
+        function () { change(G.cancelContract(state)); say('Auftrag abgebrochen. Du hast alles zurück.', 'good'); }, true);
+    };
+  }
+
+  function renderContracts() {
+    var open = G.contractsOpen(state), c = state.contracts, a = c.active;
+    $('contracts-locked').hidden = open;
+    $('contracts-open').hidden = !open;
+    if (!open) return;
+    var rank = G.contractRank(state);
+    setText($('contract-rank'), 'Rang ' + rank.rank);
+    setText($('contract-points'), 'Noch ' + (rank.next - rank.points) + (rank.next - rank.points === 1 ? ' Punkt' : ' Punkte') + ' bis Rang ' + (rank.rank + 1) + '. Dein Rang bringt ' + Math.round(rank.bonus * 100) +
+      ' % mehr Belohnung (höchstens ' + Math.round(G.CONTRACTS.maxRankBonus * 100) + ' %).');
+    $('offer-area').hidden = !!a;
+    $('active').hidden = !a;
+    if (!a) {
+      G.CONTRACT_GOODS.forEach(function (good) { $('good-' + good).setAttribute('aria-pressed', String(good === shownGood)); });
+      G.CONTRACT_SIZES.forEach(function (size) {
+        var o = G.contractOffer(state, shownGood, size), t = offers[size];
+        setText(t.need, fmt(o.need) + ' ' + GOOD_TEXT[shownGood]);
+        setText(t.have, fmt(Math.floor(state[shownGood])) + ' ' + GOOD_TEXT[shownGood]);
+        setText(t.reward, fmt(o.reward) + ' Geld, ' + o.points + (o.points === 1 ? ' Punkt' : ' Punkte'));
+        setText(t.usual, (shownGood === 'ore' ? 'als Stahl ' : '') + fmt(o.usual) + ' Geld');
+      });
+      return;
+    }
+    var good = GOOD_TEXT[a.good], available = G.contractAvailable(state), done = G.contractDone(state), left = a.need - a.delivered;
+    var covered = available >= left;
+    setText($('active-title'), SIZE_TEXT[a.size] + ': ' + good);
+    setText($('active-status'), done ? 'Fertig' : covered ? 'Bereit zum Liefern' : 'Angenommen');
+    $('active-status').className = 'badge ' + (done ? 'done' : covered ? 'available' : 'poor');
+    setText($('active-need'), fmt(a.need) + ' ' + good);
+    setText($('active-have'), fmt(Math.floor(available)) + ' ' + good + (c.held > 0 ? ', davon ' + fmt(Math.floor(c.held)) + ' reserviert' : ''));
+    setText($('active-delivered'), fmt(Math.floor(a.delivered)) + ' ' + good);
+    setText($('active-reward'), fmt(a.reward) + ' Geld');
+    // Never shows 100 % before it is really done.
+    var percent = done ? 100 : Math.min(99, Math.floor(100 * a.delivered / a.need));
+    setText($('active-percent'), percent + ' % geliefert');
+    $('active-bar').value = percent;
+    $('reserve-area').hidden = done;
+    G.RESERVE_SHARES.forEach(function (share) { shares[share].setAttribute('aria-pressed', String(share === c.reserve)); });
+    setText($('reserve-text'), c.reserve === 0
+      ? (a.good === 'ore' ? 'Reserviertes Erz wird nicht geschmolzen' : 'Reservierter Stahl wird nicht verkauft') + '. Das füllt den Auftrag schneller, bringt bis dahin aber weniger Geld.'
+      : c.held >= left ? 'Es ist genug ' + good + ' reserviert. Alles Weitere läuft normal.'
+      : (c.reserve === 1 ? (a.good === 'ore' ? 'Alles neue ' : 'Aller neue ') : 'Die Hälfte vom neuen ') + good + ' wird für den Auftrag zurückgelegt. Bis dahin verdienst du weniger.');
+    $('deliver').hidden = done;
+    block($('deliver'), available < 1 && !covered);
+    setText($('deliver'), covered ? 'Alles liefern' : 'Liefern, was da ist');
+    $('complete').hidden = !done;
+    setText($('complete'), 'Abschließen: +' + fmt(a.reward) + ' Geld');
+    $('cancel').hidden = done;
+  }
+
+  // One line with a goal, "now / goal" and a bar. Returns the function that refreshes it.
+  function goalRow(parent, title, text, goal) {
+    var row = el('li', 'goal'), head = el('div', 'goal-head'), count = el('span', 'count'), bar = el('progress');
+    head.appendChild(el('span', title ? 'goal-title' : '', title || text));
+    head.appendChild(count);
+    row.appendChild(head);
+    if (title) row.appendChild(el('p', 'hint', text));
+    bar.max = 100;
+    bar.setAttribute('aria-label', title || text);
+    row.appendChild(bar);
+    parent.appendChild(row);
+    return function (now, done) {
+      row.classList.toggle('done', done);
+      setText(count, done ? '✓ Geschafft' : fmt(Math.floor(Math.min(now, goal))) + ' / ' + fmt(goal));
+      bar.value = done ? 100 : Math.min(99, Math.floor(100 * now / goal));
+      bar.hidden = done;
+    };
+  }
+
+  var companyRows = null, achievementRows = {}, stageItems = [];
+  function buildCompany() {
+    G.COMPANY.forEach(function (c) {
+      var item = el('li');
+      item.innerHTML = Art.stage(stageItems.length);
+      item.appendChild(el('span', '', COMPANY_TEXT[c.id].name.replace('Industrieunter', 'Industrie\u00adunter')));
+      item.appendChild(el('span', 'count'));
+      $('company-stages').appendChild(item);
+      stageItems.push(item);
+    });
+    G.ACHIEVEMENTS.forEach(function (a) {
+      var list = $('achievements-' + a.group);
+      if (!list) {
+        $('achievements').appendChild(el('h3', '', GROUP_TEXT[a.group]));
+        list = el('ul', 'goals');
+        list.id = 'achievements-' + a.group;
+        $('achievements').appendChild(list);
+      }
+      achievementRows[a.id] = goalRow(list, ACHIEVEMENT_TEXT[a.id], NEED_TEXT[a.measure](fmt(a.goal)), a.goal);
+      list.lastChild.id = 'achievement-' + a.id;
+    });
+    $('notice-ok').onclick = function () { G.stageSeen(state); render(); save(); };
+  }
+
+  function renderCompany() {
+    var c = state.company, now = COMPANY_TEXT[G.COMPANY[c.stage].id], needs = G.stageNeeds(state), next = needs && COMPANY_TEXT[G.COMPANY[c.stage + 1].id];
+    setText($('company-name'), now.name);
+    if ($('company-picture').stage !== c.stage) { $('company-picture').stage = c.stage; $('company-picture').innerHTML = Art.stage(c.stage); }
+    setText($('company-about'), now.about);
+    stageItems.forEach(function (item, i) {
+      item.className = i === c.stage ? 'done now' : i < c.stage ? 'done' : '';
+      setText(item.lastChild, i < c.stage ? '✓ Geschafft' : i === c.stage ? '✓ Jetzt' : 'Noch nicht');
+    });
+    setText($('company-next'), next ? 'Nächste Stufe: ' + next.name : 'Du hast die höchste Stufe erreicht.');
+    if (!companyRows || companyRows.stage !== c.stage) {
+      $('company-needs').textContent = '';
+      companyRows = { stage: c.stage, rows: (needs || []).map(function (n) { return goalRow($('company-needs'), '', NEED_TEXT[n.measure](fmt(n.goal)), n.goal); }) };
+    }
+    (needs || []).forEach(function (n, i) { companyRows.rows[i](n.now, n.done); });
+    G.ACHIEVEMENTS.forEach(function (a) { achievementRows[a.id](G.measure(state, a.measure), c.achievements.indexOf(a.id) !== -1); });
+    setText($('achievement-count'), 'Erfolge: ' + c.achievements.length + ' von ' + G.ACHIEVEMENTS.length);
+  }
+
+  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  // What the stock on top does right now, in words.
+  function trend(good, f) {
+    var perSecond = good === 'ore' ? f.oreMade - f.steelMade * G.ORE_PER_STEEL : f.steelMade - f.steelSold;
+    var most = good === 'ore' ? f.oreMade : Math.max(f.steelMade, f.steelSold);
+    if (perSecond > most * 1e-9) return '▲ ' + fmt(perSecond) + '/s';
+    if (perSecond < -most * 1e-9) return good === 'ore' ? '▼ in den Ofen' : '▼ wird verkauft';
+    return G.owned(state, good).total >= 1 ? '● bleibt gleich' : good === 'ore' ? '● in den Ofen' : '● wird verkauft';
+  }
+
+  function render() {
+    var f = G.flows(state);
+    setText($('money'), fmt(Math.floor(state.money)));
+    setText($('income'), fmt(f.moneyPerSecond));
+    G.CONTRACT_GOODS.forEach(function (good) {
+      var have = G.owned(state, good);
+      setText($(good), fmt(Math.floor(have.total)));
+      setText($(good + '-trend'), trend(good, f));
+    });
+    var a = state.contracts.active, set = a ? G.owned(state, a.good).inContract : 0;
+    $('held').hidden = !(set >= 1);
+    if (set >= 1) setText($('held'), 'Davon für deinen Auftrag: ' + fmt(Math.floor(set)) + ' ' + GOOD_TEXT[a.good]);
+    var c = state.company;
+    $('notice').hidden = c.seen >= c.stage;
+    setText($('notice-text'), 'Glückwunsch! Deine Firma ist jetzt: ' + COMPANY_TEXT[G.COMPANY[c.stage].id].name);
+    renderTabs();
+    // Only the section that can be seen.
+    ({ factory: renderFactory, research: renderResearch, contracts: renderContracts, company: renderCompany })[tab](f);
+  }
+
+  // The picture shows the state and never changes it.
+  function renderFactory(f) {
+    var slow = G.bottleneck(state), c = state.contracts, a = c.active;
+    var flow = { mine: [f.oreMade, ' Erz'], smelter: [f.steelMade, ' Stahl'], depot: [f.moneyPerSecond, ' Geld'] };
+    var status = {
+      mine: ['Läuft', false],
+      smelter: f.smelterWaits ? ['Wartet auf Erz', true] : ['Läuft', false],
+      depot: f.steelPilesUp ? ['Zu langsam, Stahl staut sich', true] : f.depotWaits ? ['Wartet auf Stahl', true] : ['Läuft', false]
+    };
+    G.MACHINE_IDS.forEach(function (id) {
+      var card = cards[id], m = state.machines[id], s = stations[id], buyCost = G.buyCost(state, id), upCost = G.upgradeCost(state, id);
+      setText(card.owned, m.count + ' Stück · Stufe ' + (m.level + 1));
+      setText(card.does, TEXT[id].does(G.rate(state, id)));
+      setText(card.status, (status[id][1] ? '⚠ ' : '✓ ') + status[id][0]);
+      card.status.classList.toggle('wait', status[id][1]);
+      setText(card.buyCost, fmt(buyCost) + ' Geld');
+      setText(card.upCost, fmt(upCost) + ' Geld');
+      block(card.buy, state.money < buyCost);
+      block(card.up, state.money < upCost);
+      s.box.classList.toggle('is-slow', slow.indexOf(id) !== -1);
+      setText(s.name, TEXT[id].name);
+      setText(s.count, (slow.indexOf(id) !== -1 ? '⚠ ' : '') + '× ' + m.count.toLocaleString('de-DE'));
+      setText(s.flow, fmt(flow[id][0]) + flow[id][1] + '/s');
+    });
+    setText($('bottleneck'), slow.length ? '⚠ Engpass: ' + slow.map(function (id) { return TEXT[id].name; }).join(' und ')
+      : '✓ Kein Engpass: alle gleich schnell');
+    $('scene-held').hidden = !(a && c.reserve);
+    if (a && c.reserve) setText($('scene-held'), 'Reserviert: ' + fmt(Math.floor(c.held)) + ' ' + GOOD_TEXT[a.good]);
+    var level = function (n) { return n < 5 ? '2.4s' : n < 1000 ? '1.5s' : '0.9s'; };
+    [['ore', f.steelMade * G.ORE_PER_STEEL], ['steel', f.steelSold]].forEach(function (b) {
+      var belt = $('belt-' + b[0]), beat = level(b[1]);
+      belt.classList.toggle('stopped', !(b[1] > 0));
+      if (belt.beat !== beat) { belt.beat = beat; belt.style.setProperty('--beat', beat); }
+    });
+    $('scene').classList.toggle('melting', f.steelMade > 0);
+    $('scene').classList.toggle('selling', f.steelSold > 0);
+    if (shownStage !== state.company.stage) {
+      shownStage = state.company.stage;
+      $('scenery').innerHTML = Art.factory(shownStage);
+      $('scene').setAttribute('data-stage', shownStage);
+      setText($('scene-stage'), COMPANY_TEXT[G.COMPANY[shownStage].id].name);
+    }
+  }
+
+  function renderResearch() {
+    G.RESEARCH_IDS.forEach(function (id) {
+      var t = techs[id], status = G.researchStatus(state, id);
+      setText(t.badge, STATUS_TEXT[status]);
+      t.badge.className = 'badge ' + status;
+      ['locked', 'available', 'poor', 'done'].forEach(function (s) { t.card.classList.toggle(s, s === status); });
+      t.button.hidden = status === 'done';
+      block(t.button, status !== 'available');
+    });
+    Object.keys(stages).forEach(function (n) {
+      var open = stages[n].requires.every(function (r) { return G.hasResearch(state, r); });
+      stages[n].hint.hidden = open;
+      stages[n].list.hidden = !open;
+      // Finished stages move to the end, so the next step is always on top.
+      stages[n].part.classList.toggle('finished', G.RESEARCH_IDS.every(function (id) { return G.RESEARCH[id].stage !== +n || G.hasResearch(state, id); }));
+    });
+    setText($('offline'), 'Ohne dich arbeitet die Fabrik bis zu ' + G.offlineCap(state) / 3600 + ' Stunden weiter.');
+    setText($('research-progress'), state.research.length + '/' + G.RESEARCH_IDS.length + ' erforscht');
+  }
+
+  function canUpdate() { return !!(window.AndroidApp && window.AndroidApp.checkForUpdate); }
+
+  function tick() {
+    var now = Date.now();
+    var dt = (now - lastTick) / 1000;
+    lastTick = now;
+    // A long gap means the app was in the background: that time is handled like offline time (with the same limit).
+    if (dt > 5) { state.lastSeen = now - dt * 1000; G.applyOffline(state, now); }
+    else if (dt > 0) G.simulate(state, dt);
+    render();
+  }
+
+  // found: what the backup store said in time for the start (see the end of this file): { state, copy, note }.
+  function start(hot, found) {
+    var now = Date.now(), kept = afterLastReset(found.copy);
+    var texts = [hot && hot.save, stored(SAVE_KEY)].filter(Boolean);
+    var primary = texts.filter(function (text) { return CHECK.usable(text); })[0] || texts[0] || null;
+    var choice, loaded;
+    // If the choice itself fails, the game starts the way it did before 8.1: with its save, without a look at the copy.
+    try { choice = Saves.choose(primary, kept, CHECK); } catch (e) { kept = null; choice = { from: null }; }
+    if (choice.from === 'copy') {
+      // A save that could not be read (completely) stays as a text, as before; so does a game that makes way for the copy.
+      texts.forEach(function (text) { if (!Saves.intact(text, CHECK) || choice.why === 'other') setAside(text); });
+      loaded = G.deserialize(kept.text, now);
+      revision = own(kept.revision);
+    } else {
+      // As before 8.1: the save, repaired where it has to be, or else the save of an older version in its older format.
+      loaded = load(choice.from === 'primary' ? [primary] : texts.concat(lastReset() ? [] : OLD_SAVE_KEYS.map(stored)), now);
+      revision = choice.from === 'primary' ? Saves.revisionOf(primary) : null;
+    }
+    knowsCopy = found.state === 'read';
+    // A game without a revision gets one: it goes on as the game of the copy it has just won against, or as a new game.
+    // Only a game from before 8.1 whose copy is not known yet stays without one until the copy has been seen (meetCopy).
+    if (!revision && (knowsCopy || !loaded)) revision = kept && loaded ? own(kept.revision) : Saves.first(lastReset());
+    state = loaded || G.newState(now);
+    beganNew = !loaded;
+    var savedAt = state.lastSeen;
+    loadedFrom = choice.from === 'copy' ? 'the backup copy, the save was ' + { missing: 'missing', unreadable: 'unreadable', damaged: 'damaged',
+      other: 'another game with less progress', reset: 'from before a reset', newer: 'older' }[choice.why]
+      : !loaded ? 'nothing: a new game' : choice.from === 'primary' ? 'its save' : 'a save of an older format';
+    if (found.state === 'failed') copyStatus('failed');
+    loadSettings(stored(SETTINGS_KEY));
+    // Settings exist since 0.8. Without them this is the first start with the new screen: new players are offered the
+    // introduction, players with a game from before are told once what has moved. Nobody has to look at it.
+    // Settings that went missing together with the save come back from the copy.
+    if (!stored(SETTINGS_KEY)) {
+      if (kept && kept.settings) loadSettings(kept.settings);
+      else { settings.intro = loaded ? 'news' : 'offer'; madeSettings = true; }
+      saveSettings();
+    }
+    buildTabs();
+    buildIntro();
+    buildMenu();
+    $('intro-offer').hidden = settings.intro === 'done';
+    setText($('intro-offer-text'), settings.intro !== 'news' ? 'Neu hier? In ' + INTRO.length + ' kurzen Schritten siehst du, wie deine Fabrik läuft.'
+      : 'Neue Ansicht: Unten wechselst du zwischen Fabrik, Forschung, Aufträgen und Unternehmen. ' +
+        (canUpdate() ? 'Die Suche nach Updates ist jetzt im Menü oben rechts.' : 'Das Menü ist jetzt oben rechts.') + ' Soll ich dir alles in ' + INTRO.length + ' kurzen Schritten zeigen?');
+    buildCards();
+    buildContracts();
+    buildResearch();
+    buildCompany();
+    if (loaded) greet(choice.from === 'copy' ? choice.why : '', savedAt, G.applyOffline(state, now));
+    lastTick = now;
+    show('factory');
+    setInterval(tick, 200);
+    setInterval(save, AUTOSAVE_MS);
+    document.addEventListener('visibilitychange', function () { applyMotion(); if (document.hidden) save(); else tick(); });
+    window.addEventListener('pagehide', save);
+
+    $('tap').onclick = function () { G.mineByHand(state); render(); mark($('ore-stock')); };   // shows where the ore went
+    $('brand').textContent = document.title = 'Endless Factory ' + G.VERSION.replace(/^0\./, '');   // 0.5 is "Endless Factory 5"
+    // App versions up to 0.4 let the page run under the phone's own bars. Newer ones keep it clear of them.
+    if (window.AndroidApp && window.innerHeight >= window.screen.height - 1) document.body.classList.add('under-bars');
+    $('reset').onclick = function () {
+      $('menu').hidden = true;
+      stopIntro();
+      dialog('Wirklich neu anfangen?', 'Dein ganzer Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.', 'Alles löschen', function () {
+        state = G.newState(Date.now());
+        // A new game of a later generation: no save and no copy from before the reset wins against it, and the saves
+        // of older versions, which stay where they are, are not read again.
+        revision = Saves.afterReset(Math.max(lastReset(), revision ? revision.generation : 0), Date.now());
+        try { window.localStorage.setItem(RESET_KEY, String(revision.generation)); } catch (e) { /* no storage */ }
+        places = {};
+        show('factory');
+        save();
+      }, true);
+    };
+    // Only the Android app can update itself; it shows the answer in its own window.
+    if (canUpdate()) {
+      $('update').hidden = false;
+      $('update').onclick = function () { $('menu').hidden = true; save(); window.AndroidApp.checkForUpdate(); };
+    }
+    // The game that was just loaded is written to both places at once: a save that came from the copy is back in its
+    // place, a save of an older version has its new format, and the copy is as new as the save.
+    save();
+    if (window.performance && window.performance.mark) window.performance.mark('game-started');
+    // Tells the Android app that this version works; otherwise it goes back to the built-in one.
+    if (window.AndroidApp && window.AndroidApp.started) window.AndroidApp.started();
+  }
+
+  // Inside a Claude page a new version reloads the page; this hands the running game over to it.
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function () { return state ? { save: saveText() } : {}; });
+  // The backup store is asked for the copy as soon as the page is there. Unlike the storage of the page it cannot be
+  // asked too early: its answer comes the same way as the answers whenStorageIsReady waits for.
+  var clock = function () { return window.performance && window.performance.now ? Math.round(window.performance.now()) : 0; };
+  var found = { state: 'waiting', copy: null, note: 'no answer yet' }, whenFound = null, began = false;
+  (function () {
+    var got, seen = false, since = clock();
+    backup.visit(function (stored) { seen = true; got = stored; }, function () {
+      var kept = seen ? Saves.open(got, CHECK) : null, after = ', read after ' + (clock() - since) + ' ms';
+      if (began) return;   // too late for the start: the running game looks at its copy itself, with its first save (lookAtCopy)
+      found = { state: seen ? 'read' : 'failed', copy: kept,
+        note: !seen ? 'not available' : kept ? 'revision ' + kept.revision.number + after : got ? 'not usable' + after : 'none' + after };
+      if (whenFound) whenFound();
+    }, true);
+  })();
+  whenStorageIsReady(function (answer) {
+    function go() {
+      if (began) return;
+      began = true;
+      // Until the start is over the page shows nothing, so nobody sees or taps a screen that is not ready. It is shown
+      // also when the start fails half way, as before 0.8; the Android app then never hears that this version works.
+      function begin(data) { try { start(data, found); } finally { document.body.classList.remove('starting'); } }
+      if (hot && hot.ready) hot.ready(begin); else begin(hot && hot.data);
+      // Two lines in the phone's log for whoever looks into a problem: how long the start took and what the game waited
+      // for, and which save it went on with.
+      if (!window.console || !window.console.info) return;
+      window.console.info('Endless Factory ' + G.VERSION + ' started after ' + (clock() || '?') + ' ms (the browser answered: ' + answer + ')');
+      window.console.info('Endless Factory ' + G.VERSION + ' loaded ' + loadedFrom + ' (backup copy: ' + found.note + ')');
+    }
+    // The copy is part of the decision which save the game goes on with, so the start waits for it, but not for long.
+    if (found.state !== 'waiting') return go();
+    whenFound = go;
+    setTimeout(go, COPY_LIMIT_MS);
+  });
+})();
+</script>
+<a href="world-preview.html" style="position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:99999;min-height:48px;min-width:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;background:#7a2a18;color:#fff;font:600 13px system-ui;text-decoration:none" aria-label="Zur Welt-Vorschau">Testseite · Welt</a></body>
+</html>

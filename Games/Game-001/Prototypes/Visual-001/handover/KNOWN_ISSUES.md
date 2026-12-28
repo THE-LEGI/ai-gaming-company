@@ -83,3 +83,15 @@ Status words used in this package: **implemented** (runs and is checked by an au
 26. Part canvases in the manifest are proposals; those with a 3D base are cropped renders with their own offsets
     (`3d/mine_s3/mine_s3_parts.json`). When the refined parts come back they are placed by those offsets, or re-exported on
     the manifest canvas: to be agreed with ChatGPT.
+
+## Added with Prototype 005
+
+- The world picture is flat-shaded vector drawing; the rebuilt 3D mine is not used by the runtime yet.
+- Night under cloud is too uniformly dark away from the lamps.
+- Trees do not sway; reflections are simple shapes; snow is one layer with cut-outs.
+- The carrier waits for stacks at or below 350 °C, so the first truck arrives about 360 s after a cold start at normal speed.
+- Sound was synthesised but never listened to in this environment.
+- With a 4x CPU throttle the test browser reaches 50 ms (LOW) and 67 ms (STANDARD) per frame; no phone was measured.
+- Four new 3D parts (cylinder, rod, bank gate, isometric sheaves) are missing in ASSET_MANIFEST.json.
+- 29 of the 32 regions are table entries on placeholder biomes.
+- All changes to the game's own screens (section 10 of the brief) are open.

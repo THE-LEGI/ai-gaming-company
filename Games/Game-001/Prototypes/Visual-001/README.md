@@ -59,3 +59,18 @@ Open problems: [handover/KNOWN_ISSUES.md](handover/KNOWN_ISSUES.md). Not tested 
     node tests/mechanism.check.js    # material balance and congestion of the chain
 
 The pictures are still temporary and not approved.
+
+## Prototype 005 — the whole visible world
+
+Report with status matrix: `docs/PROTOTYPE-005.md`. Open the app (`dist/EndlessFactory-Visual-001.html`), then Menü → "Welt 005 (neu)".
+The world page alone is `handover/world-preview.html`; the four game screens on in-memory storage are `handover/screens-harness.html`.
+
+```
+node tools/handover/build.js && node tools/build.js     # builds previews, harness and the app
+node tests/physics.check.js --report                    # 40 checks
+node tests/world.check.js --report                      # 69 checks, six viewports, negative controls
+node tools/handover/pack.js                             # dist/EndlessFactory-Visual-005-Handover.zip
+```
+
+Sources: `tools/handover/mech/` (design, simulation, monitor, shared drawing), `tools/handover/world/` (environment, site plan,
+workers, renderer, sound, page, harness). Nothing here touches `Development/`.

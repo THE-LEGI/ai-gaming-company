@@ -34,7 +34,8 @@
       cage: { x: cx, y: YA, zBottom: -1.25, zBank: bank, w: 0.6, h: 0.9, overshoot: 0.04 }, counter: { x: cx, y: cwy, h: 0.7 },
       sheaveR: R, sheave1: [sx, YA, axle], sheave2: [sx, cwy, axle], drumR: Rd, drum: [drum[0], (YA + cwy) / 2, drum[1]], drumY: [YA - 0.12, cwy + 0.12],
       rope1: t1, rope2: t2,                       // [touch point on the drum, touch point on the sheave] as [x, z]; rope 1 runs at y = YA, rope 2 at y = cwy
-      gear: 12, motor: [PM[0] + 0.5, PM[1] + 1.75, drum[1]], gearbox: [PM[0] + 0.5, PM[1] + 1.95, drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
+      gear: 12, gearStages: 2,      // two reductions (3 : 1 and 4 : 1): the drum turns in the same sense as the motor, the intermediate shaft against it
+      motor: [PM[0] + 0.5, PM[1] + 1.75, drum[1]], gearbox: [PM[0] + 0.5, PM[1] + 1.95, drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
       house: { min: [PM[0] + 0.1, PM[1] + 1.5, 0], max: [PM[0] + 0.9, PM[1] + 3.2, st(km, [1.1, 1.2, 1.3, 1.5, 1.7])] },
       deckZ: deck, deckSlot: { x: [sx - R - 0.08, cx + 0.12], y: [YA - 0.1, cwy + 0.1] },
       guides: [[cx - 0.33, YA - 0.33], [cx - 0.33, YA + 0.33]], keps: { z: bank, y: [YA - 0.3, YA + 0.3] },
@@ -91,14 +92,26 @@
     const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2;
     const depot = { hall: { min: [PD[0] + 0.3, PD[1] + 0.3, 0], max: [PD[0] + 4.7, PD[1] + 5.0, dWall] }, wall: dWall, ridge: dWall + st(kd, [0.9, 1.0, 1.2, 1.3, 1.4]), floor: 0.02,
       grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.25], y: [PD[1] + 1.0, PD[1] + 6.8], z: rail } };
-    const crane = { zT: rail - 0.12, tong: 0.62, clawW: 0.1, open: 0.16, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
+    const crane = { wheelR: 0.07, wheelZ: rail + 0.07, drumR: 0.08, zT: rail - 0.12, tong: 0.62, clawW: 0.1, open: 0.16, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
       bridge: { v: 1.8, acc: 1.4 }, trolley: { v: 1.6, acc: 1.4 }, hoist: { v: 1.3, acc: 2.4, creep: 0.14 }, loadFactor: 0.12, damping: 0.30, reeving: 3.0, settle: { pos: 0.012, vel: 0.03 }, tol: { xy: 0.035, z: 0.008 },
       home: [table.x1, ty] };
-    const truck = { y: 10.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
-      spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -3, xOut: 23, call: 8 };
+    // Hot-ingot carrier on a lay-by: the through lane runs at y = mainY, the loading bay at y = 10.5 under the crane runway.
+    // u is the x of the front axle; lane(u) is the path the front axle follows, the rear axle tracks behind it (see sim.js).
+    const truck = { y: 10.5, mainY: 11.9, bay: [PD[0] - 0.9, PD[0] + 5.1], blend: 6.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
+      spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -6, xOut: 28, call: 8,
+      maxLoadT: 350,            // a stack is loaded only when its hottest ingot is below this; the warehouse is the cooling step
+      prepTime: 1.4, secureTime: 1.6 };
+    const smooth = q => q <= 0 ? 0 : q >= 1 ? 1 : q * q * q * (q * (6 * q - 15) + 10), dsmooth = q => q <= 0 || q >= 1 ? 0 : 30 * q * q * (q - 1) * (q - 1);
+    truck.lane = u => { const a = truck.bay[0], b = truck.bay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
+    truck.laneSlope = u => { const a = truck.bay[0], b = truck.bay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
+    // Sense of every drawn wheel: drawn angle = sense x stored travel angle. One drawing rule for all renderers (wheelPoint below).
+    const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
     return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, cast, table, planes, depot, crane, truck,
-      ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
+      sense, site: { lat: 47.45, lon: 11.2, tz: 'Europe/Berlin', name: 'Alpental (Beispielstandort)' }, ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
   }
-  const api = { design, tangent, GRAV };
+  // The one rule for drawing a wheel: h is the horizontal direction of its plane (0: plane x-z, PI/2: plane y-z), a the drawn angle.
+  // A point of the rim: c + r (cos a * u + sin a * up) with u = (cos h, sin h, 0). Its velocity for a rate w of a is r w (-sin a * u + cos a * up).
+  const wheelPoint = (c, r, a, h) => [c[0] + r * Math.cos(a) * Math.cos(h), c[1] + r * Math.cos(a) * Math.sin(h), c[2] + r * Math.sin(a)];
+  const api = { design, tangent, GRAV, wheelPoint };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFDesign = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

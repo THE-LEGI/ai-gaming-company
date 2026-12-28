@@ -131,15 +131,16 @@
     group('Messwerte im Bild', [[false, 'Aus'], [true, 'An']], () => ui.numbers, set.numbers);
     group('Bauplan (neu)', [['mech', 'Mechanik als Bauplan ansehen']], () => null, () => { $('menu').hidden = true; openMech(); });
     group('Sonstiges', [['watch', 'Beobachtungsmodus'], ['money', 'Geld +10.000'], ['reset', 'Alles zurücksetzen']], () => null, v => { if (v === 'watch') set.watch(true); if (v === 'money') sim.money += 10000; if (v === 'reset') location.reload(); });
+    group('Welt 005 (neu)', [['world', 'Ganze Welt ansehen']], () => null, () => { $('menu').hidden = true; openMech(VP.WORLD_SRC, 'Welt 005'); });
     mark();
   }
 
   // ---- the mechanism preview: its own page, shown over the game (the game does not draw meanwhile)
-  function openMech() {
-    if (!VP.MECH_SRC || $('mech')) return;
+  function openMech(src, title) {
+    src = src || VP.MECH_SRC; if (!src || $('mech')) return;
     const box = document.createElement('div'); box.id = 'mech'; box.innerHTML = '<iframe title="Bauplan der Mechanik"></iframe><button type="button">Schließen</button>';
     // a hosted copy may keep the preview as a file of its own (window.EF_MECH_URL)
-    const fr = box.querySelector('iframe'); if (window.EF_MECH_URL) fr.src = window.EF_MECH_URL; else fr.srcdoc = VP.MECH_SRC; box.querySelector('button').addEventListener('click', () => { box.remove(); ui.paused = false; last = 0; });
+    const fr = box.querySelector('iframe'); if (window.EF_MECH_URL) fr.src = window.EF_MECH_URL; else fr.srcdoc = src; if (title) fr.title = title; box.querySelector('button').addEventListener('click', () => { box.remove(); ui.paused = false; last = 0; });
     document.body.appendChild(box); ui.paused = true;
   }
   // ---- size and loop

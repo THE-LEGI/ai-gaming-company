@@ -23,7 +23,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
  <div class="grp" id="stages"></div>
  <div class="grp"><button id="stop">Not-Halt</button><button id="truck">Lkw kommt</button><button id="ore">Erz kommt</button><button id="diag">Prüflinien</button></div>
 </div></div>
-<script>/*DESIGN*/</script><script>/*SIM*/</script><script>/*MONITOR*/</script>
+<script>/*DESIGN*/</script><script>/*SIM*/</script><script>/*MONITOR*/</script><script>/*DRAW*/</script>
 <script>
 'use strict';
 (function () {
@@ -43,136 +43,9 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
   }
   function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(50, Math.round(r.width * dpr)), h = Math.max(50, Math.round(r.height * dpr)); if (w === CW && h === CH) return; CW = cv.width = w; CH = cv.height = h; if (S) { fit(); draw(); } }
   // ---------- drawing helpers
-  const L = (pts, col, w, close) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (close) g.closePath(); g.strokeStyle = col; g.lineWidth = (w || 1) * Math.max(1, Math.min(2.4, sc * 1.3)); g.stroke(); };
-  const fill = (pts, col) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = col; g.fill(); };
-  function box(a, b, col, w, f) { const c = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
-    if (f) { fill([c[4], c[5], c[6], c[7]], f); fill([c[1], c[2], c[6], c[5]], f); fill([c[3], c[2], c[6], c[7]], f); }
-    L([c[4], c[5], c[6], c[7]], col, w, true); L([c[1], c[2], c[3]], col, w); L([c[1], c[5]], col, w); L([c[2], c[6]], col, w); L([c[3], c[7]], col, w); if (!f) { L([c[0], c[1]], col, w * 0.5); L([c[0], c[3]], col, w * 0.5); L([c[0], c[4]], col, w * 0.5); } }
-  // wheel in a vertical plane: axis 'y' = plane x-z (axle along y), axis 'x' = plane y-z
-  function wheel(c, r, ang, axis, col, spokes, w) { const pt = a => axis === 'y' ? [c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a)] : [c[0], c[1] + r * Math.cos(a), c[2] + r * Math.sin(a)], pts = []; for (let i = 0; i <= 20; i++) pts.push(pt(i / 20 * TAU)); L(pts, col, w || 1);
-    for (let i = 0; i < (spokes || 0); i++) L([c, pt(-ang + i * TAU / spokes)], col, 0.6); }
-  const disc = (p, r, col) => { const q = P(p); g.beginPath(); g.arc(q[0], q[1], r * 62 * sc, 0, TAU); g.fillStyle = col; g.fill(); };
-  const heat = T => { const s = [[20, [140, 152, 165]], [250, [120, 80, 80]], [500, [190, 50, 28]], [750, [255, 105, 40]], [1000, [255, 180, 70]], [1450, [255, 245, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return 'rgb(' + a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',') + ')'; };
-  const ORE = ['#a9825a', '#8d6e4f', '#b08b63', '#7d6a58', '#9c7a52', '#86705c'];
-  const C1 = '#7fb2de', C2 = '#f2c14e', C3 = '#4d7397', CD = '#ff5cf0';
-  function lump(it) { const q = P(it.p), r = it.r * 62 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
-  function ingot(it) {       // box 0.5 x 0.25 x 0.12, turned about the x axis by it.ang (in the mould and while it tumbles)
-    const I = D.ING, c = Math.cos(it.ang || 0), s = Math.sin(it.ang || 0), f = it.f === undefined ? 1 : it.f, hh = I.h * f, pts = [];
-    for (const dz of [-I.h / 2, -I.h / 2 + hh]) for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ly = dy * I.ly / 2 * (dz > -I.h / 2 ? 1 : 0.86), lz = dz; pts.push([it.p[0] + dx * I.lx / 2, it.p[1] + ly * c + lz * s, it.p[2] - ly * s + lz * c]); }
-    const col = heat(it.T); fill([pts[4], pts[5], pts[6], pts[7]], col); fill([pts[1], pts[2], pts[6], pts[5]], col); fill([pts[3], pts[2], pts[6], pts[7]], col); L([pts[4], pts[5], pts[6], pts[7]], '#1b1b1b', 0.5, true); L([pts[3], pts[2], pts[1]], '#1b1b1b', 0.5); L([pts[2], pts[6]], '#1b1b1b', 0.5);
-    if (it.T > 600 && f >= 0.2) { const q = P(it.p); g.globalAlpha = Math.min(0.35, (it.T - 600) / 2400); g.beginPath(); g.arc(q[0], q[1], 26 * sc, 0, TAU); g.fillStyle = col; g.fill(); g.globalAlpha = 1; } }
-  function hopper(h, col) { const q = (hw, z) => [[h.c[0] - hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] + hw, z], [h.c[0] - hw, h.c[1] + hw, z]], a = q(h.h0, h.z0), b = q(h.h1, h.z1); L(b, col, 1, true); L(a, col, 1, true); for (let i = 0; i < 4; i++) L([a[i], b[i]], col, 1); for (let i = 0; i < 4; i++) L([a[i], [a[i][0], a[i][1], 0]], C3, 0.6); }
-  const seg = (pl, s, col, w) => { const P_ = D.planes[pl]; L(P_.axis === 'x' ? [[s[0], P_.y, s[1]], [s[2], P_.y, s[3]]] : [[P_.x, s[0], s[1]], [P_.x, s[2], s[3]]], col, w); };
-  const trough = (pl, s, half) => { const P_ = D.planes[pl], a = P_.axis === 'x'; for (const o of [-half, half]) L(a ? [[s[0], P_.y + o, s[1]], [s[2], P_.y + o, s[3]]] : [[P_.x + o, s[0], s[1]], [P_.x + o, s[2], s[3]]], C1, 1); L(a ? [[s[0], P_.y - half, s[1]], [s[0], P_.y + half, s[1]]] : [[P_.x - half, s[0], s[1]], [P_.x + half, s[0], s[1]]], C1, 0.7); L(a ? [[s[2], P_.y - half, s[3]], [s[2], P_.y + half, s[3]]] : [[P_.x - half, s[2], s[3]], [P_.x + half, s[2], s[3]]], C1, 0.7); };
-  // ---------- scene
-  function drawMine() {
-    const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ;
-    L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
-    box(H.house.min, H.house.max, C3, 0.7);
-    // winding engine: motor - shaft - gearbox - drum - brake, all on one axis along y
-    const dz = H.drum[2]; wheel([H.drum[0], H.drumY[0], dz], H.drumR, m.drumA, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, m.drumA, 'y', C2, 4, 1.2); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
-    box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, m.motorA, 'y', C2, 2, 0.8);
-    box([H.gearbox[0] - 0.16, H.gearbox[1] - 0.06, dz - 0.18], [H.gearbox[0] + 0.16, H.gearbox[1] + 0.1, dz + 0.18], C2, 0.8);
-    wheel(H.brake, 0.24, m.drumA, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 0, 1.4); const bo = 0.05 * (1 - m.brake); L([[H.brake[0] - 0.24 - bo, H.brake[1], dz - 0.15], [H.brake[0] - 0.24 - bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2); L([[H.brake[0] + 0.24 + bo, H.brake[1], dz - 0.15], [H.brake[0] + 0.24 + bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2);
-    // headframe and guides
-    const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
-    box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
-    for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8);
-    L([[C.x - 0.4, y - 0.4, 0], [C.x + 0.4, y - 0.4, 0], [C.x + 0.4, H.counter.y + 0.2, 0], [C.x - 0.4, H.counter.y + 0.2, 0]], '#0a1522', 1.5, true);
-    // ropes: drum - tangent - over the sheave - down to cage / counterweight
-    const cz = S.cageFloor(), cwz = C.zBank - (m.z - C.zBottom) - 0.4 + 0.0, ax = H.sheave1[2];
-    const rope = (r, yy, zEnd) => { const pts = [[r[0][0], yy, r[0][1]], [r[1][0], yy, r[1][1]]], a0 = Math.atan2(r[1][1] - ax, r[1][0] - H.sheave1[0]); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; pts.push([H.sheave1[0] + H.sheaveR * Math.cos(a), yy, ax + H.sheaveR * Math.sin(a)]); } pts.push([C.x, yy, zEnd]); L(pts, '#e8e2d0', 0.8); };
-    rope(H.rope1, y, cz + C.h); rope(H.rope2, H.counter.y, cwz + H.counter.h);
-    wheel(H.sheave1, H.sheaveR, m.sheaveA, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, m.sheave2A, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
-    if (cwz + H.counter.h > 0) box([C.x - 0.12, H.counter.y - 0.12, Math.max(0, cwz)], [C.x + 0.12, H.counter.y + 0.12, cwz + H.counter.h], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
-    // bank, keps, rams, tippler
-    box([C.x + 0.36, y - 0.4, C.zBank - 0.06], [T.pivot[0] - T.tubL - 0.03, y + 0.4, C.zBank], C1, 0.8);
-    const kx = 0.3 - 0.12 * m.keps; for (const s of [-1, 1]) L([[C.x + s * 0.42, y - 0.2, C.zBank - 0.03], [C.x + s * kx, y - 0.2, C.zBank - 0.03]], m.keps > 0.5 ? '#7dff9a' : C2, 2);
-    const tp = S.tubPose(), tubIn = m.tubX < T.xCage + 0.02;
-    if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
-    const ramX = Math.max(T.ramOut.x0, m.tubX - T.tubL / 2 - 0.02); if (!tubIn || m.onKeps) L([[C.x - 0.9, y, C.zBank + 0.2], [ramX, y, C.zBank + 0.2]], C2, 1.6);
-    // tippler cradle with hydraulic cylinder
-    const cr0 = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL - 0.02, 0), cr1 = [T.pivot[0], y, C.zBank]; L([[cr0[0], y - 0.17, cr0[2]], [cr1[0], y - 0.17, cr1[2]]], C1, 1.6); L([[cr0[0], y + 0.17, cr0[2]], [cr1[0], y + 0.17, cr1[2]]], C1, 1.6);
-    const cyl = [T.cylinder.base[0], y, T.cylinder.base[1]], rod = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL * 0.8, 0); L([cyl, rod], '#c8d4e0', 2.2); L([cyl, [cyl[0] + (rod[0] - cyl[0]) * 0.55, y, cyl[2] + (rod[2] - cyl[2]) * 0.55]], C2, 3.4);
-    for (const o of [-0.62, 0.62]) L([[T.pivot[0], y + o, C.zBank], [T.pivot[0], y + o, 0]], C3, 0.8);
-    L([[T.pivot[0], y - 0.62, C.zBank - 0.03], [T.pivot[0], y + 0.62, C.zBank - 0.03]], C1, 1.2);
-    // tub (only visible above ground)
-    if (tp.pz > -0.1) { const tb = (lx, lz, oy) => { const q = S.tubPoint(tp, lx, lz); q[1] += oy; return q; }, w = T.tubW / 2;
-      for (const o of [-w, w]) L([tb(-0.005, T.floor, o), tb(-0.005 - T.tubL, T.floor, o), tb(-0.005 - T.tubL, T.tubH, o), tb(-0.005, T.tubH, o)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.floor, -w), tb(-0.005 - T.tubL, T.floor, w)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.tubH, -w), tb(-0.005 - T.tubL, T.tubH, w)], '#ffd98a', 1.2); L([tb(-0.005, T.floor, -w), tb(-0.005, T.floor, w)], '#ffd98a', 1.2);
-      const hinge = tb(-0.005, T.tubH, 0); L([[hinge[0], y - w, hinge[2]], [hinge[0], y + w, hinge[2]]], '#ffd98a', 1); L([[hinge[0], y - w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y - w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1); L([[hinge[0], y + w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y + w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1);
-      for (const lx of [-0.1, -0.36]) { const q = tb(lx, 0.025, 0); wheel([q[0], y - w, q[2]], 0.03, (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); wheel([q[0], y + w, q[2]], 0.03, (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); } }
-    trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
-    const gz = D.hopM.z0, go = m.gate * 0.3; L([[D.hopM.c[0] - 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y + 0.15 - go, gz], [D.hopM.c[0] - 0.15, y + 0.15 - go, gz]], '#7dff9a', 1.4, true); L([[D.hopM.c[0], y - 0.17 - go, gz], [D.hopM.c[0], y - 0.6, gz]], C2, 1.6);
-    trough('A', D.planes.A.segs[1], 0.17);
-  }
-  function drawBelt() {
-    const B = D.belt, bl = S.belt, y = D.YA, w = B.width / 2, A = S.beltPoint(0, 0), E = S.beltPoint(B.len, 0), cA = [A[0] - B.n[0] * B.pulleyR, y, A[2] - B.n[1] * B.pulleyR], cE = [E[0] - B.n[0] * B.pulleyR, y, E[2] - B.n[1] * B.pulleyR];
-    for (const l of B.legs) for (const o of [-w, w]) L([[l[0], y + o, l[1] - 0.12], [l[0], y + o, 0]], C3, 0.8);
-    for (const o of [-w, w]) { const up = []; for (let s = 0; s <= B.len + 1e-9; s += B.idlerPitch / 6) { const q = S.beltPoint(Math.min(s, B.len), S.sag(s)); q[1] = y + o; up.push(q); } L(up, '#cfd8e3', 1.3); const lo = []; for (let s = 0; s <= B.len; s += B.len / 12) { const q = S.beltPoint(s, -2 * B.pulleyR - 0.03 * Math.sin(Math.PI * s / B.len)); q[1] = y + o; lo.push(q); } L(lo, '#8ea0b3', 1); }
-    for (let s = (bl.travel % 0.25); s < B.len; s += 0.25) { const q = S.beltPoint(s, S.sag(s)); L([[q[0], y - w, q[2]], [q[0], y + w, q[2]]], '#5d7186', 0.6); }
-    for (let s = B.idlerPitch; s < B.len - 0.05; s += B.idlerPitch) { const q = S.beltPoint(s, -B.idlerR); wheel([q[0], y + w, q[2]], B.idlerR, bl.idlerA, 'y', C2, 2, 0.7); }
-    for (const c of [cA, cE]) { wheel([c[0], y - w, c[2]], B.pulleyR, bl.pulleyA, 'y', C2, 3, 1.2); wheel([c[0], y + w, c[2]], B.pulleyR, bl.pulleyA, 'y', C2, 3, 1.2); }
-    box([B.motor[0] - 0.12, B.motor[1] - 0.1, B.motor[2] - 0.1], [B.motor[0] + 0.12, B.motor[1] + 0.22, B.motor[2] + 0.1], C2, 0.8); L([[cE[0], y + w, cE[2]], [B.motor[0], B.motor[1] - 0.1, B.motor[2]]], C2, 1.2);
-    for (const o of [-w - 0.02, w + 0.02]) L([[A[0], y + o, A[2] + 0.12], [A[0] + 0.55, y + o, A[2] + 0.22]], C1, 0.8);
-    // deflector hood over the charging hopper
-    const s3 = D.planes.A.segs[3], s4 = D.planes.A.segs[4]; for (const o of [-0.28, 0.28]) { L([[s3[0], y + o, s3[1]], [s3[2], y + o, s3[3]], [s4[2], y + o, s4[3]]], C1, 1.3); } L([[s3[0], y - 0.28, s3[1]], [s3[0], y + 0.28, s3[1]]], C1, 1.3); L([[s3[2], y - 0.28, s3[3]], [s3[2], y + 0.28, s3[3]]], C1, 0.8);
-    L([[s3[0], y - 0.28, s3[1]], [E[0] - 0.1, y - 0.28, s3[1]]], C1, 0.8); L([[s3[0], y + 0.28, s3[1]], [E[0] - 0.1, y + 0.28, s3[1]]], C1, 0.8);
-  }
-  function drawFurnace() {
-    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace;
-    box(F.body.min, F.body.max, C3, 0.8); const b = F.body, ry = (b.min[1] + b.max[1]) / 2; L([[b.min[0], b.min[1], F.wall], [b.min[0], ry, F.ridge], [b.min[0], b.max[1], F.wall]], C3, 0.8); L([[b.max[0], b.min[1], F.wall], [b.max[0], ry, F.ridge], [b.max[0], b.max[1], F.wall]], C3, 0.8); L([[b.min[0], ry, F.ridge], [b.max[0], ry, F.ridge]], C3, 0.8);
-    box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
-    // arch with glow that follows the furnace heat
-    const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
-    if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
-    if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
-    hopper(D.hopF, C1); trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
-    // bucket elevator: both strands, sprockets, drive
-    const rb = E.r + E.bucketOut; box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
-    L([[E.x - E.r, E.y, E.zTail], [E.x - E.r, E.y, E.zHead]], '#8ea0b3', 0.8); L([[E.x + E.r, E.y, E.zTail], [E.x + E.r, E.y, E.zHead]], '#8ea0b3', 0.8); wheel([E.x, E.y, E.zHead], E.r, -el.sprocketA, 'y', C2, 4, 1.2); wheel([E.x, E.y, E.zTail], E.r, -el.sprocketA, 'y', C2, 4, 1.2);
-    box([E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], C2, 0.8); L([[E.x, E.y, E.zHead], [E.motor[0], E.motor[1] + 0.16, E.zHead]], C2, 1.2);
-    for (let i = 0; i < E.n; i++) { const p = S.bucketPose(i), c = Math.cos(p.a), s = Math.sin(p.a), pt = (u, v) => [p.p[0] + (-u * c + v * s) * 1, p.p[1], p.p[2] + (u * s + v * c)]; L([pt(-0.05, 0.05), pt(-0.05, -0.05), pt(0.06, -0.05), pt(0.03, 0.05)], '#ffd98a', 1.1); }
-    trough('C', D.planes.C.segs[0], 0.15); seg('C', D.planes.C.segs[1], C3, 0.8);
-    const h = D.hatch, da = fu.door * 1.3; L([[h.x, h.y - 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z + 0.3], [h.x, h.y - 0.15, h.z + 0.3]], C1, 1, true); L([[h.x, h.y - 0.15, h.z + 0.3], [h.x - 0.35 * Math.sin(da), h.y - 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x - 0.35 * Math.sin(da), h.y + 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x, h.y + 0.15, h.z + 0.3]], '#7dff9a', 1.3);
-    // tap hole with stopper rod, runner with the metal that is actually in it
-    const t0 = F.tapHole, t1 = F.spout; for (const o of [-0.07, 0.07]) L([[t0[0] + o, t0[1], t0[2]], [t1[0] + o, t1[1], t1[2]]], C1, 1.2); L([[t0[0], t0[1], t0[2] + 0.02 + 0.2 * fu.stopper], [t0[0], t0[1] - 0.3, t0[2] + 0.5 + 0.2 * fu.stopper]], '#7dff9a', 1.8);
-    const n = fu.pipe.length; for (let i = 0; i < n; i++) { const q = fu.pipe[(fu.pi - 1 - i + 2 * n) % n]; if (q > 0) { const f0 = i / n, f1 = (i + 1) / n; L([[t0[0], t0[1] + (t1[1] - t0[1]) * f0, t0[2] + (t1[2] - t0[2]) * f0 + 0.01], [t0[0], t0[1] + (t1[1] - t0[1]) * f1, t0[2] + (t1[2] - t0[2]) * f1 + 0.01]], heat(1450), 2.6); } }
-    if (fu.qOut > 0) L([t1, [t1[0], t1[1], D.cast.z + 0.03]], heat(1450), 2.2);
-    for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
-  }
-  function drawCaster() {
-    const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
-    for (const o of [-0.34, 0.34]) { L([[C.x + o, C.y0, C.z - 0.02], [C.x + o, C.y1, C.z - 0.02]], '#8ea0b3', 0.8); L([[C.x + o, C.y0, zc - C.r], [C.x + o, C.y1, zc - C.r]], '#8ea0b3', 0.8); wheel([C.x + o, C.y0, zc], C.r, -cs.sprocketA, 'x', C2, 5, 1.2); wheel([C.x + o, C.y1, zc], C.r, -cs.sprocketA, 'x', C2, 5, 1.2); for (const yy of [C.y0, C.y0 + 1.75, C.y1]) L([[C.x + o, yy, zc], [C.x + o, yy, 0]], C3, 0.7); }
-    box([C.motor[0] - 0.02, C.motor[1] - 0.12, C.motor[2] - 0.12], [C.motor[0] + 0.22, C.motor[1] + 0.12, C.motor[2] + 0.12], C2, 0.8);
-    for (let j = 0; j < C.n; j++) { const p = S.mouldPose(j), c = Math.cos(p.a), s = Math.sin(p.a), pt = (dx, u, v) => [C.x + dx, p.y + u * c + v * s, p.z - u * s + v * c], hx = M.lx / 2, hy = M.ly / 2;
-      for (const dx of [-hx, hx]) L([pt(dx, -hy, M.h), pt(dx, -hy * 0.8, 0), pt(dx, hy * 0.8, 0), pt(dx, hy, M.h)], '#b8c4d0', 1); L([pt(-hx, -hy * 0.8, 0), pt(hx, -hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, hy * 0.8, 0), pt(hx, hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, -hy, M.h), pt(hx, -hy, M.h)], '#b8c4d0', 0.7); L([pt(-hx, hy, M.h), pt(hx, hy, M.h)], '#b8c4d0', 0.7); }
-    if (cs.spray > 0.05) for (let yy = C.spray[0]; yy <= C.spray[1]; yy += 0.5) { L([[C.x - 0.4, yy, C.z + 0.55], [C.x + 0.4, yy, C.z + 0.55]], C1, 0.8); for (let k = -1; k <= 1; k++) L([[C.x + k * 0.25, yy, C.z + 0.55], [C.x + k * 0.25 + 0.04 * Math.sin(S.t * 9 + k), yy, C.z + 0.2]], 'rgba(150,210,255,' + 0.5 * cs.spray + ')', 0.6); }
-    trough('D', D.planes.D.segs[0], 0.3);
-    // roller table with driven rollers
-    const T = D.table, tb = S.table; for (const o of [-T.width / 2, T.width / 2]) { L([[T.x0 - 0.3, T.y + o, T.z - 0.02], [T.x1 + 0.3, T.y + o, T.z - 0.02]], C1, 1); for (let x = T.x0; x <= T.x1 + 0.3; x += 1.1) L([[x, T.y + o, T.z], [x, T.y + o, 0]], C3, 0.7); }
-    for (let x = T.x0 - 0.25; x <= T.x1 + 0.27; x += T.rollerPitch) { L([[x, T.y - T.width / 2, T.z - T.rollerR], [x, T.y + T.width / 2, T.z - T.rollerR]], '#8ea0b3', 1.4); const a = -tb.rollA; L([[x, T.y + T.width / 2, T.z - T.rollerR], [x + T.rollerR * Math.cos(a), T.y + T.width / 2, T.z - T.rollerR + T.rollerR * Math.sin(a)]], C2, 0.9); }
-    L([[T.x1 + 0.27, T.y - 0.17, T.z], [T.x1 + 0.27, T.y - 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z]], '#ff7a59', 1.4);
-    const gd = D.planes.D.segs[2]; L([[T.x0 - 0.3, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[3]], [T.x0 - 0.3, gd[0], gd[3]]], C1, 0.8, true);
-  }
-  function drawDepot(front) {
-    const Dp = D.depot, R = Dp.runway, cr = S.crane, CR = D.crane, h = Dp.hall;
-    if (!front) { box(h.min, [h.max[0], h.max[1], Dp.wall], C3, 0.7); const rx = (h.min[0] + h.max[0]) / 2; L([[h.min[0], h.min[1], Dp.wall], [rx, h.min[1], Dp.ridge], [h.max[0], h.min[1], Dp.wall]], C3, 0.7); L([[h.min[0], h.max[1], Dp.wall], [rx, h.max[1], Dp.ridge], [h.max[0], h.max[1], Dp.wall]], C3, 0.7); L([[rx, h.min[1], Dp.ridge], [rx, h.max[1], Dp.ridge]], C3, 0.7);
-      for (const s of S.store.stacks) L([[s.x - 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y + 0.14, Dp.floor], [s.x - 0.27, s.y + 0.14, Dp.floor]], '#2f4f6c', 0.6, true); return; }
-    for (const x of R.x) { L([[x, R.y[0], R.z], [x, R.y[1], R.z]], C1, 1.4); L([[x, R.y[1], R.z], [x, R.y[1], 0]], C1, 1); L([[x, R.y[1] - 1.8, R.z], [x, R.y[1] - 1.8, 0]], C3, 0.7); }
-    // bridge, trolley, four spread ropes, pack tongs
-    box([R.x[0] - 0.05, cr.y - 0.12, R.z], [R.x[1] + 0.05, cr.y + 0.12, R.z + 0.16], C2, 1.1); for (const x of R.x) for (const o of [-0.1, 0.1]) wheel([x, cr.y + o, R.z + 0.03], 0.045, cr.wheelA, 'x', C2, 2, 0.7);
-    box([cr.x - 0.2, cr.y - 0.16, CR.zT], [cr.x + 0.2, cr.y + 0.16, CR.zT + 0.12], C2, 1.2); wheel([cr.x, cr.y + 0.16, CR.zT + 0.06], 0.08, cr.drumA, 'x', C2, 3, 0.9);
-    const hk = cr.hook(), cl = cr.claw(); for (const [a, b] of [[-0.17, -0.12], [0.17, -0.12], [0.17, 0.12], [-0.17, 0.12]]) L([[cr.x + a, cr.y + b, CR.zT], [hk[0] + a * 0.55, hk[1] + b * 0.55, hk[2]]], cr.tension > 0.5 ? '#ffffff' : '#b9c2cc', 0.7);
-    L([[hk[0] - 0.12, hk[1], hk[2]], [hk[0] + 0.12, hk[1], hk[2]]], C2, 2); const op = D.ING.ly / 2 + 0.015 + CR.open * (1 - cr.grip);
-    for (const s of [-1, 1]) L([[hk[0], hk[1], hk[2]], [hk[0], hk[1] + s * (op + 0.04), hk[2] - 0.12], [hk[0], hk[1] + s * op, cl[2] + 0.02], [hk[0], hk[1] + s * (op - 0.045), cl[2] + 0.02]], cr.grip > 0.98 ? '#7dff9a' : C2, 1.8);
-  }
-  function drawTruck() {
-    const T = D.truck, tr = S.truck; if (tr.state === 'away') return; const z = tr.bedZ(), pz = dx => z + tr.pitch * dx, x = tr.x, y = T.y, w = T.w / 2 - 0.08;
-    fill([[x - 1.5, y - w, pz(-1.5)], [x + 0.75, y - w, pz(0.75)], [x + 0.75, y + w, pz(0.75)], [x - 1.5, y + w, pz(-1.5)]], 'rgba(60,80,100,.55)'); L([[x - 1.5, y - w, pz(-1.5)], [x + 0.75, y - w, pz(0.75)], [x + 0.75, y + w, pz(0.75)], [x - 1.5, y + w, pz(-1.5)]], '#cfd8e3', 1.2, true);
-    box([x + 0.8, y - w, pz(0.8) - 0.15], [x + 1.5, y + w, pz(1.2) + 0.75], '#cfd8e3', 1.1, 'rgba(40,60,80,.6)');
-    for (const a of T.axles) for (const o of [-w, w]) { wheel([x + a, y + o, T.wheelR], T.wheelR, tr.wheelA, 'y', '#e8e2d0', 4, 1.3); L([[x + a, y + o, T.wheelR], [x + a, y + o, pz(a) - 0.02]], C2, 1.2); }
-    if (tr.brakeLight) for (const o of [-w, w]) disc([x - 1.5, y + o, pz(-1.5) - 0.06], 0.035, '#ff3b30'); if (S.env.dark > 0.5) disc([x + 1.5, y + w, pz(1.5) + 0.1], 0.04, '#fff6c0');
-  }
+  // the machines are drawn by the shared module mech/draw.js (wire pen = this blueprint)
+  const DR = EFDraw.create({ g, P, design: EFDesign }), { pen, WA, heat, seg, trough, drawMine, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck } = DR, { C1, C2, C3, CD } = DR.C;
+  const L = pen.L, fill = pen.fill, box = pen.box, wheel = pen.wheel, disc = pen.disc, lump = pen.lump, ingot = pen.ingot;
   function overlays() {
     for (const k in D.planes) for (const s of D.planes[k].segs) seg(k, s, CD, 1.6);
     for (const h of [D.hopM, D.hopF]) { const o = h.open; L([[o.x[0], o.y[0], o.z], [o.x[1], o.y[0], o.z], [o.x[1], o.y[1], o.z], [o.x[0], o.y[1], o.z]], '#39ff88', 1.6, true); h.slots.forEach(s => disc(s, 0.015, '#39ff88')); }
@@ -184,9 +57,10 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     const nf = Object.values(W.count).reduce((a, b) => a + b, 0); g.fillStyle = nf ? '#ff6b6b' : '#7dff9a'; g.font = 12 * Math.max(1, CW / 500) + 'px system-ui'; g.fillText('Prüfer: ' + (nf ? nf + ' Fehler – ' + W.fails[0].check : 'keine Fehler') + '   Schritt ' + S.n, 8, CH - 8);
   }
   function draw() {
+    DR.bind(S, sc);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d2238'; g.fillRect(0, 0, CW, CH); g.lineJoin = g.lineCap = 'round';
     // ground: road and plots
-    const T = D.truck; fill([[-3, T.y - 0.65, 0], [23, T.y - 0.65, 0], [23, T.y + 0.65, 0], [-3, T.y + 0.65, 0]], '#12283f'); L([[-3, T.y, 0], [23, T.y, 0]], '#24425f', 0.6);
+    const T = D.truck, lane = o => { const a = []; for (let u = -6; u <= 28; u += 0.5) a.push([u, T.lane(u) + o, 0]); return a; }; fill([[-6, T.mainY - 0.7, 0], [28, T.mainY - 0.7, 0], [28, T.mainY + 0.7, 0], [-6, T.mainY + 0.7, 0]], '#12283f'); fill(lane(-0.65).concat(lane(0.65).reverse()), '#12283f'); L(lane(0), '#24425f', 0.6);
     drawDepot(false); drawMine(); drawFurnace(); drawBelt(); drawCaster();
     const items = S.items.slice().sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01));
     drawTruck(); for (const it of items) { if (it.kind === 'ore') { if (it.p[2] > -0.05) lump(it); } else if (it.f > 0.02) ingot(it); }

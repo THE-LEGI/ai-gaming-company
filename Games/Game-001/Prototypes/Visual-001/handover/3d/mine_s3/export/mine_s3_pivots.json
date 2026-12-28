@@ -1,0 +1,400 @@
+{
+ "version": "005.1",
+ "units": "game tiles, 1 tile = 2 m; pixel = 512 + (x - y) * 60, 440 + (x + y) * 30 - z * 73.485",
+ "building": {
+  "canvas": [
+   1024,
+   1024
+  ],
+  "anchor": [
+   512,
+   440
+  ],
+  "anchor_is": "plot corner, tile (0, 0, 0)"
+ },
+ "ports_px": {
+  "sheave1": [
+   473.0,
+   219.49
+  ],
+  "sheave2": [
+   443.0,
+   234.49
+  ],
+  "drum": [
+   401.0,
+   485.08
+  ],
+  "rope1Drum": [
+   398.36,
+   464.35
+  ],
+  "rope1Sheave": [
+   446.55,
+   199.65
+  ],
+  "rope2Drum": [
+   403.98,
+   502.7
+  ],
+  "rope2Sheave": [
+   416.04,
+   219.33
+  ],
+  "tippler": [
+   564.8,
+   445.43
+  ],
+  "bank": [
+   500.0,
+   413.03
+  ],
+  "shaft": [
+   500.0,
+   552.65
+  ],
+  "hopperTop": [
+   587.0,
+   493.27
+  ],
+  "gate": [
+   587.0,
+   544.71
+  ],
+  "outlet": [
+   600.2,
+   564.91
+  ],
+  "beltStart": [
+   620.0,
+   579.58
+  ]
+ },
+ "parts": {
+  "cage.png": {
+   "master": "part_cage.png",
+   "canvas": [
+    192,
+    256
+   ],
+   "manifest_anchor": [
+    96,
+    200
+   ],
+   "exact_anchor_in_file": [
+    96.0,
+    200.03
+   ],
+   "sub_pixel_rest": [
+    0.0,
+    0.03
+   ],
+   "pivot": "cage_anchor",
+   "pivot_on_building_canvas": [
+    500.0,
+    413.03
+   ],
+   "draw_at_rest": [
+    404.0,
+    213.0
+   ],
+   "motion": "slides along z",
+   "group": "cage"
+  },
+  "counterweight.png": {
+   "master": "part_counter.png",
+   "canvas": [
+    64,
+    96
+   ],
+   "manifest_anchor": [
+    32,
+    80
+   ],
+   "exact_anchor_in_file": [
+    32.0,
+    80.3
+   ],
+   "sub_pixel_rest": [
+    0.0,
+    0.3
+   ],
+   "pivot": "counter_anchor",
+   "pivot_on_building_canvas": [
+    470.0,
+    560.3
+   ],
+   "draw_at_rest": [
+    438.0,
+    480.0
+   ],
+   "motion": "slides along z, opposite to the cage",
+   "group": "counter"
+  },
+  "gate_plate.png": {
+   "master": "part_gate.png",
+   "canvas": [
+    64,
+    48
+   ],
+   "manifest_anchor": [
+    32,
+    24
+   ],
+   "exact_anchor_in_file": [
+    32.0,
+    23.71
+   ],
+   "sub_pixel_rest": [
+    0.0,
+    -0.29
+   ],
+   "pivot": "gate",
+   "pivot_on_building_canvas": [
+    587.0,
+    544.71
+   ],
+   "draw_at_rest": [
+    555.0,
+    521.0
+   ],
+   "motion": "slides along -y by 0.34",
+   "group": "gate"
+  },
+  "tippler_cradle.png": {
+   "master": "part_tippler.png",
+   "canvas": [
+    128,
+    96
+   ],
+   "manifest_anchor": [
+    96,
+    56
+   ],
+   "exact_anchor_in_file": [
+    95.8,
+    56.43
+   ],
+   "sub_pixel_rest": [
+    -0.2,
+    0.43
+   ],
+   "pivot": "tippler",
+   "pivot_on_building_canvas": [
+    564.8,
+    445.43
+   ],
+   "draw_at_rest": [
+    469.0,
+    389.0
+   ],
+   "motion": "turns about y, 0 .. 50.0 deg",
+   "group": "tippler"
+  },
+  "tub.png": {
+   "master": "part_tub.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "manifest_anchor": [
+    64,
+    96
+   ],
+   "exact_anchor_in_file": [
+    64.0,
+    96.0
+   ],
+   "sub_pixel_rest": [
+    0.0,
+    0.0
+   ],
+   "pivot": "tub_anchor",
+   "pivot_on_building_canvas": [
+    596.0,
+    608.0
+   ],
+   "draw_at_rest": [
+    532.0,
+    512.0
+   ],
+   "motion": "rolls along x; tips with the cradle",
+   "group": "tub"
+  },
+  "winding_drum.png": {
+   "master": "part_drum.png",
+   "canvas": [
+    128,
+    128
+   ],
+   "manifest_anchor": [
+    64,
+    64
+   ],
+   "exact_anchor_in_file": [
+    64.0,
+    64.08
+   ],
+   "sub_pixel_rest": [
+    0.0,
+    0.08
+   ],
+   "pivot": "drum",
+   "pivot_on_building_canvas": [
+    401.0,
+    485.08
+   ],
+   "draw_at_rest": [
+    337.0,
+    421.0
+   ],
+   "motion": "turns about y",
+   "group": "drum"
+  },
+  "extra/tipping_cylinder__cylinder.png": {
+   "master": "part_cylinder.png",
+   "group": "tipping_cylinder",
+   "group_rectangle_on_building_canvas": [
+    531,
+    429,
+    562,
+    489
+   ],
+   "canvas": [
+    31,
+    60
+   ],
+   "exact_anchor_in_file": [
+    17.0,
+    48.45
+   ],
+   "pivot": "cyl_base",
+   "pivot_on_building_canvas": [
+    548.0,
+    477.45
+   ],
+   "draw_at_rest": [
+    531,
+    429
+   ],
+   "motion": "turns about y on its trunnion; length fixed",
+   "in_manifest": false
+  },
+  "extra/tipping_cylinder__rod.png": {
+   "master": "part_rod.png",
+   "group": "tipping_cylinder",
+   "group_rectangle_on_building_canvas": [
+    531,
+    429,
+    562,
+    489
+   ],
+   "canvas": [
+    31,
+    60
+   ],
+   "exact_anchor_in_file": [
+    12.2,
+    11.14
+   ],
+   "pivot": "rod_eye",
+   "pivot_on_building_canvas": [
+    543.2,
+    440.14
+   ],
+   "draw_at_rest": [
+    531,
+    429
+   ],
+   "motion": "eye follows the cradle; slides in the barrel",
+   "in_manifest": false
+  },
+  "extra/bank_gate__bankgate.png": {
+   "master": "part_bankgate.png",
+   "group": "bank_gate",
+   "group_rectangle_on_building_canvas": [
+    536,
+    371,
+    587,
+    437
+   ],
+   "canvas": [
+    51,
+    66
+   ],
+   "exact_anchor_in_file": [
+    6.0,
+    45.03
+   ],
+   "pivot": "bankgate_hinge",
+   "pivot_on_building_canvas": [
+    542.0,
+    416.03
+   ],
+   "draw_at_rest": [
+    536,
+    371
+   ],
+   "motion": "turns about z by 90 deg",
+   "in_manifest": false
+  },
+  "extra/sheaves_isometric__sheave1.png": {
+   "master": "part_sheave1.png",
+   "group": "sheaves_isometric",
+   "group_rectangle_on_building_canvas": [
+    407,
+    176,
+    509,
+    278
+   ],
+   "canvas": [
+    102,
+    102
+   ],
+   "exact_anchor_in_file": [
+    66.0,
+    43.49
+   ],
+   "pivot": "sheave1",
+   "pivot_on_building_canvas": [
+    473.0,
+    219.49
+   ],
+   "draw_at_rest": [
+    407,
+    176
+   ],
+   "motion": "turns about y",
+   "in_manifest": false
+  },
+  "extra/sheaves_isometric__sheave2.png": {
+   "master": "part_sheave2.png",
+   "group": "sheaves_isometric",
+   "group_rectangle_on_building_canvas": [
+    407,
+    176,
+    509,
+    278
+   ],
+   "canvas": [
+    102,
+    102
+   ],
+   "exact_anchor_in_file": [
+    36.0,
+    58.49
+   ],
+   "pivot": "sheave2",
+   "pivot_on_building_canvas": [
+    443.0,
+    234.49
+   ],
+   "draw_at_rest": [
+    407,
+    176
+   ],
+   "motion": "turns about y, opposite to sheave 1",
+   "in_manifest": false
+  }
+ }
+}

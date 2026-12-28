@@ -1,0 +1,29 @@
+{
+ "cage window": {
+  "front": 0.4358,
+  "back": 0.8694,
+  "combined": 0.9108,
+  "limit": 0.45,
+  "limit_applies_to": "front",
+  "pixels": 15860,
+  "judged": 0.4358
+ },
+ "hopper opening": {
+  "front": 0.1426,
+  "back": 0.9975,
+  "combined": 0.9975,
+  "limit": 0.2,
+  "limit_applies_to": "front",
+  "pixels": 3661,
+  "judged": 0.1426
+ },
+ "sheaves": {
+  "front": 0.0,
+  "back": 0.5603,
+  "combined": 0.5603,
+  "limit": 0.3,
+  "limit_applies_to": "front",
+  "pixels": 2861,
+  "judged": 0.0
+ }
+}

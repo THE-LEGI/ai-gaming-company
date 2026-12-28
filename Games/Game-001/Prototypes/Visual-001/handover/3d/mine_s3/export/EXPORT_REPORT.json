@@ -1,0 +1,532 @@
+{
+ "failed": 0,
+ "drift_limit_px": 3.0,
+ "checks": [
+  {
+   "check": "connection places against design.json",
+   "result": "PASS",
+   "detail": "largest difference 0.003 px over 11 places (limit 3)",
+   "value": {
+    "sheave1": 0.003,
+    "sheave2": 0.003,
+    "drum": 0.003,
+    "tippler": 0.001,
+    "bank": 0.001,
+    "shaft": 0.002,
+    "gate": 0.002,
+    "hopperTop": 0.003,
+    "cage_anchor": 0.001,
+    "counter_anchor": 0.003,
+    "tub_anchor": 0.0
+   }
+  },
+  {
+   "check": "silhouette drift of the part masters",
+   "result": "PASS",
+   "detail": "largest drift 0.50 px (counter bottom edge), limit 3",
+   "value": {
+    "sheave1 centre": 0.01,
+    "sheave2 centre": 0.01,
+    "cage left edge": 0.0,
+    "cage right edge": 0.0,
+    "cage bottom edge": 0.03,
+    "counter left edge": 0.4,
+    "counter right edge": 0.4,
+    "counter bottom edge": 0.5,
+    "counter top edge": 0.34,
+    "gate left edge": 0.4,
+    "gate right edge": 0.4,
+    "gate top edge": 0.12,
+    "gate bottom edge": 0.48,
+    "tub left edge": 0.5,
+    "tub right edge": 0.5,
+    "tub top edge": 0.3
+   }
+  },
+  {
+   "check": "object-ID pass keeps exact colours",
+   "result": "PASS",
+   "detail": "0 opaque pixels carry a colour that is not a declared ID (109 IDs declared)",
+   "value": 0
+  },
+  {
+   "check": "layers registered on the object-ID pass",
+   "result": "PASS",
+   "detail": "back [0, 0] px, front [0, 0] px (limit 3)",
+   "value": {
+    "back": {
+     "shift_px": [
+      0,
+      0
+     ],
+     "id_pixels": 82972,
+     "covered_at_best_shift": 78336
+    },
+    "front": {
+     "shift_px": [
+      0,
+      0
+     ],
+     "id_pixels": 1908,
+     "covered_at_best_shift": 1546
+    }
+   }
+  },
+  {
+   "check": "both looks of every part share one crop",
+   "result": "PASS",
+   "detail": "share of pixels whose coverage differs between the neutral and the material look: at most 0.00 %",
+   "value": {
+    "bankgate": 0.0,
+    "cage": 0.0,
+    "counter": 0.0,
+    "cylinder": 0.0,
+    "drum": 0.0,
+    "gate": 0.0,
+    "rod": 0.0,
+    "sheave1": 0.0,
+    "sheave2": 0.0,
+    "tippler": 0.0,
+    "tub": 0.0
+   }
+  },
+  {
+   "check": "mine_s3_depth.png keeps 16 bit",
+   "result": "PASS",
+   "detail": "bit depth 16, 1024 x 1024",
+   "value": null
+  },
+  {
+   "check": "mine_s3_normal.png keeps 16 bit",
+   "result": "PASS",
+   "detail": "bit depth 16, 1024 x 1024",
+   "value": null
+  },
+  {
+   "check": "mine_s3_back.png is 8-bit RGBA with straight alpha",
+   "result": "PASS",
+   "detail": "bit depth 8, colour type 6; 6565 of 9254 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "value": null
+  },
+  {
+   "check": "mine_s3_front.png is 8-bit RGBA with straight alpha",
+   "result": "PASS",
+   "detail": "bit depth 8, colour type 6; 4591 of 5471 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "value": null
+  },
+  {
+   "check": "mine_s3_material_back.png is 8-bit RGBA with straight alpha",
+   "result": "PASS",
+   "detail": "bit depth 8, colour type 6; 6173 of 9254 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "value": null
+  },
+  {
+   "check": "mine_s3_material_front.png is 8-bit RGBA with straight alpha",
+   "result": "PASS",
+   "detail": "bit depth 8, colour type 6; 4109 of 5471 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "value": null
+  },
+  {
+   "check": "every component carries version, origin, scale, material, parent",
+   "result": "PASS",
+   "detail": "103 components; incomplete: none",
+   "value": null
+  },
+  {
+   "check": "motion test: no unintended intersection",
+   "result": "PASS",
+   "detail": "none in 5 poses and 3 extremes",
+   "value": null
+  },
+  {
+   "check": "keep open: cage window",
+   "result": "PASS",
+   "detail": "front 43.6 %, back 86.9 %, combined 91.1 %; the limit of 45 % applies to: front",
+   "value": {
+    "front": 0.4358,
+    "back": 0.8694,
+    "combined": 0.9108,
+    "limit": 0.45,
+    "limit_applies_to": "front",
+    "pixels": 15860,
+    "judged": 0.4358
+   }
+  },
+  {
+   "check": "keep open: hopper opening",
+   "result": "PASS",
+   "detail": "front 14.3 %, back 99.8 %, combined 99.8 %; the limit of 20 % applies to: front",
+   "value": {
+    "front": 0.1426,
+    "back": 0.9975,
+    "combined": 0.9975,
+    "limit": 0.2,
+    "limit_applies_to": "front",
+    "pixels": 3661,
+    "judged": 0.1426
+   }
+  },
+  {
+   "check": "keep open: sheaves",
+   "result": "PASS",
+   "detail": "front 0.0 %, back 56.0 %, combined 56.0 %; the limit of 30 % applies to: front",
+   "value": {
+    "front": 0.0,
+    "back": 0.5603,
+    "combined": 0.5603,
+    "limit": 0.3,
+    "limit_applies_to": "front",
+    "pixels": 2861,
+    "judged": 0.0
+   }
+  },
+  {
+   "check": "neutral/cage.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 78 x 108 placed at (57, 113) on 192 x 256",
+   "value": null
+  },
+  {
+   "check": "neutral/counterweight.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 34 x 71 placed at (15, 19) on 64 x 96",
+   "value": null
+  },
+  {
+   "check": "neutral/gate_plate.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 46 x 28 placed at (9, 11) on 64 x 48",
+   "value": null
+  },
+  {
+   "check": "neutral/tippler_cradle.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 58 x 35 placed at (53, 34) on 128 x 96",
+   "value": null
+  },
+  {
+   "check": "neutral/tub.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 50 x 46 placed at (39, 60) on 128 x 128",
+   "value": null
+  },
+  {
+   "check": "neutral/winding_drum.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 94 x 86 placed at (17, 21) on 128 x 128",
+   "value": null
+  },
+  {
+   "check": "material/cage.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 78 x 108 placed at (57, 113) on 192 x 256",
+   "value": null
+  },
+  {
+   "check": "material/counterweight.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 34 x 71 placed at (15, 19) on 64 x 96",
+   "value": null
+  },
+  {
+   "check": "material/gate_plate.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 46 x 28 placed at (9, 11) on 64 x 48",
+   "value": null
+  },
+  {
+   "check": "material/tippler_cradle.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 58 x 35 placed at (53, 34) on 128 x 96",
+   "value": null
+  },
+  {
+   "check": "material/tub.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 50 x 46 placed at (39, 60) on 128 x 128",
+   "value": null
+  },
+  {
+   "check": "material/winding_drum.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 94 x 86 placed at (17, 21) on 128 x 128",
+   "value": null
+  },
+  {
+   "check": "exported pixels identical to the masters",
+   "result": "PASS",
+   "detail": "42 files written; depth, ID, normal copied byte for byte",
+   "value": null
+  },
+  {
+   "check": "moving layers of one group share one rectangle",
+   "result": "PASS",
+   "detail": "tipping cylinder barrel + rod, the two sheaves, the bank gate; the two looks of every part use the same placement",
+   "value": null
+  }
+ ],
+ "files": [
+  {
+   "file": "neutral/buildings/mine/mine_s3_back.png",
+   "from": "mine_s3_back.png",
+   "how": "byte copy",
+   "sha256_16": "11b04063221b280f",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/buildings/mine/mine_s3_front.png",
+   "from": "mine_s3_front.png",
+   "how": "byte copy",
+   "sha256_16": "46c24fded101bbf6",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/buildings/mine/mine_s3_mask_snow.png",
+   "from": "mine_s3_mask_snow.png",
+   "how": "byte copy",
+   "sha256_16": "ee1a92e826904b01",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/buildings/mine/mine_s3_mask_gloss.png",
+   "from": "mine_s3_mask_gloss.png",
+   "how": "byte copy",
+   "sha256_16": "81a8985b6599c058",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/buildings/mine/mine_s3_mask_lights.png",
+   "from": "mine_s3_mask_lights.png",
+   "how": "byte copy",
+   "sha256_16": "b7ff01aab8db6e1f",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/buildings/mine/mine_s3_ports.json",
+   "from": "mine_s3_ports.json",
+   "how": "byte copy",
+   "sha256_16": "71a1191dd4d94770",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/cage.png",
+   "from": "part_cage.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/counterweight.png",
+   "from": "part_counter.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/gate_plate.png",
+   "from": "part_gate.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/tippler_cradle.png",
+   "from": "part_tippler.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/tub.png",
+   "from": "part_tub.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/wheel_face.png",
+   "from": "wheel_face.png",
+   "how": "byte copy",
+   "sha256_16": "2b12001a8628be3e",
+   "identical_to_master": true
+  },
+  {
+   "file": "neutral/parts/winding_drum.png",
+   "from": "part_drum.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "extra/neutral/tipping_cylinder__cylinder.png",
+   "from": "part_cylinder.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/neutral/tipping_cylinder__rod.png",
+   "from": "part_rod.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/neutral/bank_gate__bankgate.png",
+   "from": "part_bankgate.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/neutral/sheaves_isometric__sheave1.png",
+   "from": "part_sheave1.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/neutral/sheaves_isometric__sheave2.png",
+   "from": "part_sheave2.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "material/buildings/mine/mine_s3_back.png",
+   "from": "mine_s3_material_back.png",
+   "how": "byte copy",
+   "sha256_16": "a49decdc0fcd15df",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/buildings/mine/mine_s3_front.png",
+   "from": "mine_s3_material_front.png",
+   "how": "byte copy",
+   "sha256_16": "bcc705848e743c0e",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/buildings/mine/mine_s3_mask_snow.png",
+   "from": "mine_s3_mask_snow.png",
+   "how": "byte copy",
+   "sha256_16": "ee1a92e826904b01",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/buildings/mine/mine_s3_mask_gloss.png",
+   "from": "mine_s3_mask_gloss.png",
+   "how": "byte copy",
+   "sha256_16": "81a8985b6599c058",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/buildings/mine/mine_s3_mask_lights.png",
+   "from": "mine_s3_mask_lights.png",
+   "how": "byte copy",
+   "sha256_16": "b7ff01aab8db6e1f",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/buildings/mine/mine_s3_ports.json",
+   "from": "mine_s3_ports.json",
+   "how": "byte copy",
+   "sha256_16": "71a1191dd4d94770",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/parts/cage.png",
+   "from": "partm_cage.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "material/parts/counterweight.png",
+   "from": "partm_counter.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "material/parts/gate_plate.png",
+   "from": "partm_gate.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "material/parts/tippler_cradle.png",
+   "from": "partm_tippler.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "material/parts/tub.png",
+   "from": "partm_tub.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "material/parts/wheel_face.png",
+   "from": "wheel_face.png",
+   "how": "byte copy",
+   "sha256_16": "2b12001a8628be3e",
+   "identical_to_master": true
+  },
+  {
+   "file": "material/parts/winding_drum.png",
+   "from": "partm_drum.png",
+   "how": "pasted unscaled at a whole-pixel offset",
+   "pixels_identical_to_master": true
+  },
+  {
+   "file": "extra/material/tipping_cylinder__cylinder.png",
+   "from": "partm_cylinder.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/material/tipping_cylinder__rod.png",
+   "from": "partm_rod.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/material/bank_gate__bankgate.png",
+   "from": "partm_bankgate.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/material/sheaves_isometric__sheave1.png",
+   "from": "partm_sheave1.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "extra/material/sheaves_isometric__sheave2.png",
+   "from": "partm_sheave2.png",
+   "how": "pasted unscaled into the shared rectangle of its group"
+  },
+  {
+   "file": "data/mine_s3_id.png",
+   "from": "mine_s3_id.png",
+   "how": "byte copy",
+   "sha256_16": "9b663cb45857a9f8",
+   "identical_to_master": true
+  },
+  {
+   "file": "data/mine_s3_depth.png",
+   "from": "mine_s3_depth.png",
+   "how": "byte copy",
+   "sha256_16": "d3ae84d9a8566995",
+   "identical_to_master": true
+  },
+  {
+   "file": "data/mine_s3_normal.png",
+   "from": "mine_s3_normal.png",
+   "how": "byte copy",
+   "sha256_16": "769cabbb5d487bfc",
+   "identical_to_master": true
+  },
+  {
+   "file": "data/mine_s3_ao.png",
+   "from": "mine_s3_ao.png",
+   "how": "byte copy",
+   "sha256_16": "2b7450c4dd39c5a1",
+   "identical_to_master": true
+  },
+  {
+   "file": "data/mine_s3_sweep.png",
+   "from": "mine_s3_sweep.png",
+   "how": "byte copy",
+   "sha256_16": "5f137833dccc6ae7",
+   "identical_to_master": true
+  },
+  {
+   "file": "data/mine_s3_passes.json",
+   "from": "mine_s3_passes.json",
+   "how": "byte copy",
+   "sha256_16": "9cdf9270a3c42ed8",
+   "identical_to_master": true
+  }
+ ]
+}

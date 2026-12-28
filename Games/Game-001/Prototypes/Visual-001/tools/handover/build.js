@@ -195,7 +195,10 @@ function manifest(geo) {
 }
 
 async function main() {
-  mk(T); { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'); fs.writeFileSync(path.join(OUT, 'mechanism-preview.html'), mech('view.src.html').replace('/*DESIGN*/', () => mech('design.js')).replace('/*SIM*/', () => mech('sim.js')).replace('/*MONITOR*/', () => mech('monitor.js'))); }
+  mk(T); { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'); fs.writeFileSync(path.join(OUT, 'mechanism-preview.html'), mech('view.src.html').replace('/*DESIGN*/', () => mech('design.js')).replace('/*DRAW*/', () => mech('draw.js')).replace('/*SIM*/', () => mech('sim.js')).replace('/*MONITOR*/', () => mech('monitor.js')));
+    const world = f => fs.readFileSync(path.join(__dirname, 'world', f), 'utf8'), fill = { DESIGN: mech('design.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('site.js'), PEOPLE: world('people.js'), RENDER: world('render.js'), SCENE: world('scene.js'), AUDIO: world('audio.js') };
+    fs.writeFileSync(path.join(OUT, 'world-preview.html'), world('page.src.html').replace(/\/\*([A-Z]+)\*\//g, (m, k) => fill[k] === undefined ? m : fill[k]));
+    require('./world/harness.js')(path.join(OUT, 'screens-harness.html')); }
   const geo = geometryJson(); fs.writeFileSync(path.join(OUT, 'GEOMETRY.json'), JSON.stringify(geo, null, 1)); fs.writeFileSync(path.join(OUT, 'ASSET_MANIFEST.json'), JSON.stringify(manifest(geo), null, 1));
   const jobs = [], add = (dir, name, svg) => { mk(path.join(T, dir)); fs.writeFileSync(path.join(T, dir, name + '.svg'), svg); jobs.push([path.join(T, dir, name), svg]); };
   for (const n of Object.keys(G.buildings)) G.STAGES.forEach((s, k) => { const b = G.buildings[n](k); for (const m of ['template', 'guide', 'masks']) add(n, `${n}_s${s.n}_${m}`, buildingSvg(b, s, m)); });

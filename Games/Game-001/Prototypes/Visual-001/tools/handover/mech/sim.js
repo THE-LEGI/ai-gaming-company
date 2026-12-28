@@ -113,7 +113,8 @@
       if (it.kind === 'ore') {
         if (it.plane === 'A') {
           const B = D.belt, rx = it.p[0] - B.T0[0], rz = it.p[2] - B.T0[1], s = rx * B.t[0] + rz * B.t[1], h = rx * B.n[0] + rz * B.n[1] - it.r, vn = it.v[0] * B.n[0] + it.v[2] * B.n[1];
-          if (it.dest === 'F' && s >= -0.03 && s <= B.len && h <= 0 && vn < 0) { it.s = s; it.sv = it.v[0] * B.t[0] + it.v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; own(it, 'belt'); return; }
+          if (it.dest === 'F' && s >= -0.03 && s <= B.len && h - sag(Math.max(0, s)) <= 0 && h - vn * DT > -0.012 && vn < 0) {       // it must arrive from above; a lump already below the belt line beside the head pulley is not picked up again       // contact with the belt where it really is, sag included
+            it.s = s; it.sv = it.v[0] * B.t[0] + it.v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; own(it, 'belt'); return; }
           for (const k of ['M', 'F']) { const o = D['hop' + k].open; if (z0 > o.z && it.p[2] <= o.z && it.p[0] >= o.x[0] && it.p[0] <= o.x[1]) { it.dest = null; it.rest = false; hop[k].list.push(it); own(it, 'hop' + k); return; } }
         } else if (it.plane === 'B') {
           it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.12 ? (it.still || 0) + DT : 0;
@@ -144,14 +145,22 @@
     function beltPoint(s, up) { const B = D.belt; return [B.T0[0] + B.t[0] * s + B.n[0] * up, D.YA, B.T0[1] + B.t[1] * s + B.n[1] * up]; }
     function sag(s) { const B = D.belt, x = (s / B.idlerPitch) % 1; return s <= 0 || s >= B.len ? 0 : -0.016 * x * (1 - x); }
     function stepBelt() {
-      const B = D.belt, target = S.hold ? 0 : B.speed[opt.speed], v0 = bl.v; bl.v += clamp(target - bl.v, -B.brake * DT, B.acc * DT); bl.vA = (bl.v - v0) / DT;
+      const B = D.belt, target = S.hold ? 0 : B.speed[opt.speed], v0 = bl.v, eH = beltPoint(B.len, 0), headC = [eH[0] - B.n[0] * B.pulleyR, eH[2] - B.n[1] * B.pulleyR]; bl.v += clamp(target - bl.v, -B.brake * DT, B.acc * DT); bl.vA = (bl.v - v0) / DT;
       bl.travel += bl.v * DT; bl.pulleyA += bl.v * DT / B.pulleyR; bl.idlerA += bl.v * DT / B.idlerR;
       for (const it of by('belt')) {
         const prev = it.p;
         if (it.h > 0 || it.hv !== 0) { it.hv -= G * B.t[0] * DT; it.h += it.hv * DT; if (it.h <= 0) { it.h = 0; it.hv = it.hv < -0.35 ? -0.25 * it.hv : 0; } }
+        if (it.s >= B.len && it.h === 0) {
+          // On the head pulley the lump rides round with the belt until its weight no longer presses it on (discharge of a slow belt):
+          // normal force N = g sin(phi) - v^2 / R, friction up to mu N, gravity along the arc g cos(phi); phi is the angle of the contact normal.
+          const R = B.pulleyR + it.r, phiN = Math.atan2(B.n[1], B.n[0]), phi = phiN - (it.s - B.len) / R, N = G * Math.sin(phi) - it.sv * it.sv / R, c = [headC[0], headC[1]];
+          if (N <= 0 || phi < 0.2) { it.v = [it.sv * Math.sin(phi), 0, -it.sv * Math.cos(phi)]; it.w = 0; own(it, 'flight'); continue; }
+          const ga = G * Math.cos(phi) * DT, f = clamp(bl.v - it.sv - ga, -B.mu * N * DT, B.mu * N * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += ga + f; it.s += it.sv * DT;
+          const ph2 = phiN - (it.s - B.len) / R; it.p = [c[0] + R * Math.cos(ph2), B.y, c[1] + R * Math.sin(ph2)]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; continue;
+        }
         if (it.h === 0) { const dv = clamp(bl.v - it.sv, -B.mu * G * B.t[0] * DT, B.mu * G * B.t[0] * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += dv; } else it.sv -= G * B.t[1] * DT;
         it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
-        if (it.s >= B.len) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
+        if (it.s >= B.len && it.h > 0) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
       }
     }
     // ------------------------------------------------------------------ bucket elevator
@@ -257,12 +266,16 @@
     const clawP = () => { const h = hookP(); return [h[0], h[1], h[2] - CR.tong]; };
     S.crane.hook = hookP; S.crane.claw = clawP;
     const bottomOf = it => it.p[2] - IH / 2, steady = () => Math.abs(cr.L * cr.thx) < CR.settle.pos && Math.abs(cr.L * cr.thy) < CR.settle.pos && Math.abs(cr.L * cr.thxV) < CR.settle.vel && Math.abs(cr.L * cr.thyV) < CR.settle.vel;
+    // full stacks that have cooled below the loading limit of the carrier, coolest first (the warehouse is the cooling step before transport)
+    const hottest = s => s.list.reduce((a, i) => Math.max(a, i.T), 0);
+    const coolStacks = () => st.stacks.filter(s => s.list.length === GR.layers && !s.busy && (F.hotLoad || hottest(s) <= D.truck.maxLoadT)).sort((a, b) => hottest(a) - hottest(b));
+    S.coolStacks = coolStacks;
     function pickJob() {
       const tr = S.truck;
-      if (tr.state === 'stand') { const place = tr.load.findIndex(l => !l.length), full = st.stacks.filter(s => s.list.length === GR.layers).pop();
+      if (tr.state === 'stand' && tr.prep >= 1) { const place = tr.load.findIndex(l => !l.length), full = coolStacks()[0];
         if (place >= 0 && full) { full.busy = true; return { kind: 'load', stack: full, place, ids: full.list.slice() }; } }
       const it = by('table').find(i => i.atEnd), free = st.stacks.find(s => s.list.length < GR.layers && !s.busy);
-      if (it && free && !(tr.state === 'stand' && st.stacks.some(s => s.list.length === GR.layers) && tr.load.some(l => !l.length))) return { kind: 'store', stack: free, ids: [it] };
+      if (it && free && !(tr.state === 'stand' && coolStacks().length && tr.load.some(l => !l.length))) return { kind: 'store', stack: free, ids: [it] };
       return null;
     }
     function stepCrane() {
@@ -275,7 +288,7 @@
       const follow = z => { const L = (CR.zT - CR.tong - z) / (Math.cos(cr.thx) * Math.cos(cr.thy)); cr.LV = (L - cr.L) / DT; cr.LA = 0; cr.L = L; };
       const J = cr.job;
       const srcXY = () => J.kind === 'store' ? [J.ids[0].p[0], J.ids[0].p[1]] : [J.ids[0].p[0], J.ids[0].p[1]];
-      const dstXY = () => J.kind === 'store' ? [J.stack.x + (F.stackOffset && J.stack.list.length ? 0.09 : 0), J.stack.y] : [tr.x + D.truck.places[J.place], D.truck.y];
+      const dstXY = () => J.kind === 'store' ? [J.stack.x + (F.stackOffset && J.stack.list.length ? 0.09 : 0), J.stack.y] : tr.toWorld(D.truck.places[J.place], 0);
       const dstSupport = () => J.kind === 'store' ? (J.stack.list.length ? J.stack.list[J.stack.list.length - 1].p[2] + IH / 2 : D.depot.floor) : S.truck.bedZ();
       switch (cr.ph) {
         case 'idle': stay(); hoist(CR.travelClaw); cr.grip = Math.max(0, cr.grip - DT * 3); if (!S.hold && steady()) { cr.job = pickJob(); if (cr.job) { cr.ph = 'toSrc'; cr.tries = 0; } } break;
@@ -299,7 +312,7 @@
         case 'transfer': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.tension = Math.max(0, cr.tension - DT / 0.25);
           if (cr.tension <= 0) {       // step 16: release. The load now belongs to the surface it stands on.
             if (J.kind === 'store') { cr.load.forEach(it => { it.v = [0, 0, 0]; it.stack = J.stack; own(it, 'store'); J.stack.list.push(it); }); }
-            else { tr.load[J.place] = cr.load.slice(); cr.load.forEach(it => { it.off = [it.p[0] - tr.x, it.p[1] - D.truck.y, it.p[2] - tr.bedZ()]; own(it, 'truck'); }); J.stack.busy = false; }
+            else { tr.load[J.place] = cr.load.slice(); cr.load.forEach(it => { const l = tr.toLocal(it.p[0], it.p[1]); it.off = [l[0], l[1], it.p[2] - tr.bedZ()]; own(it, 'truck'); }); J.stack.busy = false; }
             ev('release', { ids: cr.load.map(i => i.id), kind: J.kind }); cr.load = []; cr.ph = 'open'; } break;
         case 'open': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.grip = Math.max(0, cr.grip - DT / 0.3); if (cr.grip <= 0) cr.ph = 'retract'; break;
         case 'retract': stay(); if (hoist(CR.travelClaw)) { cr.ph = 'idle'; cr.job = null; } break;
@@ -309,26 +322,40 @@
       const w2 = G / cr.L * CR.reeving, w = Math.sqrt(w2);       // CR.reeving: the four ropes are spread (anti-sway reeving), which stiffens the pendulum
       cr.thxV += (-w2 * Math.sin(cr.thx) - cr.xA / cr.L * Math.cos(cr.thx) - 2 * CR.damping * w * cr.thxV) * DT; cr.thx += cr.thxV * DT;
       cr.thyV += (-w2 * Math.sin(cr.thy) - cr.yA / cr.L * Math.cos(cr.thy) - 2 * CR.damping * w * cr.thyV) * DT; cr.thy += cr.thyV * DT;
-      cr.drumA += (cr.L - L0) / 0.08; cr.wheelA += (cr.y - y0) / 0.07;
+      cr.drumA += (cr.L - L0) / CR.drumR; cr.wheelA += (cr.y - y0) / (F.bridgeR ? 0.045 : CR.wheelR);
       if (cr.load.length) { const c = clawP(); cr.load.forEach(it => { const prev = it.p; it.p = [c[0] + it.off[0], c[1] + it.off[1], c[2] + it.off[2]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }); }
     }
     // ------------------------------------------------------------------ truck
-    const TK = D.truck, tr = S.truck = { state: 'away', x: TK.xIn, xV: 0, xA: 0, wheelA: 0, sz: 0, szV: 0, pitch: 0, load: [[], []], timer: 0, brakeLight: false, trips: 0 };
+    // The front axle follows the lane (through lane -> lay-by -> through lane); the rear axle is dragged behind it without side slip,
+    // which gives the heading, the steering angle and the off-tracking of the rear wheels.
+    const TK = D.truck, WB = TK.axles[1] - TK.axles[0];
+    const tr = S.truck = { state: 'away', x: TK.xIn, xV: 0, xA: 0, h: 0, steer: 0, wheelA: 0, wheelRA: 0, sz: 0, szV: 0, pitch: 0, load: [[], []], timer: 0, brakeLight: false, trips: 0, prep: 0, restraint: 0, signal: 'red', indicator: 0, speed: 0 };
     tr.bedZ = () => TK.bedZ - tr.sz;
+    tr.pose = () => { const u = tr.x + TK.axles[1], c = Math.cos(tr.h), s = Math.sin(tr.h), Fp = [u, TK.lane(u)], R = [Fp[0] - WB * c, Fp[1] - WB * s]; return { F: Fp, R, B: [R[0] - TK.axles[0] * c, R[1] - TK.axles[0] * s], h: tr.h, psi: Math.atan(TK.laneSlope(u)), steer: tr.steer }; };
+    tr.toWorld = (ox, oy) => { const P = tr.pose(), c = Math.cos(P.h), s = Math.sin(P.h); return [P.B[0] + ox * c - oy * s, P.B[1] + ox * s + oy * c]; };
+    tr.toLocal = (x, y) => { const P = tr.pose(), c = Math.cos(P.h), s = Math.sin(P.h), dx = x - P.B[0], dy = y - P.B[1]; return [dx * c + dy * s, -dx * s + dy * c]; };
     function stepTruck() {
-      if (tr.state === 'gone') { const ids = tr.load[0].concat(tr.load[1]); ids.forEach(it => { own(it, 'sold'); S.items.splice(S.items.indexOf(it), 1); }); S.sold += ids.length; ev('sale', { n: ids.length, units: ids.reduce((a, i) => a + i.units, 0) }); tr.load = [[], []]; tr.state = 'away'; tr.trips++; tr.x = TK.xIn; }
-      const n = tr.load[0].length + tr.load[1].length, x0 = tr.x, lf = TK.mass / (TK.mass + n * TK.ingotMass);
-      if (tr.state === 'away') { tr.xV = 0; tr.xA = 0; if (!S.hold && opt.trucks && st.stacks.filter(s => s.list.length === GR.layers).length * GR.layers >= TK.call) { tr.state = 'in'; tr.x = TK.xIn; } }
+      if (tr.state === 'gone') { const ids = tr.load[0].concat(tr.load[1]); ids.forEach(it => { own(it, 'sold'); S.items.splice(S.items.indexOf(it), 1); }); S.sold += ids.length; ev('sale', { n: ids.length, units: ids.reduce((a, i) => a + i.units, 0) }); tr.load = [[], []]; tr.state = 'away'; tr.trips++; tr.x = TK.xIn; tr.h = 0; tr.steer = 0; tr.prep = 0; tr.restraint = 0; }
+      const n = tr.load[0].length + tr.load[1].length, x0 = tr.x, lf = TK.mass / (TK.mass + n * TK.ingotMass), P0 = tr.pose();
+      if (tr.state === 'away') { tr.xV = 0; tr.xA = 0; if (!S.hold && opt.trucks && coolStacks().length * GR.layers >= TK.call) { tr.state = 'in'; tr.x = TK.xIn; tr.h = 0; } }
       else if (tr.state === 'in') { if (drive(tr, 'x', TK.stopX, TK.vmax, TK.acc, TK.brake)) { tr.state = 'stand'; tr.timer = 0.6; } }
-      else if (tr.state === 'stand') { drive(tr, 'x', TK.stopX, 1, TK.brake); const clear = cr.ph === 'idle' || (cr.job && cr.job.kind !== 'load') || (cr.ph === 'retract' && clawP()[2] > tr.bedZ() + 4 * IH + 0.1);
-        if (!S.hold && (n === 2 * GR.layers || !opt.trucks && n > 0 && false) && clear) { tr.timer -= DT; if (tr.timer <= 0) tr.state = 'out'; } }
+      else if (tr.state === 'stand') { drive(tr, 'x', TK.stopX, 1, TK.brake); if (!S.hold && Math.abs(tr.xV) < 1e-9) tr.prep = Math.min(1, tr.prep + DT / TK.prepTime);       // parking brake on, wheel chocks down, bed stanchions checked
+        const clear = cr.ph === 'idle' || (cr.job && cr.job.kind !== 'load') || (cr.ph === 'retract' && clawP()[2] > tr.bedZ() + 4 * IH + 0.1);
+        if (!S.hold && n === 2 * GR.layers && clear) { if (F.noRestraint) tr.restraint = 0; else tr.restraint = Math.min(1, tr.restraint + DT / TK.secureTime);       // the chain binder bar closes over both stacks
+          if (tr.restraint >= 1 || F.noRestraint) { tr.timer -= DT; if (tr.timer <= 0) tr.state = 'out'; } } }
       else if (tr.state === 'out') { if (drive(tr, 'x', TK.xOut, TK.vmax, TK.accLoaded * lf / (TK.mass / (TK.mass + 8 * TK.ingotMass)), TK.brake)) tr.state = 'gone'; }
-      tr.wheelA += (tr.x - x0) / TK.wheelR; tr.brakeLight = tr.xA < -0.15 || (tr.state === 'stand');
+      // steering geometry for the distance just driven
+      { const u0 = x0 + TK.axles[1], u1 = tr.x + TK.axles[1], dsF = Math.sign(u1 - u0) * Math.hypot(u1 - u0, TK.lane(u1) - TK.lane(u0)), psi = Math.atan(TK.laneSlope((u0 + u1) / 2));
+        tr.h += Math.sin(psi - tr.h) / WB * dsF; const P1 = tr.pose(); tr.steer = P1.psi - tr.h; const dsR = (P1.R[0] - P0.R[0]) * Math.cos(tr.h) + (P1.R[1] - P0.R[1]) * Math.sin(tr.h);
+        tr.wheelA += dsF / TK.wheelR; tr.wheelRA += dsR / TK.wheelR; tr.speed = dsF / DT; }
+      tr.brakeLight = tr.xA < -0.15 || (tr.state === 'stand');
+      tr.signal = tr.state === 'stand' ? (tr.restraint >= 1 ? 'green' : tr.prep >= 1 ? 'yellow' : 'red') : tr.state === 'out' ? 'green' : 'red';
+      tr.indicator = Math.abs(tr.steer) > 0.02 || (tr.state === 'out' && tr.x < TK.bay[1]) ? (tr.state === 'in' ? -1 : 1) : 0;
       // suspension: spring and damper; static deflection grows with the load, including the share the crane has already set down
       const part = cr.job && cr.job.kind === 'load' && (cr.ph === 'transfer') ? cr.load.length * (1 - cr.tension) : 0, w0 = 2 * Math.PI * TK.spring.hz;
       tr.szV += (-w0 * w0 * (tr.sz - TK.spring.perIngot * (n + part)) - 2 * TK.spring.damping * w0 * tr.szV) * DT; tr.sz += tr.szV * DT;
       tr.pitch += (-TK.pitchPerAcc * tr.xA - tr.pitch) * Math.min(1, 6 * DT);
-      for (const it of by('truck')) { const prev = it.p; it.p = [tr.x + it.off[0], TK.y + it.off[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; }
+      for (const it of by('truck')) { const prev = it.p, w = tr.toWorld(it.off[0], it.off[1]); it.p = [w[0], w[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }
     }
     // ------------------------------------------------------------------ cooling: every ingot, whoever holds it
     function stepCooling() {
@@ -336,8 +363,26 @@
         const k = it.owner === 'mould' ? (cs.spray > 0.5 && it.p[1] > C.spray[0] && it.p[1] < C.spray[1] ? D.cool.spray : D.cool.mould) : D.cool.air; it.T += -k * (it.T - D.ambient) * DT; }
     }
     // ------------------------------------------------------------------ shared environment (interface; see ENVIRONMENT.md)
-    S.env = { wind: { dir: 0.6, speed: 0.4, gust: 0 }, ambient: D.ambient, rain: 0, snow: 0, wetness: 0, cloud: 0.3, dark: 0, time: 0 };
-    function stepEnv() { const e = S.env; e.time += DT; e.wind.gust = 0.25 * Math.sin(e.time * 0.37) + 0.15 * Math.sin(e.time * 1.13 + 1); }
+    // simSeconds is the machine clock only. Civil time, solar time and weather live in world/env.js and are written into S.env by the page;
+    // the simulation reads ambient temperature and wind from it and never treats simSeconds as a time of day.
+    S.env = { simSeconds: 0, wind: { dir: 0.6, speed: 0.4, gust: 0 }, ambient: D.ambient, rain: 0, snow: 0, wetness: 0, cloud: 0.3, dark: 0 };
+    function stepEnv() { const e = S.env; e.simSeconds += DT; e.wind.gust = 0.25 * Math.sin(e.simSeconds * 0.37) + 0.15 * Math.sin(e.simSeconds * 1.13 + 1); }
+    // Every wheel that is drawn, with the angle to draw it at (EFDesign.wheelPoint). Renderers use this list; the monitor checks it against
+    // the velocity of whatever touches the rim.
+    S.wheels = () => { const sn = D.sense, m = S.mine, H = D.hoist, B = D.belt, E = D.elev, C = D.cast, T = D.table, CRd = D.crane, Rw = D.depot.runway, out = [], Q = Math.PI / 2;
+      const add = (name, kind, c, r, a, h, extra) => out.push(Object.assign({ name, kind, c, r, a: sn[kind] * a, h }, extra));
+      add('sheave1', 'sheave1', H.sheave1, H.sheaveR, m.sheaveA * (F.drawSign ? -1 : 1), 0); add('sheave2', 'sheave2', H.sheave2, H.sheaveR, m.sheave2A, 0);
+      add('drum', 'drum', H.drum, H.drumR, m.drumA, 0); add('motor', 'motor', H.motor, 0.08, m.motorA, 0); add('brake', 'brake', H.brake, 0.24, m.drumA, 0);
+      const A = beltPoint(0, 0), Eh = beltPoint(B.len, 0);
+      add('beltTail', 'pulley', [A[0] - B.n[0] * B.pulleyR, B.y, A[2] - B.n[1] * B.pulleyR], B.pulleyR, S.belt.pulleyA, 0); add('beltHead', 'pulley', [Eh[0] - B.n[0] * B.pulleyR, B.y, Eh[2] - B.n[1] * B.pulleyR], B.pulleyR, S.belt.pulleyA, 0);
+      for (let s = B.idlerPitch, i = 0; s < B.len - 0.05; s += B.idlerPitch, i++) { const q = beltPoint(s, -B.idlerR); add('idler' + i, 'idler', [q[0], B.y, q[2]], B.idlerR, S.belt.idlerA, 0); }
+      add('elevHead', 'elevHead', [E.x, E.y, E.zHead], E.r, S.elev.sprocketA, 0); add('elevTail', 'elevTail', [E.x, E.y, E.zTail], E.r, S.elev.sprocketA, 0);
+      add('castTail', 'castTail', [C.x, C.y0, C.z - C.r], C.r, S.cast_.sprocketA, Q); add('castHead', 'castHead', [C.x, C.y1, C.z - C.r], C.r, S.cast_.sprocketA, Q);
+      for (let x = T.x0 - 0.25, i = 0; x <= T.x1 + 0.27; x += T.rollerPitch, i++) add('roller' + i, 'roller', [x, T.y, T.z - T.rollerR], T.rollerR, S.table.rollA, 0);
+      for (let i = 0; i < 2; i++) for (const o of [-0.1, 0.1]) add('craneWheel' + i + (o > 0 ? 'b' : 'a'), 'craneWheel', [Rw.x[i], S.crane.y + o, CRd.wheelZ], CRd.wheelR, S.crane.wheelA, Q);
+      add('craneDrum', 'craneDrum', [S.crane.x, S.crane.y + 0.16, CRd.zT + 0.06], CRd.drumR, S.crane.drumA, Q);
+      if (S.truck.state !== 'away') { const P = S.truck.pose(), TKd = D.truck; add('truckFront', 'truckFront', [P.F[0], P.F[1], TKd.wheelR], TKd.wheelR, S.truck.wheelA, P.psi); add('truckRear', 'truckRear', [P.R[0], P.R[1], TKd.wheelR], TKd.wheelR, S.truck.wheelRA, P.h); }
+      return out; };
     function step() {
       S.ev.length = 0; S.hold = !!opt.stop;
       stepMine(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it);

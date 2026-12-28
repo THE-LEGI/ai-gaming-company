@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Endless Factory - Welt 005</title>
+<style>
+html,body{margin:0;height:100%;background:#16202a;color:#eef3f7;font:14px/1.3 system-ui,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:linear-gradient(#0c141cdd,#0c141c00);pointer-events:none;display:flex;justify-content:space-between;gap:8px;font-weight:600;text-shadow:0 1px 2px #000}
+#hud small{display:block;font-weight:400;opacity:.92;font-size:12px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;background:linear-gradient(#0c141c00,#0c141cee 40%)}
+button,select{min-height:48px;min-width:48px;border-radius:10px;border:1px solid #6d8296;background:#1d2c3a;color:#eef3f7;font:inherit;padding:0 10px}
+button.on{background:#2f6f9f;border-color:#bfe0ff}button:focus-visible,select:focus-visible{outline:3px solid #ffd23f}
+#bar button{flex:1 1 0}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#101a24f4;border-top:1px solid #6d8296;border-radius:14px 14px 0 0;padding:10px 10px calc(12px + env(safe-area-inset-bottom));display:none}
+#sheet.open{display:block}#sheet h2{font-size:14px;margin:10px 2px 6px;font-weight:600;color:#bfe0ff}.grp{display:flex;flex-wrap:wrap;gap:6px}.grp button{flex:1 1 30%}
+#note{font-size:12px;opacity:.9;margin:8px 2px}#diag{font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;margin:6px 2px}
+.obs #hud,.obs #bar{display:none}#banner{position:fixed;left:8px;right:8px;top:calc(54px + env(safe-area-inset-top));padding:8px 10px;border-radius:10px;background:#7a2a18ee;font-weight:600;display:none}
+label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{flex:1;min-height:32px}
+</style></head><body>
+<canvas id="cv" aria-label="Fabrikgelände"></canvas>
+<div id="hud"><div><span id="clock"></span><small id="where"></small></div><div style="text-align:right"><span id="wx"></span><small id="wxl"></small></div></div>
+<div id="banner" role="status"></div>
+<div id="bar"><button id="bMenu"></button><button id="bCut"></button><button id="bObs"></button><button id="bSnd"></button></div>
+<div id="sheet" role="dialog" aria-modal="false"></div>
+<script>/*DESIGN*/</script><script>/*SIM*/</script><script>/*MONITOR*/</script><script>/*DRAW*/</script><script>/*ENV*/</script><script>/*SITE*/</script><script>/*PEOPLE*/</script><script>/*RENDER*/</script><script>/*SCENE*/</script><script>/*AUDIO*/</script>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id), hash = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s => s.split('=').map(decodeURIComponent)));
+  // German first; the English table covers every string of this page
+  const STR = { de: { menu: 'Menü', cut: 'Schnitt', closed: 'Geschlossen', obs: 'Nur schauen', snd: 'Ton', view: 'Ansicht (Prüfbilder)', time: 'Uhrzeit', wx: 'Wetter (Testwetter, kein Live-Wetter)', world: 'Landschaft', stage: 'Ausbaustufe', speed: 'Tempo', quality: 'Qualität', more: 'Mehr', hazard: 'Testgefahr (nur Probe, kein Schaden)', close: 'Schließen', now: 'Jetzt', auto: 'Automatisch', lapse: 'Zeitraffer', calm: 'Ruhige Bewegung', lang: 'English', blue: 'Bauplan öffnen', vol: ['Gesamt', 'Umgebung', 'Maschinen'], views: ['Gesamt', 'Mine', 'Ofen', 'Lager', 'Laderampe', 'Fluss'], speeds: ['Langsam', 'Normal', 'Schnell', 'Extrem'], q: ['Niedrig', 'Standard', 'Hoch'], biomes: { alpine: 'Bergtal', lowland: 'Feuchtes Tiefland', arid: 'Trockenes Felsland' }, wxn: { klar: 'Klar', bedeckt: 'Bedeckt', niesel: 'Niesel', regen: 'Regen', nebel: 'Nebel', schnee: 'Schnee' }, haz: { windstorm: 'Sturm', tornado: 'Wirbelsturm', earthquake: 'Erdbeben' }, phase: { warning: 'Warnung', response: 'Anlage fährt herunter', event: 'läuft', recovery: 'Wiederanlauf' }, note: 'Feste Kamera. Wetter wird aus einem Startwert berechnet. Kein Standort, kein Internet.', tapObs: 'Tippen, um die Bedienung wieder zu zeigen', wxLabel: 'Testwetter', level: 'Stufe', diag: 'Messwerte', fps: 'Bildzeit' },
+    en: { menu: 'Menu', cut: 'Cut-away', closed: 'Closed', obs: 'Just watch', snd: 'Sound', view: 'View (test shots)', time: 'Time of day', wx: 'Weather (test weather, not live)', world: 'Landscape', stage: 'Stage', speed: 'Speed', quality: 'Quality', more: 'More', hazard: 'Test hazard (drill only, no damage)', close: 'Close', now: 'Now', auto: 'Automatic', lapse: 'Time lapse', calm: 'Calm motion', lang: 'Deutsch', blue: 'Open blueprint', vol: ['Master', 'Ambience', 'Machinery'], views: ['All', 'Mine', 'Furnace', 'Warehouse', 'Loading bay', 'River'], speeds: ['Slow', 'Normal', 'Fast', 'Extreme'], q: ['Low', 'Standard', 'High'], biomes: { alpine: 'Mountain valley', lowland: 'Wet lowland', arid: 'Arid rocky land' }, wxn: { klar: 'Clear', bedeckt: 'Overcast', niesel: 'Drizzle', regen: 'Rain', nebel: 'Fog', schnee: 'Snow' }, haz: { windstorm: 'Windstorm', tornado: 'Tornado', earthquake: 'Earthquake' }, phase: { warning: 'Warning', response: 'Plant shutting down', event: 'in progress', recovery: 'Restart' }, note: 'Fixed camera. Weather is computed from a seed. No location, no internet.', tapObs: 'Tap to show the controls again', wxLabel: 'Test weather', level: 'Stage', diag: 'Measurements', fps: 'Frame time' } };
+  const VIEWS = { all: null, mine: [2.6, 4.4, 1.2, 7.4], furnace: [9.2, 4.6, 0.9, 8.6], depot: [14.6, 7.4, 0.9, 7.6], bay: [14.4, 10.6, 0.5, 8.4], river: [6, -3.6, 0, 12] }, VK = Object.keys(VIEWS), QK = ['LOW', 'STANDARD', 'HIGH'], LEVELS = [1, 20, 40, 60, 80];
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ui = { lang: hash.lang || 'de', stage: +(hash.stage || 3) - 1, speed: +(hash.speed || 1), view: hash.view || 'all', biome: hash.biome || 'alpine', weather: hash.weather || '', clock: hash.clock === undefined ? 10 : hash.clock === 'now' ? 'now' : +hash.clock, lapse: hash.lapse === '1', cut: hash.cut !== '0', q: hash.q || 'STANDARD', calm: hash.calm === '1', reduceMotion: rm || hash.rm === '1', groundOnly: hash.ground === '1', obs: hash.obs === '1', diag: hash.diag === '1', slow: +(hash.slow || 1), seed: +(hash.seed || 1000), month: +(hash.month || 6) };
+  let S, W, site, env, people, R, audio = EFAudio.create(), L = STR[ui.lang], frameT = [], lastT = 0, skip = false, acc = 0;
+  const cv = $('cv');
+  function setup(keepEnv) { S = EFSim.create({ stages: [ui.stage, ui.stage, ui.stage], speed: ui.speed, trucks: true, ore: true, stop: false, seed: 7 }); W = EFMonitor.monitor(S); site = EFSite.create(S.D, { biome: ui.biome, seed: ui.seed });
+    if (!keepEnv) { env = EFEnv.create({ lat: S.D.site.lat, lon: S.D.site.lon, tz: S.D.site.tz, climate: ui.biome, seed: ui.seed, start: [2026, ui.month, 21, ui.clock === 'now' ? 10 : ui.clock], rate: ui.lapse ? 600 : 1, preset: ui.weather || null }); if (ui.clock === 'now') { env.utcMs = Date.now(); env.step(0, 0); } }
+    people = EFPeople.create(site, S); const view = VIEWS[ui.view];
+    R = EFWorld.create(cv, { sim: S, site, env, people, design: EFDesign, draw: EFDraw, quality: ui.q, ui: { cut: ui.cut, view, diag: ui.diag, reduceMotion: ui.reduceMotion, calm: ui.calm, groundOnly: ui.groundOnly, box: hash.box ? hash.box.split(',').map(Number) : null, faults: hash.fault ? { [hash.fault]: true } : null } }); R.fit();
+    const pre = +(hash.t || 0); for (let i = 0; i < pre * 120; i++) { S.step(); W.check(); if (i % 12 === 0) people.step(0.1, env); } if (pre) env.step(0, S.t);
+    window.EFWorldPage = { S, W, site, env, people, R, ui, frameT, stats, setup, audio, still() { R.light(); R.ensureGround(true); R.draw(0); }, frame(dt) { advance(dt); } }; }
+  const pct = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+  const stats = () => ({ frames: frameT.length, median: pct(frameT, 0.5), p95: pct(frameT, 0.95), p99: pct(frameT, 0.99), over33: frameT.filter(v => v > 33.4).length, over50: frameT.filter(v => v > 50).length, over100: frameT.filter(v => v > 100).length, drawMedian: pct(R.stats.drawMs, 0.5), drawP95: pct(R.stats.drawMs, 0.95), drawP99: pct(R.stats.drawMs, 0.99), particlesPeak: R.stats.peakParticles, groundBuildMs: R.stats.groundBuildMs, groundBuilds: R.stats.groundBuilds, pixels: cv.width + 'x' + cv.height });
+  function tick(now) { requestAnimationFrame(tick); if (document.hidden) { lastT = 0; return; }
+    if (ui.q === 'LOW') { skip = !skip; if (skip) return; }       // LOW draws every second display frame: 30 fps on a 60 Hz screen
+    if (hash.manual) return; const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60; if (lastT) { frameT.push(now - lastT); if (frameT.length > 900) frameT.shift(); } lastT = now; advance(dt); audio.update(S, env, now / 1000); }
+  function advance(dt) {
+    S.opt.stop = !!env.hazard.hold; acc += dt / ui.slow; const evs = []; let k = 0; while (acc >= S.DT && k < 40) { S.step(); if (ui.diag || hash.monitor) W.check();       /* the monitor is test equipment: off in normal viewing */ for (const e of S.ev) if (evs.length < 60) evs.push(e); acc -= S.DT; k++; } if (k === 40) acc = 0; S.frameEv = evs; people.step(dt / ui.slow, env); env.step(dt, S.t);
+    Object.assign(S.env, { simSeconds: S.t, wind: env.wind.vec, ambient: env.temperature, rain: env.precip.type === 'rain' ? env.precip.rate : 0, snow: env.snowCover, wetness: env.wetness, cloud: env.cloud, dark: env.dark });
+    R.frame(dt); hud(); }
+  let hudN = 0; function hud() { if (hudN++ % 15) return; const c = env.localCivilTime, p2 = v => String(v).padStart(2, '0'); $('clock').textContent = p2(Math.floor(c.h)) + ':' + p2(Math.floor(c.h % 1 * 60)) + '  ·  ' + p2(c.d) + '.' + p2(c.m) + '.'; $('where').textContent = L.biomes[ui.biome] + ' · ' + L.level + ' ' + LEVELS[ui.stage];
+    const wn = env.precip.rate > 0.03 ? (env.precip.type === 'snow' ? L.wxn.schnee : env.precip.rate > 0.4 ? L.wxn.regen : L.wxn.niesel) : env.fog > 0.3 ? L.wxn.nebel : env.cloud > 0.6 ? L.wxn.bedeckt : L.wxn.klar; $('wx').textContent = wn + ' · ' + Math.round(env.temperature) + ' °C'; $('wxl').textContent = L.wxLabel;
+    const hz = env.hazard, b = $('banner'); if (hz.type) { b.style.display = 'block'; b.textContent = L.haz[hz.type] + ': ' + L.phase[hz.phase]; } else b.style.display = 'none';
+    if ($('sheet').classList.contains('open') && $('diag')) { const s = stats(); $('diag').textContent = L.fps + ' ms  median ' + s.median.toFixed(1) + '  p95 ' + s.p95.toFixed(1) + '  p99 ' + s.p99.toFixed(1) + '\ndraw ms  median ' + s.drawMedian.toFixed(1) + '  p95 ' + s.drawP95.toFixed(1) + '\n' + s.pixels + ' px · ' + ui.q + ' · monitor ' + Object.keys(W.count || {}).length + ' rule(s) reported'; } }
+  // ---- controls
+  function bar() { $('bMenu').textContent = L.menu; $('bCut').textContent = ui.cut ? L.cut : L.closed; $('bCut').setAttribute('aria-pressed', ui.cut); $('bObs').textContent = L.obs; $('bSnd').textContent = L.snd + (audio.on ? ' ✓' : ''); $('bSnd').classList.toggle('on', audio.on); document.documentElement.lang = ui.lang; }
+  function sheet() { const s = $('sheet'); s.innerHTML = ''; const h = t => { const e = document.createElement('h2'); e.textContent = t; s.appendChild(e); }, grp = (items, cur, set) => { const d = document.createElement('div'); d.className = 'grp'; items.forEach(([label, val]) => { const b = document.createElement('button'); b.textContent = label; if (cur() === val) b.className = 'on'; b.setAttribute('aria-pressed', cur() === val); b.onclick = () => { set(val); sheet(); bar(); }; d.appendChild(b); }); s.appendChild(d); };
+    const close = document.createElement('button'); close.textContent = L.close; close.style.width = '100%'; close.onclick = () => s.classList.remove('open'); s.appendChild(close);
+    h(L.time); grp([[L.now, 'now'], ['06:00', 6], ['09:00', 9], ['12:00', 12], ['18:00', 18], ['21:00', 21], ['00:00', 0]], () => ui.clock, v => { ui.clock = v; if (v === 'now') env.utcMs = Date.now(); else env.setClock(v); env.step(0, S.t); }); grp([[L.lapse, true]], () => ui.lapse, () => { ui.lapse = !ui.lapse; env.rate = ui.lapse ? 600 : 1; });
+    h(L.wx); grp([[L.auto, '']].concat(Object.keys(L.wxn).map(k => [L.wxn[k], k])), () => ui.weather, v => { ui.weather = v; env.setPreset(v || null, true); });
+    h(L.world); grp(Object.keys(L.biomes).map(k => [L.biomes[k], k]), () => ui.biome, v => { ui.biome = v; setup(); });
+    h(L.stage); grp(LEVELS.map((l, i) => [L.level + ' ' + l, i]), () => ui.stage, v => { ui.stage = v; setup(true); });
+    h(L.speed); grp(L.speeds.map((n, i) => [n, i]), () => ui.speed, v => { ui.speed = v; S.opt.speed = v; });
+    h(L.quality); grp(L.q.map((n, i) => [n, QK[i]]), () => ui.q, v => { ui.q = v; R.Q.level = v; R.fit(); frameT.length = 0; }); grp([[L.calm, true]], () => ui.calm, () => { ui.calm = !ui.calm; R.ui.calm = ui.calm; R.ui.reduceMotion = ui.calm || rm; });
+    h(L.snd); L.vol.forEach((n, i) => { const k = ['master', 'ambience', 'machinery'][i], l = document.createElement('label'); l.className = 'sl'; l.textContent = n; const inp = document.createElement('input'); inp.type = 'range'; inp.min = 0; inp.max = 1; inp.step = 0.05; inp.value = audio.vol[k]; inp.setAttribute('aria-label', n); inp.oninput = () => { audio.vol[k] = +inp.value; audio.apply(); }; l.appendChild(inp); s.appendChild(l); });
+    h(L.view); grp(L.views.map((n, i) => [n, VK[i]]), () => ui.view, v => { ui.view = v; R.ui.view = VIEWS[v]; R.fit(); });
+    h(L.hazard); grp(Object.keys(L.haz).map(k => [L.haz[k], k]), () => env.hazard.type, v => env.startHazard(v));
+    h(L.more); grp(location.protocol === 'file:' || location.protocol.indexOf('http') === 0 ? [[L.lang, 1], [L.blue, 2]] : [[L.lang, 1]], () => 0, v => { if (v === 1) { ui.lang = ui.lang === 'de' ? 'en' : 'de'; L = STR[ui.lang]; } else location.href = 'mechanism-preview.html'; });
+    const n = document.createElement('div'); n.id = 'note'; n.textContent = L.note; s.appendChild(n); h(L.diag); const d = document.createElement('div'); d.id = 'diag'; s.appendChild(d); }
+  $('bMenu').onclick = () => { sheet(); $('sheet').classList.toggle('open'); };
+  $('bCut').onclick = () => { ui.cut = !ui.cut; R.ui.cut = ui.cut; R.fit(); bar(); };
+  $('bObs').onclick = e => { e.stopPropagation(); document.body.classList.add('obs'); $('sheet').classList.remove('open'); };
+  cv.onclick = () => { if (document.body.classList.contains('obs')) document.body.classList.remove('obs'); else $('sheet').classList.remove('open'); };
+  $('bSnd').onclick = () => { audio.set(!audio.on); bar(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') { $('sheet').classList.remove('open'); document.body.classList.remove('obs'); } });
+  addEventListener('resize', () => R.fit());
+  setup(); if (ui.obs) document.body.classList.add('obs'); bar(); requestAnimationFrame(tick);
+})();
+</script></body></html>

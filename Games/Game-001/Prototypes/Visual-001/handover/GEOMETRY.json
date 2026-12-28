@@ -169,8 +169,8 @@
    },
    "road": {
     "y": 10.5,
-    "from": -3,
-    "to": 23,
+    "from": -6,
+    "to": 28,
     "note": "loading lane and exit road, runs along x"
    },
    "rail": {
