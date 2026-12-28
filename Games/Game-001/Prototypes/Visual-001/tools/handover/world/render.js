@@ -13,7 +13,7 @@
     const g = cv.getContext('2d'), site = o.site, env = o.env, EFDesign = o.design, Q = { level: o.quality || 'STANDARD' };
     let S = o.sim, D = S.D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, home = null, detail = null, base = { sc: 1, ox: 0, oy: 0 }, cam = { z: 1, tx: 0, ty: 0 }, want = null, camMovedAt = 0, pool = [], groundKey = '', riverPath = null, pending = null, lightK = null, tNow = 0, people = o.people;
     const ui = Object.assign({ cut: true, view: null, diag: false, reduceMotion: false, calm: false }, o.ui || {});
-    const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, detailBuilds: 0, detailBuildMs: 0, buildsDropped: 0, cacheAllocs: 0, homeFrames: 0, drawMs: [] };
+    const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, detailBuilds: 0, detailBuildMs: 0, buildsDropped: 0, cacheAllocs: 0, homeFrames: 0, coarseFrames: 0, drawMs: [] };
     let shake = [0, 0];
     const P = p => [ox + shake[0] + (p[0] - p[1]) * 60 * sc, oy + shake[1] + ((p[0] + p[1]) * 30 - (p[2] || 0) * ZPX) * sc];
     const DR = o.draw.create({ g, P, design: EFDesign }), wire = Object.assign({}, DR.pen), C = DR.C;
@@ -167,6 +167,10 @@
     // region around the camera at the next zoom level at or above the current zoom (levels x1.26), with a margin for panning; it is
     // shown scaled DOWN, never up. Both are built in time slices; a build that no longer fits the camera is dropped and its canvases reused.
     const LEVELS = [1.26, 1.59, 2, 2.52, 3.18], MARGIN = 0.18;
+    // camera cache tuning (measured in docs/CURRENT_TASK.md): build slice per frame in ms, pause between cache refreshes during a pan, smoothing of scaled copies
+    const tune = { slice: 5, sliceLow: 3, sliceShare: 0.15, sliceMax: 12, panRefreshMs: 220, coarseAbove: 24, coarseAboveLow: 42, coarse: 'auto' };       // coarse: 'auto' | true | false
+    let coarse = false, lastBuildWall = 0;       // coarse: scaled copies are drawn without smoothing while the camera moves, only on devices that fall behind
+    let frameMs = 16.7, lastFrameAt = 0;       // smoothed interval between frames, to scale the build slice on slow devices
     const mkCanvas = (w, h) => { for (let i = 0; i < pool.length; i++) if (pool[i].width === w && pool[i].height === h) return pool.splice(i, 1)[0]; pool.length = Math.min(pool.length, 4); stats.cacheAllocs++; return typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); };
     const release = rec => { if (rec) for (const k of ['ground', 'front', 'snow', 'frontSnow']) if (rec[k] && pool.length < 8) pool.push(rec[k]); };
     const snowNeeded = () => env.snowCover > 0.005 || (env.precip.type === 'snow' && env.precip.rate > 0.02);
@@ -176,30 +180,31 @@
       return { z, sc: sx, ox: Math.round((W - CW * k) / 2) + (base.ox * c.z + c.tx) * k, oy: Math.round((H - CH * k) / 2) + (base.oy * c.z + c.ty) * k, W, H, exact: !!exact }; }
     // does cache camera dc cover the viewport of camera c without being scaled up?
     function covers(dc, c) { const k = c.z / dc.z; if (k > 1.001 || k < 1 / 1.3) return false; const x0 = dc.ox - (base.ox * c.z + c.tx) / k, y0 = dc.oy - (base.oy * c.z + c.ty) / k; return x0 >= -0.5 && y0 >= -0.5 && x0 + CW / k <= dc.W + 0.5 && y0 + CH / k <= dc.H + 0.5; }
-    function startBuild(kind, key, dc) { const snow = snowNeeded(), rec = { kind, key, cam: dc, ground: mkCanvas(dc.W, dc.H), front: mkCanvas(dc.W, dc.H), snow: snow ? mkCanvas(dc.W, dc.H) : null, frontSnow: snow ? mkCanvas(dc.W, dc.H) : null, river: null, ms: 0 }, dummy = snow ? null : (startBuild.dummy = startBuild.dummy || mkCanvas(2, 2));
+    function startBuild(kind, key, dc) { const snow = snowNeeded(), rec = { kind, key, cam: dc, ground: mkCanvas(dc.W, dc.H), front: mkCanvas(dc.W, dc.H), snow: snow ? mkCanvas(dc.W, dc.H) : null, frontSnow: snow ? mkCanvas(dc.W, dc.H) : null, river: null, ms: 0, t0: performance.now() }, dummy = snow ? null : (startBuild.dummy = startBuild.dummy || mkCanvas(2, 2));
       rec.gen = buildGround(rec.ground.getContext('2d'), rec.front.getContext('2d'), (rec.snow || dummy).getContext('2d'), (rec.frontSnow || dummy).getContext('2d'), rec); pending = rec; }
-    function runBuild(sync) { const keep = [sc, ox, oy, CW, CH, shake], dc = pending.cam; sc = dc.sc; ox = dc.ox; oy = dc.oy; CW = dc.W; CH = dc.H; shake = [0, 0]; const t0 = performance.now(), budget = Q.level === 'LOW' ? 3 : 5; let done = false;
+    function runBuild(sync) { const keep = [sc, ox, oy, CW, CH, shake], dc = pending.cam; sc = dc.sc; ox = dc.ox; oy = dc.oy; CW = dc.W; CH = dc.H; shake = [0, 0]; const t0 = performance.now(), base = Q.level === 'LOW' ? tune.sliceLow : tune.slice, budget = clamp(frameMs * tune.sliceShare, base, tune.sliceMax) * (t0 - camMovedAt > 250 ? 1.5 : 1); let done = false;
       try { do { done = pending.gen.next().done; } while (!done && (sync || performance.now() - t0 < budget)); } finally { sc = keep[0]; ox = keep[1]; oy = keep[2]; CW = keep[3]; CH = keep[4]; shake = keep[5]; }
-      pending.ms += performance.now() - t0; if (!done) return; const rec = pending; pending = null; stats.groundBuildMs = rec.ms; stats.groundBuilds++; delete rec.gen;
+      pending.ms += performance.now() - t0; if (!done) return; const rec = pending; pending = null; lastBuildWall = performance.now() - rec.t0; stats.groundBuildMs = rec.ms; stats.groundBuilds++; delete rec.gen;
       if (rec.kind === 'home') { release(home); home = rec; groundKey = rec.key; riverPath = rec.river; } else { release(detail); detail = rec; stats.detailBuilds++; stats.detailBuildMs = rec.ms; } }
     let lastStart = 0, zMovedAt = 0;
     function ensureGround(sync) {
-      const key = contentKey(), now = performance.now();
+      const key = contentKey(), now = performance.now(); if (lastFrameAt) frameMs += (Math.min(200, now - lastFrameAt) - frameMs) * 0.1; lastFrameAt = now;
+      { const thr = Q.level === 'LOW' ? tune.coarseAboveLow : tune.coarseAbove, moving = now - camMovedAt < 150; if (tune.coarse !== 'auto') coarse = !!tune.coarse && moving; else if (!moving) coarse = false; else if (frameMs > thr) coarse = true; else if (frameMs < thr * 0.8) coarse = false; if (coarse) stats.coarseFrames++; }
       if (pending && (pending.key !== key || pending.cam.W !== (pending.kind === 'home' ? CW : pending.cam.W))) { release(pending); pending = null; stats.buildsDropped++; }
       if (!home || home.key !== key) { if (!pending || pending.kind !== 'home') { if (pending) { release(pending); stats.buildsDropped++; } startBuild('home', key, { z: 1, sc: base.sc, ox: base.ox, oy: base.oy, W: CW, H: CH }); } runBuild(sync || !home); if (!sync) return; }
       const tgt = want || cam; if (tgt.z <= 1.001 && cam.z <= 1.001) { if (pending && pending.kind === 'detail') { release(pending); pending = null; stats.buildsDropped++; } return; }
       const good = detail && detail.key === key && covers(detail.cam, tgt.z > 1.001 ? tgt : cam);
-      if (pending && pending.kind === 'detail' && !covers(pending.cam, tgt.z > 1.001 ? tgt : cam)) { if (now - camMovedAt > 90 || sync) { release(pending); pending = null; stats.buildsDropped++; } else return; }       // a stale job is dropped once the fingers pause
-      if (!good && !pending && (now - camMovedAt > 90 || want || sync || !detail || (now - lastStart > 220 && now - zMovedAt > 90))) { lastStart = now; startBuild('detail', key, detailCam(tgt.z > 1.001 ? tgt : cam)); }       // while the camera keeps moving: during a pan at most one new copy every 220 ms; while the zoom itself is changing the existing copies are scaled and the new one waits for a pause
+      if (pending && pending.kind === 'detail' && !covers(pending.cam, tgt.z > 1.001 ? tgt : cam)) { release(pending); pending = null; stats.buildsDropped++; }       // a copy that no longer fits the camera is dropped at once (its canvases go back to the pool)
+      if (!good && !pending && (now - camMovedAt > 90 || want || sync || !detail || (now - lastStart > Math.max(tune.panRefreshMs, lastBuildWall * 2) && now - zMovedAt > 90))) { lastStart = now; startBuild('detail', key, detailCam(tgt.z > 1.001 ? tgt : cam)); }       // while the camera keeps moving: during a pan at most one new copy every 220 ms; while the zoom itself is changing the existing copies are scaled and the new one waits for a pause
       // at rest: one more copy at exactly the shown zoom, so the settled picture is drawn 1:1 without resampling
       if (!pending && good && !want && detail.cam.z !== cam.z && cam.z > 1.001 && (now - camMovedAt > 250 || sync)) startBuild('detail', key, detailCam(cam, true));
       if (pending) runBuild(sync);
     }
     // draw one cached layer under the current camera: the home copy first (scaled up while a detail copy is not ready), the detail copy over it
     function blit(c, name) { const z = cam.z, sx = shake[0], sy = shake[1], dOk = z > 1.001 && detail && home && detail.key === home.key && detail[name], full = dOk && covers(detail.cam, cam), k = dOk ? sc / detail.cam.sc : 1, dUse = dOk && k <= 1.35;
-      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';
-      if (home && home[name] && !(full && dUse) ) { if (z === 1 && !sx && !sy) c.drawImage(home[name], 0, 0); else c.drawImage(home[name], cam.tx + sx, cam.ty + sy, CW * z, CH * z); if (z > 1.001) stats.homeFrames++; }
-      if (dUse && (name === 'ground' || full)) { if (Math.abs(k - 1) < 1e-9) c.drawImage(detail[name], Math.round(ox - detail.cam.ox) + sx, Math.round(oy - detail.cam.oy) + sy); else c.drawImage(detail[name], ox + sx - detail.cam.ox * k, oy + sy - detail.cam.oy * k, detail.cam.W * k, detail.cam.H * k); } }
+      if (home && home[name] && !(full && dUse)) { c.imageSmoothingEnabled = !coarse; c.imageSmoothingQuality = 'low'; if (z === 1 && !sx && !sy) c.drawImage(home[name], 0, 0); else c.drawImage(home[name], cam.tx + sx, cam.ty + sy, CW * z, CH * z); if (z > 1.001) stats.homeFrames++; }
+      if (dUse && (name === 'ground' || full)) { if (Math.abs(k - 1) < 1e-9) c.drawImage(detail[name], Math.round(ox - detail.cam.ox) + sx, Math.round(oy - detail.cam.oy) + sy); else { c.imageSmoothingEnabled = !coarse; c.imageSmoothingQuality = 'low'; c.drawImage(detail[name], ox + sx - detail.cam.ox * k, oy + sy - detail.cam.oy * k, detail.cam.W * k, detail.cam.H * k); } }
+      c.imageSmoothingEnabled = true; }
     const livePath = path => { if (cam.z === 1 && !cam.tx && !cam.ty) return path; const q = new Path2D(); q.addPath(path, new DOMMatrix([cam.z, 0, 0, cam.z, cam.tx, cam.ty])); return q; };
     // ------------------------------------------------------------------ water, wetness, snow, cloud shadows
     function water(dt) {
@@ -272,7 +277,7 @@
     const glows = []; function glow(p, r, c, a) { glows.push([p, r, c, a]); }
     function flushGlows() { g.globalCompositeOperation = 'lighter'; for (const [p, r, c, a] of glows) { const q = P(p), R = r * 60 * sc; if (q[0] < -R || q[0] > CW + R || q[1] < -R || q[1] > CH + R) continue; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.globalAlpha = a; gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; glows.length = 0; }
     const api = { g, P, DR, ui, Q, stats, lit, col, css, poly, line, sbox, prism, circle, shadow, boxPts, contact, glow, hotRGB, hopperFront, light, fit, ensureGround, water, surface, solidPen, flushGlows, shPt, NX, NY, NZ, hash, clamp, lerp, sm, TAU, ZPX, MAT, wire,
-      get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return home && home.ground; }, get front() { return home && home.front; }, get riverPath() { return riverPath && livePath(riverPath); }, get frontSnow() { return home && home.frontSnow; }, get cam() { return cam; }, get base() { return base; }, get detail() { return detail; }, get pending() { return pending; }, blit, setCam, covers, detailCam, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
+      get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return home && home.ground; }, get front() { return home && home.front; }, get riverPath() { return riverPath && livePath(riverPath); }, get frontSnow() { return home && home.frontSnow; }, get cam() { return cam; }, get base() { return base; }, get detail() { return detail; }, get pending() { return pending; }, blit, setCam, covers, detailCam, camTune: tune, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
       setSim(sim) { S = sim; D = S.D; groundKey = ''; }, setShake(v) { shake = v; }, onScreen, site, env };
     return api;
   }

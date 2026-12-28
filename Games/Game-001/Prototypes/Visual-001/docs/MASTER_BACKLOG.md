@@ -32,7 +32,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Prototype only; published game 8.1, saves, keys, release path and economy untouched; no publication, no purchases, no paid service, offline.
 - No engine switch before measurements and owner decision. Canvas 2D stays.
 - One simulation, one coordinate system, fixed step 1/120 s; visible batch counts are separate from the economy (2 ore : 1 steel).
-- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 84) or document a changed count.
+- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 93 + regression 7) or document a changed count.
 - Placeholders are marked as placeholders. Measured results and estimates are kept apart. Nothing is called phone-verified before the owner tested it.
 
 ## TASK-001

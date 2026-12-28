@@ -21,3 +21,11 @@ Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.m
 | D-010 | Only the roof and the two camera-facing walls fade; a drawn knee-high cut edge remains. Back walls, structure, machines, people, lamps stay. Ground shadows always show the whole building. | "Only remove layers obstructing the selected building"; no floating roof, no detached shadow. | The interior is lit like the exterior (no separate interior light yet). |
 | D-011 | The furnace does not open: it has no interior asset yet. The status line says "Außenansicht". | No placeholder interior; the 006 illustrative vessel is explicitly not validated. | Backlog TASK-004. |
 | D-012 | LOW keeps its every-second-frame drawing; DPR caps per profile unchanged. | "Maintain existing quality profiles." | LOW is not a true 30 fps cap on 90/120 Hz screens (backlog TASK-014). |
+
+### Added in correction round 001a
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-013 | Hard zoom limit 100–300 % in every pointer event; no elastic over-zoom. Replaces the soft limit of the first delivery. | Review 001a: the requirement is a range, and the settle animation moved the picture after release. | No "rubber band" feedback at the limit. |
+| D-014 | Any change of canvas size or camera mode ends the running gesture (`cancelAll` / `disable`) on the page clock. | A gesture cannot be continued meaningfully across a rotation; the click guard must always run out. | The user has to put the fingers down again after rotating. |
+| D-015 | Scaled ground copies lose smoothing only while moving and only when frames are slower than 24 ms (LOW 42 ms). | Measured: smoothing is the dominant cost while zoomed in the software rasteriser; fast devices must not lose quality. | Slightly coarse ground during movement on slow devices. |
+| D-016 | Cache build slice = 15 % of the measured frame interval, 5–12 ms (LOW from 3 ms); ×1.5 at rest. Stale builds are dropped immediately. | A slow device must still get a sharp copy; a fast one must not lose frames to it. | — |

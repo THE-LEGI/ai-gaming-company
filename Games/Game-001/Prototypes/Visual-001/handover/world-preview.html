@@ -1061,19 +1061,19 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
 (function (root) {
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = q => q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, sm = q => { q = clamp(q, 0, 1); return q * q * (3 - 2 * q); };
   // open0/open1 apply to the backlash-filtered zoom: zooming in, the fade runs from 150 % to 175 %; zooming out, from 171 % to 146 %
-  const T = { open0: 1.48, open1: 1.73, backlash: 0.02, cutUp: 1.65, cutDown: 1.55, tapMs: 300, doubleMs: 330, doublePx: 36, slopPx: 6, overZoom: 0.15 };
+  const T = { open0: 1.48, open1: 1.73, backlash: 0.02, cutUp: 1.65, cutDown: 1.55, tapMs: 300, doubleMs: 330, doublePx: 36, slopPx: 6 };
   function create(o) {
     o = Object.assign({ w: 100, h: 100, min: 1, max: 3, reduceMotion: false, px: 1 }, o || {});       // px: canvas pixels per CSS pixel
     const C = { z: 1, tx: 0, ty: 0, w: o.w, h: o.h, min: o.min, max: o.max, reduceMotion: o.reduceMotion, px: o.px, anim: null, ret: null, focused: null, blockUntil: 0, gesture: null, onTap: null, onDoubleTap: null, T,
       moves: 0, focal: null, zEff: 1, reveal: 0, mode: 'exterior', enabled: true };
     const fingers = new Map(); let single = null, lastTap = null, origin = null;
-    const limit = (c, soft) => { const z = clamp(c.z, C.min, C.max + (soft ? T.overZoom : 0)); return { z, tx: clamp(c.tx, C.w * (1 - z), 0), ty: clamp(c.ty, C.h * (1 - z), 0) }; };
+    const limit = c => { const z = clamp(c.z, C.min, C.max); return { z, tx: clamp(c.tx, C.w * (1 - z), 0), ty: clamp(c.ty, C.h * (1 - z), 0) }; };
     const set = c => { if (c.z !== C.z || c.tx !== C.tx || c.ty !== C.ty) C.moves++; C.z = c.z; C.tx = c.tx; C.ty = c.ty; };
     C.get = () => ({ z: C.z, tx: C.tx, ty: C.ty });
     C.target = () => C.anim ? C.anim.to : null;
     C.toBase = (x, y) => [(x - C.tx) / C.z, (y - C.ty) / C.z];       // screen point -> point of the 100 % picture
     // the camera that shows base point b at screen point s with zoom z
-    const about = (b, s, z, soft) => limit({ z, tx: s[0] - b[0] * z, ty: s[1] - b[1] * z }, soft);
+    const about = (b, s, z) => limit({ z, tx: s[0] - b[0] * z, ty: s[1] - b[1] * z });
     C.animateTo = (c, dur) => { c = limit(c); if (C.reduceMotion || !dur) { C.anim = null; set(c); return; } C.anim = { from: C.get(), to: c, t: 0, dur }; };
     C.zoomBy = (f, x, y) => { const s = [x === undefined ? C.w / 2 : x, y === undefined ? C.h / 2 : y], from = C.anim ? C.anim.to : C.get(), b = [(s[0] - from.tx) / from.z, (s[1] - from.ty) / from.z]; C.animateTo(about(b, s, clamp(from.z * f, C.min, C.max)), 0.2); if (clamp(from.z * f, C.min, C.max) <= C.min + 1e-6) { C.ret = null; C.focused = null; } };
     C.reset = () => { C.ret = null; C.focused = null; C.animateTo({ z: C.min, tx: 0, ty: 0 }, 0.35); };
@@ -1081,27 +1081,28 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     C.focus = (id, b, z) => { if (!C.ret) C.ret = C.anim ? C.anim.from : C.get(); C.focused = id; C.animateTo(about(b, [C.w / 2, C.h / 2], z), 0.4); };
     C.back = () => { const r = C.ret || { z: C.min, tx: 0, ty: 0 }; C.ret = null; C.focused = null; C.animateTo(r, 0.4); };
     C.place = (b, z) => { C.anim = null; set(about(b, [C.w / 2, C.h / 2], clamp(z, C.min, C.max))); };       // put base point b in the middle at once
-    C.resize = (w, h, px) => { const b = C.toBase(C.w / 2, C.h / 2), kx = w / C.w, ky = h / C.h; fingers.clear(); C.gesture = null; single = null; C.anim = null; if (C.ret) C.ret = { z: C.ret.z, tx: C.ret.tx * kx, ty: C.ret.ty * ky }; C.w = w; C.h = h; if (px) C.px = px; set(about([b[0] * kx, b[1] * ky], [w / 2, h / 2], clamp(C.z, C.min, C.max))); };
+    C.resize = (w, h, px, now = performance.now()) => { const b = C.toBase(C.w / 2, C.h / 2), kx = w / C.w, ky = h / C.h; C.cancelAll(now); origin = null; C.anim = null; if (C.ret) C.ret = { z: C.ret.z, tx: C.ret.tx * kx, ty: C.ret.ty * ky }; C.w = w; C.h = h; if (px) C.px = px; set(about([b[0] * kx, b[1] * ky], [w / 2, h / 2], clamp(C.z, C.min, C.max))); };
     const mid = () => { const v = [...fingers.values()], a = v[0], b = v[1] || a; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(8 * C.px, Math.hypot(a.x - b.x, a.y - b.y)) }; };
     const rebase = () => { const m = mid(); origin = { m, b: C.toBase(m.x, m.y), z: C.z }; C.focal = fingers.size === 2 ? [m.x, m.y] : null; };       // focal: the point between two fingers, null otherwise
     // ---- pointers. At most two fingers count; any further finger is ignored and does not disturb the two.
     C.down = (id, x, y, t) => { if (!C.enabled || fingers.size >= 2) return false; C.anim = null; fingers.set(id, { x, y }); rebase(); single = fingers.size === 1 ? { x, y, t, id } : null; if (fingers.size === 2) lastTap = null; C.gesture = fingers.size === 2 ? 'pinch' : 'touch'; return true; };
-    C.move = (id, x, y) => { const f = fingers.get(id); if (!f) return false;
+    C.move = (id, x, y) => { const f = fingers.get(id); if (!f || !C.enabled) return false;
       if (single && Math.hypot(x - single.x, y - single.y) < T.slopPx * C.px) return true; if (single) { single = null; f.x = x; f.y = y; rebase(); if (fingers.size === 1) C.gesture = 'pan'; return true; }       // the slop is not jumped: movement starts from here
       f.x = x; f.y = y; const m = mid(); if (fingers.size === 2) C.focal = [m.x, m.y];
-      if (fingers.size === 2) { let z = origin.z * m.d / origin.m.d; if (z > C.max) z = C.max + (1 - Math.exp(-(z - C.max) / 0.6)) * T.overZoom; const c = about(origin.b, [m.x, m.y], Math.max(C.min, z), true); set(c); C.gesture = 'pinch'; if (z <= C.min) rebase(); C.blockUntil = Infinity; }
-      else if (C.z > C.min + 1e-6) { const c = about(origin.b, [m.x, m.y], C.z, true); const hitX = c.tx !== m.x - origin.b[0] * C.z, hitY = c.ty !== m.y - origin.b[1] * C.z; set(c); if (hitX || hitY) rebase(); C.gesture = 'pan'; C.blockUntil = Infinity; }       // at the edge the picture stops and follows again at once when the finger turns back
+      if (fingers.size === 2) { const z = clamp(origin.z * m.d / origin.m.d, C.min, C.max); const c = about(origin.b, [m.x, m.y], z); set(c); C.gesture = 'pinch'; if (z <= C.min || z >= C.max) rebase(); C.blockUntil = Infinity; }
+      else if (C.z > C.min + 1e-6) { const c = about(origin.b, [m.x, m.y], C.z); const hitX = c.tx !== m.x - origin.b[0] * C.z, hitY = c.ty !== m.y - origin.b[1] * C.z; set(c); if (hitX || hitY) rebase(); C.gesture = 'pan'; C.blockUntil = Infinity; }       // at the edge the picture stops and follows again at once when the finger turns back
       if (C.z <= C.min + 1e-6 && fingers.size === 2) { C.ret = null; C.focused = null; }
       return true; };
-    const finish = t => { C.gesture = null; C.focal = null; if (C.blockUntil === Infinity) C.blockUntil = t + 400; if (C.z > C.max) C.animateTo({ z: C.max, tx: C.tx, ty: C.ty }, 0.18) || 0; if (C.z > C.max && !C.anim) { const b = C.toBase(C.w / 2, C.h / 2); set(about(b, [C.w / 2, C.h / 2], C.max)); } };
+    const finish = t => { C.gesture = null; C.focal = null; if (C.blockUntil === Infinity) C.blockUntil = t + 400; };
     C.up = (id, x, y, t) => { if (!fingers.has(id)) return false; fingers.delete(id);
       if (fingers.size) { rebase(); C.gesture = 'pan'; single = null; return true; }       // one finger left after a pinch: go on panning from where it is, without a jump
       const s = single; single = null;
       if (s && s.id === id && t - s.t < T.tapMs) { if (lastTap && t - lastTap.t < T.doubleMs && Math.hypot(s.x - lastTap.x, s.y - lastTap.y) < T.doublePx * C.px) { lastTap = null; C.blockUntil = t + 400; C.gesture = null; if (C.onDoubleTap) C.onDoubleTap(s.x, s.y); return true; } lastTap = { x: s.x, y: s.y, t }; C.gesture = null; if (C.onTap) C.onTap(s.x, s.y); return true; }
       lastTap = null; finish(t); return true; };
-    C.cancel = (id, t) => { if (!fingers.has(id)) return false; fingers.delete(id); single = null; lastTap = null; if (fingers.size) rebase(); else finish(t === undefined ? 0 : t); return true; };
+    C.cancel = (id, t) => { if (!fingers.has(id)) return false; fingers.delete(id); single = null; lastTap = null; if (fingers.size) { rebase(); C.gesture = C.z > C.min + 1e-6 ? 'pan' : 'touch'; } else finish(t === undefined ? 0 : t); return true; };
     C.cancelAll = t => { fingers.clear(); single = null; lastTap = null; finish(t === undefined ? 0 : t); };
     C.fingers = () => fingers.size;
+    C.disable = t => { C.cancelAll(t); C.enabled = false; C.anim = null; C.ret = null; C.focused = null; set({ z: C.min, tx: 0, ty: 0 }); };       // fixed test views: no camera, no half-finished gesture
     // ---- time: animations, and the roof/wall transition value from the zoom with hysteresis
     C.step = dt => { if (C.anim) { const a = C.anim; a.t += dt; const q = ease(clamp(a.t / a.dur, 0, 1)), L = (u, v) => u + (v - u) * q; set({ z: L(a.from.z, a.to.z), tx: L(a.from.tx, a.to.tx), ty: L(a.from.ty, a.to.ty) }); if (a.t >= a.dur) { set(a.to); C.anim = null; } }
       // backlash filter: the value that drives the transition follows the zoom only after it has moved by more than the play, so finger tremor at a threshold cannot flicker
@@ -1129,7 +1130,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     const g = cv.getContext('2d'), site = o.site, env = o.env, EFDesign = o.design, Q = { level: o.quality || 'STANDARD' };
     let S = o.sim, D = S.D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, home = null, detail = null, base = { sc: 1, ox: 0, oy: 0 }, cam = { z: 1, tx: 0, ty: 0 }, want = null, camMovedAt = 0, pool = [], groundKey = '', riverPath = null, pending = null, lightK = null, tNow = 0, people = o.people;
     const ui = Object.assign({ cut: true, view: null, diag: false, reduceMotion: false, calm: false }, o.ui || {});
-    const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, detailBuilds: 0, detailBuildMs: 0, buildsDropped: 0, cacheAllocs: 0, homeFrames: 0, drawMs: [] };
+    const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, detailBuilds: 0, detailBuildMs: 0, buildsDropped: 0, cacheAllocs: 0, homeFrames: 0, coarseFrames: 0, drawMs: [] };
     let shake = [0, 0];
     const P = p => [ox + shake[0] + (p[0] - p[1]) * 60 * sc, oy + shake[1] + ((p[0] + p[1]) * 30 - (p[2] || 0) * ZPX) * sc];
     const DR = o.draw.create({ g, P, design: EFDesign }), wire = Object.assign({}, DR.pen), C = DR.C;
@@ -1283,6 +1284,10 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     // region around the camera at the next zoom level at or above the current zoom (levels x1.26), with a margin for panning; it is
     // shown scaled DOWN, never up. Both are built in time slices; a build that no longer fits the camera is dropped and its canvases reused.
     const LEVELS = [1.26, 1.59, 2, 2.52, 3.18], MARGIN = 0.18;
+    // camera cache tuning (measured in docs/CURRENT_TASK.md): build slice per frame in ms, pause between cache refreshes during a pan, smoothing of scaled copies
+    const tune = { slice: 5, sliceLow: 3, sliceShare: 0.15, sliceMax: 12, panRefreshMs: 220, coarseAbove: 24, coarseAboveLow: 42, coarse: 'auto' };       // coarse: 'auto' | true | false
+    let coarse = false, lastBuildWall = 0;       // coarse: scaled copies are drawn without smoothing while the camera moves, only on devices that fall behind
+    let frameMs = 16.7, lastFrameAt = 0;       // smoothed interval between frames, to scale the build slice on slow devices
     const mkCanvas = (w, h) => { for (let i = 0; i < pool.length; i++) if (pool[i].width === w && pool[i].height === h) return pool.splice(i, 1)[0]; pool.length = Math.min(pool.length, 4); stats.cacheAllocs++; return typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); };
     const release = rec => { if (rec) for (const k of ['ground', 'front', 'snow', 'frontSnow']) if (rec[k] && pool.length < 8) pool.push(rec[k]); };
     const snowNeeded = () => env.snowCover > 0.005 || (env.precip.type === 'snow' && env.precip.rate > 0.02);
@@ -1292,30 +1297,31 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
       return { z, sc: sx, ox: Math.round((W - CW * k) / 2) + (base.ox * c.z + c.tx) * k, oy: Math.round((H - CH * k) / 2) + (base.oy * c.z + c.ty) * k, W, H, exact: !!exact }; }
     // does cache camera dc cover the viewport of camera c without being scaled up?
     function covers(dc, c) { const k = c.z / dc.z; if (k > 1.001 || k < 1 / 1.3) return false; const x0 = dc.ox - (base.ox * c.z + c.tx) / k, y0 = dc.oy - (base.oy * c.z + c.ty) / k; return x0 >= -0.5 && y0 >= -0.5 && x0 + CW / k <= dc.W + 0.5 && y0 + CH / k <= dc.H + 0.5; }
-    function startBuild(kind, key, dc) { const snow = snowNeeded(), rec = { kind, key, cam: dc, ground: mkCanvas(dc.W, dc.H), front: mkCanvas(dc.W, dc.H), snow: snow ? mkCanvas(dc.W, dc.H) : null, frontSnow: snow ? mkCanvas(dc.W, dc.H) : null, river: null, ms: 0 }, dummy = snow ? null : (startBuild.dummy = startBuild.dummy || mkCanvas(2, 2));
+    function startBuild(kind, key, dc) { const snow = snowNeeded(), rec = { kind, key, cam: dc, ground: mkCanvas(dc.W, dc.H), front: mkCanvas(dc.W, dc.H), snow: snow ? mkCanvas(dc.W, dc.H) : null, frontSnow: snow ? mkCanvas(dc.W, dc.H) : null, river: null, ms: 0, t0: performance.now() }, dummy = snow ? null : (startBuild.dummy = startBuild.dummy || mkCanvas(2, 2));
       rec.gen = buildGround(rec.ground.getContext('2d'), rec.front.getContext('2d'), (rec.snow || dummy).getContext('2d'), (rec.frontSnow || dummy).getContext('2d'), rec); pending = rec; }
-    function runBuild(sync) { const keep = [sc, ox, oy, CW, CH, shake], dc = pending.cam; sc = dc.sc; ox = dc.ox; oy = dc.oy; CW = dc.W; CH = dc.H; shake = [0, 0]; const t0 = performance.now(), budget = Q.level === 'LOW' ? 3 : 5; let done = false;
+    function runBuild(sync) { const keep = [sc, ox, oy, CW, CH, shake], dc = pending.cam; sc = dc.sc; ox = dc.ox; oy = dc.oy; CW = dc.W; CH = dc.H; shake = [0, 0]; const t0 = performance.now(), base = Q.level === 'LOW' ? tune.sliceLow : tune.slice, budget = clamp(frameMs * tune.sliceShare, base, tune.sliceMax) * (t0 - camMovedAt > 250 ? 1.5 : 1); let done = false;
       try { do { done = pending.gen.next().done; } while (!done && (sync || performance.now() - t0 < budget)); } finally { sc = keep[0]; ox = keep[1]; oy = keep[2]; CW = keep[3]; CH = keep[4]; shake = keep[5]; }
-      pending.ms += performance.now() - t0; if (!done) return; const rec = pending; pending = null; stats.groundBuildMs = rec.ms; stats.groundBuilds++; delete rec.gen;
+      pending.ms += performance.now() - t0; if (!done) return; const rec = pending; pending = null; lastBuildWall = performance.now() - rec.t0; stats.groundBuildMs = rec.ms; stats.groundBuilds++; delete rec.gen;
       if (rec.kind === 'home') { release(home); home = rec; groundKey = rec.key; riverPath = rec.river; } else { release(detail); detail = rec; stats.detailBuilds++; stats.detailBuildMs = rec.ms; } }
     let lastStart = 0, zMovedAt = 0;
     function ensureGround(sync) {
-      const key = contentKey(), now = performance.now();
+      const key = contentKey(), now = performance.now(); if (lastFrameAt) frameMs += (Math.min(200, now - lastFrameAt) - frameMs) * 0.1; lastFrameAt = now;
+      { const thr = Q.level === 'LOW' ? tune.coarseAboveLow : tune.coarseAbove, moving = now - camMovedAt < 150; if (tune.coarse !== 'auto') coarse = !!tune.coarse && moving; else if (!moving) coarse = false; else if (frameMs > thr) coarse = true; else if (frameMs < thr * 0.8) coarse = false; if (coarse) stats.coarseFrames++; }
       if (pending && (pending.key !== key || pending.cam.W !== (pending.kind === 'home' ? CW : pending.cam.W))) { release(pending); pending = null; stats.buildsDropped++; }
       if (!home || home.key !== key) { if (!pending || pending.kind !== 'home') { if (pending) { release(pending); stats.buildsDropped++; } startBuild('home', key, { z: 1, sc: base.sc, ox: base.ox, oy: base.oy, W: CW, H: CH }); } runBuild(sync || !home); if (!sync) return; }
       const tgt = want || cam; if (tgt.z <= 1.001 && cam.z <= 1.001) { if (pending && pending.kind === 'detail') { release(pending); pending = null; stats.buildsDropped++; } return; }
       const good = detail && detail.key === key && covers(detail.cam, tgt.z > 1.001 ? tgt : cam);
-      if (pending && pending.kind === 'detail' && !covers(pending.cam, tgt.z > 1.001 ? tgt : cam)) { if (now - camMovedAt > 90 || sync) { release(pending); pending = null; stats.buildsDropped++; } else return; }       // a stale job is dropped once the fingers pause
-      if (!good && !pending && (now - camMovedAt > 90 || want || sync || !detail || (now - lastStart > 220 && now - zMovedAt > 90))) { lastStart = now; startBuild('detail', key, detailCam(tgt.z > 1.001 ? tgt : cam)); }       // while the camera keeps moving: during a pan at most one new copy every 220 ms; while the zoom itself is changing the existing copies are scaled and the new one waits for a pause
+      if (pending && pending.kind === 'detail' && !covers(pending.cam, tgt.z > 1.001 ? tgt : cam)) { release(pending); pending = null; stats.buildsDropped++; }       // a copy that no longer fits the camera is dropped at once (its canvases go back to the pool)
+      if (!good && !pending && (now - camMovedAt > 90 || want || sync || !detail || (now - lastStart > Math.max(tune.panRefreshMs, lastBuildWall * 2) && now - zMovedAt > 90))) { lastStart = now; startBuild('detail', key, detailCam(tgt.z > 1.001 ? tgt : cam)); }       // while the camera keeps moving: during a pan at most one new copy every 220 ms; while the zoom itself is changing the existing copies are scaled and the new one waits for a pause
       // at rest: one more copy at exactly the shown zoom, so the settled picture is drawn 1:1 without resampling
       if (!pending && good && !want && detail.cam.z !== cam.z && cam.z > 1.001 && (now - camMovedAt > 250 || sync)) startBuild('detail', key, detailCam(cam, true));
       if (pending) runBuild(sync);
     }
     // draw one cached layer under the current camera: the home copy first (scaled up while a detail copy is not ready), the detail copy over it
     function blit(c, name) { const z = cam.z, sx = shake[0], sy = shake[1], dOk = z > 1.001 && detail && home && detail.key === home.key && detail[name], full = dOk && covers(detail.cam, cam), k = dOk ? sc / detail.cam.sc : 1, dUse = dOk && k <= 1.35;
-      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';
-      if (home && home[name] && !(full && dUse) ) { if (z === 1 && !sx && !sy) c.drawImage(home[name], 0, 0); else c.drawImage(home[name], cam.tx + sx, cam.ty + sy, CW * z, CH * z); if (z > 1.001) stats.homeFrames++; }
-      if (dUse && (name === 'ground' || full)) { if (Math.abs(k - 1) < 1e-9) c.drawImage(detail[name], Math.round(ox - detail.cam.ox) + sx, Math.round(oy - detail.cam.oy) + sy); else c.drawImage(detail[name], ox + sx - detail.cam.ox * k, oy + sy - detail.cam.oy * k, detail.cam.W * k, detail.cam.H * k); } }
+      if (home && home[name] && !(full && dUse)) { c.imageSmoothingEnabled = !coarse; c.imageSmoothingQuality = 'low'; if (z === 1 && !sx && !sy) c.drawImage(home[name], 0, 0); else c.drawImage(home[name], cam.tx + sx, cam.ty + sy, CW * z, CH * z); if (z > 1.001) stats.homeFrames++; }
+      if (dUse && (name === 'ground' || full)) { if (Math.abs(k - 1) < 1e-9) c.drawImage(detail[name], Math.round(ox - detail.cam.ox) + sx, Math.round(oy - detail.cam.oy) + sy); else { c.imageSmoothingEnabled = !coarse; c.imageSmoothingQuality = 'low'; c.drawImage(detail[name], ox + sx - detail.cam.ox * k, oy + sy - detail.cam.oy * k, detail.cam.W * k, detail.cam.H * k); } }
+      c.imageSmoothingEnabled = true; }
     const livePath = path => { if (cam.z === 1 && !cam.tx && !cam.ty) return path; const q = new Path2D(); q.addPath(path, new DOMMatrix([cam.z, 0, 0, cam.z, cam.tx, cam.ty])); return q; };
     // ------------------------------------------------------------------ water, wetness, snow, cloud shadows
     function water(dt) {
@@ -1388,7 +1394,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     const glows = []; function glow(p, r, c, a) { glows.push([p, r, c, a]); }
     function flushGlows() { g.globalCompositeOperation = 'lighter'; for (const [p, r, c, a] of glows) { const q = P(p), R = r * 60 * sc; if (q[0] < -R || q[0] > CW + R || q[1] < -R || q[1] > CH + R) continue; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.globalAlpha = a; gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; glows.length = 0; }
     const api = { g, P, DR, ui, Q, stats, lit, col, css, poly, line, sbox, prism, circle, shadow, boxPts, contact, glow, hotRGB, hopperFront, light, fit, ensureGround, water, surface, solidPen, flushGlows, shPt, NX, NY, NZ, hash, clamp, lerp, sm, TAU, ZPX, MAT, wire,
-      get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return home && home.ground; }, get front() { return home && home.front; }, get riverPath() { return riverPath && livePath(riverPath); }, get frontSnow() { return home && home.frontSnow; }, get cam() { return cam; }, get base() { return base; }, get detail() { return detail; }, get pending() { return pending; }, blit, setCam, covers, detailCam, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
+      get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return home && home.ground; }, get front() { return home && home.front; }, get riverPath() { return riverPath && livePath(riverPath); }, get frontSnow() { return home && home.frontSnow; }, get cam() { return cam; }, get base() { return base; }, get detail() { return detail; }, get pending() { return pending; }, blit, setCam, covers, detailCam, camTune: tune, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
       setSim(sim) { S = sim; D = S.D; groundKey = ''; }, setShake(v) { shake = v; }, onScreen, site, env };
     return api;
   }
@@ -1701,7 +1707,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     people = EFPeople.create(site, S); const view = VIEWS[ui.view];
     R = EFWorld.create(cv, { sim: S, site, env, people, design: EFDesign, draw: EFDraw, quality: ui.q, ui: { forceReveal: ui.cut, view, diag: ui.diag, reduceMotion: ui.reduceMotion, calm: ui.calm, groundOnly: ui.groundOnly, box: hash.box ? hash.box.split(',').map(Number) : null, faults: hash.fault ? { [hash.fault]: true } : null } }); R.fit(); const px = cv.width / (cv.getBoundingClientRect().width || 1);
     if (!cam) { cam = EFCamera.create({ w: cv.width, h: cv.height, reduceMotion: ui.reduceMotion, px }); cam.onTap = onTap; cam.onDoubleTap = onDoubleTap; } else cam.resize(cv.width, cv.height, px);       // the camera outlives stage, landscape and quality changes
-    cam.enabled = !view; if (view) { cam.z = 1; cam.tx = cam.ty = 0; cam.anim = null; } R.setCam(cam.get(), cam.target());
+    if (view) cam.disable(performance.now()); else cam.enabled = true; R.setCam(cam.get(), cam.target());
     const pre = +(hash.t || 0); for (let i = 0; i < pre * 120; i++) { S.step(); W.check(); if (i % 12 === 0) people.step(0.1, env); } if (pre) env.step(0, S.t);
     window.EFWorldPage = { S, W, site, env, people, R, ui, frameT, stats, setup, audio, cam, get target() { return target; }, counters, still() { inspect(0); R.light(); R.ensureGround(true); R.draw(0); }, frame(dt) { advance(dt); } }; }
   const pct = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
@@ -1755,7 +1761,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     h(L.speed); grp(L.speeds.map((n, i) => [n, i]), () => ui.speed, v => { ui.speed = v; S.opt.speed = v; });
     h(L.quality); grp(L.q.map((n, i) => [n, QK[i]]), () => ui.q, v => { ui.q = v; R.Q.level = v; refit(); frameT.length = 0; }); grp([[L.calm, true]], () => ui.calm, () => { ui.calm = !ui.calm; R.ui.calm = ui.calm; R.ui.reduceMotion = ui.calm || rm; });
     h(L.snd); L.vol.forEach((n, i) => { const k = ['master', 'ambience', 'machinery'][i], l = document.createElement('label'); l.className = 'sl'; l.textContent = n; const inp = document.createElement('input'); inp.type = 'range'; inp.min = 0; inp.max = 1; inp.step = 0.05; inp.value = audio.vol[k]; inp.setAttribute('aria-label', n); inp.oninput = () => { audio.vol[k] = +inp.value; audio.apply(); }; l.appendChild(inp); s.appendChild(l); });
-    h(L.view); grp(L.views.map((n, i) => [n, VK[i]]), () => ui.view, v => { ui.view = v; R.ui.view = VIEWS[v]; cam.enabled = v === 'all'; cam.anim = null; cam.z = 1; cam.tx = cam.ty = 0; cam.ret = null; cam.focused = null; R.fit(); R.setCam(cam.get(), null); });
+    h(L.view); grp(L.views.map((n, i) => [n, VK[i]]), () => ui.view, v => { ui.view = v; R.ui.view = VIEWS[v]; if (v === 'all') cam.enabled = true; else cam.disable(performance.now()); R.fit(); R.setCam(cam.get(), null); });
     h(L.hazard); grp(Object.keys(L.haz).map(k => [L.haz[k], k]), () => env.hazard.type, v => env.startHazard(v));
     h(L.more); grp(location.protocol === 'file:' || location.protocol.indexOf('http') === 0 ? [[L.lang, 1], [L.blue, 2]] : [[L.lang, 1]], () => 0, v => { if (v === 1) { ui.lang = ui.lang === 'de' ? 'en' : 'de'; L = STR[ui.lang]; } else location.href = 'mechanism-preview.html'; });
     const n = document.createElement('div'); n.id = 'note'; n.textContent = L.note; s.appendChild(n); h(L.diag); const d = document.createElement('div'); d.id = 'diag'; s.appendChild(d); }

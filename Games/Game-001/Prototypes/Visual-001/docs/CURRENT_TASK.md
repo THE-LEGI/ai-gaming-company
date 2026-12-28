@@ -2,14 +2,14 @@
 title: "TASK 001 — Camera, zoom and inspection system"
 id: TASK-001
 priority: P0
-status: READY FOR REVIEW
+status: READY FOR REVIEW (after correction round 001a)
 approval: pending (owner, ChatGPT)
 dependencies: none (builds on Prototype 005, commit 2ea754e)
 tags: [endless-factory, task]
 ---
 # TASK 001 — Camera, zoom and inspection system
 
-Status: **READY FOR REVIEW** · Approval: **pending** · Next task: not started (see [[MASTER_BACKLOG]])
+Status: **READY FOR REVIEW** after correction round 001a · Approval: **pending** (ChatGPT re-review; owner tests Galaxy A52/A54 with [[DEVICE_TEST_TASK_001]] before final approval) · Next task: not started (see [[MASTER_BACKLOG]])
 
 References: ChatGPT package 006 (`Factory-006.html`, `START_HERE.md`, `controls.js`) as technical reference. Only its camera and inspection points are implemented here; the rest is in the backlog.
 
@@ -40,12 +40,12 @@ References: ChatGPT package 006 (`Factory-006.html`, `START_HERE.md`, `controls.
 - Backlash filter on the zoom value for hysteresis; reduced motion uses one cut with a dead band.
 
 ## D · Acceptance criteria and E/F results
-Measured by `tests/camera.check.js` (84 checks, all pass; log: `../handover/diagnostics/camera-check.log`). Real two- and three-finger touch events are sent through the browser's debugging interface. Headless desktop Chromium — **not a phone**.
+Measured by `tests/camera.check.js` (93 checks, all pass, incl. the round-001a checks) and `tests/camera.regression.cjs` (ChatGPT's 7 tests: 7/7; log: `../handover/diagnostics/camera-check.log`). Real two- and three-finger touch events are sent through the browser's debugging interface. Headless desktop Chromium — **not a phone**.
 
 | # | Criterion | Result |
 |---|---|---|
 | 1 | Fixed 2:1 projection, no rotation | camera has only zoom and shift; no angle exists in the code |
-| 2 | Zoom range exactly 100–300 % | pinch, buttons, keys clamp to 100 % and 300 %; over-pinch settles back to 300 % |
+| 2 | Zoom range exactly 100–300 % | hard limit: checked after every pointer event and every frame, maximum seen 3.000; no over-zoom, no settle animation (corrected in 001a) |
 | 3 | Point under the fingers preserved, error < 1 px | 0.000 px (slow pinch, 60 steps); rapid pinch (4 events) same end state |
 | 4 | Accurate two-finger handling | third finger ignored; lifting one finger continues as pan with no jump; cancel leaves a valid camera |
 | 5 | One-finger pan while zoomed, 1:1 | exact; first 6 px arm the pan so nothing jumps |
@@ -99,3 +99,30 @@ See [[KNOWN_ISSUES]] section TASK-001.
 
 ## Files
 `tools/handover/world/camera.js` (new) · `render.js` · `scene.js` · `page.src.html` · `tools/handover/build.js` · `tests/camera.check.js` (new) · `tests/baseline/world-preview-005.html` (timing baseline)
+
+## Correction round 001a (2026-12-28, review by ChatGPT: NEEDS CORRECTION → corrected)
+Package `Camera-001a.zip`: candidate `camera.js`, patch, 7 regression tests. Reviewed independently, reproduced (old controller 1/7, corrected 7/7 — `../handover/diagnostics/camera-regression-before.log`, `camera-regression.log`), applied to the maintained source `tools/handover/world/camera.js`; both packed pages rebuilt from source.
+
+| # | Defect | Cause | Fix | Check |
+|---|---|---|---|---|
+| R1 | After a rotation or resize in the middle of a pinch or pan, every button stayed dead | `resize()` cleared the fingers but left the click guard at "forever"; the later finger-up was ignored | `resize()` ends the gesture through `cancelAll(now)` on the page clock; guard runs out 400 ms later | regression 1+2; browser: rotation during pinch and during pan, then + and menu work after 450 ms |
+| R2 | Zoom went up to 315 % during contact and animated back | deliberate soft over-zoom | hard clamp 100–300 % in every event; no settle animation | regression 3+4; per-event and per-frame limit check; rendered point at the cap error 0.000 px; position unchanged on release and 30 frames later |
+| R3 | At the cap, pulling back had dead travel | gesture origin stayed at the start of the pinch | origin is re-based at the cap | regression 5; browser: 8 px back → 293.7 % |
+| R4 | Two taps on either side of a resize counted as a double tap | stale first tap kept | `cancelAll` clears it | regression 6; browser |
+| R5 (own finding) | Fixed test view chosen while fingers were down left the gesture half open; finger moves still changed the camera | no cancel on switching the camera off | `disable()` ends the gesture; moves are ignored while off | code review; view switch path |
+| R6 (own finding) | After a cancelled finger the gesture name stayed "pinch" | state not updated | set to pan/touch | controller check |
+| R7 (own finding, performance) | On a slow device the sharp ground copy was **never** built while the camera kept moving | a build that no longer fitted the camera was neither continued nor dropped | stale builds are dropped at once; refresh interval follows the measured build time; build slice scales with the frame interval (5–12 ms) | new check under 4× CPU throttle |
+
+Unchanged on purpose (accepted decisions): fade 150–175 % in, 171–146 % out; focus fit ≥ 190 %; 300 % relative to the fitted view also in landscape; reduced-motion cut; selection rules. Regression 7 confirms the fade values.
+
+### Performance investigation (camera only)
+Measured with variants in the test browser (5 s each, STANDARD, continuous pinch 100↔300 % / pan at 300 %):
+- Script time for drawing is 2.6–3.9 ms per frame at full speed in every camera state. The dropped frames while moving are **not** script time.
+- Cause 1: bilinear smoothing of the scaled ground copies in the software rasteriser. Without smoothing: pinch p95 33.4 → 16.7 ms; with 4× throttle median 83–100 → 67 ms.
+- Cause 2: defect R7 above.
+- Not a cause: slice size and refresh interval (no measurable effect at full speed).
+- Change: smoothing of the scaled copies is switched off **only while the camera moves and only when the smoothed frame interval exceeds 24 ms (LOW: 42 ms)**, with a 20 % return margin. Fast devices keep the smooth picture; at rest the picture is always the exact 1:1 copy. A phone GPU scales with smoothing at no cost, so this may never trigger there — unmeasured.
+- Latest table: `../handover/diagnostics/camera-check.log`. STANDARD full speed: before 16.7/16.7/16.8 · 100 % 16.7/16.8/16.8 · pinch 16.7/33.4/33.4 · pan 16.7/33.4/49.9 · interior 16.7/16.8/33.3 ms (median/p95/p99). Throttled values vary by about ±30 % between runs on this machine and are only a rough guide.
+
+### Evidence of round 001a
+`../handover/demo-task-001a-corrections.mp4` (23 s: hard limit, reversal at the limit, rotation in the middle of a pinch, buttons and menu afterwards) · `../handover/diagnostics/camera-regression*.log` · `camera-check.log` · [[DEVICE_TEST_TASK_001]]

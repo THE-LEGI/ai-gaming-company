@@ -1,0 +1,9 @@
+not ok 1 - pinch interrupted by rotation releases click lock after 400ms
+not ok 2 - pan interrupted by rotation releases click lock after 400ms
+not ok 3 - hard cap during contact
+not ok 4 - no change in focal point after release
+not ok 5 - reverse immediately after reaching maximum
+not ok 6 - no double tap across resize
+ok 7 - fade and return unchanged
+# pass 1
+# fail 6

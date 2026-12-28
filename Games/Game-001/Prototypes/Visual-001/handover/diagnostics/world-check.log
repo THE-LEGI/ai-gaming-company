@@ -64,15 +64,15 @@ ok   warehouse closed: nothing inside shows through roof or east wall  [11 ingot
 ok   negative control: interior drawn over the walls is caught  [851 px changed]
 ok   night: the loading bay is lit and clearly brighter than the dark surroundings  [bay 56.0 surroundings 27.1]
 ok   negative control: unlit night bay is caught  [bay 33.8 surroundings 27.1]
-ok   frame time STANDARD, desktop headless: median draw under 8 ms  [{"median":2.8,"p95":4.1,"p99":5}]
+ok   frame time STANDARD, desktop headless: median draw under 8 ms  [{"median":3.6,"p95":5.6,"p99":6.8}]
 
 frame times (headless desktop Chromium, software rendering; phones are not measured here):
-  {"quality":"LOW","cpuThrottle":1,"pixels":"412x915","frames":177,"frameMs":{"median":33.3,"p95":33.4,"p99":33.4,"over33":30,"over50":1,"over100":1},"drawMs":{"median":2.6,"p95":3.7,"p99":5.9},"groundBuildMs":54,"particlesPeak":63}
-  {"quality":"LOW","cpuThrottle":4,"pixels":"412x915","frames":106,"frameMs":{"median":50,"p95":66.7,"p99":116.7,"over33":106,"over50":25,"over100":2},"drawMs":{"median":12.3,"p95":19.2,"p99":46},"groundBuildMs":191,"particlesPeak":58}
-  {"quality":"STANDARD","cpuThrottle":1,"pixels":"618x1373","frames":351,"frameMs":{"median":16.7,"p95":16.7,"p99":33.4,"over33":3,"over50":1,"over100":0},"drawMs":{"median":2.8,"p95":4.1,"p99":5},"groundBuildMs":50,"particlesPeak":57}
-  {"quality":"STANDARD","cpuThrottle":4,"pixels":"618x1373","frames":90,"frameMs":{"median":66.7,"p95":83.3,"p99":449.9,"over33":90,"over50":86,"over100":1},"drawMs":{"median":13.8,"p95":18,"p99":367.6},"groundBuildMs":201,"particlesPeak":64}
-  {"quality":"HIGH","cpuThrottle":1,"pixels":"824x1830","frames":297,"frameMs":{"median":16.7,"p95":33.4,"p99":33.4,"over33":11,"over50":1,"over100":1},"drawMs":{"median":2.8,"p95":3.6,"p99":5.1},"groundBuildMs":53,"particlesPeak":49}
-  {"quality":"HIGH","cpuThrottle":4,"pixels":"824x1830","frames":60,"frameMs":{"median":100,"p95":166.7,"p99":549.9,"over33":60,"over50":60,"over100":15},"drawMs":{"median":14.2,"p95":22.3,"p99":434.5},"groundBuildMs":217,"particlesPeak":58}
+  {"quality":"LOW","cpuThrottle":1,"pixels":"412x915","frames":177,"frameMs":{"median":33.3,"p95":33.4,"p99":33.5,"over33":25,"over50":1,"over100":1},"drawMs":{"median":3.6,"p95":4.8,"p99":6.1},"groundBuildMs":57,"particlesPeak":64}
+  {"quality":"LOW","cpuThrottle":4,"pixels":"412x915","frames":89,"frameMs":{"median":66.6,"p95":83.4,"p99":500,"over33":89,"over50":57,"over100":3},"drawMs":{"median":14.8,"p95":26.1,"p99":388.7},"groundBuildMs":241,"particlesPeak":55}
+  {"quality":"STANDARD","cpuThrottle":1,"pixels":"618x1373","frames":319,"frameMs":{"median":16.7,"p95":33.4,"p99":33.4,"over33":8,"over50":1,"over100":1},"drawMs":{"median":3.6,"p95":5.6,"p99":6.8},"groundBuildMs":70,"particlesPeak":61}
+  {"quality":"STANDARD","cpuThrottle":4,"pixels":"618x1373","frames":75,"frameMs":{"median":83.3,"p95":133.2,"p99":666.6,"over33":75,"over50":74,"over100":8},"drawMs":{"median":15.3,"p95":31.6,"p99":545.6},"groundBuildMs":280,"particlesPeak":52}
+  {"quality":"HIGH","cpuThrottle":1,"pixels":"824x1830","frames":293,"frameMs":{"median":16.7,"p95":33.4,"p99":33.5,"over33":13,"over50":1,"over100":1},"drawMs":{"median":2.9,"p95":3.9,"p99":5.3},"groundBuildMs":64,"particlesPeak":60}
+  {"quality":"HIGH","cpuThrottle":4,"pixels":"824x1830","frames":54,"frameMs":{"median":116.6,"p95":150,"p99":616.6,"over33":54,"over50":54,"over100":37},"drawMs":{"median":17.7,"p95":25.3,"p99":491.8},"groundBuildMs":256,"particlesPeak":49}
 ok   harness: the four game screens load without error on in-memory storage  [{"tabs":[true,true,true,true],"mem":2} ]
 ok   harness: nothing reaches real storage  [0 keys]
 
