@@ -77,6 +77,7 @@ node --test tests/*.test.js
 bash tests/gamefile.sh
 node tests/ui.check.js
 node tests/experience.check.js              # FONT=Roboto in front uses the font of Android phones
+node tests/backup.check.js                  # ONLY=<part of a name> in front runs only those checks
 node tests/storage.check.js
 bash tests/packed.sh
 node ../Game-Design/Economy-v0.5/final.js   # plays the economy
@@ -88,7 +89,7 @@ The game also runs by opening `web/index.html` in a browser.
 
 ## Versions and download
 
-- The version stands in one place: `VERSION` in `web/game-core.js`. The Android build and the release tag read it from there (0.2 → versionCode 2, 1.4 → 1004).
+- The version stands in one place: `VERSION` in `web/game-core.js`. The Android build and the release tag read it from there (0.2 → versionCode 2, 8.1 → 8001). Since 8.1 the numbers have the form N.P: the published apps accept only `number.number`, and 0.x cannot be used again.
 - Every push to `main` that touches this folder runs the workflow `Endless Factory build`: rule tests, release build, signing, start in an Android emulator.
 - When `VERSION` is higher than the last published one, the workflow publishes the release `endless-factory-v<version>` with the file `EndlessFactory.apk`. Player-facing notes come from `RELEASE_NOTES.md`.
 - Fixed download link for the newest version: https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
@@ -114,8 +115,8 @@ The game also runs by opening `web/index.html` in a browser.
 ## Known limits
 
 - The emulator checks prove that the app installs, starts, can be played through its main steps and does not crash, on one Android version (15) and one screen (320×640). Touch feel, readability and battery use need a real phone.
-- The browser checks (`ui.check.js`, `experience.check.js`, `storage.check.js`, `packed.sh`) need Playwright and do not run in the workflow. They are run before every push.
-- The save lives in one place, the storage of the app's browser part. The game cannot notice if a phone hides that storage from it. Since 0.8 it avoids the one known cause (see `whenStorageIsReady`).
+- The browser checks (`ui.check.js`, `experience.check.js`, `backup.check.js`, `storage.check.js`, `packed.sh`) need Playwright and do not run in the workflow. They are run before every push.
+- Since 8.1 the save has a backup copy in a second place of the app's browser part. Both lie in the app's own data: uninstalling, losing the phone or deleting the app's data takes both. More limits: `../Game-Design/Save-Reliability-v8.1/README.md`.
 - A browser check that fails only sometimes is a finding, not noise: the storage problem of 0.1–0.7 showed itself that way.
 - The only permission is internet access, for updates; `tools/sign-apk.sh` fails if another one appears.
 - The name under the app icon belongs to the APK. After an update inside the app it still shows the number of the installed APK; the name inside the game is always right.

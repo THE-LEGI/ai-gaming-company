@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.1
+
+- The save gets a backup copy in a second place of the browser part (IndexedDB). Every save carries a revision; at its start the game goes on with the newer of the two that is complete and undamaged. Rules, recovery behaviour, limits and tests: `../Game-Design/Save-Reliability-v8.1/README.md`.
+- "Neu anfangen" notes itself (`endless-factory-reset`), so nothing from before it comes back.
+- The game saves once at the end of its start and writes a second line into the phone's log: which save it went on with.
+- Menu: a line about the backup copy.
+- The number is 8.1 because the published apps accept only `number.number` and nothing fits between 0.8 and 0.9. Numbering goes on as 9.0, 9.1 …
+- Rules, economy, look, save format (5) and the Android part are unchanged. No new permission.
+- New: `web/saves.js`, `tests/saves.test.js` (in the workflow), `tests/backup.check.js` (also in `tests/packed.sh`), `tools/emulator-backup.sh`; the upgrade check restores from the copy inside the published apps.
+
 ## 0.8
 
 - New screen: four sections, balances always on top, picture of the factory (`web/art.js`), messages after every action, optional introduction, setting for less movement. Audit and measurements: `../Game-Design/Experience-v0.8/README.md`.
