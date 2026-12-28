@@ -1,0 +1,228 @@
+---
+title: Master backlog
+tags: [endless-factory, backlog]
+---
+# Master backlog
+
+Every requirement that is not part of the active task lives here. Sources: briefs 001–005 (`PROTOTYPE-00x.md`), status matrix of 005, package 006 `START_HERE.md` (§ numbers), workflow document of 2026-12-28. The order below is a proposal; owner and ChatGPT choose the next task. Rules: [[DEVELOPMENT_WORKFLOW]] · Standards: [[QUALITY_STANDARDS]]
+
+## Overview
+
+| ID | Title | Priority | Depends on | Status | Approval |
+|---|---|---|---|---|---|
+| [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | READY FOR REVIEW | pending |
+| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-003]] | Mine: real S3 Blender geometry in the runtime picture | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-005]] | Warehouse: layered interior, full gripping sequence at high zoom | P2 | TASK-001, TASK-002 | BACKLOG | — |
+| [[#TASK-006]] | Night and cloudy-night readability | P2 | — | BACKLOG | — |
+| [[#TASK-007]] | Workers: articulation and behaviour | P2 | — | BACKLOG | — |
+| [[#TASK-008]] | Weather and season quality | P2 | TASK-001 | BACKLOG | — |
+| [[#TASK-009]] | River: reflections, banks | P3 | — | BACKLOG | — |
+| [[#TASK-010]] | Terrain, vegetation, wildlife, regions | P3 | — | BACKLOG | — |
+| [[#TASK-011]] | Site surfaces and drainage detail | P3 | — | BACKLOG | — |
+| [[#TASK-012]] | Roads and logistics | P3 | TASK-002 | BACKLOG | — |
+| [[#TASK-013]] | Game screens and world behind the production UI | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-014]] | Performance and phone verification | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-015]] | Sound | P3 | — | BACKLOG | — |
+| [[#TASK-016]] | Construction and build-out transitions | P3 | TASK-003, TASK-004, TASK-005 | BACKLOG | — |
+
+## Standing constraints for every task
+
+- Prototype only; published game 8.1, saves, keys, release path and economy untouched; no publication, no purchases, no paid service, offline.
+- No engine switch before measurements and owner decision. Canvas 2D stays.
+- One simulation, one coordinate system, fixed step 1/120 s; visible batch counts are separate from the economy (2 ore : 1 steel).
+- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 84) or document a changed count.
+- Placeholders are marked as placeholders. Measured results and estimates are kept apart. Nothing is called phone-verified before the owner tested it.
+
+## TASK-001
+**Camera, zoom and inspection system**
+
+- Priority: P0
+- Dependencies: —
+- Status: `READY FOR REVIEW`
+- Requirements: See [[CURRENT_TASK]].
+- Acceptance criteria: See [[CURRENT_TASK]] section D.
+- Known defects: See [[KNOWN_ISSUES]].
+- Test evidence: `camera-check.log`, video, sheets
+- Approval: pending
+
+## TASK-002
+**Loading bay: steel stacks, tongs, truck — depth order and readable grip**
+
+- Priority: P1
+- Dependencies: TASK-001
+- Status: `BACKLOG`
+- Requirements: 006 §3. Review the 005 loading video at 36–42 s: second stack projects across the cab; tong contact hard to read. Reproduce in 3D coordinates before calling it a collision. Check `scene.js` truck, tong load, runway and column order, also when `tr.pose().B[1]` crosses the draw-order threshold. Solid side faces on stacks, contact shadows, visible jaw depth, binder height. Keep the 350 °C threshold; keep economic conversion separate from visible batch counts.
+- Acceptance criteria: Before/after, side and top diagnostics; load ownership and clearance numbers for both stacks; no part of the truck drawn through nearer structure at 100 % and 300 %.
+- Known defects: Near runway bracing is drawn over the truck cab (visible at 250 % in the TASK-001 video).
+- Test evidence: —
+- Approval: —
+
+## TASK-003
+**Mine: real S3 Blender geometry in the runtime picture**
+
+- Priority: P1
+- Dependencies: TASK-001
+- Status: `BACKLOG`
+- Requirements: 006 §4, 005 §07. Use the rebuilt 3D mine (474 objects) in the runtime; add the four omitted parts to `ASSET_MANIFEST.json`, regenerate tests; verify the three repaired clashes in the renderer; masks for occlusion; paired winding paths; independently rotating sheaves; hoses driven by pivots, structural profiles, access detail; rope layers on the drum, scraper, tensioner, belt guard; cylinder barrel/rod separation.
+- Acceptance criteria: Identical simulation timestamps at 1× and 3×; registration drift ≤ 3 px; visibility limits of 005 kept.
+- Known defects: Art-mode mine is drawn from primitives.
+- Test evidence: 3D validator 27/0, export 30/0 (asset only)
+- Approval: —
+
+## TASK-004
+**Furnace: layered building with interior**
+
+- Priority: P1
+- Dependencies: TASK-001
+- Status: `BACKLOG`
+- Requirements: 006 §5, 005 §08. Charging path, lined vessel, molten level, stopper, gravity path to the runner on real ports; no floating fixtures; temperature, smoke, exhaust and reflected light coherent; crust and surface settling in moulds. The 006 vessel is illustrative only and not a validated design. The name stays "Schmelzofen"; no claim of an industrially correct steel process.
+- Acceptance criteria: Opens through the TASK-001 inspection system like the other buildings; closed/open sheets; mass balance unchanged.
+- Known defects: Furnace does not open in inspection (no interior asset).
+- Test evidence: —
+- Approval: —
+
+## TASK-005
+**Warehouse: layered interior, full gripping sequence at high zoom**
+
+- Priority: P2
+- Dependencies: TASK-001, TASK-002
+- Status: `BACKLOG`
+- Requirements: 006 §5, 005 §09. Truck, rack and the whole gripping sequence readable at high zoom; interior light separate from daylight; driver leaving the cab.
+- Acceptance criteria: Closed/open comparison sheets for every stage; 18 crane phases unchanged.
+- Known defects: Interior lit like exterior.
+- Test evidence: —
+- Approval: —
+
+## TASK-006
+**Night and cloudy-night readability**
+
+- Priority: P2
+- Dependencies: —
+- Status: `BACKLOG`
+- Requirements: 006 §6, 005 §05 (reported as failed). Separate sky fill, machine light, windows, task lights, reflected light; contrast-aware labels.
+- Acceptance criteria: Measured contrast of works vs surroundings at 23:00 clear and overcast; labels readable.
+- Known defects: Cloudy night is close to a uniform dark picture away from lamps.
+- Test evidence: `time.jpg`, `weather.jpg` (005)
+- Approval: —
+
+## TASK-007
+**Workers: articulation and behaviour**
+
+- Priority: P2
+- Dependencies: —
+- Status: `BACKLOG`
+- Requirements: 005 §09, 006 §6. Jointed figures instead of stick figures; clothing by weather beyond colour; driver behaviour.
+- Acceptance criteria: No foot slide (existing rule), no person in the vehicle lane; close-up sheet at 300 %.
+- Known defects: Figures are stick-like.
+- Test evidence: world checks (workers)
+- Approval: —
+
+## TASK-008
+**Weather and season quality**
+
+- Priority: P2
+- Dependencies: TASK-001
+- Status: `BACKLOG`
+- Requirements: 005 §05, 006 §2/§6. Snow from normals and depth masks, roof-edge build-up, drips; fog with depth; trees sway; rain, snow, smoke, lamp cones and shadows clipped coherently against opened buildings and roofs. No live weather, no device location.
+- Acceptance criteria: Sheets per preset at 100 % and 300 %; precipitation never falls inside a roofed interior.
+- Known defects: Snow is one layer; precipitation is drawn over opened interiors.
+- Test evidence: `weather.jpg` (005)
+- Approval: —
+
+## TASK-009
+**River: reflections, banks**
+
+- Priority: P3
+- Dependencies: —
+- Status: `BACKLOG`
+- Requirements: 005 §04. Distorted reflections of trees, windows and sky; exposed roots; lakes and floodplains (planned).
+- Acceptance criteria: Water never over road or through foundations (existing rules stay green).
+- Known defects: Reflections are simple dark shapes.
+- Test evidence: world checks (river)
+- Approval: —
+
+## TASK-010
+**Terrain, vegetation, wildlife, regions**
+
+- Priority: P3
+- Dependencies: —
+- Status: `BACKLOG`
+- Requirements: 005 §06, 006 §6. Tune the 29 regions that map onto 5 placeholder biomes; wildlife beyond one fish ripple and a bird call; distant ridges; palette and painted textures (005 §01).
+- Acceptance criteria: Per-region sheet; same seed gives the same site.
+- Known defects: 29 of 32 regions untuned.
+- Test evidence: world checks (site)
+- Approval: —
+
+## TASK-011
+**Site surfaces and drainage detail**
+
+- Priority: P3
+- Dependencies: —
+- Status: `BACKLOG`
+- Requirements: 005 §02. Weeds, moss, chips; retaining walls and steps; stains that react to cleaning, rain, upgrades; 5×5 repeat test at phone and half scale.
+- Acceptance criteria: Repeat test report; puddles only at plan low points.
+- Known defects: —
+- Test evidence: world checks (site)
+- Approval: —
+
+## TASK-012
+**Roads and logistics**
+
+- Priority: P3
+- Dependencies: TASK-002
+- Status: `BACKLOG`
+- Requirements: 005 §03. Tyre spray and dust, road crown, traffic on the bridge road, trailer articulation, rail option, pedestrian crossing.
+- Acceptance criteria: Vehicle path rule (side slip) stays within limit.
+- Known defects: Carrier is rigid.
+- Test evidence: physics checks
+- Approval: —
+
+## TASK-013
+**Game screens and world behind the production UI**
+
+- Priority: P1
+- Dependencies: TASK-001
+- Status: `BACKLOG`
+- Requirements: 005 §10, 006 §6. All four real screens; x1/x10/Max, combined-purchase hint, research tree, contract stock view, site plan, opening scene, return screen, first-hour guidance, world map; world drawn behind the production UI. Do not copy test presets, hidden timer jumps or resets into the game. No change to published economy or saves without approval.
+- Acceptance criteria: Harness proves nothing reaches real storage; existing input mappings and tests kept; no purchase can be triggered by a camera gesture.
+- Known defects: Nothing built.
+- Test evidence: `screens-harness.html` (005)
+- Approval: —
+
+## TASK-014
+**Performance and phone verification**
+
+- Priority: P1
+- Dependencies: TASK-001
+- Status: `BACKLOG`
+- Requirements: 005 §11, 006 §7. Galaxy A52 5G and A54 5G: 15-minute runs, battery, heat, texture memory, cold/warm start; 60/90/120 Hz; LOW as a real 30 fps cap (today: every second display frame); resolution scaling by frame time; WebGL comparison only as measurement, no engine switch without owner decision. If the phone shows the need: progressive tile cache for the camera.
+- Acceptance criteria: Frame-time tables per profile and camera action on the phone.
+- Known defects: All timings are from a desktop test browser.
+- Test evidence: `camera-check.log`, `world-check.log`
+- Approval: —
+
+## TASK-015
+**Sound**
+
+- Priority: P3
+- Dependencies: —
+- Status: `BACKLOG`
+- Requirements: 005 §09, 006 §7. Listen to the synthesised sounds on a device and report the method; mix per zoom/inspection target.
+- Acceptance criteria: Listening report.
+- Known defects: Sounds were never listened to.
+- Test evidence: —
+- Approval: —
+
+## TASK-016
+**Construction and build-out transitions**
+
+- Priority: P3
+- Dependencies: TASK-003, TASK-004, TASK-005
+- Status: `BACKLOG`
+- Requirements: 005 §06, 006 §6. Scaffolding, foundations, stage changes shown as building work; placeholders marked as such.
+- Acceptance criteria: Sheet of every stage change per building.
+- Known defects: —
+- Test evidence: —
+- Approval: —

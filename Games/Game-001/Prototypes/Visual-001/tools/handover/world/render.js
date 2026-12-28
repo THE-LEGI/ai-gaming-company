@@ -11,9 +11,9 @@
     '#ff7a59': [176, 66, 46], '#7dff9a': [156, 166, 170], '#c8d4e0': [206, 212, 218], '#9aa7b3': [84, 86, 92], '#0a1522': [16, 18, 22], '#2f4f6c': [150, 132, 78], '#1b1b1b': [24, 24, 26], '#3b2c20': [50, 38, 28] };
   function create(cv, o) {
     const g = cv.getContext('2d'), site = o.site, env = o.env, EFDesign = o.design, Q = { level: o.quality || 'STANDARD' };
-    let S = o.sim, D = S.D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, ground = null, front = null, snowL = null, frontSnow = null, groundKey = '', riverPath = null, pending = null, lightK = null, tNow = 0, people = o.people;
+    let S = o.sim, D = S.D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, home = null, detail = null, base = { sc: 1, ox: 0, oy: 0 }, cam = { z: 1, tx: 0, ty: 0 }, want = null, camMovedAt = 0, pool = [], groundKey = '', riverPath = null, pending = null, lightK = null, tNow = 0, people = o.people;
     const ui = Object.assign({ cut: true, view: null, diag: false, reduceMotion: false, calm: false }, o.ui || {});
-    const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, drawMs: [] };
+    const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, detailBuilds: 0, detailBuildMs: 0, buildsDropped: 0, cacheAllocs: 0, homeFrames: 0, drawMs: [] };
     let shake = [0, 0];
     const P = p => [ox + shake[0] + (p[0] - p[1]) * 60 * sc, oy + shake[1] + ((p[0] + p[1]) * 30 - (p[2] || 0) * ZPX) * sc];
     const DR = o.draw.create({ g, P, design: EFDesign }), wire = Object.assign({}, DR.pen), C = DR.C;
@@ -49,7 +49,12 @@
       const v = ui.view || [9.7, 6.1, 0, 18.8];       // centre x, y, z and the width of world shown (in tiles of screen width)
       sc = CW / (v[3] * 60); if (!ui.view) sc = Math.min(sc, CH / (17 * 60)); ox = CW / 2 - (v[0] - v[1]) * 60 * sc; oy = CH * (ui.view ? 0.55 : 0.5) - ((v[0] + v[1]) * 30 - v[2] * ZPX) * sc;
       if (ui.box) { const b = ui.box, h = b[3] / 2, pts = [[b[0] - h, b[1], b[2]], [b[0] + h, b[1], b[2]], [b[0], b[1] - h, b[2]], [b[0], b[1] + h, b[2]], [b[0], b[1], b[2] + h * 0.7], [b[0], b[1], b[2] - h * 0.7]]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; sc = 1; ox = oy = 0; for (const p of pts) { const q = P(p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } sc = Math.min(CW / (x1 - x0), CH / (y1 - y0)) * 0.97; ox = CW / 2 - (x0 + x1) / 2 * sc; oy = CH / 2 - (y0 + y1) / 2 * sc; }       // the blueprint's framing of a box, for before/after pictures
-      groundKey = ''; riverPath = null; }
+      base = { sc, ox, oy }; if (sizeKey !== CW + 'x' + CH + '|' + JSON.stringify(ui.view) + JSON.stringify(ui.box)) { sizeKey = CW + 'x' + CH + '|' + JSON.stringify(ui.view) + JSON.stringify(ui.box); groundKey = ''; detail = null; } applyCam(); }
+    // camera: zoom z and a shift in canvas pixels on top of the fitted base view (fixed 2:1 projection, no rotation)
+    let sizeKey = '';
+    function applyCam() { sc = base.sc * cam.z; ox = base.ox * cam.z + cam.tx; oy = base.oy * cam.z + cam.ty; }
+    function setCam(c, target) { if (c.z !== cam.z || c.tx !== cam.tx || c.ty !== cam.ty) camMovedAt = performance.now(); if (c.z !== cam.z) zMovedAt = camMovedAt; cam = { z: c.z, tx: c.tx, ty: c.ty }; want = target ? { z: target.z, tx: target.tx, ty: target.ty } : null; applyCam(); }
+
     const onScreen = (p, m) => { const q = P(p); return q[0] > -m && q[0] < CW + m && q[1] > -m && q[1] < CH + m; };
     // ------------------------------------------------------------------ vegetation and small things (cached layers)
     function tree(c, t, snow) { const b = [t.x, t.y, t.z], h = t.h, B = site.biome, hz = sm((-(t.x + t.y) - 4) / 30) * 0.55, mix = k => [lerp(k[0], lightK.sky[0], hz), lerp(k[1], lightK.sky[1], hz), lerp(k[2], lightK.sky[2], hz)];
@@ -60,7 +65,7 @@
           poly(c, [[t.x - r, t.y + r, z], [t.x + 0.12 * r, t.y + 0.4 * r, z - 0.03 * h], tip], css(mix(lit(dark.map(v => v * 1.25 * k), [-0.3, 0.6, 0.74])))); poly(c, [[t.x + r, t.y - r, z], [t.x + 0.12 * r, t.y + 0.4 * r, z - 0.03 * h], tip], css(mix(lit(dark.map(v => v * 0.8 * k), [0.7, -0.2, 0.68])))); } } }
     function rock(c, r, snow) { const q = P([r.x, r.y, r.z]), R = r.r * 60 * sc; if (snow) { c.fillStyle = 'rgba(240,246,250,.9)'; c.beginPath(); c.ellipse(q[0] - R * 0.1, q[1] - R * 0.45, R * 0.7, R * 0.3, 0, 0, TAU); c.fill(); return; } c.fillStyle = css(lit(site.biome.rock.map(v => v * 0.62), null)); c.beginPath(); c.ellipse(q[0], q[1] - R * 0.25, R, R * 0.62, 0, 0, TAU); c.fill(); c.fillStyle = css(lit(site.biome.rock, NZ)); c.beginPath(); c.ellipse(q[0] - R * 0.18, q[1] - R * 0.42, R * 0.7, R * 0.4, -0.3, 0, TAU); c.fill(); }
     // ------------------------------------------------------------------ ground cache, built in slices so that a rebuild never blocks a frame for long
-    function* buildGround(c, fc, sn, fs) {
+    function* buildGround(c, fc, sn, fs, building) {
       const B = site.biome, bd = site.bounds, hz = (x, y) => sm((-(x + y) - 6) / 34) * 0.62, tint = (k, x, y) => { const h = hz(x, y); return [lerp(k[0], lightK.sky[0], h), lerp(k[1], lightK.sky[1], h), lerp(k[2], lightK.sky[2], h)]; };
       c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = css(lit(B.grass, NZ)); c.fillRect(0, 0, CW, CH); c.lineJoin = c.lineCap = 'round'; sn.clearRect(0, 0, CW, CH); fc.clearRect(0, 0, CW, CH); fs.clearRect(0, 0, CW, CH);
       const H = site.height, step = sc < 0.2 ? 2 : 1;
@@ -79,7 +84,7 @@
       poly(c, strip(1, 0.42), css(lit(B.soil.map(v => v * 0.8), NZ))); poly(c, strip(1, 0.2), css(lit([150, 146, 132], NZ)));
       if (R.seasonalBed) { poly(c, strip(1, 0), css(lit([168, 150, 118], NZ))); poly(c, strip(0.34, 0), css(skyMix(wat))); }
       else { poly(c, strip(1, 0), css(skyMix(wat.map(v => v * 1.5 + 30)))); poly(c, strip(0.8, 0), css(skyMix(wat.map(v => v * 1.15)))); poly(c, strip(0.52, 0), css(skyMix(wat.map(v => v * 0.86)))); poly(c, strip(0.26, 0), css(skyMix(wat.map(v => v * 0.68)))); }
-      riverPath = new Path2D(); strip(R.seasonalBed ? 0.34 : 1, 0).forEach((p, i) => { const q = P(p); i ? riverPath.lineTo(q[0], q[1]) : riverPath.moveTo(q[0], q[1]); }); riverPath.closePath();
+      { const rp = new Path2D(); strip(R.seasonalBed ? 0.34 : 1, 0).forEach((p, i) => { const q = P(p); i ? rp.lineTo(q[0], q[1]) : rp.moveTo(q[0], q[1]); }); rp.closePath(); building.river = rp; }
       for (let i = 0; i < 300; i++) { const x = bd.x[0] + (bd.x[1] - bd.x[0]) * hash(i, 901), y = R.c(x) + (hash(i, 902) - 0.5) * 2 * R.half(x) * 0.95, q = P([x, y, R.surface - 0.02]); c.fillStyle = 'rgba(30,50,48,.28)'; c.beginPath(); c.ellipse(q[0], q[1], (3 + 6 * hash(i, 903)) * sc, (1.6 + 3 * hash(i, 904)) * sc, 0, 0, TAU); c.fill(); }
       for (let i = 0; i < 520; i++) { const x = bd.x[0] + (bd.x[1] - bd.x[0]) * hash(i, 911), side = i % 2 ? 1 : -1, y = R.c(x) + side * (R.half(x) + 0.04 + 0.3 * hash(i, 912)); rock(c, { x, y, z: R.surface + 0.04, r: 0.035 + 0.06 * hash(i, 913) }); if (hash(i, 914) < 0.5) rock(sn, { x, y, z: R.surface + 0.04, r: 0.05 }, true); }
       for (const r of R.rocks) rock(c, { x: r.x, y: r.y, z: R.surface, r: r.r });
@@ -152,23 +157,54 @@
       poly(c, [at(-0.05, -1, z), at(1.05, -1, z), at(1.05, 1, z), at(-0.05, 1, z)], col([78, 82, 88], NZ)); for (const s of [-1, 1]) { line(c, [at(-0.05, s, z + 0.2), at(1.05, s, z + 0.2)], css(lit([70, 90, 110], null)), Math.max(1, 2.6 * sc)); for (let t = 0; t <= 1.001; t += 0.125) line(c, [at(t, s, z), at(t, s, z + 0.2)], css(lit([70, 90, 110], null)), Math.max(1, 1.6 * sc)); } }
     // boxes that cast static shadows: [min, max, strength]
     function staticBoxes() { const F = D.fur, hall = D.depot.hall, h = D.hoist, out = [[F.body.min, [F.body.max[0], F.body.max[1], (F.wall + F.ridge) / 2], 1], [[D.plots.furnace[0] + 2.2, D.plots.furnace[1] + 1.2, 0], [D.plots.furnace[0] + 2.9, D.plots.furnace[1] + 1.9, F.stack], 1]];
-      out.push(ui.cut ? [hall.min, [hall.max[0], hall.max[1], 0.4], 0.8] : [hall.min, [hall.max[0], hall.max[1], (D.depot.wall + D.depot.ridge) / 2], 1]); out.push(ui.cut ? [h.house.min, [h.house.max[0], h.house.max[1], 0.4], 0.8] : [h.house.min, h.house.max, 1]);
+      out.push([hall.min, [hall.max[0], hall.max[1], (D.depot.wall + D.depot.ridge) / 2], 1]); out.push([h.house.min, h.house.max, 1]);
       const tc = [h.cage.x, D.YA + 0.25]; out.push([[tc[0] - 0.75, tc[1] - 0.75, 0], [tc[0] + 0.75, tc[1] + 0.75, h.deckZ + 0.08], 0.45]); out.push([[h.sheave1[0] - h.sheaveR, h.sheave1[1] - 0.05, h.sheave1[2] - h.sheaveR], [h.sheave1[0] + h.sheaveR, h.sheave2[1] + 0.05, h.sheave1[2] + h.sheaveR], 0.5].map((v, i) => i < 2 ? v : v));
       const E = D.elev; out.push([[E.x - 0.2, E.y - 0.14, 0], [E.x + 0.2, E.y + 0.14, E.zHead + 0.2], 0.7]); out.push([[D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1], 0.6]);
       const C = D.cast; out.push([[C.x - 0.4, C.y0, 0], [C.x + 0.4, C.y1, C.z], 0.55]); const T = D.table; out.push([[T.x0 - 0.3, T.y - 0.2, 0], [T.x1 + 0.3, T.y + 0.2, T.z], 0.6]);
       const Rw = D.depot.runway; for (const x of Rw.x) out.push([[x - 0.06, Rw.y[0], Rw.z - 0.12], [x + 0.06, Rw.y[1], Rw.z], 0.6]);
       for (const l of site.props.lamps) out.push([[l.x - 0.03, l.y - 0.03, 0], [l.x + 0.03, l.y + 0.03, l.h], 0.6]); const gh = site.props.gatehouse; out.push([[gh.x, gh.y, 0], [gh.x + gh.w, gh.y + gh.d, gh.h], 1]); return out; }
+    // Two caches. "home" is the whole base view at 100 %; it always exists, so there is never an uncovered frame. "detail" is the
+    // region around the camera at the next zoom level at or above the current zoom (levels x1.26), with a margin for panning; it is
+    // shown scaled DOWN, never up. Both are built in time slices; a build that no longer fits the camera is dropped and its canvases reused.
+    const LEVELS = [1.26, 1.59, 2, 2.52, 3.18], MARGIN = 0.18;
+    const mkCanvas = (w, h) => { for (let i = 0; i < pool.length; i++) if (pool[i].width === w && pool[i].height === h) return pool.splice(i, 1)[0]; pool.length = Math.min(pool.length, 4); stats.cacheAllocs++; return typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }); };
+    const release = rec => { if (rec) for (const k of ['ground', 'front', 'snow', 'frontSnow']) if (rec[k] && pool.length < 8) pool.push(rec[k]); };
+    const snowNeeded = () => env.snowCover > 0.005 || (env.precip.type === 'snow' && env.precip.rate > 0.02);
+    function contentKey() { const s = env.sun; return [CW, CH, site.seed, site.biome.name, D.stages.join(''), Math.round(s.az * 12 / Math.PI), Math.round(clamp(s.el, -0.3, 1.6) * 14), Math.round(env.cloud * 4), Math.round(env.fog * 3), env.moon.el > 0 ? Math.round(env.moon.lit * 3) : -1, snowNeeded() ? 1 : 0].join('|'); }
+    function detailCam(c, exact) { const z = exact ? c.z : LEVELS.find(l => l >= c.z - 1e-6) || LEVELS[LEVELS.length - 1], k = z / c.z, W = Math.ceil(CW * LEVELS[0] * (1 + 2 * MARGIN)), H = Math.ceil(CH * LEVELS[0] * (1 + 2 * MARGIN)), sx = base.sc * z;
+      // the viewport centre of camera c lands in the middle of the cache
+      return { z, sc: sx, ox: Math.round((W - CW * k) / 2) + (base.ox * c.z + c.tx) * k, oy: Math.round((H - CH * k) / 2) + (base.oy * c.z + c.ty) * k, W, H, exact: !!exact }; }
+    // does cache camera dc cover the viewport of camera c without being scaled up?
+    function covers(dc, c) { const k = c.z / dc.z; if (k > 1.001 || k < 1 / 1.3) return false; const x0 = dc.ox - (base.ox * c.z + c.tx) / k, y0 = dc.oy - (base.oy * c.z + c.ty) / k; return x0 >= -0.5 && y0 >= -0.5 && x0 + CW / k <= dc.W + 0.5 && y0 + CH / k <= dc.H + 0.5; }
+    function startBuild(kind, key, dc) { const snow = snowNeeded(), rec = { kind, key, cam: dc, ground: mkCanvas(dc.W, dc.H), front: mkCanvas(dc.W, dc.H), snow: snow ? mkCanvas(dc.W, dc.H) : null, frontSnow: snow ? mkCanvas(dc.W, dc.H) : null, river: null, ms: 0 }, dummy = snow ? null : (startBuild.dummy = startBuild.dummy || mkCanvas(2, 2));
+      rec.gen = buildGround(rec.ground.getContext('2d'), rec.front.getContext('2d'), (rec.snow || dummy).getContext('2d'), (rec.frontSnow || dummy).getContext('2d'), rec); pending = rec; }
+    function runBuild(sync) { const keep = [sc, ox, oy, CW, CH, shake], dc = pending.cam; sc = dc.sc; ox = dc.ox; oy = dc.oy; CW = dc.W; CH = dc.H; shake = [0, 0]; const t0 = performance.now(), budget = Q.level === 'LOW' ? 3 : 5; let done = false;
+      try { do { done = pending.gen.next().done; } while (!done && (sync || performance.now() - t0 < budget)); } finally { sc = keep[0]; ox = keep[1]; oy = keep[2]; CW = keep[3]; CH = keep[4]; shake = keep[5]; }
+      pending.ms += performance.now() - t0; if (!done) return; const rec = pending; pending = null; stats.groundBuildMs = rec.ms; stats.groundBuilds++; delete rec.gen;
+      if (rec.kind === 'home') { release(home); home = rec; groundKey = rec.key; riverPath = rec.river; } else { release(detail); detail = rec; stats.detailBuilds++; stats.detailBuildMs = rec.ms; } }
+    let lastStart = 0, zMovedAt = 0;
     function ensureGround(sync) {
-      const s = env.sun, key = [CW, CH, sc.toFixed(4), ox | 0, oy | 0, site.seed, site.biome.name, D.stages.join(''), ui.cut, Math.round(s.az * 12 / Math.PI), Math.round(clamp(s.el, -0.3, 1.6) * 14), Math.round(env.cloud * 4), Math.round(env.fog * 3), env.moon.el > 0 ? Math.round(env.moon.lit * 3) : -1].join('|');
-      if (key === groundKey && !pending) return; if (pending && pending.key !== key && !sync) { /* finish the running build first */ }
-      if (!pending || sync && pending.key !== key) { if (key === groundKey) return; const mk = () => { const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(CW, CH) : Object.assign(document.createElement('canvas'), { width: CW, height: CH }); return c; }; const a = mk(), b = mk(), c2 = mk(), d2 = mk(); pending = { key, a, b, c: c2, d: d2, gen: buildGround(a.getContext('2d'), b.getContext('2d'), c2.getContext('2d'), d2.getContext('2d')), t0: performance.now(), ms: 0 }; }
-      const t0 = performance.now(); let done = false; do { done = pending.gen.next().done; } while (!done && (sync || !ground || performance.now() - t0 < (Q.level === 'LOW' ? 3 : 5)));
-      pending.ms += performance.now() - t0; if (done) { ground = pending.a; front = pending.b; snowL = pending.c; frontSnow = pending.d; groundKey = pending.key; stats.groundBuildMs = pending.ms; stats.groundBuilds++; pending = null; }
+      const key = contentKey(), now = performance.now();
+      if (pending && (pending.key !== key || pending.cam.W !== (pending.kind === 'home' ? CW : pending.cam.W))) { release(pending); pending = null; stats.buildsDropped++; }
+      if (!home || home.key !== key) { if (!pending || pending.kind !== 'home') { if (pending) { release(pending); stats.buildsDropped++; } startBuild('home', key, { z: 1, sc: base.sc, ox: base.ox, oy: base.oy, W: CW, H: CH }); } runBuild(sync || !home); if (!sync) return; }
+      const tgt = want || cam; if (tgt.z <= 1.001 && cam.z <= 1.001) { if (pending && pending.kind === 'detail') { release(pending); pending = null; stats.buildsDropped++; } return; }
+      const good = detail && detail.key === key && covers(detail.cam, tgt.z > 1.001 ? tgt : cam);
+      if (pending && pending.kind === 'detail' && !covers(pending.cam, tgt.z > 1.001 ? tgt : cam)) { if (now - camMovedAt > 90 || sync) { release(pending); pending = null; stats.buildsDropped++; } else return; }       // a stale job is dropped once the fingers pause
+      if (!good && !pending && (now - camMovedAt > 90 || want || sync || !detail || (now - lastStart > 220 && now - zMovedAt > 90))) { lastStart = now; startBuild('detail', key, detailCam(tgt.z > 1.001 ? tgt : cam)); }       // while the camera keeps moving: during a pan at most one new copy every 220 ms; while the zoom itself is changing the existing copies are scaled and the new one waits for a pause
+      // at rest: one more copy at exactly the shown zoom, so the settled picture is drawn 1:1 without resampling
+      if (!pending && good && !want && detail.cam.z !== cam.z && cam.z > 1.001 && (now - camMovedAt > 250 || sync)) startBuild('detail', key, detailCam(cam, true));
+      if (pending) runBuild(sync);
     }
+    // draw one cached layer under the current camera: the home copy first (scaled up while a detail copy is not ready), the detail copy over it
+    function blit(c, name) { const z = cam.z, sx = shake[0], sy = shake[1], dOk = z > 1.001 && detail && home && detail.key === home.key && detail[name], full = dOk && covers(detail.cam, cam), k = dOk ? sc / detail.cam.sc : 1, dUse = dOk && k <= 1.35;
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';
+      if (home && home[name] && !(full && dUse) ) { if (z === 1 && !sx && !sy) c.drawImage(home[name], 0, 0); else c.drawImage(home[name], cam.tx + sx, cam.ty + sy, CW * z, CH * z); if (z > 1.001) stats.homeFrames++; }
+      if (dUse && (name === 'ground' || full)) { if (Math.abs(k - 1) < 1e-9) c.drawImage(detail[name], Math.round(ox - detail.cam.ox) + sx, Math.round(oy - detail.cam.oy) + sy); else c.drawImage(detail[name], ox + sx - detail.cam.ox * k, oy + sy - detail.cam.oy * k, detail.cam.W * k, detail.cam.H * k); } }
+    const livePath = path => { if (cam.z === 1 && !cam.tx && !cam.ty) return path; const q = new Path2D(); q.addPath(path, new DOMMatrix([cam.z, 0, 0, cam.z, cam.tx, cam.ty])); return q; };
     // ------------------------------------------------------------------ water, wetness, snow, cloud shadows
     function water(dt) {
       const R = site.river, bd = site.bounds, mot = ui.calm || ui.reduceMotion ? 0 : 1, t = tNow * mot, n = Q.level === 'LOW' ? 70 : Q.level === 'HIGH' ? 300 : 170, k = lightK;
-      g.save(); if (!(ui.faults && ui.faults.reflectionUnclipped)) g.clip(riverPath);
+      g.save(); if (!(ui.faults && ui.faults.reflectionUnclipped)) g.clip(livePath(riverPath));
       // reflections of the far bank trees and the bridge, broken by the current; clipped to the water
       if (Q.level !== 'LOW') { g.globalAlpha = 0.22 * (0.4 + 0.6 * (1 - env.cloud)) * (1 - 0.7 * env.dark) + 0.02; for (let i = 0; i < site.trees.length; i += 2) { const tr = site.trees[i], dd = (site.river.c(tr.x) - site.river.half(tr.x)) - tr.y; if (dd < 0 || dd > 1.6 || !onScreen([tr.x, tr.y, 0], 60)) continue; const q = P([tr.x + dd * 0.5 + 0.35, tr.y + dd + 0.35 + dd * 0.5, R.surface]); g.fillStyle = '#12281f'; g.beginPath(); g.ellipse(q[0] + 2 * sc * Math.sin(t * 1.3 + i), q[1], tr.h * 9 * sc, tr.h * 26 * sc, 0, 0, TAU); g.fill(); }
         const br = site.bridge, q0 = P([br.a[0] + 0.5, br.a[1] + 0.5, R.surface]), q1 = P([br.b[0] + 0.5, br.b[1] + 0.5, R.surface]); g.strokeStyle = '#141c22'; g.lineWidth = 26 * sc; g.beginPath(); g.moveTo(q0[0], q0[1]); for (let s = 1; s <= 6; s++) g.lineTo(lerp(q0[0], q1[0], s / 6) + 2.5 * sc * Math.sin(t * 2 + s), lerp(q0[1], q1[1], s / 6)); g.stroke(); g.globalAlpha = 1; }
@@ -198,10 +234,10 @@
       if (env.puddle > 0.03) for (const p of site.lowPoints) { const q = P([p.x, p.y, 0.02]), r = p.r * (0.35 + 0.65 * env.puddle); g.fillStyle = css(lightK.sky.map(v => v * 0.8), 0.5 * Math.min(1, env.puddle * 2)); g.beginPath(); g.ellipse(q[0], q[1], r * 80 * sc, r * 36 * sc, 0.15, 0, TAU); g.fill(); if (env.precip.rate > 0.05 && env.precip.type === 'rain') { const ph = (tNow * 2 + p.x) % 1; g.strokeStyle = 'rgba(240,246,250,.45)'; g.lineWidth = 1; g.beginPath(); g.ellipse(q[0] + (hash(Math.floor(tNow * 2 + p.x), 5) - 0.5) * r * 60 * sc, q[1], (1 + 6 * ph) * sc, (0.5 + 3 * ph) * sc, 0, 0, TAU); g.stroke(); } }
       // runoff in the drain channel while it rains
       if (env.precip.type === 'rain' && env.precip.rate > 0.2) { const ch = site.drain.channel; g.strokeStyle = 'rgba(200,220,235,.5)'; g.lineWidth = Math.max(1, 2 * sc); g.setLineDash([6 * sc, 9 * sc]); g.lineDashOffset = -tNow * 30 * sc; g.beginPath(); ch.concat([site.drain.culvert[1]]).forEach((p, i) => { const q = P([p[0], p[1], 0.01]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); g.setLineDash([]); }
-      if (env.snowCover > 0.01 && snowL) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); g.drawImage(snowL, 0, 0); g.globalAlpha = 1;
+      if (env.snowCover > 0.01 && home && home.snow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); blit(g, 'snow'); g.globalAlpha = 1;
         // local melting: bare ground returns around everything that is hot (furnace mouth, runner, hot ingots on the cooling line)
         const hot = [[D.fur.arch.x, D.fur.arch.y + 0.45, 0.75 * S.fur.heat]]; for (const it of S.items) if (it.kind === 'ingot' && it.T > 250 && it.p[2] < 1.4) hot.push([it.p[0], it.p[1], 0.45 * clamp((it.T - 250) / 500, 0, 1)]);
-        for (const h of hot) { if (h[2] < 0.08) continue; const q = P([h[0], h[1], 0]); g.save(); g.beginPath(); g.ellipse(q[0], q[1], h[2] * 70 * sc, h[2] * 36 * sc, 0, 0, TAU); g.clip(); g.drawImage(ground, 0, 0); g.restore(); } }
+        for (const h of hot) { if (h[2] < 0.08) continue; const q = P([h[0], h[1], 0]); g.save(); g.beginPath(); g.ellipse(q[0], q[1], h[2] * 70 * sc, h[2] * 36 * sc, 0, 0, TAU); g.clip(); blit(g, 'ground'); g.restore(); } }
       // cloud shadows drifting with the wind on sunny, partly cloudy days
       if (lightK.sunI > 0.25 && env.cloud > 0.12 && env.cloud < 0.85 && Q.level !== 'LOW') { for (let i = 0; i < 4; i++) { const wx = env.wind.vec[0], wy = env.wind.vec[1], ph = (hash(i, 81) * 80 + (ui.calm ? 0 : tNow) * 0.35 * Math.hypot(wx, wy)) % 80, an = Math.atan2(wy, wx), x = -20 + ph * Math.cos(an) + 30 * hash(i, 82), y = -10 + ph * Math.sin(an) + 30 * hash(i, 83), q = P([((x + 34) % 70) - 20, ((y + 30) % 60) - 20, 0]), r = (5 + 5 * hash(i, 84)) * 60 * sc, gr = g.createRadialGradient(q[0], q[1], r * 0.2, q[0], q[1], r); gr.addColorStop(0, 'rgba(10,20,36,' + (0.16 * env.cloud + 0.05).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(10,20,36,0)'); g.fillStyle = gr; g.save(); g.translate(q[0], q[1]); g.scale(1, 0.5); g.translate(-q[0], -q[1]); g.beginPath(); g.arc(q[0], q[1], r, 0, TAU); g.fill(); g.restore(); } }
     }
@@ -236,7 +272,7 @@
     const glows = []; function glow(p, r, c, a) { glows.push([p, r, c, a]); }
     function flushGlows() { g.globalCompositeOperation = 'lighter'; for (const [p, r, c, a] of glows) { const q = P(p), R = r * 60 * sc; if (q[0] < -R || q[0] > CW + R || q[1] < -R || q[1] > CH + R) continue; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.globalAlpha = a; gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; glows.length = 0; }
     const api = { g, P, DR, ui, Q, stats, lit, col, css, poly, line, sbox, prism, circle, shadow, boxPts, contact, glow, hotRGB, hopperFront, light, fit, ensureGround, water, surface, solidPen, flushGlows, shPt, NX, NY, NZ, hash, clamp, lerp, sm, TAU, ZPX, MAT, wire,
-      get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return ground; }, get front() { return front; }, get riverPath() { return riverPath; }, get frontSnow() { return frontSnow; }, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
+      get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return home && home.ground; }, get front() { return home && home.front; }, get riverPath() { return riverPath && livePath(riverPath); }, get frontSnow() { return home && home.frontSnow; }, get cam() { return cam; }, get base() { return base; }, get detail() { return detail; }, get pending() { return pending; }, blit, setCam, covers, detailCam, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
       setSim(sim) { S = sim; D = S.D; groundKey = ''; }, setShake(v) { shake = v; }, onScreen, site, env };
     return api;
   }

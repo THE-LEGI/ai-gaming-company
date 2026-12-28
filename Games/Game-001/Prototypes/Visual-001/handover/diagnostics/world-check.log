@@ -32,28 +32,28 @@ ok   workers: nobody in the vehicle lane while the carrier is on site  [0 sample
 ok   negative control workers: sliding feet are caught  [0.174 tiles]
 ok   page 320x568: runs without script error
 ok   page 320x568: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
-ok   page 320x568: picture is not black or flat  [mean 128 sd 31]
-ok   page 320x568: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":71.5,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 320x568: picture is not black or flat  [mean 128 sd 30]
+ok   page 320x568: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":97.328125,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
 ok   page 360x520: runs without script error
 ok   page 360x520: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
-ok   page 360x520: picture is not black or flat  [mean 128 sd 33]
-ok   page 360x520: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":81.5,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 360x520: picture is not black or flat  [mean 127 sd 31]
+ok   page 360x520: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
 ok   page 360x640: runs without script error
 ok   page 360x640: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
-ok   page 360x640: picture is not black or flat  [mean 128 sd 31]
-ok   page 360x640: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":81.5,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 360x640: picture is not black or flat  [mean 128 sd 30]
+ok   page 360x640: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
 ok   page 360x740: runs without script error
 ok   page 360x740: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
-ok   page 360x740: picture is not black or flat  [mean 129 sd 31]
-ok   page 360x740: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":81.5,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 360x740: picture is not black or flat  [mean 128 sd 29]
+ok   page 360x740: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
 ok   page 412x700: runs without script error
 ok   page 412x700: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
-ok   page 412x700: picture is not black or flat  [mean 128 sd 32]
-ok   page 412x700: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":94.5,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 412x700: picture is not black or flat  [mean 128 sd 30]
+ok   page 412x700: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":128,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
 ok   page 412x915: runs without script error
 ok   page 412x915: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
-ok   page 412x915: picture is not black or flat  [mean 129 sd 30]
-ok   page 412x915: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":94.5,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 412x915: picture is not black or flat  [mean 128 sd 29]
+ok   page 412x915: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":128,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
 ok   page: German first, English table switches every heading  [Time of day|Weather (test weather, not live)|Landscape|Stage|Speed|Quality|Sound|View (test shots)|Test hazard (drill only, no damage)|More|Measurements]
 ok   page: observation mode hides the controls
 ok   page: reduced motion of the system is honoured
@@ -62,17 +62,17 @@ ok   water: reflections and ripples stay inside the water outline  [0 px outside
 ok   negative control: unclipped reflection is caught  [17 px outside]
 ok   warehouse closed: nothing inside shows through roof or east wall  [11 ingots in store, crane inside, 0 px changed]
 ok   negative control: interior drawn over the walls is caught  [851 px changed]
-ok   night: the loading bay is lit and clearly brighter than the dark surroundings  [bay 54.7 surroundings 27.1]
-ok   negative control: unlit night bay is caught  [bay 32.5 surroundings 27.1]
-ok   frame time STANDARD, desktop headless: median draw under 8 ms  [{"median":2.5,"p95":3.7,"p99":5.1}]
+ok   night: the loading bay is lit and clearly brighter than the dark surroundings  [bay 56.0 surroundings 27.1]
+ok   negative control: unlit night bay is caught  [bay 33.8 surroundings 27.1]
+ok   frame time STANDARD, desktop headless: median draw under 8 ms  [{"median":2.8,"p95":4.1,"p99":5}]
 
 frame times (headless desktop Chromium, software rendering; phones are not measured here):
-  {"quality":"LOW","cpuThrottle":1,"pixels":"412x915","frames":177,"frameMs":{"median":33.3,"p95":33.4,"p99":33.5,"over33":32,"over50":1,"over100":0},"drawMs":{"median":2.5,"p95":3.5,"p99":4.4},"groundBuildMs":48,"particlesPeak":69}
-  {"quality":"LOW","cpuThrottle":4,"pixels":"412x915","frames":117,"frameMs":{"median":50,"p95":50.1,"p99":66.6,"over33":103,"over50":18,"over100":1},"drawMs":{"median":11.1,"p95":14.4,"p99":17.8},"groundBuildMs":201,"particlesPeak":59}
-  {"quality":"STANDARD","cpuThrottle":1,"pixels":"618x1373","frames":361,"frameMs":{"median":16.7,"p95":16.8,"p99":16.8,"over33":1,"over50":1,"over100":1},"drawMs":{"median":2.5,"p95":3.7,"p99":5.1},"groundBuildMs":56,"particlesPeak":65}
-  {"quality":"STANDARD","cpuThrottle":4,"pixels":"618x1373","frames":96,"frameMs":{"median":66.6,"p95":66.7,"p99":11116.2,"over33":96,"over50":80,"over100":2},"drawMs":{"median":13,"p95":18.5,"p99":388.8},"groundBuildMs":219,"particlesPeak":70}
-  {"quality":"HIGH","cpuThrottle":1,"pixels":"824x1830","frames":301,"frameMs":{"median":16.7,"p95":33.4,"p99":33.4,"over33":10,"over50":1,"over100":0},"drawMs":{"median":2.7,"p95":4.3,"p99":5.7},"groundBuildMs":47,"particlesPeak":56}
-  {"quality":"HIGH","cpuThrottle":4,"pixels":"824x1830","frames":64,"frameMs":{"median":100,"p95":100.1,"p99":550,"over33":64,"over50":64,"over100":9},"drawMs":{"median":14.3,"p95":18,"p99":444.5},"groundBuildMs":240,"particlesPeak":56}
+  {"quality":"LOW","cpuThrottle":1,"pixels":"412x915","frames":177,"frameMs":{"median":33.3,"p95":33.4,"p99":33.4,"over33":30,"over50":1,"over100":1},"drawMs":{"median":2.6,"p95":3.7,"p99":5.9},"groundBuildMs":54,"particlesPeak":63}
+  {"quality":"LOW","cpuThrottle":4,"pixels":"412x915","frames":106,"frameMs":{"median":50,"p95":66.7,"p99":116.7,"over33":106,"over50":25,"over100":2},"drawMs":{"median":12.3,"p95":19.2,"p99":46},"groundBuildMs":191,"particlesPeak":58}
+  {"quality":"STANDARD","cpuThrottle":1,"pixels":"618x1373","frames":351,"frameMs":{"median":16.7,"p95":16.7,"p99":33.4,"over33":3,"over50":1,"over100":0},"drawMs":{"median":2.8,"p95":4.1,"p99":5},"groundBuildMs":50,"particlesPeak":57}
+  {"quality":"STANDARD","cpuThrottle":4,"pixels":"618x1373","frames":90,"frameMs":{"median":66.7,"p95":83.3,"p99":449.9,"over33":90,"over50":86,"over100":1},"drawMs":{"median":13.8,"p95":18,"p99":367.6},"groundBuildMs":201,"particlesPeak":64}
+  {"quality":"HIGH","cpuThrottle":1,"pixels":"824x1830","frames":297,"frameMs":{"median":16.7,"p95":33.4,"p99":33.4,"over33":11,"over50":1,"over100":1},"drawMs":{"median":2.8,"p95":3.6,"p99":5.1},"groundBuildMs":53,"particlesPeak":49}
+  {"quality":"HIGH","cpuThrottle":4,"pixels":"824x1830","frames":60,"frameMs":{"median":100,"p95":166.7,"p99":549.9,"over33":60,"over50":60,"over100":15},"drawMs":{"median":14.2,"p95":22.3,"p99":434.5},"groundBuildMs":217,"particlesPeak":58}
 ok   harness: the four game screens load without error on in-memory storage  [{"tabs":[true,true,true,true],"mem":2} ]
 ok   harness: nothing reaches real storage  [0 keys]
 

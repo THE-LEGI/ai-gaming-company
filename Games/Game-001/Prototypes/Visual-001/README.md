@@ -74,3 +74,8 @@ node tools/handover/pack.js                             # dist/EndlessFactory-Vi
 
 Sources: `tools/handover/mech/` (design, simulation, monitor, shared drawing), `tools/handover/world/` (environment, site plan,
 workers, renderer, sound, page, harness). Nothing here touches `Development/`.
+
+## Workflow since 2026-12-28: one task at a time
+
+Rules, backlog and the active task are in `docs/`: `DEVELOPMENT_WORKFLOW.md`, `MASTER_BACKLOG.md`, `CURRENT_TASK.md`, `DESIGN_DECISIONS.md`, `QUALITY_STANDARDS.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`.
+Active: **TASK 001 — camera, zoom and inspection** (ready for review). Handover: `docs/HANDOVER_TASK_001.md`, ZIP `dist/EndlessFactory-Task-001-Camera.zip`, test `node tests/camera.check.js --report`.

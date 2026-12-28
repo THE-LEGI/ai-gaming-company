@@ -14,6 +14,9 @@
       const gr = g.createLinearGradient(0, P(at(0, z0))[1], 0, P(at(0, z0 + 0.5))[1]); gr.addColorStop(0, 'rgba(20,16,12,.25)'); gr.addColorStop(1, 'rgba(20,16,12,0)'); g.fillStyle = gr; g.beginPath(); [at(0, z0), at(1, z0), at(1, z0 + 0.5), at(0, z0 + 0.5)].forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.fill(); }
     function windowPane(a, b, u0, u1, z0, z1, n, on) { const at = (u, z) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z], pts = [at(u0, z0), at(u1, z0), at(u1, z1), at(u0, z1)]; const lightOn = on && env.dark > 0.35; poly(g, pts, lightOn ? 'rgb(255,214,140)' : col([70, 96, 112], n)); line(g, pts, col([52, 50, 48], n), Math.max(1, 1.6 * K.sc), true); line(g, [at((u0 + u1) / 2, z0), at((u0 + u1) / 2, z1)], col([52, 50, 48], n), 1); line(g, [at(u0, (z0 + z1) / 2), at(u1, (z0 + z1) / 2)], col([52, 50, 48], n), 1); if (lightOn) glow(at((u0 + u1) / 2, (z0 + z1) / 2), 0.7, 'rgb(255,200,120)', 0.25 * env.dark); }
     const snowTop = (pts, k) => { if (env.snowCover > 0.05) poly(g, pts, 'rgba(240,246,250,' + (clamp(env.snowCover * (k || 1), 0, 0.92)).toFixed(2) + ')'); };
+    // how far a building is opened for inspection: 0 exterior, 1 interior (set by the camera; a test may force it)
+    K.reveal = { mine: 0, furnace: 0, depot: 0 };
+    const rv = id => ui.forceReveal != null ? ui.forceReveal : (K.reveal[id] || 0);
     // ---------------------------------------------------------------- furnace house (closed: nothing moves inside except behind the arch)
     function furnace() { const D = K.D, S = K.S, F = D.fur, b = F.body, th = theme()[D.stages[1]], ry = (b.min[1] + b.max[1]) / 2, a = F.arch, fu = S.fur;
       sbox(g, [b.min[0] - 0.08, b.min[1] - 0.08, 0], [b.max[0] + 0.08, b.max[1] + 0.08, 0.18], [120, 116, 108]);       // plinth
@@ -45,29 +48,31 @@
         g.restore(); glow([a.x, a.y + 0.2, 0.9], 1.6 + hk, css([255, 150, 60]), 0.32 * hk * (0.5 + 0.5 * env.dark)); }
       line(g, inner, 'rgba(20,10,6,.6)', Math.max(1, 2 * K.sc)); }
     // ---------------------------------------------------------------- warehouse: interior, walls, roof or cut-away
-    function hallBack() { const D = K.D, h = D.depot.hall, th = theme()[D.stages[2]], w = D.depot.wall, cut = ui.cut;
+    function hallBack() { const D = K.D, h = D.depot.hall, th = theme()[D.stages[2]], w = D.depot.wall;
       poly(g, [[h.min[0], h.min[1], 0.03], [h.max[0], h.min[1], 0.03], [h.max[0], h.max[1], 0.03], [h.min[0], h.max[1], 0.03]], col([146, 146, 140], NZ));       // floor slab through the whole depth
       const gy = D.depot.grid; for (let i = 0; i <= gy.nx; i++) line(g, [[gy.o[0] + (i - 0.5) * gy.dx, gy.o[1] + 0.3, 0.032], [gy.o[0] + (i - 0.5) * gy.dx, gy.o[1] + (gy.ny - 0.5) * gy.dy, 0.032]], col([190, 160, 60], NZ, 0.5), Math.max(1, 1.4 * K.sc));       // stock lanes
       wallFace([h.min[0], h.min[1]], [h.max[0], h.min[1]], 0.03, w, th.wall.map(v => v * 0.78), NY, D.stages[2] < 1 ? 'board' : 'brick'); wallFace([h.min[0], h.min[1]], [h.min[0], h.max[1]], 0.03, w, th.wall.map(v => v * 0.7), NX, D.stages[2] < 1 ? 'board' : 'brick');       // inner faces of the two far walls
       for (const u of [0.2, 0.5, 0.8]) windowPane([h.min[0], h.min[1]], [h.max[0], h.min[1]], u - 0.07, u + 0.07, w - 0.75, w - 0.25, NY, false);
       for (const yy of [h.min[1] + 0.9, h.min[1] + 2.4, h.min[1] + 3.9]) { sbox(g, [h.min[0] + 0.02, yy - 0.07, 0.03], [h.min[0] + 0.16, yy + 0.07, w], [70, 84, 100]); sbox(g, [h.min[0], yy - 0.12, 0.03], [h.min[0] + 0.24, yy + 0.12, 0.1], [150, 148, 140]); }       // columns on footings
-      if (!cut) return; }
-    function hallFront() { const D = K.D, h = D.depot.hall, th = theme()[D.stages[2]], w = D.depot.wall, cut = ui.cut, rx = (h.min[0] + h.max[0]) / 2, kind = D.stages[2] < 1 ? 'board' : 'brick';
-      if (cut) {       // cut-away: the near walls end in a drawn cut at knee height, the roof is lifted off
+      }
+    function hallFront() { const D = K.D, h = D.depot.hall, th = theme()[D.stages[2]], w = D.depot.wall, r = rv('depot'), rx = (h.min[0] + h.max[0]) / 2, kind = D.stages[2] < 1 ? 'board' : 'brick';
+      if (r > 0) {       // inspection: the near walls end in a drawn cut at knee height; the roof and near walls fade over them
         sbox(g, [h.max[0] - 0.12, h.min[1], 0.03], [h.max[0], h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); sbox(g, [h.min[0], h.max[1] - 0.12, 0.03], [h.min[0] + 0.9, h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); sbox(g, [h.max[0] - 0.9, h.max[1] - 0.12, 0.03], [h.max[0], h.max[1], 0.34], th.wall, { top: [226, 214, 196] });
-        return; }
+        if (r >= 1) return; }
+      g.globalAlpha = 1 - r;
       wallFace([h.max[0], h.min[1]], [h.max[0], h.max[1]], 0.03, w, th.wall, NX, kind); for (const u of [0.18, 0.42, 0.66]) windowPane([h.max[0], h.min[1]], [h.max[0], h.max[1]], u - 0.06, u + 0.06, w - 0.75, w - 0.25, NX, K.S.crane.ph !== 'idle');
       poly(g, [[h.max[0], lerp(h.min[1], h.max[1], 0.84), 0.03], [h.max[0], lerp(h.min[1], h.max[1], 0.94), 0.03], [h.max[0], lerp(h.min[1], h.max[1], 0.94), 1.0], [h.max[0], lerp(h.min[1], h.max[1], 0.84), 1.0]], col(th.trim, NX));       // service door
       // open crane portal in the gable: only the frame and the gable triangle are solid
       poly(g, [[h.min[0], h.max[1], w - 0.25], [h.max[0], h.max[1], w - 0.25], [h.max[0], h.max[1], w], [rx, h.max[1], D.depot.ridge], [h.min[0], h.max[1], w]], col(th.wall.map(v => v * 0.96), NY)); for (const x of [h.min[0], h.max[0] - 0.14]) sbox(g, [x, h.max[1] - 0.14, 0.03], [x + 0.14, h.max[1], w - 0.25], [70, 84, 100]);
       const e = 0.12, sl = Math.atan2(D.depot.ridge - w, rx - h.min[0]), r1 = [[h.min[0] - e, h.min[1] - e, w - 0.03], [h.min[0] - e, h.max[1] + e, w - 0.03], [rx, h.max[1] + e, D.depot.ridge], [rx, h.min[1] - e, D.depot.ridge]], r2 = [[h.max[0] + e, h.min[1] - e, w - 0.03], [h.max[0] + e, h.max[1] + e, w - 0.03], [rx, h.max[1] + e, D.depot.ridge], [rx, h.min[1] - e, D.depot.ridge]];
-      poly(g, r1, col(th.roof, [-Math.sin(sl), 0, Math.cos(sl)])); poly(g, r2, col(th.roof, [Math.sin(sl), 0, Math.cos(sl)])); snowTop(r1, 1); snowTop(r2, 1); line(g, [[rx, h.min[1] - e, D.depot.ridge], [rx, h.max[1] + e, D.depot.ridge]], col(th.roof.map(v => v * 0.7), NZ), Math.max(1, 3 * K.sc)); }
+      poly(g, r1, col(th.roof, [-Math.sin(sl), 0, Math.cos(sl)])); poly(g, r2, col(th.roof, [Math.sin(sl), 0, Math.cos(sl)])); snowTop(r1, 1); snowTop(r2, 1); line(g, [[rx, h.min[1] - e, D.depot.ridge], [rx, h.max[1] + e, D.depot.ridge]], col(th.roof.map(v => v * 0.7), NZ), Math.max(1, 3 * K.sc)); g.globalAlpha = 1; }
     // ---------------------------------------------------------------- mine: engine house, shaft collar with gates, service platform
-    function mineHouse(frontPass) { const D = K.D, hs = D.hoist.house, th = theme()[D.stages[0]], cut = ui.cut, kind = D.stages[0] < 2 ? 'board' : 'brick';
-      if (!frontPass) { sbox(g, [hs.min[0] - 0.06, hs.min[1] - 0.06, 0], [hs.max[0] + 0.06, hs.max[1] + 0.06, 0.08], [150, 148, 140]); wallFace([hs.min[0], hs.min[1]], [hs.max[0], hs.min[1]], 0.08, cut ? hs.max[2] * 0.8 : hs.max[2], th.wall.map(v => v * 0.76), NY, kind); wallFace([hs.min[0], hs.min[1]], [hs.min[0], hs.max[1]], 0.08, cut ? hs.max[2] * 0.8 : hs.max[2], th.wall.map(v => v * 0.68), NX, kind); return; }
-      if (cut) { sbox(g, [hs.max[0] - 0.08, hs.min[1], 0.08], [hs.max[0], hs.max[1], 0.3], th.wall, { top: [226, 214, 196] }); sbox(g, [hs.min[0], hs.max[1] - 0.08, 0.08], [hs.max[0], hs.max[1], 0.3], th.wall, { top: [226, 214, 196] }); return; }
+    function mineHouse(frontPass) { const D = K.D, hs = D.hoist.house, th = theme()[D.stages[0]], r = rv('mine'), kind = D.stages[0] < 2 ? 'board' : 'brick';
+      if (!frontPass) { sbox(g, [hs.min[0] - 0.06, hs.min[1] - 0.06, 0], [hs.max[0] + 0.06, hs.max[1] + 0.06, 0.08], [150, 148, 140]); wallFace([hs.min[0], hs.min[1]], [hs.max[0], hs.min[1]], 0.08, hs.max[2], th.wall.map(v => v * 0.76), NY, kind); wallFace([hs.min[0], hs.min[1]], [hs.min[0], hs.max[1]], 0.08, hs.max[2], th.wall.map(v => v * 0.68), NX, kind); return; }
+      if (r > 0) { sbox(g, [hs.max[0] - 0.08, hs.min[1], 0.08], [hs.max[0], hs.max[1], 0.3], th.wall, { top: [226, 214, 196] }); sbox(g, [hs.min[0], hs.max[1] - 0.08, 0.08], [hs.max[0], hs.max[1], 0.3], th.wall, { top: [226, 214, 196] }); if (r >= 1) return; }
+      g.globalAlpha = 1 - r;
       wallFace([hs.max[0], hs.min[1]], [hs.max[0], hs.max[1]], 0.08, hs.max[2], th.wall, NX, kind); wallFace([hs.min[0], hs.max[1]], [hs.max[0], hs.max[1]], 0.08, hs.max[2], th.wall.map(v => v * 0.96), NY, kind); windowPane([hs.max[0], hs.min[1]], [hs.max[0], hs.max[1]], 0.15, 0.3, 0.55, 1.0, NX, Math.abs(K.S.mine.zV) > 0.05);
-      const top = [[hs.min[0] - 0.08, hs.min[1] - 0.08, hs.max[2]], [hs.max[0] + 0.08, hs.min[1] - 0.08, hs.max[2] + 0.18], [hs.max[0] + 0.08, hs.max[1] + 0.08, hs.max[2] + 0.18], [hs.min[0] - 0.08, hs.max[1] + 0.08, hs.max[2]]]; poly(g, top, col(th.roof, [-0.2, 0, 0.98])); snowTop(top, 1); }
+      const top = [[hs.min[0] - 0.08, hs.min[1] - 0.08, hs.max[2]], [hs.max[0] + 0.08, hs.min[1] - 0.08, hs.max[2] + 0.18], [hs.max[0] + 0.08, hs.max[1] + 0.08, hs.max[2] + 0.18], [hs.min[0] - 0.08, hs.max[1] + 0.08, hs.max[2]]]; poly(g, top, col(th.roof, [-0.2, 0, 0.98])); snowTop(top, 1); g.globalAlpha = 1; }
     function shaftCollar() { const D = K.D, Cg = D.hoist.cage, y = D.YA, cw = D.hoist.counter.y, st = [58, 92, 122];
       poly(g, [[Cg.x - 0.4, y - 0.4, 0.01], [Cg.x + 0.4, y - 0.4, 0.01], [Cg.x + 0.4, cw + 0.2, 0.01], [Cg.x - 0.4, cw + 0.2, 0.01]], '#07090b');       // the shaft itself
       sbox(g, [Cg.x - 0.52, y - 0.52, 0], [Cg.x - 0.4, cw + 0.32, 0.14], [150, 148, 140]); sbox(g, [Cg.x - 0.52, y - 0.52, 0], [Cg.x + 0.52, y - 0.4, 0.14], [150, 148, 140]);       // far sides of the concrete collar
@@ -175,11 +180,53 @@
     function lampWash() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; const pts = site.props.lamps.map(l => [l.x + 0.22, l.y + 0.22, 0.7, 1.9]).concat(workLights().map(w => [w[0], w[1], 0.8, 2.6]));
       for (const l of pts) { const q = P([l[0], l[1], l[2]]), R = l[3] * 60 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,214,150,' + (0.2 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
       for (const w of workLights()) { DR.pen.disc(w, 0.03, 'rgb(255,236,190)'); } }
+    // ---------------------------------------------------------------- selection from the projected geometry
+    // Every building is a list of convex pieces (roof planes, visible walls, attached machines, footprint). A screen point selects the
+    // nearest piece that contains it; ground without a piece is classified as road, water, vegetation or terrain. No distance-to-centre rule.
+    const hullOf = pts => { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o_, a, b) => (a[0] - o_[0]) * (b[1] - o_[1]) - (a[1] - o_[1]) * (b[0] - o_[0]), lo = [], up = []; for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
+    const inside = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    function pieces() { const D = K.D, out = [], add = (id, part, pts, lift) => out.push({ id, part, pts, depth: Math.max.apply(null, pts.map(p => p[0] + p[1])) + (lift || 0) }), box = (id, part, a, b) => add(id, part, boxPts(a, b).map((p, i) => i < 4 ? [p[0], p[1], a[2]] : p)), quad = (id, part, pts, lift) => add(id, part, pts, lift);
+      const F = D.fur, fb = F.body, fy = (fb.min[1] + fb.max[1]) / 2, hall = D.depot.hall, w = D.depot.wall, hx = (hall.min[0] + hall.max[0]) / 2, H = D.hoist, hs = H.house, Cg = H.cage, Rw = D.depot.runway, T = D.truck, E = D.elev, Cs = D.cast, Tb = D.table;
+      // footprints (ground level, behind everything that stands on them)
+      quad('mine', 'footprint', [[hs.min[0] - 0.3, D.YA - 1.0, 0], [D.hopM.c[0] + 0.8, D.YA - 1.0, 0], [D.hopM.c[0] + 0.8, hs.max[1] + 0.3, 0], [hs.min[0] - 0.3, hs.max[1] + 0.3, 0]], -100);
+      quad('furnace', 'footprint', [[fb.min[0], fb.min[1], 0], [fb.max[0], fb.min[1], 0], [fb.max[0], fb.max[1], 0], [fb.min[0], fb.max[1], 0]], -100); quad('furnace', 'footprint', [[Cs.x - 0.6, fb.max[1], 0], [Cs.x + 0.6, fb.max[1], 0], [Cs.x + 0.6, Cs.y1 + 0.3, 0], [Cs.x - 0.6, Cs.y1 + 0.3, 0]], -100);
+      quad('depot', 'footprint', [[hall.min[0], hall.min[1], 0], [hall.max[0], hall.min[1], 0], [hall.max[0], hall.max[1], 0], [hall.min[0], hall.max[1], 0]], -100); quad('depot', 'apron', [[Rw.x[0] - 0.3, hall.max[1], 0], [Rw.x[1] + 0.3, hall.max[1], 0], [Rw.x[1] + 0.3, Rw.y[1] + 0.2, 0], [Rw.x[0] - 0.3, Rw.y[1] + 0.2, 0]], -100);
+      // mine: engine house, headframe with deck and sheaves, ram platform, hopper, tippler
+      box('mine', 'wall', [hs.min[0], hs.min[1], 0], hs.max); quad('mine', 'roof', [[hs.min[0], hs.min[1], hs.max[2]], [hs.max[0], hs.min[1], hs.max[2] + 0.18], [hs.max[0], hs.max[1], hs.max[2] + 0.18], [hs.min[0], hs.max[1], hs.max[2]]], 0.01);
+      box('mine', 'structure', [Cg.x - 0.75, D.YA - 0.5, 0], [Cg.x + 0.75, H.counter.y + 0.5, H.deckZ + 0.08]); box('mine', 'structure', [H.sheave1[0] - H.sheaveR, H.sheave1[1] - 0.06, H.sheave1[2] - H.sheaveR], [H.sheave1[0] + H.sheaveR, H.sheave2[1] + 0.06, H.sheave1[2] + H.sheaveR]);
+      box('mine', 'machine', [D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1]); box('mine', 'machine', [Cg.x + 0.4, D.YA - 0.3, Cg.zBank - 0.3], [D.tip.pivot[0] + 0.3, D.YA + 0.3, Cg.zBank + 0.5]);
+      box('mine', 'conveyor', [D.hopM.c[0], D.YA - 0.25, 0.2], [D.hopF.c[0] - D.hopF.h1, D.YA + 0.25, 1.1]);
+      // furnace: roof planes, the two visible walls, chimney, arch, feed (charging hopper, elevator), casting line
+      quad('furnace', 'roof', [[fb.min[0], fb.min[1], F.wall], [fb.max[0], fb.min[1], F.wall], [fb.max[0], fy, F.ridge], [fb.min[0], fy, F.ridge]], 0.01); quad('furnace', 'roof', [[fb.min[0], fb.max[1], F.wall], [fb.max[0], fb.max[1], F.wall], [fb.max[0], fy, F.ridge], [fb.min[0], fy, F.ridge]], 0.02);
+      quad('furnace', 'wall', [[fb.max[0], fb.min[1], 0], [fb.max[0], fb.max[1], 0], [fb.max[0], fb.max[1], F.wall], [fb.max[0], fy, F.ridge], [fb.max[0], fb.min[1], F.wall]]); quad('furnace', 'wall', [[fb.min[0], fb.max[1], 0], [fb.max[0], fb.max[1], 0], [fb.max[0], fb.max[1], F.wall], [fb.min[0], fb.max[1], F.wall]]);
+      { const cx = D.plots.furnace[0] + 2.55, cy = D.plots.furnace[1] + 1.55; box('furnace', 'structure', [cx - 0.4, cy - 0.4, F.wall], [cx + 0.4, cy + 0.4, F.stack]); }
+      box('furnace', 'machine', [E.x - 0.22, E.y - 0.16, 0], [E.x + 0.22, E.y + 0.16, E.zHead + 0.25]); box('furnace', 'machine', [D.hopF.c[0] - D.hopF.h1, D.YA - D.hopF.h1, 0], [D.hopF.c[0] + D.hopF.h1, D.YA + D.hopF.h1, D.hopF.z1]);
+      box('furnace', 'machine', [Cs.x - 0.45, Cs.y0 - 0.2, 0], [Cs.x + 0.45, Cs.y1 + 0.2, Cs.z + 0.25]);
+      // warehouse: roof planes, east wall, south gable, runway over the loading apron, roller table
+      quad('depot', 'roof', [[hall.min[0], hall.min[1], w], [hall.min[0], hall.max[1], w], [hx, hall.max[1], D.depot.ridge], [hx, hall.min[1], D.depot.ridge]], 0.01); quad('depot', 'roof', [[hall.max[0], hall.min[1], w], [hall.max[0], hall.max[1], w], [hx, hall.max[1], D.depot.ridge], [hx, hall.min[1], D.depot.ridge]], 0.02);
+      quad('depot', 'wall', [[hall.max[0], hall.min[1], 0], [hall.max[0], hall.max[1], 0], [hall.max[0], hall.max[1], w], [hall.max[0], hall.min[1], w]]); quad('depot', 'wall', [[hall.min[0], hall.max[1], 0], [hall.max[0], hall.max[1], 0], [hall.max[0], hall.max[1], w], [hx, hall.max[1], D.depot.ridge], [hall.min[0], hall.max[1], w]]);
+      for (const x of Rw.x) box('depot', 'structure', [x - 0.08, hall.max[1], 0], [x + 0.08, Rw.y[1] + 0.1, Rw.z + 0.1]); box('depot', 'machine', [Tb.x0 - 0.2, Tb.y - 0.25, 0], [Tb.x1 + 0.2, Tb.y + 0.25, Tb.z + 0.15]);
+      return out; }
+    const groundAt = (sx, sy) => { const X = (sx - P([0, 0, 0])[0]) / (60 * K.sc), Y = (sy - P([0, 0, 0])[1]) / (30 * K.sc); return [(X + Y) / 2, (Y - X) / 2]; };
+    // pick(sx, sy): what lies under a canvas point. buildingsOnly skips the ground classification (used for the view centre every frame).
+    function pick(sx, sy, buildingsOnly) { let best = null; for (const pc of pieces()) { if (best && pc.depth <= best.depth) continue; if (inside(hullOf(pc.pts.map(P)), sx, sy)) best = pc; }
+      if (best) return { kind: 'building', id: best.id, part: best.part }; if (buildingsOnly) return { kind: 'none' };
+      const w = groundAt(sx, sy), T = K.D.truck, br = site.bridge;
+      for (const t of site.trees) { if (Math.abs(t.x - w[0]) > 2.5 || Math.abs(t.y - w[1]) > 2.5) continue; const a = P([t.x, t.y, t.z]), hgt = t.h * ZPX * K.sc, hw = t.h * 0.24 * 60 * K.sc; if (sy <= a[1] && sy >= a[1] - hgt && Math.abs(sx - a[0]) <= hw * (1 - (a[1] - sy) / hgt * 0.8)) return { kind: 'vegetation', world: w }; }
+      const onBridge = Math.abs(w[0] - br.a[0]) < br.w / 2 + 0.1 && w[1] < br.a[1] + 0.3 && w[1] > br.b[1] - 0.3;
+      if (onBridge || Math.abs(w[1] - T.mainY) < 0.8 || (w[0] > T.bay[0] - T.blend && w[0] < T.bay[1] + T.blend && w[1] < T.mainY && w[1] > T.y - 0.7)) return { kind: 'road', world: w };
+      for (const r of site.roads) for (let i = 1; i < r.pts.length; i++) { const a = r.pts[i - 1], b = r.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], q = clamp(((w[0] - a[0]) * dx + (w[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); if (Math.hypot(w[0] - a[0] - q * dx, w[1] - a[1] - q * dy) < r.w / 2) return { kind: 'road', world: w }; }
+      if (site.inRiver(w[0], w[1], 0)) return { kind: 'water', world: w };
+      return { kind: 'terrain', world: w }; }
+    // where the camera goes for a building: a point of the 100 % picture and a zoom that shows it whole
+    function focusOf(id) { const pts = []; for (const pc of pieces()) if (pc.id === id && pc.part !== 'conveyor') for (const p of pc.pts) pts.push(P(p)); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), c = K.cam;
+      const b = [((x0 + x1) / 2 - c.tx) / c.z, ((y0 + y1) / 2 - c.ty) / c.z], fit = Math.min(K.CW / ((x1 - x0) / c.z), K.CH * 0.8 / ((y1 - y0) / c.z)) * 0.92; return { b, z: clamp(fit, 1.9, 3) }; }
+    Object.assign(K, { pick, pieces, focusOf, groundAt, hullOf });
     // ---------------------------------------------------------------- the frame
     K.lampPools = [];
     function draw(dtReal) {
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.drawImage(K.ground, 0, 0); K.water(dtReal); K.surface(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { g.drawImage(K.front, 0, 0); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); g.drawImage(K.frontSnow, 0, 0); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); K.water(dtReal); K.surface(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
       DR.bind(S, K.sc); K.solidPen();
       const items = S.items.filter(i => i.owner !== 'truck').sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
       const tr = S.truck, cr = S.crane, lamps = site.props.lamps.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
@@ -190,17 +237,17 @@
       DR.drawBelt(); drawItems(i => i.owner === 'belt' || i.owner === 'hopF' || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A')); hopperFront(D.hopF);
       furnace(); DR.drawFurnace(); drawItems(i => i.kind === 'ore' && (i.owner === 'boot' || i.owner === 'bucket' || (i.owner === 'flight' && i.plane !== 'A')));
       hallBack(); runway(false); DR.drawDepot(false); drawItems(i => i.owner === 'store');
-      const inHall = cr.y < D.depot.hall.max[1] - 0.2; if (inHall && !ui.cut) { DR.drawDepot(true); drawItems(i => i.owner === 'tong'); runway(true); }
+      const inHall = cr.y < D.depot.hall.max[1] - 0.2; if (inHall) { DR.drawDepot(true); drawItems(i => i.owner === 'tong'); runway(true); }
       hallFront(); if (RF().interiorThroughWall) { drawItems(i => i.owner === 'store'); DR.drawDepot(true); }
       DR.drawCaster(); drawItems(i => i.kind === 'ingot' && (i.owner === 'mould' || i.owner === 'flight' || i.owner === 'table'));
       for (const w of (K.people ? K.people.list : []).filter(w => w.pos[1] < 9.6)) person(w);
       for (const l of lamps) if (l.y >= 3) lamp(l);
       bayProps();
       if (tr.state !== 'away' && tr.pose().B[1] < D.truck.y + 0.5) { DR.bind(S, K.sc); truck(); }
-      if (!(inHall && !ui.cut)) { DR.drawDepot(true); drawItems(i => i.owner === 'tong'); runway(true); }
+      if (!inHall) { DR.drawDepot(true); drawItems(i => i.owner === 'tong'); runway(true); }
       if (tr.state !== 'away' && tr.pose().B[1] >= D.truck.y + 0.5) truck();
       for (const w of (K.people ? K.people.list : []).filter(w => w.pos[1] >= 9.6)) person(w);
-      if (K.front) { g.drawImage(K.front, 0, 0); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); g.drawImage(K.frontSnow, 0, 0); g.globalAlpha = 1; } }
+      if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } }
       lampWash(); drawParts(); K.flushGlows(); precipitation(); fogAndGrade();
       if (env.hazard.type && env.hazard.phase === 'event' && env.hazard.type !== 'earthquake' && !ui.reduceMotion) { g.strokeStyle = 'rgba(200,190,170,.35)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 40; i++) { const x = ((hash(i, 91) * K.CW + K.tNow * 900) % K.CW), y = hash(i, 92) * K.CH; g.moveTo(x, y); g.lineTo(x + 30, y + 4); } g.stroke(); }
       if (ui.diag) { K.DR.pen.L = K.wire.L; }       // (diagnostic overlays of the blueprint stay in test mode)

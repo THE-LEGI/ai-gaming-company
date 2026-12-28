@@ -1,0 +1,99 @@
+ok   controller: slow pinch keeps the point under the fingers  [1.8e-13 px]
+ok   controller: rapid pinch (3 events) ends at the same zoom and keeps the point  [3.12]
+ok   controller: zoom never leaves 100-300 % after the fingers lift  [3.00]
+ok   controller: pinching in ends at exactly 100 % with no offset
+ok   controller: panning stops at the edge and follows at once when the finger turns back  [-40.00]
+ok   controller: a third finger is ignored and changes nothing
+ok   controller: when one of two fingers lifts the picture does not jump
+ok   controller: the remaining finger pans on
+ok   controller: a cancelled gesture leaves a valid camera and no finger
+ok   controller: two quick taps at one place are a double tap
+ok   controller: two taps far apart are not a double tap
+ok   controller: a finger that moves less than the slop is still a tap and does not pan  [4]
+ok   controller: finger tremor of ±1.2 % at 150 %, 162 % and 175 % causes no flicker between modes  [0 mode changes in 1200 frames]
+ok   controller: the transition value itself does not oscillate under tremor  [0]
+ok   controller: 100-149 % exterior, 150-175 % gradual, above 175 % interior  [0.00 0.00 0.00 0.35 0.90 1.00 1.00 1.00]
+ok   controller: exterior comes back gradually when zooming out  [1.00 1.00 1.00 0.59 0.00 0.00]
+ok   controller: reduced motion - button zoom is immediate
+ok   controller: reduced motion - one cut instead of a fade, with a dead band (open at 165 %, close at 155 %)
+ok   selection stage 1: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 245 ground points]
+ok   stage 1: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 2: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 245 ground points]
+ok   stage 2: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 3: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 243 ground points]
+ok   selection: where buildings overlap on screen the nearer one is selected  [117 overlapping points]
+ok   selection negative control: a nearest-centre rule would select a building at 330 of 400 sampled points without one; the geometry rule selects none
+ok   double tap on water, open ground and road opens no building and does not move the camera
+ok   selection near the screen edges at 300 %  [12 of 12 edge positions reachable, all correct]
+ok   stage 3: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 4: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 240 ground points]
+ok   stage 4: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 5: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 239 ground points]
+ok   stage 5: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   touch: slow pinch over the warehouse zooms in and keeps the world point under the fingers  [250.00 %, error 0.000 px]
+ok   touch: no dark or missing frame during the slow pinch  [0.00 %]
+ok   touch: the pinch over the warehouse opens the warehouse and no other building  [{"mine":0,"furnace":0,"depot":1}]
+ok   sharpness: after the gesture the ground comes from a copy rendered at or above the shown zoom (never enlarged)  [cache scale / zoom = 1.00]
+ok   zoom into open ground while a building is in the middle of the screen: no building is selected or opened  [under fingers: terrain, middle of screen at start: terrain, zoom 191.67 %, 192 % · Übersicht]
+ok   then panning a building into the middle selects it (deliberate choice), matching the geometry under the middle  [middle: depot, selected: depot]
+ok   touch: one finger pans while zoomed, 1:1 with the finger (the first step only arms the pan, so nothing jumps)  [72.00 / 54.00]
+ok   touch: panning at 300 % stops at the site boundary, the picture always fills the screen  [tx 0 ty 0]
+ok   touch: rapid pinch (4 events) reaches the maximum cleanly, no dark frame  [313.96 %, dark 0.00 %]
+ok   touch: an over-pinch settles back to exactly 300 %
+ok   touch: six zoom cycles with direction changes inside one gesture end at 100 % with no offset  [peak 306.19 %]
+ok   touch: no dark frame in the cycles; exterior fully restored  [0.00 %]
+ok   cache: repeated zoom cycles reuse their canvases (bounded allocation, stale builds dropped)  [0 new canvases, 11 detail builds, 2 dropped]
+ok   touch: an accidental third finger neither jumps nor stops the pinch  [1.67 1.67 2.00]
+ok   touch: a cancelled gesture (system interruption) leaves a usable camera
+ok   touch: the next gesture after an interruption works normally
+ok   background during a pinch: the gesture ends, the zoom is kept, the page goes on after return  [183.33 %]
+ok   double tap on the warehouse roof focuses the warehouse  [190 % · Lager · Innenansicht]
+ok   double tap again returns to the camera from before  [100 % · Übersicht]
+ok   rapid switching between buildings ends on the last one, all others closed  [{"mine":0,"furnace":0,"depot":1}]
+ok   gestures that end on the menu or zoom buttons press nothing  [bar clicks 0]
+ok   buttons: plus, minus and reset work, stop at 100 % and 300 %  [1.30 3.00 2.31 1.00]
+ok   buttons: real buttons with a spoken name, at least 48 px  [Vergrößern | Verkleinern | Kamera zurücksetzen]
+ok   keyboard: + - 0 zoom and reset
+ok   status line names zoom and mode for screen readers  [status/polite/100 % · Übersicht]
+ok   real-touch block: no page error
+ok   picture: at 145 % the warehouse roof is closed, at 162 % it is part-way, at 190 % the interior shows  [roof colour 100,112,142 / 110,97,110 / 128,81,71]
+ok   picture: zooming out restores exactly the exterior  [100,112,142]
+ok   picture: only the selected building opens - the furnace roof next to the open warehouse is unchanged  [85,96,124 / 85,96,124 target depot]
+ok   negative control: forcing all buildings open changes the engine-house roof probe (the probe can see an opened roof)  [76,87,113 / 161,120,100]
+ok   transition block: no page error, simulation never set up again
+ok   production: 68 s through a complete truck loading with constant camera work is identical, second by second, to a run without it  [states seen: away in stand out]
+ok   production: nothing lost or duplicated - one sale booking, mass balance equal, simulation set up once  [sold 0 -> 8 in 1 booking(s), mass 184]
+ok   zoomed during truck loading, ore discharge and casting  [seconds zoomed: loading 21, discharge 38, casting 52 (owners store table mould bucket flight hopF belt hopM)]
+ok   production run: no dark frame, no page error  [0.00 %]
+ok   zoom in rain: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in snow: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in night: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in cloudy night: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in fog: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   reduced motion: camera moves and the roof change are immediate (no animation, no fade)  [1,0]
+ok   screen 320×568: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 360×520: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 360×640: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 360×740: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 412×700: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 412×915: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   rotation portrait → landscape → portrait: zoom, target and the ground point in the middle are kept  [centre moved 0.00 / 0.00 tiles]
+ok   quality change while inspecting keeps zoom, target and place  [quality HIGH]
+ok   frame time STANDARD, no throttle: 100 % view not slower than before the change (median within 1 ms)  [before 16.7/16.8/16.8 ms, after 16.7/16.8/16.8 ms (median/p95/p99)]
+ok   frame time STANDARD, no throttle: continuous pinch and pan stay at display rate in the median, 99 % of frames within 3 display frames (50 ms)  [pinch 16.7/33.4/50.0, pan 16.7/33.3/49.9, interior 16.7/16.8/16.8]
+ok   cache during 4 s of continuous pinch: canvases are reused  [detail builds 1, dropped 0, canvases allocated 5, last detail build 37.8 ms]
+
+camera checks passed (84 checks)
+
+## Frame times (headless desktop Chromium 412×915 @1.5, software timing; NOT a phone)
+
+median / p95 / p99 frame interval in ms · median draw time in ms
+
+| quality | CPU | before (005, fixed camera) | after 100 % | after continuous pinch 100↔300 % | after pan at 300 % | after interior 240 % |
+|---|---|---|---|---|---|---|
+| LOW | full | 33.3 / 33.4 / 33.4 · 2.5 | 33.3 / 33.4 / 33.4 · 2.5 | 33.3 / 33.4 / 33.4 · 3.0 | 33.3 / 33.4 / 33.4 · 3.1 | 33.3 / 33.4 / 33.4 · 3.0 |
+| STANDARD | full | 16.7 / 16.8 / 16.8 · 2.7 | 16.7 / 16.8 / 16.8 · 2.7 | 16.7 / 33.4 / 50.0 · 2.7 | 16.7 / 33.3 / 49.9 · 2.9 | 16.7 / 16.8 / 16.8 · 2.6 |
+| HIGH | full | 16.7 / 16.7 / 16.8 · 2.8 | 16.7 / 16.8 / 16.8 · 2.9 | 16.7 / 33.4 / 50.0 · 2.9 | 16.7 / 33.4 / 50.0 · 3.5 | 16.7 / 33.3 / 33.4 · 3.7 |
+| LOW | 4× slower | 50.0 / 66.7 / 83.3 · 11.5 | 50.0 / 83.3 / 83.4 · 12.9 | 66.7 / 100.0 / 116.7 · 13.1 | 50.0 / 66.7 / 83.3 · 11.9 | 50.0 / 66.7 / 83.4 · 13.1 |
+| STANDARD | 4× slower | 50.0 / 66.6 / 83.3 · 12.2 | 50.1 / 100.0 / 116.6 · 13.5 | 83.3 / 116.7 / 133.3 · 14.6 | 66.7 / 100.1 / 116.6 · 13.8 | 66.7 / 116.7 / 133.3 · 14.0 |
+| HIGH | 4× slower | 50.0 / 83.3 / 100.0 · 12.2 | 50.0 / 66.6 / 66.7 · 12.3 | 83.3 / 100.0 / 100.0 · 13.7 | 66.6 / 116.7 / 150.0 · 13.8 | 83.3 / 133.3 / 183.4 · 15.4 |
