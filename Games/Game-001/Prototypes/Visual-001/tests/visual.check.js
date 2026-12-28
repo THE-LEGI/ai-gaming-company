@@ -8,7 +8,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path'), fs = require('node:fs');
 const { chromium } = require('playwright');
-const file = path.join(__dirname, '../dist/EndlessFactory-Visual-001.html'), url = 'file://' + file, shots = path.join(__dirname, '../docs/screenshots/v2');
+const file = path.join(__dirname, '../dist/EndlessFactory-Visual-001.html'), url = 'file://' + file, shots = path.join(__dirname, '../docs/screenshots/v3');
 const want = new Set(process.argv.slice(2));
 const SIZES = [[320, 568], [360, 640], [360, 740], [412, 915], [412, 700], [360, 520]];   // the last two: a browser with its bars showing
 (async () => {
@@ -47,7 +47,7 @@ const SIZES = [[320, 568], [360, 640], [360, 740], [412, 915], [412, 700], [360,
     if (width === 320 || width === 412 && height === 915) {
       await page.tap('#gear');
       const count = await page.locator('#menu .seg button').count();
-      for (let i = 0; i < count; i++) { const b = page.locator('#menu .seg button').nth(i), text = await b.textContent(); if (/zurücksetzen|Beobachtungsmodus/.test(text)) continue; await b.tap(); await page.waitForTimeout(140); }
+      for (let i = 0; i < count; i++) { const b = page.locator('#menu .seg button').nth(i), text = await b.textContent(); if (/zurücksetzen|Beobachtungsmodus|Bauplan/.test(text)) continue; await b.tap(); await page.waitForTimeout(140); }
       await page.tap('#menu-close');
       // Buying: money goes down, the level up; an upgrade over a threshold rebuilds the building and changes its picture.
       await page.evaluate(() => { const a = window.VPapp; a.set.simple(false); a.set.art('painted'); a.set.ports(false); a.set.numbers(false); a.set.weather('clear'); a.set.light('day'); a.set.warehouse('normal'); a.set.level(39); a.sim.build = null; a.sim.money = 1e6; a.sim.mode = 'medium'; });
@@ -80,6 +80,30 @@ const SIZES = [[320, 568], [360, 640], [360, 740], [412, 915], [412, 700], [360,
       await page.touchscreen.tap(size.width / 2, size.height / 2); assert.equal(await page.isVisible('#controls'), true);
     }
     await page.context().close();
+  }
+  // 2b. No empty picture may reach the screen: after every change of size (automatic resolution, observation mode, a turned
+  //     or resized screen) the canvas must have been drawn again before the browser shows it. Also: the mechanism preview opens.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.goto(url + '#level=40&quality=high&mode=high'); await page.waitForFunction(() => window.VPapp && VP.art.ready);
+    await page.evaluate(() => {
+      window.__sizes = 0; window.__empty = 0; const c = document.getElementById('scene'), s = window.VPapp.scene, R = s.resize; s.resize = function () { window.__sizes++; return R.apply(this, arguments); };
+      const probe = () => { if (c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3] === 0) window.__empty++; };
+      const tick = () => { requestAnimationFrame(tick); new ResizeObserver((e, o) => { o.disconnect(); probe(); }).observe(document.body); }; requestAnimationFrame(tick);
+    });
+    await page.waitForTimeout(9000);
+    await page.tap('#watch'); await page.waitForTimeout(700); await page.touchscreen.tap(200, 450); await page.waitForTimeout(700);
+    await page.setViewportSize({ width: 412, height: 860 }); await page.waitForTimeout(700); await page.setViewportSize({ width: 915, height: 412 }); await page.waitForTimeout(700); await page.setViewportSize({ width: 412, height: 915 }); await page.waitForTimeout(700);
+    const r = await page.evaluate(() => [window.__sizes, window.__empty]);
+    assert.ok(r[0] >= 4, 'the test changed the size of the picture (' + r[0] + ' times)'); assert.equal(r[1], 0, 'no empty picture reached the screen');
+    console.log('size changes ' + r[0] + ', empty pictures shown ' + r[1]);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await page.tap('#gear'); await page.locator('#menu button', { hasText: 'Mechanik als Bauplan' }).click();
+    const frame = page.frameLocator('#mech iframe'); await frame.locator('#stages button').first().waitFor(); assert.equal(await frame.locator('#stages button').count(), 5);
+    await page.waitForTimeout(600); assert.ok(await page.frames().find(f => f !== page.mainFrame()).evaluate(() => window.EFMech.S.t > 0.2), 'the mechanism preview runs');
+    await page.locator('#mech > button').click(); assert.equal(await page.locator('#mech').count(), 0);
+    await ctx.close();
   }
   // 3. Pictures for the documentation.
   if (want.has('pictures')) {

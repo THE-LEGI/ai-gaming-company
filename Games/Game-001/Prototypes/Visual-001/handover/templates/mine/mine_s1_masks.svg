@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" font-family="Arial, Helvetica, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e0202a" stroke-width="2"/></pattern><pattern id="snow" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#1aa3c8"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0a8a3a"/></marker></defs>
+<g fill="none" stroke="#7d8894" stroke-width="1" opacity=".55"><polyline points="512,440 272,560"/><polyline points="572,470 332,590"/><polyline points="632,500 392,620"/><polyline points="692,530 452,650"/><polyline points="752,560 512,680"/><polyline points="512,440 752,560"/><polyline points="452,470 692,590"/><polyline points="392,500 632,620"/><polyline points="332,530 572,650"/><polyline points="272,560 512,680"/></g>
+<polygon points="512,440 752,560 512,680 272,560" fill="none" stroke="#111" stroke-width="3"/>
+<polygon points="272,262.4 512,142.4 752,262.4 752,560 512,680 272,560" fill="none" stroke="#c2188f" stroke-width="2" stroke-dasharray="14 6"/>
+<polygon points="485,303.5 575,348.5 485,393.5 395,348.5" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<polygon points="428,407.2 476,431.2 374,482.2 326,458.2" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<polygon points="476,475.3 374,526.3 374,482.2 476,431.2" fill="#f5c400" fill-opacity=".35" stroke="#b08d00" stroke-width="2"/>
+<polygon points="326,502.3 374,526.3 374,482.2 326,458.2" fill="#f5c400" fill-opacity=".35" stroke="#b08d00" stroke-width="2"/>
+<polygon points="548,413 590,434 542,458 500,437" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<g stroke="#111" stroke-width="2"><path d="M498,440 h28 M512,426 v28"/></g>
+<text x="12" y="856" font-size="14" font-weight="bold" fill="#111">Mine (shaft with headframe) - stage 1 (from level 1) - MASK GUIDE</text>
+<text x="12" y="872" font-size="12"  fill="#111">Canvas 1024 x 1024 px, transparent. Plot corner (black cross) at pixel (512, 440).</text>
+<text x="12" y="888" font-size="12"  fill="#111">1 tile = 2 m = 120 x 60 px on the ground, 73.485 px in height.</text>
+<text x="12" y="904" font-size="12"  fill="#111">Edges along x: 26.565 deg down to the right. Along y: 26.565 deg down to the left.</text>
+<text x="12" y="920" font-size="12"  fill="#111">Sun at the left and high: tops brightest, faces to the lower left</text>
+<text x="12" y="936" font-size="12"  fill="#111">medium, faces to the lower right darkest.</text>
+<text x="12" y="952" font-size="12"  fill="#111">Dotted blue = upward faces (snow mask). Yellow = window band (lights).</text>
+<text x="12" y="968" font-size="12"  fill="#111">Orange = fire. Red = runner. Green = stock area.</text>
+</svg>

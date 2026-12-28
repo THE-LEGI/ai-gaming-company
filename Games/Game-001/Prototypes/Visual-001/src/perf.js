@@ -17,8 +17,8 @@
     if (this.cool > 0 || this.draws.length < 90) return false;
     // The time between two pictures counts, not only our own drawing: most of the work is done by the browser afterwards.
     const last = this.frames.slice(-90), avg = last.reduce((a, b) => a + b, 0) / last.length - budget;
-    if (avg > budget * 0.2 && this.adapt > 0.55) { this.adapt = Math.round((this.adapt - 0.15) * 100) / 100; this.cool = 4; this.changes++; return true; }
-    if (avg < budget * 0.03 && this.adapt < 1 && this.changes < 6) { this.adapt = Math.min(1, Math.round((this.adapt + 0.15) * 100) / 100); this.cool = 8; this.changes++; return true; }
+    if (avg > budget * 0.2 && this.adapt > 0.55) { if (this.rose) this.settled = true; this.adapt = Math.round((this.adapt - 0.15) * 100) / 100; this.cool = 4; this.changes++; return true; }   // too slow: lower; if it had just been raised, stay low from now on
+    if (avg < budget * 0.03 && this.adapt < 1 && this.changes < 6 && !this.settled) { this.adapt = Math.min(1, Math.round((this.adapt + 0.15) * 100) / 100); this.cool = 8; this.changes++; this.rose = true; return true; }
     return false;
   };
   VP.Perf = Perf;

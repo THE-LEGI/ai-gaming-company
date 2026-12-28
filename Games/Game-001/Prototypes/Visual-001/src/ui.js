@@ -129,10 +129,18 @@
     group('Symbole in den Karten', [[false, 'Gebäudebild'], [true, 'Einfaches Symbol']], () => ui.simple, set.simple);
     group('Anschlusspunkte zeigen', [[false, 'Aus'], [true, 'An']], () => !!scene.opt.ports, set.ports);
     group('Messwerte im Bild', [[false, 'Aus'], [true, 'An']], () => ui.numbers, set.numbers);
+    group('Bauplan (neu)', [['mech', 'Mechanik als Bauplan ansehen']], () => null, () => { $('menu').hidden = true; openMech(); });
     group('Sonstiges', [['watch', 'Beobachtungsmodus'], ['money', 'Geld +10.000'], ['reset', 'Alles zurücksetzen']], () => null, v => { if (v === 'watch') set.watch(true); if (v === 'money') sim.money += 10000; if (v === 'reset') location.reload(); });
     mark();
   }
 
+  // ---- the mechanism preview: its own page, shown over the game (the game does not draw meanwhile)
+  function openMech() {
+    if (!VP.MECH_SRC || $('mech')) return;
+    const box = document.createElement('div'); box.id = 'mech'; box.innerHTML = '<iframe title="Bauplan der Mechanik"></iframe><button type="button">Schließen</button>';
+    box.querySelector('iframe').srcdoc = VP.MECH_SRC; box.querySelector('button').addEventListener('click', () => { box.remove(); ui.paused = false; last = 0; });
+    document.body.appendChild(box); ui.paused = true;
+  }
   // ---- size and loop
   function layout() {
     document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight) + 'px');
@@ -140,10 +148,13 @@
     const key = [Math.round(box.width), Math.round(box.height), ratio].join();
     if (box.width < 2 || box.height < 2 || key === ui.size) return;
     ui.size = key; scene.resize(box.width, box.height, ratio);
+    // Changing the size empties the canvas. It is drawn again at once, so an empty picture never reaches the screen.
+    if (perf.started !== null) scene.frame(0);
   }
   let last = 0, lastDraw = 0, lastText = 0, running = true, raf = 0;
   function loop(now) {
     raf = requestAnimationFrame(loop);
+    if (ui.paused) return;
     const q = scene.q(), gap = 1000 / q.fps;
     if (now - lastDraw < gap - 3) return;                                   // the low profile draws thirty pictures a second
     const frameMs = last ? now - last : gap, dt = Math.min(0.1, frameMs / 1000);
@@ -152,7 +163,7 @@
     const a = performance.now(); scene.frame(dt); const drawMs = performance.now() - a;
     if (perf.started === null) perf.started = Math.round(performance.now() - t0);
     perf.add(frameMs, drawMs);
-    if (!ui.fixed && perf.tune(dt, gap)) layout();
+    if (!ui.fixed && perf.tune(dt, gap)) layout();   // a new resolution; layout() draws the picture again
     if (now - lastText > 250) { lastText = now; refresh(); if (ui.numbers || !$('menu').hidden) numbers(); }
   }
   function numbers() {

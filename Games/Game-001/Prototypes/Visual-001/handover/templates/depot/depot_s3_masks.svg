@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" font-family="Arial, Helvetica, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e0202a" stroke-width="2"/></pattern><pattern id="snow" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#1aa3c8"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0a8a3a"/></marker></defs>
+<g fill="none" stroke="#7d8894" stroke-width="1" opacity=".55"><polyline points="512,440 98,647"/><polyline points="572,470 158,677"/><polyline points="632,500 218,707"/><polyline points="692,530 278,737"/><polyline points="752,560 338,767"/><polyline points="812,590 398,797"/><polyline points="512,440 812,590"/><polyline points="452,470 752,620"/><polyline points="392,500 692,650"/><polyline points="332,530 632,680"/><polyline points="272,560 572,710"/><polyline points="212,590 512,740"/><polyline points="152,620 452,770"/></g>
+<polygon points="512,440 812,590 512,740 212,590" fill="none" stroke="#111" stroke-width="3"/>
+<polygon points="230,599 494,731 380,788 116,656" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="10 5"/>
+<polygon points="98,397.2 512,190.2 812,340.2 812,590 398,797 98,647" fill="none" stroke="#c2188f" stroke-width="2" stroke-dasharray="14 6"/>
+<polygon points="512,296.3 776,428.3 494,569.3 230,437.3" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<polygon points="776,553.3 494,694.3 494,650.2 776,509.2" fill="#f5c400" fill-opacity=".35" stroke="#b08d00" stroke-width="2"/>
+<polygon points="230,562.3 494,694.3 494,650.2 230,518.2" fill="#f5c400" fill-opacity=".35" stroke="#b08d00" stroke-width="2"/>
+<polygon points="512,296.3 230,437.3 362,415.2 644,274.2" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<polygon points="776,428.3 494,569.3 362,415.2 644,274.2" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<polygon points="410,519.5 650,639.5 482,723.5 242,603.5" fill="#19a05a" fill-opacity=".35" stroke="#0e7a42" stroke-width="2"/>
+<g stroke="#111" stroke-width="2"><path d="M498,440 h28 M512,426 v28"/></g>
+<text x="12" y="856" font-size="14" font-weight="bold" fill="#111">Sales warehouse - stage 3 (from level 40) - MASK GUIDE</text>
+<text x="12" y="872" font-size="12"  fill="#111">Canvas 1024 x 1024 px, transparent. Plot corner (black cross) at pixel (512, 440).</text>
+<text x="12" y="888" font-size="12"  fill="#111">1 tile = 2 m = 120 x 60 px on the ground, 73.485 px in height.</text>
+<text x="12" y="904" font-size="12"  fill="#111">Edges along x: 26.565 deg down to the right. Along y: 26.565 deg down to the left.</text>
+<text x="12" y="920" font-size="12"  fill="#111">Sun at the left and high: tops brightest, faces to the lower left</text>
+<text x="12" y="936" font-size="12"  fill="#111">medium, faces to the lower right darkest.</text>
+<text x="12" y="952" font-size="12"  fill="#111">Dotted blue = upward faces (snow mask). Yellow = window band (lights).</text>
+<text x="12" y="968" font-size="12"  fill="#111">Orange = fire. Red = runner. Green = stock area.</text>
+</svg>

@@ -9,20 +9,26 @@
     anchor: [512, 300],
     mine: { bearings: [[464, 110], [532, 81]], hopperInterior: [572, 399], outlet: [614, 514], portal: [409, 457],
       portalClip: [[399, 421], [428, 435], [440, 457], [440, 486], [399, 506]], hopperClip: [[512, 401], [571, 431], [638, 401], [638, 330], [512, 330]],
-      ropeDown: [[25, 12, 34], [25, 12, 30]], shedRoof: [338, 290], tip: [560, 352],
+      ropeDown: [[25, 12, 34], [25, 12, 30]], shedRoof: [338, 290], tip: [560, 352], beltStart: [622, 528, 0.22],
       glows: [[415, 462, 10, 0.8], [308, 342, 6, 0.6], [335, 355, 6, 0.6]] },
     furnace: { chimneys: [[453, 53], [619, 104]], intake: [309, 395], archCenter: [411, 456], pourLip: [411, 510],
       fireClip: [[372, 482], [372, 421], [378, 405], [388, 394], [399, 391], [413, 398], [426, 406], [441, 424], [451, 442], [459, 472], [459, 529]],
-      intakeClip: [[276, 391], [321, 413], [345, 395], [345, 300], [276, 300]], beltEnd: [302, 384],
+      intakeClip: [[276, 391], [321, 413], [345, 395], [345, 300], [276, 300]], beltEnd: [302, 384, 0.74], lip: [411, 510, 0.1],
       glows: [[347, 300, 7, 0.7], [400, 317, 7, 0.7], [455, 341, 7, 0.7], [639, 370, 7, 0.6], [692, 353, 7, 0.6]] },
     depot: { stockClip: [[283, 320], [510, 404], [510, 582], [283, 465]], floor: [[286, 447], [396, 411], [509, 453], [509, 581], [286, 467]], doorGround: [[292, 471], [404, 527]],
       glows: [[390, 470, 26, 0.55], [622, 436, 7, 0.6], [715, 389, 7, 0.6]] }
   };
   const FILES = ['mine_s3', 'furnace_s3', 'depot_s3_back', 'depot_s3_front', 'wheel_yellow', 'ground_yard_stone', 'ground_grass'];
-  // OFF: how far a picture is drawn from its planned plot, in tiles (right-down, left-down).
-  //   Mine and furnace: their outlet and intake lie 70 picture pixels lower than the planned belt line. Both pictures are
-  //   therefore drawn 1.05 tiles straight up the screen, so outlet and intake meet the planned belt. The warehouse is on its plot.
-  const art = VP.art = { on: true, ready: false, failed: false, img: {}, STAGE: 2, ports: PORTS, OFF: { mine: [-1.05, -1.05], furnace: [-1.05, -1.05], depot: [0, 0] } };
+  // Placement by connection: a picture is drawn where its own connection place meets the planned one (mine: start of the
+  // belt, furnace: end of the belt). OFF is the resulting distance from the planned plot in tiles; it is computed, not chosen.
+  // With "#geo=plots" in the address the pictures stay on their plots and the belt line moves instead (for comparison).
+  const art = VP.art = { on: true, ready: false, failed: false, img: {}, STAGE: 2, ports: PORTS, OFF: { mine: [0, 0], furnace: [0, 0], depot: [0, 0] }, geo: /geo=plots/.test(location.hash) ? 'plots' : 'ports' };
+  // A place of a picture (pixel x, pixel y, height in tiles) in tiles from the corner of its plot.
+  art.local = p => { const d = (p[0] - 512) / 60, q = (p[1] - 300 + (p[2] || 0) * 3 * VP.ZH) / 30; return [(q + d) / 2, (q - d) / 2, p[2] || 0]; };
+  if (art.geo === 'ports') {
+    const L = VP.LAYOUT, m = art.local(PORTS.mine.beltStart), f = art.local(PORTS.furnace.beltEnd);
+    art.OFF.mine = [L.beltFrom[0] - L.mine.x - m[0], L.beltFrom[1] - L.mine.y - m[1]]; art.OFF.furnace = [L.beltTo[0] - L.furnace.x - f[0], L.beltTo[1] - L.furnace.y - f[1]];
+  }
   // FRONT: the line in front of the open side of the warehouse, where the cooling bed ends and the crane stands.
   const FRONT = { bedY: 9.65, bedEnd: 13.5, pick: [14.0, 9.65], near: 9.28, laneY: 10.5, stopX: 14.5 };
   art.use = stage => art.on && art.ready && stage === art.STAGE;
@@ -72,18 +78,19 @@
   // ---- local adapters: where belt, casting and cooling bed begin and end
   S.beltPath = function () {
     const L = VP.LAYOUT, m = this.isArt('mine'), f = this.isArt('furnace');
-    return { from: m ? [5.17, L.beltFrom[1], 0.24] : L.beltFrom, to: f ? [6.9, L.beltTo[1], 0.82] : L.beltTo, lead: m ? 0 : 0.8, late: f };
+    return { from: m ? this.port('mine', 'beltStart') : L.beltFrom, to: f ? this.port('furnace', 'beltEnd') : L.beltTo, lead: m ? 0 : 0.8, late: f };
   };
-  const BX = 9.14;   // the line in front of the arch of the painted furnace
+  // A connection place of a painted building in the world.
+  S.port = function (name, key) { const a = this.at(name), l = art.local(PORTS[name][key]); return [a.x + l[0], a.y + l[1], l[2]]; };
   S.castPath = function () {
     const L = VP.LAYOUT;
     if (!this.isArt('furnace')) return { lipS: this.W(L.furnace.x + 2.2, L.furnace.y + 4.4, 0.42), mould: L.mould };
-    return { lipS: this.A('furnace', PORTS.furnace.pourLip), mould: [BX, 5.35, 0.3] };
+    const lip = this.port('furnace', 'lip'); return { lipS: this.A('furnace', PORTS.furnace.pourLip), mould: [lip[0], lip[1] + 0.63, 0.27] };
   };
   // The cooling bed. With the painted warehouse it turns towards the viewer and ends in front of the open side;
   // with the painted furnace it begins in front of the arch.
   S.bedPath = function () {
-    const L = VP.LAYOUT, f = this.isArt('furnace'), d = this.isArt('depot'), z = L.bedFrom[2], a = f ? [BX, 5.72, z] : L.bedFrom, pts = [a];
+    const L = VP.LAYOUT, f = this.isArt('furnace'), d = this.isArt('depot'), z = L.bedFrom[2], lip = f ? this.port('furnace', 'lip') : null, BX = f ? lip[0] : 0, a = f ? [BX, lip[1] + 1.0, z] : L.bedFrom, pts = [a];
     if (d) { const x = f ? BX : 10.7; if (!f) pts.push([x, a[1], z]); pts.push([x, FRONT.bedY, z], [FRONT.bedEnd, FRONT.bedY, z]); }
     else { if (f) pts.push([BX, L.bedTo[1], z]); pts.push(L.bedTo); }
     return pts;

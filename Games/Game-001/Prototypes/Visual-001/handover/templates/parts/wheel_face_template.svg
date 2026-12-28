@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" font-family="Arial, Helvetica, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e0202a" stroke-width="2"/></pattern><pattern id="snow" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#1aa3c8"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0a8a3a"/></marker></defs>
+<circle cx="128" cy="128" r="124" fill="#f5c400" fill-opacity=".2" stroke="#111" stroke-width="2"/><circle cx="128" cy="128" r="14" fill="none" stroke="#111" stroke-width="2"/>
+<line x1="128" y1="128" x2="252" y2="128" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="128" y1="128" x2="190" y2="235.4" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="128" y1="128" x2="66" y2="235.4" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="128" y1="128" x2="4" y2="128" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="128" y1="128" x2="66" y2="20.6" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="128" y1="128" x2="190" y2="20.6" stroke="#111" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="0.5" y="0.5" width="255" height="255" fill="none" stroke="#c2188f" stroke-dasharray="8 5"/>
+</svg>

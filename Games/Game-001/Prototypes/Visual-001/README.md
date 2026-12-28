@@ -25,3 +25,20 @@ performance. It does not reach the painted quality of the concept reference (see
 
 Open it on a phone: download the file `dist/EndlessFactory-Visual-001.html` and open it in Chrome. The gear opens the test menu,
 the eye hides the controls (observation mode), a tap on the picture brings them back.
+
+## Visual Prototype 003 – technical foundation (2026-12-28)
+
+Report: [docs/PROTOTYPE-003.md](docs/PROTOTYPE-003.md). Handover for ChatGPT: [dist/EndlessFactory-Visual-003-Handover.zip](dist/EndlessFactory-Visual-003-Handover.zip)
+(contents also in [handover/](handover/), start with `handover/README_FIRST.md`).
+
+* Empty ("black") frames after a change of canvas size: cause found, fixed and covered by a test.
+* Permanent 2:1 dimetric geometry in one place; painted buildings are placed by their connection places.
+* The whole production chain as a tested, animated wireframe: `handover/mechanism-preview.html` (in the preview: gear → "Mechanik als Bauplan ansehen").
+* Construction templates, `GEOMETRY.json`, `ASSET_MANIFEST.json` and an asset validator, all generated from `tools/handover/geometry.js`.
+
+    node tools/handover/build.js     # templates, JSON, mechanism preview (needs Playwright for the PNG files)
+    node tools/build.js              # the prototype as one HTML file
+    node tools/handover/pack.js      # the ZIP
+    node tests/mechanism.check.js    # material balance and congestion of the chain
+
+The pictures are still temporary and not approved.

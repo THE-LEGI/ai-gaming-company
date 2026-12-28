@@ -2,7 +2,9 @@
 // Sizes are "design pixels": the scene is laid out for a width of 400 of them and scaled to the real canvas.
 'use strict';
 (function () {
-  const TW = 40, TH = 20, ZH = 22;
+  // The permanent projection: 2:1 dimetric, as an orthographic camera turned 45 degrees and looking down 30 degrees.
+  // A tile is 40 x 20 design pixels; one tile of height is 20 * sqrt(1.5) = 24.495 design pixels. docs/handover/GEOMETRY.json
+  const TW = 40, TH = 20, ZH = TW / 2 * Math.sqrt(1.5);
   VP.TW = TW; VP.TH = TH; VP.ZH = ZH;
   VP.P = (x, y, z) => [(x - y) * TW / 2, (x + y) * TH / 2 - (z || 0) * ZH];
 

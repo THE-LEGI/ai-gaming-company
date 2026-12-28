@@ -35,7 +35,7 @@
     this.ox = ((this.wd - VIEW) / 2 + 107) * this.s; this.oy = (hd * 0.5 - 100) * this.s;
     this.painted = null; VP.dropSprites(); VP.dropSmall();
   };
-  S.W = function (x, y, z) { return [this.ox + (x - y) * 20 * this.s, this.oy + ((x + y) * 10 - (z || 0) * 22) * this.s]; };
+  S.W = function (x, y, z) { return [this.ox + (x - y) * VP.TW / 2 * this.s, this.oy + ((x + y) * VP.TH / 2 - (z || 0) * VP.ZH) * this.s]; };
   S.stages = function () { const sim = this.sim, b = sim.build, st = n => b && b.name === n && b.t < 0.5 ? b.from : sim.stage(n); return { mine: st('mine'), furnace: st('furnace'), depot: st('depot') }; };
 
   // Where things connect. These are the planned places; painted.js replaces the four functions for delivered pictures.

@@ -34,7 +34,7 @@
   }
   function boulders(p, g, list) {
     list.forEach(b => {
-      const r = VP.rng(Math.round(b[0] * 131 + b[1] * 71 + b[3] * 17)), c = p.pt(b[0], b[1], 0), s = p.s, w = b[2] * 20 * s, h = b[3] * 22 * s, n = 9, top = [], pts = [];
+      const r = VP.rng(Math.round(b[0] * 131 + b[1] * 71 + b[3] * 17)), c = p.pt(b[0], b[1], 0), s = p.s, w = b[2] * 20 * s, h = b[3] * VP.ZH * s, n = 9, top = [], pts = [];
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = 0.8 + r() * 0.35; pts.push([c[0] + Math.cos(a) * w * k, c[1] - h * 0.45 + Math.sin(a) * (h * 0.55 + w * 0.25) * k]); }
       g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
       const grad = g.createLinearGradient(c[0] - w, c[1] - h, c[0] + w, c[1]); grad.addColorStop(0, '#a9a49a'); grad.addColorStop(0.5, '#7d7972'); grad.addColorStop(1, '#4f4c4a');

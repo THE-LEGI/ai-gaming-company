@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Endless Factory - Bauplan der Mechanik</title>
+<style>
+html,body{margin:0;height:100%;background:#0d2238;color:#dbe9f7;font:13px/1.3 system-ui,Arial,sans-serif;overflow:hidden}
+#wrap{display:flex;flex-direction:column;height:100%}
+#top{padding:6px 10px 2px;font-weight:600}#top small{font-weight:400;opacity:.8;display:block}
+canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:manipulation}
+#status{padding:2px 10px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:12px}
+#status b{color:#8fd0ff;font-weight:600}
+#bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+button{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #4d7397;background:#17344f;color:#dbe9f7;font:inherit}
+button.on{background:#2b6ea8;border-color:#9fd0ff}
+.grp{display:flex;gap:4px;flex:1 1 100%}
+</style></head><body><div id="wrap">
+<div id="top">Bauplan der Mechanik <small>Strichzeichnung zum Prüfen von Wegen und Abläufen – keine Spielgrafik.</small></div>
+<canvas id="c"></canvas>
+<div id="status"></div>
+<div id="bar">
+ <div class="grp" id="stages"></div>
+ <div class="grp" id="speeds"></div>
+ <div class="grp"><button id="stop">Produktion stoppen</button><button id="truck">Lkw kommt</button><button id="fill">Lager füllen</button><button id="play" hidden>Abspielen</button></div>
+</div></div>
+<script>// The single source of the geometry of Endless Factory's factory scene: projection, layout, buildings, stages, connection
+// places, moving parts. Everything in docs/handover (GEOMETRY.json, templates, manifest) is generated from this file.
+// Units: tiles. x runs to the lower right of the screen, y to the lower left, z up. 1 tile = 2 metres.
+'use strict';
+const TILE = [120, 60], ZPX = TILE[0] / 2 * Math.sqrt(1.5);            // 73.485 picture pixels per tile of height
+const CANVAS = [1024, 1024], ANCHOR = [512, 440];
+const px = (p, a) => { a = a || ANCHOR; return [+(a[0] + (p[0] - p[1]) * TILE[0] / 2).toFixed(1), +(a[1] + (p[0] + p[1]) * TILE[1] / 2 - (p[2] || 0) * ZPX).toFixed(1)]; };
+const STAGES = [{ n: 1, level: 1 }, { n: 2, level: 20 }, { n: 3, level: 40 }, { n: 4, level: 60 }, { n: 5, level: 80 }];
+const st = (k, list) => list[k];
+
+// World layout (tiles). Plots are the planned ones of the prototype. Lines are where material travels between buildings.
+const LAYOUT = {
+  plots: { mine: [1.2, 2.2], furnace: [7.4, 1.3], depot: [12.1, 4.3] },
+  lines: {
+    belt: { from: [5.1, 4.3, 0.55], to: [7.25, 4.3, 0.95], note: 'conveyor from the mine outlet to the charging hopper of the furnace, rising 10.5 degrees' },
+    caster: { from: [9.0, 5.55, 0.36], to: [9.0, 9.55, 0.36], pitch: 0.5, moulds: 8, note: 'mould chain from the pouring spout towards the viewer; cooling section; the last mould tips onto the roller table' },
+    table: { from: [9.0, 9.65, 0.32], to: [13.5, 9.65, 0.32], note: 'roller table along the open front of the warehouse, ends under the crane' },
+    road: { y: 10.5, note: 'loading lane and exit road, runs along x' }, rail: { y: 12.1 }
+  }
+};
+
+function mine(k) {
+  // C: centre of the cage. W: counterweight. T: centre of the headframe. All ports that touch other machines are the same for every stage.
+  const C = [1.9, 2.1], WY = 2.6, T = [1.9, 2.35], deck = st(k, [2.9, 3.3, 3.8, 4.5, 5.2]), R = st(k, [0.40, 0.40, 0.45, 0.45, 0.50]), axle = deck + 0.2 + R, top = axle + R + 0.15, bank = 2.0;
+  const ax = C[0] - R, house = st(k, [1.1, 1.2, 1.3, 1.5, 1.7]), drum = st(k, [0.8, 0.85, 0.9, 1.0, 1.1]);   // the rope leaves the wheel exactly over the cage
+  return {
+    name: 'mine', title: 'Mine (shaft with headframe)', footprint: [4, 4], envelope: { min: [0, 0, 0], max: [4, 4, top] },
+    volumes: [
+      { id: 'collar', label: 'shaft collar: dark opening, cage compartment and counterweight compartment', box: [[C[0] - 0.4, C[1] - 0.4, 0], [C[0] + 0.4, WY + 0.2, 0.1]], layer: 'back' },
+      { id: 'headframe', label: 'headframe: 4 braced legs, open lattice (the cage must stay visible)', frustum: { c: T, base: 0.95, top: 0.6, z0: 0, z1: deck }, layer: 'back+front' },
+      { id: 'backstay', label: 'backstays towards the winding house', lines: [[[0.95, T[1] - 0.5, 0], [T[0] - 0.4, T[1] - 0.4, deck]], [[0.95, T[1] + 0.5, 0], [T[0] - 0.4, T[1] + 0.4, deck]]], layer: 'back' },
+      { id: 'deck', label: 'sheave deck with an OPEN slot over the shaft', box: [[T[0] - 0.75, T[1] - 0.75, deck], [T[0] + 0.75, T[1] + 0.75, deck + 0.08]], layer: 'back+front' },
+      { id: 'house', label: 'winding house; rope opening in the wall facing the tower', box: [[0.1, 1.5, 0], [0.9, 3.2, house]], layer: 'back' },
+      { id: 'bank', label: 'tipping floor (bank level) with rails', box: [[C[0] + 0.4, C[1] - 0.4, bank - 0.06], [3.0, C[1] + 0.4, bank]], layer: 'back' },
+      { id: 'chute', label: 'chute from the tippler into the hopper', lines: [[[2.95, C[1], bank - 0.05], [3.25, C[1], 1.6]]], layer: 'front' },
+      { id: 'hopper', label: 'ore hopper, open top 1.0 x 1.0, sliding gate at the bottom', frustum: { c: [3.35, 2.1], base: 0.15, top: 0.5, z0: 0.8, z1: 1.5 }, layer: 'back+front' },
+      { id: 'feeder', label: 'feeder trough from the gate to the outlet', lines: [[[3.35, 2.1, 0.8], [3.9, 2.1, 0.62]]], layer: 'front' }
+    ],
+    ports: {
+      outlet: { at: [3.9, 2.1, 0.62], note: 'lower lip of the outlet; the conveyor starts directly below' },
+      beltStart: { at: [3.9, 2.1, 0.55], note: 'first point of the belt surface = world (5.1, 4.3, 0.55)' },
+      shaft: { at: [C[0], C[1], 0.1], note: 'centre of the cage compartment at ground level' },
+      bank: { at: [C[0], C[1], bank], note: 'the cage floor stops here; the tub rolls out towards +x' },
+      tippler: { at: [2.75, C[1], bank + 0.05], note: 'pivot of the tippler, axis along y' },
+      hopperTop: { at: [3.35, 2.1, 1.5], note: 'centre of the hopper opening' },
+      gate: { at: [3.35, 2.1, 0.8], note: 'sliding gate under the hopper' },
+      sheave1: { at: [ax, C[1], axle], radius: R, note: 'axle centre of the cage sheave; the wheel stands in the x-z plane' },
+      sheave2: { at: [ax, WY, axle], radius: R, note: 'axle centre of the counterweight sheave' },
+      drum: { at: [0.9, (C[1] + WY) / 2, drum], note: 'rope opening of the winding house' }
+    },
+    moving: [
+      { id: 'cage', sprite: 'cage.png', path: [[C[0], C[1], -1.2], [C[0], C[1], bank]], note: 'drawn between back and front layer; below z = 0 it is hidden by the collar mask' },
+      { id: 'counterweight', sprite: 'none (drawn by the game as a dark block on its rope)', path: [[C[0], WY, bank], [C[0], WY, -1.2]], note: 'moves opposite to the cage' },
+      { id: 'tub', sprite: 'tub.png / tub_loaded.png', path: [[C[0], C[1], bank + 0.05], [2.75, C[1], bank + 0.05]], note: 'rolls out of the cage onto the tippler and back' },
+      { id: 'tippler', sprite: 'tub.png, turned by the game', pivot: [2.75, C[1], bank + 0.05], turn: [0, 135], note: 'degrees about the y axis, tips towards +x' },
+      { id: 'ore fall', path: [[2.95, C[1], bank - 0.05], [3.25, C[1], 1.6], [3.35, 2.1, 1.2]], note: 'lumps slide down the chute and drop into the hopper' },
+      { id: 'sheaves', sprite: 'wheel_face.png', note: 'face-on picture; the game turns it and lays it into the x-z plane (GEOMETRY.json: wheelTransform)' },
+      { id: 'ropes', note: 'drawn by the game: rim to cage top and rim to counterweight (vertical), top of rim to drum (straight); contact points fixed' }
+    ],
+    clear: [
+      { id: 'cage window', box: [[C[0] - 0.3, C[1] - 0.3, 0.2], [C[0] + 0.3, C[1] + 0.3, bank + 0.9]], layer: 'front', maxCover: 0.45, note: 'bracing may cross it, but at least 55 % stays open' },
+      { id: 'hopper opening', quad: [[2.85, 1.6, 1.5], [3.85, 1.6, 1.5], [3.85, 2.6, 1.5], [2.85, 2.6, 1.5]], layer: 'front', maxCover: 0.1 },
+      { id: 'sheaves', disc: 'sheave1', layer: 'back+front', maxCover: 0.15, note: 'the wheels are separate sprites: no painted wheel here' }
+    ],
+    layers: ['back', 'front'], masks: ['lights', 'snow', 'gloss']
+  };
+}
+function furnace(k) {
+  const F = 3.4, wall = st(k, [2.0, 2.2, 2.5, 2.8, 3.1]), ridge = wall + st(k, [0.8, 0.9, 1.0, 1.1, 1.2]), stack = ridge + st(k, [1.2, 1.5, 1.8, 2.1, 2.4]), AX = 1.6;
+  return {
+    name: 'furnace', title: 'Smelting furnace', footprint: [4.4, 4.6], annex: { min: [-0.8, 2.5, 0], max: [0.1, 3.5, wall + 0.6], note: 'charging hopper and elevator stand here, outside the plot on the -x side' },
+    envelope: { min: [-0.8, 0, 0], max: [4.4, 4.6, stack] },
+    volumes: [
+      { id: 'body', label: 'building body; its front wall is at y 3.4 so the charging hopper stays visible', box: [[0.5, 0, 0], [4.4, F, wall]], layer: 'back' },
+      { id: 'roof', label: 'gable roof, ridge along x', ridge: [[0.5, F / 2, ridge], [4.4, F / 2, ridge]], eaves: [[0.5, 0, wall], [4.4, 0, wall], [4.4, F, wall], [0.5, F, wall]], layer: 'back' },
+      { id: 'stack', label: 'furnace stack; more stacks from stage 3', box: [[2.2, 1.2, wall], [2.9, 1.9, stack]], layer: 'back' },
+      { id: 'hopper', label: 'charging hopper, open top 0.8 x 0.8', frustum: { c: [-0.35, 3.0], base: 0.15, top: 0.4, z0: 0.2, z1: 0.8 }, layer: 'back+front' },
+      { id: 'elevator', label: 'bucket elevator; from its head a covered chute slopes down to the charging hatch in the roof', lines: [[[-0.35, 3.0, 0.2], [-0.35, 3.0, wall + 1.0]], [[-0.35, 3.0, wall + 1.0], [1.3, 2.6, wall + 0.6]]], layer: 'back' },
+      { id: 'arch', label: 'arch in the front wall: 1.4 wide, 1.5 high; hearth with tap hole inside', arch: { c: [AX, F], w: 1.4, h: 1.5 }, layer: 'back' },
+      { id: 'runner', label: 'runner (open channel) from the tap hole to the pouring spout', lines: [[[AX, 3.15, 0.45], [AX, 4.25, 0.4]]], layer: 'front' },
+      { id: 'apron', label: 'casting apron, free of walls', box: [[0.5, F, 0], [4.4, 4.6, 0.02]], layer: 'back' }
+    ],
+    ports: {
+      beltEnd: { at: [-0.15, 3.0, 0.95], note: 'last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage.' },
+      hopperTop: { at: [-0.35, 3.0, 0.8] },
+      tapHole: { at: [AX, 3.15, 0.45], note: 'inside the arch' },
+      spout: { at: [AX, 4.25, 0.4], note: 'end of the runner; the mould chain starts below (world 9.0, 5.55)' },
+      fire: { at: [AX, 3.2, 0.7], note: 'centre of the glow; mask = arch opening' },
+      hatch: { at: [1.3, 2.6, wall + 0.6], note: 'charging hatch on the roof slope facing the viewer' },
+      stackTop: { at: [2.55, 1.55, stack], note: 'smoke starts here' }
+    },
+    moving: [
+      { id: 'elevator buckets', sprite: 'bucket.png', path: [[-0.35, 3.0, 0.2], [-0.35, 3.0, wall + 1.0], [1.3, 2.6, wall + 0.6]], note: 'buckets on a chain lift the ore; it slides down the chute into the hatch' },
+      { id: 'tap stream', path: [[AX, 3.15, 0.45], [AX, 4.25, 0.4]], note: 'glowing metal, drawn by the game inside the runner mask' },
+      { id: 'fire', note: 'drawn by the game inside the fire mask' }, { id: 'smoke', note: 'particles from stackTop, bent by the wind' }
+    ],
+    clear: [
+      { id: 'hopper opening', quad: [[-0.75, 2.6, 0.8], [0.05, 2.6, 0.8], [0.05, 3.4, 0.8], [-0.75, 3.4, 0.8]], layer: 'front', maxCover: 0.1 },
+      { id: 'arch opening', quad: [[AX - 0.6, F, 0.1], [AX + 0.6, F, 0.1], [AX + 0.6, F, 1.1], [AX - 0.6, F, 1.1]], layer: 'front', maxCover: 0.1 },
+      { id: 'casting apron', quad: [[AX - 0.5, F + 0.3, 0.02], [AX + 0.5, F + 0.3, 0.02], [AX + 0.5, 4.6, 0.02], [AX - 0.5, 4.6, 0.02]], layer: 'front', maxCover: 0.25, note: 'only the runner may stand here' }
+    ],
+    layers: ['back', 'front'], masks: ['lights', 'snow', 'gloss', 'fire', 'runner']
+  };
+}
+function depot(k) {
+  const wall = st(k, [1.9, 2.0, 2.2, 2.5, 2.8]), ridge = wall + st(k, [0.9, 1.0, 1.2, 1.3, 1.4]), rail = wall - 0.2;
+  return {
+    name: 'depot', title: 'Sales warehouse', footprint: [5, 5], annex: { min: [0.3, 5, 0], max: [4.7, 6.9, wall + 0.3], note: 'loading apron in front: roller table end, crane runway, truck lane' },
+    envelope: { min: [0, 0, 0], max: [5, 6.9, ridge] },
+    volumes: [
+      { id: 'hall', label: 'hall; whole +y side open between two posts', box: [[0.3, 0.3, 0], [4.7, 5.0, wall]], layer: 'back+front' },
+      { id: 'roof', label: 'gable roof, ridge along y', ridge: [[2.5, 0.3, ridge], [2.5, 5.0, ridge]], eaves: [[0.3, 0.3, wall], [4.7, 0.3, wall], [4.7, 5.0, wall], [0.3, 5.0, wall]], layer: 'front' },
+      { id: 'floor', label: 'floor visible through the opening, full depth', box: [[0.5, 0.5, 0], [4.5, 5.0, 0.02]], layer: 'back' },
+      { id: 'runway', label: 'two crane runway beams, from inside the hall out over the truck lane', lines: [[[0.75, 1.0, rail], [0.75, 6.8, rail]], [[4.25, 1.0, rail], [4.25, 6.8, rail]], [[0.75, 6.8, 0], [0.75, 6.8, rail]], [[4.25, 6.8, 0], [4.25, 6.8, rail]]], layer: 'front' }
+    ],
+    ports: {
+      tableEnd: { at: [1.4, 5.35, 0.4], note: 'end of the roller table (world 13.5, 9.65); the crane picks up here. Same for every stage.' },
+      stackOrigin: { at: [1.9, 4.3, 0.02], note: 'first stack place; grid of 4 along x (step 0.7) by 4 along -y (step 0.6), 4 ingots high = 64 ingots', grid: { nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4, layerH: 0.13 } },
+      truckBed: { at: [2.6, 6.2, 0.55], note: 'centre of the truck bed (world 14.7, 10.5)' },
+      craneHome: { at: [1.4, 5.35, rail], note: 'trolley above the table end' },
+      opening: { at: [2.5, 5.0, wall / 2], note: 'centre of the open front; stock mask = floor area seen through it' }
+    },
+    moving: [
+      { id: 'crane bridge', sprite: 'crane_bridge.png', path: [[2.5, 1.2, rail], [2.5, 6.4, rail]], note: 'spans x 0.75..4.25, travels along y; drawn between back and front layer inside the hall' },
+      { id: 'trolley and hook', sprite: 'crane_trolley.png, crane_hook.png', path: [[1.0, 0, rail], [4.0, 0, rail]], note: 'travels along the bridge; the rope is drawn by the game' },
+      { id: 'ingot under the hook', sprite: 'ingot.png', note: 'on a lifting magnet (crane_hook.png): one ingot when storing, a stack of up to 4 when loading the truck' },
+      { id: 'truck', sprite: 'truck.png', path: [[-1.5, 6.2, 0], [2.6, 6.2, 0], [6.5, 6.2, 0]], note: 'the lane is the road at world y 10.5 and continues to both edges of the map; the truck drives in from -x, stops under the runway, leaves towards +x' }
+    ],
+    clear: [
+      { id: 'open front', quad: [[0.6, 5.0, 0.05], [4.4, 5.0, 0.05], [4.4, 5.0, wall - 0.3], [0.6, 5.0, wall - 0.3]], layer: 'front', maxCover: 0.12, note: 'posts and the crane beams may cross it' },
+      { id: 'loading apron', quad: [[0.9, 5.1, 0.02], [4.1, 5.1, 0.02], [4.1, 6.7, 0.02], [0.9, 6.7, 0.02]], layer: 'back+front', maxCover: 0.1, note: 'table end, truck lane: nothing painted here' }
+    ],
+    layers: ['back', 'front'], masks: ['lights', 'snow', 'gloss', 'stock']
+  };
+}
+// Machines between the buildings and small parts. Canvas and anchor are their own; "size" in tiles (x, y, z).
+const PARTS = [
+  { file: 'bucket.png', canvas: [64, 64], anchor: [32, 40], size: [0.2, 0.2, 0.2], view: 'isometric, small elevator bucket with ore', by: 'ChatGPT' },
+  { file: 'wheel_face.png', canvas: [256, 256], anchor: [128, 128], size: [0.9, 0, 0.9], view: 'FACE-ON (not isometric), hub exactly in the centre, 6 spokes, rim reaches 4 px from the edge', by: 'ChatGPT', use: 'both sheaves; the game turns it and lays it into the tower plane' },
+  { file: 'cage.png', canvas: [192, 256], anchor: [96, 200], size: [0.6, 0.6, 0.9], view: 'isometric, open frame, floor at the anchor', by: 'ChatGPT' },
+  { file: 'tub.png', canvas: [128, 128], anchor: [64, 96], size: [0.45, 0.3, 0.3], view: 'isometric, long side along x, empty and loaded variant (tub_loaded.png)', by: 'ChatGPT' },
+  { file: 'belt_segment.png', canvas: [256, 192], anchor: [68, 96], size: [1, 0.5, 0.1], view: 'isometric, 1 tile of conveyor along x, plain belt surface, no legs', by: 'ChatGPT', use: 'repeated; legs and incline are added by the game' },
+  { file: 'belt_leg.png', canvas: [64, 192], anchor: [32, 16], size: [0.1, 0.5, 1], view: 'isometric trestle, top at the anchor, 1 tile high; the game cuts it to length', by: 'ChatGPT' },
+  { file: 'mould.png', canvas: [128, 96], anchor: [64, 48], size: [0.3, 0.5, 0.15], view: 'isometric, long side along y, EMPTY; the metal is drawn by the game inside mould_fill_mask.png', by: 'ChatGPT' },
+  { file: 'caster_frame.png', canvas: [512, 512], anchor: [256, 96], size: [0.6, 4.0, 0.36], view: 'isometric frame of the mould chain along y (4 tiles long) with two sprocket ends, no moulds', by: 'ChatGPT' },
+  { file: 'roller_segment.png', canvas: [256, 192], anchor: [68, 96], size: [1, 0.5, 0.32], view: 'isometric, 1 tile of roller table along x with legs', by: 'ChatGPT' },
+  { file: 'ingot.png', canvas: [96, 64], anchor: [48, 40], size: [0.25, 0.5, 0.12], view: 'isometric cold steel ingot, long side along y; the glow of hot ingots is added by the game', by: 'ChatGPT' },
+  { file: 'crane_bridge.png', canvas: [512, 256], anchor: [256, 128], size: [3.5, 0.3, 0.3], view: 'isometric girder along x, end carriages at both ends', by: 'ChatGPT' },
+  { file: 'crane_trolley.png', canvas: [128, 128], anchor: [64, 64], size: [0.4, 0.4, 0.25], view: 'isometric', by: 'ChatGPT' },
+  { file: 'crane_hook.png', canvas: [64, 96], anchor: [32, 8], size: [0.2, 0.2, 0.35], view: 'isometric lifting magnet on a hook block, the rope attaches at the anchor', by: 'ChatGPT' },
+  { file: 'truck.png', canvas: [384, 288], anchor: [192, 200], size: [3.0, 1.2, 1.4], view: 'isometric, driving towards +x, flat bed EMPTY (the load, two stacks of 4 ingots, is drawn by the game); bed surface 0.55 tiles above the anchor', by: 'ChatGPT' },
+  { file: 'ore_lumps.png', canvas: [384, 64], anchor: [32, 44], size: [0.3, 0.3, 0.25], view: 'sheet of 6 different lumps, 64 px cells, isometric light', by: 'ChatGPT' },
+  { file: 'worker.png', canvas: [384, 96], anchor: [24, 84], size: [0.3, 0.3, 0.875], view: 'sheet of 8 walk frames, 48 px cells, 1.75 m tall = 64 px', by: 'ChatGPT' }
+];
+// Sizes for scale, in metres and tiles (1 tile = 2 m).
+const SCALE = [['worker', '1.75 m tall', 0.875], ['door', '2.1 m high, 1.0 m wide', 1.05], ['railing', '1.1 m high', 0.55], ['window', '1.2 m high, sill at 1.0 m', 0.6], ['brick course', '0.1 m (too small to draw singly; draw every third course)', 0.05],
+  ['truck', '6.0 x 2.4 x 2.8 m', 3.0], ['conveyor belt', '1.0 m wide', 0.5], ['sheave', '1.6 to 2.0 m diameter', 0.9], ['cage', '1.2 x 1.2 x 1.8 m', 0.6], ['ingot (drawn larger than life for readability)', '0.5 x 1.0 x 0.24 m', 0.25], ['ore lump (drawn larger than life)', '0.5 m', 0.25], ['rail gauge', '1.44 m', 0.72]];
+// Helpers shared by the template generator and the mechanism preview.
+const corners = (a, b) => [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
+const frustumPts = f => { const q = (h, z) => [[f.c[0] - h, f.c[1] - h, z], [f.c[0] + h, f.c[1] - h, z], [f.c[0] + h, f.c[1] + h, z], [f.c[0] - h, f.c[1] + h, z]]; return q(f.base, f.z0).concat(q(f.top, f.z1)); };
+function archPts(a) { const p = [[a.c[0] - a.w / 2, a.c[1], 0], [a.c[0] - a.w / 2, a.c[1], a.h - a.w / 2]]; for (let i = 0; i <= 12; i++) { const t = Math.PI - i * Math.PI / 12; p.push([a.c[0] + Math.cos(t) * a.w / 2, a.c[1], a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } p.push([a.c[0] + a.w / 2, a.c[1], 0]); return p; }
+function edges(v) {   // every straight edge of a volume as a pair of points (tiles)
+  const E = [], box = c => [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(e => E.push([c[e[0]], c[e[1]]]));
+  if (v.box) box(corners(v.box[0], v.box[1])); if (v.frustum) box(frustumPts(v.frustum));
+  if (v.lines) v.lines.forEach(l => { for (let i = 1; i < l.length; i++) E.push([l[i - 1], l[i]]); });
+  if (v.arch) { const a = archPts(v.arch); for (let i = 1; i < a.length; i++) E.push([a[i - 1], a[i]]); }
+  if (v.ridge) { E.push(v.ridge); const e = v.eaves; [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(k => E.push([e[k[0]], e[k[1]]])); const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]); e.forEach(c => E.push([c, near(c, v.ridge[0]) < near(c, v.ridge[1]) ? v.ridge[0] : v.ridge[1]])); }
+  return E;
+}
+const EFGeometry = { TILE, ZPX, CANVAS, ANCHOR, px, STAGES, LAYOUT, buildings: { mine, furnace, depot }, PARTS, SCALE, corners, frustumPts, archPts, edges };
+if (typeof module !== 'undefined' && module.exports) module.exports = EFGeometry; else globalThis.EFGeometry = EFGeometry;
+</script>
+<script>
+'use strict';
+// A mechanical walk-through of the production chain, drawn as a wireframe from the same geometry as the templates.
+// Every piece of material is created at one machine and handed to the next: nothing appears or vanishes.
+(function () {
+  const G = EFGeometry, cv = document.getElementById('c'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
+  const GRAV = 4.905;                          // 9.81 m/s2 in tiles (1 tile = 2 m)
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
+  const mix = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)], dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+  let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  let k = 2, B = {}, lines = [], S, opt = { speed: 1, batch: 1, stop: false, trucks: true }, W = 0, H = 0, sc = 1, ox = 0, oy = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEEDS = [['Langsam', 0.5, 1], ['Normal', 1, 1], ['Schnell', 2, 1], ['Extrem', 2.5, 10]];
+
+  const P = p => [ox + (p[0] - p[1]) * 60 * sc, oy + ((p[0] + p[1]) * 30 - (p[2] || 0) * G.ZPX) * sc];
+  // Moves o[key] to a target with limited speed and acceleration. Returns true on arrival. The acceleration is kept for the swing of loads.
+  function approach(o, key, target, vmax, acc, dt) {
+    const vk = 'v' + key, d = target - o[key], dir = Math.sign(d) || 1, v = o[vk] || 0, brake = v * v / (2 * acc);
+    if (Math.abs(d) < 0.004 && Math.abs(v) < 0.08) { o[key] = target; o[vk] = 0; o['a' + key] = 0; return true; }
+    const want = Math.abs(d) > brake + 0.002 ? dir * vmax : 0, dv = clamp(want - v, -acc * dt, acc * dt);
+    o[vk] = v + dv; o['a' + key] = dv / dt; o[key] += o[vk] * dt;
+    if ((target - o[key]) * dir < 0) { o[key] = target; o[vk] = 0; o['a' + key] = 0; return true; }
+    return false;
+  }
+
+  function setup() {
+    B = {}; lines = [];
+    for (const n of ['mine', 'furnace', 'depot']) {
+      const b = G.buildings[n](k), o = G.LAYOUT.plots[n], w = p => [p[0] + o[0], p[1] + o[1], p[2] || 0]; b.w = w; b.P = {};
+      for (const p in b.ports) b.P[p] = w(b.ports[p].at);
+      b.volumes.forEach(v => G.edges(v).forEach(e => lines.push([w(e[0]), w(e[1]), v.layer === 'front' ? '#ffb36b' : v.layer === 'back' ? '#6fb1ff' : '#b79cff'])));
+      B[n] = b;
+    }
+    const m = B.mine, f = B.furnace, d = B.depot, L = G.LAYOUT.lines, rail = d.P.craneHome[2];
+    S = {
+      t: 0, made: 0, poured: 0, sold: 0, texts: [], fly: [], slide: [],
+      mine: { st: 'load', t: 0, z: -1.2, tub: 0, tip: 0, loaded: false, rel: 0, bounce: 9 },
+      hopper: { n: 3, timer: 1, gate: 0, cap: 12, coming: 0 },
+      belt: { v: 0, off: 0, items: [], from: L.belt.from, to: L.belt.to, len: dist(L.belt.from, L.belt.to), coming: 0, falling: 0 },
+      fh: { n: 0, cap: 8 },
+      el: { v: 0, off: 0, loaded: {}, bottom: f.w([-0.35, 3.0, 0.3]), top: f.w([-0.35, 3.0, f.ports.hatch.at[2] + 0.4]), n: 0 },
+      fur: { charge: 0, coming: 0, melt: 0, heat: 0, tap: 'closed', front: 0, tail: 0, fill: 0 },
+      cast: { n: 8, pitch: 0.5, shift: 0, moving: false, pending: false, moulds: [], from: L.caster.from },
+      table: { items: [], from: L.table.from, to: L.table.to, len: dist(L.table.from, L.table.to) },
+      stock: [], cap: 64,
+      crane: { x: d.P.tableEnd[0], y: d.P.tableEnd[1], h: rail - 0.45, sx: 0, sy: 0, wx: 0, wy: 0, st: 'idle', t: 0, load: null, job: null, rail, up: rail - 0.45 },
+      truck: { st: 'away', x: 1, t: 2.5, load: [], dip: 0, vd: 0, stopX: d.P.truckBed[0], y: d.P.truckBed[1] }
+    };
+    // the preview starts in the middle of a shift: ingots cooling on the chain, some stock in the hall
+    for (let i = 0; i < S.cast.n; i++) S.cast.moulds.push({ ingot: i > 0 && i % 2 ? { age: i * 9 } : null });
+    for (let i = 0; i < 7; i++) S.stock.push({ age: 200 }); S.table.items.push({ s: 2, age: 80 }); S.fur.charge = 6; S.fur.heat = 0.8; S.fh.n = 3;
+    S.el.len = S.el.top[2] - S.el.bottom[2];
+  }
+  const slot = i => { const o = B.depot.ports.stackOrigin, q = Math.floor(i / 4), gx = q % 4, gy = Math.floor(q / 4); return B.depot.w([o.at[0] + gx * o.grid.dx, o.at[1] + gy * o.grid.dy, 0.02 + (i % 4) * o.grid.layerH]); };
+
+  // ---- material in motion between machines
+  function slide(path, then, kind) { S.slide.push({ path, s: 0, v: 0.25, then, kind: kind || 'ore', seed: Math.floor(rnd() * 6) }); }
+  function fly(p, v, floor, then, kind) { S.fly.push({ p: p.slice(), v, floor, then, kind: kind || 'ore', seed: Math.floor(rnd() * 6) }); }
+  function moveMaterial(dt) {
+    for (const m of S.slide) {
+      let i = 0, s = m.s; while (i < m.path.length - 2 && s > dist(m.path[i], m.path[i + 1])) { s -= dist(m.path[i], m.path[i + 1]); i++; }
+      const a = m.path[i], b = m.path[i + 1], len = dist(a, b), drop = (a[2] - b[2]) / len, flat = Math.sqrt(Math.max(0, 1 - drop * drop));
+      m.v += Math.max(0.6, GRAV * (drop - 0.35 * flat)) * dt; m.s += m.v * dt; m.pos = mix(a, b, clamp(s / len, 0, 1));           // gravity along the slope minus friction
+      if (i === m.path.length - 2 && s >= len) { m.done = true; const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len, (b[2] - a[2]) / len]; m.then(b, dir.map(c => c * m.v)); }
+    }
+    S.slide = S.slide.filter(m => !m.done);
+    for (const m of S.fly) { m.v[2] -= GRAV * dt; for (let i = 0; i < 3; i++) m.p[i] += m.v[i] * dt; if (m.p[2] <= m.floor && m.v[2] < 0) { m.done = true; m.then(m.p); } }
+    S.fly = S.fly.filter(m => !m.done);
+  }
+
+  function step(dt) {
+    const sp = opt.speed, m = S.mine, h = S.hopper, bl = S.belt, fh = S.fh, el = S.el, fu = S.fur, c = S.cast, tb = S.table, M = B.mine, F = B.furnace;
+    S.t += dt;
+    // -- mine: cage, tub, tippler
+    const bank = M.P.bank[2];
+    if (m.st === 'load') { m.t += dt * sp; if (m.t > 2.8 && !opt.stop) { m.loaded = true; m.st = 'up'; } }
+    else if (m.st === 'up') { if (approach(m, 'z', bank, 2.2 * sp, 2.4 * sp, dt)) { m.st = 'dock'; m.t = 0; m.bounce = 0; } }
+    else if (m.st === 'dock') { m.t += dt * sp; if (m.t > 0.45) { m.st = 'tubOut'; m.t = 0; } }
+    else if (m.st === 'tubOut') { m.t += dt * sp / 0.9; m.tub = ease(m.t); if (m.t >= 1) m.st = 'waitTip'; }
+    else if (m.st === 'waitTip') { if (h.n + h.coming <= h.cap - 4 && !opt.stop) { m.st = 'tip'; m.t = 0; m.rel = 0; } }
+    else if (m.st === 'tip') { m.t += dt * sp / 1.5; m.tip = 135 * Math.pow(clamp(m.t, 0, 1), 1.6);
+      while (m.rel < 4 && m.tip > [72, 90, 106, 120][m.rel]) { m.rel++; h.coming++; S.made += opt.batch; const cl = M.volumes.find(v => v.id === 'chute').lines[0].map(M.w);
+        slide([cl[0], cl[1]], (p, v) => fly(p, v, M.P.hopperTop[2] - 0.45, () => { h.n++; h.coming--; })); }
+      if (m.t >= 1.15) { m.st = 'tipBack'; m.t = 0; m.loaded = false; } }
+    else if (m.st === 'tipBack') { m.t += dt * sp / 0.8; m.tip = 135 * (1 - ease(m.t)); if (m.t >= 1) { m.st = 'tubIn'; m.t = 0; } }
+    else if (m.st === 'tubIn') { m.t += dt * sp / 0.9; m.tub = 1 - ease(m.t); if (m.t >= 1) m.st = 'down'; }
+    else if (m.st === 'down') { if (approach(m, 'z', -1.2, 2.2 * sp, 2.4 * sp, dt)) { m.st = 'load'; m.t = 0; } }
+    m.bounce += dt;
+    // -- hopper gate and belt
+    // the belt stops (with its load on it) when the furnace hopper has no room for the lumps that would still fall off while it brakes
+    const brake = bl.v * bl.v / 2.8 + 0.15, beltWants = !opt.stop && fh.n + bl.falling + bl.items.filter(it => it.s > bl.len - brake).length < fh.cap;
+    bl.v += clamp((beltWants ? 0.9 * sp : 0) - bl.v, -1.4 * dt, 1.4 * dt); bl.off += bl.v * dt;
+    h.timer -= dt; h.gate += ((h.timer > 0.45 / sp ? 0 : 1) * (beltWants && h.n > 0 ? 1 : 0) - h.gate) * Math.min(1, dt * 8);
+    if (beltWants && bl.v > 0.6 * sp && h.n > 0 && h.timer <= 0 && !bl.items.some(it => it.s < 0.3)) { h.n--; h.timer = (0.8 / sp) * (0.55 + 0.9 * rnd()); bl.coming++;
+      slide([M.P.gate, M.P.outlet], (p, v) => fly(p, v, bl.from[2] + 0.06, () => { bl.coming--; bl.items.push({ s: 0.05, seed: Math.floor(rnd() * 6) }); })); }
+    for (const it of bl.items) it.s += bl.v * dt;
+    while (bl.items.length && bl.items[0].s >= bl.len) { bl.items.shift(); bl.falling++; const dir = [0, 1, 2].map(i => (bl.to[i] - bl.from[i]) / bl.len); fly(bl.to, dir.map(x => x * bl.v), F.P.hopperTop[2] - 0.4, () => { bl.falling--; fh.n++; }); }
+    // -- bucket elevator
+    const anyLoaded = Object.keys(el.loaded).length > 0, elWants = !opt.stop && (fh.n > 0 || anyLoaded) && fu.charge + fu.coming < 16;
+    el.v += clamp((elWants ? 1.1 * sp : 0) - el.v, -2 * dt, 2 * dt); const before = el.off; el.off += el.v * dt;
+    const loop = 2 * el.len, nb = Math.max(4, Math.round(loop / 0.5)); el.nb = nb;
+    for (let i = 0; i < nb; i++) { const u0 = (before + i * loop / nb) % loop, u1 = (el.off + i * loop / nb) % loop;
+      if (u1 < u0 && fh.n > 0 && !el.loaded[i]) { fh.n--; el.loaded[i] = 1; }                                   // passes the bottom: scoops one lump
+      if (u0 < el.len && u1 >= el.len && el.loaded[i]) { delete el.loaded[i]; fu.coming++; slide([el.top, F.P.hatch], () => { fu.coming--; fu.charge++; }); } }   // passes the head: tips into the chute
+    // -- furnace: heat, melt, tap
+    const hot = (fu.charge > 0 || fu.melt > 0.2) && !opt.stop ? 1 : 0; fu.heat += (hot - fu.heat) * dt / (hot ? 3.5 : 7);
+    if (fu.charge > 0 && fu.heat > 0.55 && fu.melt < 8) { const r = Math.min(fu.charge, 0.75 * sp * fu.heat * dt); fu.charge -= r; fu.melt += r; }
+    const run = dist(F.P.tapHole, F.P.spout);
+    if (fu.tap === 'closed') { if (fu.melt >= 4 && !c.moving && !c.pending && !c.moulds[0].ingot && !opt.stop) { fu.tap = 'flow'; fu.front = 0; fu.tail = 0; fu.fill = 0; } }
+    else if (fu.tap === 'flow') { fu.front += 1.5 * dt; if (fu.front >= run) { fu.front = run; fu.tap = 'fill'; } }
+    else if (fu.tap === 'fill') { const d = Math.min(1 - fu.fill, fu.melt / 4, dt * sp / 1.2) + 1e-12; fu.fill += d; fu.melt = Math.max(0, fu.melt - 4 * d); if (fu.fill >= 1 - 1e-9) { fu.fill = 1; fu.tap = 'drain'; } }
+    else if (fu.tap === 'drain') { fu.tail += 1.5 * dt; if (fu.tail >= run) { fu.tap = 'closed'; c.moulds[0].ingot = { age: 0 }; fu.fill = 0; c.pending = true; S.poured += opt.batch; } }
+    // -- mould chain: indexes one pitch; the last mould tips its ingot onto the roller table
+    const last = c.moulds[c.n - 1], entryFree = !tb.items.some(it => it.s < 0.65);
+    if (c.pending && !c.moving && (!last.ingot || entryFree)) { c.moving = true; c.t = 0; }
+    if (c.moving) { c.t += dt * sp / 0.85; c.shift = ease(c.t) * c.pitch; if (c.t >= 1) { c.moving = false; c.pending = false; c.shift = 0; const out = c.moulds.pop(); c.moulds.unshift({ ingot: null }); if (out.ingot) { const end = [c.from[0], c.from[1] + c.n * c.pitch, c.from[2] + 0.1]; fly(end, [0, 0.45, 0.15], tb.from[2] + 0.05, () => tb.items.push({ s: 0, age: out.ingot.age }), 'ingot:' + out.ingot.age.toFixed(1)); } } }
+    c.moulds.forEach(mo => { if (mo.ingot) mo.ingot.age += dt; });
+    // -- roller table: ingots queue behind each other and wait at the end stop
+    tb.items.sort((a, b) => b.s - a.s); tb.items.forEach((it, i) => { const lim = i ? tb.items[i - 1].s - 0.6 : tb.len; it.s = Math.min(lim, it.s + (opt.stop ? 0 : 0.8 * sp * dt)); it.age += dt; it.wait = it.s >= tb.len - 0.001; });
+    S.stock.forEach(it => it.age += dt);
+    crane(dt, sp); truck(dt, sp); moveMaterial(dt);
+    S.texts.forEach(t => t.t += dt); S.texts = S.texts.filter(t => t.t < 2.5);
+  }
+
+  function crane(dt, sp) {
+    const c = S.crane, tb = S.table, tr = S.truck, D = B.depot, vmax = 2.4 * sp, acc = 2.2 * sp, hv = 2.2 * sp, ha = 4;
+    const go = (x, y) => { const a = approach(c, 'x', x, vmax, acc, dt), b = approach(c, 'y', y, vmax, acc, dt); return a && b; };
+    // the load is a pendulum under the trolley: it lags when the crane accelerates and swings on when it brakes
+    const len = Math.max(0.35, c.rail - c.h);
+    for (const ax of ['x', 'y']) { const w = 'w' + ax, s = 's' + ax; c[w] += (-(GRAV / len) * c[s] - 0.25 * (c['a' + ax] || 0) / sp / len - 2.6 * c[w]) * dt; c[s] += c[w] * dt; }   // shown at a quarter of the physical swing: the crane accelerates far harder than a real one
+    const calm = Math.abs(c.sx) + Math.abs(c.sy) < 0.05 && Math.abs(c.wx) + Math.abs(c.wy) < 0.15;
+    if (c.st === 'idle') {
+      const waiting = tb.items.find(it => it.wait);
+      if (tr.st === 'waiting' && tr.load.length < 8 && S.stock.length) {   // a whole stack (up to 4 ingots) goes onto the truck at once
+        const n = Math.min(8 - tr.load.length, (S.stock.length - 1) % 4 + 1), i = S.stock.length - n; c.job = { kind: 'load', n, from: slot(i), to: [tr.stopX - 0.55 + (tr.load.length >= 4 ? 0.7 : 0), tr.y, 0.57 + (tr.load.length % 4) * 0.13], take: () => S.stock.splice(i, n), put: its => { tr.load.push(...its); tr.vd += 0.5; } }; c.st = 'toFrom'; }
+      else if (waiting && S.stock.length < S.cap && !opt.stop) { const i = S.stock.length; c.job = { kind: 'store', n: 1, from: [tb.to[0], tb.to[1], tb.to[2] + 0.07], to: slot(i), take: () => { tb.items.splice(tb.items.indexOf(waiting), 1); return [waiting]; }, put: its => S.stock.push(...its) }; c.st = 'toFrom'; }
+      else { go(D.P.tableEnd[0], D.P.tableEnd[1]); approach(c, 'h', c.up, hv, ha, dt); }
+      return;
+    }
+    const j = c.job, t = /2$|toTo/.test(c.st) ? j.to : j.from;
+    if (c.st === 'toFrom' || c.st === 'toTo') { approach(c, 'h', c.up, hv, ha, dt); if (go(t[0], t[1])) c.st = c.st === 'toFrom' ? 'settle' : 'settle2'; }
+    else if (c.st === 'settle' || c.st === 'settle2') { go(t[0], t[1]); if (calm) c.st = c.st === 'settle' ? 'lower' : 'lower2'; }
+    else if (c.st === 'lower' || c.st === 'lower2') { if (approach(c, 'h', t[2] + 0.06 + j.n * 0.13, hv, ha, dt)) { c.st = c.st === 'lower' ? 'grab' : 'release'; c.t = 0; } }
+    else if (c.st === 'grab') { c.t += dt * sp; if (c.t > 0.35) { c.load = j.take(); c.st = 'raise'; } }
+    else if (c.st === 'release') { c.t += dt * sp; if (c.t > 0.3) { j.put(c.load); c.load = null; c.st = 'raise2'; } }
+    else if (c.st === 'raise') { if (approach(c, 'h', c.up, hv, ha, dt)) c.st = 'toTo'; }
+    else if (c.st === 'raise2') { if (approach(c, 'h', c.up, hv, ha, dt)) { c.st = 'idle'; c.job = null; } }
+  }
+  function truck(dt, sp) {
+    const t = S.truck; t.vd += (-70 * t.dip - 9 * t.vd) * dt; t.dip += t.vd * dt;                       // the springs give way when an ingot is set down
+    if (t.st === 'away') { t.t -= dt * sp; if (t.t <= 0 && opt.trucks && S.stock.length >= 8) {   // a truck is called when a full load lies ready
+      t.st = 'arriving'; t.x = 1.5; t.vx = 2.6 * sp; t.load = []; } }
+    else if (t.st === 'arriving') { if (approach(t, 'x', t.stopX, 2.6 * sp, 1.5 * sp, dt)) { t.st = 'waiting'; t.w = 0; } }
+    else if (t.st === 'waiting') { t.w += dt; const cr = S.crane; if (t.load.length >= 8 && cr.st !== 'release' && cr.h > cr.up - 0.2) { t.st = 'leaving'; } }
+    else if (t.st === 'leaving') { if (approach(t, 'x', 24, 3.2 * sp, 1.1 * sp, dt)) { S.sold += t.load.length * opt.batch; S.texts.push({ t: 0, s: '+' + t.load.length * opt.batch + ' Barren verkauft' }); t.load = []; t.st = 'away'; t.t = 4; } }
+  }
+
+  // ---- drawing
+  const line = (a, b, col, w) => { const p = P(a), q = P(b); g.strokeStyle = col; g.lineWidth = w || 1; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); };
+  function boxAt(c, sx, sy, sz, col, fill) { const pts = G.corners([c[0] - sx / 2, c[1] - sy / 2, c[2]], [c[0] + sx / 2, c[1] + sy / 2, c[2] + sz]).map(P), F = ix => { g.beginPath(); ix.forEach((i, n) => n ? g.lineTo(pts[i][0], pts[i][1]) : g.moveTo(pts[i][0], pts[i][1])); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } g.strokeStyle = col; g.lineWidth = 1; g.stroke(); }; F([1, 2, 6, 5]); F([3, 2, 6, 7]); F([4, 5, 6, 7]); }
+  const heat = age => { const t = Math.exp(-age / 7); return t > 0.75 ? '#ffe9a0' : t > 0.5 ? '#ffb347' : t > 0.3 ? '#f0702a' : t > 0.16 ? '#b8482c' : '#8d97a3'; };
+  const ORE = ['#a8743f', '#8a5a34', '#b98a55', '#7b6a5a', '#9c6b3a', '#c09a6a'];
+  function lump(p, seed, big) { const q = P(p), r = (big || 1) * (6 + (seed % 3) * 1.4) * sc; g.fillStyle = ORE[seed % 6]; g.beginPath(); g.ellipse(q[0], q[1] - r * 0.6, r, r * 0.8, seed, 0, 7); g.fill(); g.strokeStyle = '#2a1c10'; g.lineWidth = 0.8; g.stroke(); }
+  function ingot(p, age) { boxAt(p, 0.25, 0.5, 0.12, '#1b2530', heat(age)); }
+  function wheel(c, R, ang) { g.strokeStyle = '#ffd24a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 32; i++) { const a = i * Math.PI / 16, q = P([c[0] + Math.cos(a) * R, c[1], c[2] + Math.sin(a) * R]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); g.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = ang + i * Math.PI / 3; line(c, [c[0] + Math.cos(a) * R, c[1], c[2] + Math.sin(a) * R], '#ffd24a', 1); } }
+
+  function draw() {
+    const M = B.mine, F = B.furnace, D = B.depot, m = S.mine, bl = S.belt, el = S.el, fu = S.fur, c = S.cast, tb = S.table, cr = S.crane, tr = S.truck, L = G.LAYOUT.lines;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d2238'; g.fillRect(0, 0, W, H);
+    g.globalAlpha = 0.22; for (let i = 0; i <= 19; i++) line([i, 0, 0], [i, 13, 0], '#7fb2e0'); for (let i = 0; i <= 13; i++) line([0, i, 0], [19, i, 0], '#7fb2e0'); g.globalAlpha = 1;
+    line([0, L.road.y - 0.5, 0], [19, L.road.y - 0.5, 0], '#5d7f9f'); line([0, L.road.y + 0.5, 0], [19, L.road.y + 0.5, 0], '#5d7f9f');
+    g.globalAlpha = 0.75; lines.forEach(l => line(l[0], l[1], l[2], 1.2)); g.globalAlpha = 1;
+    // mine: ropes, wheels, counterweight, cage, tub
+    const sh = M.P.sheave1, sh2 = M.P.sheave2, R = M.ports.sheave1.radius, drum = M.P.drum, bounce = 0.03 * Math.exp(-7 * m.bounce) * Math.sin(26 * m.bounce), cz = m.z + bounce, ang = (m.z + 1.2) / R;
+    const cage = M.P.bank.slice(); cage[2] = cz; const cw = [cage[0], sh2[1], M.P.bank[2] - (m.z + 1.2) - 0.2];
+    line([sh[0] + R, sh[1], sh[2]], [cage[0], cage[1], Math.max(0, cz + 0.9)], '#e8eef5', 1.2); line([sh2[0] + R, sh2[1], sh2[2]], [cw[0], cw[1], Math.max(0, cw[2] + 0.4)], '#e8eef5', 1.2);
+    line([sh[0], sh[1], sh[2] + R], drum, '#e8eef5', 1.2); line([sh2[0], sh2[1], sh2[2] + R], drum, '#e8eef5', 1.2);
+    wheel(sh2, R, -ang); wheel(sh, R, ang);
+    if (cw[2] > -0.35) boxAt(cw, 0.3, 0.2, 0.4, '#9fb4c8', '#31485e');
+    if (cz > -0.85) { g.save(); const cut = P([0, 0, 0])[1]; boxAt(cage, 0.6, 0.6, 0.9, '#ffffff'); g.restore(); }
+    const tubP = [lerp(cage[0], M.P.tippler[0], m.tub), cage[1], (m.tub > 0 ? M.P.bank[2] : cz) + 0.05];
+    if (cz > -0.85) { g.save(); const q = P(M.P.tippler); if (m.tip > 0) { g.translate(q[0], q[1]); g.rotate(m.tip * Math.PI / 180 * 0.55); g.translate(-q[0], -q[1]); } boxAt(tubP, 0.45, 0.3, 0.3, '#ffd9a8', m.loaded ? '#7a5632' : null); g.restore(); }
+    // hopper content, gate, belt
+    for (let i = 0; i < S.hopper.n; i++) lump([M.P.hopperTop[0] - 0.25 + (i % 4) * 0.17, M.P.hopperTop[1] - 0.1 + (i % 2) * 0.2, M.P.hopperTop[2] - 0.55 + Math.floor(i / 4) * 0.13], i);
+    line(M.P.gate, [M.P.gate[0] + 0.2 * (1 - S.hopper.gate), M.P.gate[1], M.P.gate[2] - 0.02], '#ff6b6b', 3);
+    for (const dy of [-0.25, 0.25]) line([bl.from[0], bl.from[1] + dy, bl.from[2]], [bl.to[0], bl.to[1] + dy, bl.to[2]], '#c9d6e2', 1.5);
+    for (let s = bl.off % 0.25; s < bl.len; s += 0.25) { const p = mix(bl.from, bl.to, s / bl.len); line([p[0], p[1] - 0.25, p[2]], [p[0], p[1] + 0.25, p[2]], '#5f7d99', 1); }
+    for (const x of [0.15, 0.5, 0.85]) { const p = mix(bl.from, bl.to, x); line(p, [p[0], p[1], 0], '#5f7d99', 1.5); }
+    bl.items.forEach(it => lump(mix(bl.from, bl.to, it.s / bl.len), it.seed));
+    // furnace: charging hopper, elevator, fire, runner
+    for (let i = 0; i < S.fh.n; i++) lump([F.P.hopperTop[0] - 0.2 + (i % 3) * 0.2, F.P.hopperTop[1] - 0.1 + (i % 2) * 0.2, F.P.hopperTop[2] - 0.45 + Math.floor(i / 3) * 0.12], i + 3);
+    const loop = 2 * el.len; for (let i = 0; i < (el.nb || 0); i++) { const u = (el.off + i * loop / el.nb) % loop, up = u < el.len, z = el.bottom[2] + (up ? u : loop - u), p = [el.bottom[0] + (up ? 0.07 : -0.07), el.bottom[1], z]; boxAt(p, 0.14, 0.14, 0.1, '#c9d6e2', el.loaded[i] && up ? '#8a5a34' : null); }
+    const fire = P(F.P.fire), fr = (60 + 16 * Math.sin(S.t * 9) * fu.heat) * sc * (0.3 + fu.heat); const grd = g.createRadialGradient(fire[0], fire[1], 1, fire[0], fire[1], fr); grd.addColorStop(0, `rgba(255,220,120,${0.85 * fu.heat})`); grd.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = grd; g.beginPath(); g.arc(fire[0], fire[1], fr, 0, 7); g.fill();
+    const st = F.P.stackTop; g.strokeStyle = `rgba(200,210,220,${0.15 + 0.5 * fu.heat})`; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 26; i++) { const q = P([st[0] + i * 0.035, st[1] - i * 0.02, st[2] + i * 0.09]); g.lineTo(q[0] + Math.sin(S.t * 1.7 + i * 0.5) * i * 1.1 * sc, q[1]); } g.stroke();
+    const run = dist(F.P.tapHole, F.P.spout); if (fu.tap !== 'closed') line(mix(F.P.tapHole, F.P.spout, fu.tail / run), mix(F.P.tapHole, F.P.spout, fu.front / run), '#ffcf5a', 4);
+    if (fu.tap === 'fill' || fu.tap === 'drain' && fu.tail < run) line(F.P.spout, [c.from[0], c.from[1], c.from[2] + 0.1], '#ffcf5a', 3);
+    // mould chain and roller table
+    const cEnd = [c.from[0], c.from[1] + c.n * c.pitch, c.from[2]]; for (const dx of [-0.2, 0.2]) line([c.from[0] + dx, c.from[1] - 0.2, c.from[2]], [cEnd[0] + dx, cEnd[1], cEnd[2]], '#c9d6e2', 1.5);
+    c.moulds.forEach((mo, i) => { const p = [c.from[0], c.from[1] + i * c.pitch + c.shift, c.from[2]]; boxAt(p, 0.3, 0.42, 0.1, '#ffb38a'); if (i === 0 && fu.fill > 0 && !mo.ingot) boxAt([p[0], p[1], p[2] + 0.02], 0.22, 0.34, 0.1 * fu.fill, '#1b2530', '#ffe9a0'); if (mo.ingot) boxAt([p[0], p[1], p[2] + 0.02], 0.22, 0.34, 0.1, '#1b2530', heat(mo.ingot.age)); });
+    for (const dy of [-0.3, 0.3]) line([tb.from[0], tb.from[1] + dy, tb.from[2]], [tb.to[0] + 0.3, tb.to[1] + dy, tb.to[2]], '#c9d6e2', 1.5);
+    for (let x = 0; x <= tb.len + 0.2; x += 0.3) { const p = [tb.from[0] + x, tb.from[1], tb.from[2]]; line([p[0], p[1] - 0.3, p[2]], [p[0], p[1] + 0.3, p[2]], '#5f7d99', 1); }
+    line([tb.to[0] + 0.3, tb.to[1] - 0.3, tb.to[2]], [tb.to[0] + 0.3, tb.to[1] + 0.3, tb.to[2] + 0.2], '#ff6b6b', 3);
+    tb.items.forEach(it => ingot([tb.from[0] + it.s, tb.from[1], tb.from[2] + 0.05], it.age));
+    S.stock.forEach((it, i) => ingot(slot(i), it.age));
+    // truck
+    if (tr.st !== 'away') { const b = [tr.x, tr.y, 0.25 - tr.dip * 0.2]; boxAt([b[0] - 0.3, b[1], b[2]], 2.2, 1.0, 0.3, '#9fe6c0'); boxAt([b[0] + 1.15, b[1], b[2]], 0.7, 1.0, 0.95, '#9fe6c0'); for (const wx of [-1.0, 0.2, 1.2]) { const q = P([b[0] + wx, b[1] + 0.5, 0.18]); g.strokeStyle = '#9fe6c0'; g.beginPath(); g.ellipse(q[0], q[1], 9 * sc, 11 * sc, 0, 0, 7); g.stroke(); }
+      tr.load.forEach((it, i) => ingot([tr.x - 0.55 + (i >= 4 ? 0.7 : 0), tr.y, 0.57 + (i % 4) * 0.13 - tr.dip * 0.2], it.age)); }
+    // crane
+    const x0 = D.w([0.75, 0, 0])[0], x1 = D.w([4.25, 0, 0])[0]; line([x0, cr.y, cr.rail], [x1, cr.y, cr.rail], '#ffe27a', 3); boxAt([cr.x, cr.y, cr.rail], 0.3, 0.3, 0.12, '#ffe27a', '#6a5a1c');
+    const len = cr.rail - cr.h, hook = [cr.x + len * cr.sx, cr.y + len * cr.sy, cr.h]; line([cr.x, cr.y, cr.rail], hook, '#e8eef5', 1.2); boxAt([hook[0], hook[1], hook[2] - 0.06], 0.2, 0.3, 0.06, '#ffe27a', '#6a5a1c'); if (cr.load) cr.load.forEach((it, i) => ingot([hook[0], hook[1], hook[2] - 0.06 - (cr.load.length - i) * 0.13], it.age));
+    // material in the air and on chutes
+    S.slide.concat(S.fly).forEach(mv => { const p = mv.pos || mv.p; if (!p) return; if (mv.kind.startsWith('ingot')) ingot(p, +mv.kind.split(':')[1]); else lump(p, mv.seed); });
+    S.texts.forEach(t => { const q = P([tr.stopX + 3, tr.y, 1.5 + t.t * 0.6]); g.globalAlpha = 1 - t.t / 2.5; g.fillStyle = '#9fe6c0'; g.font = `bold ${Math.round(34 * sc)}px system-ui`; g.fillText(t.s, q[0], q[1]); g.globalAlpha = 1; });
+    g.fillStyle = '#dbe9f7'; g.font = `${Math.max(11, Math.round(26 * sc))}px system-ui`; [['Bergwerk', M.w([0.2, 4.3, 0])], ['Ofen', F.w([3, 5.2, 0])], ['Lager', D.w([5.2, 3, 0])]].forEach(t => { const q = P(t[1]); g.fillText(t[0], q[0], q[1]); });
+  }
+  function status() {
+    const m = S.mine, bl = S.belt, fu = S.fur, c = S.cast, cr = S.crane, tr = S.truck, sp = opt.speed;
+    const mine = m.st === 'load' && opt.stop ? 'Leerlauf' : m.st === 'waitTip' ? (opt.stop ? 'Gestoppt' : 'Gestaut: Trichter voll') : { load: 'Korb wird beladen', up: 'Korb fährt hoch', dock: 'Korb hält an', tubOut: 'Wagen rollt aus', tip: 'Wagen kippt', tipBack: 'Wagen richtet sich auf', tubIn: 'Wagen rollt zurück', down: 'Korb fährt ab' }[m.st];
+    const belt = bl.v < 0.02 ? (opt.stop ? 'Steht' : 'Gestaut: Ofentrichter voll') : bl.v < 0.85 * 0.9 * sp ? (opt.stop ? 'Läuft aus' : 'Läuft an') : 'Läuft';
+    const fur = fu.tap !== 'closed' ? { flow: 'Abstich: Metall läuft', fill: 'Form wird gefüllt', drain: 'Rinne läuft leer' }[fu.tap] : c.pending && !c.moving ? 'Gestaut: Rollgang voll' : fu.heat < 0.15 ? 'Kalt' : fu.heat < 0.55 ? 'Heizt auf' : fu.melt >= 4 ? 'Wartet auf freie Form' : 'Schmilzt';
+    const crane = cr.st === 'idle' ? (S.stock.length >= S.cap ? 'Gestaut: Lager voll' : 'Wartet') : (cr.job.kind === 'load' ? 'Belädt Lkw: ' : 'Lagert ein: ') + { toFrom: 'fährt hin', settle: 'pendelt aus', lower: 'senkt ab', grab: 'greift', raise: 'hebt', toTo: 'fährt', settle2: 'pendelt aus', lower2: 'senkt ab', release: 'setzt ab', raise2: 'hebt' }[cr.st];
+    const truck = { away: opt.trucks ? 'Unterwegs' : 'Kommt nicht', arriving: 'Fährt vor', waiting: 'Wird beladen ' + tr.load.length + '/8', leaving: 'Fährt ab' }[tr.st];
+    $('status').innerHTML = `<span><b>Bergwerk</b> ${mine}</span><span><b>Band</b> ${belt}</span><span><b>Ofen</b> ${fur}</span><span><b>Kran</b> ${crane}</span><span><b>Lkw</b> ${truck}</span><span><b>Lager</b> ${S.stock.length}/${S.cap} · verkauft ${S.sold}</span>` + (opt.batch > 1 ? `<span style="grid-column:1/3">1 gezeigtes Stück = ${opt.batch} echte Stücke (Darstellung in Gruppen)</span>` : '');
+  }
+  function size() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5); if (r.width < 2 || r.height < 2) return; W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d);
+    // fit the factory (not the whole grid) into the canvas
+    const top = B.mine.envelope.max[2], pts = [[1.2, 6.4, 0], [17.3, 4.3, 0], [3.1, 4.5, top], [10, 2.9, B.furnace.envelope.max[2]], [17.3, 11.4, 0], [9, 11.6, 0]]; sc = 1; ox = 0; oy = 0; const q = pts.map(P), xs = q.map(v => v[0]), ys = q.map(v => v[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); sc = Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 60)); ox = W / 2 - (x0 + x1) / 2 * sc; oy = H / 2 - (y0 + y1) / 2 * sc; draw(); }
+  let last = 0, acc = 0, lastStatus = 0;
+  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; if (playing) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 24) { step(1 / 120); acc -= 1 / 120; } } draw(); if (now - lastStatus > 200) { lastStatus = now; status(); } }
+  function buttons(id, list, cur, fn) { const el = $(id); el.innerHTML = ''; list.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t; b.className = i === cur() ? 'on' : ''; b.onclick = () => { fn(i); buttons(id, list, cur, fn); }; el.appendChild(b); }); }
+  let spd = 1;
+  buttons('stages', G.STAGES.map(s => 'Stufe ' + s.level), () => k, i => { k = i; setup(); size(); });
+  buttons('speeds', SPEEDS.map(s => s[0]), () => spd, i => { spd = i; opt.speed = SPEEDS[i][1]; opt.batch = SPEEDS[i][2]; });
+  $('stop').onclick = e => { opt.stop = !opt.stop; e.target.className = opt.stop ? 'on' : ''; e.target.textContent = opt.stop ? 'Produktion starten' : 'Produktion stoppen'; };
+  $('truck').onclick = e => { opt.trucks = !opt.trucks; e.target.className = opt.trucks ? '' : 'on'; e.target.textContent = opt.trucks ? 'Lkw kommt' : 'Kein Lkw'; };
+  $('fill').onclick = () => { if (S.stock.length >= S.cap) S.stock = []; else while (S.stock.length < S.cap) S.stock.push({ age: 99 }); $('fill').textContent = S.stock.length ? 'Lager leeren' : 'Lager füllen'; };
+  if (!playing) { $('play').hidden = false; $('play').onclick = () => { playing = true; $('play').hidden = true; }; }
+  // Everything that exists, counted in ore lumps (1 ingot = 4 lumps). Constant apart from what the mine brings up: proof that nothing appears or vanishes.
+  function mass() { const ing = S.cast.moulds.filter(m => m.ingot).length + S.table.items.length + S.stock.length + S.truck.load.length + (S.crane.load ? S.crane.load.length : 0) + S.fly.filter(f => f.kind.startsWith('ingot')).length + S.sold / opt.batch;
+    return S.hopper.n + S.hopper.coming + S.belt.coming + S.belt.falling + S.belt.items.length + S.fh.n + Object.keys(S.el.loaded).length + S.fur.coming + S.fur.charge + S.fur.melt + 4 * S.fur.fill * (S.fur.tap === 'fill' || S.fur.tap === 'drain' ? 1 : 0) + 4 * ing - S.made / opt.batch; }
+  window.EFMech = { get S() { return S; }, opt, step, mass, setup: i => { k = i; setup(); } };
+  setup(); addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(size).observe(cv); size(); requestAnimationFrame(frame);
+})();
+</script></body></html>
