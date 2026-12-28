@@ -1,6 +1,6 @@
 # Endless Factory 0.8 – Player experience
 
-Date: 2026-12-28. Rules, prices, research, contracts, stages, achievements and offline limits are unchanged; the save format is still 5. Nobody has tested this version for fun or ease of use yet, and no real phone has run it.
+Date: 2026-12-28, published the same day as `endless-factory-v0.8`. Rules, prices, research, contracts, stages, achievements and offline limits are unchanged; the save format is still 5. Nobody has tested this version for fun or ease of use yet, and no real phone has run it.
 
 Testing this version also uncovered a weakness of every version so far: the game could start without seeing its save. It is closed in 0.8, see [The save at the start](#the-save-at-the-start).
 
@@ -70,7 +70,7 @@ It can be skipped at every step, ends when another section is opened, buys and g
 
 Version 0.4 was the last app that had to be installed by hand; since then the game inside it is replaced. Such a phone still runs the app of 0.4. On Android 15 that app lets the page run under the status and navigation bar. The page notices this and keeps 48 px at the top and 52 px at the bottom free, also for the menu, messages, the introduction and windows.
 
-Checked in the browser at three sizes, and in the emulator with the published 0.4 app: it fetches the published game, gets this build's game, keeps the save, lies between the bars and its update button answers (`tools/emulator-upgrade.sh`).
+Checked in the browser at three sizes, and in the emulator with the published 0.4 app (`tools/emulator-upgrade.sh`). After 0.8 was published that app did what such a phone does: it fetched the published 0.8 by itself and started it in place of its own page. The game waited for the browser's answer (it had started after 72 ms), found the save the old page had written and showed the note about the new screen. The note closed, a mine could be bought, the save was there at 11 more starts, the game lay between the bars and its update button answered.
 
 ## The save at the start
 
@@ -99,7 +99,20 @@ Without any test tool attached, a page that reads at once saw nothing in 3 of 40
 
 **On Android.** Not measured on a real phone. The Android part that shows the game (WebView) is built from the same source; in version 159 the switch named above is on by default there too (`kWebViewRenderDocument`). The emulator of the release check has WebView 124. No emulator run ever showed a start without the save, with 0.7 or with 0.8. So whether phones were ever affected is unproven in both directions, and the game no longer depends on it. The form in which 0.7 missed its save in the table above, one page, is the form the game has on phones that updated inside the app.
 
-In the test run of 2026-12-28 the game logged 35 starts of 0.8 in the emulator: 13 as the new app, 11 as one page inside the published app of 0.7 and 11 inside the published app of 0.4. Every time the browser had answered before the game touched its storage (the lock list came first 33 times, the database twice). 33 of the starts came after a purchase, and each of them showed the saved game. The game had started 239–385 ms after the page began to load; the first two starts after installing took about one second.
+In the emulator the game says at every start what it waited for. Five runs on 2026-12-28 with the published game code:
+
+| Run | Starts of 0.8 | The browser answered first with | Starts with a save, each showed it |
+|---|---|---|---|
+| Test run before publishing | 35 | lock list 33, database 2 | 33 |
+| The run that published 0.8, with its update check | 43 | lock list 35, database 8 | 41 |
+| Test run after publishing (stopped in a check, see below) | 26 | lock list 26 | 23 |
+| Test run after publishing, check repaired | 37 | lock list 35, database 2 | 34 |
+| Update check again | 8 | lock list 7, database 1 | 8 |
+| Together | 149 | lock list 136, database 13 | 139 |
+
+The game ran as the new app, as one page inside the published apps of 0.7 and 0.4, as the page that replaces another one inside a running app, and after an older app had fetched it. No start went on without an answer. 140 of the 149 starts took 72–631 ms from the moment the page began to load; the other 9, first starts after installing or fetching, took 0.7–1.8 s.
+
+The third run stopped in the check with the app of 0.4, not in the game: with 0.8 published, the fetched game shows the note for players from before. The check did not close that note (it had looked at the screen only once, right after the page had changed) and then tapped a button that was scrolled out of sight. The check was repaired and now also proves that the fetched game finds the save of the page it replaces.
 
 **What 0.8 does.** Before it touches its storage, the game asks the browser two harmless questions (the list of locks, and deleting a database that never exists) and waits for the first answer. An answer can only arrive after the browser has finished opening the page: the line that carries such questions is opened in the same step that gives the page its storage key (`RenderFrameHostImpl::DidCommitNavigation`). With nobody to ask, the game waits until 100 ms after the page has loaded; with no answer at all, 3 seconds. Until then the page shows nothing; it is shown also when the start fails half way, as before 0.8. In the measurements the game was ready as fast as 0.7 (see Performance). One line in the phone's log says how long the start took and what the game waited for.
 
@@ -157,10 +170,10 @@ So the extra load of the first table comes from drawing the movement on request.
 | `tests/storage.check.js` | 456 starts of the game in 38 tabs at once: every one sees the save. | Computer with Playwright |
 | `tests/packed.sh` | All three browser checks with the game packed into one page, the form an update has. | Computer with Playwright |
 | `tools/emulator-smoke.sh` | In the real app: introduction, the motion setting follows the phone, switching the movement on, buying a mine, every section, the update button, restart, 10 more starts that each must show the save and must have waited for the browser's answer. | Release workflow |
-| `tools/emulator-upgrade.sh` | The published app and the app of version 0.4 get this build, in the app and as a new app. Inside each published app this build is one page; 10 more starts there must each show the save and must have waited for the browser's answer. | Release workflow |
+| `tools/emulator-upgrade.sh` | The published app and the app of version 0.4 get this build, in the app and as a new app. Inside each published app this build is one page; 10 more starts there must each show the save and must have waited for the browser's answer. The app of 0.4 first fetches the published game by itself and starts it in place of its own page; that game must find the save of the old page. | Release workflow |
 | `tools/emulator-update.sh` | An older app fetches the published version by itself. Then 5 more starts that must show the save. | Release workflow, after publishing |
 
-Messages that disappear after two seconds are checked in the browser only: reading the screen of the emulator takes longer. The browser part of the emulator does not say whether a box is ticked (it reports `checkable=false` for it), so the check reads the box from the picture of the screen.
+Messages that disappear after two seconds are checked in the browser only: reading the screen of the emulator takes longer. The browser part of the emulator does not say whether a box is ticked (it reports `checkable=false` for it), so the check reads the box from the picture of the screen. What is scrolled out of sight is described without a place; the checks never tap such a thing.
 
 Before the wait for the browser's answer existed, the packed-page check failed in 4 of 9 runs, always because a page had not seen a save. Since then it passed in all 15 runs, the last 3 on the final code.
 
