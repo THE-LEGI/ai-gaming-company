@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the real signed app in an Android emulator: install, start, close, start again. Fails on any crash.
+# Runs the real signed app in an Android emulator: install, start, close, start again, then play. Fails on any crash.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 pkg=com.thelegi.endlessfactory
@@ -18,26 +18,41 @@ alive 'second start'
 adb exec-out screencap -p > dist/screen-second-start.png
 adb logcat -d > dist/logcat.txt
 if grep -F "Process: $pkg" dist/logcat.txt; then echo 'The app crashed.' >&2; exit 1; fi
-# Real play: buy a machine, visit every section, close, start again. Every step must be seen on the screen.
-wait_for 'Bergwerk'
-no_intro
+# Real play. Every step must be seen on the screen.
+# (Messages that go away after two seconds are checked in tests/experience.check.js: reading the screen here takes longer than that.)
+echo '1. The introduction is offered, can be started and can be left at any step.'
+wait_for 'Zeig es mir'; tap 'Zeig es mir'
+wait_for 'Schritt 1 von 6'
+adb exec-out screencap -p > dist/play-introduction.png
+tap 'Weiter' exact; wait_for 'Schritt 2 von 6'
+tap 'Überspringen'
+sleep 1; screen
+if grep -qF 'Schritt 2 von 6' dist/ui.xml; then fail 'The introduction did not close.'; fi
+echo '2. A mine is bought.'
 buy_mine
 wait_for '2 Stück'
-wait_for 'Du hast jetzt 2.'
 adb exec-out screencap -p > dist/play-factory.png
-echo 'A mine was bought and the game says so.'
+echo '3. Every section opens.'
 tab 'Forschung'; wait_for 'Forschungslabor'; wait_for '0/10 erforscht'
 adb exec-out screencap -p > dist/play-research.png
 tab 'Aufträge'; wait_for 'Noch gesperrt'
 adb exec-out screencap -p > dist/play-contracts.png
 tab 'Unternehmen'; wait_for 'Kleinbetrieb'
 adb exec-out screencap -p > dist/play-company.png
-echo 'All sections open.'
+tab 'Fabrik'; wait_for '× 2'
+echo '4. The update button in the menu reaches the app.'
+wait_for 'Menü'; tap 'Menü'; wait_for 'Nach Update suchen'
+adb exec-out screencap -p > dist/play-menu.png
+tap 'Nach Update suchen'
+wait_for_any 'Kein Update' 'Suche nicht möglich'
+tap 'OK'
+echo "   The app answered: $seen."
+echo '5. After a restart the mine is still there and the introduction is not offered again.'
 sleep 6
 adb shell am force-stop "$pkg"
 start
-wait_for '2 Stück'
-if grep -qF 'Nein danke' dist/ui.xml; then fail 'The introduction was offered again.'; fi
-echo 'After a restart the machine is still there and the introduction stays away.'
+wait_for '× 2'
+adb exec-out screencap -p > dist/play-restart.png
+if grep -qF 'Zeig es mir' dist/ui.xml; then fail 'The introduction was offered again.'; fi
 if adb logcat -d | grep -F "Process: $pkg"; then fail 'The app crashed while playing.'; fi
 echo 'Emulator check passed.'

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  const url = 'file://' + path.resolve(__dirname, '../web/index.html');
+  const url = 'file://' + path.resolve(process.env.WEB || path.join(__dirname, '../web'), 'index.html');
   const money = async () => Number((await page.textContent('#money')).replace(/\./g, '').replace(',', '.'));
 
   const go = tab => page.click('#tab-' + tab);

@@ -1,9 +1,10 @@
 // Browser check of the v0.8 screen: node tests/experience.check.js   (sections, picture, messages, introduction, settings, small phones)
+// FONT=Roboto node tests/experience.check.js   uses the font of Android phones, if this computer has it (the layout depends on it).
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const url = 'file://' + path.resolve(__dirname, '../web/index.html');
+const url = 'file://' + path.resolve(process.env.WEB || path.join(__dirname, '../web'), 'index.html');   // WEB: see tests/packed.sh
 const ALL = ['R00', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09'];
 const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalEarned: 0, research: [],
   machines: { mine: { count: counts[0], level: 0 }, smelter: { count: counts[1], level: 0 }, depot: { count: counts[2], level: 0 } },
@@ -13,13 +14,16 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
   const browser = await chromium.launch(), errors = [], jobs = [];
   // Every check has a phone of its own, so all run at the same time.
   const check = (name, options, start, run) => jobs.push((async () => {
-    const context = await browser.newContext({ viewport: { width: 360, height: 640 }, ...options });
+    const { before, ...rest } = options;
+    const context = await browser.newContext({ viewport: { width: 360, height: 640 }, ...rest });
     const page = await context.newPage();
+    if (before) await page.addInitScript(before);
     page.setDefaultTimeout(10000);
     page.on('pageerror', e => errors.push(name + ': ' + e));
     page.on('request', r => { if (!r.url().startsWith('file:')) errors.push(name + ': wants the internet: ' + r.url()); });
     if (start) { await page.goto(url.replace('index.html', 'style.css')); await page.evaluate(t => localStorage.setItem('endless-factory-save-5', t), JSON.stringify(start)); }
     await page.goto(url);
+    if (process.env.FONT) await page.addStyleTag({ content: ':root { --font: "' + process.env.FONT + '", sans-serif; }' });
     try { await run(page, context); } catch (e) { errors.push(name + ': ' + e.message); }
     await context.close();
   })());
@@ -56,6 +60,7 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
   });
 
   check('purchase messages', {}, save([1, 1, 1], { money: 320 }), async page => {
+    await page.click('#tap'); assert.match(await page.getAttribute('#ore-stock', 'class'), /fresh/, 'mining by hand shows where the ore went');
     await page.click('#buy-mine');
     assert.equal(await text(page, '#toast'), 'Bergwerk gekauft. Du hast jetzt 2.');
     assert.match(await page.getAttribute('#toast', 'class'), /show good/);
@@ -119,16 +124,21 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
 
   check('introduction', {}, null, async page => {
     assert.equal(await page.isVisible('#intro-offer'), true); assert.equal(await page.isVisible('#intro'), false, 'only an offer');
+    assert.equal(await text(page, '#intro-offer-text'), 'Neu hier? In 6 kurzen Schritten siehst du, wie deine Fabrik läuft.');
     await page.reload(); assert.equal(await page.isVisible('#intro-offer'), true, 'still offered until answered');
     await page.click('#intro-yes');
+    const said = [];
     for (let i = 1; i <= 6; i++) {
       assert.equal(await text(page, '#intro-count'), 'Schritt ' + i + ' von 6');
+      said.push(await text(page, '#intro-text'));
       const seen = await page.evaluate(() => { const t = document.querySelector('.pointed').getBoundingClientRect(), s = document.getElementById('scroll').getBoundingClientRect(); return t.top >= s.top - 1 && t.top < s.bottom - 20; });
       assert.equal(seen, true, 'step ' + i + ' shows what it talks about');
       if (i === 6) assert.equal(await text(page, '#intro-next'), 'Fertig');
       await page.click('#intro-next');
     }
     assert.equal(await page.isVisible('#intro'), false); assert.equal(await page.locator('.pointed').count(), 0); assert.equal(await page.isVisible('#view-factory'), true);
+    assert.match(said[0], /bis zu 2 Stunden weiter/); assert.match(said[1], /aus 2 Erz 1 Stahl/); assert.match(said[2], /1 Stahl bringt 4 Geld/);
+    assert.match(said[5], /^Spare 1\.500 Geld für das Forschungslabor/);
     const s = await saved(page) || { machines: { mine: { count: 1 } }, research: [] };
     assert.equal(s.machines.mine.count, 1, 'nothing bought, nothing given');
     await page.reload(); assert.equal(await page.isVisible('#intro-offer'), false, 'not offered again');
@@ -137,17 +147,54 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
     await page.click('#menu-open'); await page.click('#intro-again'); await page.click('#tab-company');
     assert.equal(await page.isVisible('#intro'), false, 'going elsewhere ends it'); assert.equal(await page.isVisible('#view-company'), true);
   });
+  const lastStep = async page => { await page.click('#menu-open'); await page.click('#intro-again'); for (let i = 0; i < 5; i++) await page.click('#intro-next');
+    return page.evaluate(() => ({ text: document.getElementById('intro-text').textContent, at: document.querySelector('.pointed').id, seen: document.querySelector('.pointed').getBoundingClientRect().top < document.getElementById('scroll').getBoundingClientRect().bottom - 20 })); };
+  check('introduction: with research', {}, save([2, 1, 1], { research: ['R00', 'R03'] }), async page => {
+    assert.deepEqual(await lastStep(page), { text: 'Das Forschungslabor hast du schon. Weitere Forschungen öffnen sich, sobald ihre Voraussetzung erforscht ist.', at: 'tech-R01', seen: true });
+    await page.click('#intro-skip'); await page.click('#menu-open'); await page.click('#intro-again'); await page.click('#intro-next'); await page.click('#intro-next');
+    assert.match(await text(page, '#intro-text'), /1 Stahl bringt 5 Geld/, 'the price with the research the player has');
+  });
+  check('introduction: all researched', {}, save([2, 1, 1], { research: ALL }), async page => {
+    assert.deepEqual(await lastStep(page), { text: 'Du hast schon alles erforscht.', at: 'research-title', seen: true });
+    await page.click('#intro-next'); assert.equal(await page.isVisible('#view-factory'), true);
+  });
   check('introduction: no thanks', {}, null, async page => { await page.click('#intro-no'); await page.reload(); assert.equal(await page.isVisible('#intro-offer'), false); });
-  check('introduction: existing players', {}, save([2, 1, 1]), async page => { assert.equal(await page.isVisible('#intro-offer'), false); await page.reload(); assert.equal(await page.isVisible('#intro-offer'), false); });
+  // Players with a game from before 0.8 are not asked to learn the game again: they are told once what has moved.
+  check('existing players: told once', {}, save([2, 1, 1]), async page => {
+    assert.equal(await page.isVisible('#intro'), false, 'nothing starts by itself');
+    assert.equal(await text(page, '#intro-offer-text'), 'Neue Ansicht: Unten wechselst du zwischen Fabrik, Forschung, Aufträgen und Unternehmen. Das Menü ist jetzt oben rechts. Soll ich dir alles in 6 kurzen Schritten zeigen?');
+    await page.click('#buy-mine', force); await page.click('#tab-research'); await page.click('#tab-factory');
+    assert.equal(await page.isVisible('#intro-offer'), true, 'it blocks nothing and waits for an answer');
+    await page.reload(); assert.equal(await page.isVisible('#intro-offer'), true);
+    await page.click('#intro-no'); assert.equal(await page.isVisible('#intro-offer'), false);
+    await page.reload(); assert.equal(await page.isVisible('#intro-offer'), false, 'only once');
+  });
+  check('existing players: in the app', { before: () => { window.AndroidApp = { started() {}, checkForUpdate() {} }; } }, save([2, 1, 1]), async page => {
+    assert.match(await text(page, '#intro-offer-text'), /Die Suche nach Updates ist jetzt im Menü oben rechts\./);
+    await page.click('#intro-yes'); assert.equal(await text(page, '#intro-count'), 'Schritt 1 von 6'); assert.equal(await page.isVisible('#intro-offer'), false);
+  });
+  check('existing players: later versions', {}, save([2, 1, 1]), async page => {
+    await page.evaluate(() => localStorage.setItem('endless-factory-settings', '{"calm":null,"intro":"done"}')); await page.reload();
+    assert.equal(await page.isVisible('#intro-offer'), false);
+  });
 
   const moving = page => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length);
+  // The page learns a moment later whether its picture can be seen, so these wait for the result.
+  const moves = (page, why) => page.waitForFunction(() => document.getAnimations().filter(a => a.playState === 'running').length >= 5, null, { timeout: 3000 }).catch(() => { throw new Error('does not move: ' + why); });
+  const still = (page, why) => page.waitForFunction(() => document.getAnimations().filter(a => a.playState === 'running').length === 0, null, { timeout: 3000 }).catch(() => { throw new Error('still moves: ' + why); });
   check('movement', {}, save([4, 2, 2]), async page => {
-    assert.ok(await moving(page) >= 5);
-    await page.click('#tab-research'); assert.equal(await moving(page), 0, 'nothing moves out of sight'); await page.click('#tab-factory');
+    await moves(page, 'at the start');
+    await page.click('#tab-research'); assert.equal(await moving(page), 0, 'nothing moves in another section'); await page.click('#tab-factory');
+    await moves(page, 'back in the factory');
+    await page.evaluate(() => { document.getElementById('scroll').scrollTop = 400; });
+    await still(page, 'the picture is scrolled out of sight');
+    assert.ok(await page.evaluate(() => document.getElementById('scene').getBoundingClientRect().bottom <= document.getElementById('scroll').getBoundingClientRect().top), 'the picture really is out of sight');
+    await page.evaluate(() => { document.getElementById('scroll').scrollTop = 0; });
+    await moves(page, 'the picture is back');
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     assert.equal(await moving(page), 0, 'nothing moves in the background');
     await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
-    assert.ok(await moving(page) >= 5);
+    await moves(page, 'in front again');
     await page.click('#menu-open'); await page.check('#calm'); await page.click('#menu-close');
     assert.equal(await moving(page), 0);
     await page.reload(); assert.equal(await moving(page), 0, 'the setting stays');
@@ -156,9 +203,33 @@ const save = (counts, more) => ({ version: 5, money: 0, ore: 0, steel: 0, totalE
   });
   check('movement like the phone', { reducedMotion: 'reduce' }, save([4, 2, 2]), async page => {
     assert.equal(await moving(page), 0); await page.click('#menu-open'); assert.equal(await page.isChecked('#calm'), true);
-    await page.uncheck('#calm'); await page.click('#menu-close'); assert.ok(await moving(page) >= 5, 'the player decides');
+    await page.uncheck('#calm'); await page.click('#menu-close'); await moves(page, 'the player decides');
   });
   check('damaged settings', {}, save([4, 2, 2]), async page => { await page.evaluate(() => localStorage.setItem('endless-factory-settings', '{broken')); await page.reload(); assert.equal(await page.isVisible('#view-factory'), true); });
+
+  // The app of version 0.4 (still on phones that only updated the game inside it) lets the page run under the phone's bars.
+  // The page then keeps 48 px at the top and 52 px at the bottom free by itself, for everything it shows.
+  const app = () => { window.AndroidApp = { started() {}, checkForUpdate() { window.asked = (window.asked || 0) + 1; } }; };
+  const between = async (page, selector, h) => { const b = await page.locator(selector).boundingBox(); assert.ok(b && b.y >= 48 && b.y + b.height <= h - 52, selector + ' lies under a bar: ' + JSON.stringify(b)); };
+  for (const [w, h] of [[320, 568], [360, 640], [412, 915]]) check(`app of version 0.4, ${w}x${h}`, { viewport: { width: w, height: h }, before: app }, save([4, 2, 2], { money: 5, company: { stage: 1, seen: 0, achievements: [], steelMade: 0 } }), async page => {
+    assert.equal(await page.evaluate(() => document.body.classList.contains('under-bars')), true);
+    for (const id of ['factory', 'research', 'contracts', 'company']) {
+      await page.click('#tab-' + id);
+      for (const part of ['#brand', '#menu-open .pill', '#notice', '#scroll', '#tabs']) await between(page, part, h);
+    }
+    await page.click('#tab-factory'); await page.click('#buy-mine', force); await between(page, '#toast', h);
+    await page.click('#menu-open'); await between(page, '#menu .dialog', h);
+    assert.equal(await page.isVisible('#update'), true, 'the update button is offered');
+    await page.click('#update'); assert.equal(await page.evaluate(() => window.asked), 1, 'and reaches the app');
+    await page.click('#menu-open'); await page.click('#intro-again'); await between(page, '#intro', h);
+    await page.click('#intro-skip'); await page.click('#menu-open'); await page.click('#reset'); await between(page, '#overlay .dialog', h);
+    assert.ok(await page.evaluate(() => document.getElementById('scroll').getBoundingClientRect().height) >= h * 0.3, 'room for the section');
+  });
+  check('newer apps keep the page clear themselves', { viewport: { width: 360, height: 568 }, screen: { width: 360, height: 640 }, before: app }, save([4, 2, 2]), async page => {
+    assert.equal(await page.evaluate(() => document.body.classList.contains('under-bars')), false);
+    assert.ok((await page.locator('#brand').boundingBox()).y < 20, 'no room is given away');
+  });
+  check('a browser has no bars over the page', {}, save([4, 2, 2]), async page => { assert.equal(await page.evaluate(() => document.body.classList.contains('under-bars')), false); });
 
   // Small and large phones, small and huge numbers: nothing sticks out, every control is large enough, texts are readable.
   const huge = save([400, 380, 360], { money: 9.99e14, ore: 8.88e14, steel: 7.77e14, totalEarned: 1e17, research: ALL, contracts: { active: { good: 'steel', size: 'large', need: 9.9e14, reward: 9.9e14, delivered: 1e14 }, reserve: 0.5, held: 1e14, points: 500, completed: 99 },

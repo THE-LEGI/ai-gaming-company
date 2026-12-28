@@ -9,13 +9,13 @@
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand-row"><p class="brand" id="brand">Endless Factory</p><button class="menu-button" type="button" id="menu-open">Menü</button></div>
+    <div class="brand-row"><p class="brand" id="brand">Endless Factory</p><button class="menu-button" type="button" id="menu-open"><span class="pill"><span id="menu-icon"></span>Menü</span></button></div>
     <div class="money-row">
       <p class="money"><span id="money-icon"></span><span id="money">0</span> <span class="unit">Geld</span></p>
       <p class="income">+<span id="income">0</span>/Sek.</p>
     </div>
     <section class="stocks" aria-label="Lager">
-      <div class="stock"><div class="good"><span id="ore-icon"></span><span class="label">Erz</span></div><div><p class="value" id="ore">0</p><p class="label" id="ore-trend"></p></div></div>
+      <div class="stock" id="ore-stock"><div class="good"><span id="ore-icon"></span><span class="label">Erz</span></div><div><p class="value" id="ore">0</p><p class="label" id="ore-trend"></p></div></div>
       <div class="stock"><div class="good"><span id="steel-icon"></span><span class="label">Stahl</span></div><div><p class="value" id="steel">0</p><p class="label" id="steel-trend"></p></div></div>
     </section>
     <p class="held" id="held" hidden></p>
@@ -28,7 +28,7 @@
   <main class="scroll" id="scroll">
     <section class="view" id="view-factory" aria-label="Fabrik">
       <article class="offer-intro" id="intro-offer" hidden>
-        <p>Neu hier? In 6 kurzen Schritten siehst du, wie deine Fabrik läuft.</p>
+        <p id="intro-offer-text"></p>
         <div class="two"><button type="button" class="secondary" id="intro-no">Nein danke</button><button type="button" class="primary" id="intro-yes">Zeig es mir</button></div>
       </article>
       <div class="plant" id="plant">

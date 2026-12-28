@@ -12,6 +12,10 @@ on:
         description: Replace the files of this already published version, for example 0.4 (leave empty normally)
         type: string
         default: ''
+      test_only:
+        description: Only build and test. Nothing is published, and the test pictures are printed into the log
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -55,8 +59,13 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Get the published app
-        run: mkdir -p /tmp/published && curl -fsSL -o /tmp/published/EndlessFactory.apk https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
+      - name: Get the published apps
+        # The newest one, and version 0.4: the last app that had to be installed by hand. Since then only the game
+        # inside it is replaced, so phones that updated that way still run the app of version 0.4.
+        run: |
+          mkdir -p /tmp/published
+          curl -fsSL -o /tmp/published/EndlessFactory.apk https://github.com/THE-LEGI/ai-gaming-company/releases/latest/download/EndlessFactory.apk
+          curl -fsSL -o /tmp/published/EndlessFactory-0.4.apk https://github.com/THE-LEGI/ai-gaming-company/releases/download/endless-factory-v0.4/EndlessFactory.apk
       - name: Run the app in an Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
@@ -68,7 +77,8 @@ jobs:
           working-directory: Games/Game-001/Development
           script: |
             bash tools/emulator-smoke.sh
-            bash tools/emulator-upgrade.sh /tmp/published/EndlessFactory.apk
+            bash tools/emulator-upgrade.sh /tmp/published/EndlessFactory.apk newest
+            bash tools/emulator-upgrade.sh /tmp/published/EndlessFactory-0.4.apk v0.4 offers-update
       - name: Keep the app and the test pictures
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,13 +87,19 @@ jobs:
           path: Games/Game-001/Development/dist/
           if-no-files-found: warn
           retention-days: 14
+      - name: Print the test pictures into the log
+        # For a look at the pictures where the stored files cannot be fetched. Each one is base64 between two marker lines.
+        if: ${{ always() && inputs.test_only }}
+        run: |
+          shopt -s nullglob
+          for f in dist/*.png; do echo "PICTURE-START $(basename "$f")"; base64 -w 3000 "$f"; echo "PICTURE-END"; done
       - name: Say why nothing is published
         if: steps.sign.outputs.signed != 'owner'
         run: echo "::warning::The secret ENDLESS_FACTORY_SIGNING_KEY is not set. The app was built and tested with a throwaway key and is not published."
 
   publish:
     needs: build
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'owner'
+    if: ${{ github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'owner' && !inputs.test_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

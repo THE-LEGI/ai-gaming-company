@@ -70,7 +70,8 @@
       research: line('M9 3H15M10 3V9L4.5 18.5A1.6 1.6 0 0 0 6 21H18A1.6 1.6 0 0 0 19.5 18.5L14 9V3M7.5 15H16.5', 'currentColor', 1.8),
       contracts: line('M6 4H18V21H6ZM9 4V2.8H15V4M9 10H15M9 14H15M9 18H12', 'currentColor', 1.8),
       company: line('M4 21V8H12V21M12 21V3H20V21M2.5 21H21.5M7 12H9M7 16H9M15 7H17M15 11H17M15 15H17', 'currentColor', 1.8),
-      lock: line('M7 11V8A5 5 0 0 1 17 8V11M5 11H19V21H5ZM12 15V17', 'currentColor', 2)
+      lock: line('M7 11V8A5 5 0 0 1 17 8V11M5 11H19V21H5ZM12 15V17', 'currentColor', 2),
+      menu: line('M4 7H20M4 12H20M4 17H20', 'currentColor', 2.4)
     },
     icon: function (inner) { return svg(24, 24, inner); }
   };

@@ -34,14 +34,28 @@
   };
   var TABS = [['factory', 'Fabrik'], ['research', 'Forschung'], ['contracts', 'Aufträge'], ['company', 'Unternehmen']];
   // The introduction: where it happens, what it points at, what it says. It never asks for a purchase.
+  // Texts are made when a step is shown, so they are also true for a player who looks at it again later.
   var INTRO = [
-    { tab: 'factory', at: 'plant', title: 'Alles läuft von allein', text: 'Dein Bergwerk fördert Erz, auch wenn du nichts tust.' },
-    { tab: 'factory', at: 'station-smelter', title: 'Aus Erz wird Stahl', text: 'Der Schmelzofen macht aus 2 Erz 1 Stahl.' },
-    { tab: 'factory', at: 'station-depot', title: 'Aus Stahl wird Geld', text: 'Das Verkaufslager verkauft den Stahl. Dein Geld steht immer ganz oben.' },
-    { tab: 'factory', at: 'bottleneck', title: 'Der Engpass', text: 'Die langsamste Maschinenart bremst alle anderen. Hier steht, welche es gerade ist.' },
-    { tab: 'factory', at: 'buy-mine', title: 'Maschinen kaufen', text: 'Mit „Noch eins kaufen“ wächst deine Fabrik. Der Preis steht im Knopf. Du musst jetzt nichts kaufen.' },
-    { tab: 'research', at: 'tech-R00', title: 'Forschung', text: 'Spare 1.500 Geld für das Forschungslabor. Es öffnet weitere Forschungen und die Aufträge.' }
+    { tab: 'factory', at: 'plant', title: 'Alles läuft von allein',
+      text: function () { return 'Dein Bergwerk fördert Erz, ohne dass du etwas tun musst. Auch wenn die App zu ist, arbeitet die Fabrik bis zu ' + G.offlineCap(state) / 3600 + ' Stunden weiter.'; } },
+    { tab: 'factory', at: 'station-smelter', title: 'Aus Erz wird Stahl',
+      text: function () { return 'Der Schmelzofen macht aus ' + G.ORE_PER_STEEL + ' Erz 1 Stahl.'; } },
+    { tab: 'factory', at: 'station-depot', title: 'Aus Stahl wird Geld',
+      text: function () { return 'Das Verkaufslager verkauft den Stahl: 1 Stahl bringt ' + fmt(G.steelPrice(state)) + ' Geld. Dein Geld steht immer ganz oben.'; } },
+    { tab: 'factory', at: 'bottleneck', title: 'Der Engpass',
+      text: function () { return 'Die langsamste Maschinenart bremst alle anderen. Hier steht, welche es gerade ist. Sie schneller zu machen bringt am meisten.'; } },
+    { tab: 'factory', at: 'buy-mine', title: 'Maschinen kaufen',
+      text: function () { return 'Mit „Noch eins kaufen“ wächst deine Fabrik. Der Preis steht im Knopf. Du musst jetzt nichts kaufen.'; } },
+    { tab: 'research', at: function () { var next = nextResearch(); return next ? 'tech-' + next : 'research-title'; }, title: 'Forschung',
+      text: function () {
+        if (!G.hasResearch(state, 'R00')) return 'Spare ' + fmt(G.RESEARCH.R00.cost) + ' Geld für das Forschungslabor. Es öffnet weitere Forschungen und die Aufträge.';
+        return nextResearch() ? 'Das Forschungslabor hast du schon. Weitere Forschungen öffnen sich, sobald ihre Voraussetzung erforscht ist.' : 'Du hast schon alles erforscht.';
+      } }
   ];
+  // The first research the player could buy next (its requirements are met), or undefined when all is done.
+  function nextResearch() {
+    return G.RESEARCH_IDS.filter(function (id) { var s = G.researchStatus(state, id); return s === 'available' || s === 'poor'; })[0];
+  }
   var GOOD_TEXT = { ore: 'Erz', steel: 'Stahl' };
   var SIZE_TEXT = { small: 'Kleiner Auftrag', medium: 'Mittlerer Auftrag', large: 'Großer Auftrag' };
   var SHARE_TEXT = { 0: 'Nichts', 0.5: 'Hälfte', 1: 'Alles' };
@@ -118,23 +132,33 @@
     }
   }
 
-  // Settings of this phone, apart from the save: calm (true, false or null = like the phone), intro ('offer' or 'done').
+  // Settings of this phone, apart from the save: calm (true, false or null = like the phone) and
+  // intro: 'offer' (a new player is asked), 'news' (a player from before 0.8 is told about the new screen) or 'done'.
   var SETTINGS_KEY = 'endless-factory-settings', settings = { calm: null, intro: 'done' };
   var systemCalm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function loadSettings() {
     try {
       var raw = JSON.parse(stored(SETTINGS_KEY)) || {};
       if (typeof raw.calm === 'boolean') settings.calm = raw.calm;
-      if (raw.intro === 'offer') settings.intro = 'offer';
+      if (raw.intro === 'offer' || raw.intro === 'news') settings.intro = raw.intro;
     } catch (e) { /* damaged settings: the normal ones */ }
   }
   function saveSettings() { try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* no storage */ } }
   function isCalm() { return settings.calm === null ? systemCalm.matches : settings.calm; }
-  // Movement runs only when it is wanted and can be seen.
+  // Movement runs only when it is wanted and can be seen: not in the background, not in another section,
+  // and not while the picture is scrolled out of sight.
+  var sceneInSight = true;
   function applyMotion() {
     $('calm').checked = isCalm();
     document.body.classList.toggle('moves', !isCalm());
-    $('scene').classList.toggle('moving', !isCalm() && !document.hidden && tab === 'factory');
+    $('scene').classList.toggle('moving', !isCalm() && !document.hidden && tab === 'factory' && sceneInSight);
+  }
+  function watchScene() {
+    if (!window.IntersectionObserver) return;
+    new window.IntersectionObserver(function (entries) {
+      sceneInSight = entries[entries.length - 1].isIntersecting;
+      applyMotion();
+    }).observe($('scene'));
   }
 
   // A short line above the section buttons. It blocks nothing and goes away by itself.
@@ -261,9 +285,9 @@
     if (tab !== i.tab) show(i.tab);
     setText($('intro-count'), 'Schritt ' + (step + 1) + ' von ' + INTRO.length);
     setText($('intro-title'), i.title);
-    setText($('intro-text'), i.text);
+    setText($('intro-text'), i.text());
     setText($('intro-next'), step === INTRO.length - 1 ? 'Fertig' : 'Weiter');
-    var target = $(i.at), box = $('scroll');
+    var target = $(typeof i.at === 'function' ? i.at() : i.at), box = $('scroll');
     target.classList.add('pointed');
     var gap = target.getBoundingClientRect().top - box.getBoundingClientRect().top;
     box.scrollTop += gap - Math.max(12, (box.clientHeight - target.offsetHeight) / 2);
@@ -292,8 +316,10 @@
     $('menu-close').onclick = function () { $('menu').hidden = true; $('menu-open').focus(); };
     $('menu').onclick = function (e) { if (e.target === $('menu')) $('menu').hidden = true; };
     $('calm').onchange = function () { settings.calm = $('calm').checked; saveSettings(); applyMotion(); };
-    var changed = function () { applyMotion(); };
-    if (systemCalm.addEventListener) systemCalm.addEventListener('change', changed);
+    if (systemCalm.addEventListener) systemCalm.addEventListener('change', applyMotion);
+    else if (systemCalm.addListener) systemCalm.addListener(applyMotion);   // older phones
+    $('menu-icon').innerHTML = Art.icon(Art.nav.menu);
+    watchScene();
   }
 
   function buildResearch() {
@@ -598,6 +624,8 @@
     setText($('research-progress'), state.research.length + '/' + G.RESEARCH_IDS.length + ' erforscht');
   }
 
+  function canUpdate() { return !!(window.AndroidApp && window.AndroidApp.checkForUpdate); }
+
   function tick() {
     var now = Date.now();
     var dt = (now - lastTick) / 1000;
@@ -613,11 +641,16 @@
     var loaded = load([hot && hot.save, stored(SAVE_KEY)].concat(OLD_SAVE_KEYS.map(stored)), now);
     state = loaded || G.newState(now);
     loadSettings();
-    if (!loaded && !stored(SETTINGS_KEY)) { settings.intro = 'offer'; saveSettings(); }   // new players only
+    // Settings exist since 0.8. Without them this is the first start with the new screen: new players are offered the
+    // introduction, players with a game from before are told once what has moved. Nobody has to look at it.
+    if (!stored(SETTINGS_KEY)) { settings.intro = loaded ? 'news' : 'offer'; saveSettings(); }
     buildTabs();
     buildIntro();
     buildMenu();
-    $('intro-offer').hidden = settings.intro !== 'offer';
+    $('intro-offer').hidden = settings.intro === 'done';
+    setText($('intro-offer-text'), settings.intro !== 'news' ? 'Neu hier? In ' + INTRO.length + ' kurzen Schritten siehst du, wie deine Fabrik läuft.'
+      : 'Neue Ansicht: Unten wechselst du zwischen Fabrik, Forschung, Aufträgen und Unternehmen. ' +
+        (canUpdate() ? 'Die Suche nach Updates ist jetzt im Menü oben rechts.' : 'Das Menü ist jetzt oben rechts.') + ' Soll ich dir alles in ' + INTRO.length + ' kurzen Schritten zeigen?');
     buildCards();
     buildContracts();
     buildResearch();
@@ -637,7 +670,7 @@
     document.addEventListener('visibilitychange', function () { applyMotion(); if (document.hidden) save(); else tick(); });
     window.addEventListener('pagehide', save);
 
-    $('tap').onclick = function () { G.mineByHand(state); render(); };
+    $('tap').onclick = function () { G.mineByHand(state); render(); mark($('ore-stock')); };   // shows where the ore went
     $('brand').textContent = document.title = 'Endless Factory ' + G.VERSION.replace(/^0\./, '');   // 0.5 is "Endless Factory 5"
     // App versions up to 0.4 let the page run under the phone's own bars. Newer ones keep it clear of them.
     if (window.AndroidApp && window.innerHeight >= window.screen.height - 1) document.body.classList.add('under-bars');
@@ -652,7 +685,7 @@
       }, true);
     };
     // Only the Android app can update itself; it shows the answer in its own window.
-    if (window.AndroidApp && window.AndroidApp.checkForUpdate) {
+    if (canUpdate()) {
       $('update').hidden = false;
       $('update').onclick = function () { $('menu').hidden = true; save(); window.AndroidApp.checkForUpdate(); };
     }

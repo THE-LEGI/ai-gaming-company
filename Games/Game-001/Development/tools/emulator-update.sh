@@ -27,19 +27,19 @@ sleep 8
 no_intro
 buy_mine
 wait_for '2 Stück'
+sleep 6
 adb shell am force-stop "$pkg"
 start
 wait_for "Endless Factory $want"
-wait_for '2 Stück'
+wait_for '× 2'
 adb exec-out screencap -p > dist/update-done.png
 echo '2. No internet: the downloaded version still starts.'
 adb shell am force-stop "$pkg"
 adb shell svc wifi disable; adb shell svc data disable
 start
 wait_for "Endless Factory $want"
-wait_for '2 Stück'
+wait_for '× 2'
 echo '3. Button in the newest version: no update.'
-press_update() { wait_for 'Menü'; tap 'Menü'; wait_for 'Nach Update suchen'; tap 'Nach Update suchen'; }
 press_update
 wait_for 'Suche nicht möglich'
 tap 'OK'
@@ -65,6 +65,6 @@ wait_for "Neue Version $want"
 adb exec-out screencap -p > dist/update-found.png
 tap 'Jetzt starten'
 wait_for "Endless Factory $want"
-wait_for '2 Stück'
+wait_for '× 2'
 if adb logcat -d | grep -F "Process: $pkg"; then fail 'The app crashed.'; fi
 echo "Update check passed: 0.1 -> $1."
