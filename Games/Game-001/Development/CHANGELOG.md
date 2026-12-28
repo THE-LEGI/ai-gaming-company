@@ -8,6 +8,7 @@
 - Menu: a line about the backup copy.
 - The number is 8.1 because the published apps accept only `number.number` and nothing fits between 0.8 and 0.9. Numbering goes on as 9.0, 9.1 …
 - Rules, economy, look, save format (5) and the Android part are unchanged. No new permission.
+- A first publishing run stopped in the new emulator check: after the network was switched back on, the check read the phone's log while the connection to the emulator was being set up again and got an old line. The game was right (it had loaded its save). The check now waits for the phone and reads again before it gives up. Nothing was published by that run.
 - New: `web/saves.js`, `tests/saves.test.js` (in the workflow), `tests/backup.check.js` (also in `tests/packed.sh`), `tools/emulator-backup.sh`; the upgrade check restores from the copy inside the published apps.
 
 ## 0.8

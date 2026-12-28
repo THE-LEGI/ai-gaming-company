@@ -25,22 +25,21 @@ echo '2. The next start is an ordinary one: the save is back in its place.'
 sleep 8; adb shell am force-stop "$pkg"; start
 wait_for '× 2'
 if grep -qF 'Spielstand wiederhergestellt' dist/ui.xml; then fail 'The game took the copy again although its save was back.'; fi
-said=$(said_loaded); echo "   $said"
-[[ $said == *'loaded its save (backup copy: revision'* ]] || fail 'The game did not go on with its save.'
+expect_loaded 'loaded its save (backup copy: revision' 'The game did not go on with its save.'
 echo '3. The same without a network.'
-adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable; adb shell svc data disable
 lose 'Local Storage'
 start
 restored backup-restored-offline
 wait_for '× 2'
-adb shell cmd connectivity airplane-mode disable
+adb shell svc wifi enable; adb shell svc data enable
+adb wait-for-device; sleep 5
 echo '4. The backup copy is gone: the game goes on with its save and makes a new copy.'
 lose 'IndexedDB'
 start
 wait_for '× 2'
 if grep -qF 'Spielstand wiederhergestellt' dist/ui.xml; then fail 'The game said it restored something although only the copy was gone.'; fi
-said=$(said_loaded); echo "   $said"
-[[ $said == *'loaded its save (backup copy: none'* ]] || fail 'The game did not start with its save and without a copy.'
+expect_loaded 'loaded its save (backup copy: none' 'The game did not start with its save and without a copy.'
 lose 'Local Storage'
 start
 restored backup-restored-new-copy
@@ -59,7 +58,6 @@ sleep 8; adb shell am force-stop "$pkg"; sleep 1
 adb shell "rm -rf '$(kept_in 'Local Storage')' '$(kept_in IndexedDB)'"
 start
 wait_for 'Neu hier?'
-said=$(said_loaded); echo "   $said"
-[[ $said == *'loaded nothing: a new game (backup copy: none'* ]] || fail 'The game did not start as a new one.'
+expect_loaded 'loaded nothing: a new game (backup copy: none' 'The game did not start as a new one.'
 if adb logcat -d | grep -F "Process: $pkg"; then fail 'The app crashed.'; fi
 echo 'Backup check passed.'

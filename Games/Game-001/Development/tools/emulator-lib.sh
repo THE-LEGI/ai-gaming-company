@@ -202,14 +202,19 @@ lose() {
   [[ -z "$(kept_in "$1")" ]] || fail "The folder \"$1\" could not be removed."
 }
 # What the game said in the log about the save it went on with at its last start.
-said_loaded() { adb logcat -d | grep -oE 'Endless Factory [0-9.]+ loaded [^"]*' | tail -1 || true; }
+said_loaded() { adb wait-for-device; adb logcat -d | grep -oE 'Endless Factory [0-9.]+ loaded [^"]*' | tail -1 || true; }
+# Waits until the last such line contains $1; $2 is said when it does not come. The phone's log can be read a moment
+# too early or, right after its network was switched, not at all: so it is read again before the check gives up.
+expect_loaded() {
+  local said=
+  for _ in $(seq 1 10); do said=$(said_loaded); if [[ $said == *"$1"* ]]; then echo "   $said"; return 0; fi; sleep 2; done
+  echo "   $said"; fail "$2"
+}
 # The game must have gone on with its backup copy and must say so on the screen. Closes the message.
 restored() {
   wait_for 'Spielstand wiederhergestellt'
   adb exec-out screencap -p > "dist/$1.png"
   tap 'Weiter' exact
   wait_gone 'Spielstand wiederhergestellt'
-  local said; said=$(said_loaded)
-  echo "   $said"
-  [[ $said == *'loaded the backup copy, the save was missing'* ]] || fail 'The game did not say in the log that it went on with the backup copy.'
+  expect_loaded 'loaded the backup copy, the save was missing' 'The game did not say in the log that it went on with the backup copy.'
 }
