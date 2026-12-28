@@ -24,6 +24,8 @@ PY
 fail() { echo "$1" >&2; echo 'Texts on the screen:' >&2; texts >&2 || true
   echo 'App messages:' >&2; adb logcat -d -s EndlessFactory chromium AndroidRuntime:E | tail -30 >&2 || true; adb exec-out screencap -p > dist/failed.png || true; adb logcat -d -t 300 > dist/logcat.txt || true; exit 1; }
 wait_for() { for _ in $(seq 1 30); do screen; if grep -qF -- "$1" dist/ui.xml; then return 0; fi; sleep 2; done; fail "Not on the screen: $1"; }
+# Waits until a text has left the screen. A screen that could not be read does not count as one without the text.
+wait_gone() { for _ in $(seq 1 15); do screen; if [[ -s dist/ui.xml ]] && ! grep -qF -- "$1" dist/ui.xml; then return 0; fi; sleep 1; done; fail "Still on the screen: $1"; }
 # Waits for one of several texts. Afterwards $seen holds the one that came.
 wait_for_any() {
   local t
@@ -34,14 +36,20 @@ wait_for_any() {
   done
   fail "None of these on the screen: $*"
 }
-tap() { # taps the middle of the first element whose text contains $1 (any letter case); with "exact" as $2 the text must be $1
+# Taps the middle of the first element on the screen whose text contains $1 (any letter case); with "exact" as $2 the
+# text must be $1. What is scrolled out of sight is described without a place ([0,0][0,0]) and is passed over:
+# a tap on it would go to the corner of the screen.
+tap() {
   local xy
-  xy=$(python3 - "$1" "${2:-}" <<'PY'
+  xy=$(python3 - "$1" "${2:-}" <<'PY' || true
 import re, sys, xml.etree.ElementTree as E
-for n in E.parse('dist/ui.xml').iter('node'):
+try: nodes = list(E.parse('dist/ui.xml').iter('node'))
+except Exception: nodes = []   # the phone did not describe its screen this time
+for n in nodes:
     text, desc = n.get('text') or '', n.get('content-desc') or ''
     if sys.argv[1] in (text, desc) if sys.argv[2] == 'exact' else sys.argv[1].lower() in (text + ' ' + desc).lower():
-        a = list(map(int, re.findall(r'\d+', n.get('bounds')))); print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2); break
+        l, t, r, b = map(int, re.findall(r'\d+', n.get('bounds')))
+        if r > l and b > t: print((l + r) // 2, (t + b) // 2); break
 PY
 )
   [[ -n "$xy" ]] || fail "Nothing to tap: $1"
@@ -126,14 +134,40 @@ except Exception as e:
 PY
   rm -f "$raw"
 }
-# New players are asked whether they want the introduction.
-no_intro() { screen; if grep -qF 'Nein danke' dist/ui.xml; then tap 'Nein danke'; sleep 1; fi; }
-# Buys a mine. On a small screen the button may lie further down, so the page is moved a little first.
+# New players are offered the introduction, players from before 0.8 are told once what has moved. Says no to either.
+# The page must be described first: right after the page has changed, the phone can describe an empty window, and the
+# card would be overlooked. Afterwards the card must be gone.
+no_intro() {
+  wait_for 'Geld'
+  if grep -qF 'Nein danke' dist/ui.xml; then tap 'Nein danke'; wait_gone 'Nein danke'; fi
+}
+# Buys a mine. The page is moved until the first "Noch eins kaufen" (it belongs to the mine) lies in the middle part of
+# the screen, clear of the lines that stay on top and of the section buttons at the bottom. Only there it is tapped.
 buy_mine() {
-  local size w h
+  local size w h xy
   size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); w=${size%x*}; h=${size#*x}
-  adb shell input swipe $((w / 2)) $((h * 13 / 20)) $((w / 2)) $((h * 9 / 20)) 400; sleep 1
-  wait_for 'Noch eins kaufen'; tap 'Noch eins kaufen'
+  wait_for 'Noch eins kaufen'
+  for _ in $(seq 1 10); do
+    xy=$(python3 - "$h" <<'PY' || true
+import re, sys, xml.etree.ElementTree as E
+h = int(sys.argv[1])
+try: nodes = list(E.parse('dist/ui.xml').iter('node'))
+except Exception: nodes = []   # the phone did not describe its screen this time
+for n in nodes:
+    if 'noch eins kaufen' in ((n.get('text') or '') + ' ' + (n.get('content-desc') or '')).lower():
+        l, t, r, b = map(int, re.findall(r'\d+', n.get('bounds')))
+        y = (t + b) // 2
+        if r > l and b > t and y < h * 7 // 20: print('above')            # moved too far
+        elif r > l and b > t and y <= h * 3 // 4: print((l + r) // 2, y)  # in the middle part
+        break   # only the first one counts
+PY
+)
+    if [[ $xy == above ]]; then adb shell input swipe $((w / 2)) $((h * 9 / 20)) $((w / 2)) $((h * 11 / 20)) 400
+    elif [[ -n "$xy" ]]; then adb shell input tap $xy; return 0
+    else adb shell input swipe $((w / 2)) $((h * 13 / 20)) $((w / 2)) $((h * 9 / 20)) 400; fi
+    sleep 1; screen
+  done
+  fail 'The button "Noch eins kaufen" of the mine did not come into the middle part of the screen.'
 }
 # Since 0.8 the update button lies in the menu. The app answers in a window of its own.
 press_update() { wait_for 'Menü'; tap 'Menü'; wait_for 'Nach Update suchen'; tap 'Nach Update suchen'; }

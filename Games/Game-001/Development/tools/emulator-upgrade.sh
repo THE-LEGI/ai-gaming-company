@@ -3,9 +3,9 @@
 #  1. The game inside that app is replaced by this build: the app's own update. The app itself stays the old one.
 #  2. This build's app is installed over it.
 # The save must stay both times, the update button must answer, and the game must never lie under the phone's bars.
-# "offers-update" as $3: the app is older than the newest published game. It then offers that game first, and players take it.
-# With the app of version 0.4 this is the owner's phone: that app lets the page run under the phone's bars,
-# and the page has to keep clear of them by itself.
+# "offers-update" as $3: the app is older than the newest published game. It then offers that game first, and players take
+# it: the app replaces the page inside the same window. With the app of version 0.4 this is the owner's phone. That app
+# lets the page run under the phone's bars, and the page has to keep clear of them by itself.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 old=$1
@@ -21,8 +21,23 @@ fresh_log
 start
 if [[ $offers == offers-update ]]; then
   wait_for 'Neue Version'
+  # The old page saves every five seconds. After this wait it has saved, so the fetched game must find a save.
+  sleep 8
   tap 'Jetzt starten'
-  echo "$name: the published app fetched the newest published game and started it."
+  # The fetched game says in the log that it has started (since 0.8). With a save from before 0.8 it shows the note
+  # about the new screen, without one the offer for new players.
+  fetched=
+  for _ in $(seq 1 30); do
+    fetched=$(adb logcat -d | grep -oE 'Endless Factory [0-9.]+ started after [^"]*' | tail -1 || true)
+    if [[ -n "$fetched" ]]; then break; fi
+    sleep 2
+  done
+  [[ -n "$fetched" ]] || fail 'The fetched game did not say that it started.'
+  wait_for_any 'Neue Ansicht' 'Neu hier?'
+  adb exec-out screencap -p > "dist/upgrade-$name-fetched.png"
+  [[ $seen == 'Neue Ansicht' ]] || fail 'The fetched game did not find the save of the page before: it started as a new game.'
+  echo "$name: the published app fetched the newest published game and started it in place of its own page."
+  echo "   $fetched. It found the save of the page before."
 fi
 sleep 8
 no_intro

@@ -28,8 +28,7 @@ wait_for 'Schritt 1 von 6'
 adb exec-out screencap -p > dist/play-introduction.png
 tap 'Weiter' exact; wait_for 'Schritt 2 von 6'
 tap 'Überspringen'
-sleep 1; screen
-if grep -qF 'Schritt 2 von 6' dist/ui.xml; then fail 'The introduction did not close.'; fi
+wait_gone 'Schritt 2 von 6'
 echo '2. With the movement of the picture switched on, a mine is bought.'
 # The game follows the phone: with the phone's animations off (as in this emulator) "Weniger Bewegung" is ticked at
 # the first start. The check takes the tick away, so everything after this runs with the moving picture.
