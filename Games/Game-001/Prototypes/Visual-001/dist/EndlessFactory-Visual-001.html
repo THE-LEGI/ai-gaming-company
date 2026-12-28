@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b2229">
+<title>Endless Factory – Visual Prototype 001</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #0b2229; color: #f3e6c8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; background: #0e2a33; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+#top { flex: 0 0 auto; padding: 6px 12px 8px; background: linear-gradient(#0b2229, #0e2a33); }
+#headline { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+#gear { width: 44px; height: 44px; margin: -2px 0 -2px -8px; color: #e9b23a; display: grid; place-items: center; }
+#gear svg { width: 27px; height: 27px; }
+h1 { font-size: 24px; margin: 0; flex: 1; letter-spacing: .3px; padding-left: 10px; border-left: 1px solid #2a5560; line-height: 1.15; }
+#weather { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 17px; }
+#wicon { width: 36px; height: 28px; }
+#counters { display: flex; margin-top: 4px; border: 1px solid #2a5560; border-radius: 14px; background: #0a1f26; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+.counter { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 4px; font-size: 18px; min-width: 0; }
+.counter + .counter { border-left: 1px solid #1f4852; }
+.counter canvas { width: 32px; height: 24px; flex: 0 0 auto; }
+.counter b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#stage { flex: 47 1 0; position: relative; min-height: 180px; overflow: hidden; background: #33523a; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+#watch { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; border-radius: 22px; background: rgba(10,31,38,.62); color: #f3e6c8; display: grid; place-items: center; border: 1px solid rgba(243,230,200,.25); }
+#watch svg { width: 24px; height: 24px; }
+#chosen { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(10,31,38,.86); border: 1px solid #e9b23a; border-radius: 12px; padding: 6px 12px; font-size: 14px; max-width: 92%; text-align: center; pointer-events: none; }
+#perf { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.62); color: #cfe; font: 11px/1.35 ui-monospace, monospace; padding: 4px 6px; border-radius: 6px; white-space: pre; pointer-events: none; }
+#note { position: absolute; left: 8px; bottom: 6px; font-size: 10.5px; color: rgba(243,230,200,.75); background: rgba(10,31,38,.5); padding: 2px 6px; border-radius: 6px; pointer-events: none; }
+#back { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(10,31,38,.7); border-radius: 12px; padding: 7px 12px; font-size: 13px; pointer-events: none; white-space: nowrap; }
+#controls { flex: 43 1 0; display: flex; flex-direction: column; min-height: 0; background: #0e2a33; border-top: 1px solid #2a5560; border-radius: 16px 16px 0 0; margin-top: -10px; position: relative; padding: 6px 12px 0; }
+#qty { display: flex; justify-content: flex-end; gap: 6px; flex: 0 0 auto; }
+#qty button { min-width: 48px; height: 30px; border-radius: 9px; border: 1px solid #2a5560; font-size: 13px; font-weight: 700; color: #b9c9bd; }
+#qty button.on { border-color: #e9b23a; color: #e9b23a; background: #12343e; }
+#cards { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; overflow-y: auto; }
+.card { display: grid; grid-template-columns: minmax(64px, 22%) 1fr auto; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid #1f4852; border-radius: 10px; }
+.card:last-child { border-bottom: 0; }
+.card.chosen { background: #12343e; box-shadow: 0 0 0 1px #e9b23a inset; }
+.card canvas { width: 100%; aspect-ratio: 7 / 6; display: block; }
+.card .text { min-width: 0; padding-left: 10px; border-left: 1px solid #1f4852; }
+.card h3 { margin: 0; font-size: 18px; line-height: 1.15; }
+.card .level { font-size: 14px; color: #e4d8bc; }
+.card .yield { font-size: 13.5px; color: #e9b23a; font-weight: 700; }
+.card .state { font-size: 12px; color: #9fb7a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .state.bad { color: #ffb37a; }
+.buy { min-width: 104px; min-height: 52px; padding: 5px 10px; border-radius: 12px; border: 1.5px solid #e9b23a; display: grid; justify-items: center; font-weight: 800; font-size: 15px; line-height: 1.15; background: #0a1f26; color: #f3e6c8; }
+.buy .price { display: flex; align-items: center; gap: 5px; font-size: 16px; }
+.buy .price canvas { width: 22px; height: 16px; aspect-ratio: auto; }
+.buy.can { background: linear-gradient(#f6c453, #e3a52c); color: #2a1d06; box-shadow: 0 2px 0 #9b6c12; }
+.buy:not(.can) { border-color: #7d6a34; color: #a99f85; }
+.buy:active { transform: translateY(1px); }
+.buy small { font-size: 10.5px; font-weight: 600; }
+#nav { flex: 0 0 auto; display: flex; border-top: 1px solid #1f4852; padding-bottom: env(safe-area-inset-bottom); }
+#nav button { flex: 1; min-height: 54px; display: grid; justify-items: center; align-content: center; gap: 1px; font-size: 12px; font-weight: 700; color: #e4d8bc; min-width: 0; }
+#nav button + button { border-left: 1px solid #1f4852; }
+#nav svg { width: 24px; height: 24px; }
+#nav button.on { color: #f6c453; box-shadow: inset 0 -3px 0 #e9b23a; }
+body.watch #top, body.watch #controls, body.watch #note, body.watch #chosen { display: none; }
+body.watch #watch { opacity: .55; }
+#menu { position: fixed; inset: 0 0 0 auto; width: min(360px, 92vw); background: #0a1f26; border-left: 1px solid #2a5560; padding: calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); overflow-y: auto; z-index: 5; box-shadow: -8px 0 24px rgba(0,0,0,.45); }
+#menu-head { display: flex; align-items: center; justify-content: space-between; }
+#menu h2 { margin: 0; font-size: 20px; }
+#menu-close { min-height: 40px; padding: 0 14px; border: 1px solid #e9b23a; border-radius: 10px; color: #e9b23a; font-weight: 700; }
+.small { font-size: 12px; color: #9fb7a8; margin: 6px 0 4px; }
+.group { margin-top: 10px; }
+.group h4 { margin: 0 0 4px; font-size: 13px; color: #e9b23a; font-weight: 700; }
+.seg { display: flex; flex-wrap: wrap; gap: 5px; }
+.seg button { min-height: 38px; min-width: 44px; padding: 0 10px; border-radius: 9px; border: 1px solid #2a5560; font-size: 13.5px; font-weight: 600; }
+.seg button.on { background: #e9b23a; color: #2a1d06; border-color: #e9b23a; }
+#numbers { font: 11.5px/1.4 ui-monospace, monospace; color: #cfe; background: #06161b; padding: 8px; border-radius: 8px; white-space: pre-wrap; margin: 12px 0 0; }
+#toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); background: rgba(10,31,38,.94); border: 1px solid #e9b23a; color: #f3e6c8; padding: 9px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 700; z-index: 6; max-width: 88vw; text-align: center; pointer-events: none; }
+@media (max-height: 620px) { .card h3 { font-size: 16px; } .buy { min-height: 46px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="headline">
+      <button id="gear" type="button" aria-label="Testmenü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm9.2 5.3-2-.5a7.5 7.5 0 0 0 0-2l2-.5-.9-3.2-2 .6a7.6 7.6 0 0 0-1.5-1.5l.6-2-3.2-.9-.5 2a7.5 7.5 0 0 0-2 0l-.5-2-3.2.9.6 2A7.6 7.6 0 0 0 7.1 7.9l-2-.6-.9 3.2 2 .5a7.5 7.5 0 0 0 0 2l-2 .5.9 3.2 2-.6a7.6 7.6 0 0 0 1.5 1.5l-.6 2 3.2.9.5-2a7.5 7.5 0 0 0 2 0l.5 2 3.2-.9-.6-2a7.6 7.6 0 0 0 1.5-1.5l2 .6.9-3.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></button>
+      <h1>Fabrik</h1>
+      <div id="weather"><canvas id="wicon" width="72" height="56"></canvas><span id="temp">12 °C</span></div>
+    </div>
+    <div id="counters">
+      <div class="counter" title="Erz"><canvas id="i-ore" width="64" height="48"></canvas><b id="c-ore">0</b></div>
+      <div class="counter" title="Stahl"><canvas id="i-steel" width="64" height="48"></canvas><b id="c-steel">0</b></div>
+      <div class="counter" title="Geld"><canvas id="i-money" width="64" height="48"></canvas><b id="c-money">0</b></div>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="scene"></canvas>
+    <button id="watch" type="button" aria-label="Beobachtungsmodus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
+    <div id="chosen" hidden></div>
+    <div id="perf" hidden></div>
+    <div id="note">Prototyp · vorläufige Grafik</div>
+    <div id="back" hidden>Tippen blendet die Bedienung wieder ein</div>
+  </main>
+  <section id="controls">
+    <div id="qty" role="group" aria-label="Kaufmenge"><button type="button" data-q="1" class="on">×1</button><button type="button" data-q="10">×10</button><button type="button" data-q="max">Max</button></div>
+    <div id="cards"></div>
+    <nav id="nav">
+      <button type="button" class="on"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6h3l1 7h4v7Z" fill="currentColor"/></svg><span>Fabrik</span></button>
+      <button type="button"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Forschung</span></button>
+      <button type="button"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2-2h6v4H9Zm0 9 1.5 1.5L13 10m-4 6 1.5 1.5L13 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Aufträge</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.6" r="3.2"/><circle cx="4.8" cy="9.8" r="2.3"/><circle cx="19.2" cy="9.8" r="2.3"/><path d="M6.4 20c0-3.5 2.4-5.8 5.600-5.800s5.600 2.300 5.600 5.800ZM0.800 20c0-2.700 1.600-4.500 4-4.500.300 0 .600 0 .900.100A7.500 7.500 0 0 0 4.400 20Zm22.400 0h-3.600a7.500 7.500 0 0 0-1.300-4.400c.300-.100.600-.100.900-.100 2.400 0 4 1.800 4 4.500Z"/></svg><span>Unternehmen</span></button>
+    </nav>
+  </section>
+</div>
+<aside id="menu" hidden>
+  <div id="menu-head"><h2>Testmenü</h2><button id="menu-close" type="button">Schließen</button></div>
+  <p class="small">Nur zum Ausprobieren. Nichts davon gehört zum veröffentlichten Spiel, es wird nichts gespeichert.</p>
+  <div id="menu-body"></div>
+  <pre id="numbers"></pre>
+</aside>
+<div id="toast" hidden></div>
+<script>
+// Endless Factory - Visual Prototype 001. Small shared helpers. Everything lives in one object: VP.
+// The prototype stores nothing on the device and never touches the save of the published game.
+'use strict';
+var VP = globalThis.VP = globalThis.VP || {};
+(function () {
+  VP.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  VP.lerp = (a, b, t) => a + (b - a) * t;
+  VP.smooth = t => t * t * (3 - 2 * t);
+  // A random number source that gives the same numbers for the same seed: what something looks like depends on its
+  // seed only, never on the frame it is drawn in.
+  VP.rng = seed => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  VP.hash = n => { let t = (n * 0x9E3779B1) >>> 0; t ^= t >>> 15; t = Math.imul(t, 0x85EBCA6B); t ^= t >>> 13; return (t >>> 0) / 4294967296; };
+  const rgb = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  VP.rgb = rgb;
+  VP.mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + [0, 1, 2].map(i => Math.round(x[i] + (y[i] - x[i]) * t).toString(16).padStart(2, '0')).join(''); };
+  VP.shade = (hex, f) => f >= 1 ? VP.mix(hex, '#ffffff', Math.min(1, f - 1)) : VP.mix('#000000', hex, Math.max(0, f));
+  VP.rgba = (hex, a) => { const c = rgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+  VP.canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+  VP.STAGES = [1, 20, 40, 60, 80];
+  VP.stageOf = level => { let s = 0; for (let i = 0; i < VP.STAGES.length; i++) if (level >= VP.STAGES[i]) s = i; return s; };
+  VP.fmt = n => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+})();
+</script>
+<script>
+// Isometric drawing. World: x runs to the lower right of the screen, y to the lower left, z up. One unit is one tile.
+// Sizes are "design pixels": the scene is laid out for a width of 400 of them and scaled to the real canvas.
+'use strict';
+(function () {
+  const TW = 40, TH = 20, ZH = 22;
+  VP.TW = TW; VP.TH = TH; VP.ZH = ZH;
+  VP.P = (x, y, z) => [(x - y) * TW / 2, (x + y) * TH / 2 - (z || 0) * ZH];
+
+  // ---- Surface textures: small tiles, 16 texture pixels per world unit. Temporary procedural stand-ins for painted ones.
+  const TEX = {}, T = 16;
+  function tex(name, w, h, draw) { const c = VP.canvas(w, h), g = c.getContext('2d'); draw(g, VP.rng(name.length * 977 + w)); TEX[name] = c; }
+  function speckle(g, r, w, h, n, colors, s) { for (let i = 0; i < n; i++) { g.fillStyle = colors[Math.floor(r() * colors.length)]; g.fillRect(r() * w, r() * h, s || 1, s || 1); } }
+  VP.makeTextures = function () {
+    tex('brick', 32, 32, (g, r) => {
+      g.fillStyle = '#6d3b2c'; g.fillRect(0, 0, 32, 32);
+      for (let y = 0; y < 8; y++) for (let x = -1; x < 4; x++) {
+        g.fillStyle = VP.mix('#a04e36', ['#b8603f', '#8c4230', '#c06c48', '#96503a'][Math.floor(r() * 4)], r());
+        g.fillRect(x * 8 + (y % 2 ? 4 : 0) + 0.5, y * 4 + 0.5, 7, 3);
+      }
+    });
+    tex('stone', 32, 32, (g, r) => {
+      g.fillStyle = '#5b5a58'; g.fillRect(0, 0, 32, 32);
+      for (let y = 0; y < 4; y++) for (let x = -1; x < 3; x++) {
+        g.fillStyle = VP.mix('#8d8a84', ['#a39f97', '#7b7873', '#96918a'][Math.floor(r() * 3)], r());
+        g.fillRect(x * 12 + (y % 2 ? 6 : 0) + 0.7, y * 8 + 0.7, 10.6, 6.6);
+      }
+      speckle(g, r, 32, 32, 60, ['rgba(0,0,0,.12)', 'rgba(255,255,255,.1)']);
+    });
+    tex('planks', 32, 32, (g, r) => {
+      for (let x = 0; x < 8; x++) { g.fillStyle = VP.mix('#8a5a34', ['#9c6a3e', '#7a4d2c', '#a47444'][Math.floor(r() * 3)], r()); g.fillRect(x * 4, 0, 4, 32); g.fillStyle = 'rgba(40,20,8,.45)'; g.fillRect(x * 4, 0, 0.6, 32); }
+      speckle(g, r, 32, 32, 40, ['rgba(40,20,8,.25)', 'rgba(255,220,170,.12)'], 1.5);
+    });
+    tex('darkwood', 32, 32, (g, r) => {
+      for (let x = 0; x < 8; x++) { g.fillStyle = VP.mix('#5e3c22', ['#6b4628', '#52331c'][Math.floor(r() * 2)], r()); g.fillRect(x * 4, 0, 4, 32); g.fillStyle = 'rgba(20,10,4,.5)'; g.fillRect(x * 4, 0, 0.6, 32); }
+    });
+    tex('slate', 32, 32, (g, r) => {
+      g.fillStyle = '#4b5563'; g.fillRect(0, 0, 32, 32);
+      for (let y = 0; y < 8; y++) { g.fillStyle = 'rgba(15,20,30,.45)'; g.fillRect(0, y * 4, 32, 0.8); for (let x = 0; x < 8; x++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${r() * .1})`; g.fillRect(x * 4 + (y % 2) * 2, y * 4 + 1, 4, 3); } }
+    });
+    tex('thatch', 32, 32, (g, r) => {
+      g.fillStyle = '#7a6a48'; g.fillRect(0, 0, 32, 32);
+      for (let i = 0; i < 90; i++) { g.fillStyle = ['rgba(60,48,28,.4)', 'rgba(170,150,100,.35)'][i % 2]; g.fillRect(r() * 32, r() * 32, 0.8, 3 + r() * 5); }
+    });
+    tex('metal', 32, 32, (g, r) => {
+      for (let x = 0; x < 16; x++) { g.fillStyle = x % 2 ? '#8a949c' : '#6e7880'; g.fillRect(x * 2, 0, 2, 32); }
+      speckle(g, r, 32, 32, 30, ['rgba(120,70,40,.18)', 'rgba(255,255,255,.08)'], 2);
+    });
+    tex('steelblue', 32, 32, (g, r) => {
+      for (let x = 0; x < 8; x++) { g.fillStyle = x % 2 ? '#4a6c8c' : '#42627f'; g.fillRect(x * 4, 0, 4, 32); }
+      speckle(g, r, 32, 32, 30, ['rgba(20,30,40,.2)', 'rgba(255,255,255,.08)'], 2);
+    });
+    tex('concrete', 32, 32, (g, r) => { g.fillStyle = '#9a968e'; g.fillRect(0, 0, 32, 32); speckle(g, r, 32, 32, 120, ['rgba(0,0,0,.07)', 'rgba(255,255,255,.08)'], 2); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, 0, 32, 0.7); g.fillRect(0, 0, 0.7, 32); });
+    tex('rock', 32, 32, (g, r) => { g.fillStyle = '#77736c'; g.fillRect(0, 0, 32, 32); speckle(g, r, 32, 32, 70, ['rgba(0,0,0,.14)', 'rgba(255,255,255,.12)', 'rgba(90,110,70,.18)'], 3); });
+  };
+  VP.TEX = TEX;
+
+  // ---- A painter draws world shapes into one canvas. s: real pixels per design pixel. ox, oy: where world 0,0,0 lies.
+  // Light comes from the upper left: faces that look to the lower left (+y) are lit, faces to the lower right (+x) are in shade.
+  function Painter(g, s, ox, oy) { this.g = g; this.s = s; this.ox = ox; this.oy = oy; this.lights = []; }
+  const pr = Painter.prototype;
+  pr.pt = function (x, y, z) { const p = VP.P(x, y, z); return [this.ox + p[0] * this.s, this.oy + p[1] * this.s]; };
+  pr.path = function (pts) { const g = this.g; g.beginPath(); pts.forEach((p, i) => { const q = this.pt(p[0], p[1], p[2]); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); };
+  pr.poly = function (pts, fill, stroke) { const g = this.g; this.path(pts); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = Math.max(0.6, 0.6 * this.s); g.stroke(); } };
+  // A flat four-sided face from corner p with the edges u and v (world vectors). tex: a texture name or a colour.
+  // light: 1 = as painted, below darker, above lighter.
+  pr.face = function (p, u, v, tex, light) {
+    if (!tex) return;
+    const g = this.g, A = this.pt(p[0], p[1], p[2]), B = this.pt(p[0] + u[0], p[1] + u[1], p[2] + u[2]), D = this.pt(p[0] + v[0], p[1] + v[1], p[2] + v[2]);
+    const C = [B[0] + D[0] - A[0], B[1] + D[1] - A[1]];
+    g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.closePath();
+    if (TEX[tex]) {
+      const lu = Math.hypot(u[0], u[1], u[2]) * T, lv = Math.hypot(v[0], v[1], v[2]) * T;
+      g.save(); g.clip();
+      g.transform((B[0] - A[0]) / lu, (B[1] - A[1]) / lu, (D[0] - A[0]) / lv, (D[1] - A[1]) / lv, A[0], A[1]);
+      g.fillStyle = g.createPattern(TEX[tex], 'repeat'); g.fillRect(0, 0, lu, lv);
+      g.restore();
+      g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.closePath();
+      if (light < 1) { g.fillStyle = `rgba(18,22,40,${(1 - light) * 0.75})`; g.fill(); }
+      else if (light > 1) { g.fillStyle = `rgba(255,236,190,${(light - 1) * 0.6})`; g.fill(); }
+    } else { g.fillStyle = VP.shade(tex, light); g.fill(); }
+    g.strokeStyle = 'rgba(20,18,26,.35)'; g.lineWidth = Math.max(0.5, 0.45 * this.s); g.stroke();
+  };
+  const L_LEFT = 1.08, L_RIGHT = 0.62, L_TOP = 1.2;
+  // A box standing on (x, y, z) with width w (along x), depth d (along y) and height h. m: { top, left, right } or one material.
+  pr.box = function (x, y, z, w, d, h, m) {
+    if (typeof m === 'string') m = { top: m, left: m, right: m };
+    this.face([x, y + d, z + h], [w, 0, 0], [0, 0, -h], m.left, L_LEFT);
+    this.face([x + w, y + d, z + h], [0, -d, 0], [0, 0, -h], m.right, L_RIGHT);
+    this.face([x, y, z + h], [w, 0, 0], [0, d, 0], m.top, L_TOP);
+  };
+  // A house with a ridge roof. ridge 'x': the ridge runs along x, the gable ends look along x.
+  pr.house = function (x, y, z, w, d, h, rise, ridge, wall, roof, over) {
+    const o = over === undefined ? 0.15 : over;
+    this.face([x, y + d, z + h], [w, 0, 0], [0, 0, -h], wall, L_LEFT);
+    this.face([x + w, y + d, z + h], [0, -d, 0], [0, 0, -h], wall, L_RIGHT);
+    if (ridge === 'x') {
+      this.poly([[x + w, y + d, z + h], [x + w, y, z + h], [x + w, y + d / 2, z + h + rise]], this.wallColor(wall, L_RIGHT), 'rgba(20,18,26,.35)');   // gable end
+      this.face([x - o, y + d / 2, z + h + rise], [w + 2 * o, 0, 0], [0, -d / 2 - o, -rise - o * rise * 2 / d], roof, 0.8);                        // back slope
+      this.face([x - o, y + d / 2, z + h + rise], [w + 2 * o, 0, 0], [0, d / 2 + o, -rise - o * rise * 2 / d], roof, 1.12);                        // front slope
+    } else {
+      this.poly([[x, y + d, z + h], [x + w, y + d, z + h], [x + w / 2, y + d, z + h + rise]], this.wallColor(wall, L_LEFT), 'rgba(20,18,26,.35)');
+      this.face([x + w / 2, y - o, z + h + rise], [0, d + 2 * o, 0], [-w / 2 - o, 0, -rise - o * rise * 2 / w], roof, 1.15);
+      this.face([x + w / 2, y - o, z + h + rise], [0, d + 2 * o, 0], [w / 2 + o, 0, -rise - o * rise * 2 / w], roof, 0.72);
+    }
+  };
+  const BASE = { brick: '#a2523a', stone: '#8a8780', planks: '#8f5f38', darkwood: '#5e3c22', metal: '#7c868e', steelblue: '#46678a', concrete: '#9a968e', rock: '#77736c', slate: '#4b5563', thatch: '#7a6a48' };
+  pr.wallColor = function (wall, light) { const c = BASE[wall] || wall; return light < 1 ? VP.mix('#12162a', c, 1 - (1 - light) * 0.75) : VP.mix(c, '#ffecbe', (light - 1) * 0.6); };
+  // An upright cylinder: tanks, chimneys, pipes.
+  pr.cyl = function (x, y, z, r, h, color, cap) {
+    const g = this.g, s = this.s, a = this.pt(x, y, z), b = this.pt(x, y, z + h), rx = r * TW / 2 * 1.41 * s, ry = rx / 2;
+    const grad = g.createLinearGradient(a[0] - rx, 0, a[0] + rx, 0);
+    grad.addColorStop(0, VP.shade(color, 1.25)); grad.addColorStop(0.45, color); grad.addColorStop(1, VP.shade(color, 0.5));
+    g.beginPath(); g.ellipse(a[0], a[1], rx, ry, 0, 0, Math.PI); g.lineTo(b[0] - rx, b[1]); g.ellipse(b[0], b[1], rx, ry, 0, Math.PI, 0, true); g.closePath();
+    g.fillStyle = grad; g.fill(); g.strokeStyle = 'rgba(20,18,26,.4)'; g.lineWidth = Math.max(0.5, 0.45 * s); g.stroke();
+    g.beginPath(); g.ellipse(b[0], b[1], rx, ry, 0, 0, Math.PI * 2); g.fillStyle = cap || VP.shade(color, 1.15); g.fill(); g.stroke();
+  };
+  pr.line = function (a, b, color, width) { const g = this.g, p = this.pt(a[0], a[1], a[2]), q = this.pt(b[0], b[1], b[2]); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.strokeStyle = color; g.lineWidth = Math.max(0.6, width * this.s); g.lineCap = 'round'; g.stroke(); };
+  // A window on a wall. side 'L': the wall that looks to the lower left (runs along x at depth y), 'R': the one to the
+  // lower right (runs along y at x). a: position along the wall, zb: height of its lower edge. It is remembered as a light.
+  pr.window = function (side, x, y, a, zb, w, h, arch) {
+    const p = side === 'L' ? [x + a, y, zb + h] : [x, y - a, zb + h], u = side === 'L' ? [w, 0, 0] : [0, -w, 0];
+    this.face([p[0] - u[0] * 0.12, p[1] - u[1] * 0.12, p[2] + 0.04], [u[0] * 1.24, u[1] * 1.24, 0], [0, 0, -h - 0.08], side === 'L' ? '#3a2a22' : '#2a1e1a', 1);
+    this.face(p, u, [0, 0, -h], side === 'L' ? '#27323c' : '#1c252e', 1);
+    const c = this.pt(p[0] + u[0] / 2, p[1] + u[1] / 2, zb + h / 2);
+    this.lights.push({ kind: 'window', x: c[0], y: c[1], pts: [this.pt(p[0], p[1], p[2]), this.pt(p[0] + u[0], p[1] + u[1], p[2]), this.pt(p[0] + u[0], p[1] + u[1], p[2] - h), this.pt(p[0], p[1], p[2] - h)] });
+  };
+  // An arched opening that glows: the furnace mouth, a mine entrance.
+  pr.arch = function (side, x, y, a, w, h, glow, color) {
+    const g = this.g, n = 10, pts = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, ang = Math.PI * t, px = a + w / 2 - Math.cos(ang) * w / 2, pz = h * 0.55 + Math.sin(ang) * h * 0.45; pts.push(side === 'L' ? [x + px, y, pz] : [x, y - px, pz]); }
+    pts.push(side === 'L' ? [x + a + w, y, 0] : [x, y - a - w, 0]); pts.push(side === 'L' ? [x + a, y, 0] : [x, y - a, 0]);
+    this.poly(pts, color || '#17100c', 'rgba(20,18,26,.5)');
+    const c = this.pt(side === 'L' ? x + a + w / 2 : x, side === 'L' ? y : y - a - w / 2, h * 0.4);
+    if (glow) this.lights.push({ kind: glow, x: c[0], y: c[1], w: w, h: h, pts: pts.map(p => this.pt(p[0], p[1], p[2])) });
+  };
+  pr.lamp = function (x, y, z) { const c = this.pt(x, y, z), g = this.g; g.fillStyle = '#d8d2c0'; g.beginPath(); g.arc(c[0], c[1], 1.3 * this.s, 0, 7); g.fill(); this.lights.push({ kind: 'lamp', x: c[0], y: c[1] }); };
+  VP.Painter = Painter;
+
+  // A sprite: a picture of a part of the world plus the point of the picture where its world origin lies.
+  // draw(painter) paints with world coordinates relative to that origin. box: [left, top, right, bottom] in design pixels around the origin.
+  VP.sprite = function (s, box, draw) {
+    const c = VP.canvas((box[2] - box[0]) * s, (box[3] - box[1]) * s), g = c.getContext('2d');
+    const p = new Painter(g, s, -box[0] * s, -box[1] * s);
+    draw(p, g);
+    return { canvas: c, ax: -box[0] * s, ay: -box[1] * s, lights: p.lights, s: s };
+  };
+})();
+</script>
+<script>
+// The three buildings in five development stages each (levels 1, 20, 40, 60, 80). All of it is drawn by code:
+// TEMPORARY ART. It fixes sizes, connection points and moving parts; painted pictures can replace each stage later
+// (docs/ASSET-MANIFEST.md) without a change to the rest.
+// Every building is drawn around the corner of its plot. The connection points never move, so the production line
+// stays connected whatever stage each building has.
+'use strict';
+(function () {
+  // Plots in the world and the fixed points where goods pass from one building to the next.
+  VP.LAYOUT = {
+    mine: { x: 1.2, y: 2.2 }, furnace: { x: 7.4, y: 1.3 }, depot: { x: 12.1, y: 4.3 },
+    beltFrom: [5.1, 4.3, 0.55], beltTo: [7.25, 4.3, 0.95],        // hopper of the mine -> intake of the furnace
+    mould: [9.6, 6.15, 0.3],                                        // where steel is cast in front of the furnace mouth
+    bedFrom: [9.95, 6.45, 0.32], bedTo: [12.6, 6.45, 0.32],         // cooling bed -> into the warehouse
+    pallet: [14.3, 9.2, 0],                                         // in front of the warehouse, where goods are handed over
+    truckStop: [13.3, 10.5, 0], roadY: 10.5, railY: 12.1
+  };
+  const BOX = [-125, -165, 135, 120];
+  const steel = '#3f6f9a', yellow = '#e0a52a', iron = '#4a4f57';
+
+  function legs(p, cx, cy, half, top, color, lattice) {
+    const c = [[cx - half, cy - half], [cx + half, cy - half], [cx + half, cy + half], [cx - half, cy + half]], k = 0.45;
+    const at = (i, t) => [cx + (c[i][0] - cx) * (1 - t * (1 - k)), cy + (c[i][1] - cy) * (1 - t * (1 - k)), top * t];
+    [0, 1, 3, 2].forEach(i => p.line(at(i, 0), at(i, 1), i === 0 ? VP.shade(color, 0.6) : color, lattice ? 2.2 : 2.6));
+    const n = lattice ? Math.round(top / 0.8) : 2;
+    for (let j = 1; j <= n; j++) {
+      const t0 = (j - 1) / n, t1 = j / n;
+      [[3, 2], [2, 1]].forEach(e => { p.line(at(e[0], t1), at(e[1], t1), color, 1.4); if (lattice) { p.line(at(e[0], t0), at(e[1], t1), VP.shade(color, 0.85), 1); p.line(at(e[1], t0), at(e[0], t1), VP.shade(color, 0.85), 1); } });
+    }
+  }
+  function rail(p, x, y, z, w, d, color) {
+    [[x, y + d], [x + w, y + d], [x + w, y]].forEach(q => p.line([q[0], q[1], z], [q[0], q[1], z + 0.35], color, 1));
+    p.line([x, y + d, z + 0.35], [x + w, y + d, z + 0.35], color, 1.2); p.line([x + w, y + d, z + 0.35], [x + w, y, z + 0.35], color, 1.2);
+    p.line([x, y + d, z + 0.18], [x + w, y + d, z + 0.18], color, 0.8); p.line([x + w, y + d, z + 0.18], [x + w, y, z + 0.18], color, 0.8);
+  }
+  function boulders(p, g, list) {
+    list.forEach(b => {
+      const r = VP.rng(Math.round(b[0] * 131 + b[1] * 71 + b[3] * 17)), c = p.pt(b[0], b[1], 0), s = p.s, w = b[2] * 20 * s, h = b[3] * 22 * s, n = 9, top = [], pts = [];
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = 0.8 + r() * 0.35; pts.push([c[0] + Math.cos(a) * w * k, c[1] - h * 0.45 + Math.sin(a) * (h * 0.55 + w * 0.25) * k]); }
+      g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
+      const grad = g.createLinearGradient(c[0] - w, c[1] - h, c[0] + w, c[1]); grad.addColorStop(0, '#a9a49a'); grad.addColorStop(0.5, '#7d7972'); grad.addColorStop(1, '#4f4c4a');
+      g.fillStyle = grad; g.fill(); g.strokeStyle = 'rgba(25,22,28,.45)'; g.lineWidth = 0.5 * s; g.stroke();
+      for (let i = 0; i < 3; i++) { g.beginPath(); const a = [c[0] + (r() - 0.5) * w, c[1] - h * (0.2 + r() * 0.6)]; g.moveTo(a[0], a[1]); g.lineTo(a[0] + (r() - 0.3) * w * 0.6, a[1] + r() * h * 0.4); g.strokeStyle = 'rgba(30,26,30,.35)'; g.stroke(); }
+      g.fillStyle = 'rgba(90,120,60,.35)'; g.beginPath(); g.ellipse(c[0] - w * 0.2, c[1] - h * 0.85, w * 0.5, h * 0.12, -0.2, 0, 7); g.fill();
+    });
+  }
+
+  // ---- Mine. Shaft at (1.5, 2.6), entrance in the rock behind it, hopper at the fixed start of the belt.
+  function mine(stage) {
+    const top = [2.3, 3.3, 3.8, 4.2, 4.8][stage], r = [0.42, 0.66, 0.7, 0.7, 0.78][stage], cx = 1.5, cy = 2.6, half = stage ? 0.62 : 0.5;
+    const dyn = { shaft: [cx, cy], top: top, r: r, wheels: stage >= 3 ? 2 : 1, wheelColor: stage ? yellow : '#7a5a36', winch: stage >= 2 ? [0.55, 3.75, 0.9] : [0.35, 3.6, 0.25], dust: [3.55, 2.1, 0.9] };
+    const draw = (p, g) => {
+      boulders(p, g, [[0.2, 0.9, 1.5, 1.5], [1.3, 0.5, 1.6, 1.9], [2.4, 0.9, 1.2, 1.3], [0.1, 1.9, 0.9, 0.8]]);
+      if (stage === 0) {   // timber-framed entrance
+        p.arch('L', 0.9, 1.75, 0, 0.9, 1.0, 'lampglow', '#120d0a');
+        p.box(0.82, 1.7, 0, 0.1, 0.1, 1.05, 'darkwood'); p.box(1.78, 1.7, 0, 0.1, 0.1, 1.05, 'darkwood'); p.box(0.78, 1.7, 1.0, 1.14, 0.12, 0.12, 'darkwood');
+      } else {             // stone arch
+        p.box(0.6, 1.3, 0, 1.6, 0.5, 1.35 + stage * 0.05, 'stone');
+        p.arch('L', 0.85, 1.8, 0, 1.1, 1.15, 'lampglow', '#120d0a');
+        p.lamp(0.8, 1.82, 0.9); p.lamp(2.0, 1.82, 0.9);
+      }
+      if (stage >= 2) { p.house(0.1, 3.3, 0, 1.25, 1.0, 0.9, 0.5, 'x', 'brick', 'slate'); p.window('L', 0.1, 4.3, 0.35, 0.35, 0.4, 0.38); }
+      else { p.box(0.2, 3.45, 0, 0.3, 0.3, 0.25, 'darkwood'); p.cyl(0.35, 3.6, 0.25, 0.12, 0.12, '#6b4a2a'); }                     // hand winch
+      if (stage >= 3) { p.house(2.3, 0.2, 0, 1.5, 1.3, 1.5 + (stage - 3) * 0.4, 0.45, 'y', 'metal', 'metal'); p.window('L', 2.3, 1.5, 0.3, 0.8, 0.35, 0.35); p.window('L', 2.3, 1.5, 0.9, 0.8, 0.35, 0.35); }
+      legs(p, cx, cy, half, top, stage ? steel : '#8a5c33', stage > 0);
+      const k = 0.45, hw = half * k + 0.12;
+      p.box(cx - hw, cy - hw, top, hw * 2, hw * 2, 0.08, stage ? iron : 'darkwood');                                                // platform
+      if (stage >= 1) rail(p, cx - hw, cy - hw, top + 0.08, hw * 2, hw * 2, yellow);
+      if (stage >= 4) { p.box(cx - hw, cy - hw, top + 0.08, hw * 2, hw * 2, 0.75, 'steelblue'); p.lamp(cx + hw, cy + hw, top + 0.3); p.lamp(cx - hw, cy + hw, top + 0.3); }
+      // Chute from the shaft to the hopper, and the hopper over the start of the belt.
+      p.line([cx + half * 0.6, cy - 0.1, top * 0.5], [3.3, 2.1, 1.0], stage ? iron : '#6b4a2a', 3);
+      const hm = stage ? 'metal' : 'planks';
+      [[3.15, 1.8], [3.85, 1.8], [3.15, 2.4], [3.85, 2.4]].forEach(q => p.line([q[0], q[1], 0], [q[0], q[1], 0.55], stage ? iron : '#5e3c22', 1.6));
+      p.box(3.1, 1.75, 0.55, 0.85, 0.7, 0.45 + stage * 0.06, hm);
+      if (stage >= 2) p.lamp(3.1, 2.45, 1.2);
+    };
+    return { draw: draw, dyn: dyn };
+  }
+
+  // ---- Smelting furnace. Intake at the left wall (x = 0), mouth in the front wall at x 1.7 to 2.7.
+  function furnace(stage) {
+    const dyn = { stacks: [], mouth: [2.2, 4.4, 0.5], sparks: [2.2, 4.6, 0.6] };
+    const draw = (p, g) => {
+      const hood = () => { p.box(-0.35, 2.6, 0.55, 0.75, 0.8, 0.75, stage ? 'metal' : 'planks'); };
+      if (stage === 0) {
+        p.box(0.3, 2.75, 0.55, 1.0, 0.5, 0.3, 'planks');                                 // wooden trough from the belt
+        p.box(1.2, 2.5, 0, 1.9, 1.9, 1.5, 'stone'); p.box(1.6, 2.9, 1.5, 1.1, 1.1, 0.7, 'stone'); p.box(1.85, 3.15, 2.2, 0.6, 0.6, 0.9, 'brick');
+        dyn.stacks.push([2.15, 3.45, 3.1, 0.6]);
+        p.arch('L', 1.7, 4.4, 0, 1.0, 1.0, 'fire');
+        [[0.9, 2.3], [3.3, 2.3], [3.3, 4.5], [0.9, 4.5]].forEach(q => p.line([q[0], q[1], 0], [q[0], q[1], 1.9], '#5e3c22', 1.8));
+        p.face([0.8, 2.2, 2.2], [2.6, 0, 0], [0, 1.0, -0.2], 'thatch', 0.8);
+        hood();
+        return;
+      }
+      const big = stage >= 4, x0 = [0, 0.7, 0.45, 0.4, 0.3][stage], x1 = [0, 3.5, 3.7, 3.7, 4.3][stage], y0 = [0, 1.9, 1.3, 1.2, 0.6][stage], h = [0, 1.6, 1.95, 2.0, 1.25][stage];
+      if (stage >= 3) { p.cyl(0.25, 0.6, 0, 0.42, 2.3, '#8d5a44'); p.cyl(1.25, 0.25, 0, 0.42, 2.3, '#8d5a44'); p.line([0.25, 0.6, 2.4], [1.25, 0.25, 2.4], '#6b6f76', 2.4); }
+      if (stage >= 2) { p.cyl(-0.15, 1.5, 0, 0.3, 1.2, '#7b8088'); p.cyl(-0.2, 2.15, 0, 0.24, 0.9, '#8a7a5a'); }
+      if (stage >= 3) { p.house(3.5, 0.5, 0, 1.0, 1.9, 1.3, 0.45, 'y', 'brick', 'slate'); p.window('L', 3.5, 2.4, 0.3, 0.5, 0.4, 0.45); }
+      if (big) {
+        p.box(x0, y0, 0, x1 - x0, 4.4 - y0, h, 'brick');
+        p.house(x0, y0, h, x1 - x0, 4.4 - y0, 1.35, 0.8, 'x', 'metal', 'metal', 0.1);
+        for (let i = 0; i < 4; i++) p.window('L', x0, 4.4, 0.35 + i * 0.95, h + 0.4, 0.5, 0.6);
+        for (let i = 0; i < 3; i++) p.window('R', x1, 4.4, 0.5 + i * 1.1, h + 0.4, 0.5, 0.6);
+      } else {
+        p.house(x0, y0, 0, x1 - x0, 4.4 - y0, h, 0.85, 'x', 'brick', 'slate');
+        for (let i = 0; i < (stage >= 2 ? 3 : 2); i++) p.window('R', x1, 4.4, 0.45 + i * 0.85, h - 0.75, 0.4, 0.5);
+        p.window('L', x0, 4.4, 0.25, h - 0.75, 0.38, 0.5); if (stage >= 2) p.window('L', x0, 4.4, x1 - x0 - 0.65, h - 0.75, 0.38, 0.5);
+      }
+      p.arch('L', 1.7, 4.4, 0, 1.0, big ? 1.05 : 1.15, 'fire');
+      p.lamp(1.55, 4.42, 1.35); p.lamp(2.85, 4.42, 1.35);
+      // Chimneys: brick ones first, from stage 60 a tall round stack as well.
+      const stacks = [[2.75, 2.6, 3.5], [1.2, 2.2, 3.2], [3.6, 1.4, 4.0]].slice(0, stage >= 4 ? 3 : stage >= 2 ? 2 : 1);
+      stacks.forEach(c => { const zb = big ? h + 1.5 : h + 0.5; p.box(c[0], c[1], zb, 0.5, 0.5, c[2] - zb + (big ? 1.4 : 0), 'brick'); p.box(c[0] - 0.05, c[1] - 0.05, c[2] + (big ? 1.4 : 0), 0.6, 0.6, 0.12, '#5a2f24'); dyn.stacks.push([c[0] + 0.25, c[1] + 0.25, c[2] + (big ? 1.5 : 0.1), 0.5]); });
+      if (stage >= 3) { p.cyl(0.9, 1.6, big ? h + 1.6 : 0, 0.26, big ? 4.2 : 5.4, '#6f7379', '#2a2a2e'); dyn.stacks.push([0.9, 1.6, big ? h + 5.8 : 5.4, 0.8]); }
+      if (stage >= 2) { p.line([-0.15, 1.5, 1.2], [x0, 1.9, 1.5], '#7b8088', 2.2); p.line([x0, 3.0, h + 0.2], [x0, 3.0, 0.9], '#7b8088', 1.8); }
+      hood();
+    };
+    return { draw: draw, dyn: dyn };
+  }
+
+  // ---- Warehouse. Goods come in from the left (cooling bed), the open front looks to the yard.
+  // Two pictures: what lies behind the stored steel, and what lies in front of it.
+  function depot(stage) {
+    const x0 = [0.6, 0.4, 0.3, 0.2, 0.1][stage], x1 = [3.2, 3.6, 3.7, 4.0, 4.4][stage], y0 = [1.3, 1.0, 0.8, 0.6, 0.4][stage], y1 = [3.6, 4.0, 4.2, 4.3, 4.4][stage];
+    const h = [1.25, 1.5, 1.6, 1.9, 2.2][stage], rise = [0.55, 0.8, 0.85, 0.6, 0.55][stage];
+    const wall = ['planks', 'planks', 'planks', 'metal', 'metal'][stage], post = stage >= 3 ? 'steelblue' : 'darkwood', roof = ['thatch', 'slate', 'slate', 'metal', 'metal'][stage];
+    const dyn = { area: [x0 + 0.5, y0 + 0.45, x1 - 0.35, y1 - 0.5], h: h, lamps: [], door: stage >= 2 ? { x0: x0 + 0.15, x1: x1 - 0.15, y: y1, h: h - 0.3 } : null, cap: [6, 12, 20, 30, 42][stage] };
+    const back = (p) => {
+      p.poly([[x0, y0, 0.02], [x1, y0, 0.02], [x1, y1, 0.02], [x0, y1, 0.02]], stage >= 2 ? '#6d6a64' : '#5b4a38', 'rgba(20,18,26,.3)');     // floor
+      if (stage >= 1) { p.face([x0, y0, h], [x1 - x0, 0, 0], [0, 0, -h], wall, 0.7); }                                                      // inner back wall
+      if (stage >= 1) p.face([x0, y0, h], [0, y1 - y0, 0], [0, 0, -h * (stage >= 2 ? 1 : 0.45)], wall, 0.5);                                // inner left wall (above the way in)
+    };
+    const front = (p) => {
+      const posts = stage >= 4 ? 4 : 3;
+      if (stage === 0) [[x0, y0], [x1 - 0.12, y0]].forEach(q => p.box(q[0], q[1], 0, 0.12, 0.12, h, post));
+      p.face([x1, y1, h], [0, -(y1 - y0), 0], [0, 0, -h], stage === 0 ? null : wall, 0.62);                                                 // right wall
+      if (stage === 0) { p.box(x1 - 0.12, y1 - 0.12, 0, 0.12, 0.12, h, post); }
+      for (let i = 0; i < posts; i++) { const px = x0 + (x1 - x0 - 0.14) * i / (posts - 1); p.box(px, y1 - 0.14, 0, 0.14, 0.14, h, post); }
+      p.face([x0, y1, h], [x1 - x0, 0, 0], [0, 0, -0.3], stage >= 3 ? 'steelblue' : 'darkwood', 1.05);                                      // beam over the opening
+      p.poly([[x1, y1, h], [x1, y0, h], [x1, (y0 + y1) / 2, h + rise]], p.wallColor(wall, 0.62), 'rgba(20,18,26,.35)');
+      p.face([x0 - 0.15, (y0 + y1) / 2, h + rise], [x1 - x0 + 0.3, 0, 0], [0, -(y1 - y0) / 2 - 0.15, -rise - 0.1], roof, 0.8);
+      p.face([x0 - 0.15, (y0 + y1) / 2, h + rise], [x1 - x0 + 0.3, 0, 0], [0, (y1 - y0) / 2 + 0.15, -rise - 0.1], roof, 1.12);
+      if (stage >= 1) { p.window('R', x1, y1, 0.5, h * 0.45, 0.4, 0.4); p.window('R', x1, y1, y1 - y0 - 0.9, h * 0.45, 0.4, 0.4); }
+      if (stage >= 2) { p.lamp(x0 + 0.5, y1 + 0.02, h - 0.2); p.lamp(x1 - 0.5, y1 + 0.02, h - 0.2); }
+      if (stage >= 4) for (let i = 0; i < 3; i++) p.face([x0 + 0.6 + i * 1.3, (y0 + y1) / 2 + 0.3, h + rise * 0.75], [0.7, 0, 0], [0, 0.6, -rise * 0.32], '#9db4c4', 1.1);   // skylights
+    };
+    // A null material means: no wall there (the open shed of stage 1).
+    return { back: back, front: front, dyn: dyn };
+  }
+
+  VP.buildings = { mine: mine, furnace: furnace, depot: depot };
+  // Pictures of a building in a stage, cached by size. s: real pixels per design pixel.
+  const cache = {};
+  VP.buildingSprites = function (name, stage, s) {
+    const key = name + stage + '@' + s;
+    if (cache[key]) return cache[key];
+    const b = VP.buildings[name](stage), out = { dyn: null };
+    if (name === 'depot') { out.back = VP.sprite(s, BOX, p => b.back(p)); out.front = VP.sprite(s, BOX, p => b.front(p)); }
+    else out.front = VP.sprite(s, BOX, (p, g) => b.draw(p, g));
+    out.dyn = b.dyn;
+    return (cache[key] = out);
+  };
+  VP.dropSprites = function () { for (const k in cache) delete cache[k]; };
+})();
+</script>
+<script>
+// Small moving things: ore, ingots, wheels, trees, vehicles, workers, smoke. All drawn by code: TEMPORARY ART.
+// What a thing looks like depends on its seed only, so it looks the same from the first frame to the last.
+'use strict';
+(function () {
+  // ---- Ore. Targets of the assignment: 12 outlines, 5 sizes, 6 colours, 8 surfaces, 8 turns. A lump is one small
+  // picture made once and kept; the size is applied when it is drawn. Not every combination exists as a picture:
+  // pictures are made when a lump with that look first appears.
+  const ORE_COLORS = [['#5a4a42', '#8a7466'], ['#7a3f2e', '#b0664a'], ['#8a6a35', '#c09a55'], ['#4c5560', '#7f8c98'], ['#66625c', '#9a958c'], ['#5b4636', '#94745a']];
+  VP.ORE = { outlines: 12, sizes: 5, colors: ORE_COLORS.length, surfaces: 8, turns: 8 };
+  const SIZES = [0.72, 0.86, 1, 1.14, 1.3];
+  const ores = new Map();
+  VP.oreLook = seed => ({ outline: seed % 12, size: Math.floor(seed / 12) % 5, color: Math.floor(seed / 60) % 6, surface: Math.floor(seed / 360) % 8, turn: Math.floor(seed / 2880) % 8 });
+  VP.oreSprite = function (seed, s) {
+    const k = VP.oreLook(seed), key = k.outline + '-' + k.color + '-' + k.surface + '-' + k.turn + '@' + s;
+    let sp = ores.get(key);
+    if (sp) return sp;
+    if (ores.size > 600) ores.clear();
+    const R = 7 * s, c = VP.canvas(R * 2 + 4, R * 2 + 4), g = c.getContext('2d'), r = VP.rng(k.outline * 31 + 5), n = 6 + (k.outline % 4), pts = [], turn = k.turn / 8 * Math.PI * 2;
+    for (let i = 0; i < n; i++) { const a = turn + i / n * Math.PI * 2 + (r() - 0.5) * 0.5, rad = R * (0.62 + r() * 0.38); pts.push([R + 2 + Math.cos(a) * rad, R + 2 + Math.sin(a) * rad * 0.78]); }
+    const col = ORE_COLORS[k.color], grad = g.createLinearGradient(2, 2, R * 2, R * 2);
+    grad.addColorStop(0, col[1]); grad.addColorStop(0.55, col[0]); grad.addColorStop(1, VP.shade(col[0], 0.55));
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = grad; g.fill();
+    g.save(); g.clip();
+    const q = VP.rng(k.surface * 97 + k.outline * 13 + 3), mid = [R + 2 + (q() - 0.5) * R * 0.5, R + 2 + (q() - 0.5) * R * 0.4];
+    g.lineWidth = Math.max(0.5, 0.5 * s);
+    pts.forEach((p, i) => { if (i % 2 === k.surface % 2) { g.beginPath(); g.moveTo(mid[0], mid[1]); g.lineTo(p[0], p[1]); g.strokeStyle = i % 3 ? 'rgba(20,14,10,.3)' : 'rgba(255,240,220,.22)'; g.stroke(); } });   // broken edges
+    if (k.surface & 1) for (let i = 0; i < 5; i++) { g.fillStyle = ['rgba(255,236,170,.75)', 'rgba(220,235,255,.7)'][k.surface >> 2 & 1]; g.fillRect(2 + q() * R * 2, 2 + q() * R * 2, 0.9 * s, 0.9 * s); }                // mineral inclusions
+    if (k.surface & 2) { g.beginPath(); let x = 2 + q() * R, y = 2 + q() * R; g.moveTo(x, y); for (let i = 0; i < 4; i++) { x += (q() - 0.2) * R * 0.5; y += (q() - 0.2) * R * 0.5; g.lineTo(x, y); } g.strokeStyle = 'rgba(15,10,8,.55)'; g.stroke(); }   // a crack
+    if (k.surface & 4) { g.fillStyle = 'rgba(225,215,195,.22)'; g.fillRect(0, R * 1.1, R * 2 + 4, R); }                                                                                                      // dust on the lower part
+    else { g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.ellipse(R * 0.75, R * 0.7, R * 0.35, R * 0.16, -0.5, 0, 7); g.fill(); }                                                                     // a moist shine
+    g.restore();
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.strokeStyle = 'rgba(20,14,12,.5)'; g.lineWidth = Math.max(0.5, 0.45 * s); g.stroke();
+    sp = { canvas: c, half: R + 2, scale: SIZES[k.size] };
+    ores.set(key, sp);
+    return sp;
+  };
+  // A batch on the belt: one to four lumps. cx, cy: real pixels.
+  VP.drawBatch = function (g, batch, cx, cy, s) {
+    for (let i = 0; i < batch.lumps; i++) {
+      const seed = batch.seed + i * 7577, sp = VP.oreSprite(seed, s), w = sp.canvas.width * sp.scale * 0.62;
+      const dx = (VP.hash(seed) - 0.5) * 9 * s * (batch.lumps > 1 ? 1 : 0.2), dy = (VP.hash(seed + 1) - 0.5) * 4 * s - (i > 1 ? 2.2 * s : 0);
+      g.drawImage(sp.canvas, cx + dx - w / 2, cy + dy - w * 0.62, w, w);
+    }
+  };
+
+  // ---- Steel ingot. Always the same shape; the seed gives scratches and the marking, the temperature the colour.
+  // heat: 1 = just cast ... 0 = cold.
+  VP.ingotColor = function (heat) {
+    if (heat > 0.75) return VP.mix('#ff9a2a', '#fff0b0', (heat - 0.75) * 4);
+    if (heat > 0.4) return VP.mix('#b6382a', '#ff9a2a', (heat - 0.4) / 0.35);
+    if (heat > 0.12) return VP.mix('#6f7884', '#b6382a', (heat - 0.12) / 0.28);
+    return '#8d99a8';
+  };
+  VP.drawIngot = function (g, x, y, s, heat, seed, scale) {
+    const k = (scale || 1) * s, w = 9 * k, d = 5 * k, h = 3.2 * k, col = VP.ingotColor(heat), tilt = (VP.hash(seed) - 0.5) * 0.6 * k;
+    const A = [x - w, y + tilt], B = [x, y + d * 0.5], C = [x + w * 0.6, y - d * 0.3 - tilt], D = [x - w * 0.4, y - d * 0.8];
+    g.fillStyle = VP.shade(col, 0.55); g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(C[0], C[1] + h); g.lineTo(B[0], B[1] + h); g.fill();
+    g.fillStyle = VP.shade(col, 0.82); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(B[0], B[1] + h); g.lineTo(A[0], A[1] + h); g.fill();
+    g.fillStyle = VP.shade(col, heat > 0.4 ? 1.05 : 1.22); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.fill();
+    g.strokeStyle = heat > 0.4 ? 'rgba(90,20,10,.4)' : 'rgba(20,24,32,.45)'; g.lineWidth = Math.max(0.5, 0.4 * s); g.stroke();
+    if (heat < 0.4) {   // scratches and a production marking show once the ingot has lost its glow
+      const t = VP.hash(seed + 5); g.strokeStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(A[0] + w * (0.3 + t * 0.4), A[1] - d * 0.25); g.lineTo(A[0] + w * (0.6 + t * 0.4), A[1] - d * 0.1); g.stroke();
+      g.fillStyle = 'rgba(30,40,55,.5)'; g.fillRect(x - w * 0.35 + t * w * 0.2, y - d * 0.2, 1.6 * k, 1 * k);
+    }
+  };
+
+  // ---- A pulley wheel seen at the isometric angle.
+  VP.drawWheel = function (g, x, y, r, angle, color, s) {
+    g.save(); g.translate(x, y); g.scale(1, 0.94); g.lineCap = 'round';
+    g.strokeStyle = VP.shade(color, 0.6); g.lineWidth = 2.6 * s; g.beginPath(); g.arc(1.2 * s, 1 * s, r, 0, 7); g.stroke();
+    g.strokeStyle = color; g.lineWidth = 2.4 * s; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+    g.lineWidth = 1.2 * s;
+    for (let i = 0; i < 6; i++) { const a = angle + i * Math.PI / 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.stroke(); }
+    g.fillStyle = VP.shade(color, 0.7); g.beginPath(); g.arc(0, 0, r * 0.18, 0, 7); g.fill();
+    g.restore();
+  };
+
+  // ---- Trees. A few kept pictures; wind is applied when they are drawn.
+  const trees = {};
+  VP.treeSprite = function (kind, s) {
+    const key = kind + '@' + s;
+    if (trees[key]) return trees[key];
+    const r = VP.rng(kind * 53 + 11), leafy = kind % 5 === 4, h = (leafy ? 34 : 40 + (kind % 3) * 8) * s, w = (leafy ? 30 : 22 + (kind % 2) * 4) * s, c = VP.canvas(w + 4, h + 6), g = c.getContext('2d'), cx = w / 2 + 2;
+    g.fillStyle = '#4a3423'; g.fillRect(cx - 1.4 * s, h - 9 * s, 2.8 * s, 12 * s);
+    if (leafy) {
+      for (let i = 0; i < 9; i++) { const a = r() * 7, d = r() * w * 0.26, rad = w * (0.2 + r() * 0.14), x = cx + Math.cos(a) * d, y = h * 0.42 + Math.sin(a) * d * 0.8; const grd = g.createRadialGradient(x - rad * 0.4, y - rad * 0.5, 1, x, y, rad); grd.addColorStop(0, '#9aa64a'); grd.addColorStop(0.6, '#5f7a34'); grd.addColorStop(1, '#324a26'); g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+    } else {
+      const tiers = 6, base = ['#2f5a3c', '#2a5238', '#35624a'][kind % 3];
+      for (let i = 0; i < tiers; i++) {
+        const t = i / (tiers - 1), y0 = h - 8 * s - (h - 12 * s) * (1 - t) * 1.0, half = w / 2 * (0.25 + 0.75 * t), top = y0 - (h / tiers) * 1.35;
+        g.beginPath(); g.moveTo(cx, top); g.lineTo(cx + half, y0); g.lineTo(cx + half * 0.3, y0 - 2 * s); g.lineTo(cx, y0 + 1.5 * s); g.lineTo(cx - half * 0.35, y0 - 2 * s); g.lineTo(cx - half, y0); g.closePath();
+        const grd = g.createLinearGradient(cx - half, 0, cx + half, 0); grd.addColorStop(0, VP.mix(base, '#b9c26a', 0.45)); grd.addColorStop(0.45, base); grd.addColorStop(1, VP.shade(base, 0.55));
+        g.fillStyle = grd; g.fill();
+      }
+    }
+    return (trees[key] = { canvas: c, w: c.width, h: c.height, foot: h + 2 * s });
+  };
+
+  // ---- A soft round puff for smoke, dust and steam, and a soft light.
+  let puffs = {};
+  VP.puff = function (color) {
+    if (puffs[color]) return puffs[color];
+    const c = VP.canvas(48, 48), g = c.getContext('2d'), grd = g.createRadialGradient(24, 24, 2, 24, 24, 24);
+    grd.addColorStop(0, VP.rgba(color, 0.9)); grd.addColorStop(0.5, VP.rgba(color, 0.45)); grd.addColorStop(1, VP.rgba(color, 0));
+    g.fillStyle = grd; g.fillRect(0, 0, 48, 48);
+    return (puffs[color] = c);
+  };
+
+  // ---- Vehicles, seen driving to the lower right. Drawn fresh into a kept picture per size.
+  const cars = {};
+  VP.vehicle = function (kind, s) {
+    const key = kind + '@' + s;
+    if (cars[key]) return cars[key];
+    const sp = VP.sprite(s, [-45, -40, 45, 34], p => {
+      if (kind === 'truck') {
+        [[-0.75, 0.32], [0.55, 0.32]].forEach(q => { const c = p.pt(q[0], q[1], 0.12); p.g.fillStyle = '#1b1b1f'; p.g.beginPath(); p.g.ellipse(c[0], c[1], 3.6 * s, 4.4 * s, 0.5, 0, 7); p.g.fill(); p.g.fillStyle = '#6b6f76'; p.g.beginPath(); p.g.arc(c[0], c[1], 1.4 * s, 0, 7); p.g.fill(); });
+        p.box(-1.05, -0.3, 0.22, 1.5, 0.62, 0.1, '#4a4038');                                                  // frame under the load
+        p.box(-1.05, -0.3, 0.32, 1.45, 0.06, 0.22, 'planks'); p.face([-1.05, 0.32, 0.54], [1.45, 0, 0], [0, 0, -0.22], 'planks', 1.05);   // side boards
+        p.box(0.48, -0.28, 0.22, 0.5, 0.58, 0.62, '#3f7f7a'); p.box(0.98, -0.26, 0.22, 0.34, 0.54, 0.34, '#35706c');                     // cab and bonnet
+        p.face([0.5, 0.3, 0.8], [0.3, 0, 0], [0, 0, -0.26], '#22303a', 1); p.face([0.98, 0.26, 0.8], [0, -0.5, 0], [0, 0, -0.22], '#1a262e', 1);
+        p.lights.push({ kind: 'head', x: p.pt(1.34, 0.18, 0.4)[0], y: p.pt(1.34, 0.18, 0.4)[1] });
+      } else {   // a flat wagon behind a small shunting engine
+        [-1.3, -0.5, 0.6, 1.25].forEach(x => { const c = p.pt(x, 0.3, 0.1); p.g.fillStyle = '#1b1b1f'; p.g.beginPath(); p.g.ellipse(c[0], c[1], 2.8 * s, 3.4 * s, 0.5, 0, 7); p.g.fill(); });
+        p.box(-1.55, -0.3, 0.2, 1.5, 0.6, 0.12, '#5a4636'); p.box(-1.55, -0.3, 0.32, 0.06, 0.6, 0.2, '#3b3530');
+        p.box(0.15, -0.3, 0.2, 1.3, 0.6, 0.12, '#2f3338'); p.box(0.2, -0.26, 0.32, 0.55, 0.52, 0.62, '#b5732a'); p.box(0.75, -0.24, 0.32, 0.62, 0.48, 0.38, '#a5672a');
+        p.face([0.22, 0.26, 0.86], [0.4, 0, 0], [0, 0, -0.24], '#22303a', 1);
+        p.lights.push({ kind: 'head', x: p.pt(1.4, 0.1, 0.5)[0], y: p.pt(1.4, 0.1, 0.5)[1] });
+      }
+    });
+    return (cars[key] = sp);
+  };
+  // ---- A worker: a few strokes. step swings the legs, clothes come from the seed.
+  const CLOTHES = ['#2f5f9a', '#c2622a', '#5c6b78', '#3f7a4a'];
+  VP.drawWorker = function (g, x, y, s, seed, step, busy) {
+    const c = CLOTHES[seed % CLOTHES.length], sw = Math.sin(step) * 1.6 * s;
+    g.lineCap = 'round'; g.strokeStyle = '#2a2f3a'; g.lineWidth = 1.5 * s;
+    g.beginPath(); g.moveTo(x - 0.8 * s, y - 5 * s); g.lineTo(x - 0.8 * s - sw, y); g.moveTo(x + 0.8 * s, y - 5 * s); g.lineTo(x + 0.8 * s + sw, y); g.stroke();
+    g.fillStyle = c; g.fillRect(x - 2.1 * s, y - 10.5 * s, 4.2 * s, 6 * s);
+    g.strokeStyle = c; g.lineWidth = 1.3 * s; g.beginPath(); g.moveTo(x - 2.2 * s, y - 9.5 * s); g.lineTo(x - 3.2 * s, y - (busy ? 9 : 6) * s + (busy ? Math.sin(step * 3) * s : 0)); g.moveTo(x + 2.2 * s, y - 9.5 * s); g.lineTo(x + 3.2 * s, y - 6 * s); g.stroke();
+    g.fillStyle = '#e2b48c'; g.beginPath(); g.arc(x, y - 12.2 * s, 1.7 * s, 0, 7); g.fill();
+    g.fillStyle = seed % 3 ? '#e8b520' : '#e9e4d6'; g.beginPath(); g.arc(x, y - 12.8 * s, 1.9 * s, Math.PI, 0); g.fill();
+  };
+  VP.dropSmall = function () { ores.clear(); for (const k in trees) delete trees[k]; for (const k in cars) delete cars[k]; };
+})();
+</script>
+<script>
+// The landscape: ground, river, yard, road, rails, rocks, plants. Painted once into a kept picture and painted again
+// only when something about it changes (size, building stages, snow, wetness). The land has no edge: it is painted
+// over the whole picture, whatever its shape. TEMPORARY ART, drawn by code.
+'use strict';
+(function () {
+  const L = () => VP.LAYOUT;
+  // The paved yard the factory stands on. It grows a little with the stages.
+  const YARD = [[0.4, 7], [0.8, 2], [3.5, 1], [7.3, 0.3], [12.2, 0.5], [14.8, 3.2], [17.3, 4], [17.7, 9.4], [16.4, 11.4], [9, 11.6], [4.2, 11.3], [1.4, 9.4]];
+  const RIVER = [[3.5, -8.5], [6.2, -4.8], [8.8, -2.9], [11.8, -1.6], [15.5, -0.6], [21, 0.4]];
+  VP.inYard = (x, y) => x > 0.2 && x < 17.9 && y > 0.2 && y < 11.7;
+  VP.nearRiver = (x, y) => { for (let i = 0; i < RIVER.length - 1; i++) for (let t = 0; t <= 1; t += 0.25) if (Math.hypot(RIVER[i][0] + (RIVER[i + 1][0] - RIVER[i][0]) * t - x, RIVER[i][1] + (RIVER[i + 1][1] - RIVER[i][1]) * t - y) < 1.9) return true; return false; };
+
+  // Where plants stand: the same places every time.
+  VP.plantTrees = function () {
+    const r = VP.rng(4242), out = [];
+    for (let i = 0; i < 900 && out.length < 150; i++) {
+      const x = -14 + r() * 44, y = -14 + r() * 40, d = x + y, kind = Math.floor(r() * 5), scale = 0.8 + r() * 0.5;
+      if (d < -6 || d > 40 || x - y < -11 || x - y > 19) continue;                                   // outside every picture
+      if (x > -1 && x < 19 && y > -0.9 && y < 13.6) continue;                                        // factory, road and rails
+      if (VP.nearRiver(x, y)) continue;
+      if (y > 9.6 && y < 13.4) continue;                                                             // the road and the track run on to both sides
+      if (out.some(t => Math.hypot(t.x - x, t.y - y) < 1.1)) continue;
+      out.push({ x: x, y: y, kind: kind, scale: scale, phase: r() * 7 });
+    }
+    return out.sort((a, b) => a.x + a.y - b.x - b.y);
+  };
+
+  // Paints the ground. view: { g, s, w, h, W(x, y, z) -> real pixel }, opt: { stages, snow, wet, quality, trees }.
+  VP.paintGround = function (view, opt) {
+    const g = view.g, s = view.s, W = view.W, r = VP.rng(99), w = view.w, h = view.h;
+    const path = pts => { g.beginPath(); pts.forEach((p, i) => { const q = W(p[0], p[1], p[2] || 0); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); };
+    let grd = g.createLinearGradient(0, 0, 0, h);
+    grd.addColorStop(0, '#6f9a86'); grd.addColorStop(0.25, '#5f9150'); grd.addColorStop(1, '#4a7a36');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {   // patches of other greens
+      const x = r() * w, y = r() * h, rad = (10 + r() * 34) * s;
+      g.fillStyle = ['rgba(120,160,70,.16)', 'rgba(50,90,40,.16)', 'rgba(160,170,90,.1)'][i % 3]; g.beginPath(); g.ellipse(x, y, rad, rad * 0.45, 0, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 1100; i++) { const x = r() * w, y = r() * h; g.strokeStyle = i % 2 ? 'rgba(40,80,35,.35)' : 'rgba(150,190,90,.3)'; g.lineWidth = 0.7 * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 2 * s, y - (2 + r() * 2.5) * s); g.stroke(); }   // blades of grass
+
+    // River: comes out of the forest at the back and leaves to the right.
+    const bank = (off, wide) => { const a = [], b = []; RIVER.forEach((p, i) => { const n = RIVER[Math.min(i + 1, RIVER.length - 1)], m = RIVER[Math.max(i - 1, 0)], dx = n[0] - m[0], dy = n[1] - m[1], len = Math.hypot(dx, dy); a.push([p[0] - dy / len * wide + off, p[1] + dx / len * wide]); b.unshift([p[0] + dy / len * wide + off, p[1] - dx / len * wide]); }); return a.concat(b); };
+    path(bank(0, 1.45)); g.fillStyle = '#7d7a6c'; g.fill();
+    path(bank(0, 1.15)); grd = g.createLinearGradient(0, 0, w, h * 0.5); grd.addColorStop(0, '#5f97a8'); grd.addColorStop(1, '#3f7f96'); g.fillStyle = grd; g.fill();
+    for (let i = 0; i < 26; i++) { const t = r(), k = Math.min(RIVER.length - 2, Math.floor(t * (RIVER.length - 1))), f = t * (RIVER.length - 1) - k, side = r() < 0.5 ? -1 : 1, px = VP.lerp(RIVER[k][0], RIVER[k + 1][0], f), py = VP.lerp(RIVER[k][1], RIVER[k + 1][1], f), q = W(px + side * 0.2, py + side * (1.25 + r() * 0.3)); g.fillStyle = ['#8f8b82', '#a39e92', '#6f6c66'][i % 3]; g.beginPath(); g.ellipse(q[0], q[1], (3 + r() * 4) * s, (2 + r() * 2) * s, 0, 0, 7); g.fill(); }
+
+    // Yard: trodden earth at first, then gravel, then stone slabs.
+    const top = Math.max(opt.stages.mine, opt.stages.furnace, opt.stages.depot);
+    g.save(); path(YARD); g.clip();
+    g.fillStyle = ['#8c7658', '#8f8573', '#99958b', '#9c9a94', '#a2a19c'][top]; g.fillRect(0, 0, w, h);
+    if (top >= 2) {   // joints of the slabs
+      g.strokeStyle = 'rgba(60,58,55,.32)'; g.lineWidth = 0.6 * s;
+      for (let i = -14; i < 34; i++) { let a = W(i, -3), b = W(i, 14); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); a = W(-3, i * 0.8); b = W(22, i * 0.8); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    }
+    for (let i = 0; i < 700; i++) { const q = W(r() * 20, -1 + r() * 13); g.fillStyle = ['rgba(40,34,26,.13)', 'rgba(255,245,225,.12)', 'rgba(70,90,50,.1)'][i % 3]; g.fillRect(q[0], q[1], (1 + r() * 2.5) * s, (0.6 + r()) * s); }
+    g.restore();
+    path(YARD); g.strokeStyle = 'rgba(70,95,45,.5)'; g.lineWidth = 3 * s; g.lineJoin = 'round'; g.stroke();
+
+    // Road for the vehicles: from the left edge past the loading place and out to the lower right.
+    path([[-16, L().roadY - 0.55], [36, L().roadY - 0.55], [36, L().roadY + 0.55], [-16, L().roadY + 0.55]]); g.fillStyle = top >= 2 ? '#8b8983' : '#86704f'; g.fill();
+    g.strokeStyle = 'rgba(50,42,30,.35)'; g.lineWidth = 1.1 * s;
+    [-0.28, 0.28].forEach(o => { const a = W(-16, L().roadY + o), b = W(36, L().roadY + o); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); });
+    // Railway track: comes with the warehouse of stage 60.
+    if (opt.stages.depot >= 3) {
+      path([[-16, L().railY - 0.5], [36, L().railY - 0.5], [36, L().railY + 0.5], [-16, L().railY + 0.5]]); g.fillStyle = '#7f786c'; g.fill();
+      for (let x = -16; x < 36; x += 0.42) { path([[x, L().railY - 0.4], [x + 0.16, L().railY - 0.4], [x + 0.16, L().railY + 0.4], [x, L().railY + 0.4]]); g.fillStyle = '#5a4332'; g.fill(); }
+      [-0.26, 0.26].forEach(o => { const a = W(-16, L().railY + o, 0.05), b = W(36, L().railY + o, 0.05); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = '#3d4046'; g.lineWidth = 1.6 * s; g.stroke(); g.strokeStyle = 'rgba(210,215,225,.6)'; g.lineWidth = 0.5 * s; g.stroke(); });
+    }
+    // Shadows of the buildings, falling to the lower right.
+    g.fillStyle = 'rgba(20,24,40,.24)'; g.beginPath();
+    const shadow = (x0, y0, x1, y1, hh) => { const d = hh * 0.55, e = hh * 0.22; [[[x0 + d, y0 + e], [x1 + d, y0 + e], [x1 + d, y1 + e], [x0 + d, y1 + e]], [[x1, y0], [x1 + d, y0 + e], [x1 + d, y1 + e], [x1, y1]], [[x0, y1], [x1, y1], [x1 + d, y1 + e], [x0 + d, y1 + e]]].forEach(pp => { pp.forEach((p, i) => { const q = W(p[0], p[1]); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); }); };
+    const st = opt.stages, m = L().mine, f = L().furnace, dp = L().depot;
+    shadow(m.x + 0.9, m.y + 2, m.x + 2.1, m.y + 3.2, 1.2 + st.mine * 0.5);
+    shadow(f.x + [1.2, 0.7, 0.45, 0.4, 0.3][st.furnace], f.y + [2.5, 1.9, 1.3, 1.2, 0.6][st.furnace], f.x + [3.1, 3.5, 3.7, 3.7, 4.3][st.furnace], f.y + 4.4, 1.6 + st.furnace * 0.35);
+    shadow(dp.x + [0.6, 0.4, 0.3, 0.2, 0.1][st.depot], dp.y + [1.3, 1.0, 0.8, 0.6, 0.4][st.depot], dp.x + [3.2, 3.6, 3.7, 4.0, 4.4][st.depot], dp.y + [3.6, 4.0, 4.2, 4.3, 4.4][st.depot], 1.3 + st.depot * 0.3);
+    g.fill();
+
+    // Stones and flowers in the grass.
+    for (let i = 0; i < 70; i++) {
+      const x = -12 + r() * 40, y = -12 + r() * 38; if (VP.inYard(x, y) || VP.nearRiver(x, y) || (y > 9.8 && y < 12.8)) continue;
+      const q = W(x, y);
+      if (i % 3 === 0) { const rw = (3 + r() * 6) * s; grd = g.createLinearGradient(q[0] - rw, q[1] - rw, q[0] + rw, q[1]); grd.addColorStop(0, '#aaa69b'); grd.addColorStop(1, '#5d5a57'); g.fillStyle = grd; g.beginPath(); g.ellipse(q[0], q[1], rw, rw * 0.6, 0, 0, 7); g.fill(); }
+      else for (let k = 0; k < 6; k++) { g.fillStyle = ['#e9a8c2', '#f3d9e4', '#f0d36a'][i % 3]; g.beginPath(); g.arc(q[0] + (r() - 0.5) * 14 * s, q[1] + (r() - 0.5) * 7 * s, 0.9 * s, 0, 7); g.fill(); }
+    }
+    // Far forest in the haze at the top: the land goes on.
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 46; i++) { const sp = VP.treeSprite(i % 4, s), k = 0.42 + row * 0.1, x = (i / 45) * w * 1.1 - w * 0.05 + (r() - 0.5) * 12 * s, y = (4 + row * 11 + r() * 5) * s; g.globalAlpha = 0.75 + row * 0.1; g.drawImage(sp.canvas, x - sp.w * k / 2, y - sp.h * k * 0.72, sp.w * k, sp.h * k); }
+    g.globalAlpha = 1;
+    grd = g.createLinearGradient(0, 0, 0, 70 * s); grd.addColorStop(0, 'rgba(176,205,206,.62)'); grd.addColorStop(1, 'rgba(176,205,206,0)'); g.fillStyle = grd; g.fillRect(0, 0, w, 70 * s);
+    // Trees that do not move (when the picture is kept calm they are all painted here).
+    if (opt.trees) opt.trees.forEach(t => { const sp = VP.treeSprite(t.kind, s), q = W(t.x, t.y); g.drawImage(sp.canvas, q[0] - sp.w * t.scale / 2, q[1] - sp.foot * t.scale, sp.w * t.scale, sp.h * t.scale); });
+    // Weather on the ground.
+    if (opt.wet > 0) {
+      g.fillStyle = `rgba(28,36,52,${0.22 * opt.wet})`; g.fillRect(0, 0, w, h);
+      const rp = VP.rng(31);
+      for (let i = 0; i < 16; i++) { const q = W(1.5 + rp() * 15, 6.3 + rp() * 4.8), rw = (7 + rp() * 12) * s; grd = g.createLinearGradient(q[0], q[1] - rw * 0.4, q[0], q[1] + rw * 0.4); grd.addColorStop(0, `rgba(150,180,200,${0.55 * opt.wet})`); grd.addColorStop(1, `rgba(70,95,120,${0.5 * opt.wet})`); g.fillStyle = grd; g.beginPath(); g.ellipse(q[0], q[1], rw, rw * 0.36, 0, 0, 7); g.fill(); }
+    }
+    if (opt.snow > 0) {
+      g.fillStyle = `rgba(238,244,250,${0.78 * opt.snow})`; g.fillRect(0, 0, w, h);
+      const rs = VP.rng(77);
+      for (let i = 0; i < 240; i++) { g.fillStyle = i % 2 ? `rgba(255,255,255,${0.3 * opt.snow})` : `rgba(190,205,225,${0.22 * opt.snow})`; g.beginPath(); g.ellipse(rs() * w, rs() * h, (10 + rs() * 26) * s, (3 + rs() * 6) * s, 0, 0, 7); g.fill(); }
+      path(bank(0, 1.0)); g.fillStyle = `rgba(70,120,140,${0.75 * opt.snow})`; g.fill();   // the river stays open
+    }
+  };
+  VP.RIVER = RIVER;
+})();
+</script>
+<script>
+// The state of the demonstration: what the factory is doing right now. No drawing here.
+// It is NOT the economy of the published game: its numbers only drive what can be seen. One visible lump of ore or one
+// ingot stands for a batch of goods, however much the factory makes.
+'use strict';
+var VP = globalThis.VP = globalThis.VP || {};
+(function () {
+  const SPEED = { low: 0.5, medium: 1, high: 2.2, stopped: 0, shortage: 1, bottleneck: 1 };
+  const NAMES = ['mine', 'furnace', 'depot'];
+  const GAP = 0.085;   // least distance between two batches on the belt (belt length = 1)
+
+  function Sim(seed) {
+    this.rand = VP.rng(seed || 7);
+    this.t = 0; this.n = 0; this.held = { mine: 0, furnace: 0, depot: 0 };
+    this.levels = { mine: 1, furnace: 1, depot: 1 };
+    this.mode = 'medium'; this.trucks = true;
+    this.act = { mine: 0, furnace: 0, depot: 0 };       // how much each machine is running, 0 to 1: it starts up and winds down
+    this.cage = 0; this.hopper = 0; this.hopperWait = 0; // cage: 0 at the bottom ... 0.5 at the top ... 1 at the bottom again
+    this.belt = []; this.beltShift = 0; this.beltRuns = false;
+    this.buffer = 0; this.smelt = 0; this.pour = 0; this.fire = 0;
+    this.bed = []; this.bedShift = 0; this.bedRuns = false;
+    this.stock = 2; this.carry = { phase: 0, busy: false, loaded: false };
+    this.truck = { state: 'away', pos: 0, load: 0, wait: 2, seed: 1 };
+    this.money = 1250; this.sold = 0;
+    this.build = null;                                   // a building that is being rebuilt: { name, from, to, t }
+    this.events = [];
+  }
+  const S = Sim.prototype;
+  S.stage = function (name) { return VP.stageOf(this.levels[name]); };
+  S.cap = function () { return [6, 12, 20, 30, 42][this.stage('depot')]; };
+  S.rate = function (name) { return 1 + this.levels[name] / 40; };
+  // What the machine could do and why it is not doing it. Used for the picture and for the text in the controls.
+  // What is told to the player: short waits belong to normal work, only a state that lasts is reported.
+  S.shown = function (name) { const st = this.status(name); return st === 'stopped' || this.held[name] > 5 ? st : 'runs'; };
+  S.status = function (name) {
+    if (this.mode === 'stopped') return 'stopped';
+    if (name === 'mine') return this.mode === 'shortage' ? 'empty' : this.hopper >= 4 && !this.beltRuns ? 'blocked' : 'runs';   // a full hopper is a jam only when the belt stands
+    if (name === 'furnace') return this.buffer === 0 && this.smelt === 0 && !this.belt.length ? 'waits' : this.bedBlocked() && this.smelt >= 1 ? 'blocked' : 'runs';
+    return this.stock >= this.cap() && !this.trucks ? 'full' : 'runs';
+  };
+  S.bedBlocked = function () { return this.bed.length > 0 && this.bed[0].pos >= 1 && this.stock >= this.cap(); };
+  S.price = function (name) { const base = { mine: 60, furnace: 80, depot: 40 }[name], raw = base * Math.pow(1.07, this.levels[name]) * 4; const step = raw < 1000 ? 10 : raw < 10000 ? 50 : 500; return Math.round(raw / step) * step; };
+  S.buy = function (name, count) {
+    const before = this.stage(name);
+    this.levels[name] = Math.min(99, this.levels[name] + count);
+    this.setStage(name, before);
+  };
+  S.setLevel = function (name, level) { const before = this.stage(name); this.levels[name] = VP.clamp(Math.round(level), 1, 99); this.setStage(name, before); };
+  S.setStage = function (name, before) {
+    const now = this.stage(name);
+    if (now !== before) { this.build = { name: name, from: before, to: now, t: 0 }; this.events.push({ type: 'build', name: name, stage: now }); }
+    if (name === 'depot') this.stock = Math.min(this.stock, this.cap());
+  };
+  S.newBatch = function () { return { pos: 0, seed: ++this.n * 7919 + Math.floor(this.rand() * 1e6), lumps: 1 + Math.min(3, this.stage('mine') + (this.rand() < 0.4 ? 1 : 0)) }; };
+
+  S.step = function (dt) {
+    dt = Math.min(dt, 0.1);
+    this.t += dt;
+    for (const k in this.held) this.held[k] = this.status(k) === 'runs' ? Math.max(0, this.held[k] - dt * 2) : Math.min(8, this.held[k] + dt);
+    const speed = SPEED[this.mode], on = speed > 0, ease = (name, want) => { const a = this.act[name]; this.act[name] = a + VP.clamp(want - a, -dt / 1.6, dt / 1.1); };
+    if (this.build) { this.build.t += dt / 2.4; if (this.build.t >= 1) { this.events.push({ type: 'built', name: this.build.name, stage: this.build.to }); this.build = null; } }
+    const building = this.build ? this.build.name : '';
+
+    // Mine: the cage brings ore up; at the top it is tipped into the hopper. A full hopper makes the mine wait.
+    const mineOn = on && this.mode !== 'shortage' && building !== 'mine' && this.hopper < 4;
+    ease('mine', mineOn ? 1 : 0);
+    const before = this.cage;
+    this.cage = (this.cage + dt * 0.24 * speed * this.rate('mine') * this.act.mine * (this.stage('mine') >= 2 ? 0.5 : 1)) % 1;   // the larger cage brings two loads, so it may travel at half the pace
+    if (before < 0.5 && this.cage >= 0.5 && mineOn) { this.hopper += 1 + (this.stage('mine') >= 2 ? 1 : 0); this.events.push({ type: 'dump' }); }
+
+    // Belt: runs while its end is free. A batch waits at the end until the furnace takes it; then the whole belt stands.
+    const head = this.belt[0], blocked = !!head && head.pos >= 1 && (this.buffer >= 2 || building === 'furnace');
+    this.beltRuns = on && !blocked && building !== 'mine';
+    if (this.beltRuns) {
+      let d = dt * 0.2 * (0.6 + 0.4 * speed);
+      if (head && head.pos + d > 1) d = Math.max(0, 1 - head.pos);   // the first batch stops exactly at the end
+      this.beltShift += d;
+      for (const b of this.belt) b.pos += d;
+      if (head && head.pos >= 1 && this.buffer < 2) { this.belt.shift(); this.buffer++; this.events.push({ type: 'intake' }); }
+      this.hopperWait -= dt;
+      const last = this.belt[this.belt.length - 1];
+      if (this.hopper > 0 && this.hopperWait <= 0 && (!last || last.pos > GAP * (1.2 + this.rand() * 2.5))) { this.hopper--; this.belt.push(this.newBatch()); this.hopperWait = 0.25 + this.rand() * 0.5; }
+    }
+
+    // Furnace: melts one batch after the other and casts an ingot when the start of the cooling bed is free.
+    const slow = this.mode === 'bottleneck' ? 0.22 : 1, furnaceOn = on && building !== 'furnace';
+    const working = furnaceOn && (this.buffer > 0 || this.smelt > 0);
+    ease('furnace', working ? 1 : furnaceOn ? 0.25 : 0);
+    this.fire = VP.lerp(this.fire, working ? 1 : furnaceOn ? 0.3 : 0.05, Math.min(1, dt * 1.5));
+    if (furnaceOn) {
+      if (this.smelt === 0 && this.buffer > 0) { this.buffer--; this.smelt = 0.0001; }
+      if (this.smelt > 0 && this.smelt < 1) this.smelt = Math.min(1, this.smelt + dt * 0.42 * speed * slow * this.rate('furnace'));
+      const first = this.bed[this.bed.length - 1];
+      if (this.smelt >= 1 && this.pour === 0 && (!first || first.pos > 0.16)) { this.pour = 0.0001; this.events.push({ type: 'cast' }); }
+      if (this.pour > 0) { this.pour += dt / 0.9 * Math.max(1, speed * this.rate('furnace') * 0.8); if (this.pour >= 1) { this.pour = 0; this.smelt = 0; this.bed.push({ pos: 0, born: this.t, seed: ++this.n * 104729 }); } }
+    }
+
+    // Cooling bed: rollers carry the ingots to the warehouse. It stands when the warehouse is full.
+    const bedHead = this.bed[0], full = this.stock >= this.cap() || building === 'depot';
+    this.bedRuns = on && !(bedHead && bedHead.pos >= 1 && full);
+    if (this.bedRuns) {
+      let d = dt * 0.11 * (0.6 + 0.4 * speed);
+      if (bedHead && bedHead.pos + d > 1) d = Math.max(0, 1 - bedHead.pos);
+      this.bedShift += d;
+      for (const b of this.bed) b.pos += d;
+      if (bedHead && bedHead.pos >= 1 && !full) { this.bed.shift(); this.stock++; }
+    }
+
+    // Yard: a vehicle comes, is loaded from the stock, leaves. Its load is sold when it leaves.
+    const depotOn = on && building !== 'depot', tr = this.truck, c = this.carry;
+    ease('depot', depotOn && tr.state === 'loading' && this.stock + (c.loaded ? 1 : 0) > 0 ? 1 : 0);
+    if (depotOn) {
+      const v = 0.6 + 0.4 * speed;
+      if (tr.state === 'away') { tr.wait -= dt * v; if (tr.wait <= 0 && this.trucks) { tr.state = 'arriving'; tr.pos = 0; tr.load = 0; tr.seed = ++this.n; tr.rail = this.stage('depot') >= 3 && tr.seed % 3 === 0; } }
+      else if (tr.state === 'arriving') { tr.pos += dt * 0.28 * v; if (tr.pos >= 1) { tr.pos = 1; tr.state = 'loading'; } }
+      else if (tr.state === 'leaving') { tr.pos += dt * 0.3 * v * Math.min(1, 0.25 + (tr.pos - 1) * 4); if (tr.pos >= 2) { tr.state = 'away'; tr.wait = 1.5 + this.rand() * 3; } }
+      else {
+        const size = tr.rail ? 6 : 4;
+        if (!c.busy && tr.load < size && this.stock > 0) { c.busy = true; c.phase = 0; c.loaded = false; }
+        if (c.busy) {
+          const before2 = c.phase;
+          c.phase += dt * 0.32 * v * this.rate('depot');
+          if (before2 < 0.12 && c.phase >= 0.12) { this.stock--; c.loaded = true; }
+          if (before2 < 0.6 && c.phase >= 0.6) { c.loaded = false; tr.load++; }
+          if (c.phase >= 1) { c.busy = false; c.phase = 0; }
+        } else if (tr.load >= size || (tr.load > 0 && this.stock === 0 && this.bed.length === 0 && this.smelt === 0 && this.buffer === 0)) {
+          tr.state = 'leaving'; const pay = tr.load * 25 * (1 + this.stage('depot')); this.money += pay; this.sold += tr.load; this.events.push({ type: 'sale', pay: pay });
+        }
+      }
+    }
+  };
+  // The numbers of the top line. They belong to this demonstration only.
+  S.counters = function () { return { ore: (this.hopper + this.belt.length + this.buffer) * 20 + Math.floor(this.cage * 10), steel: (this.stock + this.bed.length) * 10, money: this.money }; };
+  VP.Sim = Sim; VP.SIM_NAMES = NAMES;
+  if (typeof module === 'object' && module.exports) module.exports = VP;
+})();
+</script>
+<script>
+// Puts the picture of the factory together, frame by frame: kept ground, buildings, moving goods, effects, light, weather.
+// It only reads the state of the simulation. Nothing here changes what the factory produces.
+'use strict';
+(function () {
+  const QUALITY = {
+    low: { particles: 50, sway: false, shadows: false, reflections: false, workers: 0, birds: false, fps: 30, ratio: 1.25, rain: 60, snow: 50 },
+    standard: { particles: 130, sway: true, shadows: true, reflections: true, workers: 2, birds: true, fps: 60, ratio: 2, rain: 130, snow: 110 },
+    high: { particles: 260, sway: true, shadows: true, reflections: true, workers: 3, birds: true, fps: 60, ratio: 3, rain: 240, snow: 200, shafts: true }
+  };
+  VP.QUALITY = QUALITY;
+  const LIGHT = { day: { tint: null, lamps: 0, warm: 0 }, sunset: { tint: '#ffbe94', lamps: 0.85, warm: 1 }, night: { tint: '#46599a', lamps: 1, warm: 0 } };
+
+  function Scene(canvas, sim) {
+    this.canvas = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.sim = sim;
+    this.opt = { light: 'day', weather: 'clear', quality: 'standard', calm: false, wind: 0.5 };
+    this.t = 0; this.wheel = 0; this.parts = []; this.texts = []; this.birds = []; this.nextBird = 6;
+    this.snow = 0; this.wet = 0; this.painted = null; this.ground = null; this.selected = ''; this.flash = null;
+    this.trees = VP.plantTrees(); this.lit = []; this.stats = { parts: 0, sprites: 0 };
+    this.workers = [
+      { path: [[5.4, 5.2], [7.0, 5.3], [7.0, 5.9], [5.7, 6.0]], seed: 1, at: 0, wait: 0, pos: 0 },
+      { path: [[8.9, 7.1], [11.4, 7.2], [12.2, 7.4], [10.0, 7.6]], seed: 5, at: 1, wait: 1, pos: 0 },
+      { path: [[12.3, 9.7], [15.1, 9.6], [15.5, 11.3], [11.8, 11.4]], seed: 6, at: 2, wait: 2, pos: 0 }
+    ];
+  }
+  const S = Scene.prototype;
+  S.q = function () { return QUALITY[this.opt.quality]; };
+  S.moves = function () { return !this.opt.calm; };
+  // The picture has VIEW design pixels across; its height follows the place it is given. The camera never moves.
+  const VIEW = 360;
+  S.resize = function (cssW, cssH, ratio) {
+    this.canvas.width = Math.max(2, Math.round(cssW * ratio)); this.canvas.height = Math.max(2, Math.round(cssH * ratio));
+    this.s = Math.round(this.canvas.width / VIEW * 100) / 100; this.w = this.canvas.width; this.h = this.canvas.height;
+    const hd = this.h / this.s;
+    this.ox = 110 * this.s; this.oy = (hd * 0.5 - 84) * this.s;
+    this.painted = null; VP.dropSprites(); VP.dropSmall();
+  };
+  S.W = function (x, y, z) { return [this.ox + (x - y) * 20 * this.s, this.oy + ((x + y) * 10 - (z || 0) * 22) * this.s]; };
+  S.stages = function () { const sim = this.sim, b = sim.build, st = n => b && b.name === n && b.t < 0.5 ? b.from : sim.stage(n); return { mine: st('mine'), furnace: st('furnace'), depot: st('depot') }; };
+
+  S.paintGround = function () {
+    const st = this.stages(), snow = Math.round(this.snow * 5) / 5, wet = Math.round(this.wet * 4) / 4, sway = this.q().sway && this.moves();
+    const key = [st.mine, st.furnace, st.depot, snow, wet, sway, this.w, this.h].join();
+    if (this.painted === key) return;
+    this.painted = key;
+    if (!this.ground || this.ground.width !== this.w || this.ground.height !== this.h) this.ground = VP.canvas(this.w, this.h);
+    const split = this.trees.findIndex(t => t.x + t.y > 13);
+    this.backTrees = this.trees.slice(0, split); this.frontTrees = this.trees.slice(split);
+    VP.paintGround({ g: this.ground.getContext('2d'), s: this.s, w: this.w, h: this.h, W: (x, y, z) => this.W(x, y, z) }, { stages: st, snow: snow, wet: wet, trees: sway ? null : this.backTrees });
+  };
+
+  // ---- particles: one list, reused entries
+  S.emit = function (kind, x, y, vx, vy, life, size) { if (this.parts.length >= this.q().particles) return; this.parts.push({ kind: kind, x: x, y: y, vx: vx, vy: vy, life: life, max: life, size: size }); };
+  S.runParticles = function (dt) {
+    const wind = this.opt.wind * 14;
+    for (let i = this.parts.length - 1; i >= 0; i--) {
+      const p = this.parts[i]; p.life -= dt;
+      if (p.life <= 0) { this.parts[i] = this.parts[this.parts.length - 1]; this.parts.pop(); continue; }
+      if (p.kind === 'spark') p.vy += 60 * dt; else { p.vx += (wind - p.vx) * dt * 0.8; p.size += dt * (p.kind === 'smoke' ? 5 : 3); }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  };
+  S.drawParticles = function () {
+    const g = this.g, s = this.s, night = this.opt.light === 'night';
+    for (const p of this.parts) {
+      const a = p.life / p.max;
+      if (p.kind === 'spark') { g.fillStyle = `rgba(255,${150 + Math.floor(a * 100)},60,${a})`; g.fillRect(p.x * s, p.y * s, 1.4 * s, 1.4 * s); continue; }
+      const img = VP.puff(p.kind === 'dust' ? '#b8a584' : night ? '#6a7184' : '#e4e0da'), d = p.size * 2 * s;
+      g.globalAlpha = Math.min(1, a * 1.6) * (p.kind === 'dust' ? 0.5 : 0.4); g.drawImage(img, p.x * s - d / 2, p.y * s - d / 2, d, d);
+    }
+    g.globalAlpha = 1;
+  };
+  // Design pixels of a world point (particles live in design pixels so they survive a change of size).
+  S.D = function (x, y, z) { const q = this.W(x, y, z); return [q[0] / this.s, q[1] / this.s]; };
+
+  S.put = function (sp, wx, wy, alpha) {
+    const q = this.W(wx, wy, 0), g = this.g;
+    if (alpha !== undefined && alpha < 1) g.globalAlpha = alpha;
+    g.drawImage(sp.canvas, Math.round(q[0] - sp.ax), Math.round(q[1] - sp.ay));
+    if (this.snow > 0.05) { g.globalAlpha = Math.min(1, this.snow * 1.2) * (alpha === undefined ? 1 : alpha); g.drawImage(this.cap(sp), Math.round(q[0] - sp.ax), Math.round(q[1] - sp.ay)); }
+    g.globalAlpha = 1;
+    this.stats.sprites++;
+    if (sp.lights.length) this.lit.push([sp, q[0] - sp.ax, q[1] - sp.ay]);
+  };
+  // Snow lies on what faces up: the upper edge of everything in a picture.
+  S.cap = function (sp) {
+    if (sp.snow) return sp.snow;
+    const c = VP.canvas(sp.canvas.width, sp.canvas.height), g = c.getContext('2d'), k = Math.round(3.2 * this.s);
+    g.drawImage(sp.canvas, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(sp.canvas, 0, k);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#f3f7fb'; g.fillRect(0, 0, c.width, c.height);
+    return (sp.snow = c);
+  };
+
+  // A strip that carries goods: the belt or the cooling bed.
+  S.strip = function (from, to, half, color, shift, marks, legs) {
+    const g = this.g, s = this.s, a0 = this.W(from[0], from[1] - half, from[2]), a1 = this.W(from[0], from[1] + half, from[2]), b0 = this.W(to[0], to[1] - half, to[2]), b1 = this.W(to[0], to[1] + half, to[2]);
+    const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    for (let i = 0; i <= legs; i++) { const t = i / legs, x = VP.lerp(from[0], to[0], t), z = VP.lerp(from[2], to[2], t), p = this.W(x, from[1] + half, z), q = this.W(x, from[1] + half, 0); g.strokeStyle = '#3b3f46'; g.lineWidth = 1.6 * s; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); }
+    g.fillStyle = '#4b5059'; g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.lineTo(b1[0], b1[1] + 3 * s); g.lineTo(a1[0], a1[1] + 3 * s); g.fill();
+    g.fillStyle = color; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.lineTo(a1[0], a1[1]); g.fill();
+    g.strokeStyle = marks; g.lineWidth = 0.8 * s; g.beginPath();
+    const step = 0.22 / len;
+    for (let t = (shift % step + step) % step; t < 1; t += step) { g.moveTo(VP.lerp(a0[0], b0[0], t), VP.lerp(a0[1], b0[1], t)); g.lineTo(VP.lerp(a1[0], b1[0], t), VP.lerp(a1[1], b1[1], t)); }
+    g.stroke();
+    g.strokeStyle = 'rgba(15,16,20,.6)'; g.lineWidth = 0.7 * s; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], b0[1]); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
+  };
+
+  S.drawMine = function (dt) {
+    const sim = this.sim, L = VP.LAYOUT.mine, st = this.stages().mine, sp = VP.buildingSprites('mine', st, this.s), d = sp.dyn, g = this.g, s = this.s;
+    const shake = this.moves() && sim.act.mine > 0.5 ? Math.sin(this.t * 43) * 0.012 : 0;
+    this.building('mine', L, shake);
+    const up = sim.cage < 0.5, lift = VP.smooth(up ? sim.cage * 2 : (1 - sim.cage) * 2), cz = 0.15 + lift * (d.top - 0.75);
+    this.wheel += dt * (up ? 1 : -1) * 4.5 * sim.act.mine * (this.moves() ? 1 : 0);
+    const c = this.W(L.x + d.shaft[0], L.y + d.shaft[1], cz), cw = 6.5 * s, ch = 8 * s;
+    g.fillStyle = '#3a3f47'; g.fillRect(c[0] - cw / 2, c[1] - ch, cw, ch); g.fillStyle = '#585e68'; g.fillRect(c[0] - cw / 2, c[1] - ch, cw, 1.4 * s);
+    if (up && sim.act.mine > 0.2) { g.fillStyle = '#7a5a48'; g.beginPath(); g.ellipse(c[0], c[1] - ch, cw * 0.42, 2 * s, 0, Math.PI, 0); g.fill(); }
+    const r = d.r * 26 * s, wc = this.W(L.x + d.shaft[0], L.y + d.shaft[1], d.top + 0.12 + d.r * 1.15), win = this.W(L.x + d.winch[0], L.y + d.winch[1], d.winch[2]);
+    g.strokeStyle = '#2a2a2e'; g.lineWidth = 0.8 * s; g.beginPath(); g.moveTo(wc[0] + r * 0.2, wc[1] - r * 0.9); g.lineTo(c[0], c[1] - ch); g.moveTo(wc[0] - r * 0.85, wc[1] - r * 0.4); g.lineTo(win[0], win[1]); g.stroke();
+    if (d.wheels > 1) VP.drawWheel(g, wc[0] + r * 0.9, wc[1] + r * 0.35, r * 0.8, -this.wheel, d.wheelColor, s);
+    VP.drawWheel(g, wc[0], wc[1], r, this.wheel, d.wheelColor, s);
+    // Ore that waits in the hopper shows as a heap on top of it.
+    if (sim.hopper > 0) { const hp = this.W(L.x + 3.52, L.y + 2.1, 1.0 + st * 0.06); for (let i = 0; i < Math.min(4, sim.hopper); i++) { const o = VP.oreSprite(977 + i * 131, s), w = o.canvas.width * 0.6; g.drawImage(o.canvas, hp[0] - w / 2 + (i - 1.5) * 3 * s, hp[1] - w * 0.7 - (i % 2) * 2 * s, w, w); } }
+    this.dustAt = this.D(L.x + d.dust[0], L.y + d.dust[1], d.dust[2] + 0.3);
+  };
+  // A building: its picture, or during a rebuild the old one going and the new one coming, inside a scaffold.
+  S.building = function (name, L, shake) {
+    const b = this.sim.build, s = this.s;
+    const draw = (stage, alpha, part) => { const sp = VP.buildingSprites(name, stage, s); if (sp[part]) this.put(sp[part], L.x + (shake || 0), L.y, alpha); };
+    const part = this.depotPart || 'front';
+    if (b && b.name === name) { if (b.t < 0.75) draw(b.from, 1 - VP.smooth(VP.clamp((b.t - 0.25) * 2, 0, 1)), part); if (b.t > 0.25) draw(b.to, VP.smooth(VP.clamp((b.t - 0.25) * 2, 0, 1)), part); }
+    else draw(this.sim.stage(name), 1, part);
+  };
+  S.scaffold = function () {
+    const b = this.sim.build; if (!b) return;
+    const L = VP.LAYOUT[b.name], g = this.g, s = this.s, hgt = 2.2 + b.to * 0.4, rise = VP.clamp(b.t * 3, 0, 1) * (b.t > 0.85 ? (1 - b.t) / 0.15 : 1);
+    g.strokeStyle = '#c9a46a'; g.lineWidth = 1.1 * s; g.beginPath();
+    for (let i = 0; i <= 4; i++) { [[L.x + i * 1.1, L.y + 4.5], [L.x + 4.5, L.y + 4.5 - i * 1.1]].forEach(q => { const a = this.W(q[0], q[1], 0), c = this.W(q[0], q[1], hgt * rise); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); }); }
+    for (let z = 0.7; z < hgt * rise; z += 0.7) { let a = this.W(L.x, L.y + 4.5, z), c = this.W(L.x + 4.5, L.y + 4.5, z), e = this.W(L.x + 4.5, L.y, z); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.lineTo(e[0], e[1]); }
+    g.stroke();
+    if (this.moves() && Math.random() < 0.5) { const q = this.D(L.x + Math.random() * 4.4, L.y + 3 + Math.random() * 1.5, Math.random() * 1.5); this.emit('dust', q[0], q[1], (Math.random() - 0.5) * 10, -6, 1.2, 4); }
+  };
+
+  S.drawBelt = function () {
+    const sim = this.sim, L = VP.LAYOUT, s = this.s, from = L.beltFrom, to = L.beltTo;
+    this.strip([from[0] - 0.8, from[1], from[2] - 0.3], to, 0.26, '#2b2d33', sim.beltShift * (to[0] - from[0]) / (to[0] - from[0] + 0.8), 'rgba(120,125,135,.35)', 4);
+    for (const b of sim.belt) { const t = Math.min(1, b.pos), q = this.W(VP.lerp(from[0], to[0], t), from[1], VP.lerp(from[2], to[2], t) + 0.06); VP.drawBatch(this.g, b, q[0], q[1], s); }
+  };
+  S.drawFurnace = function (dt) {
+    const sim = this.sim, L = VP.LAYOUT.furnace, sp = VP.buildingSprites('furnace', this.stages().furnace, this.s), d = sp.dyn;
+    this.building('furnace', L, 0);
+    if (!this.moves()) return;
+    const q = this.q().particles / 130;
+    for (const st of d.stacks) if (Math.random() < dt * (1.5 + 9 * sim.act.furnace) * q * st[3]) { const p = this.D(L.x + st[0], L.y + st[1], st[2]); this.emit('smoke', p[0], p[1], (Math.random() - 0.5) * 3, -9 - Math.random() * 5, 3.5 + Math.random() * 2, 3 + st[3] * 3); }
+    if (sim.fire > 0.5 && Math.random() < dt * 2.5 * q) { const p = this.D(L.x + d.sparks[0] + (Math.random() - 0.5) * 0.5, L.y + d.sparks[1], d.sparks[2]); this.emit('spark', p[0], p[1], (Math.random() - 0.3) * 26, -22 - Math.random() * 18, 0.7, 1); }
+  };
+  S.drawCooling = function () {
+    const sim = this.sim, L = VP.LAYOUT, g = this.g, s = this.s, m = this.W(L.mould[0], L.mould[1], L.mould[2]), mouth = this.W(L.furnace.x + 2.2, L.furnace.y + 4.4, 0.42);
+    // Runner from the furnace mouth to the mould; the metal runs while steel is cast.
+    g.strokeStyle = '#3d3a3a'; g.lineWidth = 3.4 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(mouth[0], mouth[1]); g.lineTo(m[0], m[1]); g.stroke();
+    if (sim.pour > 0) { g.strokeStyle = '#ffd36a'; g.lineWidth = 1.8 * s; g.beginPath(); g.moveTo(mouth[0], mouth[1]); g.lineTo(VP.lerp(mouth[0], m[0], Math.min(1, sim.pour * 3)), VP.lerp(mouth[1], m[1], Math.min(1, sim.pour * 3))); g.stroke(); }
+    g.fillStyle = '#34363c'; g.beginPath(); g.ellipse(m[0], m[1], 7 * s, 3.6 * s, 0, 0, 7); g.fill();
+    if (sim.pour > 0.2 || sim.smelt >= 1) { g.fillStyle = VP.ingotColor(1); g.globalAlpha = sim.pour > 0 ? Math.min(1, sim.pour * 2) : 0.25; g.beginPath(); g.ellipse(m[0], m[1], 5.4 * s, 2.5 * s, 0, 0, 7); g.fill(); g.globalAlpha = 1; this.glows.push([m[0], m[1], 16 * s, '#ff9a3a', 0.5]); }
+    this.strip(L.bedFrom, L.bedTo, 0.24, '#565b63', sim.bedShift, 'rgba(20,22,26,.55)', 5);
+    for (let i = sim.bed.length - 1; i >= 0; i--) {
+      const b = sim.bed[i], t = Math.min(1, b.pos), heat = VP.clamp(1 - (sim.t - b.born) / 16, 0, 1), q = this.W(VP.lerp(L.bedFrom[0], L.bedTo[0], t), L.bedFrom[1], L.bedFrom[2] + 0.08);
+      if (t > 0.93) continue;   // under the roof of the warehouse
+      VP.drawIngot(g, q[0], q[1], s, heat, b.seed, 1);
+      if (heat > 0.45) this.glows.push([q[0], q[1], 11 * s, '#ff7a2a', (heat - 0.45) * 0.9]);
+    }
+  };
+  S.drawDepot = function () {
+    const sim = this.sim, L = VP.LAYOUT.depot, st = this.stages().depot, sp = VP.buildingSprites('depot', st, this.s), d = sp.dyn, g = this.g, s = this.s;
+    this.depotPart = 'back'; this.building('depot', L, 0);
+    // Stored steel: bundles in rows, stacked up to three high. How full the warehouse is can be seen.
+    const nx = Math.max(2, Math.floor((d.area[2] - d.area[0]) / 0.55)), ny = Math.max(2, Math.floor((d.area[3] - d.area[1]) / 0.62)), per = nx * ny;
+    for (let i = 0; i < sim.stock; i++) {
+      const layer = Math.floor(i / per), k = i % per, ix = k % nx, iy = Math.floor(k / nx);
+      const q = this.W(L.x + d.area[0] + 0.3 + ix * 0.55, L.y + d.area[1] + 0.3 + iy * 0.62, 0.05 + layer * 0.19);
+      VP.drawIngot(g, q[0], q[1], s, 0, i * 31 + 7, 1.25);
+    }
+    this.depotPart = 'front'; this.building('depot', L, 0); this.depotPart = null;
+  };
+  // The yard: the vehicle, the load on its way to it, the crane or the hand cart, workers. Painted from back to front.
+  S.drawYard = function (dt) {
+    const sim = this.sim, L = VP.LAYOUT, g = this.g, s = this.s, st = this.stages().depot, tr = sim.truck, c = sim.carry, items = [];
+    const stop = tr.rail ? [L.pallet[0] - 0.6, L.railY] : [L.truckStop[0], L.roadY], laneY = stop[1];
+    if (tr.state !== 'away') {
+      const x = tr.pos <= 1 ? VP.lerp(-9, stop[0], VP.smooth(tr.pos) * 0.35 + tr.pos * 0.65) : VP.lerp(stop[0], 31, tr.pos - 1);
+      items.push({ d: x + laneY, draw: () => {
+        const sp = VP.vehicle(tr.rail ? 'train' : 'truck', s), bump = this.moves() && tr.state !== 'loading' ? Math.sin(this.t * 31) * 0.4 * s : 0, q = this.W(x, laneY, 0);
+        g.drawImage(sp.canvas, q[0] - sp.ax, q[1] - sp.ay + bump); this.lit.push([sp, q[0] - sp.ax, q[1] - sp.ay]);
+        for (let i = 0; i < tr.load; i++) { const b = this.W(x - (tr.rail ? 1.25 : 0.8) + (i % 3) * 0.42, laneY + 0.02, (tr.rail ? 0.36 : 0.36) + Math.floor(i / 3) * 0.17); VP.drawIngot(g, b[0], b[1] + bump, s, 0, tr.seed * 13 + i, 1.15); }
+        if (tr.state === 'leaving' && this.moves() && st < 2 && Math.random() < 0.3) { const p = this.D(x - 1.2, laneY, 0.05); this.emit('dust', p[0], p[1], -8, -3, 0.9, 3); }
+      } });
+    }
+    // The load on its way: lifted by the crane (from stage 40) or pushed on a hand cart.
+    const pick = [L.pallet[0] - 0.6, L.pallet[1] + 0.15], drop = [stop[0] - 0.35, laneY];
+    const go = c.phase < 0.12 ? 0 : c.phase < 0.5 ? VP.smooth((c.phase - 0.12) / 0.38) : c.phase < 0.6 ? 1 : 1 - VP.smooth((c.phase - 0.6) / 0.4);
+    const cy = VP.lerp(pick[1], drop[1], c.busy ? go : 0), cx = VP.lerp(pick[0], drop[0], c.busy ? go : 0);
+    if (st >= 2) {
+      const far = st >= 3 ? L.railY + 0.75 : L.roadY + 0.85, bx = pick[0], top = 2.0 + (st - 2) * 0.25, col = '#e2a82c';
+      const leg = y => { [-0.55, 0.55].forEach(o => { const a = this.W(bx + o, y, 0), b = this.W(bx, y, top); g.strokeStyle = VP.shade(col, o < 0 ? 0.7 : 1); g.lineWidth = 2.6 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }); };
+      items.push({ d: bx + pick[1] - 0.5, draw: () => leg(pick[1] - 0.45) });
+      items.push({ d: bx + far + 0.3, draw: () => {
+        leg(far);
+        const a = this.W(bx, pick[1] - 0.45, top), b = this.W(bx, far, top); g.strokeStyle = col; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.strokeStyle = VP.shade(col, 0.6); g.lineWidth = 0.8 * s; g.stroke();
+        const lower = c.busy ? (c.phase < 0.12 ? 1 - c.phase / 0.12 : c.phase > 0.5 && c.phase < 0.6 ? (c.phase - 0.5) / 0.1 : c.phase >= 0.6 && c.phase < 0.66 ? 1 - (c.phase - 0.6) / 0.06 : 0) : 0;
+        const hz = VP.lerp(top - 0.75, 0.55, lower), t0 = this.W(bx, cy, top), hk = this.W(bx, cy, hz);
+        g.fillStyle = '#4a4f57'; g.fillRect(t0[0] - 3 * s, t0[1] - 2 * s, 6 * s, 3.4 * s);
+        g.strokeStyle = '#26262a'; g.lineWidth = 0.8 * s; g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(hk[0], hk[1]); g.stroke();
+        if (c.loaded) { VP.drawIngot(g, hk[0], hk[1] + 5 * s, s, 0, 99, 1.2); VP.drawIngot(g, hk[0] + 1 * s, hk[1] + 2 * s, s, 0, 98, 1.2); }
+      } });
+    } else if (c.busy || st < 2) {
+      items.push({ d: cx + cy + 0.1, draw: () => {
+        const q = this.W(cx, cy, 0);
+        g.fillStyle = '#6b4a2a'; g.fillRect(q[0] - 6 * s, q[1] - 4 * s, 11 * s, 2.4 * s); g.fillStyle = '#26262a'; g.beginPath(); g.arc(q[0] - 3 * s, q[1], 2 * s, 0, 7); g.fill();
+        if (c.loaded) VP.drawIngot(g, q[0], q[1] - 5.5 * s, s, 0, 99, 1.15);
+        if (c.busy) VP.drawWorker(g, q[0] + 9 * s, q[1] + 1 * s, s, 4, this.t * 9, false);
+      } });
+    }
+    // Workers walk their rounds and stop for a moment at each corner.
+    const n = this.q().workers;
+    for (let i = 0; i < n; i++) {
+      const w = this.workers[i], a = w.path[w.at % w.path.length], b = w.path[(w.at + 1) % w.path.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const running = this.moves() && this.sim.mode !== 'stopped';
+      if (w.wait > 0) w.wait -= running ? dt : 0; else { w.pos += dt * 0.55 / len * (running ? 1 : 0); if (w.pos >= 1) { w.pos = 0; w.at++; w.wait = 1 + VP.hash(w.at * 17 + w.seed) * 3.5; } }
+      const x = VP.lerp(a[0], b[0], w.pos), y = VP.lerp(a[1], b[1], w.pos);
+      items.push({ d: x + y, draw: () => { const q = this.W(x, y, 0); VP.drawWorker(g, q[0], q[1], s, w.seed, w.wait > 0 ? 0 : this.t * 9, w.wait > 0 && w.at % 2 === 0); } });
+    }
+    items.sort((p, q) => p.d - q.d).forEach(it => it.draw());
+  };
+
+  S.drawTrees = function (list) {
+    const g = this.g, s = this.s, wind = this.opt.wind, snow = this.snow;
+    for (const t of list) {
+      const sp = VP.treeSprite(t.kind, s), q = this.W(t.x, t.y), sway = Math.sin(this.t * (1.1 + t.scale * 0.5) + t.phase) * 0.035 * wind + Math.sin(this.t * 2.9 + t.phase * 2) * 0.012 * wind;
+      if (q[0] < -40 * s || q[0] > this.w + 40 * s || q[1] < -10 * s || q[1] > this.h + 70 * s) continue;
+      g.setTransform(t.scale, 0, -sway * t.scale, t.scale, q[0], q[1]);
+      g.drawImage(sp.canvas, -sp.w / 2, -sp.foot);
+      if (snow > 0.05) { g.globalAlpha = snow; g.drawImage(this.cap(sp), -sp.w / 2, -sp.foot); g.globalAlpha = 1; }
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  };
+  S.drawWater = function () {
+    const g = this.g, s = this.s, R = VP.RIVER, n = this.q().reflections ? 26 : 10, flow = this.moves() ? this.t * 0.12 : 0;
+    g.lineCap = 'round'; g.lineWidth = 1 * s;
+    for (let i = 0; i < n; i++) {
+      const u = (VP.hash(i * 7 + 1) + flow * (0.7 + VP.hash(i) * 0.6)) % 1, k = Math.min(R.length - 2, Math.floor(u * (R.length - 1))), f = u * (R.length - 1) - k, off = (VP.hash(i * 3 + 2) - 0.5) * 1.7;
+      const x = VP.lerp(R[k][0], R[k + 1][0], f), y = VP.lerp(R[k][1], R[k + 1][1], f) + off, a = this.W(x, y), b = this.W(x + 0.35, y + 0.08);
+      g.strokeStyle = `rgba(235,248,255,${0.25 + 0.3 * Math.sin(u * Math.PI)})`; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    }
+  };
+  S.drawSky = function (dt) {
+    const g = this.g, s = this.s, o = this.opt;
+    if (this.q().shadows && o.weather === 'clear' && o.light !== 'night') {   // shadows of clouds drift over the land
+      for (let i = 0; i < 3; i++) { const x = ((this.t * 5 * o.wind + i * 190 + 60) % 620 - 110) * s, y = (60 + i * 130) * s; const grd = g.createRadialGradient(x, y, 4 * s, x, y, 120 * s); grd.addColorStop(0, 'rgba(18,28,48,.16)'); grd.addColorStop(1, 'rgba(18,28,48,0)'); g.fillStyle = grd; g.save(); g.translate(x, y); g.scale(1, 0.45); g.translate(-x, -y); g.fillRect(x - 120 * s, y - 120 * s, 240 * s, 240 * s); g.restore(); }
+    }
+    if (!this.q().birds || !this.moves() || o.weather !== 'clear' || o.light === 'night') { this.birds.length = 0; return; }
+    this.nextBird -= dt;
+    if (this.nextBird <= 0) { this.nextBird = (this.opt.quality === 'high' ? 7 : 14) + Math.random() * 10; const y = 30 + Math.random() * 120, n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) this.birds.push({ x: -20 - i * 14, y: y + i * 7, v: 26 + Math.random() * 6, p: Math.random() * 7 }); }
+    g.strokeStyle = 'rgba(30,32,40,.75)'; g.lineWidth = 1 * s; g.beginPath();
+    for (let i = this.birds.length - 1; i >= 0; i--) { const b = this.birds[i]; b.x += b.v * dt; b.y -= dt * 2; if (b.x > VIEW + 30) { this.birds.splice(i, 1); continue; } const f = Math.sin(this.t * 9 + b.p) * 2.2; g.moveTo((b.x - 3.5) * s, (b.y - f) * s); g.lineTo(b.x * s, b.y * s); g.lineTo((b.x + 3.5) * s, (b.y - f) * s); }
+    g.stroke();
+  };
+
+  // Light: first the colour of the hour over everything, then everything that shines by itself.
+  S.drawLight = function () {
+    const g = this.g, s = this.s, o = this.opt, L = LIGHT[o.light], sim = this.sim;
+    g.globalCompositeOperation = 'multiply';
+    if (L.tint) { g.fillStyle = L.tint; g.fillRect(0, 0, this.w, this.h); }
+    if (o.weather !== 'clear') { g.fillStyle = o.weather === 'snow' ? '#dfe5ec' : o.weather === 'fog' ? '#d6dade' : '#b3bdc9'; g.fillRect(0, 0, this.w, this.h); }
+    g.globalCompositeOperation = 'source-over';
+    if (L.warm && o.weather === 'clear') { const grd = g.createLinearGradient(0, 0, this.w * 0.8, this.h * 0.7); grd.addColorStop(0, 'rgba(255,196,110,.42)'); grd.addColorStop(0.5, 'rgba(255,170,90,.12)'); grd.addColorStop(1, 'rgba(255,150,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = grd; g.fillRect(0, 0, this.w, this.h); g.globalCompositeOperation = 'source-over'; }
+    if (o.light === 'day' && o.weather === 'clear' && this.q().shafts) { const grd = g.createLinearGradient(0, 0, this.w * 0.6, this.h * 0.5); grd.addColorStop(0, 'rgba(255,244,200,.2)'); grd.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = grd; g.fillRect(0, 0, this.w, this.h); }
+    const lamps = Math.max(L.lamps, o.weather === 'fog' || o.weather === 'rain' ? 0.6 : 0), flick = this.moves() ? 0.85 + 0.15 * Math.sin(this.t * 13) * Math.sin(this.t * 7.3) : 0.9, wetRef = this.q().reflections ? this.wet : 0;
+    const glow = (x, y, rad, color, a) => { if (a <= 0.01) return; g.globalAlpha = Math.min(1, a); const img = VP.puff(color); g.drawImage(img, x - rad, y - rad, rad * 2, rad * 2); };
+    for (const [sp, x0, y0] of this.lit) for (const l of sp.lights) {
+      const x = x0 + l.x, y = y0 + l.y;
+      if (l.kind === 'window') { if (lamps <= 0) continue; g.globalCompositeOperation = 'source-over'; g.globalAlpha = lamps; g.fillStyle = '#ffd27a'; g.beginPath(); l.pts.forEach((p, i) => i ? g.lineTo(x0 + p[0], y0 + p[1]) : g.moveTo(x0 + p[0], y0 + p[1])); g.fill(); g.globalCompositeOperation = 'lighter'; glow(x, y, 9 * s, '#ffb24a', lamps * 0.35); }
+      else if (l.kind === 'fire' || l.kind === 'lampglow') {
+        const f = l.kind === 'fire' ? sim.fire * flick : 0.35 + lamps * 0.4;
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, f);
+        const grd = g.createRadialGradient(x, y + 3 * s, 1, x, y, 16 * s); grd.addColorStop(0, l.kind === 'fire' ? '#fff3b0' : '#ffcf7a'); grd.addColorStop(0.5, l.kind === 'fire' ? '#ff9a2a' : '#c9791e'); grd.addColorStop(1, l.kind === 'fire' ? '#b23a12' : '#3a2410');
+        g.fillStyle = grd; g.beginPath(); l.pts.forEach((p, i) => i ? g.lineTo(x0 + p[0], y0 + p[1]) : g.moveTo(x0 + p[0], y0 + p[1])); g.fill();
+        g.globalCompositeOperation = 'lighter'; glow(x, y, (l.kind === 'fire' ? 34 : 14) * s, '#ff8a2a', f * (l.kind === 'fire' ? 0.55 : 0.3));
+        if (l.kind === 'fire') { glow(x - 10 * s, y + 20 * s, 30 * s, '#ff7a2a', f * (0.22 + wetRef * 0.25)); }
+      } else if (l.kind === 'lamp') { if (lamps <= 0) continue; g.globalCompositeOperation = 'lighter'; glow(x, y, 9 * s, '#ffd99a', lamps * 0.85); glow(x - 4 * s, y + 22 * s, 20 * s, '#ffc46a', lamps * (0.2 + wetRef * 0.3)); }
+      else if (l.kind === 'head') { if (lamps <= 0) continue; g.globalCompositeOperation = 'lighter'; glow(x, y, 8 * s, '#fff2c8', lamps); glow(x + 16 * s, y + 9 * s, 22 * s, '#ffe9b0', lamps * 0.4); }
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (const q of this.glows) glow(q[0], q[1], q[2], q[3], q[4]);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  };
+  S.drawWeather = function (dt) {
+    const g = this.g, s = this.s, o = this.opt, q = this.q(), tt = this.moves() ? this.t : 0;
+    if (o.weather === 'rain') {
+      g.strokeStyle = 'rgba(215,230,245,.5)'; g.lineWidth = 0.9 * s; g.beginPath();
+      for (let i = 0; i < q.rain; i++) { const x = ((VP.hash(i) * 460 + tt * 60 * o.wind) % 460 - 30) * s, y = ((VP.hash(i + 500) * this.h / s + tt * (330 + VP.hash(i + 9) * 120)) % (this.h / s + 20) - 10) * s; g.moveTo(x, y); g.lineTo(x + 2.2 * o.wind * s, y + 9 * s); }
+      g.stroke();
+      if (this.moves()) { g.strokeStyle = 'rgba(220,235,250,.4)'; g.lineWidth = 0.7 * s; for (let i = 0; i < q.rain / 8; i++) { const k = Math.floor(tt * 3 + i * 0.37), ph = (tt * 3 + i * 0.37) % 1, c = this.W(1.5 + VP.hash(k * 13 + i) * 15, 6.3 + VP.hash(k * 7 + i * 3) * 5); g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(c[0], c[1], (1 + ph * 5) * s, (0.5 + ph * 2) * s, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
+    } else if (o.weather === 'snow') {
+      g.fillStyle = 'rgba(250,252,255,.9)'; g.beginPath();
+      for (let i = 0; i < q.snow; i++) { const fall = 22 + VP.hash(i + 3) * 24, x = ((VP.hash(i) * 440 + Math.sin(tt * 0.9 + i) * 7 + tt * 12 * o.wind) % 440 - 20) * s, y = ((VP.hash(i + 700) * this.h / s + tt * fall) % (this.h / s + 10) - 5) * s, r = (0.8 + VP.hash(i + 5) * 1.1) * s; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }
+      g.fill();
+    } else if (o.weather === 'fog') {
+      const grd = g.createLinearGradient(0, 0, 0, this.h); grd.addColorStop(0, 'rgba(214,222,228,.78)'); grd.addColorStop(0.45, 'rgba(214,222,228,.42)'); grd.addColorStop(1, 'rgba(214,222,228,.16)'); g.fillStyle = grd; g.fillRect(0, 0, this.w, this.h);
+      const img = VP.puff('#dfe5ea');
+      for (let i = 0; i < (q.shadows ? 7 : 0); i++) { const x = ((VP.hash(i + 40) * 600 + tt * (6 + i) * o.wind) % 600 - 100) * s, y = (40 + VP.hash(i + 60) * 260) * s; g.globalAlpha = 0.32; g.drawImage(img, x, y, 220 * s, 80 * s); }
+      g.globalAlpha = 1;
+    }
+  };
+
+  S.frame = function (dt) {
+    const g = this.g, sim = this.sim, o = this.opt, s = this.s;
+    this.t += dt; this.lit.length = 0; this.glows = []; this.stats.sprites = 0;
+    // Snow gathers and melts, the ground gets wet and dries: slowly, never at a stroke.
+    const snowTo = o.weather === 'snow' ? 1 : 0, wetTo = o.weather === 'rain' ? 1 : this.snow > 0.2 && o.weather !== 'snow' ? 0.5 : 0, pace = this.jump ? 1 : dt / 9;
+    this.snow += VP.clamp(snowTo - this.snow, -pace * 0.6, pace); this.wet += VP.clamp(wetTo - this.wet, -pace * 0.5, pace * 1.6); this.jump = false;
+    for (const e of sim.events.splice(0)) {
+      if (e.type === 'dump' && this.dustAt && this.moves()) for (let i = 0; i < 5; i++) this.emit('dust', this.dustAt[0] + (Math.random() - 0.5) * 8, this.dustAt[1], (Math.random() - 0.5) * 12, -5 - Math.random() * 6, 1.3, 3.5);
+      if (e.type === 'cast' && this.moves()) { const m = this.D(VP.LAYOUT.mould[0], VP.LAYOUT.mould[1], 0.4); for (let i = 0; i < 9; i++) this.emit('spark', m[0], m[1], (Math.random() - 0.5) * 44, -18 - Math.random() * 26, 0.8, 1); }
+      if (e.type === 'sale') { const q = this.D(22, VP.LAYOUT.roadY - 1.2, 1.2); this.texts.push({ x: Math.min(q[0], VIEW - 45), y: Math.min(q[1], this.h / s - 30), text: '+' + VP.fmt(e.pay), life: 2.2 }); }
+      if (e.type === 'built') { this.flash = { name: e.name, t: 0 }; }
+      if (this.onEvent) this.onEvent(e);
+    }
+    this.paintGround();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.drawImage(this.ground, 0, 0);
+    this.drawWater();
+    const sway = this.q().sway && this.moves();
+    if (sway) this.drawTrees(this.backTrees);
+    this.drawBelt(); this.drawMine(dt); this.drawFurnace(dt); this.drawCooling(); this.drawDepot(); this.drawYard(dt);
+    this.scaffold();
+    this.drawTrees(this.frontTrees);
+    this.runParticles(dt); this.drawParticles(); this.stats.parts = this.parts.length;
+    this.drawSky(dt);
+    this.drawLight();
+    this.drawWeather(dt);
+    // What was tapped is marked on the ground; a finished rebuild shines for a moment.
+    if (this.selected) { const L = VP.LAYOUT[this.selected], c = this.W(L.x + 2.2, L.y + 2.6, 0), pulse = this.moves() ? 0.6 + 0.4 * Math.sin(this.t * 4) : 0.8; g.strokeStyle = `rgba(245,196,84,${pulse})`; g.lineWidth = 2 * s; g.beginPath(); g.ellipse(c[0], c[1] + 8 * s, 62 * s, 31 * s, 0, 0, 7); g.stroke(); }
+    if (this.flash) { this.flash.t += dt / 0.9; const L = VP.LAYOUT[this.flash.name], c = this.W(L.x + 2.2, L.y + 2.6, 1); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - this.flash.t) * 0.7; g.drawImage(VP.puff('#ffe9a8'), c[0] - 90 * s, c[1] - 90 * s, 180 * s, 180 * s); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; if (this.flash.t >= 1) this.flash = null; }
+    // A machine that cannot work gets a sign over it, so the place where the line is stuck can be found at a glance.
+    for (const name of ['mine', 'furnace', 'depot']) {
+      const st = sim.shown(name); if (st === 'runs' || st === 'stopped') continue;
+      const L = VP.LAYOUT[name], c = this.W(L.x + 2.2, L.y + 2.4, 3.1 + this.stages()[name] * 0.35), bob = this.moves() ? Math.sin(this.t * 3) * 1.5 * s : 0;
+      g.fillStyle = 'rgba(10,31,38,.85)'; g.strokeStyle = '#ffb347'; g.lineWidth = 1.6 * s; g.beginPath(); g.arc(c[0], c[1] + bob, 9 * s, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#ffb347'; g.fillRect(c[0] - 3.6 * s, c[1] + bob - 4 * s, 2.6 * s, 8 * s); g.fillRect(c[0] + 1 * s, c[1] + bob - 4 * s, 2.6 * s, 8 * s);
+    }
+    g.font = `700 ${13 * s}px system-ui, sans-serif`; g.textAlign = 'center';
+    for (let i = this.texts.length - 1; i >= 0; i--) { const t = this.texts[i]; t.life -= dt; if (t.life <= 0) { this.texts.splice(i, 1); continue; } t.y -= dt * 9; g.globalAlpha = Math.min(1, t.life); g.lineWidth = 3 * s; g.strokeStyle = 'rgba(10,30,36,.8)'; g.strokeText(t.text, t.x * s, t.y * s); g.fillStyle = '#f7c948'; g.fillText(t.text, t.x * s, t.y * s); }
+    g.globalAlpha = 1;
+  };
+  // Which building lies under a point of the canvas (real pixels), front ones first.
+  S.hit = function (px, py) {
+    for (const name of ['depot', 'furnace', 'mine']) {
+      const L = VP.LAYOUT[name], c = this.W(L.x + 2.2, L.y + 2.4, 0.9), dx = (px - c[0]) / (64 * this.s), dy = (py - c[1]) / (52 * this.s);
+      if (dx * dx + dy * dy < 1) return name;
+    }
+    return '';
+  };
+  VP.Scene = Scene;
+
+  // A small picture of a building in its stage, for the controls. simple: a plain sign in place of the detailed picture.
+  VP.miniature = function (canvas, name, stage, simple) {
+    let g = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    g.clearRect(0, 0, w, h);
+    if (simple) {
+      g.fillStyle = '#e9b23a'; g.strokeStyle = '#f3e6c8'; g.lineWidth = w * 0.035; g.lineJoin = 'round';
+      const u = w / 10; g.beginPath();
+      if (name === 'mine') { g.moveTo(2 * u, 8 * u); g.lineTo(5 * u, 2.5 * u); g.lineTo(8 * u, 8 * u); g.moveTo(3.4 * u, 5.6 * u); g.lineTo(6.6 * u, 5.6 * u); g.stroke(); g.beginPath(); g.arc(5 * u, 2.4 * u, 1.3 * u, 0, 7); }
+      else if (name === 'furnace') { g.rect(2 * u, 4.5 * u, 6 * u, 3.5 * u); g.rect(6 * u, 1.8 * u, 1.3 * u, 2.7 * u); g.stroke(); g.beginPath(); g.arc(4.4 * u, 8 * u, 1.3 * u, Math.PI, 0); g.fill(); g.beginPath(); }
+      else { g.moveTo(1.6 * u, 5 * u); g.lineTo(5 * u, 2.6 * u); g.lineTo(8.4 * u, 5 * u); g.lineTo(8.4 * u, 8 * u); g.lineTo(1.6 * u, 8 * u); g.closePath(); g.stroke(); g.beginPath(); g.rect(3.6 * u, 6.2 * u, 2.8 * u, 1.8 * u); g.fill(); g.beginPath(); }
+      g.stroke();
+      for (let i = 0; i <= stage; i++) { g.fillStyle = '#e9b23a'; g.fillRect(2 * u + i * 1.3 * u, 8.9 * u, 0.9 * u, 0.5 * u); }
+      return;
+    }
+    // Painted large first, then fitted into the small picture by what was actually painted.
+    const s = 1.5, sp = VP.buildingSprites(name, stage, s), big = VP.canvas(sp.front.canvas.width, sp.front.canvas.height), ax = sp.front.ax, ay = sp.front.ay, into = g;
+    g = big.getContext('2d');
+    if (sp.back) g.drawImage(sp.back.canvas, ax - sp.back.ax, ay - sp.back.ay);
+    if (name === 'depot') for (let i = 0; i < 4 + stage * 2; i++) { const p = VP.P(sp.dyn.area[0] + 0.3 + (i % 3) * 0.55, sp.dyn.area[1] + 0.4 + Math.floor(i / 3) % 3 * 0.6, 0.05); VP.drawIngot(g, ax + p[0] * s, ay + p[1] * s, s, 0, i, 1.25); }
+    g.drawImage(sp.front.canvas, ax - sp.front.ax, ay - sp.front.ay);
+    if (name === 'mine') { const d = sp.dyn, p = VP.P(d.shaft[0], d.shaft[1], d.top + 0.12 + d.r * 1.15); VP.drawWheel(g, ax + p[0] * s, ay + p[1] * s, d.r * 26 * s, 0.4, d.wheelColor, s); }
+    if (name === 'furnace') { const l = sp.front.lights.find(q => q.kind === 'fire'); if (l) { const grd = g.createRadialGradient(l.x, l.y + 4, 1, l.x, l.y, 22); grd.addColorStop(0, '#fff3b0'); grd.addColorStop(0.5, '#ff9a2a'); grd.addColorStop(1, '#b23a12'); g.fillStyle = grd; g.beginPath(); l.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.fill(); } }
+    const data = g.getImageData(0, 0, big.width, big.height).data; let x0 = big.width, y0 = big.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < big.height; y += 2) for (let x = 0; x < big.width; x += 2) if (data[(y * big.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const k = Math.min(w * 0.94 / (x1 - x0 + 4), h * 0.9 / (y1 - y0 + 4)), dw = (x1 - x0 + 4) * k, dh = (y1 - y0 + 4) * k;
+    into.fillStyle = 'rgba(86,128,70,.6)'; into.beginPath(); into.ellipse(w * 0.5, h * 0.95 - dh * 0.14, dw * 0.52, dh * 0.16, 0, 0, 7); into.fill();
+    into.drawImage(big, x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, (w - dw) / 2, h * 0.95 - dh, dw, dh);
+  };
+})();
+</script>
+<script>
+// Measures what drawing costs, and lowers the resolution of the picture when the device cannot keep up.
+'use strict';
+(function () {
+  function Perf() { this.frames = []; this.draws = []; this.started = null; this.adapt = 1; this.cool = 0; this.changes = 0; }
+  const P = Perf.prototype;
+  P.add = function (frameMs, drawMs) { this.frames.push(frameMs); this.draws.push(drawMs); if (this.frames.length > 600) { this.frames.shift(); this.draws.shift(); } };
+  P.reset = function () { this.frames.length = 0; this.draws.length = 0; };
+  P.stats = function () {
+    const f = this.frames.slice().sort((a, b) => a - b), n = f.length || 1, sum = f.reduce((a, b) => a + b, 0), d = this.draws.reduce((a, b) => a + b, 0);
+    return { frames: f.length, fps: sum ? 1000 * f.length / sum : 0, frameAvg: sum / n, frameP95: f[Math.floor(n * 0.95)] || 0, frameMax: f[n - 1] || 0,
+      slow: f.filter(x => x > 34).length / n * 100, drawAvg: d / n, drawMax: Math.max(0, ...this.draws), adapt: this.adapt,
+      memory: window.performance && performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, startup: this.started };
+  };
+  // Looks at the last second and a half. budget: milliseconds one frame may take. Returns true when the resolution should change.
+  P.tune = function (dt, budget) {
+    this.cool -= dt;
+    if (this.cool > 0 || this.draws.length < 90) return false;
+    // The time between two pictures counts, not only our own drawing: most of the work is done by the browser afterwards.
+    const last = this.frames.slice(-90), avg = last.reduce((a, b) => a + b, 0) / last.length - budget;
+    if (avg > budget * 0.2 && this.adapt > 0.55) { this.adapt = Math.round((this.adapt - 0.15) * 100) / 100; this.cool = 4; this.changes++; return true; }
+    if (avg < budget * 0.03 && this.adapt < 1 && this.changes < 6) { this.adapt = Math.min(1, Math.round((this.adapt + 0.15) * 100) / 100); this.cool = 8; this.changes++; return true; }
+    return false;
+  };
+  VP.Perf = Perf;
+})();
+</script>
+<script>
+// The controls around the picture, the test menu, and the loop that keeps everything running.
+'use strict';
+(function () {
+  const $ = id => document.getElementById(id);
+  const NAMES = { mine: 'Bergwerk', furnace: 'Schmelzofen', depot: 'Verkaufslager' };
+  const STAGE_NAMES = { mine: ['Holzgerüst', 'Stahlgerüst', 'Fördermaschine', 'Brechanlage', 'Moderne Zeche'], furnace: ['Steinofen', 'Ziegelhütte', 'Hüttenwerk', 'Hochofenanlage', 'Stahlwerk'], depot: ['Offener Schuppen', 'Lagerscheune', 'Lager mit Kran', 'Lager mit Gleis', 'Logistikhalle'] };
+  const STATE = { runs: ['Läuft', false], stopped: ['Steht still', true], empty: ['Kein Erz im Berg', true], blocked: ['Staut sich: Ofen kommt nicht nach', true], waits: ['Wartet auf Erz', true], full: ['Lager voll: kein Abtransport', true] };
+  const TEMP = { day: 12, sunset: 9, night: 4 };
+  VP.makeTextures();
+  const sim = new VP.Sim(7), scene = new VP.Scene($('scene'), sim), perf = new VP.Perf();
+  const ui = { qty: '1', simple: false, numbers: false, watch: false, warehouse: 'normal', levelAll: null };
+  const t0 = performance.now();
+
+  // ---- small pictures in the top line
+  function icons() {
+    let c = $('i-ore'), g = c.getContext('2d'); g.clearRect(0, 0, 64, 48);
+    [[18, 30, 3], [34, 34, 77], [44, 26, 190], [28, 20, 411]].forEach(q => { const sp = VP.oreSprite(q[2] * 131, 2), w = sp.canvas.width * 0.95; g.drawImage(sp.canvas, q[0] - w / 2, q[1] - w / 2, w, w); });
+    c = $('i-steel'); g = c.getContext('2d'); g.clearRect(0, 0, 64, 48); VP.drawIngot(g, 30, 30, 2, 0, 3, 1.5); VP.drawIngot(g, 40, 18, 2, 0, 8, 1.5);
+    coins($('i-money'));
+  }
+  function coins(c) {
+    const g = c.getContext('2d'), u = c.width / 64; g.clearRect(0, 0, c.width, c.height);
+    [[24, 34], [24, 28], [42, 36], [42, 30], [42, 24], [33, 20]].forEach(q => { g.fillStyle = '#b9791a'; g.beginPath(); g.ellipse(q[0] * u, (q[1] + 3) * u, 12 * u, 5.5 * u, 0, 0, 7); g.fill(); g.fillStyle = '#f6c453'; g.beginPath(); g.ellipse(q[0] * u, q[1] * u, 12 * u, 5.5 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#fbe29a'; g.lineWidth = 1.2 * u; g.beginPath(); g.ellipse(q[0] * u, q[1] * u, 8 * u, 3.4 * u, 0, 0, 7); g.stroke(); });
+  }
+  function weatherIcon() {
+    const c = $('wicon'), g = c.getContext('2d'), o = scene.opt; g.clearRect(0, 0, 72, 56);
+    if (o.light === 'night') { g.fillStyle = '#e8e4c8'; g.beginPath(); g.arc(26, 22, 13, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(32, 18, 12, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; }
+    else { g.fillStyle = o.light === 'sunset' ? '#ff9a4a' : '#ffd24a'; g.beginPath(); g.arc(26, 22, 11, 0, 7); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(26 + Math.cos(a) * 15, 22 + Math.sin(a) * 15); g.lineTo(26 + Math.cos(a) * 20, 22 + Math.sin(a) * 20); g.stroke(); } }
+    if (o.weather !== 'clear' || true) { g.fillStyle = o.weather === 'clear' ? '#eef2f4' : '#c3ccd4'; [[36, 36, 11], [48, 32, 13], [58, 38, 9], [44, 40, 10]].forEach(q => { g.beginPath(); g.arc(q[0], q[1], q[2] * (o.weather === 'clear' ? 0.85 : 1), 0, 7); g.fill(); }); }
+    if (o.weather === 'rain') { g.strokeStyle = '#8fc4ee'; g.lineWidth = 2.6; [38, 47, 56].forEach(x => { g.beginPath(); g.moveTo(x, 47); g.lineTo(x - 3, 54); g.stroke(); }); }
+    if (o.weather === 'snow') { g.fillStyle = '#fff'; [38, 47, 56].forEach((x, i) => { g.beginPath(); g.arc(x, 50 + (i % 2) * 3, 2.4, 0, 7); g.fill(); }); }
+    if (o.weather === 'fog') { g.strokeStyle = '#dfe5ea'; g.lineWidth = 3; [46, 52].forEach(y => { g.beginPath(); g.moveTo(26, y); g.lineTo(64, y); g.stroke(); }); }
+    $('temp').textContent = (TEMP[o.light] - (o.weather === 'snow' ? TEMP[o.light] + 3 : o.weather === 'rain' ? 4 : o.weather === 'fog' ? 6 : 0)) + ' °C';
+  }
+
+  // ---- the three machines
+  const cards = {};
+  function buildCards() {
+    VP.SIM_NAMES.forEach(name => {
+      const el = document.createElement('div'); el.className = 'card';
+      el.innerHTML = '<canvas width="280" height="240"></canvas><div class="text"><h3></h3><div class="level"></div><div class="yield"></div><div class="state"></div></div><button class="buy" type="button"><span class="what">Kaufen</span><span class="price"><canvas width="44" height="32"></canvas><b></b></span><small></small></button>';
+      $('cards').appendChild(el);
+      const c = cards[name] = { el: el, pic: el.querySelector('canvas'), h: el.querySelector('h3'), level: el.querySelector('.level'), yield: el.querySelector('.yield'), state: el.querySelector('.state'), buy: el.querySelector('.buy'), price: el.querySelector('.price b'), small: el.querySelector('small'), what: el.querySelector('.what'), shown: '' };
+      coins(el.querySelector('.price canvas'));
+      c.h.textContent = NAMES[name];
+      el.addEventListener('click', e => { if (!e.target.closest('.buy')) choose(name); });
+      c.buy.addEventListener('click', () => buy(name));
+    });
+  }
+  const UNIT = { mine: 'Erz', furnace: 'Stahl', depot: 'Verkauf' };
+  const perSecond = (name, level) => Math.round((1 + level / 40) * (name === 'depot' ? 3 : 2) * 10) / 10;
+  function count(name) { if (ui.qty === '1') return 1; if (ui.qty === '10') return 10; let n = 0, money = sim.money, lv = sim.levels[name]; const keep = sim.levels[name]; while (lv + n < 99) { sim.levels[name] = lv + n; const p = sim.price(name); if (p > money) break; money -= p; n++; } sim.levels[name] = keep; return Math.max(1, n); }
+  function cost(name, n) { const keep = sim.levels[name]; let sum = 0; for (let i = 0; i < n && keep + i < 99; i++) { sim.levels[name] = keep + i; sum += sim.price(name); } sim.levels[name] = keep; return sum; }
+  function buy(name) {
+    const n = Math.min(count(name), 99 - sim.levels[name]), price = cost(name, n);
+    if (n <= 0) return toast(NAMES[name] + ' ist voll ausgebaut');
+    if (price > sim.money) return toast('Es fehlen ' + VP.fmt(price - sim.money) + ' Geld');
+    const before = sim.stage(name);
+    sim.money -= price; sim.buy(name, n); choose(name);
+    cards[name].el.animate([{ background: '#2a5a3a' }, { background: 'transparent' }], { duration: 500 });
+    if (sim.stage(name) === before) toast(NAMES[name] + ': Stufe ' + sim.levels[name] + ' · +' + String(Math.round((perSecond(name, sim.levels[name]) - perSecond(name, sim.levels[name] - n)) * 100) / 100).replace('.', ',') + ' ' + UNIT[name] + '/s');
+  }
+  function choose(name) {
+    scene.selected = name;
+    for (const k in cards) cards[k].el.classList.toggle('chosen', k === name);
+    const box = $('chosen'); box.hidden = !name;
+    if (name) { box.textContent = NAMES[name] + ' · ' + STAGE_NAMES[name][sim.stage(name)] + ' · Stufe ' + sim.levels[name]; cards[name].el.scrollIntoView({ block: 'nearest' }); }
+  }
+  function refresh() {
+    const c = sim.counters();
+    $('c-ore').textContent = VP.fmt(c.ore); $('c-steel').textContent = VP.fmt(c.steel); $('c-money').textContent = VP.fmt(c.money);
+    VP.SIM_NAMES.forEach(name => {
+      const card = cards[name], lv = sim.levels[name], stage = sim.stage(name), key = name + stage + ui.simple;
+      if (card.shown !== key && !(sim.build && sim.build.name === name)) { card.shown = key; VP.miniature(card.pic, name, stage, ui.simple); }
+      const n = Math.min(count(name), 99 - lv), price = cost(name, n), next = VP.STAGES.find(s => s > lv), st = STATE[sim.shown(name)];
+      card.level.textContent = 'Stufe ' + lv + (sim.build && sim.build.name === name ? ' · wird ausgebaut …' : '');
+      card.yield.textContent = 'Ertrag ' + String(perSecond(name, lv)).replace('.', ',') + '/s' + (lv < 99 ? ' → ' + String(perSecond(name, lv + n)).replace('.', ',') + '/s' : '');
+      card.state.textContent = st[0] + (next ? ' · Ausbau bei Stufe ' + next : ''); card.state.classList.toggle('bad', st[1]);
+      card.what.textContent = lv >= 99 ? 'Maximal' : n > 1 ? 'Kaufen ×' + n : 'Kaufen';
+      card.price.textContent = lv >= 99 ? '–' : VP.fmt(price);
+      const can = lv < 99 && price <= sim.money; card.buy.classList.toggle('can', can);
+      card.small.textContent = can || lv >= 99 ? '' : 'fehlt ' + VP.fmt(price - sim.money);
+    });
+  }
+  let toastTimer = 0;
+  function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600); }
+
+  // ---- test menu
+  const groups = [];
+  function group(title, options, get, set) {
+    const el = document.createElement('div'); el.className = 'group'; el.innerHTML = '<h4></h4><div class="seg"></div>'; el.firstChild.textContent = title;
+    const seg = el.lastChild, buttons = options.map(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.addEventListener('click', () => { set(o[0]); mark(); }); seg.appendChild(b); return [o[0], b]; });
+    $('menu-body').appendChild(el);
+    groups.push(() => buttons.forEach(q => q[1].classList.toggle('on', get() === q[0])));
+  }
+  const mark = () => { groups.forEach(f => f()); weatherIcon(); };
+  const set = {
+    mode: v => { sim.mode = v; },
+    warehouse: v => { ui.warehouse = v; sim.trucks = v !== 'full'; if (v === 'full') sim.stock = sim.cap(); if (v === 'empty') { sim.stock = 0; sim.bed.length = 0; } },
+    light: v => { scene.opt.light = v; }, weather: v => { scene.opt.weather = v; scene.jump = ui.jump; },
+    quality: v => { scene.opt.quality = v; perf.adapt = 1; perf.reset(); layout(); },
+    calm: v => { scene.opt.calm = v; }, simple: v => { ui.simple = v; }, numbers: v => { ui.numbers = v; $('perf').hidden = !v; },
+    watch: v => { ui.watch = v; document.body.classList.toggle('watch', v); $('menu').hidden = true; $('back').hidden = !v; if (v) setTimeout(() => { $('back').hidden = true; }, 3500); layout(); },
+    level: v => { ui.levelAll = v; VP.SIM_NAMES.forEach(n => sim.setLevel(n, v)); if (ui.jump) sim.build = null; }
+  };
+  function buildMenu() {
+    const lv = VP.STAGES.map(s => [s, String(s)]);
+    group('Ausbaustufe – alle Gebäude', lv, () => VP.SIM_NAMES.every(n => sim.levels[n] === sim.levels.mine) ? sim.levels.mine : null, set.level);
+    VP.SIM_NAMES.forEach(n => group(NAMES[n] + ' einzeln', lv.concat([['+1', '+1'], ['-1', '−1']]), () => sim.levels[n], v => { sim.setLevel(n, v === '+1' ? sim.levels[n] + 1 : v === '-1' ? sim.levels[n] - 1 : v); }));
+    group('Produktion', [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch'], ['stopped', 'Gestoppt'], ['shortage', 'Erzmangel'], ['bottleneck', 'Engpass am Ofen']], () => sim.mode, set.mode);
+    group('Lager', [['normal', 'Normal'], ['empty', 'Leer'], ['full', 'Voll (kein Abtransport)']], () => ui.warehouse, set.warehouse);
+    group('Tageszeit', [['day', 'Tag'], ['sunset', 'Abend'], ['night', 'Nacht']], () => scene.opt.light, set.light);
+    group('Wetter', [['clear', 'Klar'], ['rain', 'Regen'], ['snow', 'Schnee'], ['fog', 'Nebel']], () => scene.opt.weather, set.weather);
+    group('Grafik', [['low', 'Niedrig'], ['standard', 'Standard'], ['high', 'Hoch']], () => scene.opt.quality, set.quality);
+    group('Weniger Bewegung', [[false, 'Aus'], [true, 'An']], () => scene.opt.calm, set.calm);
+    group('Symbole in den Karten', [[false, 'Gebäudebild'], [true, 'Einfaches Symbol']], () => ui.simple, set.simple);
+    group('Messwerte im Bild', [[false, 'Aus'], [true, 'An']], () => ui.numbers, set.numbers);
+    group('Sonstiges', [['watch', 'Beobachtungsmodus'], ['money', 'Geld +10.000'], ['reset', 'Alles zurücksetzen']], () => null, v => { if (v === 'watch') set.watch(true); if (v === 'money') sim.money += 10000; if (v === 'reset') location.reload(); });
+    mark();
+  }
+
+  // ---- size and loop
+  function layout() {
+    const box = $('stage').getBoundingClientRect(), q = scene.q(), ratio = Math.min(window.devicePixelRatio || 1, q.ratio) * perf.adapt;
+    if (box.width < 2 || box.height < 2) return;
+    scene.resize(box.width, box.height, ratio);
+  }
+  let last = 0, lastDraw = 0, lastText = 0, running = true, raf = 0;
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const q = scene.q(), gap = 1000 / q.fps;
+    if (now - lastDraw < gap - 3) return;                                   // the low profile draws thirty pictures a second
+    const frameMs = last ? now - last : gap, dt = Math.min(0.1, frameMs / 1000);
+    last = now; lastDraw = now;
+    sim.step(dt);
+    const a = performance.now(); scene.frame(dt); const drawMs = performance.now() - a;
+    if (perf.started === null) perf.started = Math.round(performance.now() - t0);
+    perf.add(frameMs, drawMs);
+    if (!ui.fixed && perf.tune(dt, gap)) layout();
+    if (now - lastText > 250) { lastText = now; refresh(); if (ui.numbers || !$('menu').hidden) numbers(); }
+  }
+  function numbers() {
+    const s = perf.stats(), text = `${s.fps.toFixed(0)} Bilder/s · Bild ${s.frameAvg.toFixed(1)} ms (95 %: ${s.frameP95.toFixed(1)})\nZeichnen ${s.drawAvg.toFixed(1)} ms (max ${s.drawMax.toFixed(1)}) · langsam ${s.slow.toFixed(1)} %\n${scene.w}×${scene.h} px · Auflösung ×${s.adapt} · Teilchen ${scene.stats.parts}` + (s.memory ? ` · ${s.memory} MB` : '') + `\nStart ${s.startup} ms`;
+    $('perf').textContent = text; $('numbers').textContent = text;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); running = false; } else if (!running) { running = true; last = 0; raf = requestAnimationFrame(loop); } });   // nothing is drawn while nobody looks
+  window.addEventListener('resize', layout);
+
+  $('scene').addEventListener('click', e => {
+    if (ui.watch) return set.watch(false);
+    const box = $('scene').getBoundingClientRect(), k = scene.w / box.width;
+    choose(scene.hit((e.clientX - box.left) * k, (e.clientY - box.top) * k));
+  });
+  $('watch').addEventListener('click', e => { e.stopPropagation(); set.watch(!ui.watch); });
+  $('gear').addEventListener('click', () => { $('menu').hidden = false; mark(); numbers(); });
+  $('menu-close').addEventListener('click', () => { $('menu').hidden = true; });
+  $('qty').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ui.qty = b.dataset.q; [...$('qty').children].forEach(x => x.classList.toggle('on', x === b)); refresh(); });
+  [...$('nav').children].forEach((b, i) => b.addEventListener('click', () => { if (i) toast('„' + b.textContent.trim() + '“ gehört nicht zu diesem Prototyp'); }));
+  scene.onEvent = e => {
+    if (e.type === 'build') toast(NAMES[e.name] + ' wird ausgebaut …');
+    if (e.type === 'built') { toast(NAMES[e.name] + ': ' + STAGE_NAMES[e.name][e.stage] + ' erreicht'); cards[e.name].el.animate([{ boxShadow: '0 0 0 2px #f6c453 inset' }, { boxShadow: '0 0 0 0 transparent inset' }], { duration: 900 }); if (scene.selected === e.name) choose(e.name); }
+  };
+
+  buildCards(); buildMenu(); icons(); weatherIcon();
+  // For pictures and measurements: settings can be given behind a # in the address, like #light=night&weather=rain&level=40
+  ui.jump = true;
+  new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { const val = v === 'true' ? true : v === 'false' ? false : k === 'level' ? +v : v; if (k === 'fixed') ui.fixed = true; else if (VP.SIM_NAMES.includes(k)) sim.setLevel(k, +v); else if (set[k]) set[k](val); });
+  sim.build = null; ui.jump = false; mark();
+  for (let i = 0; i < 900; i++) sim.step(1 / 30);   // the factory is already at work when the picture appears
+  sim.events.length = 0;
+  layout(); refresh();
+  raf = requestAnimationFrame(loop);
+  window.VPapp = { sim: sim, scene: scene, perf: perf, set: set, layout: layout };
+})();
+</script>
+</body>
+</html>

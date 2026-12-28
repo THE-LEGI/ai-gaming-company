@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b2229">
+<title>Endless Factory – Visual Prototype 001</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="headline">
+      <button id="gear" type="button" aria-label="Testmenü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm9.2 5.3-2-.5a7.5 7.5 0 0 0 0-2l2-.5-.9-3.2-2 .6a7.6 7.6 0 0 0-1.5-1.5l.6-2-3.2-.9-.5 2a7.5 7.5 0 0 0-2 0l-.5-2-3.2.9.6 2A7.6 7.6 0 0 0 7.1 7.9l-2-.6-.9 3.2 2 .5a7.5 7.5 0 0 0 0 2l-2 .5.9 3.2 2-.6a7.6 7.6 0 0 0 1.5 1.5l-.6 2 3.2.9.5-2a7.5 7.5 0 0 0 2 0l.5 2 3.2-.9-.6-2a7.6 7.6 0 0 0 1.5-1.5l2 .6.9-3.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></button>
+      <h1>Fabrik</h1>
+      <div id="weather"><canvas id="wicon" width="72" height="56"></canvas><span id="temp">12 °C</span></div>
+    </div>
+    <div id="counters">
+      <div class="counter" title="Erz"><canvas id="i-ore" width="64" height="48"></canvas><b id="c-ore">0</b></div>
+      <div class="counter" title="Stahl"><canvas id="i-steel" width="64" height="48"></canvas><b id="c-steel">0</b></div>
+      <div class="counter" title="Geld"><canvas id="i-money" width="64" height="48"></canvas><b id="c-money">0</b></div>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="scene"></canvas>
+    <button id="watch" type="button" aria-label="Beobachtungsmodus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
+    <div id="chosen" hidden></div>
+    <div id="perf" hidden></div>
+    <div id="note">Prototyp · vorläufige Grafik</div>
+    <div id="back" hidden>Tippen blendet die Bedienung wieder ein</div>
+  </main>
+  <section id="controls">
+    <div id="qty" role="group" aria-label="Kaufmenge"><button type="button" data-q="1" class="on">×1</button><button type="button" data-q="10">×10</button><button type="button" data-q="max">Max</button></div>
+    <div id="cards"></div>
+    <nav id="nav">
+      <button type="button" class="on"><svg viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6h3l1 7h4v7Z" fill="currentColor"/></svg><span>Fabrik</span></button>
+      <button type="button"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Forschung</span></button>
+      <button type="button"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2-2h6v4H9Zm0 9 1.5 1.5L13 10m-4 6 1.5 1.5L13 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Aufträge</span></button>
+      <button type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.6" r="3.2"/><circle cx="4.8" cy="9.8" r="2.3"/><circle cx="19.2" cy="9.8" r="2.3"/><path d="M6.4 20c0-3.5 2.4-5.8 5.600-5.800s5.600 2.300 5.600 5.800ZM0.800 20c0-2.700 1.600-4.500 4-4.500.300 0 .600 0 .900.100A7.500 7.500 0 0 0 4.400 20Zm22.400 0h-3.600a7.500 7.500 0 0 0-1.300-4.400c.300-.100.600-.100.900-.100 2.400 0 4 1.800 4 4.500Z"/></svg><span>Unternehmen</span></button>
+    </nav>
+  </section>
+</div>
+<aside id="menu" hidden>
+  <div id="menu-head"><h2>Testmenü</h2><button id="menu-close" type="button">Schließen</button></div>
+  <p class="small">Nur zum Ausprobieren. Nichts davon gehört zum veröffentlichten Spiel, es wird nichts gespeichert.</p>
+  <div id="menu-body"></div>
+  <pre id="numbers"></pre>
+</aside>
+<div id="toast" hidden></div>
+<script src="core.js"></script>
+<script src="iso.js"></script>
+<script src="buildings.js"></script>
+<script src="assets.js"></script>
+<script src="env.js"></script>
+<script src="sim.js"></script>
+<script src="scene.js"></script>
+<script src="perf.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
