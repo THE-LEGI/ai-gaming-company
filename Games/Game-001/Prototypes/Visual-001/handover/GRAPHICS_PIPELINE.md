@@ -34,7 +34,8 @@ others); none is specific to these phones. The decision therefore rests on measu
      miss the geometry; the validator will show it at once.
    * B. Claude builds simple 3D models from `tools/geometry.js`, renders exact base pictures and masks; ChatGPT paints the
      materials over them. More work at the start; geometry, layers and all five stages are then exact by construction.
-   Proposal: try A with one building (step 1 of `ASSET_ORDER.md`). If it fails the validator twice, switch to B.
+   Proposal of Prototype 003: try A first. **Decision of the owner in Prototype 004: B, immediately.** The first base (level-40
+   mine) is in `3d/mine_s3/`; it passes all 27 validator checks and its registration was measured at 0.01 px.
 6. **When to reconsider WebGL** (measurable rule): if on the target phones, at STANDARD, 95 % of the frames are not within 20 ms
    after the automatic resolution reduction, and a test version of the same scene in WebGL is at least 30 % faster there. Any
    such change needs the owner's approval first.

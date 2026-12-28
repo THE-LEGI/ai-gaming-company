@@ -1,0 +1,167 @@
+{
+ "failed": 0,
+ "checks": [
+  {
+   "target": "mine_s3_back",
+   "check": "canvas size",
+   "result": "PASS",
+   "detail": "is 1024x1024, must be 1024x1024"
+  },
+  {
+   "target": "mine_s3_back",
+   "check": "has alpha channel",
+   "result": "PASS",
+   "detail": "mode RGBA"
+  },
+  {
+   "target": "mine_s3_back",
+   "check": "opaque where painted",
+   "result": "PASS",
+   "detail": "85.1 % of the painted pixels are fully opaque (at least 50 %)"
+  },
+  {
+   "target": "mine_s3_back",
+   "check": "transparent background",
+   "result": "PASS",
+   "detail": "93.1 % of the canvas is fully transparent"
+  },
+  {
+   "target": "mine_s3_back",
+   "check": "stray pixels",
+   "result": "PASS",
+   "detail": "0 small islands with 0 px (at most 20 px); 0 nearly invisible pixels (alpha 1..8)"
+  },
+  {
+   "target": "mine_s3_back",
+   "check": "colour fringe",
+   "result": "PASS",
+   "detail": "edge pixels are on average 1 of 255 lighter (white fringe) than the painted pixels next to them (a light fringe of more than 40 fails; a dark outline is allowed)"
+  },
+  {
+   "target": "mine_s3_back",
+   "check": "edge directions",
+   "result": "PASS",
+   "detail": "100 % of 1473 px of long edges near an allowed direction are within 1.5 deg of it (at least 85 %); 0 px of diagonals not judged. Worst: none"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "canvas size",
+   "result": "PASS",
+   "detail": "is 1024x1024, must be 1024x1024"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "has alpha channel",
+   "result": "PASS",
+   "detail": "mode RGBA"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "opaque where painted",
+   "result": "PASS",
+   "detail": "67.1 % of the painted pixels are fully opaque (at least 50 %)"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "transparent background",
+   "result": "PASS",
+   "detail": "97.3 % of the canvas is fully transparent"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "stray pixels",
+   "result": "PASS",
+   "detail": "0 small islands with 0 px (at most 20 px); 0 nearly invisible pixels (alpha 1..8)"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "colour fringe",
+   "result": "PASS",
+   "detail": "edge pixels are on average 3 of 255 lighter (white fringe) than the painted pixels next to them (a light fringe of more than 40 fails; a dark outline is allowed)"
+  },
+  {
+   "target": "mine_s3_front",
+   "check": "edge directions",
+   "result": "PASS",
+   "detail": "100 % of 2307 px of long edges near an allowed direction are within 1.5 deg of it (at least 85 %); 544 px of diagonals not judged. Worst: none"
+  },
+  {
+   "target": "mine_s3",
+   "check": "inside envelope",
+   "result": "PASS",
+   "detail": "0 painted pixels lie outside the envelope (+6 px), at most 0.5 %"
+  },
+  {
+   "target": "mine_s3",
+   "check": "uses the envelope",
+   "result": "PASS",
+   "detail": "painted area is 32 % of the envelope (a much smaller share means wrong scale or position)"
+  },
+  {
+   "target": "mine_s3",
+   "check": "keep open: cage window",
+   "result": "PASS",
+   "detail": "45 % covered by the front layer (at most 45 %)"
+  },
+  {
+   "target": "mine_s3",
+   "check": "keep open: hopper opening",
+   "result": "PASS",
+   "detail": "14 % covered by the front layer (at most 20 %)"
+  },
+  {
+   "target": "mine_s3",
+   "check": "keep open: sheaves",
+   "result": "PASS",
+   "detail": "0 % covered by the front layer (at most 30 %)"
+  },
+  {
+   "target": "mine_s3",
+   "check": "no slits between layers",
+   "result": "PASS",
+   "detail": "5 px in 1 slit lines of 5 px or more between the back and the front layer (at most 60 px); 69 single gap pixels ignored"
+  },
+  {
+   "target": "mine_s3",
+   "check": "mask lights size",
+   "result": "PASS",
+   "detail": "is 1024x1024"
+  },
+  {
+   "target": "mine_s3",
+   "check": "mask lights on the picture",
+   "result": "PASS",
+   "detail": "0 of 973 white pixels lie outside the painted building"
+  },
+  {
+   "target": "mine_s3",
+   "check": "mask snow size",
+   "result": "PASS",
+   "detail": "is 1024x1024"
+  },
+  {
+   "target": "mine_s3",
+   "check": "mask snow on the picture",
+   "result": "PASS",
+   "detail": "0 of 19265 white pixels lie outside the painted building"
+  },
+  {
+   "target": "mine_s3",
+   "check": "mask gloss size",
+   "result": "PASS",
+   "detail": "is 1024x1024"
+  },
+  {
+   "target": "mine_s3",
+   "check": "mask gloss on the picture",
+   "result": "PASS",
+   "detail": "0 of 4840 white pixels lie outside the painted building"
+  },
+  {
+   "target": "mine_s3",
+   "check": "connection places",
+   "result": "PASS",
+   "detail": "all 14 within 3 px"
+  }
+ ]
+}

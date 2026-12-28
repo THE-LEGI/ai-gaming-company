@@ -1,0 +1,171 @@
+{
+ "parts": {
+  "cage": {
+   "file": "part_cage.png",
+   "offset_on_building_canvas": [
+    461,
+    326
+   ],
+   "size": [
+    78,
+    108
+   ],
+   "anchor_in_file": [
+    39.0,
+    87.03
+   ],
+   "anchor_is": "cage_anchor"
+  },
+  "counter": {
+   "file": "part_counter.png",
+   "offset_on_building_canvas": [
+    453,
+    499
+   ],
+   "size": [
+    34,
+    71
+   ],
+   "anchor_in_file": [
+    17.0,
+    61.3
+   ],
+   "anchor_is": "counter_anchor"
+  },
+  "drum": {
+   "file": "part_drum.png",
+   "offset_on_building_canvas": [
+    354,
+    442
+   ],
+   "size": [
+    94,
+    86
+   ],
+   "anchor_in_file": [
+    47.0,
+    43.08
+   ],
+   "anchor_is": "drum"
+  },
+  "gate": {
+   "file": "part_gate.png",
+   "offset_on_building_canvas": [
+    564,
+    532
+   ],
+   "size": [
+    46,
+    28
+   ],
+   "anchor_in_file": [
+    23.0,
+    12.71
+   ],
+   "anchor_is": "gate"
+  },
+  "sheave1": {
+   "file": "part_sheave1.png",
+   "offset_on_building_canvas": [
+    441,
+    180
+   ],
+   "size": [
+    64,
+    79
+   ],
+   "anchor_in_file": [
+    32.0,
+    39.49
+   ],
+   "anchor_is": "sheave1"
+  },
+  "sheave2": {
+   "file": "part_sheave2.png",
+   "offset_on_building_canvas": [
+    411,
+    195
+   ],
+   "size": [
+    64,
+    79
+   ],
+   "anchor_in_file": [
+    32.0,
+    39.49
+   ],
+   "anchor_is": "sheave2"
+  },
+  "tippler": {
+   "file": "part_tippler.png",
+   "offset_on_building_canvas": [
+    522,
+    423
+   ],
+   "size": [
+    58,
+    35
+   ],
+   "anchor_in_file": [
+    42.8,
+    22.43
+   ],
+   "anchor_is": "tippler"
+  },
+  "tub": {
+   "file": "part_tub.png",
+   "offset_on_building_canvas": [
+    571,
+    572
+   ],
+   "size": [
+    50,
+    46
+   ],
+   "anchor_in_file": [
+    25.0,
+    36.0
+   ],
+   "anchor_is": "tub_anchor"
+  }
+ },
+ "registration_check": {
+  "sheave 1": {
+   "expected_px": [
+    473.0,
+    219.49
+   ],
+   "centre_of_visible_bounding_box_px": [
+    473.0,
+    219.5
+   ],
+   "pixels": 1441,
+   "difference_px": 0.01
+  },
+  "sheave 2": {
+   "expected_px": [
+    443.0,
+    234.49
+   ],
+   "centre_of_visible_bounding_box_px": [
+    443.0,
+    234.5
+   ],
+   "pixels": 1570,
+   "difference_px": 0.01
+  },
+  "winding drum": {
+   "expected_px": [
+    401.0,
+    485.08
+   ],
+   "centre_of_visible_bounding_box_px": [
+    402.0,
+    481.5
+   ],
+   "pixels": 1248,
+   "difference_px": 3.72
+  }
+ },
+ "note": "sheave centres are measured on the visible bounding box in the ID pass; the drum is partly hidden, its value is informative only"
+}

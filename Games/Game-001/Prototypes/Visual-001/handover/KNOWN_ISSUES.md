@@ -1,50 +1,85 @@
-# Known issues (as of Visual Prototype 003)
+# Known issues and limitations (as of Visual Prototype 004)
+
+Status words used in this package: **implemented** (runs and is checked by an automatic monitor), **simulated by rule**
+(runs, but a simplified rule stands in for the physics), **drawn only**, **planned**, **unverified**.
 
 ## A. Not verified on a real phone
 1. No test on a Galaxy A52 5G / A54 5G has been done for any prototype version: picture rate, heat, battery, layout and look
-   are unconfirmed.
-2. The black frames reported at about 13.0, 19.1, 23.4 and 29.7 s: one cause was found, reproduced and removed (see
-   `REPORT_003.md`). Whether it was the cause of those four frames is **likely but not proven**; the recording was not
-   available here. If black frames still appear in this version, the cause is a different one (for example the
-   browser's graphics layer being discarded) and needs the phone to investigate.
+   are unconfirmed. All measurements are from a desktop machine without a graphics card.
+2. Cost of the mechanical simulation, measured in Node on that desktop: 0.015 ms per step (0.042 ms with all monitors), 120
+   steps per second = under 2 ms per second of simulation. On a phone it is expected to be small but is **unverified**.
+3. The black frames reported in Prototype 002/003 on the phone: one cause was removed in 003; whether it was the cause is
+   still unproven.
 
-## B. Current pictures (package S3 v2) – temporary, not approved
-3. Painted before the templates existed. They do not match the new footprints, connection places or layers
-   (`diagnostics/template-vs-current/`).
-4. Validator, generic checks (`diagnostics/validation-S3-v2/report.md`): 8 of 42 checks fail.
-   * furnace: only 61 % of long near-axis edges are within 1.5° (worst: 239 px at 157.9°, 4.5° off; the roof eave)
-   * warehouse back: 76 % (192 px at 20.4°, 6.1° off); warehouse front: 58 % (269 px at 20.0°, 6.6° off: the beam over the opening)
-   * stone ground: visible join left-right (step 2.7 times normal)
-   * grass: flat (variation 0.7 of 255) and too saturated (189 of 255)
-   * wheel: hub 2.0 px off centre; rim radius varies by 6.1 px
-5. Mine without shaft, rope passage, winding engine and ore path into the hopper; furnace arch opens into an empty room;
-   warehouse interior only 1.85 tiles deep; no masks. (From the audit of Prototype 002, unchanged.)
-6. In the prototype the pictures of mine and furnace are still placed by their connection places, 1.09 / 0.71 tiles in x and
-   1.05 tiles in y away from the planned plots. The offsets are now computed from the ports instead of hand-set, but they
-   remain until template-based pictures arrive (then they are zero by construction).
+## B. The mechanical simulation
+4. **The mechanically correct chain runs only in the blueprint preview (wireframe).** The painted prototype scene still
+   shows the simpler animations of Prototype 002/003. Integration waits for approved pictures; until then the prototype has
+   two different representations of the factory. This is the largest gap between "specified" and "visible in the scene".
+5. Simulated by rule, not by physics:
+   * lumps inside both hoppers settle onto fixed places; they do not collide with each other or form a real heap;
+   * lumps and ingots in flight are circles (radius 0.105 and 0.06) against line segments in four vertical planes; an ingot
+     tumbling onto the slide plate is not a rigid box;
+   * buckets and moulds are not collision bodies: a lump is "in" a bucket by a distance rule (0.06), an ingot leaves its
+     mould at a fixed angle (104°), a lump leaves its bucket at 95° (or 135° when slow);
+   * crane anti-sway = two chosen parameters (stiffness × 3, damping 0.30), not derived from the rope geometry;
+   * rope stretch of the hoist = one damped spring; ropes have no weight, no sag, and the drum has no layers of rope;
+   * belt tension is a constant; sag is a fixed curve, it does not change with load;
+   * molten metal is a quantity with a delay line, not a fluid; the pouring stream is a straight line;
+   * tub wheels, ram and tippler cylinder follow position commands with acceleration limits, not forces.
+6. Tolerances that are larger than one might expect: an item may sit up to 0.03 tiles (6 cm) from its ideal path directly
+   after a hand-over (largest seen 0.021 at chute → hopper, caused by settling onto the fixed places of point 5).
+7. Ore lumps (0.42 m) and ingots (1.0 × 0.5 × 0.24 m) are larger than life so that they can be seen on a phone.
+8. Cooling coefficients are chosen for watchability (minutes), not measured from real steel (hours).
+9. Production rate at "normal": about 31 to 39 ingots in 8 to 10 minutes; the crane is idle part of the time. The visual
+   rate is not yet tied to the economy's real rate (see `ARCHITECTURE.md`); the batch factor is specified, the coupling is
+   planned.
+10. Environment: one shared structure exists, but only the wind gust changes; the painted scene's weather is not wired to it.
+11. Not modelled: lime-wash of returning moulds, slag, knock-out hammer, dust extraction, belt scraper, belt take-up
+    (tension weight), rope winding layers, detaching hook and overwind protection in the headframe, safety gates at the bank,
+    cage brake (safety catches), workers.
+12. Vehicles: straight lane only; steering, reversing, tyre effects are specified, not built. Workers: specified, not built.
 
-## C. Prototype scene
-7. The mechanically complete chain runs only in the wireframe preview. The painted scene still shows the Prototype 002
-   animations: a tub in the portal instead of a cage in a shaft, no tippler, no elevator, no mould chain, a simple crane,
-   ingots that are counted into stock at the end of the cooling bed without a visible transfer.
-8. Code-drawn belt, rollers, crane, truck, workers, trees, rocks and smoke are visibly simpler than the painted buildings.
-9. No snow on painted roofs; night windows are glow dots (masks missing).
-10. The projection's height scale changed from 22 to 24.495 design pixels per tile so that it matches a true camera. The
-    code-drawn buildings are therefore 11 % taller than in Prototype 002. Not reviewed by the owner.
-11. Owner's rating of the look: 50 of 100. Nothing in this prototype was meant to raise it; it prepares the next assets.
+## C. Validation
+13. The monitors and the simulation were written by the same author from the same design file. They are independent in
+    code (the monitors read only positions, velocities, owners and events), but a wrong design assumption shared by both
+    would not be caught. Eight deliberately introduced faults are detected; that proves the monitors react, not that the
+    list of monitors is complete.
+14. "Canvas resizing" and "background / foreground" are tested in a desktop browser by changing the window size and by
+    feeding the page a 37 s clock jump. A real Android task switch (WebView paused, graphics memory discarded) is
+    **unverified**.
+15. Collision and clearance are checked for the material and the crane load. There is no general solid-against-solid check
+    of machine parts against buildings in motion; for the mine the swept volumes are delivered as a picture
+    (`3d/mine_s3/mine_s3_sweep.png`) for review by eye.
+16. An error of this kind was found only by measuring and is corrected: ingots cooled to 41 °C before leaving the mould.
+    A second one was found by running the asset validator on the own 3D model: the tippler posts stood inside the hopper.
+    Others of this kind may remain.
 
-## D. Templates and tools
-12. The templates are a mechanical proposal by Claude and have not been reviewed by ChatGPT or the owner. Stages differ only
-    in heights; richer per-stage volumes are left to the art.
-13. The validator checks connection places against the delivered `*_ports.json`, which is a declaration by the painter. It
-    cannot find a port in a picture by itself. The overlay picture is the visual check.
-14. The edge check needs OpenCV; without it it reports SKIPPED. It judges straight edges of 60 px and longer only.
-15. Checks for "compatibility with neighbouring stages" and "animation clearance while moving" are covered only through the
-    fixed ports, the envelope and the keep-open zones; a frame-by-frame clearance test needs real pictures.
-16. Props (trees, rocks, lamps, fences), sky, water and worker paths have no templates yet.
+## D. 3D foundation
+17. Only the level-40 mine exists. Furnace, warehouse and the four other stages are not built (owner instruction: wait for
+    the review of the first mine).
+18. The model is geometry only: square and round bars, flat plates, one clay material. No I-beams, gussets, bolts, ladders,
+    stairs, cables, signs. It is a base for painting, not a finished picture, and has not been reviewed by the owner.
+19. A few thin faces of the tippler chute render dark (face orientation on a thin sheet). Cosmetic, to be fixed with the
+    first revision.
+20. Three keep-open limits were changed while building the model, because the first values (set in Prototype 003 before the
+    machines were designed) cannot be met by any real structure: hopper opening 10 % → 20 %, sheave zone 15 % back+front →
+    30 % front only, and the slit check now ignores single gap pixels of lattice work. The cage window passes at exactly
+    its limit (45 % covered by front bracing): **the cage is harder to see behind the lattice than is ideal** and should be
+    judged on the phone.
+21. The validator's port check compares against a ports file written by the same script that built the model. The
+    independent check is the object-ID pass: sheave centres 0.01 px from the calculated places; the drum is partly hidden,
+    its centre cannot be measured that way (3.7 px bounding-box difference is the hidden part, not an error – unverified
+    beyond that).
 
-## E. Performance
-17. All numbers are from a desktop browser without a graphics card. See `PERFORMANCE_BUDGET.md`.
-18. HIGH profile with pictures: 42.9 pictures per second against 54.4 code-drawn on that desktop setup; not understood in detail
-    (fill rate of the software rasteriser is the suspect, unverified).
-19. Cropping of layers and lazy loading of masks are planned, not implemented.
+## E. Current pictures and prototype scene (unchanged from 003)
+22. The pictures of package S3 v2 are temporary, not approved, and fail the validator (`diagnostics/validation-S3-v2/`).
+23. Code-drawn belt, rollers, crane, truck, workers, trees in the painted scene are simpler than the buildings.
+24. Owner's rating of the look: 50 of 100. Nothing in Prototype 004 changes the look of the scene; it corrects the
+    mechanics and prepares exact base pictures.
+
+## F. Templates and manifest
+25. Templates for furnace and warehouse now carry the new machine positions (hopper, hood, elevator, hatch, raised casting
+    line, table height), but their building volumes are still the simple ones of 003 and no 3D base exists for them.
+26. Part canvases in the manifest are proposals; those with a 3D base are cropped renders with their own offsets
+    (`3d/mine_s3/mine_s3_parts.json`). When the refined parts come back they are placed by those offsets, or re-exported on
+    the manifest canvas: to be agreed with ChatGPT.

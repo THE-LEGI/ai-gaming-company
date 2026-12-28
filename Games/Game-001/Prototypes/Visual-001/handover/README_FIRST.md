@@ -1,53 +1,79 @@
-# Endless Factory – Visual Prototype 003 – Handover for ChatGPT
+# Endless Factory – Visual Prototype 004 – Handover for ChatGPT
 
-Read this file first. Everything in this package is generated from one geometry definition
-(`tools/geometry.js`), so the templates, `GEOMETRY.json`, the validator and the animated mechanism preview agree with each other.
+Read this file first. Everything in this package follows from one mechanical design (`tools/mech/design.js`): the
+simulation, the monitors, `GEOMETRY.json`, the templates, the manifest and the 3D model of the mine use the same numbers.
 
-Status of the art: **nothing is approved.** The owner rates the current look at 50 of 100. The pictures in
-`current-assets/S3-v2/` are temporary and fail the new checks (see `KNOWN_ISSUES.md`).
+Status of the art: **nothing is approved.** The owner rates the current look at 50 of 100. Prototype 004 does not change the
+look of the scene. It corrects the mechanics, proves them with measurements, and delivers the first exact 3D base (the
+level-40 mine) for artistic refinement. Pipeline B is decided: Claude builds exact 3D bases and masks, ChatGPT refines.
+
+## 0. What changed since Prototype 003 (short)
+
+* Review issue A (belt throws past the hopper): confirmed by independent calculation, fixed with a deflector hood, checked
+  by collision and by a receiving-volume monitor.
+* Review issue B (table 0.05 / crane 0.07): one shared contact surface; the crane attaches only after measured contact.
+* Review issue C (cooling stops during handling): cooling runs every step for every ingot whoever holds it; checked.
+* Review issue D (manifest): `tub_loaded.png` has its own entry; step 1 needs no masks (`--step`); every file has name,
+  canvas, anchor, template and acceptance criteria.
+* New mechanical arrangement: balanced drum hoist with motor, gearbox, brake, two ropes; keps; rams; tippler with cylinder;
+  loading spoon; bucket elevator with visible return strand; charging hatch door; stopper and runner; pig casting machine
+  with turning moulds and return strand; roller table; pack tongs instead of a magnet; truck on springs.
+* Every lump and ingot is one tracked object from first to last appearance.
+* Automatic physics validation: 34 scenario checks, 8 deliberately introduced faults all detected (`PHYSICS_VALIDATION.md`).
+* Changed positions against 003 (templates regenerated): casting line raised from z 0.36 to 1.05 and shortened to y 9.05;
+  tap hole and spout raised; arch 2.1 high; roller table at y 9.69, z 0.18; charging hopper z 0.5 to 0.8; elevator at
+  (7.22, 3.6); belt tail at x 4.62; winding drum beside the headframe; tippler pivot at local x 2.98 tipping 50° endwise;
+  ingot 0.5 × 0.25 long side along x with lifting notches; mould long side across the chain.
 
 ## 1. What is in this package
 
 | Path | What it is |
 |---|---|
 | `README_FIRST.md` | this file |
-| `REPORT_003.md` | the consolidated report of Visual Prototype 003 (what was found, changed, measured, left open) |
+| `REPORT_004.md` | consolidated report: implemented / simulated / planned / unverified, every limitation |
+| `REPORT_003.md` | report of the previous prototype (background) |
+| `mechanism-preview.html` | **interactive blueprint of the whole chain** on the real simulation; any browser, offline. Views, slow motion, pause, single step, diagnostic overlays ("Prüflinien", off by default). Labels are German (owner's language). |
+| `demo-normal-speed.mp4` | 70 s, whole chain in real time at speed "normal", stage 3 |
+| `demo-handovers-slow-motion.mp4` | 63 s, five close-ups at 1/4 speed with overlays: tippler → hopper; belt → hood → hopper → elevator; tap → mould → table; tongs pick-up and stacking; stack onto the truck |
+| `ANIMATION_SPEC.md` | **mechanical arrangement and animation specification** (hoist, power transmission, every hand-over, magnet versus tongs, the 18 crane steps) |
+| `PHYSICS_VALIDATION.md` | generated report: scenarios, fault tests, largest observed errors |
+| `VEHICLES_WORKERS.md` | technical design and interfaces for vehicles and workers |
+| `ENVIRONMENT.md` | the shared environment state and who reads it |
+| `3d/mine_s3/` | **3D foundation of the level-40 mine**: .blend, layers, parts, ID, depth, normal, AO, masks, ports, sweep volumes, validation report; its own `README.md` |
+| `GEOMETRY.json` | machine-readable geometry of every building and stage: ports, paths, keep-open zones, tolerances |
+| `ASSET_MANIFEST.json` | every picture file: name, canvas, anchor, template, acceptance criteria, step, who makes it, 3D base if any |
+| `ASSET_ORDER.md` | order of work under pipeline B |
 | `ART_DIRECTION.md` | technical style guide: projection, scale, light, materials, stages, export settings |
-| `GEOMETRY.json` | machine-readable geometry: projection, world layout, every building and stage, connection places, movement paths, keep-open zones, tolerances |
-| `ASSET_MANIFEST.json` | machine-readable list of every picture file that is needed: name, canvas, anchor, layer, content, who makes it |
-| `ANIMATION_SPEC.md` | the production process step by step, motion rules, operating states |
-| `PERFORMANCE_BUDGET.md` | measurable limits and what was measured so far |
-| `GRAPHICS_PIPELINE.md` | comparison of rendering and animation techniques, recommendation |
-| `ARCHITECTURE.md` | how the design leaves room for later features (not implemented) |
-| `KNOWN_ISSUES.md` | every open problem |
-| `ASSET_ORDER.md` | recommended order of asset creation |
-| `templates/` | construction templates as SVG and transparent PNG (see section 3) |
-| `mechanism-preview.html` | animated wireframe of the whole production chain; open it in any browser, works offline |
-| `mechanism-preview.mp4` | 48 s recording of that preview |
-| `current-assets/S3-v2/` | the pictures the prototype uses today (temporary) |
-| `screenshots/` | the prototype today, painted and code-drawn |
-| `diagnostics/` | validator report of the current pictures, template drawn over the current pictures, belt-line comparison |
-| `tools/validate_assets.py` | the asset validator (Python 3, numpy, Pillow; OpenCV optional) |
-| `tools/geometry.js`, `tools/build.js`, `tools/mechanism.src.html` | the sources of everything generated |
-| `tools/selftest/` | flat test pictures that prove the validator works; not art |
-| `tools/blender/mine3d.py` | working example of the same camera in Blender (earlier proof of method) |
+| `GRAPHICS_PIPELINE.md` | comparison of techniques; decision B recorded |
+| `PERFORMANCE_BUDGET.md` | measurable limits and what was measured |
+| `ARCHITECTURE.md` | room for later features (not implemented) |
+| `KNOWN_ISSUES.md` | every open problem and simplification |
+| `templates/` | construction templates as SVG and transparent PNG (section 3) |
+| `tools/validate_assets.py`, `tools/selftest/` | the asset validator and its self-test |
+| `tools/mech/design.js`, `sim.js`, `monitor.js`, `view.src.html` | design constants, simulation, monitors, preview page source |
+| `tools/physics.check.js`, `tools/mechanism.check.js` | the automatic tests (Node; the second needs Playwright) |
+| `tools/blender/mine_s3.py`, `post_mine.py` | the script that builds and renders the mine |
+| `tools/geometry.js`, `build.js`, `pack.js` | generators of GEOMETRY, manifest, templates, this package |
+| `current-assets/S3-v2/`, `screenshots/`, `diagnostics/` | the prototype scene as it is today (temporary pictures; unchanged since 003) |
 
-## 2. Who does what
+## 2. Who does what (pipeline B)
 
-**ChatGPT paints** every file whose `madeBy` is `ChatGPT` in `ASSET_MANIFEST.json`:
-building layers (`*_back.png`, `*_front.png`), building masks (`*_mask_*.png`), a `*_ports.json` per building stage,
-the separate parts in `parts/`, and the ground pictures.
+**Claude** designs the mechanics, builds the 3D base models, renders layers, parts, masks and reference passes with the
+exact camera, writes the ports files, animates every moving part in code (cage, tub, ropes, wheels, ore, buckets, metal,
+moulds, ingots, crane, truck, fire, smoke, weather, light, shadows), validates every delivery and integrates it.
 
-**Claude animates and draws in code:** cage, tub, tippler, wheels (turning the delivered face-on wheel), ropes, ore on the
-belt and in the air, buckets, fire, smoke, molten metal, moulds moving and cooling, ingots, crane travel and swing, truck,
-window light, snow, rain, ground shadows. Claude validates each delivery with the validator and integrates it into the
-prototype.
+**ChatGPT** refines the base renders artistically (materials, wear, detail, colour) without moving edges, reviews the look
+and the mechanics, and paints the files that have no 3D base (ground, small parts) on their templates.
 
 **The owner** approves the look on a Galaxy A52 5G / A54 5G.
 
-**Must stay separate – never paint these into a building picture:**
-wheels; cage; tub; crane bridge, trolley, hook; truck; moulds; ingots; ore; buckets; fire; smoke; molten metal; snow; rain;
-light glows; shadows on the ground; any text.
+**Must stay separate – never paint these into a building picture:** wheels; cage; tub; counterweight; drum; tippler cradle;
+gate plate; crane bridge, trolley, tongs; truck body and wheels; moulds; ingots; ore; buckets; pulleys; sprockets; belt
+surface; rollers; ropes; chains; fire; smoke; molten metal; snow; rain; light glows; shadows on the ground; any text.
+
+**First job for ChatGPT:** review `mechanism-preview.html` and the two videos for mechanical errors, then review
+`3d/mine_s3/` (is this base good enough to refine? what is missing in the geometry?). Refinement starts only after that
+review, with the mine alone.
 
 ## 3. The templates
 
@@ -100,7 +126,7 @@ painted pixels fully opaque (alpha 255) except a 1 to 2 px anti-aliased edge.
 
 ```
 python3 tools/validate_assets.py --selftest --out /tmp/selftest          # proves the tool works here
-python3 tools/validate_assets.py --geometry GEOMETRY.json --assets <your folder> --out <report folder>
+python3 tools/validate_assets.py --geometry GEOMETRY.json --assets <your folder> --step 1 --out <report folder>
 python3 tools/validate_assets.py --tile ground/ground_yard_stone.png ground/ground_grass.png --out <report folder>
 python3 tools/validate_assets.py --wheel parts/wheel_face.png --out <report folder>
 ```
@@ -120,7 +146,7 @@ file and the preview, and both sides continue from the same numbers.
 
 ## 7. Regenerating (for Claude, inside the repository)
 
-`tools/geometry.js`, `tools/build.js`, `tools/pack.js` and `tools/mechanism.src.html` are copies of the sources in
+`tools/geometry.js`, `tools/build.js`, `tools/pack.js`, `tools/mech/*` and the two test files are copies of the sources in
 `Games/Game-001/Prototypes/Visual-001/tools/handover/` of the repository `THE-LEGI/ai-gaming-company`. They are included so
 that every number can be traced; they run in the repository (`node tools/handover/build.js`, needs Node and Playwright), not
-from inside this package. The validator runs anywhere.
+from inside this package. The validator runs anywhere; `node tools/physics.check.js` runs anywhere with Node if the folder layout of the repository is kept.

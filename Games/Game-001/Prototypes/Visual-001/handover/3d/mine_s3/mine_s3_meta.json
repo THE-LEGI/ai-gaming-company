@@ -1,0 +1,51 @@
+{
+ "_meta": {
+  "canvas": 1024,
+  "anchor": [
+   512,
+   440
+  ],
+  "tile_px": [
+   120,
+   60
+  ],
+  "height_px_per_tile": 73.485,
+  "projection": "orthographic, azimuth 45 deg, elevation 30 deg",
+  "plot_tiles": [
+   4,
+   4
+  ],
+  "camera_distance_to_ground_target": 60,
+  "sun_towards": [
+   -0.5513802170753479,
+   0.4511292576789856,
+   0.7017565965652466
+  ]
+ },
+ "extra_points_px": {
+  "chute_start": [
+   566.0,
+   449.7
+  ],
+  "chute_end": [
+   581.0,
+   481.45
+  ],
+  "cage_anchor": [
+   500.0,
+   413.03
+  ],
+  "cage_rope_point": [
+   500.0,
+   338.08
+  ],
+  "tub_anchor": [
+   596.0,
+   608.0
+  ],
+  "counter_anchor": [
+   470.0,
+   560.3
+  ]
+ }
+}

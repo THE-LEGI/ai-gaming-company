@@ -7,9 +7,9 @@
 <polygon points="428,363.1 476,387.1 374,438.1 326,414.1" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
 <polygon points="476,475.3 374,526.3 374,482.2 476,431.2" fill="#f5c400" fill-opacity=".35" stroke="#b08d00" stroke-width="2"/>
 <polygon points="326,502.3 374,526.3 374,482.2 326,458.2" fill="#f5c400" fill-opacity=".35" stroke="#b08d00" stroke-width="2"/>
-<polygon points="548,413 590,434 542,458 500,437" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
+<polygon points="545.6,411.8 560,419 512,443 497.6,435.8" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
 <g stroke="#111" stroke-width="2"><path d="M498,440 h28 M512,426 v28"/></g>
-<text x="12" y="856" font-size="14" font-weight="bold" fill="#111">Mine (shaft with headframe) - stage 5 (from level 80) - MASK GUIDE</text>
+<text x="12" y="856" font-size="14" font-weight="bold" fill="#111">Mine (shaft with headframe and balanced drum hoist) - stage 5 (from level 80) - MASK GUIDE</text>
 <text x="12" y="872" font-size="12"  fill="#111">Canvas 1024 x 1024 px, transparent. Plot corner (black cross) at pixel (512, 440).</text>
 <text x="12" y="888" font-size="12"  fill="#111">1 tile = 2 m = 120 x 60 px on the ground, 73.485 px in height.</text>
 <text x="12" y="904" font-size="12"  fill="#111">Edges along x: 26.565 deg down to the right. Along y: 26.565 deg down to the left.</text>

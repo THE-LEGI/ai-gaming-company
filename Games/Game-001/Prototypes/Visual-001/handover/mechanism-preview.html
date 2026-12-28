@@ -4,436 +4,777 @@
 <style>
 html,body{margin:0;height:100%;background:#0d2238;color:#dbe9f7;font:13px/1.3 system-ui,Arial,sans-serif;overflow:hidden}
 #wrap{display:flex;flex-direction:column;height:100%}
-#top{padding:6px 10px 2px;font-weight:600}#top small{font-weight:400;opacity:.8;display:block}
+#top{padding:5px 10px 0;font-weight:600}#top small{font-weight:400;opacity:.8;display:block}
 canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:manipulation}
-#status{padding:2px 10px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:12px}
-#status b{color:#8fd0ff;font-weight:600}
-#bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
-button{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid #4d7397;background:#17344f;color:#dbe9f7;font:inherit}
-button.on{background:#2b6ea8;border-color:#9fd0ff}
-.grp{display:flex;gap:4px;flex:1 1 100%}
+#status{padding:2px 10px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:12px}#status b{color:#8fd0ff;font-weight:600}
+#bar{display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(6px + env(safe-area-inset-bottom));max-height:46%;overflow:auto}
+button{flex:1 1 0;min-height:40px;padding:0 4px;border-radius:8px;border:1px solid #4d7397;background:#17344f;color:#dbe9f7;font:inherit;font-size:12px}
+button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
+@media (orientation:landscape){#wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto}#top,#status{grid-column:1}canvas{grid-column:1;grid-row:2;height:100%}#bar{grid-column:2;grid-row:1/4;max-height:none;justify-content:center}}
+@media (max-height:560px){button{min-height:32px}#top small{display:none}#status{font-size:11px}}
 </style></head><body><div id="wrap">
-<div id="top">Bauplan der Mechanik <small>Strichzeichnung zum Prüfen von Wegen und Abläufen – keine Spielgrafik.</small></div>
+<div id="top">Bauplan der Mechanik <small>Strichzeichnung zum Prüfen von Wegen, Kräften und Übergaben – keine Spielgrafik.</small></div>
 <canvas id="c"></canvas>
 <div id="status"></div>
 <div id="bar">
- <div class="grp" id="stages"></div>
+ <div class="grp" id="views"></div>
+ <div class="grp" id="slow"></div>
  <div class="grp" id="speeds"></div>
- <div class="grp"><button id="stop">Produktion stoppen</button><button id="truck">Lkw kommt</button><button id="fill">Lager füllen</button><button id="play" hidden>Abspielen</button></div>
+ <div class="grp" id="stages"></div>
+ <div class="grp"><button id="stop">Not-Halt</button><button id="truck">Lkw kommt</button><button id="ore">Erz kommt</button><button id="diag">Prüflinien</button></div>
 </div></div>
-<script>// The single source of the geometry of Endless Factory's factory scene: projection, layout, buildings, stages, connection
-// places, moving parts. Everything in docs/handover (GEOMETRY.json, templates, manifest) is generated from this file.
-// Units: tiles. x runs to the lower right of the screen, y to the lower left, z up. 1 tile = 2 metres.
+<script>// Mechanical design of the production chain in WORLD tiles (x lower right, y lower left, z up; 1 tile = 2 m).
+// Everything the simulation, the monitors, the preview and the 3D model need to agree on is defined here once.
+// design(km, kf, kd): stage index 0..4 of mine, furnace and warehouse (stages are independent).
 'use strict';
-const TILE = [120, 60], ZPX = TILE[0] / 2 * Math.sqrt(1.5);            // 73.485 picture pixels per tile of height
-const CANVAS = [1024, 1024], ANCHOR = [512, 440];
-const px = (p, a) => { a = a || ANCHOR; return [+(a[0] + (p[0] - p[1]) * TILE[0] / 2).toFixed(1), +(a[1] + (p[0] + p[1]) * TILE[1] / 2 - (p[2] || 0) * ZPX).toFixed(1)]; };
-const STAGES = [{ n: 1, level: 1 }, { n: 2, level: 20 }, { n: 3, level: 40 }, { n: 4, level: 60 }, { n: 5, level: 80 }];
-const st = (k, list) => list[k];
-
-// World layout (tiles). Plots are the planned ones of the prototype. Lines are where material travels between buildings.
-const LAYOUT = {
-  plots: { mine: [1.2, 2.2], furnace: [7.4, 1.3], depot: [12.1, 4.3] },
-  lines: {
-    belt: { from: [5.1, 4.3, 0.55], to: [7.25, 4.3, 0.95], note: 'conveyor from the mine outlet to the charging hopper of the furnace, rising 10.5 degrees' },
-    caster: { from: [9.0, 5.55, 0.36], to: [9.0, 9.55, 0.36], pitch: 0.5, moulds: 8, note: 'mould chain from the pouring spout towards the viewer; cooling section; the last mould tips onto the roller table' },
-    table: { from: [9.0, 9.65, 0.32], to: [13.5, 9.65, 0.32], note: 'roller table along the open front of the warehouse, ends under the crane' },
-    road: { y: 10.5, note: 'loading lane and exit road, runs along x' }, rail: { y: 12.1 }
+(function (root) {
+  const GRAV = 4.905;                                    // 9.81 m/s2 in tiles/s2
+  const st = (k, list) => list[k];
+  // tangent of a rope between two wheels in a vertical plane. A, B: centres [u, z]; a, b: radii; sa, sb: +1 = rope touches the
+  // upper side of that wheel, -1 = the lower side. Returns the two touch points.
+  function tangent(A, a, sa, B, b, sb) {
+    const dx = B[0] - A[0], dz = B[1] - A[1], D = Math.hypot(dx, dz), u = [dx / D, dz / D], p = [-u[1], u[0]], c = (a * sa - b * sb) / D, s = Math.sqrt(1 - c * c);
+    const n = [c * u[0] + s * p[0], c * u[1] + s * p[1]];
+    return [[A[0] + a * sa * n[0], A[1] + a * sa * n[1]], [B[0] + b * sb * n[0], B[1] + b * sb * n[1]]];
   }
-};
-
-function mine(k) {
-  // C: centre of the cage. W: counterweight. T: centre of the headframe. All ports that touch other machines are the same for every stage.
-  const C = [1.9, 2.1], WY = 2.6, T = [1.9, 2.35], deck = st(k, [2.9, 3.3, 3.8, 4.5, 5.2]), R = st(k, [0.40, 0.40, 0.45, 0.45, 0.50]), axle = deck + 0.2 + R, top = axle + R + 0.15, bank = 2.0;
-  const ax = C[0] - R, house = st(k, [1.1, 1.2, 1.3, 1.5, 1.7]), drum = st(k, [0.8, 0.85, 0.9, 1.0, 1.1]);   // the rope leaves the wheel exactly over the cage
-  return {
-    name: 'mine', title: 'Mine (shaft with headframe)', footprint: [4, 4], envelope: { min: [0, 0, 0], max: [4, 4, top] },
-    volumes: [
-      { id: 'collar', label: 'shaft collar: dark opening, cage compartment and counterweight compartment', box: [[C[0] - 0.4, C[1] - 0.4, 0], [C[0] + 0.4, WY + 0.2, 0.1]], layer: 'back' },
-      { id: 'headframe', label: 'headframe: 4 braced legs, open lattice (the cage must stay visible)', frustum: { c: T, base: 0.95, top: 0.6, z0: 0, z1: deck }, layer: 'back+front' },
-      { id: 'backstay', label: 'backstays towards the winding house', lines: [[[0.95, T[1] - 0.5, 0], [T[0] - 0.4, T[1] - 0.4, deck]], [[0.95, T[1] + 0.5, 0], [T[0] - 0.4, T[1] + 0.4, deck]]], layer: 'back' },
-      { id: 'deck', label: 'sheave deck with an OPEN slot over the shaft', box: [[T[0] - 0.75, T[1] - 0.75, deck], [T[0] + 0.75, T[1] + 0.75, deck + 0.08]], layer: 'back+front' },
-      { id: 'house', label: 'winding house; rope opening in the wall facing the tower', box: [[0.1, 1.5, 0], [0.9, 3.2, house]], layer: 'back' },
-      { id: 'bank', label: 'tipping floor (bank level) with rails', box: [[C[0] + 0.4, C[1] - 0.4, bank - 0.06], [3.0, C[1] + 0.4, bank]], layer: 'back' },
-      { id: 'chute', label: 'chute from the tippler into the hopper', lines: [[[2.95, C[1], bank - 0.05], [3.25, C[1], 1.6]]], layer: 'front' },
-      { id: 'hopper', label: 'ore hopper, open top 1.0 x 1.0, sliding gate at the bottom', frustum: { c: [3.35, 2.1], base: 0.15, top: 0.5, z0: 0.8, z1: 1.5 }, layer: 'back+front' },
-      { id: 'feeder', label: 'feeder trough from the gate to the outlet', lines: [[[3.35, 2.1, 0.8], [3.9, 2.1, 0.62]]], layer: 'front' }
-    ],
-    ports: {
-      outlet: { at: [3.9, 2.1, 0.62], note: 'lower lip of the outlet; the conveyor starts directly below' },
-      beltStart: { at: [3.9, 2.1, 0.55], note: 'first point of the belt surface = world (5.1, 4.3, 0.55)' },
-      shaft: { at: [C[0], C[1], 0.1], note: 'centre of the cage compartment at ground level' },
-      bank: { at: [C[0], C[1], bank], note: 'the cage floor stops here; the tub rolls out towards +x' },
-      tippler: { at: [2.75, C[1], bank + 0.05], note: 'pivot of the tippler, axis along y' },
-      hopperTop: { at: [3.35, 2.1, 1.5], note: 'centre of the hopper opening' },
-      gate: { at: [3.35, 2.1, 0.8], note: 'sliding gate under the hopper' },
-      sheave1: { at: [ax, C[1], axle], radius: R, note: 'axle centre of the cage sheave; the wheel stands in the x-z plane' },
-      sheave2: { at: [ax, WY, axle], radius: R, note: 'axle centre of the counterweight sheave' },
-      drum: { at: [0.9, (C[1] + WY) / 2, drum], note: 'rope opening of the winding house' }
-    },
-    moving: [
-      { id: 'cage', sprite: 'cage.png', path: [[C[0], C[1], -1.2], [C[0], C[1], bank]], note: 'drawn between back and front layer; below z = 0 it is hidden by the collar mask' },
-      { id: 'counterweight', sprite: 'none (drawn by the game as a dark block on its rope)', path: [[C[0], WY, bank], [C[0], WY, -1.2]], note: 'moves opposite to the cage' },
-      { id: 'tub', sprite: 'tub.png / tub_loaded.png', path: [[C[0], C[1], bank + 0.05], [2.75, C[1], bank + 0.05]], note: 'rolls out of the cage onto the tippler and back' },
-      { id: 'tippler', sprite: 'tub.png, turned by the game', pivot: [2.75, C[1], bank + 0.05], turn: [0, 135], note: 'degrees about the y axis, tips towards +x' },
-      { id: 'ore fall', path: [[2.95, C[1], bank - 0.05], [3.25, C[1], 1.6], [3.35, 2.1, 1.2]], note: 'lumps slide down the chute and drop into the hopper' },
-      { id: 'sheaves', sprite: 'wheel_face.png', note: 'face-on picture; the game turns it and lays it into the x-z plane (GEOMETRY.json: wheelTransform)' },
-      { id: 'ropes', note: 'drawn by the game: rim to cage top and rim to counterweight (vertical), top of rim to drum (straight); contact points fixed' }
-    ],
-    clear: [
-      { id: 'cage window', box: [[C[0] - 0.3, C[1] - 0.3, 0.2], [C[0] + 0.3, C[1] + 0.3, bank + 0.9]], layer: 'front', maxCover: 0.45, note: 'bracing may cross it, but at least 55 % stays open' },
-      { id: 'hopper opening', quad: [[2.85, 1.6, 1.5], [3.85, 1.6, 1.5], [3.85, 2.6, 1.5], [2.85, 2.6, 1.5]], layer: 'front', maxCover: 0.1 },
-      { id: 'sheaves', disc: 'sheave1', layer: 'back+front', maxCover: 0.15, note: 'the wheels are separate sprites: no painted wheel here' }
-    ],
-    layers: ['back', 'front'], masks: ['lights', 'snow', 'gloss']
-  };
-}
-function furnace(k) {
-  const F = 3.4, wall = st(k, [2.0, 2.2, 2.5, 2.8, 3.1]), ridge = wall + st(k, [0.8, 0.9, 1.0, 1.1, 1.2]), stack = ridge + st(k, [1.2, 1.5, 1.8, 2.1, 2.4]), AX = 1.6;
-  return {
-    name: 'furnace', title: 'Smelting furnace', footprint: [4.4, 4.6], annex: { min: [-0.8, 2.5, 0], max: [0.1, 3.5, wall + 0.6], note: 'charging hopper and elevator stand here, outside the plot on the -x side' },
-    envelope: { min: [-0.8, 0, 0], max: [4.4, 4.6, stack] },
-    volumes: [
-      { id: 'body', label: 'building body; its front wall is at y 3.4 so the charging hopper stays visible', box: [[0.5, 0, 0], [4.4, F, wall]], layer: 'back' },
-      { id: 'roof', label: 'gable roof, ridge along x', ridge: [[0.5, F / 2, ridge], [4.4, F / 2, ridge]], eaves: [[0.5, 0, wall], [4.4, 0, wall], [4.4, F, wall], [0.5, F, wall]], layer: 'back' },
-      { id: 'stack', label: 'furnace stack; more stacks from stage 3', box: [[2.2, 1.2, wall], [2.9, 1.9, stack]], layer: 'back' },
-      { id: 'hopper', label: 'charging hopper, open top 0.8 x 0.8', frustum: { c: [-0.35, 3.0], base: 0.15, top: 0.4, z0: 0.2, z1: 0.8 }, layer: 'back+front' },
-      { id: 'elevator', label: 'bucket elevator; from its head a covered chute slopes down to the charging hatch in the roof', lines: [[[-0.35, 3.0, 0.2], [-0.35, 3.0, wall + 1.0]], [[-0.35, 3.0, wall + 1.0], [1.3, 2.6, wall + 0.6]]], layer: 'back' },
-      { id: 'arch', label: 'arch in the front wall: 1.4 wide, 1.5 high; hearth with tap hole inside', arch: { c: [AX, F], w: 1.4, h: 1.5 }, layer: 'back' },
-      { id: 'runner', label: 'runner (open channel) from the tap hole to the pouring spout', lines: [[[AX, 3.15, 0.45], [AX, 4.25, 0.4]]], layer: 'front' },
-      { id: 'apron', label: 'casting apron, free of walls', box: [[0.5, F, 0], [4.4, 4.6, 0.02]], layer: 'back' }
-    ],
-    ports: {
-      beltEnd: { at: [-0.15, 3.0, 0.95], note: 'last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage.' },
-      hopperTop: { at: [-0.35, 3.0, 0.8] },
-      tapHole: { at: [AX, 3.15, 0.45], note: 'inside the arch' },
-      spout: { at: [AX, 4.25, 0.4], note: 'end of the runner; the mould chain starts below (world 9.0, 5.55)' },
-      fire: { at: [AX, 3.2, 0.7], note: 'centre of the glow; mask = arch opening' },
-      hatch: { at: [1.3, 2.6, wall + 0.6], note: 'charging hatch on the roof slope facing the viewer' },
-      stackTop: { at: [2.55, 1.55, stack], note: 'smoke starts here' }
-    },
-    moving: [
-      { id: 'elevator buckets', sprite: 'bucket.png', path: [[-0.35, 3.0, 0.2], [-0.35, 3.0, wall + 1.0], [1.3, 2.6, wall + 0.6]], note: 'buckets on a chain lift the ore; it slides down the chute into the hatch' },
-      { id: 'tap stream', path: [[AX, 3.15, 0.45], [AX, 4.25, 0.4]], note: 'glowing metal, drawn by the game inside the runner mask' },
-      { id: 'fire', note: 'drawn by the game inside the fire mask' }, { id: 'smoke', note: 'particles from stackTop, bent by the wind' }
-    ],
-    clear: [
-      { id: 'hopper opening', quad: [[-0.75, 2.6, 0.8], [0.05, 2.6, 0.8], [0.05, 3.4, 0.8], [-0.75, 3.4, 0.8]], layer: 'front', maxCover: 0.1 },
-      { id: 'arch opening', quad: [[AX - 0.6, F, 0.1], [AX + 0.6, F, 0.1], [AX + 0.6, F, 1.1], [AX - 0.6, F, 1.1]], layer: 'front', maxCover: 0.1 },
-      { id: 'casting apron', quad: [[AX - 0.5, F + 0.3, 0.02], [AX + 0.5, F + 0.3, 0.02], [AX + 0.5, 4.6, 0.02], [AX - 0.5, 4.6, 0.02]], layer: 'front', maxCover: 0.25, note: 'only the runner may stand here' }
-    ],
-    layers: ['back', 'front'], masks: ['lights', 'snow', 'gloss', 'fire', 'runner']
-  };
-}
-function depot(k) {
-  const wall = st(k, [1.9, 2.0, 2.2, 2.5, 2.8]), ridge = wall + st(k, [0.9, 1.0, 1.2, 1.3, 1.4]), rail = wall - 0.2;
-  return {
-    name: 'depot', title: 'Sales warehouse', footprint: [5, 5], annex: { min: [0.3, 5, 0], max: [4.7, 6.9, wall + 0.3], note: 'loading apron in front: roller table end, crane runway, truck lane' },
-    envelope: { min: [0, 0, 0], max: [5, 6.9, ridge] },
-    volumes: [
-      { id: 'hall', label: 'hall; whole +y side open between two posts', box: [[0.3, 0.3, 0], [4.7, 5.0, wall]], layer: 'back+front' },
-      { id: 'roof', label: 'gable roof, ridge along y', ridge: [[2.5, 0.3, ridge], [2.5, 5.0, ridge]], eaves: [[0.3, 0.3, wall], [4.7, 0.3, wall], [4.7, 5.0, wall], [0.3, 5.0, wall]], layer: 'front' },
-      { id: 'floor', label: 'floor visible through the opening, full depth', box: [[0.5, 0.5, 0], [4.5, 5.0, 0.02]], layer: 'back' },
-      { id: 'runway', label: 'two crane runway beams, from inside the hall out over the truck lane', lines: [[[0.75, 1.0, rail], [0.75, 6.8, rail]], [[4.25, 1.0, rail], [4.25, 6.8, rail]], [[0.75, 6.8, 0], [0.75, 6.8, rail]], [[4.25, 6.8, 0], [4.25, 6.8, rail]]], layer: 'front' }
-    ],
-    ports: {
-      tableEnd: { at: [1.4, 5.35, 0.4], note: 'end of the roller table (world 13.5, 9.65); the crane picks up here. Same for every stage.' },
-      stackOrigin: { at: [1.9, 4.3, 0.02], note: 'first stack place; grid of 4 along x (step 0.7) by 4 along -y (step 0.6), 4 ingots high = 64 ingots', grid: { nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4, layerH: 0.13 } },
-      truckBed: { at: [2.6, 6.2, 0.55], note: 'centre of the truck bed (world 14.7, 10.5)' },
-      craneHome: { at: [1.4, 5.35, rail], note: 'trolley above the table end' },
-      opening: { at: [2.5, 5.0, wall / 2], note: 'centre of the open front; stock mask = floor area seen through it' }
-    },
-    moving: [
-      { id: 'crane bridge', sprite: 'crane_bridge.png', path: [[2.5, 1.2, rail], [2.5, 6.4, rail]], note: 'spans x 0.75..4.25, travels along y; drawn between back and front layer inside the hall' },
-      { id: 'trolley and hook', sprite: 'crane_trolley.png, crane_hook.png', path: [[1.0, 0, rail], [4.0, 0, rail]], note: 'travels along the bridge; the rope is drawn by the game' },
-      { id: 'ingot under the hook', sprite: 'ingot.png', note: 'on a lifting magnet (crane_hook.png): one ingot when storing, a stack of up to 4 when loading the truck' },
-      { id: 'truck', sprite: 'truck.png', path: [[-1.5, 6.2, 0], [2.6, 6.2, 0], [6.5, 6.2, 0]], note: 'the lane is the road at world y 10.5 and continues to both edges of the map; the truck drives in from -x, stops under the runway, leaves towards +x' }
-    ],
-    clear: [
-      { id: 'open front', quad: [[0.6, 5.0, 0.05], [4.4, 5.0, 0.05], [4.4, 5.0, wall - 0.3], [0.6, 5.0, wall - 0.3]], layer: 'front', maxCover: 0.12, note: 'posts and the crane beams may cross it' },
-      { id: 'loading apron', quad: [[0.9, 5.1, 0.02], [4.1, 5.1, 0.02], [4.1, 6.7, 0.02], [0.9, 6.7, 0.02]], layer: 'back+front', maxCover: 0.1, note: 'table end, truck lane: nothing painted here' }
-    ],
-    layers: ['back', 'front'], masks: ['lights', 'snow', 'gloss', 'stock']
-  };
-}
-// Machines between the buildings and small parts. Canvas and anchor are their own; "size" in tiles (x, y, z).
-const PARTS = [
-  { file: 'bucket.png', canvas: [64, 64], anchor: [32, 40], size: [0.2, 0.2, 0.2], view: 'isometric, small elevator bucket with ore', by: 'ChatGPT' },
-  { file: 'wheel_face.png', canvas: [256, 256], anchor: [128, 128], size: [0.9, 0, 0.9], view: 'FACE-ON (not isometric), hub exactly in the centre, 6 spokes, rim reaches 4 px from the edge', by: 'ChatGPT', use: 'both sheaves; the game turns it and lays it into the tower plane' },
-  { file: 'cage.png', canvas: [192, 256], anchor: [96, 200], size: [0.6, 0.6, 0.9], view: 'isometric, open frame, floor at the anchor', by: 'ChatGPT' },
-  { file: 'tub.png', canvas: [128, 128], anchor: [64, 96], size: [0.45, 0.3, 0.3], view: 'isometric, long side along x, empty and loaded variant (tub_loaded.png)', by: 'ChatGPT' },
-  { file: 'belt_segment.png', canvas: [256, 192], anchor: [68, 96], size: [1, 0.5, 0.1], view: 'isometric, 1 tile of conveyor along x, plain belt surface, no legs', by: 'ChatGPT', use: 'repeated; legs and incline are added by the game' },
-  { file: 'belt_leg.png', canvas: [64, 192], anchor: [32, 16], size: [0.1, 0.5, 1], view: 'isometric trestle, top at the anchor, 1 tile high; the game cuts it to length', by: 'ChatGPT' },
-  { file: 'mould.png', canvas: [128, 96], anchor: [64, 48], size: [0.3, 0.5, 0.15], view: 'isometric, long side along y, EMPTY; the metal is drawn by the game inside mould_fill_mask.png', by: 'ChatGPT' },
-  { file: 'caster_frame.png', canvas: [512, 512], anchor: [256, 96], size: [0.6, 4.0, 0.36], view: 'isometric frame of the mould chain along y (4 tiles long) with two sprocket ends, no moulds', by: 'ChatGPT' },
-  { file: 'roller_segment.png', canvas: [256, 192], anchor: [68, 96], size: [1, 0.5, 0.32], view: 'isometric, 1 tile of roller table along x with legs', by: 'ChatGPT' },
-  { file: 'ingot.png', canvas: [96, 64], anchor: [48, 40], size: [0.25, 0.5, 0.12], view: 'isometric cold steel ingot, long side along y; the glow of hot ingots is added by the game', by: 'ChatGPT' },
-  { file: 'crane_bridge.png', canvas: [512, 256], anchor: [256, 128], size: [3.5, 0.3, 0.3], view: 'isometric girder along x, end carriages at both ends', by: 'ChatGPT' },
-  { file: 'crane_trolley.png', canvas: [128, 128], anchor: [64, 64], size: [0.4, 0.4, 0.25], view: 'isometric', by: 'ChatGPT' },
-  { file: 'crane_hook.png', canvas: [64, 96], anchor: [32, 8], size: [0.2, 0.2, 0.35], view: 'isometric lifting magnet on a hook block, the rope attaches at the anchor', by: 'ChatGPT' },
-  { file: 'truck.png', canvas: [384, 288], anchor: [192, 200], size: [3.0, 1.2, 1.4], view: 'isometric, driving towards +x, flat bed EMPTY (the load, two stacks of 4 ingots, is drawn by the game); bed surface 0.55 tiles above the anchor', by: 'ChatGPT' },
-  { file: 'ore_lumps.png', canvas: [384, 64], anchor: [32, 44], size: [0.3, 0.3, 0.25], view: 'sheet of 6 different lumps, 64 px cells, isometric light', by: 'ChatGPT' },
-  { file: 'worker.png', canvas: [384, 96], anchor: [24, 84], size: [0.3, 0.3, 0.875], view: 'sheet of 8 walk frames, 48 px cells, 1.75 m tall = 64 px', by: 'ChatGPT' }
-];
-// Sizes for scale, in metres and tiles (1 tile = 2 m).
-const SCALE = [['worker', '1.75 m tall', 0.875], ['door', '2.1 m high, 1.0 m wide', 1.05], ['railing', '1.1 m high', 0.55], ['window', '1.2 m high, sill at 1.0 m', 0.6], ['brick course', '0.1 m (too small to draw singly; draw every third course)', 0.05],
-  ['truck', '6.0 x 2.4 x 2.8 m', 3.0], ['conveyor belt', '1.0 m wide', 0.5], ['sheave', '1.6 to 2.0 m diameter', 0.9], ['cage', '1.2 x 1.2 x 1.8 m', 0.6], ['ingot (drawn larger than life for readability)', '0.5 x 1.0 x 0.24 m', 0.25], ['ore lump (drawn larger than life)', '0.5 m', 0.25], ['rail gauge', '1.44 m', 0.72]];
-// Helpers shared by the template generator and the mechanism preview.
-const corners = (a, b) => [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
-const frustumPts = f => { const q = (h, z) => [[f.c[0] - h, f.c[1] - h, z], [f.c[0] + h, f.c[1] - h, z], [f.c[0] + h, f.c[1] + h, z], [f.c[0] - h, f.c[1] + h, z]]; return q(f.base, f.z0).concat(q(f.top, f.z1)); };
-function archPts(a) { const p = [[a.c[0] - a.w / 2, a.c[1], 0], [a.c[0] - a.w / 2, a.c[1], a.h - a.w / 2]]; for (let i = 0; i <= 12; i++) { const t = Math.PI - i * Math.PI / 12; p.push([a.c[0] + Math.cos(t) * a.w / 2, a.c[1], a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } p.push([a.c[0] + a.w / 2, a.c[1], 0]); return p; }
-function edges(v) {   // every straight edge of a volume as a pair of points (tiles)
-  const E = [], box = c => [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(e => E.push([c[e[0]], c[e[1]]]));
-  if (v.box) box(corners(v.box[0], v.box[1])); if (v.frustum) box(frustumPts(v.frustum));
-  if (v.lines) v.lines.forEach(l => { for (let i = 1; i < l.length; i++) E.push([l[i - 1], l[i]]); });
-  if (v.arch) { const a = archPts(v.arch); for (let i = 1; i < a.length; i++) E.push([a[i - 1], a[i]]); }
-  if (v.ridge) { E.push(v.ridge); const e = v.eaves; [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(k => E.push([e[k[0]], e[k[1]]])); const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]); e.forEach(c => E.push([c, near(c, v.ridge[0]) < near(c, v.ridge[1]) ? v.ridge[0] : v.ridge[1]])); }
-  return E;
-}
-const EFGeometry = { TILE, ZPX, CANVAS, ANCHOR, px, STAGES, LAYOUT, buildings: { mine, furnace, depot }, PARTS, SCALE, corners, frustumPts, archPts, edges };
-if (typeof module !== 'undefined' && module.exports) module.exports = EFGeometry; else globalThis.EFGeometry = EFGeometry;
+  function frustumSlots(c, z0, z1, h0, h1, r, cap) {     // resting places of lumps in a hopper, filled from the bottom
+    const out = []; let z = z0 + r, n = 1;
+    while (out.length < cap) {
+      const half = Math.max(0, h0 + (h1 - h0) * (z - z0) / (z1 - z0) - r), m = Math.min(n, Math.max(1, Math.floor(half * 2 / (2 * r * 0.92)) + 1));
+      for (let j = 0; j < m && out.length < cap; j++) for (let i = 0; i < m && out.length < cap; i++)
+        out.push([c[0] + (m === 1 ? 0 : -half + 2 * half * i / (m - 1)), c[1] + (m === 1 ? 0 : -half + 2 * half * j / (m - 1)), z]);
+      z += 2 * r * 0.82; n++;
+    }
+    return out;
+  }
+  function design(km, kf, kd) {
+    km = km === undefined ? 2 : km; kf = kf === undefined ? km : kf; kd = kd === undefined ? kf : kd;
+    const PM = [1.2, 2.2], PF = [7.4, 1.3], PD = [12.1, 4.3], YA = 4.3;       // plots; YA: the ore line (mine, belt and charging hopper share y = 4.3)
+    const LUMP = 0.105, ING = { lx: 0.5, ly: 0.25, h: 0.12 };                  // mean lump radius; ingot: long side along x
+    // ---------------- mine: balanced drum hoist ----------------
+    const deck = st(km, [2.9, 3.3, 3.8, 4.5, 5.2]), R = st(km, [0.40, 0.40, 0.45, 0.45, 0.50]), axle = deck + 0.2 + R, bank = 2.0;
+    const cx = PM[0] + 1.9, cwy = PM[1] + 2.6, sx = cx - R, Rd = 0.30, drum = [PM[0] + 0.5, st(km, [0.5, 0.5, 0.55, 0.6, 0.65])];
+    const t1 = tangent(drum, Rd, 1, [sx, axle], R, 1), t2 = tangent(drum, Rd, -1, [sx, axle], R, 1);
+    const hoist = {
+      cage: { x: cx, y: YA, zBottom: -1.25, zBank: bank, w: 0.6, h: 0.9, overshoot: 0.04 }, counter: { x: cx, y: cwy, h: 0.7 },
+      sheaveR: R, sheave1: [sx, YA, axle], sheave2: [sx, cwy, axle], drumR: Rd, drum: [drum[0], (YA + cwy) / 2, drum[1]], drumY: [YA - 0.12, cwy + 0.12],
+      rope1: t1, rope2: t2,                       // [touch point on the drum, touch point on the sheave] as [x, z]; rope 1 runs at y = YA, rope 2 at y = cwy
+      gear: 12, motor: [PM[0] + 0.5, PM[1] + 1.75, drum[1]], gearbox: [PM[0] + 0.5, PM[1] + 1.95, drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
+      house: { min: [PM[0] + 0.1, PM[1] + 1.5, 0], max: [PM[0] + 0.9, PM[1] + 3.2, st(km, [1.1, 1.2, 1.3, 1.5, 1.7])] },
+      deckZ: deck, deckSlot: { x: [sx - R - 0.08, cx + 0.12], y: [YA - 0.1, cwy + 0.1] },
+      guides: [[cx - 0.33, YA - 0.33], [cx - 0.33, YA + 0.33]], keps: { z: bank, y: [YA - 0.3, YA + 0.3] },
+      vmax: 2.0, force: 9.0, brakeForce: 11.0, mass: { cage: 1.2, tub: 0.35, lump: 0.15, counter: 1.85, rotating: 0.8 },
+      stretch: { hzLoaded: 2.2, hzEmpty: 2.8, damping: 0.14 }
+    };
+    // ---------------- tub, rams, tippler, chute ----------------
+    const tubL = 0.45, tipX = cx + 0.85, pivot = [tipX + tubL / 2 + 0.005, bank];
+    const tip = { tubL, tubH: 0.3, tubW: 0.3, floor: 0.05, xCage: cx, xTip: tipX, pivot, maxTilt: 50 * Math.PI / 180, ramOut: { x0: cx - 0.75, stroke: 0.85 }, ramBack: { stroke: 0.85 },
+      cylinder: { base: [tipX - 0.05, bank - 0.55], rod: -0.3 }, lumps: 8, loadTime: 2.0 };
+    const hopM = { c: [PM[0] + 3.35, YA], z0: 0.8, z1: 1.5, h0: 0.15, h1: 0.5, cap: 16 };
+    hopM.slots = frustumSlots(hopM.c, hopM.z0, hopM.z1, hopM.h0, hopM.h1, LUMP, hopM.cap);
+    hopM.open = { x: [hopM.c[0] - hopM.h1, hopM.c[0] + hopM.h1], y: [YA - hopM.h1, YA + hopM.h1], z: hopM.z1 };
+    // ---------------- conveyor ----------------
+    const bA = [5.1, 0.55], bB = [7.25, 0.95], al = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]), bt = [Math.cos(al), Math.sin(al)], bn = [-bt[1], bt[0]];
+    const tailX = hopM.c[0] + 0.07, T0 = [tailX, bA[1] - (bA[0] - tailX) * Math.tan(al)];
+    const belt = { y: YA, T0, t: bt, n: bn, angle: al, len: (bB[0] - tailX) / bt[0], width: 0.5, pulleyR: 0.09, idlerR: 0.045, idlerPitch: 0.3, returnDrop: 0.2,
+      speed: [0.65, 0.8, 0.95, 0.95], acc: 0.9, brake: 1.6, mu: 0.5, tension: 60, loadPoint: 0.25, motor: [bB[0], YA + 0.42, bB[1] - 0.09] };
+    belt.legs = [0.6, 1.5, 2.4].map(s => [T0[0] + bt[0] * s, T0[1] + bt[1] * s]);
+    // ---------------- furnace ----------------
+    const wall = st(kf, [2.0, 2.2, 2.5, 2.8, 3.1]), ridge = wall + st(kf, [0.8, 0.9, 1.0, 1.1, 1.2]), stack = ridge + st(kf, [1.2, 1.5, 1.8, 2.1, 2.4]);
+    const hopF = { c: [PF[0] - 0.35, YA], z0: 0.5, z1: 0.8, h0: 0.15, h1: 0.4, cap: 5 };
+    hopF.slots = frustumSlots(hopF.c, hopF.z0, hopF.z1, hopF.h0, hopF.h1, LUMP, hopF.cap);
+    hopF.open = { x: [hopF.c[0] - hopF.h1, hopF.c[0] + hopF.h1], y: [YA - hopF.h1, YA + hopF.h1], z: hopF.z1 };
+    const ex = PF[0] - 0.35 + 0.11 + 0.06, ey = PF[1] + 2.3, er = 0.11, eb = 0.06, eTail = 0.14, eHead = wall + 1.3;
+    const eLoop = 2 * (eHead - eTail) + 2 * Math.PI * er, eN = Math.round(eLoop / 0.45);
+    const elev = { x: ex, y: ey, r: er, bucketOut: eb, zTail: eTail, zHead: eHead, loop: eLoop, n: eN, pitch: eLoop / eN, speed: 0.7, acc: 4.0, brake: 6.0, release: 95 * Math.PI / 180, releaseSlow: 135 * Math.PI / 180,
+      pick: [ex - er - eb, ey + 0.04, eTail + 0.02], motor: [ex + 0.3, ey, eHead] };
+    const hatch = { x: PF[0] + 0.75, y: ey, z: wall + 0.7, w: 0.3 };
+    const AX = PF[0] + 1.6, FY = PF[1] + 3.4, casterZ = 1.05;
+    const fur = { body: { min: [PF[0] + 0.5, PF[1], 0], max: [PF[0] + 4.4, FY, wall] }, wall, ridge, stack, stackTop: [PF[0] + 2.55, PF[1] + 1.55, stack],
+      arch: { x: AX, y: FY, w: 1.4, h: 2.1 }, tapHole: [AX, FY - 0.25, casterZ + 0.25], spout: [AX, PF[1] + 4.25, casterZ + 0.19], fire: [AX, FY - 0.2, 1.55],
+      capSolid: 8, capMelt: 12, perIngot: 6, meltRate: 0.9, pourRate: 5.0, flowSpeed: 1.5, heatUp: 3.5, heatDown: 45 };
+    fur.runnerLen = Math.hypot(fur.spout[1] - fur.tapHole[1], fur.spout[2] - fur.tapHole[2]);
+    // ---------------- pig casting machine: endless chain of moulds ----------------
+    const cr = 1 / (2 * Math.PI), y0 = fur.spout[1], top = 3.5;
+    const cast = { x: AX, y0, y1: y0 + top, z: casterZ, r: cr, pitch: 0.5, n: 16, loop: 2 * top + 1, top, ingotOut: 0.06, release: 104 * Math.PI / 180, indexTime: 0.85,
+      mould: { lx: 0.6, ly: 0.34, h: 0.14 }, trench: -0.25, spray: [y0 + 1.0, y0 + 3.0], motor: [AX + 0.45, y0 + top, casterZ - cr] };
+    // ---------------- roller table ----------------
+    const tz = 0.18, ty = cast.y1 + 0.64;
+    const table = { y: ty, z: tz, x0: AX, x1: PD[0] + 1.4, rollerR: 0.05, rollerPitch: 0.17, speed: 0.5, mu: 0.3, gap: 0.58, width: 0.34, motor: [AX - 0.3, ty, tz - 0.05] };
+    // collision outlines per vertical plane, as segments [u0, z0, u1, z1, friction]
+    const planes = {
+      A: { axis: 'x', y: YA, segs: [                                                                    // ore: tippler -> chute -> hopper; gate -> spoon -> belt; belt -> hood -> hopper
+        [pivot[0] + 0.02, bank - 0.05, hopM.c[0] - 0.1, 1.62, 0.35],                                    // 0 tippler chute
+        [hopM.c[0] - 0.07, 0.75, hopM.c[0] + 0.22, 0.615, 0.30], [hopM.c[0] - 0.07, 0.75, hopM.c[0] - 0.07, 0.80, 0.3],   // 1 loading spoon, 2 its back plate
+        [bB[0] + 0.35, 1.45, bB[0] + 0.35, 0.98, 0.3], [bB[0] + 0.35, 0.98, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
+      ] },
+      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, 0.475, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor, boot end plate
+      C: { axis: 'x', y: ey, segs: [[ex + 0.245, eHead - 0.16, hatch.x, hatch.z, 0.30], [ex + 0.55, eHead + 0.42, hatch.x, hatch.z + 0.3, 0.3]] },                             // discharge chute to the hatch and its cover
+      D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
+    };
+    // ---------------- warehouse, crane, truck ----------------
+    const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2;
+    const depot = { hall: { min: [PD[0] + 0.3, PD[1] + 0.3, 0], max: [PD[0] + 4.7, PD[1] + 5.0, dWall] }, wall: dWall, ridge: dWall + st(kd, [0.9, 1.0, 1.2, 1.3, 1.4]), floor: 0.02,
+      grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.25], y: [PD[1] + 1.0, PD[1] + 6.8], z: rail } };
+    const crane = { zT: rail - 0.12, tong: 0.62, clawW: 0.1, open: 0.16, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
+      bridge: { v: 1.8, acc: 1.4 }, trolley: { v: 1.6, acc: 1.4 }, hoist: { v: 1.3, acc: 2.4, creep: 0.14 }, loadFactor: 0.12, damping: 0.30, reeving: 3.0, settle: { pos: 0.012, vel: 0.03 }, tol: { xy: 0.035, z: 0.008 },
+      home: [table.x1, ty] };
+    const truck = { y: 10.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
+      spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -3, xOut: 23, call: 8 };
+    return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, cast, table, planes, depot, crane, truck,
+      ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
+  }
+  const api = { design, tangent, GRAV };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFDesign = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>// Fixed-step simulation of the complete production chain. Pure JavaScript, no drawing: it runs in the browser preview and
+// in Node for the automated physics checks. Every visible piece of material is an item with identity, position, velocity,
+// orientation, temperature (ingots) and exactly one physical owner at any time.
+// Owners of ore:   tub -> flight(A) -> hopM -> flight(A) -> belt -> flight(A) -> hopF -> flight(B) -> boot -> bucket -> flight(C) -> furnace (closed)
+// Owners of ingot: mould -> flight(D) -> table -> tong -> store -> tong -> truck -> sold when the truck has left the site
+'use strict';
+(function (root) {
+  const DS = typeof module !== 'undefined' && module.exports ? require('./design.js') : root.EFDesign;
+  const DT = 1 / 120, G = DS.GRAV, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  function create(opt) {
+    opt = Object.assign({ stages: [2, 2, 2], speed: 1, seed: 12345, trucks: true, ore: true, stop: false, faults: {} }, opt || {});
+    const D = DS.design(opt.stages[0], opt.stages[1], opt.stages[2]), F = opt.faults;
+    if (F.noHood) D.planes.A.segs.length = 3;
+    let seed = opt.seed >>> 0; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const S = { D, opt, t: 0, n: 0, items: [], ev: [], nextId: 1, created: 0, sold: 0, spilled: 0, charged: 0, cast: 0, hold: false };
+    const tau = () => D.tempo[opt.speed], batch = () => D.batch[opt.speed];
+    const ev = (type, o) => { o = o || {}; o.type = type; o.t = S.t; S.ev.push(o); };
+    function own(it, to) { ev('own', { id: it.id, kind: it.kind, from: it.owner, to, p: it.p.slice(), v: it.v.slice() }); it.owner = to; it.since = S.t; }
+    // accel-limited drive of o[k] towards target; keeps o[k+'V'] and o[k+'A']. While the plant is held, every drive brakes to a stop.
+    function drive(o, k, target, vmax, acc, dec) {
+      const d = target - o[k], v0 = o[k + 'V'] || 0; dec = dec || acc;
+      let want = S.hold ? 0 : Math.sign(d) * Math.min(vmax, Math.sqrt(2 * dec * Math.abs(d)) * 0.98);
+      let v = v0 + clamp(want - v0, -(Math.abs(want) < Math.abs(v0) ? dec : acc) * DT, (Math.abs(want) < Math.abs(v0) ? dec : acc) * DT);
+      if (!S.hold && Math.abs(d) < 0.0008 && Math.abs(v) < 0.03) { o[k + 'A'] = (0 - v0) / DT; o[k + 'V'] = 0; o[k] = target; return true; }
+      o[k + 'A'] = (v - v0) / DT; o[k + 'V'] = v; o[k] += v * DT; return false;
+    }
+    const by = owner => S.items.filter(i => i.owner === owner);
+    // ------------------------------------------------------------------ mine
+    const H = D.hoist, TP = D.tip;
+    const m = S.mine = { ph: 'below', timer: 1.0, z: H.cage.zBottom, zV: 0, zA: 0, xi: 0, xiV: 0, drumA: 0, sheaveA: 0, sheave2A: 0, motorA: 0, brake: 1, keps: 0, onKeps: false, tubX: TP.xCage, tubXV: 0, tilt: 0, tiltV: 0, tub: [], gate: 0, gateT: 1, gateBusy: false, cylinder: 0 };
+    const cageFloor = () => m.onKeps ? H.cage.zBank : m.z + m.xi;
+    function tubPose() { return { px: m.tubX + TP.tubL / 2 + 0.005, pz: cageFloor(), th: m.tilt }; }
+    function tubPoint(P, lx, lz) { const c = Math.cos(P.th), s = Math.sin(P.th); return [P.px + lx * c + lz * s, D.YA, P.pz - lx * s + lz * c]; }
+    function loadTub() {
+      for (let i = 0; i < TP.lumps; i++) {
+        const r = D.LUMP * (0.9 + 0.2 * rnd()), it = { id: S.nextId++, kind: 'ore', r, variant: Math.floor(rnd() * 6), tint: rnd(), rot: rnd() * 6.28, w: 0, p: [0, 0, 0], v: [0, 0, 0], owner: 'tub', since: S.t, units: batch(),
+          s: 0.05 + (i >> 1) * 0.105, ly: (i % 2 ? 0.075 : -0.075), sv: 0, mu: 0.52 + 0.2 * rnd(), lz: TP.floor + r };
+        S.items.push(it); m.tub.push(it); S.created += 1;
+      }
+      const P = tubPose(); m.tub.forEach(it => { it.p = tubPoint(P, -0.005 - it.s, it.lz); it.p[1] += it.ly; }); ev('load', { ids: m.tub.map(i => i.id) });
+    }
+    function hoistAcc(up) {       // load-dependent: unbalanced weight helps or opposes the motor
+      const M = H.mass, cage = M.cage + M.tub + m.tub.length * M.lump, tot = cage + M.counter + M.rotating, unb = (cage - M.counter) * G;
+      return { acc: Math.max(0.3, (H.force - (up ? unb : -unb)) / tot), dec: Math.max(0.3, (H.brakeForce + (up ? unb : -unb)) / tot) };
+    }
+    function stepMine() {
+      const T = tau(), C = H.cage, a0 = m.zA;
+      const hoistTo = (z, v) => { const up = z > m.z, q = hoistAcc(up); m.brake = Math.max(0, m.brake - 6 * DT); return m.brake > 0.02 ? false : drive(m, 'z', z, v, q.acc, q.dec); };
+      const hold = () => { m.zV = 0; m.zA = 0; m.brake = Math.min(1, m.brake + 6 * DT); };
+      const wasZ = m.z;
+      switch (m.ph) {
+        case 'below': hold(); if (!S.hold && opt.ore && !m.tub.length) { m.timer -= DT * T; if (m.timer <= 0) { loadTub(); m.ph = 'up'; } } else if (m.tub.length) m.ph = 'up'; break;
+        case 'up': if (hoistTo(C.zBank + C.overshoot, H.vmax * T)) m.ph = 'kepsIn'; break;
+        case 'kepsIn': hold(); if (!S.hold) m.keps = Math.min(1, m.keps + DT * 3.5); if (m.keps >= 1) m.ph = 'seat'; break;
+        case 'seat': if (hoistTo(C.zBank, 0.15)) { m.onKeps = true; m.xi = 0; m.xiV = 0; m.ph = 'wait'; } break;
+        case 'wait': hold(); if (!S.hold) { const inM = S.items.filter(i => i.owner === 'hopM' || i.dest === 'M').length; if (m.tub.length === 0) m.ph = 'unseat'; else if (D.hopM.cap - inM >= m.tub.length) m.ph = 'ramOut'; } break;
+        case 'ramOut': hold(); if (drive(m, 'tubX', TP.xTip, 0.9 * T, 1.6)) { m.ph = 'tip'; m.timer = 0.3; } break;
+        case 'tip': hold(); drive(m, 'tilt', TP.maxTilt, 0.8 * T, 1.4); if (!m.tub.length && !S.hold) { m.timer -= DT; if (m.timer <= 0) m.ph = 'tipBack'; } break;
+        case 'tipBack': hold(); if (drive(m, 'tilt', 0, 1.0 * T, 1.6)) m.ph = 'ramBack'; break;
+        case 'ramBack': hold(); if (drive(m, 'tubX', TP.xCage, 0.9 * T, 1.6)) m.ph = 'unseat'; break;
+        case 'unseat': m.onKeps = false; if (hoistTo(C.zBank + C.overshoot, 0.15)) m.ph = 'kepsOut'; break;
+        case 'kepsOut': hold(); if (!S.hold) m.keps = Math.max(0, m.keps - DT * 3.5); if (m.keps <= 0) m.ph = 'down'; break;
+        case 'down': if (hoistTo(C.zBottom, H.vmax * T)) { m.ph = 'below'; m.timer = TP.loadTime; } break;
+      }
+      // rope, drum, sheaves, motor: all driven by the same rope speed (drum angle is positive when the cage rises)
+      const dz = m.z - wasZ; m.drumA += dz / H.drumR; m.sheaveA += dz / H.sheaveR * (F.ropeSlip ? 0.97 : 1); m.sheave2A -= dz / H.sheaveR; m.motorA += dz / H.drumR * H.gear;
+      // rope stretch: a damped spring excited by the drive acceleration (none while the cage sits on the keps)
+      if (!m.onKeps) { const hz = m.tub.length ? H.stretch.hzLoaded : H.stretch.hzEmpty, w0 = 2 * Math.PI * hz; m.xiV += (-w0 * w0 * m.xi - 2 * H.stretch.damping * w0 * m.xiV - (m.zA - 0) * 0.35) * DT; m.xi += m.xiV * DT; }
+      m.cylinder = Math.hypot(TP.pivot[0] - TP.tubL - TP.cylinder.base[0] + TP.tubL * (1 - Math.cos(m.tilt)), TP.pivot[1] + TP.tubL * Math.sin(m.tilt) - TP.cylinder.base[1]);
+      // lumps in the tub: rigid with the tub until the tilt overcomes their friction, then they slide towards the open end
+      const P = tubPose(); m.tub.sort((a, b) => a.s - b.s);
+      for (let i = 0; i < m.tub.length; i++) {
+        const it = m.tub[i], prev = it.p;
+        if (m.tilt > 0.01) {
+          const a = G * (Math.sin(m.tilt) - it.mu * Math.cos(m.tilt));
+          if (it.sv > 0 || Math.tan(m.tilt) > it.mu * 1.12) { it.sv = Math.max(0, it.sv + a * DT); it.s -= it.sv * DT; it.rot += it.sv / it.r * DT; }
+          let ah = null; for (let j = i - 1; j >= 0 && !ah; j--) if (m.tub[j].ly === it.ly) ah = m.tub[j]; if (ah && it.s < ah.s + 0.1) { it.s = Math.min(it.s + it.sv * DT, ah.s + 0.1); it.sv = Math.min(it.sv, ah.sv); }
+        }
+        it.p = tubPoint(P, -0.005 - it.s, it.lz); it.p[1] += it.ly; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
+      }
+      for (const it of m.tub.slice()) if (it.s <= 0) { m.tub.splice(m.tub.indexOf(it), 1); it.plane = 'A'; it.dest = 'M'; own(it, 'flight'); }
+      // discharge gate under the hopper: a slide plate; one lump per opening, at irregular intervals, only when the way is free
+      const bottom = hop.M.list[0], bl = S.belt;
+      if (!m.gateBusy) {
+        m.gate = Math.max(0, m.gate - DT * 5); if (!S.hold) m.gateT -= DT * T;
+        const transit = S.items.filter(i => i.dest === 'F').length + hop.F.list.length;
+        const clear = !S.items.some(i => (i.owner === 'belt' && i.s < 0.45) || (i.owner === 'flight' && i.dest === 'F' && i.p[0] < D.belt.T0[0] + 0.5));
+        if (!S.hold && m.gateT <= 0 && bottom && bottom.rest && bl.v > 0.9 * D.belt.speed[opt.speed] && clear && transit < D.hopF.cap) m.gateBusy = true;
+      } else {
+        m.gate = Math.min(1, m.gate + DT * 5);
+        if (m.gate >= 1) { if (bottom && bottom.rest) { hop.M.list.shift(); bottom.plane = 'A'; bottom.dest = 'F'; bottom.v = [0, 0, 0]; own(bottom, 'flight'); } m.gateBusy = false; m.gateT = 0.8 * (0.55 + 0.9 * rnd()); }
+      }
+    }
+    // ------------------------------------------------------------------ flight with collisions in a vertical plane
+    function collide(it, segs, ui) {
+      let hit = false;
+      for (const s of segs) {
+        const dx = s[2] - s[0], dz = s[3] - s[1]; let t = ((it.p[ui] - s[0]) * dx + (it.p[2] - s[1]) * dz) / (dx * dx + dz * dz); t = clamp(t, 0, 1);
+        const qx = s[0] + dx * t, qz = s[1] + dz * t; let nx = it.p[ui] - qx, nz = it.p[2] - qz; const d = Math.hypot(nx, nz), r = it.cr || it.r;
+        if (d < r && d > 1e-9) {
+          nx /= d; nz /= d; it.p[ui] = qx + nx * r; it.p[2] = qz + nz * r; const vn = it.v[ui] * nx + it.v[2] * nz;
+          if (vn < 0) { const e = vn < -0.6 ? 0.18 : 0, j = -(1 + e) * vn; it.v[ui] += j * nx; it.v[2] += j * nz; const tx = -nz, tz = nx, vt = it.v[ui] * tx + it.v[2] * tz, f = Math.min(Math.abs(vt), s[4] * j);
+            it.v[ui] -= Math.sign(vt) * f * tx; it.v[2] -= Math.sign(vt) * f * tz; if (j > 0.5) ev('impact', { id: it.id, p: it.p.slice(), j }); it.w = (it.v[ui] * tx + it.v[2] * tz) / r; }
+          hit = true;
+        }
+      }
+      return hit;
+    }
+    function stepFlight(it) {
+      const P = D.planes[it.plane], ui = P.axis === 'x' ? 0 : 1, z0 = it.p[2];
+      it.v[2] -= G * DT; it.p[ui] += it.v[ui] * DT; it.p[2] += it.v[2] * DT; it.rot += it.w * DT;
+      const hit = collide(it, P.segs, ui);
+      if (it.kind === 'ore') {
+        if (it.plane === 'A') {
+          const B = D.belt, rx = it.p[0] - B.T0[0], rz = it.p[2] - B.T0[1], s = rx * B.t[0] + rz * B.t[1], h = rx * B.n[0] + rz * B.n[1] - it.r, vn = it.v[0] * B.n[0] + it.v[2] * B.n[1];
+          if (it.dest === 'F' && s >= -0.03 && s <= B.len && h <= 0 && vn < 0) { it.s = s; it.sv = it.v[0] * B.t[0] + it.v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; own(it, 'belt'); return; }
+          for (const k of ['M', 'F']) { const o = D['hop' + k].open; if (z0 > o.z && it.p[2] <= o.z && it.p[0] >= o.x[0] && it.p[0] <= o.x[1]) { it.dest = null; it.rest = false; hop[k].list.push(it); own(it, 'hop' + k); return; } }
+        } else if (it.plane === 'B') {
+          it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.12 ? (it.still || 0) + DT : 0;
+          if (it.still > 0.12) { it.v = [0, 0, 0]; it.w = 0; own(it, 'boot'); return; }
+        } else if (it.plane === 'C') {
+          if (it.p[0] >= D.hatch.x - 0.02) { ev('hatch', { id: it.id, door: fu.door, p: it.p.slice() }); own(it, 'furnace'); S.items.splice(S.items.indexOf(it), 1); fu.solid += 1; S.charged += 1; return; }
+        }
+      } else {
+        it.ang += it.angV * DT; if (hit) { const flat = Math.round(it.ang / Math.PI) * Math.PI; it.angV = 0; it.ang += (flat - it.ang) * Math.min(1, 14 * DT); }
+        it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[2] < D.table.z + 0.075 ? (it.still || 0) + DT : 0;
+        if (it.still > 0.1) { it.v = [0, 0, 0]; it.ang = Math.round(it.ang / Math.PI) * Math.PI; it.p[2] = D.table.z + D.ING.h / 2; it.vx = 0; own(it, 'table'); return; }
+      }
+      if (it.p[2] < (it.cr || it.r) - 0.6 || (it.p[2] < (it.cr || it.r) + 0.001 && it.kind === 'ore')) { S.spilled++; ev('spill', { id: it.id, p: it.p.slice() }); it.v = [0, 0, 0]; own(it, 'spill'); }
+    }
+    // ------------------------------------------------------------------ hoppers: lumps settle onto ordered resting places
+    const hop = S.hop = { M: { list: [], d: D.hopM }, F: { list: [], d: D.hopF } };
+    function stepHopper(h) {
+      h.list.forEach((it, i) => {
+        const tg = h.d.slots[Math.min(i, h.d.slots.length - 1)], tz = tg[2] - D.LUMP + it.r;
+        for (let a = 0; a < 2; a++) { it.v[a] += (-90 * (it.p[a] - tg[a]) - 19 * it.v[a]) * DT; it.p[a] += it.v[a] * DT; }
+        if (it.p[2] > tz) { it.v[2] -= G * DT; it.p[2] += it.v[2] * DT; }
+        if (it.p[2] <= tz) { it.p[2] = tz; it.v[2] = 0; }
+        it.rot += it.v[0] / it.r * DT; it.rest = it.p[2] === tz && Math.hypot(it.p[0] - tg[0], it.p[1] - tg[1]) < 0.006 && Math.hypot(it.v[0], it.v[1]) < 0.02;
+      });
+    }
+    // ------------------------------------------------------------------ conveyor
+    const bl = S.belt = { v: 0, vA: 0, travel: 0, pulleyA: 0, idlerA: 0 };
+    function beltPoint(s, up) { const B = D.belt; return [B.T0[0] + B.t[0] * s + B.n[0] * up, D.YA, B.T0[1] + B.t[1] * s + B.n[1] * up]; }
+    function sag(s) { const B = D.belt, x = (s / B.idlerPitch) % 1; return s <= 0 || s >= B.len ? 0 : -0.016 * x * (1 - x); }
+    function stepBelt() {
+      const B = D.belt, target = S.hold ? 0 : B.speed[opt.speed], v0 = bl.v; bl.v += clamp(target - bl.v, -B.brake * DT, B.acc * DT); bl.vA = (bl.v - v0) / DT;
+      bl.travel += bl.v * DT; bl.pulleyA += bl.v * DT / B.pulleyR; bl.idlerA += bl.v * DT / B.idlerR;
+      for (const it of by('belt')) {
+        const prev = it.p;
+        if (it.h > 0 || it.hv !== 0) { it.hv -= G * B.t[0] * DT; it.h += it.hv * DT; if (it.h <= 0) { it.h = 0; it.hv = it.hv < -0.35 ? -0.25 * it.hv : 0; } }
+        if (it.h === 0) { const dv = clamp(bl.v - it.sv, -B.mu * G * B.t[0] * DT, B.mu * G * B.t[0] * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += dv; } else it.sv -= G * B.t[1] * DT;
+        it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
+        if (it.s >= B.len) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
+      }
+    }
+    // ------------------------------------------------------------------ bucket elevator
+    const E = D.elev, el = S.elev = { s: 0, v: 0, sprocketA: 0, feed: 0, load: new Array(E.n).fill(null) };
+    function bucketPose(q) {
+      const Lv = E.zHead - E.zTail, w = Math.PI * E.r, rb = E.r + E.bucketOut; q = ((q % E.loop) + E.loop) % E.loop;
+      if (q < Lv) return { p: [E.x - rb, E.y, E.zTail + q], a: 0, part: 'up' };
+      if (q < Lv + w) { const a = (q - Lv) / E.r; return { p: [E.x - rb * Math.cos(a), E.y, E.zHead + rb * Math.sin(a)], a, part: 'head' }; }
+      if (q < 2 * Lv + w) return { p: [E.x + rb, E.y, E.zHead - (q - Lv - w)], a: Math.PI, part: 'down' };
+      const a = (q - 2 * Lv - w) / E.r; return { p: [E.x + rb * Math.cos(a), E.y, E.zTail - rb * Math.sin(a)], a: Math.PI + a, part: 'tail' };
+    }
+    S.bucketPose = i => bucketPose(el.s + i * E.pitch);
+    function stepElevator() {
+      const T = tau(), v0 = el.v; const vNom = E.speed * Math.sqrt(T); el.v += clamp((S.hold ? 0 : vNom) - el.v, -E.brake * DT, E.acc * DT); el.s += el.v * DT; el.sprocketA += el.v * DT / E.r;
+      // feed gate of the charging hopper: one lump into the boot when it is empty and the furnace has room
+      const lower = S.items.filter(i => i.owner === 'boot' || (i.owner === 'flight' && i.plane === 'B')).length, toFur = lower + S.items.filter(i => i.owner === 'bucket' || (i.owner === 'flight' && i.plane === 'C')).length;
+      const b0 = hop.F.list[0]; el.feed = Math.max(0, el.feed - DT * 4);
+      if (!S.hold && lower === 0 && b0 && b0.rest && el.v > 0.5 * E.speed && fu.solid + fu.melt + toFur < fu.d.capSolid) { hop.F.list.shift(); b0.plane = 'B'; b0.v = [0, 0, 0]; b0.still = 0; el.feed = 1; own(b0, 'flight'); }
+      for (let i = 0; i < E.n; i++) {
+        const P = bucketPose(el.s + i * E.pitch), it = el.load[i];
+        if (!it && P.part === 'up') { const w = by('boot')[0]; if (w && Math.abs(P.p[2] - w.p[2]) <= el.v * DT + 0.004 && el.v > 0.05) { w.off = [w.p[0] - P.p[0], w.p[1] - P.p[1], w.p[2] - P.p[2]]; el.load[i] = w; ev('bucketPick', { id: w.id, d: Math.hypot(w.off[0], w.off[1], w.off[2]), bucket: P.p.slice() }); own(w, 'bucket'); } }
+        // a loaded bucket throws its lump out at speed; a slow bucket keeps it until it is tipped further
+        if (it) {
+          const prev = it.p, k = Math.exp(-DT / 0.09); it.off = it.off.map(o => o * k); it.p = [P.p[0] + it.off[0], P.p[1] + it.off[1], P.p[2] + it.off[2]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT];
+          if (P.part === 'head' && ((P.a >= E.release && el.v >= 0.8 * vNom) || P.a >= E.releaseSlow)) { el.load[i] = null; it.plane = 'C'; it.w = 2; it.p[1] = E.y; it.v[1] = 0; own(it, 'flight'); }
+        }
+      }
+    }
+    // ------------------------------------------------------------------ furnace, tapping, runner
+    const fu = S.fur = { d: D.fur, solid: 0, melt: 0, heat: 0, door: 0, stopper: 0, tapped: 0, pipe: new Array(Math.max(2, Math.round(D.fur.runnerLen / D.fur.flowSpeed / DT))).fill(0), pi: 0, inPipe: 0, qOut: 0, spark: 0 };
+    function stepFurnace() {
+      const d = fu.d, T = tau(), coming = S.items.some(i => i.owner === 'flight' && i.plane === 'C');
+      fu.door = clamp(fu.door + (coming ? 5 : -2.5) * DT, 0, 1);
+      const active = !S.hold && (fu.solid > 0 || fu.melt > 0 || fu.tapped > 0 || S.items.some(i => i.owner === 'bucket' || i.owner === 'boot'));
+      fu.heat = clamp(fu.heat + (active ? DT / d.heatUp : -DT / d.heatDown), 0, 1);
+      if (fu.solid > 0 && fu.heat > 0.6) { const q = Math.min(fu.solid, d.meltRate * T * fu.heat * DT, d.capMelt - fu.melt); if (q > 0) { fu.solid -= q; fu.melt += q; } }
+      // stopper: opens only over a waiting, incomplete mould; the pour ends exactly when one ingot's worth has left the tap hole
+      const spoutMould = cs.at0(), ing = spoutMould === null ? null : cs.ing[spoutMould], want = !S.hold && cs.idle && spoutMould !== null && fu.heat > 0.5 && fu.tapped < d.perIngot - 1e-9 && (!ing || ing.f < 1) && fu.melt + fu.tapped >= d.perIngot - 1e-9 && fu.melt > 1e-9;
+      fu.stopper = clamp(fu.stopper + (want ? 7 : -7) * DT, 0, 1);
+      const q = Math.max(0, Math.min(d.pourRate * fu.stopper, (d.perIngot - fu.tapped) / DT, fu.melt / DT));
+      fu.melt -= q * DT; fu.tapped += q * DT; fu.qOut = fu.pipe[fu.pi]; fu.pipe[fu.pi] = q; fu.pi = (fu.pi + 1) % fu.pipe.length; fu.inPipe += (q - fu.qOut) * DT; if (fu.inPipe < 1e-12) fu.inPipe = 0;
+      fu.spark = fu.qOut > 0 ? 1 : Math.max(0, fu.spark - DT * 3);
+      if (fu.qOut > 0 && spoutMould !== null) {
+        let it = cs.ing[spoutMould];
+        if (!it) { it = { id: S.nextId++, kind: 'ingot', f: 0, T: D.pourTemp, p: [0, 0, 0], v: [0, 0, 0], ang: 0, angV: 0, cr: 0.06, r: 0.06, owner: 'mould', since: S.t, mi: spoutMould, units: d.perIngot * batch(), w: 0, rot: 0 }; S.items.push(it); cs.ing[spoutMould] = it; ev('pourStart', { id: it.id }); }
+        it.f = Math.min(1, it.f + fu.qOut * DT / d.perIngot);
+      }
+      if (fu.tapped >= d.perIngot - 1e-9 && fu.inPipe === 0 && fu.stopper === 0 && ing && ing.f < 1) ing.f = 1;
+      if (ing && ing.f >= 1 && fu.tapped > 0 && fu.inPipe === 0) { fu.tapped = 0; S.cast++; ev('cast', { id: ing.id }); }
+    }
+    // ------------------------------------------------------------------ pig casting machine (endless mould chain)
+    const C = D.cast, cs = S.cast_ = { s: 0, sV: 0, sT: 0, idle: true, sprocketA: 0, ing: new Array(C.n).fill(null), spray: 0 };
+    function mouldPose(q) {
+      q = ((q % C.loop) + C.loop) % C.loop; const zc = C.z - C.r;
+      if (q < C.top) return { y: C.y0 + q, z: C.z, a: 0 };
+      if (q < C.top + 0.5) { const a = (q - C.top) / C.r; return { y: C.y1 + C.r * Math.sin(a), z: zc + C.r * Math.cos(a), a }; }
+      if (q < 2 * C.top + 0.5) return { y: C.y1 - (q - C.top - 0.5), z: zc - C.r, a: Math.PI };
+      const a = Math.PI + (q - 2 * C.top - 0.5) / C.r; return { y: C.y0 + C.r * Math.sin(a), z: zc + C.r * Math.cos(a), a };
+    }
+    const mq = j => (((cs.s + j * C.pitch) % C.loop) + C.loop) % C.loop;
+    S.mouldPose = j => mouldPose(cs.s + j * C.pitch);
+    cs.at0 = () => { if (!cs.idle) return null; for (let j = 0; j < C.n; j++) { const q = mq(j); if (q < 1e-6 || q > C.loop - 1e-6) return j; } return null; };
+    function stepCaster() {
+      const T = tau(), tI = C.indexTime / T, acc = 4 * C.pitch / (tI * tI), s0 = cs.s;
+      if (cs.idle && !S.hold) {
+        const j0 = cs.at0(), i0 = j0 === null ? null : cs.ing[j0], last = cs.ing.find((it, j) => it && Math.abs(mq(j) - C.top) < 1e-6);
+        const entryBusy = S.items.some(i => (i.owner === 'flight' && i.plane === 'D') || (i.owner === 'table' && i.p[0] < D.table.x0 + D.table.gap));
+        const any = cs.ing.some(Boolean), dry = fu.melt + fu.solid < fu.d.perIngot && fu.tapped === 0 && fu.stopper === 0 && !S.items.some(i => i.kind === 'ore' && i.owner !== 'spill');
+        const ready = i0 ? i0.f >= 1 && fu.tapped === 0 && fu.inPipe === 0 && fu.stopper === 0 : any && dry;
+        if (ready && !(last && entryBusy)) { cs.sT += C.pitch; cs.idle = false; }
+      }
+      if (!cs.idle) { if (drive(cs, 's', cs.sT, acc * tI / 2 * 1.02, acc)) cs.idle = true; }
+      cs.sprocketA += (cs.s - s0) / C.r;
+      let hot = 0;
+      for (let j = 0; j < C.n; j++) {
+        const it = cs.ing[j]; if (!it) continue; const q = mq(j), P = mouldPose(q), prev = it.p;
+        it.p = [C.x, P.y + C.ingotOut * Math.sin(P.a), P.z + C.ingotOut * Math.cos(P.a)]; if (it.f <= 0 || it.since === S.t) it.v = [0, 0, 0]; else it.v = [0, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; it.ang = P.a;
+        if (P.y > C.spray[0] && P.y < C.spray[1] && P.a === 0 && it.T > 150) hot++;
+        if (q >= C.top + C.release * C.r && q < C.top + 0.5) { cs.ing[j] = null; it.plane = 'D'; it.angV = cs.sV / C.r; it.still = 0; own(it, 'flight'); }
+      }
+      cs.spray = clamp(cs.spray + (hot && !S.hold ? 2 : -2) * DT, 0, 1);
+    }
+    // ------------------------------------------------------------------ roller table
+    const tb = S.table = { v: 0, rollA: 0 };
+    function stepTable() {
+      const Tb = D.table; tb.v += clamp((S.hold ? 0 : Tb.speed) - tb.v, -1.2 * DT, 0.8 * DT); tb.rollA += tb.v * DT / Tb.rollerR * (F.rollerSlip ? 0.9 : 1);
+      const list = by('table').sort((a, b) => b.p[0] - a.p[0]);
+      // the end place stays reserved until a lifted ingot has cleared the height of the next one
+      const lifting = S.crane.load.some(it => Math.abs(it.p[0] - Tb.x1) < 0.6 && Math.abs(it.p[1] - Tb.y) < 0.3 && it.p[2] - D.ING.h / 2 < Tb.z + D.ING.h + 0.03);
+      list.forEach((it, i) => {
+        if (it.gripped) { it.vx = 0; it.v = [0, 0, 0]; return; }
+        const lim = i === 0 ? (lifting ? Tb.x1 - Tb.gap : Tb.x1) : list[i - 1].p[0] - Tb.gap; it.vx += clamp(tb.v - it.vx, -Tb.mu * G * DT, Tb.mu * G * DT);
+        let x = it.p[0] + it.vx * DT; if (x >= lim) { x = Math.max(it.p[0], lim); it.vx = Math.min(it.vx, i === 0 ? 0 : list[i - 1].vx); }
+        it.p[0] = x; it.v = [it.vx, 0, 0]; it.atEnd = i === 0 && x >= Tb.x1 - 1e-6 && it.vx === 0;
+      });
+    }
+    // ------------------------------------------------------------------ warehouse stock and bridge crane with pack tongs
+    const GR = D.depot.grid, CR = D.crane, IH = D.ING.h;
+    const st = S.store = { stacks: [] }; for (let gy = 0; gy < GR.ny; gy++) for (let gx = 0; gx < GR.nx; gx++) st.stacks.push({ gx, gy, x: GR.o[0] + gx * GR.dx, y: GR.o[1] + gy * GR.dy, list: [], busy: false });
+    const cr = S.crane = { ph: 'idle', job: null, x: CR.home[0], xV: 0, xA: 0, y: CR.home[1] - 0.6, yV: 0, yA: 0, L: 0, LV: 0, thx: 0, thxV: 0, thy: 0, thyV: 0, grip: 0, tension: 0, load: [], timer: 0, drumA: 0, wheelA: 0, tries: 0 };
+    const Ltravel = CR.zT - CR.tong - CR.travelClaw; cr.L = Ltravel;
+    const hookP = () => [cr.x + cr.L * Math.sin(cr.thx), cr.y + cr.L * Math.sin(cr.thy), CR.zT - cr.L * Math.cos(cr.thx) * Math.cos(cr.thy)];
+    const clawP = () => { const h = hookP(); return [h[0], h[1], h[2] - CR.tong]; };
+    S.crane.hook = hookP; S.crane.claw = clawP;
+    const bottomOf = it => it.p[2] - IH / 2, steady = () => Math.abs(cr.L * cr.thx) < CR.settle.pos && Math.abs(cr.L * cr.thy) < CR.settle.pos && Math.abs(cr.L * cr.thxV) < CR.settle.vel && Math.abs(cr.L * cr.thyV) < CR.settle.vel;
+    function pickJob() {
+      const tr = S.truck;
+      if (tr.state === 'stand') { const place = tr.load.findIndex(l => !l.length), full = st.stacks.filter(s => s.list.length === GR.layers).pop();
+        if (place >= 0 && full) { full.busy = true; return { kind: 'load', stack: full, place, ids: full.list.slice() }; } }
+      const it = by('table').find(i => i.atEnd), free = st.stacks.find(s => s.list.length < GR.layers && !s.busy);
+      if (it && free && !(tr.state === 'stand' && st.stacks.some(s => s.list.length === GR.layers) && tr.load.some(l => !l.length))) return { kind: 'store', stack: free, ids: [it] };
+      return null;
+    }
+    function stepCrane() {
+      const nL = cr.load.length, lf = 1 / (1 + CR.loadFactor * nL), tr = S.truck, x0 = cr.x, L0 = cr.L, y0 = cr.y;
+      const goXY = (x, y) => { const a = drive(cr, 'x', x, CR.trolley.v, CR.trolley.acc * lf), b = drive(cr, 'y', y, CR.bridge.v, CR.bridge.acc * lf); return a && b; };
+      const stay = () => { drive(cr, 'x', cr.x, 1, CR.trolley.acc * 2); drive(cr, 'y', cr.y, 1, CR.bridge.acc * 2); };
+      const hoist = (clawZ, creepZone) => { const L = CR.zT - CR.tong - clawZ, near = Math.abs(L - cr.L) < (creepZone || 0); return drive(cr, 'L', L, near ? CR.hoist.creep : CR.hoist.v, CR.hoist.acc * lf); };
+      const holdL = () => drive(cr, 'L', cr.L, 1, CR.hoist.acc * 2);
+      // while the load stands on the truck with the rope slack, the tongs follow the bed as the springs give way (contact, not drive)
+      const follow = z => { const L = (CR.zT - CR.tong - z) / (Math.cos(cr.thx) * Math.cos(cr.thy)); cr.LV = (L - cr.L) / DT; cr.LA = 0; cr.L = L; };
+      const J = cr.job;
+      const srcXY = () => J.kind === 'store' ? [J.ids[0].p[0], J.ids[0].p[1]] : [J.ids[0].p[0], J.ids[0].p[1]];
+      const dstXY = () => J.kind === 'store' ? [J.stack.x + (F.stackOffset && J.stack.list.length ? 0.09 : 0), J.stack.y] : [tr.x + D.truck.places[J.place], D.truck.y];
+      const dstSupport = () => J.kind === 'store' ? (J.stack.list.length ? J.stack.list[J.stack.list.length - 1].p[2] + IH / 2 : D.depot.floor) : S.truck.bedZ();
+      switch (cr.ph) {
+        case 'idle': stay(); hoist(CR.travelClaw); cr.grip = Math.max(0, cr.grip - DT * 3); if (!S.hold && steady()) { cr.job = pickJob(); if (cr.job) { cr.ph = 'toSrc'; cr.tries = 0; } } break;
+        case 'toSrc': { hoist(CR.travelClaw); const p = srcXY(); if (goXY(p[0], p[1])) cr.ph = 'settleSrc'; break; }
+        case 'settleSrc': stay(); holdL(); if (!S.hold && steady()) cr.ph = 'lowerSrc'; break;
+        case 'lowerSrc': { const p = srcXY(); goXY(p[0], p[1]); if (hoist(bottomOf(J.ids[0]) + (F.craneZ ? 0.02 : 0), 0.06) && steady()) cr.ph = 'contact'; break; }
+        case 'contact': {       // step 5: verified physical contact between the claws and the lifting notches before anything is attached
+          stay(); holdL(); const c = clawP(), it = J.ids[0], dxy = Math.hypot(c[0] - it.p[0], c[1] - it.p[1]), dz = Math.abs(c[2] - bottomOf(it)), ok = dxy <= CR.tol.xy && dz <= CR.tol.z;
+          ev('contact', { ids: J.ids.map(i => i.id), dxy, dz, ok, claw: c });
+          if (ok) { cr.ph = 'grip'; J.ids.forEach(i => { i.gripped = true; }); } else if (++cr.tries > 3) { ev('gripMiss', { dxy, dz }); cr.ph = 'abort'; } else cr.ph = 'settleSrc';
+          break; }
+        case 'grip': stay(); holdL(); if (!S.hold) cr.grip = Math.min(1, cr.grip + DT / 0.35); if (cr.grip >= 1) cr.ph = 'tension'; break;
+        case 'tension': stay(); holdL(); if (!S.hold) cr.tension = Math.min(1, cr.tension + DT / 0.25);
+          if (cr.tension >= 1) { const c = clawP(); J.ids.forEach(it => { it.off = [it.p[0] - c[0], it.p[1] - c[1], it.p[2] - c[2]]; it.gripped = false; own(it, 'tong'); }); cr.load = J.ids.slice();
+            if (J.kind === 'load') J.stack.list = []; ev('attach', { ids: J.ids.map(i => i.id) }); cr.ph = 'lift'; } break;
+        case 'lift': stay(); if (hoist(CR.travelClaw)) cr.ph = 'toDst'; break;
+        case 'toDst': { hoist(CR.travelClaw); const p = dstXY(); if (goXY(p[0], p[1])) cr.ph = 'settleDst'; break; }
+        case 'settleDst': { const p = dstXY(); goXY(p[0], p[1]); holdL(); if (!S.hold && steady()) cr.ph = 'lowerDst'; break; }
+        case 'lowerDst': { const p = dstXY(); goXY(p[0], p[1]); const sup = dstSupport() + (F.earlyRelease ? 0.03 : 0); hoist(sup, 0.06);
+          if (bottomOf(cr.load[0]) <= sup + 0.0006) { ev('supportContact', { ids: cr.load.map(i => i.id), gap: bottomOf(cr.load[0]) - dstSupport() }); cr.ph = 'transfer'; } break; }
+        case 'transfer': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.tension = Math.max(0, cr.tension - DT / 0.25);
+          if (cr.tension <= 0) {       // step 16: release. The load now belongs to the surface it stands on.
+            if (J.kind === 'store') { cr.load.forEach(it => { it.v = [0, 0, 0]; it.stack = J.stack; own(it, 'store'); J.stack.list.push(it); }); }
+            else { tr.load[J.place] = cr.load.slice(); cr.load.forEach(it => { it.off = [it.p[0] - tr.x, it.p[1] - D.truck.y, it.p[2] - tr.bedZ()]; own(it, 'truck'); }); J.stack.busy = false; }
+            ev('release', { ids: cr.load.map(i => i.id), kind: J.kind }); cr.load = []; cr.ph = 'open'; } break;
+        case 'open': stay(); if (J.kind === 'load') follow(dstSupport()); else holdL(); if (!S.hold) cr.grip = Math.max(0, cr.grip - DT / 0.3); if (cr.grip <= 0) cr.ph = 'retract'; break;
+        case 'retract': stay(); if (hoist(CR.travelClaw)) { cr.ph = 'idle'; cr.job = null; } break;
+        case 'abort': stay(); cr.grip = Math.max(0, cr.grip - DT * 3); if (hoist(CR.travelClaw)) { if (J.stack) J.stack.busy = false; J.ids.forEach(i => { i.gripped = false; }); cr.ph = 'idle'; cr.job = null; } break;
+      }
+      // pendulum of the hook block under the trolley (two axes), driven by the accelerations of trolley and bridge
+      const w2 = G / cr.L * CR.reeving, w = Math.sqrt(w2);       // CR.reeving: the four ropes are spread (anti-sway reeving), which stiffens the pendulum
+      cr.thxV += (-w2 * Math.sin(cr.thx) - cr.xA / cr.L * Math.cos(cr.thx) - 2 * CR.damping * w * cr.thxV) * DT; cr.thx += cr.thxV * DT;
+      cr.thyV += (-w2 * Math.sin(cr.thy) - cr.yA / cr.L * Math.cos(cr.thy) - 2 * CR.damping * w * cr.thyV) * DT; cr.thy += cr.thyV * DT;
+      cr.drumA += (cr.L - L0) / 0.08; cr.wheelA += (cr.y - y0) / 0.07;
+      if (cr.load.length) { const c = clawP(); cr.load.forEach(it => { const prev = it.p; it.p = [c[0] + it.off[0], c[1] + it.off[1], c[2] + it.off[2]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }); }
+    }
+    // ------------------------------------------------------------------ truck
+    const TK = D.truck, tr = S.truck = { state: 'away', x: TK.xIn, xV: 0, xA: 0, wheelA: 0, sz: 0, szV: 0, pitch: 0, load: [[], []], timer: 0, brakeLight: false, trips: 0 };
+    tr.bedZ = () => TK.bedZ - tr.sz;
+    function stepTruck() {
+      if (tr.state === 'gone') { const ids = tr.load[0].concat(tr.load[1]); ids.forEach(it => { own(it, 'sold'); S.items.splice(S.items.indexOf(it), 1); }); S.sold += ids.length; ev('sale', { n: ids.length, units: ids.reduce((a, i) => a + i.units, 0) }); tr.load = [[], []]; tr.state = 'away'; tr.trips++; tr.x = TK.xIn; }
+      const n = tr.load[0].length + tr.load[1].length, x0 = tr.x, lf = TK.mass / (TK.mass + n * TK.ingotMass);
+      if (tr.state === 'away') { tr.xV = 0; tr.xA = 0; if (!S.hold && opt.trucks && st.stacks.filter(s => s.list.length === GR.layers).length * GR.layers >= TK.call) { tr.state = 'in'; tr.x = TK.xIn; } }
+      else if (tr.state === 'in') { if (drive(tr, 'x', TK.stopX, TK.vmax, TK.acc, TK.brake)) { tr.state = 'stand'; tr.timer = 0.6; } }
+      else if (tr.state === 'stand') { drive(tr, 'x', TK.stopX, 1, TK.brake); const clear = cr.ph === 'idle' || (cr.job && cr.job.kind !== 'load') || (cr.ph === 'retract' && clawP()[2] > tr.bedZ() + 4 * IH + 0.1);
+        if (!S.hold && (n === 2 * GR.layers || !opt.trucks && n > 0 && false) && clear) { tr.timer -= DT; if (tr.timer <= 0) tr.state = 'out'; } }
+      else if (tr.state === 'out') { if (drive(tr, 'x', TK.xOut, TK.vmax, TK.accLoaded * lf / (TK.mass / (TK.mass + 8 * TK.ingotMass)), TK.brake)) tr.state = 'gone'; }
+      tr.wheelA += (tr.x - x0) / TK.wheelR; tr.brakeLight = tr.xA < -0.15 || (tr.state === 'stand');
+      // suspension: spring and damper; static deflection grows with the load, including the share the crane has already set down
+      const part = cr.job && cr.job.kind === 'load' && (cr.ph === 'transfer') ? cr.load.length * (1 - cr.tension) : 0, w0 = 2 * Math.PI * TK.spring.hz;
+      tr.szV += (-w0 * w0 * (tr.sz - TK.spring.perIngot * (n + part)) - 2 * TK.spring.damping * w0 * tr.szV) * DT; tr.sz += tr.szV * DT;
+      tr.pitch += (-TK.pitchPerAcc * tr.xA - tr.pitch) * Math.min(1, 6 * DT);
+      for (const it of by('truck')) { const prev = it.p; it.p = [tr.x + it.off[0], TK.y + it.off[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; }
+    }
+    // ------------------------------------------------------------------ cooling: every ingot, whoever holds it
+    function stepCooling() {
+      for (const it of S.items) { if (it.kind !== 'ingot' || it.f < 1) continue; if (F.noCoolCrane && it.owner === 'tong') continue;
+        const k = it.owner === 'mould' ? (cs.spray > 0.5 && it.p[1] > C.spray[0] && it.p[1] < C.spray[1] ? D.cool.spray : D.cool.mould) : D.cool.air; it.T += -k * (it.T - D.ambient) * DT; }
+    }
+    // ------------------------------------------------------------------ shared environment (interface; see ENVIRONMENT.md)
+    S.env = { wind: { dir: 0.6, speed: 0.4, gust: 0 }, ambient: D.ambient, rain: 0, snow: 0, wetness: 0, cloud: 0.3, dark: 0, time: 0 };
+    function stepEnv() { const e = S.env; e.time += DT; e.wind.gust = 0.25 * Math.sin(e.time * 0.37) + 0.15 * Math.sin(e.time * 1.13 + 1); }
+    function step() {
+      S.ev.length = 0; S.hold = !!opt.stop;
+      stepMine(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it);
+      stepHopper(hop.M); stepBelt(); stepHopper(hop.F); stepElevator(); stepFurnace(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
+      if (F.teleportAt && S.n >= F.teleportAt) { const it = S.items.find(i => i.owner === 'belt' && i.s < 1.5); if (it) { it.s += 0.3; F.teleportAt = 0; } }
+      S.t += DT; S.n++;
+    }
+    let accum = 0;
+    S.step = step; S.DT = DT;
+    S.advance = frameDt => { accum += Math.min(frameDt, 0.1); let k = 0; while (accum >= DT && k < 40) { step(); accum -= DT; k++; } return k; };
+    S.mass = () => S.items.reduce((a, i) => a + (i.owner === 'spill' ? 0 : i.kind === 'ore' ? 1 : i.f * D.fur.perIngot), 0) + fu.solid + fu.melt + fu.inPipe + S.sold * D.fur.perIngot + S.spilled;
+    S.cageFloor = cageFloor; S.tubPose = tubPose; S.tubPoint = tubPoint; S.beltPoint = beltPoint; S.sag = sag; S.stock = () => by('store').length;
+    return S;
+  }
+  const api = { create, DT };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSim = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script><script>// Independent observers of the simulation. They read positions, velocities, temperatures and events after every fixed step and
+// measure them against the design; they never change the simulation. Each check keeps its largest observed error.
+'use strict';
+(function (root) {
+  const CAP = { tub: 3.4, flight: 7, hopM: 6, hopF: 6, belt: 2.2, boot: 0.1, bucket: 2.8, mould: 3.2, table: 1.2, tong: 3.8, store: 0.05, truck: 3.6, spill: 0.05 };   // highest plausible speed per owner, tiles/s
+  const TOL = { jump: 0.03, dv: 0.15, sync: 1e-6, support: 0.002, stackXY: 0.04, stackZ: 0.002, overlap: 0.004, mass: 1e-6, bucket: 0.06, stretch: 0.03 };
+  function monitor(S) {
+    const D = S.D, DT = S.DT, IH = D.ING.h, prev = new Map(), max = {}, fails = [], count = {}, contactOk = new Map(), tableTravel = { s: 0 }, truckTravel = { s: 0, x: S.truck.x };
+    const z0 = S.mine.z, drum0 = S.mine.drumA, L0 = S.crane.L, cd0 = S.crane.drumA; let lastT = new Map(), pendingDv = [];
+    const rec = (k, v) => { if (!(v <= max[k])) max[k] = v; };
+    const fail = (check, detail) => { count[check] = (count[check] || 0) + 1; if (fails.length < 400 && count[check] <= 5) fails.push({ check, t: +S.t.toFixed(3), detail }); };
+    const lim = (check, key, v, tol, detail) => { rec(key, v); if (!(v <= tol)) fail(check, key + ' ' + (+v).toPrecision(4) + ' > ' + tol + (detail ? ' ' + detail : '')); };
+    const boxOverlap = (a, b) => Math.min(D.ING.lx - Math.abs(a.p[0] - b.p[0]), D.ING.ly - Math.abs(a.p[1] - b.p[1]), IH - Math.abs(a.p[2] - b.p[2]));
+    function supportOf(it) {       // top of whatever is directly under a stored or loaded ingot
+      if (it.owner === 'store') { const i = it.stack.list.indexOf(it); return i > 0 ? it.stack.list[i - 1].p[2] + IH / 2 : D.depot.floor; }
+      if (it.owner === 'truck') { const l = S.truck.load.find(a => a.includes(it)), i = l.indexOf(it); return i > 0 ? l[i - 1].p[2] + IH / 2 : S.truck.bedZ() + S.truck.pitch * it.off[0]; }
+      return null;
+    }
+    function check() {
+      const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
+      for (const e of evs) if (e.type === 'own') owned.set(e.id, e);
+      // velocity continuity one step after a hand-over that must keep the velocity
+      for (const q of pendingDv) { const it = S.items.find(i => i.id === q.id); if (it && it.owner === 'flight' && !impacts.has(it.id)) lim('velocity continuity', 'dv ' + q.k, Math.hypot(it.v[0] - q.v[0], it.v[1] - q.v[1], it.v[2] - q.v[2] + D.GRAV * DT), TOL.dv); }
+      pendingDv = [];
+      for (const it of S.items) {
+        const p = prev.get(it.id), e = owned.get(it.id);
+        if (p) {
+          const d = Math.hypot(it.p[0] - p.p[0], it.p[1] - p.p[1], it.p[2] - p.p[2]), cap = Math.max(CAP[it.owner] || 1, CAP[p.owner] || 1);
+          rec('step ' + it.owner, d); if (d > cap * DT + 1e-9) fail('position continuity', it.kind + ' ' + it.id + ' moved ' + d.toFixed(4) + ' in one step as ' + p.owner + '>' + it.owner);
+          if (e) { const k = e.from + '>' + e.to, j = Math.hypot(it.p[0] - p.p[0] - p.v[0] * DT, it.p[1] - p.p[1] - p.v[1] * DT, it.p[2] - p.p[2] - p.v[2] * DT); lim('position continuity', 'jump ' + k, j, TOL.jump);
+            if (e.to === 'flight' && (e.from === 'tub' || e.from === 'belt' || e.from === 'bucket' || e.from === 'mould')) pendingDv.push({ id: it.id, k, v: it.v.slice() }); }
+        } else if (it.kind === 'ore') { if (!(it.owner === 'tub' && it.p[2] < 0)) fail('origin', 'ore ' + it.id + ' appeared at ' + it.p.map(v => v.toFixed(2))); }
+        else if (Math.hypot(it.p[1] - D.cast.y0, it.p[0] - D.cast.x) > 0.02 || it.f > 0.05) fail('origin', 'ingot ' + it.id + ' appeared away from the spout or already filled');
+        // temperature: an ingot only cools, by a bounded amount per step, whoever holds it
+        if (it.kind === 'ingot' && it.f >= 1) { const T0 = lastT.get(it.id); if (T0 !== undefined) { const dT = it.T - T0; rec('temperature step K', Math.abs(dT)); if (dT > 1e-9) fail('temperature continuity', 'ingot ' + it.id + ' warmed by ' + dT.toFixed(3)); if (dT < -0.06 * (T0 - D.ambient) * DT - 1e-9) fail('temperature continuity', 'ingot ' + it.id + ' jumped by ' + dT.toFixed(2));
+          if (T0 > D.ambient + 5 && dT > -1e-7) fail('temperature continuity', 'ingot ' + it.id + ' stopped cooling as ' + it.owner); } lastT.set(it.id, it.T); }
+        // receiving volumes: checked where the item actually is at the moment it is counted as received
+        if (e) {
+          const x = it.p[0], y = it.p[1], z = it.p[2];
+          if (e.to === 'hopM' || e.to === 'hopF') { const o = D[e.to].open; if (!(x >= o.x[0] && x <= o.x[1] && y >= o.y[0] && y <= o.y[1] && z <= o.z + 1e-9 && z > o.z - 0.06)) fail('receiving volume', e.to + ' took ore ' + it.id + ' at ' + [x, y, z].map(v => v.toFixed(3))); rec('margin to rim ' + e.to, -Math.min(x - o.x[0], o.x[1] - x)); }
+          if (e.to === 'belt') { const B = D.belt, s = (x - B.T0[0]) * B.t[0] + (z - B.T0[1]) * B.t[1], h = (x - B.T0[0]) * B.n[0] + (z - B.T0[1]) * B.n[1] - it.r; if (!(s >= -0.03 && s <= B.len && Math.abs(h) < 0.03 && Math.abs(y - D.YA) < B.width / 2)) fail('receiving volume', 'belt took ore ' + it.id + ' at s ' + s.toFixed(3) + ' h ' + h.toFixed(3)); }
+          if (e.to === 'boot' && !(Math.abs(x - D.planes.B.x) < 0.02 && y > D.elev.y - 0.08 && y < D.elev.y + 0.16 && z < 0.10 + it.r + 0.01)) fail('receiving volume', 'boot took ore at ' + [x, y, z].map(v => v.toFixed(3)));
+          if (e.to === 'table' && !(Math.abs(y - D.table.y) < D.table.width / 2 && Math.abs(z - D.table.z - IH / 2) < 0.01 && Math.abs(x - D.table.x0) < 0.02)) fail('receiving volume', 'table took ingot at ' + [x, y, z].map(v => v.toFixed(3)));
+          if (e.to === 'store' && Math.hypot(x - it.stack.x, y - it.stack.y) > 0.09) fail('receiving volume', 'ingot ' + it.id + ' stored ' + Math.hypot(x - it.stack.x, y - it.stack.y).toFixed(3) + ' beside its place');
+          if (e.to === 'truck' && !(Math.abs(x - S.truck.x) < D.truck.len / 2 - 0.3 && Math.abs(y - D.truck.y) < D.truck.w / 2 - 0.1)) fail('receiving volume', 'truck took ingot outside its bed');
+          if (e.to === 'spill') fail('receiving volume', it.kind + ' ' + it.id + ' fell to the ground at ' + [x, y, z].map(v => v.toFixed(2)));
+        }
+        // support: nothing rests or hangs without something holding it
+        if (it.owner === 'store' || it.owner === 'truck') lim('support', 'gap under resting ingot', Math.abs(it.p[2] - IH / 2 - supportOf(it)), TOL.support, 'ingot ' + it.id + ' as ' + it.owner);
+        if (it.owner === 'tong' && !(S.crane.grip >= 0.999 && S.crane.tension >= 0.999) && !(S.crane.ph === 'transfer')) fail('support', 'ingot ' + it.id + ' hangs without closed tongs and rope tension');
+        if (it.owner === 'table' && Math.abs(it.p[2] - D.table.z - IH / 2) > 1e-9) fail('support', 'ingot ' + it.id + ' is not on the rollers');
+        if (it.kind === 'ore' && it.owner !== 'tub' && it.owner !== 'spill' && it.p[2] < it.r - 0.002) fail('clearance', 'ore ' + it.id + ' below the ground as ' + it.owner);
+        prev.set(it.id, { p: it.p.slice(), v: it.v.slice(), owner: it.owner });
+      }
+      for (const [id, p] of prev) if (!S.items.some(i => i.id === id)) { const e = owned.get(id); if (!e || !(e.to === 'furnace' || e.to === 'sold')) fail('origin', 'item ' + id + ' vanished as ' + p.owner); prev.delete(id); lastT.delete(id); }
+      for (const e of evs) {
+        if (e.type === 'hatch') { rec('hatch door open (min, as 1-x)', 1 - e.door); if (e.door < 0.8) fail('receiving volume', 'ore entered the furnace through a closed hatch'); if (Math.abs(e.p[2] - D.hatch.z) > 0.2) fail('receiving volume', 'ore entered the furnace beside the hatch'); }
+        if (e.type === 'bucketPick') lim('contact before pickup', 'bucket to lump distance', e.d, TOL.bucket);
+        if (e.type === 'contact') { const c = S.crane.claw(), it = S.items.find(i => i.id === e.ids[0]), dxy = Math.hypot(c[0] - it.p[0], c[1] - it.p[1]), dz = Math.abs(c[2] - (it.p[2] - IH / 2)); rec('claw to notch, horizontal', dxy); rec('claw to notch, vertical', dz); contactOk.set(e.ids[0], dxy <= D.crane.tol.xy && dz <= D.crane.tol.z); }
+        if (e.type === 'gripMiss') fail('contact before pickup', 'the claws did not reach the lifting notches: ' + e.dxy.toFixed(4) + ' / ' + e.dz.toFixed(4));
+        if (e.type === 'attach') { if (!contactOk.get(e.ids[0])) fail('contact before pickup', 'load ' + e.ids + ' attached without verified contact'); contactOk.delete(e.ids[0]); if (S.crane.grip < 0.999) fail('contact before pickup', 'attached with open tongs'); }
+        if (e.type === 'release') for (const id of e.ids) { const it = S.items.find(i => i.id === id); if (it) lim('support before release', 'gap at release', Math.abs(it.p[2] - IH / 2 - supportOf(it)), TOL.support); }
+        if (e.type === 'sale' && S.truck.x < D.truck.xOut - 30) { /* the truck is reset after the sale */ }
+      }
+      // collisions and clearance of ingots: carried against resting, resting against resting
+      const ing = S.items.filter(i => i.kind === 'ingot' && (i.owner === 'store' || i.owner === 'truck' || i.owner === 'tong' || i.owner === 'table'));
+      for (let a = 0; a < ing.length; a++) for (let b = a + 1; b < ing.length; b++) { const A = ing[a], B = ing[b]; if (Math.abs(A.p[0] - B.p[0]) > 0.6 || Math.abs(A.p[1] - B.p[1]) > 0.3) continue; const o = boxOverlap(A, B); rec('ingot overlap', o); if (o > TOL.overlap) fail('clearance', 'ingots ' + A.id + ' (' + A.owner + ') and ' + B.id + ' (' + B.owner + ') overlap by ' + o.toFixed(4)); }
+      const c = S.crane.claw(); rec('lowest claw height (as -z)', -c[2]); if (c[2] < -0.001) fail('clearance', 'claws below the floor');
+      if (S.crane.load.length) { const b = Math.min.apply(null, S.crane.load.map(i => i.p[2] - IH / 2)), tr = S.truck; if (tr.state !== 'away' && Math.abs(c[0] - tr.x) < D.truck.len / 2 && Math.abs(c[1] - D.truck.y) < D.truck.w / 2 && b < tr.bedZ() - 0.004) fail('clearance', 'load pushed into the truck bed'); }
+      // stacks
+      for (const s of S.store.stacks) s.list.forEach((it, i) => { if (i) { lim('stack stability', 'offset on the ingot below', Math.hypot(it.p[0] - s.list[i - 1].p[0], it.p[1] - s.list[i - 1].p[1]), TOL.stackXY); } lim('stack stability', 'height error in stack', Math.abs(it.p[2] - (D.depot.floor + (i + 0.5) * IH)), TOL.stackZ); });
+      // ropes, wheels, belts: every rotating part must turn exactly with what runs over it
+      const m = S.mine, H = D.hoist;
+      lim('rope continuity', 'hoist: drum rope vs cage travel', Math.abs((m.z - z0) - (m.drumA - drum0) * H.drumR), TOL.sync); lim('rope continuity', 'hoist: sheave rim vs rope', Math.abs((m.sheaveA) * H.sheaveR - (m.drumA) * H.drumR), TOL.sync);
+      lim('rope continuity', 'hoist: counterweight sheave vs rope', Math.abs(m.sheaveA + m.sheave2A) * H.sheaveR, TOL.sync); lim('rope continuity', 'hoist: motor vs drum through the gearbox', Math.abs(m.motorA - m.drumA * H.gear) * H.drumR / H.gear, TOL.sync);
+      lim('rope continuity', 'hoist: elastic stretch', Math.abs(m.xi), TOL.stretch); lim('rope continuity', 'crane: rope drum vs hook travel', Math.abs((S.crane.L - L0) - (S.crane.drumA - cd0) * 0.08), TOL.sync);
+      if (m.brake > 0.5 && Math.abs(m.zV) > 1e-9) fail('rope continuity', 'hoist moves with the brake applied');
+      lim('wheel and belt synchronisation', 'belt vs drive pulley', Math.abs(S.belt.travel - S.belt.pulleyA * D.belt.pulleyR), TOL.sync); lim('wheel and belt synchronisation', 'belt vs idlers', Math.abs(S.belt.travel - S.belt.idlerA * D.belt.idlerR), TOL.sync);
+      tableTravel.s += S.table.v * DT; lim('wheel and belt synchronisation', 'table rollers vs surface speed', Math.abs(tableTravel.s - S.table.rollA * D.table.rollerR), TOL.sync);
+      lim('wheel and belt synchronisation', 'elevator chain vs sprocket', Math.abs(S.elev.s - S.elev.sprocketA * D.elev.r), TOL.sync); lim('wheel and belt synchronisation', 'mould chain vs sprocket', Math.abs(S.cast_.s - S.cast_.sprocketA * D.cast.r), TOL.sync);
+      const dx = S.truck.x - truckTravel.x; if (Math.abs(dx) < 1) truckTravel.s += dx; truckTravel.x = S.truck.x; lim('wheel and belt synchronisation', 'truck wheels vs distance', Math.abs(truckTravel.s - S.truck.wheelA * D.truck.wheelR), TOL.sync);
+      for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
+      // capacities and conservation
+      if (S.hop.M.list.length > D.hopM.cap) fail('capacity', 'mine hopper over capacity'); if (S.hop.F.list.length > D.hopF.cap) fail('capacity', 'charging hopper over capacity');
+      if (S.fur.solid > D.fur.capSolid + 1e-9 || S.fur.melt > D.fur.capMelt + 1e-9) fail('capacity', 'furnace over capacity'); if (S.stock() > 64) fail('capacity', 'stock over 64');
+      const tl = S.items.filter(i => i.owner === 'table').sort((a, b) => a.p[0] - b.p[0]); for (let i = 1; i < tl.length; i++) if (tl[i].p[0] - tl[i - 1].p[0] < D.ING.lx - 1e-6) fail('clearance', 'ingots overlap on the roller table');
+      lim('conservation', 'material balance', Math.abs(S.mass() - S.created), TOL.mass); rec('crane swing', Math.max(Math.abs(S.crane.L * S.crane.thx), Math.abs(S.crane.L * S.crane.thy))); rec('truck suspension', S.truck.sz);
+      if (S.spilled) fail('receiving volume', 'material on the ground');
+    }
+    return { check, max, fails, count, TOL, CAP };
+  }
+  const api = { monitor, TOL, CAP };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMonitor = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>
 'use strict';
-// A mechanical walk-through of the production chain, drawn as a wireframe from the same geometry as the templates.
-// Every piece of material is created at one machine and handed to the next: nothing appears or vanishes.
 (function () {
-  const G = EFGeometry, cv = document.getElementById('c'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
-  const GRAV = 4.905;                          // 9.81 m/s2 in tiles (1 tile = 2 m)
-  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
-  const mix = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)], dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
-  let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  let k = 2, B = {}, lines = [], S, opt = { speed: 1, batch: 1, stop: false, trucks: true }, W = 0, H = 0, sc = 1, ox = 0, oy = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SPEEDS = [['Langsam', 0.5, 1], ['Normal', 1, 1], ['Schnell', 2, 1], ['Extrem', 2.5, 10]];
-
-  const P = p => [ox + (p[0] - p[1]) * 60 * sc, oy + ((p[0] + p[1]) * 30 - (p[2] || 0) * G.ZPX) * sc];
-  // Moves o[key] to a target with limited speed and acceleration. Returns true on arrival. The acceleration is kept for the swing of loads.
-  function approach(o, key, target, vmax, acc, dt) {
-    const vk = 'v' + key, d = target - o[key], dir = Math.sign(d) || 1, v = o[vk] || 0, brake = v * v / (2 * acc);
-    if (Math.abs(d) < 0.004 && Math.abs(v) < 0.08) { o[key] = target; o[vk] = 0; o['a' + key] = 0; return true; }
-    const want = Math.abs(d) > brake + 0.002 ? dir * vmax : 0, dv = clamp(want - v, -acc * dt, acc * dt);
-    o[vk] = v + dv; o['a' + key] = dv / dt; o[key] += o[vk] * dt;
-    if ((target - o[key]) * dir < 0) { o[key] = target; o[vk] = 0; o['a' + key] = 0; return true; }
-    return false;
+  const cv = document.getElementById('c'), g = cv.getContext('2d'), $ = id => document.getElementById(id), ZPX = 60 * Math.sqrt(1.5), TAU = Math.PI * 2;
+  const hash = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s => s.split('=')));
+  const ui = { stage: +(hash.stage || 3) - 1, speed: +(hash.speed || 1), view: hash.view || 'all', slow: +(hash.slow || 1), diag: hash.diag === '1', paused: matchMedia('(prefers-reduced-motion: reduce)').matches && !hash.view, stop: false, trucks: true, ore: true };
+  const VIEWS = { all: ['Alles', null], mine: ['Mine', [3.6, 4.4, 2.5, 8.6]], belt: ['Band→Ofen', [7.05, 4.0, 1.5, 3.3]], cast: ['Guss', [9.0, 8.6, 0.8, 3.6]], crane: ['Kran', [14.6, 9.2, 0.9, 6.2]] };
+  let S, W, D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, acc = 0, last = 0, parts = [], marks = [];
+  const P = p => [ox + (p[0] - p[1]) * 60 * sc, oy + ((p[0] + p[1]) * 30 - (p[2] || 0) * ZPX) * sc];
+  function setup() { S = EFSim.create({ stages: [ui.stage, ui.stage, ui.stage], speed: ui.speed, trucks: ui.trucks, ore: ui.ore, stop: ui.stop }); D = S.D; W = EFMonitor.monitor(S); parts = []; marks = []; fit(); window.EFMech = { S, W, ui, setup, frame }; }
+  function fit() {
+    const v = VIEWS[ui.view][1]; let pts;
+    if (v) { const h = v[3] / 2; pts = [[v[0] - h, v[1], v[2]], [v[0] + h, v[1], v[2]], [v[0], v[1] - h, v[2]], [v[0], v[1] + h, v[2]], [v[0], v[1], v[2] + h * 0.7], [v[0], v[1], v[2] - h * 0.7]]; }
+    else pts = [[0.8, 1, 0], [18.3, 4, 0], [1, 7, 0], [17.5, 11.6, 0], [3, 4, D.hoist.sheave1[2] + D.hoist.sheaveR + 0.2], [10, 3, D.fur.stack + 0.6], [9, 11.8, 0]];
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9; sc = 1; ox = oy = 0; for (const p of pts) { const q = P(p); a = Math.min(a, q[0]); b = Math.max(b, q[0]); c = Math.min(c, q[1]); d = Math.max(d, q[1]); }
+    sc = Math.min(CW / (b - a), CH / (d - c)) * 0.97; ox = CW / 2 - (a + b) / 2 * sc; oy = CH / 2 - (c + d) / 2 * sc;
   }
-
-  function setup() {
-    B = {}; lines = [];
-    for (const n of ['mine', 'furnace', 'depot']) {
-      const b = G.buildings[n](k), o = G.LAYOUT.plots[n], w = p => [p[0] + o[0], p[1] + o[1], p[2] || 0]; b.w = w; b.P = {};
-      for (const p in b.ports) b.P[p] = w(b.ports[p].at);
-      b.volumes.forEach(v => G.edges(v).forEach(e => lines.push([w(e[0]), w(e[1]), v.layer === 'front' ? '#ffb36b' : v.layer === 'back' ? '#6fb1ff' : '#b79cff'])));
-      B[n] = b;
-    }
-    const m = B.mine, f = B.furnace, d = B.depot, L = G.LAYOUT.lines, rail = d.P.craneHome[2];
-    S = {
-      t: 0, made: 0, poured: 0, sold: 0, texts: [], fly: [], slide: [],
-      mine: { st: 'load', t: 0, z: -1.2, tub: 0, tip: 0, loaded: false, rel: 0, bounce: 9 },
-      hopper: { n: 3, timer: 1, gate: 0, cap: 12, coming: 0 },
-      belt: { v: 0, off: 0, items: [], from: L.belt.from, to: L.belt.to, len: dist(L.belt.from, L.belt.to), coming: 0, falling: 0 },
-      fh: { n: 0, cap: 8 },
-      el: { v: 0, off: 0, loaded: {}, bottom: f.w([-0.35, 3.0, 0.3]), top: f.w([-0.35, 3.0, f.ports.hatch.at[2] + 0.4]), n: 0 },
-      fur: { charge: 0, coming: 0, melt: 0, heat: 0, tap: 'closed', front: 0, tail: 0, fill: 0 },
-      cast: { n: 8, pitch: 0.5, shift: 0, moving: false, pending: false, moulds: [], from: L.caster.from },
-      table: { items: [], from: L.table.from, to: L.table.to, len: dist(L.table.from, L.table.to) },
-      stock: [], cap: 64,
-      crane: { x: d.P.tableEnd[0], y: d.P.tableEnd[1], h: rail - 0.45, sx: 0, sy: 0, wx: 0, wy: 0, st: 'idle', t: 0, load: null, job: null, rail, up: rail - 0.45 },
-      truck: { st: 'away', x: 1, t: 2.5, load: [], dip: 0, vd: 0, stopX: d.P.truckBed[0], y: d.P.truckBed[1] }
-    };
-    // the preview starts in the middle of a shift: ingots cooling on the chain, some stock in the hall
-    for (let i = 0; i < S.cast.n; i++) S.cast.moulds.push({ ingot: i > 0 && i % 2 ? { age: i * 9 } : null });
-    for (let i = 0; i < 7; i++) S.stock.push({ age: 200 }); S.table.items.push({ s: 2, age: 80 }); S.fur.charge = 6; S.fur.heat = 0.8; S.fh.n = 3;
-    S.el.len = S.el.top[2] - S.el.bottom[2];
+  function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(50, Math.round(r.width * dpr)), h = Math.max(50, Math.round(r.height * dpr)); if (w === CW && h === CH) return; CW = cv.width = w; CH = cv.height = h; if (S) { fit(); draw(); } }
+  // ---------- drawing helpers
+  const L = (pts, col, w, close) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (close) g.closePath(); g.strokeStyle = col; g.lineWidth = (w || 1) * Math.max(1, Math.min(2.4, sc * 1.3)); g.stroke(); };
+  const fill = (pts, col) => { g.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = col; g.fill(); };
+  function box(a, b, col, w, f) { const c = [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]], [a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]];
+    if (f) { fill([c[4], c[5], c[6], c[7]], f); fill([c[1], c[2], c[6], c[5]], f); fill([c[3], c[2], c[6], c[7]], f); }
+    L([c[4], c[5], c[6], c[7]], col, w, true); L([c[1], c[2], c[3]], col, w); L([c[1], c[5]], col, w); L([c[2], c[6]], col, w); L([c[3], c[7]], col, w); if (!f) { L([c[0], c[1]], col, w * 0.5); L([c[0], c[3]], col, w * 0.5); L([c[0], c[4]], col, w * 0.5); } }
+  // wheel in a vertical plane: axis 'y' = plane x-z (axle along y), axis 'x' = plane y-z
+  function wheel(c, r, ang, axis, col, spokes, w) { const pt = a => axis === 'y' ? [c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a)] : [c[0], c[1] + r * Math.cos(a), c[2] + r * Math.sin(a)], pts = []; for (let i = 0; i <= 20; i++) pts.push(pt(i / 20 * TAU)); L(pts, col, w || 1);
+    for (let i = 0; i < (spokes || 0); i++) L([c, pt(-ang + i * TAU / spokes)], col, 0.6); }
+  const disc = (p, r, col) => { const q = P(p); g.beginPath(); g.arc(q[0], q[1], r * 62 * sc, 0, TAU); g.fillStyle = col; g.fill(); };
+  const heat = T => { const s = [[20, [140, 152, 165]], [250, [120, 80, 80]], [500, [190, 50, 28]], [750, [255, 105, 40]], [1000, [255, 180, 70]], [1450, [255, 245, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return 'rgb(' + a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',') + ')'; };
+  const ORE = ['#a9825a', '#8d6e4f', '#b08b63', '#7d6a58', '#9c7a52', '#86705c'];
+  const C1 = '#7fb2de', C2 = '#f2c14e', C3 = '#4d7397', CD = '#ff5cf0';
+  function lump(it) { const q = P(it.p), r = it.r * 62 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
+  function ingot(it) {       // box 0.5 x 0.25 x 0.12, turned about the x axis by it.ang (in the mould and while it tumbles)
+    const I = D.ING, c = Math.cos(it.ang || 0), s = Math.sin(it.ang || 0), f = it.f === undefined ? 1 : it.f, hh = I.h * f, pts = [];
+    for (const dz of [-I.h / 2, -I.h / 2 + hh]) for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ly = dy * I.ly / 2 * (dz > -I.h / 2 ? 1 : 0.86), lz = dz; pts.push([it.p[0] + dx * I.lx / 2, it.p[1] + ly * c + lz * s, it.p[2] - ly * s + lz * c]); }
+    const col = heat(it.T); fill([pts[4], pts[5], pts[6], pts[7]], col); fill([pts[1], pts[2], pts[6], pts[5]], col); fill([pts[3], pts[2], pts[6], pts[7]], col); L([pts[4], pts[5], pts[6], pts[7]], '#1b1b1b', 0.5, true); L([pts[3], pts[2], pts[1]], '#1b1b1b', 0.5); L([pts[2], pts[6]], '#1b1b1b', 0.5);
+    if (it.T > 600 && f >= 0.2) { const q = P(it.p); g.globalAlpha = Math.min(0.35, (it.T - 600) / 2400); g.beginPath(); g.arc(q[0], q[1], 26 * sc, 0, TAU); g.fillStyle = col; g.fill(); g.globalAlpha = 1; } }
+  function hopper(h, col) { const q = (hw, z) => [[h.c[0] - hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] + hw, z], [h.c[0] - hw, h.c[1] + hw, z]], a = q(h.h0, h.z0), b = q(h.h1, h.z1); L(b, col, 1, true); L(a, col, 1, true); for (let i = 0; i < 4; i++) L([a[i], b[i]], col, 1); for (let i = 0; i < 4; i++) L([a[i], [a[i][0], a[i][1], 0]], C3, 0.6); }
+  const seg = (pl, s, col, w) => { const P_ = D.planes[pl]; L(P_.axis === 'x' ? [[s[0], P_.y, s[1]], [s[2], P_.y, s[3]]] : [[P_.x, s[0], s[1]], [P_.x, s[2], s[3]]], col, w); };
+  const trough = (pl, s, half) => { const P_ = D.planes[pl], a = P_.axis === 'x'; for (const o of [-half, half]) L(a ? [[s[0], P_.y + o, s[1]], [s[2], P_.y + o, s[3]]] : [[P_.x + o, s[0], s[1]], [P_.x + o, s[2], s[3]]], C1, 1); L(a ? [[s[0], P_.y - half, s[1]], [s[0], P_.y + half, s[1]]] : [[P_.x - half, s[0], s[1]], [P_.x + half, s[0], s[1]]], C1, 0.7); L(a ? [[s[2], P_.y - half, s[3]], [s[2], P_.y + half, s[3]]] : [[P_.x - half, s[2], s[3]], [P_.x + half, s[2], s[3]]], C1, 0.7); };
+  // ---------- scene
+  function drawMine() {
+    const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ;
+    L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
+    box(H.house.min, H.house.max, C3, 0.7);
+    // winding engine: motor - shaft - gearbox - drum - brake, all on one axis along y
+    const dz = H.drum[2]; wheel([H.drum[0], H.drumY[0], dz], H.drumR, m.drumA, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, m.drumA, 'y', C2, 4, 1.2); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
+    box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, m.motorA, 'y', C2, 2, 0.8);
+    box([H.gearbox[0] - 0.16, H.gearbox[1] - 0.06, dz - 0.18], [H.gearbox[0] + 0.16, H.gearbox[1] + 0.1, dz + 0.18], C2, 0.8);
+    wheel(H.brake, 0.24, m.drumA, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 0, 1.4); const bo = 0.05 * (1 - m.brake); L([[H.brake[0] - 0.24 - bo, H.brake[1], dz - 0.15], [H.brake[0] - 0.24 - bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2); L([[H.brake[0] + 0.24 + bo, H.brake[1], dz - 0.15], [H.brake[0] + 0.24 + bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2);
+    // headframe and guides
+    const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
+    box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
+    for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8);
+    L([[C.x - 0.4, y - 0.4, 0], [C.x + 0.4, y - 0.4, 0], [C.x + 0.4, H.counter.y + 0.2, 0], [C.x - 0.4, H.counter.y + 0.2, 0]], '#0a1522', 1.5, true);
+    // ropes: drum - tangent - over the sheave - down to cage / counterweight
+    const cz = S.cageFloor(), cwz = C.zBank - (m.z - C.zBottom) - 0.4 + 0.0, ax = H.sheave1[2];
+    const rope = (r, yy, zEnd) => { const pts = [[r[0][0], yy, r[0][1]], [r[1][0], yy, r[1][1]]], a0 = Math.atan2(r[1][1] - ax, r[1][0] - H.sheave1[0]); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; pts.push([H.sheave1[0] + H.sheaveR * Math.cos(a), yy, ax + H.sheaveR * Math.sin(a)]); } pts.push([C.x, yy, zEnd]); L(pts, '#e8e2d0', 0.8); };
+    rope(H.rope1, y, cz + C.h); rope(H.rope2, H.counter.y, cwz + H.counter.h);
+    wheel(H.sheave1, H.sheaveR, m.sheaveA, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, m.sheave2A, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
+    if (cwz + H.counter.h > 0) box([C.x - 0.12, H.counter.y - 0.12, Math.max(0, cwz)], [C.x + 0.12, H.counter.y + 0.12, cwz + H.counter.h], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    // bank, keps, rams, tippler
+    box([C.x + 0.36, y - 0.4, C.zBank - 0.06], [T.pivot[0] - T.tubL - 0.03, y + 0.4, C.zBank], C1, 0.8);
+    const kx = 0.3 - 0.12 * m.keps; for (const s of [-1, 1]) L([[C.x + s * 0.42, y - 0.2, C.zBank - 0.03], [C.x + s * kx, y - 0.2, C.zBank - 0.03]], m.keps > 0.5 ? '#7dff9a' : C2, 2);
+    const tp = S.tubPose(), tubIn = m.tubX < T.xCage + 0.02;
+    if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
+    const ramX = Math.max(T.ramOut.x0, m.tubX - T.tubL / 2 - 0.02); if (!tubIn || m.onKeps) L([[C.x - 0.9, y, C.zBank + 0.2], [ramX, y, C.zBank + 0.2]], C2, 1.6);
+    // tippler cradle with hydraulic cylinder
+    const cr0 = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL - 0.02, 0), cr1 = [T.pivot[0], y, C.zBank]; L([[cr0[0], y - 0.17, cr0[2]], [cr1[0], y - 0.17, cr1[2]]], C1, 1.6); L([[cr0[0], y + 0.17, cr0[2]], [cr1[0], y + 0.17, cr1[2]]], C1, 1.6);
+    const cyl = [T.cylinder.base[0], y, T.cylinder.base[1]], rod = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL * 0.8, 0); L([cyl, rod], '#c8d4e0', 2.2); L([cyl, [cyl[0] + (rod[0] - cyl[0]) * 0.55, y, cyl[2] + (rod[2] - cyl[2]) * 0.55]], C2, 3.4);
+    for (const o of [-0.62, 0.62]) L([[T.pivot[0], y + o, C.zBank], [T.pivot[0], y + o, 0]], C3, 0.8);
+    L([[T.pivot[0], y - 0.62, C.zBank - 0.03], [T.pivot[0], y + 0.62, C.zBank - 0.03]], C1, 1.2);
+    // tub (only visible above ground)
+    if (tp.pz > -0.1) { const tb = (lx, lz, oy) => { const q = S.tubPoint(tp, lx, lz); q[1] += oy; return q; }, w = T.tubW / 2;
+      for (const o of [-w, w]) L([tb(-0.005, T.floor, o), tb(-0.005 - T.tubL, T.floor, o), tb(-0.005 - T.tubL, T.tubH, o), tb(-0.005, T.tubH, o)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.floor, -w), tb(-0.005 - T.tubL, T.floor, w)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.tubH, -w), tb(-0.005 - T.tubL, T.tubH, w)], '#ffd98a', 1.2); L([tb(-0.005, T.floor, -w), tb(-0.005, T.floor, w)], '#ffd98a', 1.2);
+      const hinge = tb(-0.005, T.tubH, 0); L([[hinge[0], y - w, hinge[2]], [hinge[0], y + w, hinge[2]]], '#ffd98a', 1); L([[hinge[0], y - w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y - w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1); L([[hinge[0], y + w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y + w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1);
+      for (const lx of [-0.1, -0.36]) { const q = tb(lx, 0.025, 0); wheel([q[0], y - w, q[2]], 0.03, (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); wheel([q[0], y + w, q[2]], 0.03, (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); } }
+    trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
+    const gz = D.hopM.z0, go = m.gate * 0.3; L([[D.hopM.c[0] - 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y + 0.15 - go, gz], [D.hopM.c[0] - 0.15, y + 0.15 - go, gz]], '#7dff9a', 1.4, true); L([[D.hopM.c[0], y - 0.17 - go, gz], [D.hopM.c[0], y - 0.6, gz]], C2, 1.6);
+    trough('A', D.planes.A.segs[1], 0.17);
   }
-  const slot = i => { const o = B.depot.ports.stackOrigin, q = Math.floor(i / 4), gx = q % 4, gy = Math.floor(q / 4); return B.depot.w([o.at[0] + gx * o.grid.dx, o.at[1] + gy * o.grid.dy, 0.02 + (i % 4) * o.grid.layerH]); };
-
-  // ---- material in motion between machines
-  function slide(path, then, kind) { S.slide.push({ path, s: 0, v: 0.25, then, kind: kind || 'ore', seed: Math.floor(rnd() * 6) }); }
-  function fly(p, v, floor, then, kind) { S.fly.push({ p: p.slice(), v, floor, then, kind: kind || 'ore', seed: Math.floor(rnd() * 6) }); }
-  function moveMaterial(dt) {
-    for (const m of S.slide) {
-      let i = 0, s = m.s; while (i < m.path.length - 2 && s > dist(m.path[i], m.path[i + 1])) { s -= dist(m.path[i], m.path[i + 1]); i++; }
-      const a = m.path[i], b = m.path[i + 1], len = dist(a, b), drop = (a[2] - b[2]) / len, flat = Math.sqrt(Math.max(0, 1 - drop * drop));
-      m.v += Math.max(0.6, GRAV * (drop - 0.35 * flat)) * dt; m.s += m.v * dt; m.pos = mix(a, b, clamp(s / len, 0, 1));           // gravity along the slope minus friction
-      if (i === m.path.length - 2 && s >= len) { m.done = true; const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len, (b[2] - a[2]) / len]; m.then(b, dir.map(c => c * m.v)); }
-    }
-    S.slide = S.slide.filter(m => !m.done);
-    for (const m of S.fly) { m.v[2] -= GRAV * dt; for (let i = 0; i < 3; i++) m.p[i] += m.v[i] * dt; if (m.p[2] <= m.floor && m.v[2] < 0) { m.done = true; m.then(m.p); } }
-    S.fly = S.fly.filter(m => !m.done);
+  function drawBelt() {
+    const B = D.belt, bl = S.belt, y = D.YA, w = B.width / 2, A = S.beltPoint(0, 0), E = S.beltPoint(B.len, 0), cA = [A[0] - B.n[0] * B.pulleyR, y, A[2] - B.n[1] * B.pulleyR], cE = [E[0] - B.n[0] * B.pulleyR, y, E[2] - B.n[1] * B.pulleyR];
+    for (const l of B.legs) for (const o of [-w, w]) L([[l[0], y + o, l[1] - 0.12], [l[0], y + o, 0]], C3, 0.8);
+    for (const o of [-w, w]) { const up = []; for (let s = 0; s <= B.len + 1e-9; s += B.idlerPitch / 6) { const q = S.beltPoint(Math.min(s, B.len), S.sag(s)); q[1] = y + o; up.push(q); } L(up, '#cfd8e3', 1.3); const lo = []; for (let s = 0; s <= B.len; s += B.len / 12) { const q = S.beltPoint(s, -2 * B.pulleyR - 0.03 * Math.sin(Math.PI * s / B.len)); q[1] = y + o; lo.push(q); } L(lo, '#8ea0b3', 1); }
+    for (let s = (bl.travel % 0.25); s < B.len; s += 0.25) { const q = S.beltPoint(s, S.sag(s)); L([[q[0], y - w, q[2]], [q[0], y + w, q[2]]], '#5d7186', 0.6); }
+    for (let s = B.idlerPitch; s < B.len - 0.05; s += B.idlerPitch) { const q = S.beltPoint(s, -B.idlerR); wheel([q[0], y + w, q[2]], B.idlerR, bl.idlerA, 'y', C2, 2, 0.7); }
+    for (const c of [cA, cE]) { wheel([c[0], y - w, c[2]], B.pulleyR, bl.pulleyA, 'y', C2, 3, 1.2); wheel([c[0], y + w, c[2]], B.pulleyR, bl.pulleyA, 'y', C2, 3, 1.2); }
+    box([B.motor[0] - 0.12, B.motor[1] - 0.1, B.motor[2] - 0.1], [B.motor[0] + 0.12, B.motor[1] + 0.22, B.motor[2] + 0.1], C2, 0.8); L([[cE[0], y + w, cE[2]], [B.motor[0], B.motor[1] - 0.1, B.motor[2]]], C2, 1.2);
+    for (const o of [-w - 0.02, w + 0.02]) L([[A[0], y + o, A[2] + 0.12], [A[0] + 0.55, y + o, A[2] + 0.22]], C1, 0.8);
+    // deflector hood over the charging hopper
+    const s3 = D.planes.A.segs[3], s4 = D.planes.A.segs[4]; for (const o of [-0.28, 0.28]) { L([[s3[0], y + o, s3[1]], [s3[2], y + o, s3[3]], [s4[2], y + o, s4[3]]], C1, 1.3); } L([[s3[0], y - 0.28, s3[1]], [s3[0], y + 0.28, s3[1]]], C1, 1.3); L([[s3[2], y - 0.28, s3[3]], [s3[2], y + 0.28, s3[3]]], C1, 0.8);
+    L([[s3[0], y - 0.28, s3[1]], [E[0] - 0.1, y - 0.28, s3[1]]], C1, 0.8); L([[s3[0], y + 0.28, s3[1]], [E[0] - 0.1, y + 0.28, s3[1]]], C1, 0.8);
   }
-
-  function step(dt) {
-    const sp = opt.speed, m = S.mine, h = S.hopper, bl = S.belt, fh = S.fh, el = S.el, fu = S.fur, c = S.cast, tb = S.table, M = B.mine, F = B.furnace;
-    S.t += dt;
-    // -- mine: cage, tub, tippler
-    const bank = M.P.bank[2];
-    if (m.st === 'load') { m.t += dt * sp; if (m.t > 2.8 && !opt.stop) { m.loaded = true; m.st = 'up'; } }
-    else if (m.st === 'up') { if (approach(m, 'z', bank, 2.2 * sp, 2.4 * sp, dt)) { m.st = 'dock'; m.t = 0; m.bounce = 0; } }
-    else if (m.st === 'dock') { m.t += dt * sp; if (m.t > 0.45) { m.st = 'tubOut'; m.t = 0; } }
-    else if (m.st === 'tubOut') { m.t += dt * sp / 0.9; m.tub = ease(m.t); if (m.t >= 1) m.st = 'waitTip'; }
-    else if (m.st === 'waitTip') { if (h.n + h.coming <= h.cap - 4 && !opt.stop) { m.st = 'tip'; m.t = 0; m.rel = 0; } }
-    else if (m.st === 'tip') { m.t += dt * sp / 1.5; m.tip = 135 * Math.pow(clamp(m.t, 0, 1), 1.6);
-      while (m.rel < 4 && m.tip > [72, 90, 106, 120][m.rel]) { m.rel++; h.coming++; S.made += opt.batch; const cl = M.volumes.find(v => v.id === 'chute').lines[0].map(M.w);
-        slide([cl[0], cl[1]], (p, v) => fly(p, v, M.P.hopperTop[2] - 0.45, () => { h.n++; h.coming--; })); }
-      if (m.t >= 1.15) { m.st = 'tipBack'; m.t = 0; m.loaded = false; } }
-    else if (m.st === 'tipBack') { m.t += dt * sp / 0.8; m.tip = 135 * (1 - ease(m.t)); if (m.t >= 1) { m.st = 'tubIn'; m.t = 0; } }
-    else if (m.st === 'tubIn') { m.t += dt * sp / 0.9; m.tub = 1 - ease(m.t); if (m.t >= 1) m.st = 'down'; }
-    else if (m.st === 'down') { if (approach(m, 'z', -1.2, 2.2 * sp, 2.4 * sp, dt)) { m.st = 'load'; m.t = 0; } }
-    m.bounce += dt;
-    // -- hopper gate and belt
-    // the belt stops (with its load on it) when the furnace hopper has no room for the lumps that would still fall off while it brakes
-    const brake = bl.v * bl.v / 2.8 + 0.15, beltWants = !opt.stop && fh.n + bl.falling + bl.items.filter(it => it.s > bl.len - brake).length < fh.cap;
-    bl.v += clamp((beltWants ? 0.9 * sp : 0) - bl.v, -1.4 * dt, 1.4 * dt); bl.off += bl.v * dt;
-    h.timer -= dt; h.gate += ((h.timer > 0.45 / sp ? 0 : 1) * (beltWants && h.n > 0 ? 1 : 0) - h.gate) * Math.min(1, dt * 8);
-    if (beltWants && bl.v > 0.6 * sp && h.n > 0 && h.timer <= 0 && !bl.items.some(it => it.s < 0.3)) { h.n--; h.timer = (0.8 / sp) * (0.55 + 0.9 * rnd()); bl.coming++;
-      slide([M.P.gate, M.P.outlet], (p, v) => fly(p, v, bl.from[2] + 0.06, () => { bl.coming--; bl.items.push({ s: 0.05, seed: Math.floor(rnd() * 6) }); })); }
-    for (const it of bl.items) it.s += bl.v * dt;
-    while (bl.items.length && bl.items[0].s >= bl.len) { bl.items.shift(); bl.falling++; const dir = [0, 1, 2].map(i => (bl.to[i] - bl.from[i]) / bl.len); fly(bl.to, dir.map(x => x * bl.v), F.P.hopperTop[2] - 0.4, () => { bl.falling--; fh.n++; }); }
-    // -- bucket elevator
-    const anyLoaded = Object.keys(el.loaded).length > 0, elWants = !opt.stop && (fh.n > 0 || anyLoaded) && fu.charge + fu.coming < 16;
-    el.v += clamp((elWants ? 1.1 * sp : 0) - el.v, -2 * dt, 2 * dt); const before = el.off; el.off += el.v * dt;
-    const loop = 2 * el.len, nb = Math.max(4, Math.round(loop / 0.5)); el.nb = nb;
-    for (let i = 0; i < nb; i++) { const u0 = (before + i * loop / nb) % loop, u1 = (el.off + i * loop / nb) % loop;
-      if (u1 < u0 && fh.n > 0 && !el.loaded[i]) { fh.n--; el.loaded[i] = 1; }                                   // passes the bottom: scoops one lump
-      if (u0 < el.len && u1 >= el.len && el.loaded[i]) { delete el.loaded[i]; fu.coming++; slide([el.top, F.P.hatch], () => { fu.coming--; fu.charge++; }); } }   // passes the head: tips into the chute
-    // -- furnace: heat, melt, tap
-    const hot = (fu.charge > 0 || fu.melt > 0.2) && !opt.stop ? 1 : 0; fu.heat += (hot - fu.heat) * dt / (hot ? 3.5 : 7);
-    if (fu.charge > 0 && fu.heat > 0.55 && fu.melt < 8) { const r = Math.min(fu.charge, 0.75 * sp * fu.heat * dt); fu.charge -= r; fu.melt += r; }
-    const run = dist(F.P.tapHole, F.P.spout);
-    if (fu.tap === 'closed') { if (fu.melt >= 4 && !c.moving && !c.pending && !c.moulds[0].ingot && !opt.stop) { fu.tap = 'flow'; fu.front = 0; fu.tail = 0; fu.fill = 0; } }
-    else if (fu.tap === 'flow') { fu.front += 1.5 * dt; if (fu.front >= run) { fu.front = run; fu.tap = 'fill'; } }
-    else if (fu.tap === 'fill') { const d = Math.min(1 - fu.fill, fu.melt / 4, dt * sp / 1.2) + 1e-12; fu.fill += d; fu.melt = Math.max(0, fu.melt - 4 * d); if (fu.fill >= 1 - 1e-9) { fu.fill = 1; fu.tap = 'drain'; } }
-    else if (fu.tap === 'drain') { fu.tail += 1.5 * dt; if (fu.tail >= run) { fu.tap = 'closed'; c.moulds[0].ingot = { age: 0 }; fu.fill = 0; c.pending = true; S.poured += opt.batch; } }
-    // -- mould chain: indexes one pitch; the last mould tips its ingot onto the roller table
-    const last = c.moulds[c.n - 1], entryFree = !tb.items.some(it => it.s < 0.65);
-    if (c.pending && !c.moving && (!last.ingot || entryFree)) { c.moving = true; c.t = 0; }
-    if (c.moving) { c.t += dt * sp / 0.85; c.shift = ease(c.t) * c.pitch; if (c.t >= 1) { c.moving = false; c.pending = false; c.shift = 0; const out = c.moulds.pop(); c.moulds.unshift({ ingot: null }); if (out.ingot) { const end = [c.from[0], c.from[1] + c.n * c.pitch, c.from[2] + 0.1]; fly(end, [0, 0.45, 0.15], tb.from[2] + 0.05, () => tb.items.push({ s: 0, age: out.ingot.age }), 'ingot:' + out.ingot.age.toFixed(1)); } } }
-    c.moulds.forEach(mo => { if (mo.ingot) mo.ingot.age += dt; });
-    // -- roller table: ingots queue behind each other and wait at the end stop
-    tb.items.sort((a, b) => b.s - a.s); tb.items.forEach((it, i) => { const lim = i ? tb.items[i - 1].s - 0.6 : tb.len; it.s = Math.min(lim, it.s + (opt.stop ? 0 : 0.8 * sp * dt)); it.age += dt; it.wait = it.s >= tb.len - 0.001; });
-    S.stock.forEach(it => it.age += dt);
-    crane(dt, sp); truck(dt, sp); moveMaterial(dt);
-    S.texts.forEach(t => t.t += dt); S.texts = S.texts.filter(t => t.t < 2.5);
+  function drawFurnace() {
+    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace;
+    box(F.body.min, F.body.max, C3, 0.8); const b = F.body, ry = (b.min[1] + b.max[1]) / 2; L([[b.min[0], b.min[1], F.wall], [b.min[0], ry, F.ridge], [b.min[0], b.max[1], F.wall]], C3, 0.8); L([[b.max[0], b.min[1], F.wall], [b.max[0], ry, F.ridge], [b.max[0], b.max[1], F.wall]], C3, 0.8); L([[b.min[0], ry, F.ridge], [b.max[0], ry, F.ridge]], C3, 0.8);
+    box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
+    // arch with glow that follows the furnace heat
+    const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
+    if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
+    if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
+    hopper(D.hopF, C1); trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
+    // bucket elevator: both strands, sprockets, drive
+    const rb = E.r + E.bucketOut; box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
+    L([[E.x - E.r, E.y, E.zTail], [E.x - E.r, E.y, E.zHead]], '#8ea0b3', 0.8); L([[E.x + E.r, E.y, E.zTail], [E.x + E.r, E.y, E.zHead]], '#8ea0b3', 0.8); wheel([E.x, E.y, E.zHead], E.r, -el.sprocketA, 'y', C2, 4, 1.2); wheel([E.x, E.y, E.zTail], E.r, -el.sprocketA, 'y', C2, 4, 1.2);
+    box([E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], C2, 0.8); L([[E.x, E.y, E.zHead], [E.motor[0], E.motor[1] + 0.16, E.zHead]], C2, 1.2);
+    for (let i = 0; i < E.n; i++) { const p = S.bucketPose(i), c = Math.cos(p.a), s = Math.sin(p.a), pt = (u, v) => [p.p[0] + (-u * c + v * s) * 1, p.p[1], p.p[2] + (u * s + v * c)]; L([pt(-0.05, 0.05), pt(-0.05, -0.05), pt(0.06, -0.05), pt(0.03, 0.05)], '#ffd98a', 1.1); }
+    trough('C', D.planes.C.segs[0], 0.15); seg('C', D.planes.C.segs[1], C3, 0.8);
+    const h = D.hatch, da = fu.door * 1.3; L([[h.x, h.y - 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z + 0.3], [h.x, h.y - 0.15, h.z + 0.3]], C1, 1, true); L([[h.x, h.y - 0.15, h.z + 0.3], [h.x - 0.35 * Math.sin(da), h.y - 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x - 0.35 * Math.sin(da), h.y + 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x, h.y + 0.15, h.z + 0.3]], '#7dff9a', 1.3);
+    // tap hole with stopper rod, runner with the metal that is actually in it
+    const t0 = F.tapHole, t1 = F.spout; for (const o of [-0.07, 0.07]) L([[t0[0] + o, t0[1], t0[2]], [t1[0] + o, t1[1], t1[2]]], C1, 1.2); L([[t0[0], t0[1], t0[2] + 0.02 + 0.2 * fu.stopper], [t0[0], t0[1] - 0.3, t0[2] + 0.5 + 0.2 * fu.stopper]], '#7dff9a', 1.8);
+    const n = fu.pipe.length; for (let i = 0; i < n; i++) { const q = fu.pipe[(fu.pi - 1 - i + 2 * n) % n]; if (q > 0) { const f0 = i / n, f1 = (i + 1) / n; L([[t0[0], t0[1] + (t1[1] - t0[1]) * f0, t0[2] + (t1[2] - t0[2]) * f0 + 0.01], [t0[0], t0[1] + (t1[1] - t0[1]) * f1, t0[2] + (t1[2] - t0[2]) * f1 + 0.01]], heat(1450), 2.6); } }
+    if (fu.qOut > 0) L([t1, [t1[0], t1[1], D.cast.z + 0.03]], heat(1450), 2.2);
+    for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
   }
-
-  function crane(dt, sp) {
-    const c = S.crane, tb = S.table, tr = S.truck, D = B.depot, vmax = 2.4 * sp, acc = 2.2 * sp, hv = 2.2 * sp, ha = 4;
-    const go = (x, y) => { const a = approach(c, 'x', x, vmax, acc, dt), b = approach(c, 'y', y, vmax, acc, dt); return a && b; };
-    // the load is a pendulum under the trolley: it lags when the crane accelerates and swings on when it brakes
-    const len = Math.max(0.35, c.rail - c.h);
-    for (const ax of ['x', 'y']) { const w = 'w' + ax, s = 's' + ax; c[w] += (-(GRAV / len) * c[s] - 0.25 * (c['a' + ax] || 0) / sp / len - 2.6 * c[w]) * dt; c[s] += c[w] * dt; }   // shown at a quarter of the physical swing: the crane accelerates far harder than a real one
-    const calm = Math.abs(c.sx) + Math.abs(c.sy) < 0.05 && Math.abs(c.wx) + Math.abs(c.wy) < 0.15;
-    if (c.st === 'idle') {
-      const waiting = tb.items.find(it => it.wait);
-      if (tr.st === 'waiting' && tr.load.length < 8 && S.stock.length) {   // a whole stack (up to 4 ingots) goes onto the truck at once
-        const n = Math.min(8 - tr.load.length, (S.stock.length - 1) % 4 + 1), i = S.stock.length - n; c.job = { kind: 'load', n, from: slot(i), to: [tr.stopX - 0.55 + (tr.load.length >= 4 ? 0.7 : 0), tr.y, 0.57 + (tr.load.length % 4) * 0.13], take: () => S.stock.splice(i, n), put: its => { tr.load.push(...its); tr.vd += 0.5; } }; c.st = 'toFrom'; }
-      else if (waiting && S.stock.length < S.cap && !opt.stop) { const i = S.stock.length; c.job = { kind: 'store', n: 1, from: [tb.to[0], tb.to[1], tb.to[2] + 0.07], to: slot(i), take: () => { tb.items.splice(tb.items.indexOf(waiting), 1); return [waiting]; }, put: its => S.stock.push(...its) }; c.st = 'toFrom'; }
-      else { go(D.P.tableEnd[0], D.P.tableEnd[1]); approach(c, 'h', c.up, hv, ha, dt); }
-      return;
-    }
-    const j = c.job, t = /2$|toTo/.test(c.st) ? j.to : j.from;
-    if (c.st === 'toFrom' || c.st === 'toTo') { approach(c, 'h', c.up, hv, ha, dt); if (go(t[0], t[1])) c.st = c.st === 'toFrom' ? 'settle' : 'settle2'; }
-    else if (c.st === 'settle' || c.st === 'settle2') { go(t[0], t[1]); if (calm) c.st = c.st === 'settle' ? 'lower' : 'lower2'; }
-    else if (c.st === 'lower' || c.st === 'lower2') { if (approach(c, 'h', t[2] + 0.06 + j.n * 0.13, hv, ha, dt)) { c.st = c.st === 'lower' ? 'grab' : 'release'; c.t = 0; } }
-    else if (c.st === 'grab') { c.t += dt * sp; if (c.t > 0.35) { c.load = j.take(); c.st = 'raise'; } }
-    else if (c.st === 'release') { c.t += dt * sp; if (c.t > 0.3) { j.put(c.load); c.load = null; c.st = 'raise2'; } }
-    else if (c.st === 'raise') { if (approach(c, 'h', c.up, hv, ha, dt)) c.st = 'toTo'; }
-    else if (c.st === 'raise2') { if (approach(c, 'h', c.up, hv, ha, dt)) { c.st = 'idle'; c.job = null; } }
+  function drawCaster() {
+    const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
+    for (const o of [-0.34, 0.34]) { L([[C.x + o, C.y0, C.z - 0.02], [C.x + o, C.y1, C.z - 0.02]], '#8ea0b3', 0.8); L([[C.x + o, C.y0, zc - C.r], [C.x + o, C.y1, zc - C.r]], '#8ea0b3', 0.8); wheel([C.x + o, C.y0, zc], C.r, -cs.sprocketA, 'x', C2, 5, 1.2); wheel([C.x + o, C.y1, zc], C.r, -cs.sprocketA, 'x', C2, 5, 1.2); for (const yy of [C.y0, C.y0 + 1.75, C.y1]) L([[C.x + o, yy, zc], [C.x + o, yy, 0]], C3, 0.7); }
+    box([C.motor[0] - 0.02, C.motor[1] - 0.12, C.motor[2] - 0.12], [C.motor[0] + 0.22, C.motor[1] + 0.12, C.motor[2] + 0.12], C2, 0.8);
+    for (let j = 0; j < C.n; j++) { const p = S.mouldPose(j), c = Math.cos(p.a), s = Math.sin(p.a), pt = (dx, u, v) => [C.x + dx, p.y + u * c + v * s, p.z - u * s + v * c], hx = M.lx / 2, hy = M.ly / 2;
+      for (const dx of [-hx, hx]) L([pt(dx, -hy, M.h), pt(dx, -hy * 0.8, 0), pt(dx, hy * 0.8, 0), pt(dx, hy, M.h)], '#b8c4d0', 1); L([pt(-hx, -hy * 0.8, 0), pt(hx, -hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, hy * 0.8, 0), pt(hx, hy * 0.8, 0)], '#b8c4d0', 1); L([pt(-hx, -hy, M.h), pt(hx, -hy, M.h)], '#b8c4d0', 0.7); L([pt(-hx, hy, M.h), pt(hx, hy, M.h)], '#b8c4d0', 0.7); }
+    if (cs.spray > 0.05) for (let yy = C.spray[0]; yy <= C.spray[1]; yy += 0.5) { L([[C.x - 0.4, yy, C.z + 0.55], [C.x + 0.4, yy, C.z + 0.55]], C1, 0.8); for (let k = -1; k <= 1; k++) L([[C.x + k * 0.25, yy, C.z + 0.55], [C.x + k * 0.25 + 0.04 * Math.sin(S.t * 9 + k), yy, C.z + 0.2]], 'rgba(150,210,255,' + 0.5 * cs.spray + ')', 0.6); }
+    trough('D', D.planes.D.segs[0], 0.3);
+    // roller table with driven rollers
+    const T = D.table, tb = S.table; for (const o of [-T.width / 2, T.width / 2]) { L([[T.x0 - 0.3, T.y + o, T.z - 0.02], [T.x1 + 0.3, T.y + o, T.z - 0.02]], C1, 1); for (let x = T.x0; x <= T.x1 + 0.3; x += 1.1) L([[x, T.y + o, T.z], [x, T.y + o, 0]], C3, 0.7); }
+    for (let x = T.x0 - 0.25; x <= T.x1 + 0.27; x += T.rollerPitch) { L([[x, T.y - T.width / 2, T.z - T.rollerR], [x, T.y + T.width / 2, T.z - T.rollerR]], '#8ea0b3', 1.4); const a = -tb.rollA; L([[x, T.y + T.width / 2, T.z - T.rollerR], [x + T.rollerR * Math.cos(a), T.y + T.width / 2, T.z - T.rollerR + T.rollerR * Math.sin(a)]], C2, 0.9); }
+    L([[T.x1 + 0.27, T.y - 0.17, T.z], [T.x1 + 0.27, T.y - 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z + 0.12], [T.x1 + 0.27, T.y + 0.17, T.z]], '#ff7a59', 1.4);
+    const gd = D.planes.D.segs[2]; L([[T.x0 - 0.3, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[1]], [T.x0 + 0.5, gd[0], gd[3]], [T.x0 - 0.3, gd[0], gd[3]]], C1, 0.8, true);
   }
-  function truck(dt, sp) {
-    const t = S.truck; t.vd += (-70 * t.dip - 9 * t.vd) * dt; t.dip += t.vd * dt;                       // the springs give way when an ingot is set down
-    if (t.st === 'away') { t.t -= dt * sp; if (t.t <= 0 && opt.trucks && S.stock.length >= 8) {   // a truck is called when a full load lies ready
-      t.st = 'arriving'; t.x = 1.5; t.vx = 2.6 * sp; t.load = []; } }
-    else if (t.st === 'arriving') { if (approach(t, 'x', t.stopX, 2.6 * sp, 1.5 * sp, dt)) { t.st = 'waiting'; t.w = 0; } }
-    else if (t.st === 'waiting') { t.w += dt; const cr = S.crane; if (t.load.length >= 8 && cr.st !== 'release' && cr.h > cr.up - 0.2) { t.st = 'leaving'; } }
-    else if (t.st === 'leaving') { if (approach(t, 'x', 24, 3.2 * sp, 1.1 * sp, dt)) { S.sold += t.load.length * opt.batch; S.texts.push({ t: 0, s: '+' + t.load.length * opt.batch + ' Barren verkauft' }); t.load = []; t.st = 'away'; t.t = 4; } }
+  function drawDepot(front) {
+    const Dp = D.depot, R = Dp.runway, cr = S.crane, CR = D.crane, h = Dp.hall;
+    if (!front) { box(h.min, [h.max[0], h.max[1], Dp.wall], C3, 0.7); const rx = (h.min[0] + h.max[0]) / 2; L([[h.min[0], h.min[1], Dp.wall], [rx, h.min[1], Dp.ridge], [h.max[0], h.min[1], Dp.wall]], C3, 0.7); L([[h.min[0], h.max[1], Dp.wall], [rx, h.max[1], Dp.ridge], [h.max[0], h.max[1], Dp.wall]], C3, 0.7); L([[rx, h.min[1], Dp.ridge], [rx, h.max[1], Dp.ridge]], C3, 0.7);
+      for (const s of S.store.stacks) L([[s.x - 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y - 0.14, Dp.floor], [s.x + 0.27, s.y + 0.14, Dp.floor], [s.x - 0.27, s.y + 0.14, Dp.floor]], '#2f4f6c', 0.6, true); return; }
+    for (const x of R.x) { L([[x, R.y[0], R.z], [x, R.y[1], R.z]], C1, 1.4); L([[x, R.y[1], R.z], [x, R.y[1], 0]], C1, 1); L([[x, R.y[1] - 1.8, R.z], [x, R.y[1] - 1.8, 0]], C3, 0.7); }
+    // bridge, trolley, four spread ropes, pack tongs
+    box([R.x[0] - 0.05, cr.y - 0.12, R.z], [R.x[1] + 0.05, cr.y + 0.12, R.z + 0.16], C2, 1.1); for (const x of R.x) for (const o of [-0.1, 0.1]) wheel([x, cr.y + o, R.z + 0.03], 0.045, cr.wheelA, 'x', C2, 2, 0.7);
+    box([cr.x - 0.2, cr.y - 0.16, CR.zT], [cr.x + 0.2, cr.y + 0.16, CR.zT + 0.12], C2, 1.2); wheel([cr.x, cr.y + 0.16, CR.zT + 0.06], 0.08, cr.drumA, 'x', C2, 3, 0.9);
+    const hk = cr.hook(), cl = cr.claw(); for (const [a, b] of [[-0.17, -0.12], [0.17, -0.12], [0.17, 0.12], [-0.17, 0.12]]) L([[cr.x + a, cr.y + b, CR.zT], [hk[0] + a * 0.55, hk[1] + b * 0.55, hk[2]]], cr.tension > 0.5 ? '#ffffff' : '#b9c2cc', 0.7);
+    L([[hk[0] - 0.12, hk[1], hk[2]], [hk[0] + 0.12, hk[1], hk[2]]], C2, 2); const op = D.ING.ly / 2 + 0.015 + CR.open * (1 - cr.grip);
+    for (const s of [-1, 1]) L([[hk[0], hk[1], hk[2]], [hk[0], hk[1] + s * (op + 0.04), hk[2] - 0.12], [hk[0], hk[1] + s * op, cl[2] + 0.02], [hk[0], hk[1] + s * (op - 0.045), cl[2] + 0.02]], cr.grip > 0.98 ? '#7dff9a' : C2, 1.8);
   }
-
-  // ---- drawing
-  const line = (a, b, col, w) => { const p = P(a), q = P(b); g.strokeStyle = col; g.lineWidth = w || 1; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); };
-  function boxAt(c, sx, sy, sz, col, fill) { const pts = G.corners([c[0] - sx / 2, c[1] - sy / 2, c[2]], [c[0] + sx / 2, c[1] + sy / 2, c[2] + sz]).map(P), F = ix => { g.beginPath(); ix.forEach((i, n) => n ? g.lineTo(pts[i][0], pts[i][1]) : g.moveTo(pts[i][0], pts[i][1])); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } g.strokeStyle = col; g.lineWidth = 1; g.stroke(); }; F([1, 2, 6, 5]); F([3, 2, 6, 7]); F([4, 5, 6, 7]); }
-  const heat = age => { const t = Math.exp(-age / 7); return t > 0.75 ? '#ffe9a0' : t > 0.5 ? '#ffb347' : t > 0.3 ? '#f0702a' : t > 0.16 ? '#b8482c' : '#8d97a3'; };
-  const ORE = ['#a8743f', '#8a5a34', '#b98a55', '#7b6a5a', '#9c6b3a', '#c09a6a'];
-  function lump(p, seed, big) { const q = P(p), r = (big || 1) * (6 + (seed % 3) * 1.4) * sc; g.fillStyle = ORE[seed % 6]; g.beginPath(); g.ellipse(q[0], q[1] - r * 0.6, r, r * 0.8, seed, 0, 7); g.fill(); g.strokeStyle = '#2a1c10'; g.lineWidth = 0.8; g.stroke(); }
-  function ingot(p, age) { boxAt(p, 0.25, 0.5, 0.12, '#1b2530', heat(age)); }
-  function wheel(c, R, ang) { g.strokeStyle = '#ffd24a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 32; i++) { const a = i * Math.PI / 16, q = P([c[0] + Math.cos(a) * R, c[1], c[2] + Math.sin(a) * R]); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); g.lineWidth = 1; for (let i = 0; i < 6; i++) { const a = ang + i * Math.PI / 3; line(c, [c[0] + Math.cos(a) * R, c[1], c[2] + Math.sin(a) * R], '#ffd24a', 1); } }
-
+  function drawTruck() {
+    const T = D.truck, tr = S.truck; if (tr.state === 'away') return; const z = tr.bedZ(), pz = dx => z + tr.pitch * dx, x = tr.x, y = T.y, w = T.w / 2 - 0.08;
+    fill([[x - 1.5, y - w, pz(-1.5)], [x + 0.75, y - w, pz(0.75)], [x + 0.75, y + w, pz(0.75)], [x - 1.5, y + w, pz(-1.5)]], 'rgba(60,80,100,.55)'); L([[x - 1.5, y - w, pz(-1.5)], [x + 0.75, y - w, pz(0.75)], [x + 0.75, y + w, pz(0.75)], [x - 1.5, y + w, pz(-1.5)]], '#cfd8e3', 1.2, true);
+    box([x + 0.8, y - w, pz(0.8) - 0.15], [x + 1.5, y + w, pz(1.2) + 0.75], '#cfd8e3', 1.1, 'rgba(40,60,80,.6)');
+    for (const a of T.axles) for (const o of [-w, w]) { wheel([x + a, y + o, T.wheelR], T.wheelR, tr.wheelA, 'y', '#e8e2d0', 4, 1.3); L([[x + a, y + o, T.wheelR], [x + a, y + o, pz(a) - 0.02]], C2, 1.2); }
+    if (tr.brakeLight) for (const o of [-w, w]) disc([x - 1.5, y + o, pz(-1.5) - 0.06], 0.035, '#ff3b30'); if (S.env.dark > 0.5) disc([x + 1.5, y + w, pz(1.5) + 0.1], 0.04, '#fff6c0');
+  }
+  function overlays() {
+    for (const k in D.planes) for (const s of D.planes[k].segs) seg(k, s, CD, 1.6);
+    for (const h of [D.hopM, D.hopF]) { const o = h.open; L([[o.x[0], o.y[0], o.z], [o.x[1], o.y[0], o.z], [o.x[1], o.y[1], o.z], [o.x[0], o.y[1], o.z]], '#39ff88', 1.6, true); h.slots.forEach(s => disc(s, 0.015, '#39ff88')); }
+    const B = D.belt; L([S.beltPoint(0, 0), S.beltPoint(B.len, 0)], '#39ff88', 1.2); const H = D.hoist; L([[H.cage.x, D.YA, H.cage.zBottom], [H.cage.x, D.YA, H.cage.zBank]], '#39ff88', 0.8);
+    for (const r of [H.rope1, H.rope2]) for (const p of r) disc([p[0], r === H.rope1 ? D.YA : H.counter.y, p[1]], 0.02, CD);
+    const c = S.crane.claw(); disc(c, 0.02, CD); for (const s of S.store.stacks) disc([s.x, s.y, D.depot.floor], 0.015, '#39ff88'); disc([D.table.x1, D.table.y, D.table.z], 0.02, '#39ff88');
+    for (const it of S.items) { const q = P(it.p), e = P([it.p[0] + it.v[0] * 0.15, it.p[1] + it.v[1] * 0.15, it.p[2] + it.v[2] * 0.15]); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(e[0], e[1]); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); if (it.owner === 'flight') { g.beginPath(); g.arc(q[0], q[1], (it.cr || it.r) * 62 * sc, 0, TAU); g.strokeStyle = CD; g.stroke(); } }
+    for (const m of marks) { const q = P(m.p); g.strokeStyle = m.c; g.lineWidth = 1.5; g.beginPath(); g.moveTo(q[0] - 6, q[1] - 6); g.lineTo(q[0] + 6, q[1] + 6); g.moveTo(q[0] + 6, q[1] - 6); g.lineTo(q[0] - 6, q[1] + 6); g.stroke(); }
+    const nf = Object.values(W.count).reduce((a, b) => a + b, 0); g.fillStyle = nf ? '#ff6b6b' : '#7dff9a'; g.font = 12 * Math.max(1, CW / 500) + 'px system-ui'; g.fillText('Prüfer: ' + (nf ? nf + ' Fehler – ' + W.fails[0].check : 'keine Fehler') + '   Schritt ' + S.n, 8, CH - 8);
+  }
   function draw() {
-    const M = B.mine, F = B.furnace, D = B.depot, m = S.mine, bl = S.belt, el = S.el, fu = S.fur, c = S.cast, tb = S.table, cr = S.crane, tr = S.truck, L = G.LAYOUT.lines;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d2238'; g.fillRect(0, 0, W, H);
-    g.globalAlpha = 0.22; for (let i = 0; i <= 19; i++) line([i, 0, 0], [i, 13, 0], '#7fb2e0'); for (let i = 0; i <= 13; i++) line([0, i, 0], [19, i, 0], '#7fb2e0'); g.globalAlpha = 1;
-    line([0, L.road.y - 0.5, 0], [19, L.road.y - 0.5, 0], '#5d7f9f'); line([0, L.road.y + 0.5, 0], [19, L.road.y + 0.5, 0], '#5d7f9f');
-    g.globalAlpha = 0.75; lines.forEach(l => line(l[0], l[1], l[2], 1.2)); g.globalAlpha = 1;
-    // mine: ropes, wheels, counterweight, cage, tub
-    const sh = M.P.sheave1, sh2 = M.P.sheave2, R = M.ports.sheave1.radius, drum = M.P.drum, bounce = 0.03 * Math.exp(-7 * m.bounce) * Math.sin(26 * m.bounce), cz = m.z + bounce, ang = (m.z + 1.2) / R;
-    const cage = M.P.bank.slice(); cage[2] = cz; const cw = [cage[0], sh2[1], M.P.bank[2] - (m.z + 1.2) - 0.2];
-    line([sh[0] + R, sh[1], sh[2]], [cage[0], cage[1], Math.max(0, cz + 0.9)], '#e8eef5', 1.2); line([sh2[0] + R, sh2[1], sh2[2]], [cw[0], cw[1], Math.max(0, cw[2] + 0.4)], '#e8eef5', 1.2);
-    line([sh[0], sh[1], sh[2] + R], drum, '#e8eef5', 1.2); line([sh2[0], sh2[1], sh2[2] + R], drum, '#e8eef5', 1.2);
-    wheel(sh2, R, -ang); wheel(sh, R, ang);
-    if (cw[2] > -0.35) boxAt(cw, 0.3, 0.2, 0.4, '#9fb4c8', '#31485e');
-    if (cz > -0.85) { g.save(); const cut = P([0, 0, 0])[1]; boxAt(cage, 0.6, 0.6, 0.9, '#ffffff'); g.restore(); }
-    const tubP = [lerp(cage[0], M.P.tippler[0], m.tub), cage[1], (m.tub > 0 ? M.P.bank[2] : cz) + 0.05];
-    if (cz > -0.85) { g.save(); const q = P(M.P.tippler); if (m.tip > 0) { g.translate(q[0], q[1]); g.rotate(m.tip * Math.PI / 180 * 0.55); g.translate(-q[0], -q[1]); } boxAt(tubP, 0.45, 0.3, 0.3, '#ffd9a8', m.loaded ? '#7a5632' : null); g.restore(); }
-    // hopper content, gate, belt
-    for (let i = 0; i < S.hopper.n; i++) lump([M.P.hopperTop[0] - 0.25 + (i % 4) * 0.17, M.P.hopperTop[1] - 0.1 + (i % 2) * 0.2, M.P.hopperTop[2] - 0.55 + Math.floor(i / 4) * 0.13], i);
-    line(M.P.gate, [M.P.gate[0] + 0.2 * (1 - S.hopper.gate), M.P.gate[1], M.P.gate[2] - 0.02], '#ff6b6b', 3);
-    for (const dy of [-0.25, 0.25]) line([bl.from[0], bl.from[1] + dy, bl.from[2]], [bl.to[0], bl.to[1] + dy, bl.to[2]], '#c9d6e2', 1.5);
-    for (let s = bl.off % 0.25; s < bl.len; s += 0.25) { const p = mix(bl.from, bl.to, s / bl.len); line([p[0], p[1] - 0.25, p[2]], [p[0], p[1] + 0.25, p[2]], '#5f7d99', 1); }
-    for (const x of [0.15, 0.5, 0.85]) { const p = mix(bl.from, bl.to, x); line(p, [p[0], p[1], 0], '#5f7d99', 1.5); }
-    bl.items.forEach(it => lump(mix(bl.from, bl.to, it.s / bl.len), it.seed));
-    // furnace: charging hopper, elevator, fire, runner
-    for (let i = 0; i < S.fh.n; i++) lump([F.P.hopperTop[0] - 0.2 + (i % 3) * 0.2, F.P.hopperTop[1] - 0.1 + (i % 2) * 0.2, F.P.hopperTop[2] - 0.45 + Math.floor(i / 3) * 0.12], i + 3);
-    const loop = 2 * el.len; for (let i = 0; i < (el.nb || 0); i++) { const u = (el.off + i * loop / el.nb) % loop, up = u < el.len, z = el.bottom[2] + (up ? u : loop - u), p = [el.bottom[0] + (up ? 0.07 : -0.07), el.bottom[1], z]; boxAt(p, 0.14, 0.14, 0.1, '#c9d6e2', el.loaded[i] && up ? '#8a5a34' : null); }
-    const fire = P(F.P.fire), fr = (60 + 16 * Math.sin(S.t * 9) * fu.heat) * sc * (0.3 + fu.heat); const grd = g.createRadialGradient(fire[0], fire[1], 1, fire[0], fire[1], fr); grd.addColorStop(0, `rgba(255,220,120,${0.85 * fu.heat})`); grd.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = grd; g.beginPath(); g.arc(fire[0], fire[1], fr, 0, 7); g.fill();
-    const st = F.P.stackTop; g.strokeStyle = `rgba(200,210,220,${0.15 + 0.5 * fu.heat})`; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 26; i++) { const q = P([st[0] + i * 0.035, st[1] - i * 0.02, st[2] + i * 0.09]); g.lineTo(q[0] + Math.sin(S.t * 1.7 + i * 0.5) * i * 1.1 * sc, q[1]); } g.stroke();
-    const run = dist(F.P.tapHole, F.P.spout); if (fu.tap !== 'closed') line(mix(F.P.tapHole, F.P.spout, fu.tail / run), mix(F.P.tapHole, F.P.spout, fu.front / run), '#ffcf5a', 4);
-    if (fu.tap === 'fill' || fu.tap === 'drain' && fu.tail < run) line(F.P.spout, [c.from[0], c.from[1], c.from[2] + 0.1], '#ffcf5a', 3);
-    // mould chain and roller table
-    const cEnd = [c.from[0], c.from[1] + c.n * c.pitch, c.from[2]]; for (const dx of [-0.2, 0.2]) line([c.from[0] + dx, c.from[1] - 0.2, c.from[2]], [cEnd[0] + dx, cEnd[1], cEnd[2]], '#c9d6e2', 1.5);
-    c.moulds.forEach((mo, i) => { const p = [c.from[0], c.from[1] + i * c.pitch + c.shift, c.from[2]]; boxAt(p, 0.3, 0.42, 0.1, '#ffb38a'); if (i === 0 && fu.fill > 0 && !mo.ingot) boxAt([p[0], p[1], p[2] + 0.02], 0.22, 0.34, 0.1 * fu.fill, '#1b2530', '#ffe9a0'); if (mo.ingot) boxAt([p[0], p[1], p[2] + 0.02], 0.22, 0.34, 0.1, '#1b2530', heat(mo.ingot.age)); });
-    for (const dy of [-0.3, 0.3]) line([tb.from[0], tb.from[1] + dy, tb.from[2]], [tb.to[0] + 0.3, tb.to[1] + dy, tb.to[2]], '#c9d6e2', 1.5);
-    for (let x = 0; x <= tb.len + 0.2; x += 0.3) { const p = [tb.from[0] + x, tb.from[1], tb.from[2]]; line([p[0], p[1] - 0.3, p[2]], [p[0], p[1] + 0.3, p[2]], '#5f7d99', 1); }
-    line([tb.to[0] + 0.3, tb.to[1] - 0.3, tb.to[2]], [tb.to[0] + 0.3, tb.to[1] + 0.3, tb.to[2] + 0.2], '#ff6b6b', 3);
-    tb.items.forEach(it => ingot([tb.from[0] + it.s, tb.from[1], tb.from[2] + 0.05], it.age));
-    S.stock.forEach((it, i) => ingot(slot(i), it.age));
-    // truck
-    if (tr.st !== 'away') { const b = [tr.x, tr.y, 0.25 - tr.dip * 0.2]; boxAt([b[0] - 0.3, b[1], b[2]], 2.2, 1.0, 0.3, '#9fe6c0'); boxAt([b[0] + 1.15, b[1], b[2]], 0.7, 1.0, 0.95, '#9fe6c0'); for (const wx of [-1.0, 0.2, 1.2]) { const q = P([b[0] + wx, b[1] + 0.5, 0.18]); g.strokeStyle = '#9fe6c0'; g.beginPath(); g.ellipse(q[0], q[1], 9 * sc, 11 * sc, 0, 0, 7); g.stroke(); }
-      tr.load.forEach((it, i) => ingot([tr.x - 0.55 + (i >= 4 ? 0.7 : 0), tr.y, 0.57 + (i % 4) * 0.13 - tr.dip * 0.2], it.age)); }
-    // crane
-    const x0 = D.w([0.75, 0, 0])[0], x1 = D.w([4.25, 0, 0])[0]; line([x0, cr.y, cr.rail], [x1, cr.y, cr.rail], '#ffe27a', 3); boxAt([cr.x, cr.y, cr.rail], 0.3, 0.3, 0.12, '#ffe27a', '#6a5a1c');
-    const len = cr.rail - cr.h, hook = [cr.x + len * cr.sx, cr.y + len * cr.sy, cr.h]; line([cr.x, cr.y, cr.rail], hook, '#e8eef5', 1.2); boxAt([hook[0], hook[1], hook[2] - 0.06], 0.2, 0.3, 0.06, '#ffe27a', '#6a5a1c'); if (cr.load) cr.load.forEach((it, i) => ingot([hook[0], hook[1], hook[2] - 0.06 - (cr.load.length - i) * 0.13], it.age));
-    // material in the air and on chutes
-    S.slide.concat(S.fly).forEach(mv => { const p = mv.pos || mv.p; if (!p) return; if (mv.kind.startsWith('ingot')) ingot(p, +mv.kind.split(':')[1]); else lump(p, mv.seed); });
-    S.texts.forEach(t => { const q = P([tr.stopX + 3, tr.y, 1.5 + t.t * 0.6]); g.globalAlpha = 1 - t.t / 2.5; g.fillStyle = '#9fe6c0'; g.font = `bold ${Math.round(34 * sc)}px system-ui`; g.fillText(t.s, q[0], q[1]); g.globalAlpha = 1; });
-    g.fillStyle = '#dbe9f7'; g.font = `${Math.max(11, Math.round(26 * sc))}px system-ui`; [['Bergwerk', M.w([0.2, 4.3, 0])], ['Ofen', F.w([3, 5.2, 0])], ['Lager', D.w([5.2, 3, 0])]].forEach(t => { const q = P(t[1]); g.fillText(t[0], q[0], q[1]); });
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d2238'; g.fillRect(0, 0, CW, CH); g.lineJoin = g.lineCap = 'round';
+    // ground: road and plots
+    const T = D.truck; fill([[-3, T.y - 0.65, 0], [23, T.y - 0.65, 0], [23, T.y + 0.65, 0], [-3, T.y + 0.65, 0]], '#12283f'); L([[-3, T.y, 0], [23, T.y, 0]], '#24425f', 0.6);
+    drawDepot(false); drawMine(); drawFurnace(); drawBelt(); drawCaster();
+    const items = S.items.slice().sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01));
+    drawTruck(); for (const it of items) { if (it.kind === 'ore') { if (it.p[2] > -0.05) lump(it); } else if (it.f > 0.02) ingot(it); }
+    drawDepot(true);
+    for (const p of parts) { const q = P(p.p); g.globalAlpha = Math.max(0, p.life / p.max) * p.a; g.beginPath(); g.arc(q[0], q[1], p.r * 62 * sc, 0, TAU); g.fillStyle = p.c; g.fill(); } g.globalAlpha = 1;
+    if (ui.diag) overlays();
   }
-  function status() {
-    const m = S.mine, bl = S.belt, fu = S.fur, c = S.cast, cr = S.crane, tr = S.truck, sp = opt.speed;
-    const mine = m.st === 'load' && opt.stop ? 'Leerlauf' : m.st === 'waitTip' ? (opt.stop ? 'Gestoppt' : 'Gestaut: Trichter voll') : { load: 'Korb wird beladen', up: 'Korb fährt hoch', dock: 'Korb hält an', tubOut: 'Wagen rollt aus', tip: 'Wagen kippt', tipBack: 'Wagen richtet sich auf', tubIn: 'Wagen rollt zurück', down: 'Korb fährt ab' }[m.st];
-    const belt = bl.v < 0.02 ? (opt.stop ? 'Steht' : 'Gestaut: Ofentrichter voll') : bl.v < 0.85 * 0.9 * sp ? (opt.stop ? 'Läuft aus' : 'Läuft an') : 'Läuft';
-    const fur = fu.tap !== 'closed' ? { flow: 'Abstich: Metall läuft', fill: 'Form wird gefüllt', drain: 'Rinne läuft leer' }[fu.tap] : c.pending && !c.moving ? 'Gestaut: Rollgang voll' : fu.heat < 0.15 ? 'Kalt' : fu.heat < 0.55 ? 'Heizt auf' : fu.melt >= 4 ? 'Wartet auf freie Form' : 'Schmilzt';
-    const crane = cr.st === 'idle' ? (S.stock.length >= S.cap ? 'Gestaut: Lager voll' : 'Wartet') : (cr.job.kind === 'load' ? 'Belädt Lkw: ' : 'Lagert ein: ') + { toFrom: 'fährt hin', settle: 'pendelt aus', lower: 'senkt ab', grab: 'greift', raise: 'hebt', toTo: 'fährt', settle2: 'pendelt aus', lower2: 'senkt ab', release: 'setzt ab', raise2: 'hebt' }[cr.st];
-    const truck = { away: opt.trucks ? 'Unterwegs' : 'Kommt nicht', arriving: 'Fährt vor', waiting: 'Wird beladen ' + tr.load.length + '/8', leaving: 'Fährt ab' }[tr.st];
-    $('status').innerHTML = `<span><b>Bergwerk</b> ${mine}</span><span><b>Band</b> ${belt}</span><span><b>Ofen</b> ${fur}</span><span><b>Kran</b> ${crane}</span><span><b>Lkw</b> ${truck}</span><span><b>Lager</b> ${S.stock.length}/${S.cap} · verkauft ${S.sold}</span>` + (opt.batch > 1 ? `<span style="grid-column:1/3">1 gezeigtes Stück = ${opt.batch} echte Stücke (Darstellung in Gruppen)</span>` : '');
+  // ---------- particles (view only): all drift with the one shared wind of the environment
+  function spawn(p, c, r, life, v, a) { if (parts.length < 160) parts.push({ p: p.slice(), v: v || [0, 0, 0.2], c, r, life, max: life, a: a || 0.5 }); }
+  function effects(dt) {
+    const e = S.env, wx = Math.cos(e.wind.dir) * (e.wind.speed + e.wind.gust), wy = Math.sin(e.wind.dir) * (e.wind.speed + e.wind.gust), fu = S.fur;
+    for (const ev of S.ev) { if (ev.type === 'impact' && ev.j > 1.2) for (let i = 0; i < 3; i++) spawn(ev.p, '#b9a58c', 0.03 + 0.02 * i, 0.7, [0.2 * (i - 1), 0, 0.25], 0.5); if (ui.diag && (ev.type === 'contact' || ev.type === 'supportContact' || ev.type === 'bucketPick')) { marks.push({ p: ev.claw || ev.bucket || S.crane.claw(), c: ev.type === 'contact' ? '#39ff88' : '#ffe14d', t: S.t }); if (marks.length > 12) marks.shift(); } }
+    if (fu.heat > 0.15 && Math.random() < dt * 5 * fu.heat) spawn(D.fur.stackTop, '#9aa7b3', 0.1, 3.2, [0, 0, 0.55], 0.35);
+    if (fu.spark > 0 && Math.random() < dt * 40) spawn([D.fur.spout[0], D.fur.spout[1], D.cast.z + 0.08], '#ffd27a', 0.012, 0.35, [(Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, 0.9], 0.95);
+    if (S.cast_.spray > 0.3 && Math.random() < dt * 6) spawn([D.cast.x, D.cast.spray[0] + Math.random() * 2, D.cast.z + 0.1], '#dfeaf5', 0.07, 1.4, [0, 0, 0.5], 0.3);
+    for (const p of parts) { const light = p.r > 0.02; if (light) { p.v[0] += (wx - p.v[0]) * dt * 1.2; p.v[1] += (wy - p.v[1]) * dt * 1.2; p.r += dt * 0.05; } else p.v[2] -= 4.9 * dt; p.p[0] += p.v[0] * dt; p.p[1] += p.v[1] * dt; p.p[2] += p.v[2] * dt; p.life -= dt; }
+    parts = parts.filter(p => p.life > 0);
   }
-  function size() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2.5); if (r.width < 2 || r.height < 2) return; W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d);
-    // fit the factory (not the whole grid) into the canvas
-    const top = B.mine.envelope.max[2], pts = [[1.2, 6.4, 0], [17.3, 4.3, 0], [3.1, 4.5, top], [10, 2.9, B.furnace.envelope.max[2]], [17.3, 11.4, 0], [9, 11.6, 0]]; sc = 1; ox = 0; oy = 0; const q = pts.map(P), xs = q.map(v => v[0]), ys = q.map(v => v[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); sc = Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 60)); ox = W / 2 - (x0 + x1) / 2 * sc; oy = H / 2 - (y0 + y1) / 2 * sc; draw(); }
-  let last = 0, acc = 0, lastStatus = 0;
-  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now; if (playing) { acc += dt; let n = 0; while (acc >= 1 / 120 && n++ < 24) { step(1 / 120); acc -= 1 / 120; } } draw(); if (now - lastStatus > 200) { lastStatus = now; status(); } }
-  function buttons(id, list, cur, fn) { const el = $(id); el.innerHTML = ''; list.forEach((t, i) => { const b = document.createElement('button'); b.textContent = t; b.className = i === cur() ? 'on' : ''; b.onclick = () => { fn(i); buttons(id, list, cur, fn); }; el.appendChild(b); }); }
-  let spd = 1;
-  buttons('stages', G.STAGES.map(s => 'Stufe ' + s.level), () => k, i => { k = i; setup(); size(); });
-  buttons('speeds', SPEEDS.map(s => s[0]), () => spd, i => { spd = i; opt.speed = SPEEDS[i][1]; opt.batch = SPEEDS[i][2]; });
-  $('stop').onclick = e => { opt.stop = !opt.stop; e.target.className = opt.stop ? 'on' : ''; e.target.textContent = opt.stop ? 'Produktion starten' : 'Produktion stoppen'; };
-  $('truck').onclick = e => { opt.trucks = !opt.trucks; e.target.className = opt.trucks ? '' : 'on'; e.target.textContent = opt.trucks ? 'Lkw kommt' : 'Kein Lkw'; };
-  $('fill').onclick = () => { if (S.stock.length >= S.cap) S.stock = []; else while (S.stock.length < S.cap) S.stock.push({ age: 99 }); $('fill').textContent = S.stock.length ? 'Lager leeren' : 'Lager füllen'; };
-  if (!playing) { $('play').hidden = false; $('play').onclick = () => { playing = true; $('play').hidden = true; }; }
-  // Everything that exists, counted in ore lumps (1 ingot = 4 lumps). Constant apart from what the mine brings up: proof that nothing appears or vanishes.
-  function mass() { const ing = S.cast.moulds.filter(m => m.ingot).length + S.table.items.length + S.stock.length + S.truck.load.length + (S.crane.load ? S.crane.load.length : 0) + S.fly.filter(f => f.kind.startsWith('ingot')).length + S.sold / opt.batch;
-    return S.hopper.n + S.hopper.coming + S.belt.coming + S.belt.falling + S.belt.items.length + S.fh.n + Object.keys(S.el.loaded).length + S.fur.coming + S.fur.charge + S.fur.melt + 4 * S.fur.fill * (S.fur.tap === 'fill' || S.fur.tap === 'drain' ? 1 : 0) + 4 * ing - S.made / opt.batch; }
-  window.EFMech = { get S() { return S; }, opt, step, mass, setup: i => { k = i; setup(); } };
-  setup(); addEventListener('resize', size); if (window.ResizeObserver) new ResizeObserver(size).observe(cv); size(); requestAnimationFrame(frame);
+  const DE = { below: 'Korb wird unter Tage beladen', up: 'Korb fährt auf', kepsIn: 'Aufsetzklinken fahren ein', seat: 'Korb setzt auf', wait: 'wartet: Bunker voll', ramOut: 'Wagen wird ausgeschoben', tip: 'Wagen kippt', tipBack: 'Kipper senkt ab', ramBack: 'Wagen zurück in den Korb', unseat: 'Korb hebt ab', kepsOut: 'Klinken fahren aus', down: 'Korb fährt ab',
+    idle: 'wartet', toSrc: 'fährt zur Aufnahme', settleSrc: 'pendelt aus', lowerSrc: 'senkt die Zange', contact: 'Kontakt prüfen', grip: 'Zange schließt', tension: 'Seil spannt', lift: 'hebt an', toDst: 'fährt mit Last', settleDst: 'Last pendelt aus', lowerDst: 'setzt ab', transfer: 'Gewicht geht auf die Unterlage', open: 'Zange öffnet', retract: 'Zange fährt hoch', abort: 'bricht ab',
+    away: 'nicht da', in: 'fährt vor', stand: 'wird beladen', out: 'fährt ab', gone: 'verkauft' };
+  function status() { const m = S.mine, fu = S.fur, cr = S.crane, hot = S.items.filter(i => i.kind === 'ingot').reduce((a, i) => Math.max(a, i.T), 0);
+    $('status').innerHTML = '<span><b>Mine:</b> ' + DE[m.ph] + '</span><span><b>Band:</b> ' + (S.belt.v * 2).toFixed(1) + ' m/s · Bunker ' + S.hop.M.list.length + '/' + D.hopM.cap + '</span><span><b>Ofen:</b> ' + Math.round(fu.heat * 100) + ' % Hitze · Schmelze ' + fu.melt.toFixed(1) + (fu.stopper > 0.5 ? ' · Abstich' : '') + '</span><span><b>Guss:</b> ' + S.cast + ' Barren · heißester ' + Math.round(hot) + ' °C</span><span><b>Kran:</b> ' + DE[cr.ph] + '</span><span><b>Lager:</b> ' + S.stock() + '/64 · Lkw ' + DE[S.truck.state] + ' · verkauft ' + S.sold * D.batch[ui.speed] + '</span>'; }
+  function frame(dt) { if (!ui.paused) { acc += Math.min(dt, 0.1) * ui.slow; let k = 0; while (acc >= S.DT && k < 40) { S.step(); W.check(); effects(S.DT); acc -= S.DT; k++; } } draw(); status(); }
+  function loop(t) { const dt = last ? (t - last) / 1000 : 0; last = t; frame(dt); requestAnimationFrame(loop); }
+  // ---------- controls
+  function group(id, list, get, set) { const el = $(id); list.forEach(([label, val]) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { set(val); refresh(); }; b._v = val; el.appendChild(b); }); el._get = get; }
+  function refresh() { for (const id of ['views', 'slow', 'speeds', 'stages']) for (const b of $(id).children) b.classList.toggle('on', b._v === $(id)._get()); $('stop').classList.toggle('on', ui.stop); $('stop').textContent = ui.stop ? 'Weiter' : 'Not-Halt'; $('truck').textContent = ui.trucks ? 'Lkw kommt' : 'Kein Lkw'; $('truck').classList.toggle('on', !ui.trucks); $('ore').textContent = ui.ore ? 'Erz kommt' : 'Kein Erz'; $('ore').classList.toggle('on', !ui.ore); $('diag').classList.toggle('on', ui.diag); }
+  group('views', Object.keys(VIEWS).map(k => [VIEWS[k][0], k]), () => ui.view, v => { ui.view = v; fit(); });
+  group('slow', [['Pause', 0], ['1 Schritt', -1], ['1/10', 0.1], ['1/4', 0.25], ['Echtzeit', 1]], () => ui.paused ? 0 : ui.slow, v => { if (v === -1) { ui.paused = true; S.step(); W.check(); effects(S.DT); } else if (v === 0) ui.paused = true; else { ui.paused = false; ui.slow = v; } });
+  group('speeds', [['Langsam', 0], ['Normal', 1], ['Schnell ×2', 2], ['Extrem ×10', 3]], () => ui.speed, v => { ui.speed = v; S.opt.speed = v; });
+  group('stages', [1, 20, 40, 60, 80].map((l, i) => ['Stufe ' + l, i]), () => ui.stage, v => { ui.stage = v; setup(); });
+  $('stop').onclick = () => { ui.stop = !ui.stop; S.opt.stop = ui.stop; refresh(); }; $('truck').onclick = () => { ui.trucks = !ui.trucks; S.opt.trucks = ui.trucks; refresh(); }; $('ore').onclick = () => { ui.ore = !ui.ore; S.opt.ore = ui.ore; refresh(); }; $('diag').onclick = () => { ui.diag = !ui.diag; refresh(); };
+  new ResizeObserver(resize).observe(cv); resize(); setup(); refresh(); if (hash.warm) { for (let i = 0; i < +hash.warm * 120; i++) { S.step(); W.check(); } } if (hash.manual) frame(0); else requestAnimationFrame(loop);
 })();
 </script></body></html>

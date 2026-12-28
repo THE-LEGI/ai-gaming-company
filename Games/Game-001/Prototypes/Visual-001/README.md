@@ -29,6 +29,23 @@ the eye hides the controls (observation mode), a tap on the picture brings them 
 ## Visual Prototype 003 – technical foundation (2026-12-28)
 
 Report: [docs/PROTOTYPE-003.md](docs/PROTOTYPE-003.md). Handover for ChatGPT: [dist/EndlessFactory-Visual-003-Handover.zip](dist/EndlessFactory-Visual-003-Handover.zip)
+
+## Visual Prototype 004 – mechanical realism, physics, 3D foundation
+
+Prototype only; the published game is untouched. The whole production chain runs as one mechanical simulation
+(`tools/handover/mech/`): every lump of ore and every ingot is one tracked object, hand-overs keep position and velocity,
+independent monitors check each step. The level-40 mine exists as a script-built 3D model with all render passes
+(`handover/3d/mine_s3/`). The painted scene is unchanged; the new mechanics are shown as an interactive blueprint
+(menu → "Mechanik als Bauplan ansehen", or `handover/mechanism-preview.html`).
+
+    node tests/physics.check.js --report     # 34 scenario checks, writes handover/PHYSICS_VALIDATION.md
+    node tests/mechanism.check.js            # browser check of the preview (needs Playwright)
+    node tools/handover/build.js             # GEOMETRY.json, manifest, templates, preview page
+    python tools/blender/mine_s3.py handover/3d/mine_s3/design.json handover/3d/mine_s3 64 && python3 tools/blender/post_mine.py handover/3d/mine_s3
+    node tools/build.js && node tools/handover/pack.js
+
+Report: [docs/PROTOTYPE-004.md](docs/PROTOTYPE-004.md). Handover for ChatGPT: [dist/EndlessFactory-Visual-004-Handover.zip](dist/EndlessFactory-Visual-004-Handover.zip).
+Open problems: [handover/KNOWN_ISSUES.md](handover/KNOWN_ISSUES.md). Not tested on a phone.
 (contents also in [handover/](handover/), start with `handover/README_FIRST.md`).
 
 * Empty ("black") frames after a change of canvas size: cause found, fixed and covered by a test.

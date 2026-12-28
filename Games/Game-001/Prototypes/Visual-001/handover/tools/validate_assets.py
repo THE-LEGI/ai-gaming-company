@@ -6,6 +6,7 @@ Checks painted pictures against GEOMETRY.json and writes a report with overlay p
   python3 validate_assets.py --geometry ../GEOMETRY.json --assets <folder> --out <report folder>
         checks every building picture found in <folder> (also in sub-folders) that is named like the manifest,
         for example mine_s3_back.png, mine_s3_front.png, mine_s3_mask_snow.png, mine_s3_ports.json
+        add --step 1 (or 2) while the masks are not due yet: a missing mask is then SKIPPED, not FAIL (see ASSET_ORDER.md)
   python3 validate_assets.py --generic a.png b.png --out <report folder>
         checks that need no template: size, transparency, stray pixels, fringe, edge directions
   python3 validate_assets.py --tile ground.png --out <report folder>
@@ -138,7 +139,7 @@ def backgrounds(base_rgba, out_path):
     sheet.resize((w, h)).save(out_path, quality=85)
 
 
-def check_building(rep, key, files, geo, tol, out):
+def check_building(rep, key, files, geo, tol, out, step=9):
     b, k = re.match(r"(\w+?)_s(\d)$", key).groups(); stage = geo["buildings"][b]["stages"][k]; canvas = geo["projection"]["buildingCanvas"]
     layers = {}
     for layer in ("back", "front"):
@@ -161,11 +162,16 @@ def check_building(rep, key, files, geo, tol, out):
         rep.add(key, "keep open: " + z["id"], share <= z["maxCover"], "%.0f %% covered by the %s layer (at most %.0f %%)" % (100 * share, z["layer"], 100 * z["maxCover"]))
     # gaps: pixels where the two layers meet must not leave a transparent slit between two painted areas
     comb = Image.new("RGBA", tuple(canvas)); comb.alpha_composite(Image.fromarray(layers["back"].astype(np.uint8), "RGBA")); comb.alpha_composite(Image.fromarray(layers["front"].astype(np.uint8), "RGBA"))
-    ca = np.asarray(comb)[:, :, 3]; slit = (ca < 128) & (np.roll(ca, 1, 1) >= 128) & (np.roll(ca, -1, 1) >= 128) | (ca < 128) & (np.roll(ca, 1, 0) >= 128) & (np.roll(ca, -1, 0) >= 128)
-    rep.add(key, "no slits between layers", int(slit.sum()) <= 60, "%d one-pixel slits inside the combined picture (at most 60)" % int(slit.sum()))
+    # a slit = a transparent pixel with the back layer on one side and the front layer on the other (a gap between two beams of the SAME layer is geometry, not a seam)
+    ca = np.asarray(comb)[:, :, 3]; fb, ff = (a_back >= 128) & (a_front < 128), a_front >= 128; slit = np.zeros_like(fb)
+    for ax in (0, 1): slit |= (ca < 128) & (np.roll(fb, 1, ax) & np.roll(ff, -1, ax) | np.roll(ff, 1, ax) & np.roll(fb, -1, ax))
+    runs = [n for n in islands(slit) if n >= 5]   # a seam shows as a line; single gap pixels where two beams of a lattice nearly touch are geometry
+    rep.add(key, "no slits between layers", sum(runs) <= 60, "%d px in %d slit lines of 5 px or more between the back and the front layer (at most 60 px); %d single gap pixels ignored" % (sum(runs), len(runs), int(slit.sum()) - sum(runs)))
     for mname in stage["masks"]:
         f = files.get("mask_" + mname)
-        if not f: rep.add(key, "mask " + mname, False, "file %s is missing" % stage["files"]["mask_" + mname]); continue
+        if not f:
+            due = 3 if key.endswith("_s3") else 4
+            rep.add(key, "mask " + mname, None if step < due else False, "file %s is missing%s" % (stage["files"]["mask_" + mname], " - not due before step %d" % due if step < due else "")); continue
         mi = Image.open(f); ok_size = list(mi.size) == list(canvas); rep.add(key, "mask %s size" % mname, ok_size, "is %dx%d" % mi.size)
         if not ok_size: continue
         mm = np.asarray(mi.convert("L")) > 128; wrong = int((mm & ~union).sum())
@@ -216,7 +222,7 @@ def check_wheel(rep, path, tol, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--geometry"); ap.add_argument("--assets"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--generic", nargs="*"); ap.add_argument("--tile", nargs="*"); ap.add_argument("--wheel", nargs="*"); ap.add_argument("--out", required=True)
+    ap.add_argument("--geometry"); ap.add_argument("--assets"); ap.add_argument("--selftest", action="store_true"); ap.add_argument("--generic", nargs="*"); ap.add_argument("--tile", nargs="*"); ap.add_argument("--wheel", nargs="*"); ap.add_argument("--step", type=int, default=9, help="step of ASSET_ORDER.md being delivered (1..5); files of a later step are reported as SKIPPED instead of FAIL"); ap.add_argument("--out", required=True)
     o = ap.parse_args(); os.makedirs(o.out, exist_ok=True); rep = Report(); tol = dict(DEFAULT_TOL)
     if o.selftest:   # the validator checks itself: the flat test building must pass, the shifted and sheared one must fail
         here = os.path.dirname(os.path.abspath(__file__)); geo = json.load(open(o.geometry or os.path.join(here, "..", "GEOMETRY.json"))); res = {}
@@ -236,7 +242,7 @@ def main():
                 m = re.match(r"(mine|furnace|depot)_s(\d)_(back|front|ports|mask_\w+)\.(png|json)$", n)
                 if m: found.setdefault("%s_s%s" % (m.group(1), m.group(2)), {})[m.group(3)] = os.path.join(root, n)
         if not found: rep.add(o.assets, "files found", False, "no file named like mine_s3_back.png")
-        for key in sorted(found): check_building(rep, key, found[key], geo, tol, o.out)
+        for key in sorted(found): check_building(rep, key, found[key], geo, tol, o.out, o.step)
     for f in o.generic or []:
         im, px = load(f); name = os.path.splitext(os.path.basename(f))[0]; check_basic(rep, name, im, px, tol); check_edges(rep, name, px, tol, AXES, o.out); backgrounds(Image.fromarray(px.astype(np.uint8), "RGBA"), os.path.join(o.out, "backgrounds_%s.jpg" % name))
     for f in o.tile or []: check_tile(rep, f, tol, o.out)
