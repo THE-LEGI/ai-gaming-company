@@ -15,7 +15,7 @@ const line = e => mm(e[1].min).padStart(6) + '  ' + e[0].padEnd(64) + ' t=' + e[
 
 // ---------------------------------------------------------------- A1 clearances, every stage and speed
 log.push('MINIMUM SIGNED CLEARANCES (' + U + '; negative = penetration)', '');
-for (const [k, sp] of [].concat.apply([], [0, 2, 4].map(k => [0, 1, 2, 3].map(sp => [k, sp])))) {       // TASK-002a: the full matrix, stages 1 / 3 / 5 x speed settings 0 - 3
+for (const [k, sp] of [].concat.apply([], [0, 1, 2, 3, 4].map(k => [0, 1, 2, 3].map(sp => [k, sp])))) {       // TASK-002a: stages 1 / 3 / 5 x speed settings 0 - 3; TASK-003: stages 2 and 4 added (the reviewer's extended matrix), all five stages x four speeds
   const S = Sim.create({ stages: [k, k, k], speed: sp }), acc = {}, W = scanRun(S, 560, acc, 150);
   const free = worst(acc, ['free']), beside = worst(acc, ['beside own load']), sup = worst(acc, ['support']), toe = worst(acc, ['toe over support']);
   ok(`clearances, stage ${k + 1}, speed ${sp}: free parts keep at least ${mm(FREE_MIN)}`, free[0][1].min >= FREE_MIN && beside[0][1].min >= BESIDE_MIN && sup[0][1].min >= -0.001 && toe[0][1].min >= 0 && S.sold >= 8 && !Object.keys(W.count).length,

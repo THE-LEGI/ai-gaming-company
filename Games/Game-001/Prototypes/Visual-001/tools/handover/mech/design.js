@@ -31,24 +31,77 @@
     const cx = PM[0] + 1.9, cwy = PM[1] + 2.6, sx = cx - R, Rd = 0.30, drum = [PM[0] + 0.5, st(km, [0.5, 0.5, 0.55, 0.6, 0.65])];
     const t1 = tangent(drum, Rd, 1, [sx, axle], R, 1), t2 = tangent(drum, Rd, -1, [sx, axle], R, 1);
     const hoist = {
-      cage: { x: cx, y: YA, zBottom: -1.25, zBank: bank, w: 0.6, h: 0.9, overshoot: 0.04 }, counter: { x: cx, y: cwy, h: 0.7 },
+      cage: { x: cx, y: YA, zBottom: -1.25, zBank: bank, w: 0.6, h: 0.9, overshoot: 0.04 }, counter: { x: cx, y: cwy, h: 0.7, w: 0.24, drop: 0.4, guides: [[cx - 0.15, cwy], [cx + 0.15, cwy]] },   // base z = zBank - (cage z - zBottom) - drop: one rope length, see counterZ
       sheaveR: R, sheave1: [sx, YA, axle], sheave2: [sx, cwy, axle], drumR: Rd, drum: [drum[0], (YA + cwy) / 2, drum[1]], drumY: [YA - 0.12, cwy + 0.12],
       rope1: t1, rope2: t2,                       // [touch point on the drum, touch point on the sheave] as [x, z]; rope 1 runs at y = YA, rope 2 at y = cwy
-      gear: 12, gearStages: 2,      // two reductions (3 : 1 and 4 : 1): the drum turns in the same sense as the motor, the intermediate shaft against it
-      motor: [PM[0] + 0.5, PM[1] + 1.75, drum[1]], gearbox: [PM[0] + 0.5, PM[1] + 1.95, drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
+      gear: 12, gearStages: 2, gearFirst: 3,      // two reductions (3 : 1 and 4 : 1): the drum turns in the same sense as the motor, the intermediate shaft against it
+      // rope on the drum (TASK-003): drumR is the pitch radius (rope centre line); one layer at every stage. Rope 1 (cage) leaves over the top and
+      // winds ON when the cage rises, rope 2 (counterweight) leaves under the drum and winds OFF. Both lie in one helical groove of the given pitch,
+      // so both leaving points travel together along +y by pitch per turn; mid travel they stand in the planes of their sheaves (see drumRope).
+      rope: { d: 0.016, pitch: 0.02, dead: 3, hanger: 0.12 },
+      sight: { r: 0.16, teeth: 24, len: 0.2, wid: 0.07 },      // sight glass on the gear casing: the teeth of the intermediate wheel pass under it
+      brakeDisc: { r: 0.24, gap: 0.03, shoeX: 0.25 },          // each shoe lifts by gap when the brake is released
+      // stage 3 (the rebuilt mine): motor and gear casing stand 0.07 and 0.085 further from the drum, so the casing no longer reaches into the drum flange
+      motor: [PM[0] + 0.5, PM[1] + st(km, [1.75, 1.75, 1.68, 1.75, 1.75]), drum[1]], gearbox: [PM[0] + 0.5, PM[1] + st(km, [1.95, 1.95, 1.865, 1.95, 1.95]), drum[1]], brake: [PM[0] + 0.5, cwy + 0.22, drum[1]],
       house: { min: [PM[0] + 0.1, PM[1] + 1.5, 0], max: [PM[0] + 0.9, PM[1] + 3.2, st(km, [1.1, 1.2, 1.3, 1.5, 1.7])] },
       deckZ: deck, deckSlot: { x: [sx - R - 0.08, cx + 0.12], y: [YA - 0.1, cwy + 0.1] },
-      guides: [[cx - 0.33, YA - 0.33], [cx - 0.33, YA + 0.33]], keps: { z: bank, y: [YA - 0.3, YA + 0.3] },
+      guides: [[cx - 0.33, YA - 0.33], [cx - 0.33, YA + 0.33]], keps: { z: bank, y: [YA - 0.3, YA + 0.3], x: 0.44, tip: 0.3, stroke: 0.12, bolt: [YA - 0.2, bank - 0.03] },
       vmax: 2.0, force: 9.0, brakeForce: 11.0, mass: { cage: 1.2, tub: 0.35, lump: 0.15, counter: 1.85, rotating: 0.8 },
       stretch: { hzLoaded: 2.2, hzEmpty: 2.8, damping: 0.14 }
     };
     // ---------------- tub, rams, tippler, chute ----------------
     const tubL = 0.45, tipX = cx + 0.85, pivot = [tipX + tubL / 2 + 0.005, bank];
     const tip = { tubL, tubH: 0.3, tubW: 0.3, floor: 0.05, xCage: cx, xTip: tipX, pivot, maxTilt: 50 * Math.PI / 180, ramOut: { x0: cx - 0.75, stroke: 0.85 }, ramBack: { stroke: 0.85 },
-      cylinder: { base: [tipX - 0.05, bank - 0.55], rod: -0.3 }, lumps: 8, loadTime: 2.0 };
+      cylinder: { base: [tipX - 0.05, bank - 0.55], rod: -0.3, eye: [-0.8 * tubL, -0.075], barrel: 0.42, rodLen: 0.46 }, lumps: 8, loadTime: 2.0,
+      // TASK-003. cylinder.eye: the rod eye in the cradle frame (along the cradle from the pivot, below the rail level); barrel and rod have fixed lengths.
+      // ram: two-stage telescopic pusher behind the shaft; its head stands clear of the cage (rest) and carries a pawl that hooks the tub's coupling pin.
+      ram: { y: YA, z: bank + 0.2, barrel: [cx - 1.1, cx - 0.5], rest: cx - 0.42, gap: 0.02, tube: 0.55, vmax: 0.7, acc: 3.0 },
+      // bankGate: one leaf on a post beside the track; closed it bars the shaft side of the bank (along +y), open it lies along the track (+x)
+      bankGate: { hinge: [cx + 0.4, YA - 0.3], len: 0.62, z: [bank + 0.08, bank + 0.52], rate: 2.2, acc: 9 },
+      door: { len: 0.23, rate: 3.0 },            // end door of the tub, hinged at the top edge; hangs plumb when the tub tips, the ore pushes it further
+      // hoses of the tipping cylinder: fixed end on the manifold, moving end on the barrel (at 'port' from the trunnion); 'len' is the fixed hose length
+      hoses: [{ from: [tipX - 0.135, YA - 0.16, bank - 0.61], port: 0.06, len: 0.25 }, { from: [tipX - 0.085, YA - 0.16, bank - 0.61], port: 0.30, len: 0.49 }], hosePort: [-0.055, 0.02] };   // hosePort: offset of the barrel ports in y and radially
     const hopM = { c: [PM[0] + 3.35, YA], z0: 0.8, z1: 1.5, h0: 0.15, h1: 0.5, cap: 16 };
     hopM.slots = frustumSlots(hopM.c, hopM.z0, hopM.z1, hopM.h0, hopM.h1, LUMP, hopM.cap);
     hopM.open = { x: [hopM.c[0] - hopM.h1, hopM.c[0] + hopM.h1], y: [YA - hopM.h1, YA + hopM.h1], z: hopM.z1 };
+    // ---------------- TASK-003, mechanics of the mine: fields ADDED for the simulation, the monitors and the blueprint (no number above is changed) ----------------
+    // Counterweight: end stops of its base (0.06 beyond the travel the rope gives it) and the natural frequency of its own rope.
+    hoist.counter.stops = [bank - (bank + hoist.cage.overshoot - hoist.cage.zBottom) - hoist.counter.drop - 0.06, bank - hoist.counter.drop + 0.06]; hoist.stretch.hzCounter = 2.6;
+    // Drum: thickness of the three flanges. Coupling between motor and gear casing (turns with the motor). Intermediate wheel of the gear casing: its teeth pass
+    // under the sight glass (hoist.sight); it turns at -1 / gearFirst of the motor.
+    hoist.rope.flange = 0.03; hoist.coupling = { y: (hoist.motor[1] + 0.08 + hoist.gearbox[1] - 0.06) / 2, r: 0.07 }; hoist.gearMid = [hoist.gearbox[0], hoist.gearbox[1] + 0.02, drum[1] + 0.01];
+    // Shaft opening at ground level and the keps: housings (centres at cage.x +- keps.x) and the section of the bolts; the cage floor rests on the bolt tops (z = bank).
+    hoist.collar = { x: [cx - 0.4, cx + 0.4], y: [YA - 0.4, cwy + 0.2] }; hoist.keps.house = [0.07, 0.06, 0.04]; hoist.keps.boltSize = [0.06, 0.06];
+    // Tub ram: second stage (rod) and head; the approved tub travel (push: tiles/s at tempo 1, pushAcc) is what the ram does while it is coupled to the tub;
+    // ram.vmax and ram.acc are the limits of the free head. Pawl: it hooks the coupling pin of the tub (pin in the tub frame: along the tub from its discharge
+    // end, above the rails); 'clear' is how far the pin may be out of its seat when the pawl is fully lifted, so the pawl rides down on the pin as the cradle seats.
+    Object.assign(tip.ram, { rod: 0.5, head: 0.08, push: 0.9, pushAcc: 1.6, pawl: { rate: 10, clear: 0.03, pin: [-0.005 - tubL - 0.01, 0.2] } });
+    // Bank gate: thickness of the leaf and the distance the tub keeps from the leaf plane until the leaf is fully open (and again before it closes).
+    tip.bankGate.thick = 0.03; tip.bankGate.clear = 0.04;
+    // End door of the tub: hinge in the tub frame (discharge end, top edge).
+    tip.door.hinge = [-0.005, tip.tubH];
+    // Load in the tub: at rest the eight lumps stand as a heap of two layers (rows 0 and 2 on the floor, rows 1 and 3 on top of them); between the two tilt
+    // angles the heap slumps into the single layer the discharge is computed in, before any lump can slide (smallest friction 0.52: 30 degrees).
+    tip.load = { s0: 0.12, ds: 0.21, rise: 0.21, slump: [4 * Math.PI / 180, 24 * Math.PI / 180] };
+    // Hoses: radius, number of straight pieces of the drawn curve, and the shape of each arch: 'dip' is the angle below the horizontal at which the
+    // hose runs into its port, 'ratio' the stiffness of that end against the end at the manifold (chosen for the largest bend radius the lengths allow).
+    tip.hoseR = 0.012; tip.hoseN = 24; tip.hoseShape = [{ dip: 40 * Math.PI / 180, ratio: 0.5 }, { dip: 20 * Math.PI / 180, ratio: 1.5 }];
+    // Tub wheels (four, on the rails at y = YA +- y): radius, places along the tub from its discharge end, height of the axles above the rails
+    tip.wheels = { r: 0.03, lx: [-0.1, -0.36], y: 0.11, z: 0.03 };
+    // Bank floor and the fixed steel the tipping gear has to clear, as boxes [min, max] (measures of the model of the rebuilt mine, stage index 2; the
+    // other stages use the same rule for the spread of the headframe legs):
+    // ring beam of the +x face at z 0.9 (interrupted at the cylinder stand), portal beam at z 2.6, the two cheeks of the cylinder stand, the pivot shaft.
+    { const tcy = YA + 0.25, hk = z => 0.95 - 0.35 * z / deck, cb = tip.cylinder.base;
+      tip.bank = { min: [cx + 0.36, YA - 0.4, bank - 0.07], max: [pivot[0] - tubL - 0.07, YA + 0.4, bank - 0.01] };
+      tip.solids = [{ name: 'bank floor', min: tip.bank.min, max: tip.bank.max },
+        { name: 'ring beam (far part)', min: [cx + hk(0.9) - 0.03, tcy - hk(0.9), 0.87], max: [cx + hk(0.9) + 0.03, YA - 0.13, 0.93] }, { name: 'ring beam (near part)', min: [cx + hk(0.9) - 0.03, YA + 0.13, 0.87], max: [cx + hk(0.9) + 0.03, tcy + hk(0.9), 0.93] },
+        { name: 'portal beam', min: [cx + hk(2.6) - 0.04, tcy - hk(2.6), 2.56], max: [cx + hk(2.6) + 0.04, tcy + hk(2.6), 2.64] },
+        { name: 'cylinder stand (far cheek)', min: [cb[0] - 0.1, YA - 0.13, 0], max: [cb[0] + 0.1, YA - 0.08, cb[1] + 0.045] }, { name: 'cylinder stand (near cheek)', min: [cb[0] - 0.1, YA + 0.08, 0], max: [cb[0] + 0.1, YA + 0.13, cb[1] + 0.045] },
+        { name: 'pivot shaft', min: [pivot[0] - 0.035, YA - 0.62, bank - 0.065], max: [pivot[0] + 0.035, YA + 0.62, bank + 0.005] }];
+      // sections of the moving tipping gear: cylinder barrel, gland, rod, rod eye (radii; the eye and the trunnion pin lie along y), cradle side beams and end beam
+      tip.cylinder.r = { barrel: 0.06, gland: 0.07, rod: 0.028, eye: 0.04, eyeY: 0.05 }; tip.cradle = { y: 0.17, beam: 0.06, z: -0.03, end: -tubL - 0.02 }; }
+    // Slide gate under the hopper: stroke along -y, rate of the plate, and the plate itself relative to the hopper centre at z0
+    hopM.gate = { stroke: 0.3, rate: 5, x: [-0.15, 0.15], y: [-0.17, 0.15], z: [-0.035, -0.005] };
     // ---------------- conveyor ----------------
     const bA = [5.1, 0.55], bB = [7.25, 0.95], al = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]), bt = [Math.cos(al), Math.sin(al)], bn = [-bt[1], bt[0]];
     const tailX = hopM.c[0] + 0.07, T0 = [tailX, bA[1] - (bA[0] - tailX) * Math.tan(al)];
@@ -121,7 +174,7 @@
     truck.lane = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
     truck.laneSlope = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
     // Sense of every drawn wheel: drawn angle = sense x stored travel angle. One drawing rule for all renderers (wheelPoint below).
-    const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
+    const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, gearMid: 1, coupling: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
     return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, cast, table, planes, depot, crane, truck,
       sense, site: { lat: 47.45, lon: 11.2, tz: 'Europe/Berlin', name: 'Alpental (Beispielstandort)' }, ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
   }

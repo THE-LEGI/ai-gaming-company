@@ -11,8 +11,8 @@ Every requirement that is not part of the active task lives here. Sources: brief
 | ID | Title | Priority | Depends on | Status | Approval |
 |---|---|---|---|---|---|
 | [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | APPROVED | owner + ChatGPT, 2026-12-28 |
-| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | READY FOR REVIEW (round 002a) | pending |
-| [[#TASK-003]] | Mine: real S3 Blender geometry in the runtime picture | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | APPROVED | owner + ChatGPT, 2026-12-29 |
+| [[#TASK-003]] | Mine and hoisting mechanics: real S3 Blender geometry in the runtime picture | P1 | TASK-001, TASK-002 | READY FOR REVIEW | pending |
 | [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | BACKLOG | — |
 | [[#TASK-005]] | Warehouse: layered interior, full gripping sequence at high zoom | P2 | TASK-001, TASK-002 | BACKLOG | — |
 | [[#TASK-006]] | Night and cloudy-night readability | P2 | — | BACKLOG | — |
@@ -32,7 +32,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Prototype only; published game 8.1, saves, keys, release path and economy untouched; no publication, no purchases, no paid service, offline.
 - No engine switch before measurements and owner decision. Canvas 2D stays.
 - One simulation, one coordinate system, fixed step 1/120 s; visible batch counts are separate from the economy (2 ore : 1 steel).
-- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 93 + regression 7, loading — see [[CURRENT_TASK]]) or document a changed count.
+- Never relax a failing threshold without an explained review; keep existing automated tests (physics 40, world 69, mechanism 17, visual, simulation 8, camera 93 + regression 7, loading 65, mine 20 + 65 — see [[CURRENT_TASK]]) or document a changed count.
 - Placeholders are marked as placeholders. Measured results and estimates are kept apart. Nothing is called phone-verified before the owner tested it.
 
 ## TASK-001
@@ -58,19 +58,19 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Known defects: See [[KNOWN_ISSUES]] section TASK-002 (K-013…).
 - Correction round 002a (2026-12-29): second placement readable; see [[HANDOVER_TASK_002A]]. K-014 closed pending review.
 - Test evidence: `tests/loading.check.js`, `../handover/diagnostics/task-002/` (logs, before/after sheets), videos `demo-task-002-*.mp4`
-- Approval: pending (owner, ChatGPT). TASK-003 is not started.
+- Approval: owner and ChatGPT, 2026-12-29, including correction round 002a. Note: [[TASK_002_LOADING]]. The graphic finish of truck and crane stays provisional; a separate art review is to be held before final vehicle assets.
 
 ## TASK-003
-**Mine: real S3 Blender geometry in the runtime picture**
+**Mine and hoisting mechanics: real S3 Blender geometry in the runtime picture**
 
 - Priority: P1
-- Dependencies: TASK-001
-- Status: `BACKLOG`
-- Requirements: 006 §4, 005 §07. Use the rebuilt 3D mine (474 objects) in the runtime; add the four omitted parts to `ASSET_MANIFEST.json`, regenerate tests; verify the three repaired clashes in the renderer; masks for occlusion; paired winding paths; independently rotating sheaves; hoses driven by pivots, structural profiles, access detail; rope layers on the drum, scraper, tensioner, belt guard; cylinder barrel/rod separation.
-- Acceptance criteria: Identical simulation timestamps at 1× and 3×; registration drift ≤ 3 px; visibility limits of 005 kept.
-- Known defects: Art-mode mine is drawn from primitives.
-- Test evidence: 3D validator 27/0, export 30/0 (asset only)
-- Approval: —
+- Dependencies: TASK-001, TASK-002 (approved 2026-12-29)
+- Status: `READY FOR REVIEW` (2026-12-29) — details, measurements and limits in [[CURRENT_TASK]]
+- Requirements: reviewer brief of 2026-12-29 (root `START_HERE.md` of the TASK-003 package, private) and owner message; 006 §4, 005 §07.
+- Acceptance criteria: mine levels 40–59 from the rebuilt model in normal and inspection view; one simulation state; registration drift ≤ 3 px; visibility limits of 005 kept; transitions 39/40 and 59/60 without reset; fault controls detected.
+- Known defects: See [[KNOWN_ISSUES]] section TASK-003 (K-030…K-045). Two budgets exceeded and reported (file size, drawing time at 300 %).
+- Test evidence: `tests/mine.check.js` (20), `tests/mine.browser.js` (65), `../handover/diagnostics/task-003/`, videos `demo-task-003-*.mp4`
+- Approval: pending (owner, ChatGPT). TASK-004 is not started.
 
 ## TASK-004
 **Furnace: layered building with interior**
@@ -91,7 +91,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Dependencies: TASK-001, TASK-002
 - Status: `BACKLOG`
 - Requirements: 006 §5, 005 §09. Truck, rack and the whole gripping sequence readable at high zoom; interior light separate from daylight; driver leaving the cab.
-- Acceptance criteria: Closed/open comparison sheets for every stage; 18 crane phases unchanged. (TASK-002 added the phases "gate" inside travel and "leave"; see [[CURRENT_TASK]] V5.)
+- Acceptance criteria: Closed/open comparison sheets for every stage; 18 crane phases unchanged. (TASK-002 added the phases "gate" inside travel and "leave"; see [[TASK_002_LOADING]] V5.)
 - From TASK-002: visible rope tension cue (K-017), worker-operated securing hardware (K-022), grip detail at 100 % (K-015).
 - Known defects: Interior lit like exterior.
 - Test evidence: —

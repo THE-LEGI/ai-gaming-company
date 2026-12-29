@@ -18,9 +18,9 @@
     }
     // Visible rotation: the rim of every drawn wheel must move exactly with what touches it. The velocity of the drawn rim follows from the
     // one drawing rule (wheelPoint): r * da/dt * (-sin phi * u + cos phi * up). What it must equal is measured here from positions only.
-    const wp = new Map(), st0 = { z: S.mine.z, belt: S.belt.travel, el: S.elev.s, cs: S.cast_.s, cy: S.crane.y, tb: 0, F: null, R: null, motor: null, drum: null };
+    const wp = new Map(), st0 = { z: S.mine.z, belt: S.belt.travel, el: S.elev.s, cs: S.cast_.s, cy: S.crane.y, tb: 0, F: null, R: null, motor: null, drum: null, tx: S.mine.tubX };
     function rim() {
-      const H = D.hoist, B = D.belt, vz = (S.mine.z - st0.z) / DT, vb = (S.belt.travel - st0.belt) / DT, ve = (S.elev.s - st0.el) / DT, vc = (S.cast_.s - st0.cs) / DT, vy = (S.crane.y - st0.cy) / DT, Q = Math.PI / 2;
+      const H = D.hoist, B = D.belt, vz = (S.mine.z - st0.z) / DT, vb = (S.belt.travel - st0.belt) / DT, ve = (S.elev.s - st0.el) / DT, vc = (S.cast_.s - st0.cs) / DT, vy = (S.crane.y - st0.cy) / DT, vt = (S.mine.tubX - st0.tx) / DT, Q = Math.PI / 2;
       const un = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]); return [d[0] / L, 0, d[1] / L]; }, mul = (v, k) => [v[0] * k, v[1] * k, v[2] * k], ang = (p, c) => Math.atan2(p[1] - c[2], p[0] - c[0]);
       const r1 = H.rope1, r2 = H.rope2, toDrum1 = un(r1[1], r1[0]), toSheave2 = un(r2[0], r2[1]), bphi = Math.atan2(B.n[1], B.n[0]), bt = [B.t[0], 0, B.t[1]];
       const P = S.truck.state !== 'away' ? S.truck.pose() : null; if (P && st0.F && Math.hypot(P.F[0] - st0.F[0], P.F[1] - st0.F[1]) > 1) st0.F = st0.R = null;       // a new carrier has entered at the far end of the road
@@ -30,16 +30,172 @@
         drum: [[ang(r1[0], H.drum), mul(toDrum1, vz)], [ang(r2[0], H.drum), mul(toSheave2, vz)]],
         beltTail: [[bphi, mul(bt, vb)]], beltHead: [[bphi, mul(bt, vb)]], idler: [[bphi, mul(bt, vb)]],
         elevHead: [[Q, [ve, 0, 0]]], elevTail: [[-Q, [-ve, 0, 0]]], castTail: [[Q, [0, vc, 0]]], castHead: [[Q, [0, vc, 0]]], roller: [[Q, [S.table.v, 0, 0]]],
-        craneWheel: [[-Q, [0, -vy, 0]]], truckFront: vF ? [[-Q, mul(vF, -1)]] : [], truckRear: vR ? [[-Q, mul(vR, -1)]] : [] };
-      let dMotor = null, dDrum = null;
+        craneWheel: [[-Q, [0, -vy, 0]]], tub: [[-Q, [-vt, 0, 0]]], truckFront: vF ? [[-Q, mul(vF, -1)]] : [], truckRear: vR ? [[-Q, mul(vR, -1)]] : [] };
+      let dMotor = null, dDrum = null, dBrake = null, dCoupling = null, dMid = null;
       for (const w of S.wheels()) { const a0 = wp.get(w.name); wp.set(w.name, w.a); if (a0 === undefined) continue; const om = (w.a - a0) / DT, u = [Math.cos(w.h), Math.sin(w.h)];
-        if (w.name === 'motor') dMotor = om; if (w.name === 'drum') dDrum = om;
+        if (w.name === 'motor') dMotor = om; if (w.name === 'drum') dDrum = om; if (w.name === 'brake') dBrake = om; if (w.name === 'coupling') dCoupling = om; if (w.name === 'gearMid') dMid = om;
         for (const [phi, v] of want[w.name] || want[w.kind] || []) { const k = w.r * om, got = [-k * Math.sin(phi) * u[0], -k * Math.sin(phi) * u[1], k * Math.cos(phi)];
           lim('visible rotation', 'rim vs contact: ' + w.kind, Math.hypot(got[0] - v[0], got[1] - v[1], got[2] - v[2]), /^truck/.test(w.kind) ? TOL.vehicle : TOL.rim, w.name); } }
       if (dMotor !== null) lim('visible rotation', 'motor vs drum through ' + H.gearStages + ' gear stages', Math.abs(dMotor - (H.gearStages % 2 ? -1 : 1) * H.gear * dDrum) * H.drumR / H.gear, TOL.rim);
+      // brake disc on the drum shaft, coupling on the motor shaft, intermediate wheel of the gear casing (one stage after the motor: opposite sense, 1 / gearFirst of its speed)
+      if (dBrake !== null && dDrum !== null) lim('visible rotation', 'brake disc vs drum', Math.abs(dBrake - dDrum) * H.brakeDisc.r, TOL.rim);
+      if (dCoupling !== null && dMotor !== null) lim('visible rotation', 'coupling vs motor', Math.abs(dCoupling - dMotor) * H.coupling.r, TOL.rim);
+      if (dMid !== null && dMotor !== null) { lim('visible rotation', 'intermediate wheel vs motor (first gear stage)', Math.abs(dMid + dMotor / H.gearFirst) * H.sight.r, TOL.rim); lim('visible rotation', 'intermediate wheel vs drum (second gear stage)', Math.abs(dDrum + dMid / (H.gear / H.gearFirst)) * H.drumR, TOL.rim); }
       if (vR) { const P_ = P; lim('vehicle path', 'rear axle side slip', Math.abs(-vR[0] * Math.sin(P_.h) + vR[1] * Math.cos(P_.h)), TOL.slip); rec('steering angle, degrees', Math.abs(S.truck.steer) * 180 / Math.PI); rec('heading at standstill in the bay, degrees', S.truck.state === 'stand' ? Math.abs(S.truck.h) * 180 / Math.PI : 0); }
       const n = S.truck.load[0].length + S.truck.load[1].length; if (n && Math.abs(S.truck.xV) > 1e-6 && S.truck.state === 'out' && S.truck.restraint < 1) fail('loading sequence', 'carrier moves with an unsecured load');
-      st0.z = S.mine.z; st0.belt = S.belt.travel; st0.el = S.elev.s; st0.cs = S.cast_.s; st0.cy = S.crane.y; st0.F = P && P.F; st0.R = P && P.R;
+      st0.z = S.mine.z; st0.belt = S.belt.travel; st0.el = S.elev.s; st0.cs = S.cast_.s; st0.cy = S.crane.y; st0.F = P && P.F; st0.R = P && P.R; st0.tx = S.mine.tubX;
+    }
+    // ------------------------------------------------------------------ mine mechanics (TASK-003)
+    // Every moving part of the mine is checked from the poses the renderers use (S.counterPose, S.drumRope, S.ramPose, S.bankGatePose, S.cylinderPose,
+    // S.hoses, S.doorPose, S.kepsPose, S.brakePose) against the design; the limits are in MINE below, each with where it comes from.
+    const MINE = {
+      rope: 1e-6,            // change of the total length of a rope (wound + span + arc on the sheave + hanging part): numerical noise only
+      attach: 1e-6,          // rope end to its hanger on the cage / the top of the counterweight
+      fleet: 1e-4,           // length the side offset of the leaving point adds to the span drum - sheave (design: 0.0175 beside the sheave plane over 3.9 = 4e-5)
+      cwGap: 0.05,           // counterweight to cage, keps and collar edge (design: 0.08 to the cage)
+      cwDeck: 0.3,           // counterweight top below the sheave deck
+      standing: 0.5,         // s the drum may stand with the brake released (the brake needs 1/6 s)
+      ramGap: 0.005,         // head to tub beyond ram.gap while the tub is moved
+      holdStill: 1.0,        // s after which every drive of the mine stands under an emergency stop (slowest: tilt 1.3 rad/s at 1.6 rad/s2 = 0.81 s)
+      stopStep: 0.03,        // a drive ends its move by stopping from below this speed in one step (rule of the drives)
+      leaf: 0.01,            // free space between the leaf of the bank gate (half its thickness) and tub or ram
+      cyl: 0.01,             // free space between the tipping gear and the fixed steel
+      cradleFloor: 0.01,     // cradle to the edge of the bank floor
+      hoseLen: 1e-4, hoseSlack: 0.03, hoseBend: 4,   // hose: length error, least slack, smallest bend radius in hose radii (two diameters: what the given fittings and lengths allow)
+      overrun: 0.002,        // a drive may overrun its target by this much (rule of the drives; the hoist overruns by 0.0011)
+      deadTurn: 0.002,       // turns the dead wraps may be short of rope.dead at the ends of the travel (the overrun above is 0.0006 turns)
+      land: 0.006,           // height from which the cage still comes down on the keps when the rope has been lowered (stretch of the rope at that moment; measured 0.0003)
+      snap: 0.0008,          // a drive ends its move with one last step of at most this length (rule of the drives)
+      hoseMove: 6,           // a point of a hose moves at most this many times as far as its port in one step
+      door: 1e-6,            // depth a lump may reach into the door plate
+      plate: 0.003           // depth a lump may reach into the slide plate (the lump the plate carries rests 0.005 above it)
+    };
+    const mm0 = { stand: 0, heldFor: 0, onKeps: 0, leaf: [], rope: null, anchor: null, sheave: 0, sheaveErr: 0, prev: null, hose: null, tiltGeo: null, geo: null };
+    const lowKey = {}, low = (check, key, v, min) => { rec(lowKey[key] || (lowKey[key] = key + ' (smallest, as -x)'), -v); if (!(v >= min)) fail(check, key + ' ' + (+v).toPrecision(4) + ' < ' + min); };
+    const segPt = (a, b, p) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+    function polyGap(A, B) {       // gap between two convex outlines in a plane (a line of two points counts as an outline); -1 when they meet
+      const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])), nA = A.length, nB = B.length;
+      const inside = (P, q) => { if (P.length < 3) return false; let s = 0; for (let i = 0; i < P.length; i++) { const c = o(P[i], P[(i + 1) % P.length], q); if (c) { if (!s) s = c; else if (c !== s) return false; } } return true; };
+      for (let i = 0; i < nA; i++) for (let j = 0; j < nB; j++) { const a = A[i], b = A[(i + 1) % nA], c = B[j], d = B[(j + 1) % nB]; if (o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b)) return -1; }
+      if (inside(A, B[0]) || inside(B, A[0])) return -1;
+      let g = Infinity; for (let i = 0; i < nA; i++) for (let j = 0; j < nB; j++) { g = Math.min(g, segPt(B[j], B[(j + 1) % nB], A[i]), segPt(A[i], A[(i + 1) % nA], B[j])); } return g;
+    }
+    const CONTKEY = {};
+    const ROPEKEY = [1, 2].map(k => ['change of its total length', 'fixed end moves on the drum', 'wraps outside its half of the drum', 'fewer than the dead wraps', 'more than one layer', 'length added by the fleet angle', '', 'rope end against the rope paid out by the drum'].map((t, i) => i === 6 ? 'wraps on the drum, rope ' + k : 'rope ' + k + ': ' + t));
+    const STATEKEY = ['ram', 'bankGate', 'door', 'gate', 'pawl', 'keps', 'brake', 'cylinder', 'counter', 'cage', 'tilt', 'tubX', 'yLeave', 'z'].map(k => [k, 'change per step: ' + k, 'change of speed per step: ' + k]);
+    const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    const boxGap = (a0, a1, b0, b1) => Math.max(a0[0] - b1[0], b0[0] - a1[0], a0[1] - b1[1], b0[1] - a1[1], a0[2] - b1[2], b0[2] - a1[2]);       // boxes [min], [max]: largest separation along an axis (negative: they intersect)
+    function mine() {
+      const m = S.mine, H = D.hoist, T = D.tip, C = H.cage, K = H.counter, RM = T.ram, BG = T.bankGate, floor = S.cageFloor(), restaged = S.ev.some(e => e.type === 'restage'), tempo = D.tempo[S.opt.speed];
+      const atBank = m.z >= C.zBank - MINE.overrun && m.z <= C.zBank + C.overshoot + MINE.overrun, creeping = Math.abs(m.zV) <= 0.15 + 1e-9, P = mm0.prev;
+      // ---- counterweight
+      const cp = S.counterPose(), cw0 = [cp.x - K.w / 2, cp.y - K.w / 2, cp.z], cw1 = [cp.x + K.w / 2, cp.y + K.w / 2, cp.top];
+      lim('counterweight', 'counterweight beside its guides', Math.max.apply(null, K.guides.map((g, i) => Math.abs(Math.hypot(cp.x - g[0], cp.y - g[1]) - Math.hypot(K.x - g[0], K.y - g[1])))) + Math.abs(cp.y - K.y), 1e-6);
+      lim('counterweight', 'counterweight beyond its end stops', Math.max(K.stops[0] - cp.z, cp.z - K.stops[1]), 0); low('counterweight', 'counterweight below the sheave deck', H.deckZ - cp.top, MINE.cwDeck);
+      low('counterweight', 'counterweight to cage', boxGap(cw0, cw1, [C.x - C.w / 2, C.y - C.w / 2, floor], [C.x + C.w / 2, C.y + C.w / 2, floor + C.h + H.rope.hanger]), MINE.cwGap);
+      for (const k of S.kepsPose()) { const hs = H.keps.house, b = H.keps.boltSize, x0 = Math.min(k.tip[0], k.house[0]), x1 = Math.max(k.tip[0], k.house[0]);
+        low('counterweight', 'counterweight to keps', Math.min(boxGap(cw0, cw1, [k.house[0] - hs[0], k.house[1] - hs[1], k.house[2] - hs[2]], [k.house[0] + hs[0], k.house[1] + hs[1], k.house[2] + hs[2]]), boxGap(cw0, cw1, [x0, k.tip[1] - b[0] / 2, k.tip[2] - b[1] / 2], [x1, k.tip[1] + b[0] / 2, k.tip[2] + b[1] / 2])), MINE.cwGap); }
+      if (cp.z < 0.1 && cp.top > -0.1) low('counterweight', 'counterweight to the collar edge', Math.min(cw0[0] - H.collar.x[0], H.collar.x[1] - cw1[0], cw0[1] - H.collar.y[0], H.collar.y[1] - cw1[1]), MINE.cwGap);
+      lim('rope continuity', 'counterweight: elastic stretch', Math.abs(cp.z - cp.zRope), TOL.stretch);
+      // ---- ropes and drum
+      const DR = S.drumRope(), R = H.rope, mid = H.drum[1], edge = R.flange / 2 + R.d / 2;
+      if (!mm0.rope || restaged) { mm0.rope = DR.ropes.map(r => r.total); mm0.anchor = DR.ropes.map(r => [r.yAnchor, r.a + r.dir * r.wraps * 2 * Math.PI - m.drumA]); }
+      DR.ropes.forEach((r, k) => { const RK = ROPEKEY[k];
+        lim('rope length', RK[0], Math.abs(r.total - mm0.rope[k]), MINE.rope);
+        lim('drum wraps', RK[1], Math.abs(r.yAnchor - mm0.anchor[k][0]) + Math.abs(r.a + r.dir * r.wraps * 2 * Math.PI - m.drumA - mm0.anchor[k][1]) * H.drumR, 1e-6);
+        lim('drum wraps', RK[2], k === 0 ? Math.max(H.drumY[0] + edge - r.yAnchor, r.yLeave - (mid - edge)) : Math.max(mid + edge - r.yLeave, r.yAnchor - (H.drumY[1] - edge)), 0);
+        lim('drum wraps', RK[3], R.dead - r.wraps, MINE.deadTurn); lim('drum wraps', RK[4], Math.abs(Math.abs(r.yLeave - r.yAnchor) - r.wraps * R.pitch) + Math.max(0, R.d - R.pitch), 1e-9);
+        lim('rope length', RK[5], r.fleet, MINE.fleet); rec('fleet angle, degrees', Math.atan2(Math.abs(DR.off), r.span) * 180 / Math.PI); rec(RK[6], r.wraps);
+        lim('rope continuity', RK[7], Math.abs(r.end[2] - r.endDrum), TOL.stretch + 1e-9);
+      });
+      lim('rope attachment', 'cage rope end off its hanger', Math.hypot(DR.ropes[0].end[0] - C.x, DR.ropes[0].end[1] - C.y, DR.ropes[0].end[2] - (floor + C.h + R.hanger)), MINE.attach);
+      lim('rope attachment', 'counterweight rope end off the counterweight', Math.hypot(DR.ropes[1].end[0] - cp.x, DR.ropes[1].end[1] - cp.y, DR.ropes[1].end[2] - cp.top), MINE.attach);
+      // ---- brake
+      mm0.stand = Math.abs(m.zV) < 1e-12 && m.brake < 0.999 ? mm0.stand + 1 : 0; if (mm0.stand > MINE.standing / DT) fail('brake', 'the drum stands with the brake released');
+      if (Math.abs(m.zV) > 1e-9) lim('brake', 'brake shoes on the disc while the drum turns', m.brake, 0.02 + 1e-9);
+      { const bp = S.brakePose(); lim('brake', 'shoe lift against the brake state', Math.max.apply(null, bp.shoes.map(s => Math.abs(Math.abs(s.x - H.brake[0]) - H.brakeDisc.shoeX - H.brakeDisc.gap * (1 - m.brake)))), 1e-9); }
+      // ---- keps
+      const kp = S.kepsPose(), reach = Math.min.apply(null, kp.map(k => Math.abs(k.tip[0] - C.x))), top = kp[0].top;
+      lim('keps', 'bolt tips against the keps state', Math.max.apply(null, kp.map(k => Math.abs(Math.abs(k.tip[0] - C.x) - (H.keps.tip - H.keps.stroke * m.keps)))), 1e-9);
+      if (m.onKeps) { if (m.keps < 1) fail('keps', 'the cage rests on bolts that are not fully in'); lim('keps', 'cage floor below the bolts it rests on', top - floor, 1e-9); lim('keps', 'cage floor above the bolts it rests on', floor - top, MINE.land); mm0.onKeps++; if (mm0.onKeps > 0.5 / DT) lim('keps', 'cage not landed 0.5 s after the rope was lowered', Math.abs(floor - top), 1e-9); } else mm0.onKeps = 0;
+      if (reach < C.w / 2 - 1e-9 && floor < top - 1e-9 && floor + C.h > top - H.keps.boltSize[1]) fail('keps', 'a bolt stands inside the cage (floor ' + floor.toFixed(4) + ', bolts in by ' + (C.w / 2 - reach).toFixed(3) + ')');
+      if (m.ph === 'seat' && m.zV < 0 && m.keps < 1) fail('keps', 'the cage is lowered before the bolts are in'); if (!atBank && m.keps > 0) fail('keps', 'bolts not out while the cage is away from the bank');
+      if (!atBank) rec('keps: bolt tip to the passing cage (smallest, as -x)', -(reach - C.w / 2));
+      // ---- tub ram
+      const rp = S.ramPose(), rear = m.tubX - T.tubL / 2, gap = rear - rp.x, inCage = rp.x > C.x - C.w / 2 + 1e-9;
+      lim('tub ram', 'extension outside its two stages', Math.max(-rp.ext, -rp.tube, rp.tube - RM.tube, -rp.rod, rp.rod - RM.rod, Math.abs(rp.tube + rp.rod - Math.max(0, rp.ext))), 1e-9);
+      lim('tub ram', 'head closer to the tub than its gap', RM.gap - gap, 1e-9); rec('tub ram: smallest gap between head and tub (as -x)', -gap);
+      if (inCage && !(atBank && creeping && m.keps >= 1)) fail('tub ram', 'head inside the cage while the cage is not held at the bank (' + m.ph + ')');
+      if (Math.abs(m.tubXV) > 1e-9) { lim('tub ram', 'gap between head and tub while the tub is moved', gap - RM.gap, MINE.ramGap); if ((m.tubXV < 0 || (m.tubXA || 0) < -1e-9) && m.pawl < 1) fail('tub ram', 'the tub is pulled or braked without the pawl'); }
+      lim('tub ram', 'pawl in the way of the coupling pin', m.pawl - Math.max(0, Math.min(1, 1 - 2 * Math.hypot(RM.pawl.pin[0], RM.pawl.pin[1]) * Math.sin(m.tilt / 2) / RM.pawl.clear)), 1e-9);
+      if (m.pawl > 0 && !(rp.on && Math.abs(gap - RM.gap) < 1e-9 + (m.tilt > 0 ? 1 : 0))) fail('tub ram', 'pawl down away from the tub');
+      // ---- bank gate
+      const gp = S.bankGatePose();
+      if (m.bankGate > 1e-9 && !(atBank && creeping)) fail('bank gate', 'gate open while the cage is not at the bank (' + m.ph + ')'); if (P && m.bankGate > P.bankGate + 1e-12 && m.keps < 1) fail('bank gate', 'gate opens before the keps are in');
+      lim('bank gate', 'leaf beyond its stops', Math.max(-m.bankGate, m.bankGate - 1), 0);
+      if (m.bankGate !== mm0.leaf[0] || m.tubX !== mm0.leaf[1] || m.ram !== mm0.leaf[2] || m.tilt !== mm0.leaf[3] || m.door !== mm0.leaf[4]) { mm0.leaf = [m.bankGate, m.tubX, m.ram, m.tilt, m.door];       // only when one of them has moved
+        const cs = [[-0.005 - T.tubL, 0], [-0.005, 0], [-0.005, T.tubH], [-0.005 - T.tubL, T.tubH]].map(q => S.tubPoint(S.tubPose(), q[0], q[1])[0]), dp = S.doorPose(), x0 = Math.min.apply(null, cs), x1 = Math.max(Math.max.apply(null, cs), dp.tip[0]), leaf = [gp.hinge, gp.tip];
+        const g = Math.min(polyGap(leaf, rect(x0, D.YA - T.tubW / 2, x1, D.YA + T.tubW / 2)), polyGap(leaf, rect(RM.barrel[0], RM.y - 0.06, rp.x, RM.y + 0.06))) - BG.thick / 2;
+        low('bank gate', 'leaf to tub and ram', g, MINE.leaf); }
+      // ---- tipping cylinder, cradle, hoses (geometry changes only with the tilt)
+      const cy = S.cylinderPose(), c = Math.cos(m.tilt), s = Math.sin(m.tilt), cd = T.cylinder;
+      lim('tipping cylinder', 'rod eye off its place on the cradle', Math.hypot(cy.eye[0] - (T.pivot[0] + cd.eye[0] * c + cd.eye[1] * s), cy.eye[2] - (T.pivot[1] - cd.eye[0] * s + cd.eye[1] * c)) + Math.abs(cy.len - Math.hypot(cy.eye[0] - cd.base[0], cy.eye[2] - cd.base[1])) + Math.abs(m.cylinder - cy.len), 1e-9);
+      lim('tipping cylinder', 'length outside barrel and rod', Math.max(cd.rodLen + 0.01 - cy.len, cy.len - (cd.barrel + cd.rodLen - 0.05)), 0); rec('tipping cylinder: longest', cy.len); rec('tipping cylinder: shortest (as -x)', -cy.len);
+      if (mm0.tiltGeo !== m.tilt || restaged) { mm0.tiltGeo = m.tilt; const g = mm0.geo = { cyl: Infinity, cradle: Infinity, floor: Infinity, hose: [] };
+        const W = (lx, lz) => [T.pivot[0] + lx * c + lz * s, T.pivot[1] - lx * s + lz * c], b2 = [cy.base[0], cy.base[2]], e2 = [cy.eye[0], cy.eye[2]], be = [cy.barrelEnd[0], cy.barrelEnd[2]], cr = T.cradle, h = cr.beam / 2;
+        const sideBeam = [W(cr.end - h, cr.z - h), W(0, cr.z - h), W(0, cr.z + h), W(cr.end - h, cr.z + h)], endBeam = [W(cr.end - h, cr.z - h), W(cr.end + h, cr.z - h), W(cr.end + h, cr.z + h), W(cr.end - h, cr.z + h)], tub = [W(-0.005 - T.tubL, T.floor), W(-0.005, T.floor), W(-0.005, T.tubH), W(-0.005 - T.tubL, T.tubH)];
+        for (const so of T.solids) { const q = rect(so.min[0], so.min[2], so.max[0], so.max[2]), yIn = r => so.min[1] < D.YA + r && so.max[1] > D.YA - r;
+          if (so.name !== 'pivot shaft') { if (yIn(cd.r.gland)) g.cyl = Math.min(g.cyl, polyGap([b2, be], q) - cd.r.gland); if (yIn(cd.r.rod)) g.cyl = Math.min(g.cyl, polyGap([be, e2], q) - cd.r.rod); if (yIn(cd.r.eyeY)) g.cyl = Math.min(g.cyl, polyGap([e2, e2], q) - cd.r.eye); }
+          if (so.name === 'bank floor') g.floor = Math.min(polyGap(sideBeam, q), polyGap(endBeam, q)); else if (so.name !== 'pivot shaft' && !/cylinder stand/.test(so.name)) { g.cradle = Math.min(g.cradle, polyGap(sideBeam, q), polyGap(endBeam, q)); if (m.tubX === T.xTip) g.cradle = Math.min(g.cradle, polyGap(tub, q)); } }
+        // hoses against the cheek of the cylinder stand they pass over, and against the barrel away from their port
+        const hs = S.hoses(), chk = T.solids.filter(so => /cylinder stand/.test(so.name));
+        hs.forEach((hh, k) => { let L = 0, turn = 0, clear = Infinity; const N = hh.pts.length - 1;
+          for (let i = 1; i <= N; i++) { const a = hh.pts[i - 1], b = hh.pts[i]; L += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+            if (i < N) { const n = hh.pts[i + 1], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [n[0] - b[0], n[1] - b[1], n[2] - b[2]]; turn = Math.max(turn, Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.hypot(u[0], u[1], u[2]) / Math.hypot(v[0], v[1], v[2]))))); }
+            for (const so of chk) clear = Math.min(clear, Math.hypot(Math.max(so.min[0] - b[0], 0, b[0] - so.max[0]), Math.max(so.min[1] - b[1], 0, b[1] - so.max[1]), Math.max(so.min[2] - b[2], 0, b[2] - so.max[2])) - T.hoseR); }
+          const port = [cy.base[0] + cy.axis[0] * T.hoses[k].port - cy.axis[1] * T.hosePort[1], D.YA + T.hosePort[0], cy.base[2] + cy.axis[1] * T.hoses[k].port + cy.axis[0] * T.hosePort[1]], e = hh.pts[N], f = T.hoses[k].from;
+          g.hose.push({ L, turn, clear, ends: Math.hypot(hh.pts[0][0] - f[0], hh.pts[0][1] - f[1], hh.pts[0][2] - f[2]) + Math.hypot(e[0] - port[0], e[1] - port[1], e[2] - port[2]), slack: T.hoses[k].len / Math.hypot(port[0] - f[0], port[1] - f[1], port[2] - f[2]) - 1, pts: hh.pts, port }); });
+        if (mm0.hose && !restaged) g.hose.forEach((hh, k) => { const o = mm0.hose[k], dp = Math.hypot(hh.port[0] - o.port[0], hh.port[1] - o.port[1], hh.port[2] - o.port[2]); let d = 0; for (let i = 0; i < hh.pts.length; i++) d = Math.max(d, Math.hypot(hh.pts[i][0] - o.pts[i][0], hh.pts[i][1] - o.pts[i][1], hh.pts[i][2] - o.pts[i][2])); hh.move = d; hh.portMove = dp; });
+        mm0.hose = g.hose;
+        low('tipping cylinder', 'barrel, rod and eye to the fixed steel', g.cyl, MINE.cyl); low('tipping cylinder', 'cradle to the edge of the bank floor', g.floor, MINE.cradleFloor); low('tipping cylinder', 'cradle and tub to the ring and portal beams', g.cradle, MINE.cyl);
+        g.hose.forEach((hh, k) => { const n = 'hose ' + (k + 1) + ': ', N_ = hh.pts.length - 1;
+          lim('hoses', n + 'length error', Math.abs(hh.L - T.hoses[k].len), MINE.hoseLen); lim('hoses', n + 'ends off the fitting or the port', hh.ends, 1e-9); low('hoses', n + 'slack', hh.slack, MINE.hoseSlack); low('hoses', n + 'bend radius, in hose radii', T.hoses[k].len / N_ / hh.turn / T.hoseR, MINE.hoseBend);
+          low('hoses', n + 'free of the cylinder stand', hh.clear, 0); if (hh.move !== undefined) { rec(n + 'largest move of a point in one step', hh.move); if (hh.move > MINE.hoseMove * hh.portMove + 1e-6) fail('hoses', n + 'jumps: a point moved ' + hh.move.toExponential(2) + ' while its port moved ' + hh.portMove.toExponential(2)); } }); }
+      // ---- end door of the tub
+      if (m.tilt > 0 || m.door > 0) { const dp = S.doorPose(), dA = [dp.hinge[0], dp.hinge[2]], dB = [dp.tip[0], dp.tip[2]];       // on a level tub the door hangs shut in front of the load
+        for (const it of S.items) if (it.kind === 'ore' && (it.owner === 'tub' || (it.owner === 'flight' && it.dest === 'M')) && Math.abs(it.p[0] - dA[0]) < 0.6 && Math.abs(it.p[2] - dA[1]) < 0.6) lim('tub door', 'lump through the door plate', it.r - segPt(dA, dB, [it.p[0], it.p[2]]), MINE.door, 'ore ' + it.id); }
+      lim('tub door', 'door swung into the tub', m.tilt - m.door, 1e-9); if (m.tilt < 0.01 && m.door > 0.02 + m.tilt) fail('tub door', 'door open on a level tub'); rec('tub door: widest, against the tub (rad)', m.door);
+      // ---- the heaped load passes under the portal beam and beside the ring beams (bank floor and pivot shaft are under the rails)
+      if (m.tub.length && m.tubX > T.xCage) for (const so of T.solids) if (/beam/.test(so.name)) for (const it of m.tub)
+        low('tub load', 'lump to the beams of the headframe', Math.hypot(Math.max(so.min[0] - it.p[0], 0, it.p[0] - so.max[0]), Math.max(so.min[1] - it.p[1], 0, it.p[1] - so.max[1]), Math.max(so.min[2] - it.p[2], 0, it.p[2] - so.max[2])) - it.r, MINE.cyl);
+      // ---- slide gate under the hopper: the plate must not close into a lump
+      if (m.gate > 0 || (P && P.gate > 0) || m.gateLump) { const GT = D.hopM.gate, hc = D.hopM.c, y0 = hc[1] + GT.y[0] - GT.stroke * m.gate, y1 = hc[1] + GT.y[1] - GT.stroke * m.gate, x0 = hc[0] + GT.x[0], x1 = hc[0] + GT.x[1], z0 = D.hopM.z0 + GT.z[0], z1 = D.hopM.z0 + GT.z[1];
+        for (const it of S.items) if (it.kind === 'ore' && (it.owner === 'flight' || it.owner === 'belt' || it.owner === 'hopM') && Math.abs(it.p[0] - hc[0]) < 0.5 && it.p[2] < D.hopM.z0 + 0.3)
+          lim('slide gate', 'plate inside a lump', it.r - Math.hypot(Math.max(x0 - it.p[0], 0, it.p[0] - x1), Math.max(y0 - it.p[1], 0, it.p[1] - y1), Math.max(z0 - it.p[2], 0, it.p[2] - z1)), MINE.plate, 'ore ' + it.id + ' as ' + it.owner); }       // while the plate is open or moving, or the lump it has released is still beside it
+      lim('slide gate', 'plate outside its stroke', Math.max(-m.gate, m.gate - 1), 0);
+      // ---- one owner: no lump is held or drawn twice
+      { const ids = new Set(); let nTub = 0, nM = 0, nF = 0; for (const it of S.items) { if (ids.has(it.id)) fail('single owner', 'item ' + it.id + ' is in the plant twice'); ids.add(it.id); if (it.owner === 'tub') nTub++; else if (it.owner === 'hopM') nM++; else if (it.owner === 'hopF') nF++; }
+        for (const it of m.tub) if (it.owner !== 'tub') fail('single owner', 'the tub holds lump ' + it.id + ' which is owned by ' + it.owner); if (nTub !== m.tub.length) fail('single owner', 'tub list and owners disagree');
+        for (const k of ['M', 'F']) { for (const it of S.hop[k].list) if (it.owner !== 'hop' + k) fail('single owner', 'hopper ' + k + ' holds lump ' + it.id + ' owned by ' + it.owner); if ((k === 'M' ? nM : nF) !== S.hop[k].list.length) fail('single owner', 'hopper ' + k + ' list and owners disagree'); } }
+      // ---- continuity of every state of the mine: largest change per step, largest change of speed per step (limits from the rates of the design)
+      const now = { ram: m.ram, bankGate: m.bankGate, door: m.door, gate: m.gate, pawl: m.pawl, keps: m.keps, brake: m.brake, cylinder: cy.len, counter: cp.z, cage: floor, tilt: m.tilt, tubX: m.tubX, yLeave: DR.ropes[0].yLeave, z: m.z };
+      if (P) { const v = {}, vmaxRam = Math.max(RM.vmax, RM.push * tempo), lever = Math.hypot(cd.eye[0], cd.eye[1]);
+        for (const [k, k1, k2] of STATEKEY) { v[k] = (now[k] - P[k]) / DT; rec(k1, Math.abs(now[k] - P[k])); if (P.v) rec(k2, Math.abs(v[k] - P.v[k])); }
+        // a driven value: its step is its speed (but for the last step of a move), its speed stays within the limit, and its speed changes by no more than
+        // the acceleration allows (but for the stop from below MINE.stopStep at the end of a move)
+        const cont = (k, V, V0, vmax, amax) => { const K = CONTKEY[k] || (CONTKEY[k] = [k + ': step against its speed', k + ': speed', k + ': change of speed in one step']); lim('continuity', K[0], Math.abs(now[k] - P[k] - V * DT), MINE.snap + 1e-12); lim('continuity', K[1], Math.abs(V), vmax * (1 + 1e-9) + 1e-9);
+          if (!(V === 0 && Math.abs(V0) - amax * DT < MINE.stopStep)) lim('continuity', K[2], Math.abs(V - V0), amax * DT * (1 + 1e-6) + 1e-9); };
+        cont('ram', m.ramV, P.ramV, vmaxRam, Math.max(RM.acc, RM.pushAcc)); cont('bankGate', m.bankGateV, P.bankGateV, BG.rate, BG.acc); cont('tubX', m.tubXV, P.tubXV, RM.push * tempo, RM.pushAcc); cont('tilt', m.tiltV, P.tiltV, 1.0 * tempo, 1.6);
+        lim('continuity', 'cylinder: moves further than its eye', Math.abs(now.cylinder - P.cylinder) - lever * Math.abs(now.tilt - P.tilt), 1e-12);
+        lim('continuity', 'pawl: change per step', Math.abs(now.pawl - P.pawl), Math.max(RM.pawl.rate * DT, 2 * Math.hypot(RM.pawl.pin[0], RM.pawl.pin[1]) / RM.pawl.clear * 1.0 * tempo * DT) + 1e-9); lim('continuity', 'keps: change per step', Math.abs(now.keps - P.keps), 3.5 * DT + 1e-9); lim('continuity', 'brake: change per step', Math.abs(now.brake - P.brake), 6 * DT + 1e-9);
+        lim('continuity', 'slide gate: change per step', Math.abs(now.gate - P.gate), D.hopM.gate.rate * DT + 1e-9); lim('continuity', 'door: falls faster than its rate', P.door - now.door, T.door.rate * DT + 1e-9); lim('continuity', 'door: pushed open in one step', now.door - P.door, CAP.tub * DT / 0.08);
+        lim('continuity', 'counterweight: not opposite to the cage', Math.abs((cp.zRope - P.cwRope) + (m.z - P.z)), 1e-9); lim('continuity', 'counterweight: change per step', Math.abs(now.counter - P.counter), (H.vmax * tempo + 0.2) * DT); lim('continuity', 'cage: change per step', Math.abs(now.cage - P.cage), (H.vmax * tempo + 0.2) * DT);
+        lim('continuity', 'rope leaving point on the drum: change per step', Math.abs(now.yLeave - P.yLeave), R.pitch / (2 * Math.PI) * H.vmax * tempo / H.drumR * DT * 1.001 + 1e-12);
+        // emergency stop: after MINE.holdStill every drive of the mine stands
+        mm0.heldFor = S.hold ? mm0.heldFor + 1 : 0; if (mm0.heldFor > MINE.holdStill / DT) for (const k of ['ram', 'bankGate', 'tubX', 'tilt', 'keps', 'pawl', 'z', 'cylinder']) if (now[k] !== P[k]) fail('emergency stop', k + ' still moves ' + (mm0.heldFor * DT).toFixed(2) + ' s after the stop');
+        if (restaged) { lim('restage', 'cage moved by the change of stage', Math.abs(now.cage - P.cage), (H.vmax * tempo + 0.2) * DT); lim('restage', 'counterweight moved by the change of stage', Math.abs(now.counter - P.counter), (H.vmax * tempo + 0.2) * DT); if (S.items.length !== P.items) fail('restage', 'items lost or added by the change of stage'); }
+        now.v = v; }
+      now.cwRope = cp.zRope; now.items = S.items.length; now.ramV = m.ramV; now.bankGateV = m.bankGateV; now.tubXV = m.tubXV; now.tiltV = m.tiltV; mm0.prev = now;
     }
     function check() {
       const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
@@ -96,14 +252,14 @@
       for (const s of S.store.stacks) s.list.forEach((it, i) => { if (i) { lim('stack stability', 'offset on the ingot below', Math.hypot(it.p[0] - s.list[i - 1].p[0], it.p[1] - s.list[i - 1].p[1]), TOL.stackXY); } lim('stack stability', 'height error in stack', Math.abs(it.p[2] - (D.depot.floor + (i + 0.5) * IH)), TOL.stackZ); });
       // ropes, wheels, belts: every rotating part must turn exactly with what runs over it
       const m = S.mine, H = D.hoist;
-      lim('rope continuity', 'hoist: drum rope vs cage travel', Math.abs((m.z - z0) - (m.drumA - drum0) * H.drumR), TOL.sync); lim('rope continuity', 'hoist: sheave rim vs rope', Math.abs((m.sheaveA) * H.sheaveR - (m.drumA) * H.drumR), TOL.sync);
+      lim('rope continuity', 'hoist: drum rope vs cage travel', Math.abs((m.z - z0) - (m.drumA - drum0) * H.drumR), TOL.sync); { const e = m.sheaveA * H.sheaveR - m.drumA * H.drumR; if (evs.some(q => q.type === 'restage')) mm0.sheave = e - mm0.sheaveErr; mm0.sheaveErr = e - mm0.sheave; lim('rope continuity', 'hoist: sheave rim vs rope', Math.abs(mm0.sheaveErr), TOL.sync); }       // the rim travel is kept across a change of stage (another sheave radius)
       lim('rope continuity', 'hoist: counterweight sheave vs rope', Math.abs(m.sheaveA + m.sheave2A) * H.sheaveR, TOL.sync); lim('rope continuity', 'hoist: motor vs drum through the gearbox', Math.abs(m.motorA - m.drumA * H.gear) * H.drumR / H.gear, TOL.sync);
       lim('rope continuity', 'hoist: elastic stretch', Math.abs(m.xi), TOL.stretch); lim('rope continuity', 'crane: rope drum vs hook travel', Math.abs((S.crane.L - L0) - (S.crane.drumA - cd0) * 0.08), TOL.sync);
       if (m.brake > 0.5 && Math.abs(m.zV) > 1e-9) fail('rope continuity', 'hoist moves with the brake applied');
       lim('wheel and belt synchronisation', 'belt vs drive pulley', Math.abs(S.belt.travel - S.belt.pulleyA * D.belt.pulleyR), TOL.sync); lim('wheel and belt synchronisation', 'belt vs idlers', Math.abs(S.belt.travel - S.belt.idlerA * D.belt.idlerR), TOL.sync);
       tableTravel.s += S.table.v * DT; lim('wheel and belt synchronisation', 'table rollers vs surface speed', Math.abs(tableTravel.s - S.table.rollA * D.table.rollerR), TOL.sync);
       lim('wheel and belt synchronisation', 'elevator chain vs sprocket', Math.abs(S.elev.s - S.elev.sprocketA * D.elev.r), TOL.sync); lim('wheel and belt synchronisation', 'mould chain vs sprocket', Math.abs(S.cast_.s - S.cast_.sprocketA * D.cast.r), TOL.sync);
-      rim();
+      rim(); mine();
       for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0 && it.s < D.belt.len) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
       // capacities and conservation
       if (S.hop.M.list.length > D.hopM.cap) fail('capacity', 'mine hopper over capacity'); if (S.hop.F.list.length > D.hopF.cap) fail('capacity', 'charging hopper over capacity');
@@ -112,7 +268,7 @@
       lim('conservation', 'material balance', Math.abs(S.mass() - S.created), TOL.mass); rec('crane swing', Math.max(Math.abs(S.crane.L * S.crane.thx), Math.abs(S.crane.L * S.crane.thy))); rec('truck suspension', S.truck.sz);
       if (S.spilled) fail('receiving volume', 'material on the ground');
     }
-    return { check, max, fails, count, TOL, CAP };
+    return { check, max, fails, count, TOL, CAP, MINE };
   }
   const api = { monitor, TOL, CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMonitor = api;

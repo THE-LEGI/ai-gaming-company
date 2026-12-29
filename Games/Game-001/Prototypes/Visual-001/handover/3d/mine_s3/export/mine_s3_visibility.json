@@ -1,29 +1,75 @@
 {
- "cage window": {
-  "front": 0.4358,
-  "back": 0.8694,
-  "combined": 0.9108,
-  "limit": 0.45,
-  "limit_applies_to": "front",
-  "pixels": 15860,
-  "judged": 0.4358
+ "masters_1024": {
+  "cage window": {
+   "front": 0.3951,
+   "back": 0.8682,
+   "combined": 0.9137,
+   "limit": 0.45,
+   "limit_applies_to": "front",
+   "pixels": 15860,
+   "judged": 0.3951
+  },
+  "hopper opening": {
+   "front": 0.1131,
+   "back": 1.0,
+   "combined": 1.0,
+   "limit": 0.2,
+   "limit_applies_to": "front",
+   "pixels": 3661,
+   "judged": 0.1131
+  },
+  "sheaves": {
+   "front": 0.0,
+   "back": 0.4841,
+   "combined": 0.4841,
+   "limit": 0.3,
+   "limit_applies_to": "front",
+   "pixels": 2861,
+   "judged": 0.0
+  },
+  "sheave 2 (not a zone of GEOMETRY.json; same rule as its zone \"sheaves\", which holds sheave 1 only)": {
+   "front": 0.1906,
+   "back": 0.2864,
+   "combined": 0.3923,
+   "limit": 0.3,
+   "limit_applies_to": "front",
+   "pixels": 2860,
+   "judged": 0.1906
+  }
  },
- "hopper opening": {
-  "front": 0.1426,
-  "back": 0.9975,
-  "combined": 0.9975,
-  "limit": 0.2,
-  "limit_applies_to": "front",
-  "pixels": 3661,
-  "judged": 0.1426
- },
- "sheaves": {
-  "front": 0.0,
-  "back": 0.5603,
-  "combined": 0.5603,
-  "limit": 0.3,
-  "limit_applies_to": "front",
-  "pixels": 2861,
-  "judged": 0.0
+ "runtime_pack": {
+  "cage window": {
+   "cover": 0.4417,
+   "limit": 0.45,
+   "ok": true,
+   "occluder_layers": [
+    "cage"
+   ]
+  },
+  "hopper opening": {
+   "cover": 0.1339,
+   "limit": 0.2,
+   "ok": true,
+   "occluder_layers": [
+    "ore_hopper",
+    "ore_flight"
+   ]
+  },
+  "sheaves": {
+   "cover": 0.0523,
+   "limit": 0.3,
+   "ok": true,
+   "occluder_layers": [
+    "sheave1"
+   ]
+  },
+  "sheave 2 (no zone in GEOMETRY.json; same rule as sheave 1)": {
+   "cover": 0.1987,
+   "limit": 0.3,
+   "ok": true,
+   "occluder_layers": [
+    "sheave2"
+   ]
+  }
  }
 }

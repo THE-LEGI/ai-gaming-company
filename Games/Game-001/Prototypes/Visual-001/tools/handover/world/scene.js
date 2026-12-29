@@ -16,6 +16,8 @@
     const snowTop = (pts, k) => { if (env.snowCover > 0.05) poly(g, pts, 'rgba(240,246,250,' + (clamp(env.snowCover * (k || 1), 0, 0.92)).toFixed(2) + ')'); };
     // how far a building is opened for inspection: 0 exterior, 1 interior (set by the camera; a test may force it)
     K.reveal = { mine: 0, furnace: 0, depot: 0 };
+    // the mine of levels 40 to 59 is drawn from the runtime pack of the rebuilt model (world/mine3d.js); every other stage from primitives
+    let MINE = null; const mine3 = () => K.D.stages[0] === 2 && root.EFMine3D && root.EFMinePack && !(ui.faults && ui.faults.oldMine) ? (MINE || (MINE = K.mine = root.EFMine3D.create(K, root.EFMinePack))) : null;
     const rv = id => ui.forceReveal != null ? ui.forceReveal : (K.reveal[id] || 0);
     // ---------------------------------------------------------------- furnace house (closed: nothing moves inside except behind the arch)
     function furnace() { const D = K.D, S = K.S, F = D.fur, b = F.body, th = theme()[D.stages[1]], ry = (b.min[1] + b.max[1]) / 2, a = F.arch, fu = S.fur;
@@ -137,7 +139,7 @@
     function lampPools() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; for (const l of site.props.lamps) { const q = P([l.x + 0.22, l.y + 0.22, 0]), R = 150 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,206,130,' + (0.42 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,206,130,0)'); g.fillStyle = gr; g.save(); g.translate(q[0], q[1]); g.scale(1, 0.5); g.translate(-q[0], -q[1]); g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); g.restore();
         if (env.wetness > 0.3) { g.fillStyle = 'rgba(255,214,150,' + (0.1 * env.dark * env.wetness).toFixed(3) + ')'; g.fillRect(q[0] - 3 * K.sc, q[1], 6 * K.sc, 60 * K.sc); } } g.globalCompositeOperation = 'source-over'; }
     // light that falls on the machines at night: yard lamps and the work lights at shaft, casting line and loading bay
-    const workLights = () => { const D = K.D; return [[D.hoist.cage.x + 0.3, D.YA + 0.4, 2.4], [D.cast.x + 0.5, (D.cast.y0 + D.cast.y1) / 2, 1.6], [D.truck.stopX - 0.6, D.truck.y - 0.3, 1.9], [(D.depot.hall.min[0] + D.depot.hall.max[0]) / 2, (D.depot.hall.min[1] + D.depot.hall.max[1]) / 2, 1.8], [D.hopF.c[0], D.YA + 0.4, 1.6]]; };
+    const workLights = () => { const D = K.D, M3 = mine3(); return (M3 ? M3.lamps() : [[D.hoist.cage.x + 0.3, D.YA + 0.4, 2.4]]).concat([[D.cast.x + 0.5, (D.cast.y0 + D.cast.y1) / 2, 1.6], [D.truck.stopX - 0.6, D.truck.y - 0.3, 1.9], [(D.depot.hall.min[0] + D.depot.hall.max[0]) / 2, (D.depot.hall.min[1] + D.depot.hall.max[1]) / 2, 1.8], [D.hopF.c[0], D.YA + 0.4, 1.6]]); };
     function lampWash() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; const pts = site.props.lamps.map(l => [l.x + 0.22, l.y + 0.22, 0.7, 1.9]).concat(workLights().map(w => [w[0], w[1], 0.8, 2.6]));
       for (const l of pts) { const q = P([l[0], l[1], l[2]]), R = l[3] * 60 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,214,150,' + (0.2 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
       for (const w of workLights()) { DR.pen.disc(w, 0.03, 'rgb(255,236,190)'); } }
@@ -146,16 +148,17 @@
     // nearest piece that contains it; ground without a piece is classified as road, water, vegetation or terrain. No distance-to-centre rule.
     const hullOf = pts => { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o_, a, b) => (a[0] - o_[0]) * (b[1] - o_[1]) - (a[1] - o_[1]) * (b[0] - o_[0]), lo = [], up = []; for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
     const inside = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-    function pieces() { const D = K.D, out = [], add = (id, part, pts, lift) => out.push({ id, part, pts, depth: Math.max.apply(null, pts.map(p => p[0] + p[1])) + (lift || 0) }), box = (id, part, a, b) => add(id, part, boxPts(a, b).map((p, i) => i < 4 ? [p[0], p[1], a[2]] : p)), quad = (id, part, pts, lift) => add(id, part, pts, lift);
+    function pieces() { const D = K.D, out = [], add = (id, part, pts, lift) => out.push({ id, part, pts, depth: Math.max.apply(null, pts.map(p => p[0] + p[1])) + (lift || 0) }), M3 = mine3(), box = (id, part, a, b) => add(id, part, boxPts(a, b).map((p, i) => i < 4 ? [p[0], p[1], a[2]] : p)), quad = (id, part, pts, lift) => add(id, part, pts, lift);
       const F = D.fur, fb = F.body, fy = (fb.min[1] + fb.max[1]) / 2, hall = D.depot.hall, w = D.depot.wall, hx = (hall.min[0] + hall.max[0]) / 2, H = D.hoist, hs = H.house, Cg = H.cage, Rw = D.depot.runway, T = D.truck, E = D.elev, Cs = D.cast, Tb = D.table;
       // footprints (ground level, behind everything that stands on them)
       quad('mine', 'footprint', [[hs.min[0] - 0.3, D.YA - 1.0, 0], [D.hopM.c[0] + 0.8, D.YA - 1.0, 0], [D.hopM.c[0] + 0.8, hs.max[1] + 0.3, 0], [hs.min[0] - 0.3, hs.max[1] + 0.3, 0]], -100);
       quad('furnace', 'footprint', [[fb.min[0], fb.min[1], 0], [fb.max[0], fb.min[1], 0], [fb.max[0], fb.max[1], 0], [fb.min[0], fb.max[1], 0]], -100); quad('furnace', 'footprint', [[Cs.x - 0.6, fb.max[1], 0], [Cs.x + 0.6, fb.max[1], 0], [Cs.x + 0.6, Cs.y1 + 0.3, 0], [Cs.x - 0.6, Cs.y1 + 0.3, 0]], -100);
       quad('depot', 'footprint', [[hall.min[0], hall.min[1], 0], [hall.max[0], hall.min[1], 0], [hall.max[0], hall.max[1], 0], [hall.min[0], hall.max[1], 0]], -100); quad('depot', 'apron', [[Rw.x[0] - 0.3, hall.max[1], 0], [Rw.x[1] + 0.3, hall.max[1], 0], [Rw.x[1] + 0.3, Rw.y[1] + 0.2, 0], [Rw.x[0] - 0.3, Rw.y[1] + 0.2, 0]], -100);
       // mine: engine house, headframe with deck and sheaves, ram platform, hopper, tippler
-      box('mine', 'wall', [hs.min[0], hs.min[1], 0], hs.max); quad('mine', 'roof', [[hs.min[0], hs.min[1], hs.max[2]], [hs.max[0], hs.min[1], hs.max[2] + 0.18], [hs.max[0], hs.max[1], hs.max[2] + 0.18], [hs.min[0], hs.max[1], hs.max[2]]], 0.01);
+      if (M3) { for (const pc of M3.pieces()) out.push({ id: 'mine', part: pc.part, pts: pc.pts, depth: D.hopM.c[0] + D.hopM.h1 + D.YA + D.hopM.h1 }); } else {
+        box('mine', 'wall', [hs.min[0], hs.min[1], 0], hs.max); quad('mine', 'roof', [[hs.min[0], hs.min[1], hs.max[2]], [hs.max[0], hs.min[1], hs.max[2] + 0.18], [hs.max[0], hs.max[1], hs.max[2] + 0.18], [hs.min[0], hs.max[1], hs.max[2]]], 0.01);
       box('mine', 'structure', [Cg.x - 0.75, D.YA - 0.5, 0], [Cg.x + 0.75, H.counter.y + 0.5, H.deckZ + 0.08]); box('mine', 'structure', [H.sheave1[0] - H.sheaveR, H.sheave1[1] - 0.06, H.sheave1[2] - H.sheaveR], [H.sheave1[0] + H.sheaveR, H.sheave2[1] + 0.06, H.sheave1[2] + H.sheaveR]);
-      box('mine', 'machine', [D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1]); box('mine', 'machine', [Cg.x + 0.4, D.YA - 0.3, Cg.zBank - 0.3], [D.tip.pivot[0] + 0.3, D.YA + 0.3, Cg.zBank + 0.5]);
+      box('mine', 'machine', [D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1]); box('mine', 'machine', [Cg.x + 0.4, D.YA - 0.3, Cg.zBank - 0.3], [D.tip.pivot[0] + 0.3, D.YA + 0.3, Cg.zBank + 0.5]); }
       box('mine', 'conveyor', [D.hopM.c[0], D.YA - 0.25, 0.2], [D.hopF.c[0] - D.hopF.h1, D.YA + 0.25, 1.1]);
       // furnace: roof planes, the two visible walls, chimney, arch, feed (charging hopper, elevator), casting line
       quad('furnace', 'roof', [[fb.min[0], fb.min[1], F.wall], [fb.max[0], fb.min[1], F.wall], [fb.max[0], fy, F.ridge], [fb.min[0], fy, F.ridge]], 0.01); quad('furnace', 'roof', [[fb.min[0], fb.max[1], F.wall], [fb.max[0], fb.max[1], F.wall], [fb.max[0], fy, F.ridge], [fb.min[0], fy, F.ridge]], 0.02);
@@ -187,16 +190,18 @@
     K.lampPools = [];
     function draw(dtReal) {
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); K.water(dtReal); K.surface(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); const M3 = mine3(); K.water(dtReal); K.surface(); if (M3) M3.ground(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
       DR.bind(S, K.sc); K.solidPen();
       if (!BAY) BAY = root.EFBay.create(K, { spawn }); K.bay = BAY; BAY.stats.drawn = {}; BAY.stats.ms = 0; { const old = DR.pen.ingot; DR.pen.ingot = it => { if (!BAY.restIngot(it)) { BAY.stats.drawn[it.id] = (BAY.stats.drawn[it.id] || 0) + 1; old(it); } }; }
       const items = S.items.filter(i => !BAY.inBay(i)).sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
       const tr = S.truck, cr = S.crane, lamps = site.props.lamps.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
       for (const l of lamps) if (l.y < 3) lamp(l);
       // far: mine with engine house and shaft
-      mineHouse(false); platform(); shaftCollar(); DR.drawMine(); drawItems(i => i.owner === 'tub' || i.owner === 'hopM' || (i.owner === 'flight' && i.p[0] < D.hopM.c[0] + 0.6)); hopperFront(D.hopM); shaftCollarFront(); mineHouse(true);
+      // (levels 40 to 59: the pack draws the mine, its ore and the conveyor in the order of its recipe; see world/mine3d.js)
+      if (M3) M3.draw({ reveal: rv('mine'), drawBelt: () => DR.drawBelt() });
+      else { mineHouse(false); platform(); shaftCollar(); DR.drawMine(); drawItems(i => i.owner === 'tub' || i.owner === 'hopM' || (i.owner === 'flight' && i.p[0] < D.hopM.c[0] + 0.6)); hopperFront(D.hopM); shaftCollarFront(); mineHouse(true); }
       // conveyor, charging hopper, elevator; then the furnace house in front of the elevator foot
-      DR.drawBelt(); drawItems(i => i.owner === 'belt' || i.owner === 'hopF' || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A')); hopperFront(D.hopF);
+      if (!M3) DR.drawBelt(); drawItems(i => (!M3 && i.owner === 'belt') || i.owner === 'hopF' || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A')); hopperFront(D.hopF);
       furnace(); DR.drawFurnace(); drawItems(i => i.kind === 'ore' && (i.owner === 'boot' || i.owner === 'bucket' || (i.owner === 'flight' && i.plane !== 'A')));
       if (ui.bayDiag) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, K.CW, K.CH); const bay = BAY.build(S); BAY.paint(bay.inside); BAY.paint(bay.outside); return; }       // test view: the parts of the bay in flat colours, in the order of the normal view
       // warehouse and loading bay: every part of runway, crane, tongs, stock and carrier is ordered on its own (world/bay.js); what stands under the roof is drawn before the roof

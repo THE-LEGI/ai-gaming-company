@@ -1,732 +1,1721 @@
 {
+ "version": "006.0",
  "object_ids": {
-  "anchor bolt": [
-   37,
-   151,
-   15
+  "anchor bolt @ back": [
+   39,
+   158,
+   41
   ],
-  "backstay": [
-   74,
-   242,
-   166
-  ],
-  "backstay base plate": [
-   111,
-   77,
-   61
-  ],
-  "backstay footing": [
-   148,
-   168,
-   212
-  ],
-  "backstay tie": [
-   185,
-   3,
-   107
-  ],
-  "bank column": [
-   222,
-   94,
-   2
-  ],
-  "bank floor": [
-   3,
-   185,
-   153
-  ],
-  "bank gate": [
-   40,
-   20,
-   48
-  ],
-  "bank gate hinge post": [
-   77,
-   111,
-   199
-  ],
-  "bank rail": [
-   114,
-   202,
-   94
-  ],
-  "bank railing": [
-   151,
-   37,
-   245
-  ],
-  "bracing": [
-   188,
-   128,
-   140
-  ],
-  "brake caliper": [
-   225,
-   219,
-   35
-  ],
-  "brake disc": [
-   6,
-   54,
-   186
-  ],
-  "brake stand": [
-   43,
-   145,
-   81
-  ],
-  "cable gland": [
-   80,
-   236,
-   232
-  ],
-  "cage": [
-   117,
-   71,
-   127
-  ],
-  "cage guide rail": [
-   154,
-   162,
-   22
-  ],
-  "collar": [
-   191,
-   253,
-   173
-  ],
-  "collar fence": [
-   228,
-   88,
-   68
-  ],
-  "counterweight": [
-   9,
-   179,
-   219
-  ],
-  "cylinder stand": [
-   46,
-   14,
-   114
-  ],
-  "cylinder stand footing": [
-   83,
-   105,
-   9
-  ],
-  "deck": [
-   120,
-   196,
-   160
-  ],
-  "drive shaft": [
-   157,
-   31,
-   55
-  ],
-  "drum bearing cap": [
-   194,
-   122,
-   206
-  ],
-  "drum bearing pedestal": [
-   231,
-   213,
-   101
-  ],
-  "engine foundation": [
-   12,
-   48,
-   252
-  ],
-  "engine house roof": [
-   49,
-   139,
-   147
-  ],
-  "engine house wall": [
-   86,
-   230,
-   42
-  ],
-  "engine house window": [
-   123,
-   65,
-   193
-  ],
-  "floodlight": [
-   160,
-   156,
-   88
-  ],
-  "footing": [
-   197,
-   247,
-   239
-  ],
-  "gangway column": [
-   234,
-   82,
-   134
-  ],
-  "gangway column tie": [
-   15,
-   173,
-   29
-  ],
-  "gangway grating": [
-   52,
+  "anchor bolt @ front": [
+   76,
    8,
-   180
+   192
   ],
-  "gangway knee brace": [
-   89,
+  "backstay @ back": [
+   113,
    99,
-   75
+   104
   ],
-  "gate cylinder": [
-   126,
+  "backstay base plate @ back": [
+   150,
    190,
-   226
-  ],
-  "gate guide": [
-   163,
-   25,
-   121
-  ],
-  "gate plate": [
-   200,
-   116,
    16
   ],
-  "gear casing (12 : 1, split at the shaft line)": [
-   237,
-   207,
+  "backstay footing @ back": [
+   187,
+   40,
    167
   ],
-  "gear casing bolt": [
-   18,
-   42,
-   62
-  ],
-  "gear casing flange": [
-   55,
-   133,
-   213
-  ],
-  "gusset plate": [
-   92,
+  "backstay tie @ back": [
    224,
-   108
+   131,
+   79
   ],
-  "headframe leg": [
-   129,
-   59,
-   3
+  "bank beam @ back": [
+   10,
+   222,
+   230
   ],
-  "hopper column": [
-   166,
-   150,
-   154
-  ],
-  "hopper rim": [
-   203,
-   241,
-   49
-  ],
-  "hydraulic hose": [
-   240,
-   76,
-   200
-  ],
-  "hydraulic manifold": [
-   21,
-   167,
-   95
-  ],
-  "hydraulic pipe": [
-   58,
-   2,
-   246
-  ],
-  "hydraulic pump": [
-   95,
-   93,
-   141
-  ],
-  "hydraulic pump motor": [
-   132,
-   184,
-   36
-  ],
-  "hydraulic tank": [
-   169,
-   19,
-   187
-  ],
-  "inspection cover": [
-   206,
-   110,
-   82
-  ],
-  "insulator": [
-   243,
-   201,
-   233
-  ],
-  "keps housing": [
-   24,
-   36,
-   128
-  ],
-  "lamp post": [
-   61,
-   127,
-   23
-  ],
-  "leg base plate": [
-   98,
-   218,
-   174
-  ],
-  "leg cap plate": [
-   135,
-   53,
-   69
-  ],
-  "leg footing": [
-   172,
-   144,
-   220
-  ],
-  "leg splice plate": [
-   209,
-   235,
-   115
-  ],
-  "loading spoon": [
-   246,
-   70,
-   10
-  ],
-  "motor base": [
-   27,
-   161,
-   161
-  ],
-  "motor cooling fin": [
-   64,
-   252,
-   56
-  ],
-  "motor terminal box": [
-   101,
-   87,
-   207
-  ],
-  "ore hopper": [
-   138,
-   178,
-   102
-  ],
-  "portal beam": [
-   175,
-   13,
-   253
-  ],
-  "power conduit": [
-   212,
-   104,
-   148
-  ],
-  "power feed crossarm": [
-   249,
-   195,
-   43
-  ],
-  "power feed mast": [
-   30,
-   30,
-   194
-  ],
-  "railing": [
-   67,
-   121,
-   89
-  ],
-  "railing kick plate": [
-   104,
-   212,
-   240
-  ],
-  "ram bracket": [
-   141,
+  "bank beam @ front": [
    47,
-   135
+   72,
+   142
   ],
-  "ring beam": [
-   178,
-   138,
+  "bank bunton @ back": [
+   84,
+   163,
+   54
+  ],
+  "bank column @ back": [
+   121,
+   13,
+   205
+  ],
+  "bank cross beam @ back": [
+   158,
+   104,
+   117
+  ],
+  "bank floor @ back": [
+   195,
+   195,
+   29
+  ],
+  "bank gate @ bankgate": [
+   232,
+   45,
+   180
+  ],
+  "bank gate hinge post @ back": [
+   18,
+   136,
+   92
+  ],
+  "bank gate latch @ front": [
+   55,
+   227,
+   243
+  ],
+  "bank knee brace @ back": [
+   92,
+   77,
+   155
+  ],
+  "bank rail @ back": [
+   129,
+   168,
+   67
+  ],
+  "bank railing @ back": [
+   166,
+   18,
+   218
+  ],
+  "bank railing @ front": [
+   203,
+   109,
+   130
+  ],
+  "bank tie to the tippler post @ front": [
+   240,
+   200,
+   42
+  ],
+  "bank toe board @ back": [
+   26,
+   50,
+   193
+  ],
+  "bank toe board @ front": [
+   63,
+   141,
+   105
+  ],
+  "bank trimmer @ back": [
+   100,
+   232,
+   17
+  ],
+  "bracing @ back": [
+   137,
+   82,
+   168
+  ],
+  "bracing @ front": [
+   174,
+   173,
+   80
+  ],
+  "brake disc @ brake_disc": [
+   211,
+   23,
+   231
+  ],
+  "brake disc hub @ brake_disc": [
+   248,
+   114,
+   143
+  ],
+  "brake disc hub bolt @ brake_face": [
+   34,
+   205,
+   55
+  ],
+  "brake disc mark (at 22.5 deg for angle 0) @ brake_face": [
+   71,
+   55,
+   206
+  ],
+  "brake disc slot @ brake_face": [
+   108,
+   146,
+   118
+  ],
+  "brake shoe @ shoe_n": [
+   145,
+   237,
    30
   ],
-  "shaft opening": [
-   215,
-   229,
+  "brake shoe @ shoe_p": [
+   182,
+   87,
    181
   ],
-  "sheave 1": [
+  "brake spring pot @ back": [
+   219,
+   178,
+   93
+  ],
+  "brake stand @ back": [
+   5,
+   28,
+   244
+  ],
+  "brake stand shelf @ back": [
+   42,
+   119,
+   156
+  ],
+  "cable gland @ back": [
+   79,
+   210,
+   68
+  ],
+  "cable tray @ back": [
+   116,
+   60,
+   219
+  ],
+  "cage brace @ cage_back": [
+   153,
+   151,
+   131
+  ],
+  "cage drawbar @ cage_front": [
+   190,
+   242,
+   43
+  ],
+  "cage drawbar (rope socket) @ cage_front": [
+   227,
+   92,
+   194
+  ],
+  "cage floor @ cage_back": [
+   13,
+   183,
+   106
+  ],
+  "cage guide rail @ back": [
+   50,
+   33,
+   18
+  ],
+  "cage guide shoe @ cage_back": [
+   87,
+   124,
+   169
+  ],
+  "cage guide shoe @ cage_front": [
+   124,
+   215,
+   81
+  ],
+  "cage keps chair @ cage_back": [
+   161,
+   65,
+   232
+  ],
+  "cage post @ cage_back": [
+   198,
+   156,
+   144
+  ],
+  "cage post @ cage_front": [
+   235,
+   247,
+   56
+  ],
+  "cage rail @ cage_back": [
+   21,
+   97,
+   207
+  ],
+  "cage roof @ cage_front": [
+   58,
+   188,
+   119
+  ],
+  "cage roof frame @ cage_front": [
+   95,
+   38,
+   31
+  ],
+  "cage safety catch housing @ cage_back": [
+   132,
+   129,
+   182
+  ],
+  "cage safety catch housing @ cage_front": [
+   169,
+   220,
+   94
+  ],
+  "cage side rail @ cage_back": [
+   206,
+   70,
+   245
+  ],
+  "cage side rail @ cage_front": [
+   243,
+   161,
+   157
+  ],
+  "cage sill @ cage_back": [
+   29,
+   11,
+   69
+  ],
+  "cage sill @ cage_front": [
+   66,
+   102,
+   220
+  ],
+  "chute strut @ back": [
+   103,
+   193,
+   132
+  ],
+  "collar @ back": [
+   140,
+   43,
+   44
+  ],
+  "collar fence @ back": [
+   177,
+   134,
+   195
+  ],
+  "counterweight frame @ counter": [
+   214,
+   225,
+   107
+  ],
+  "counterweight guide rail @ back": [
+   251,
+   75,
+   19
+  ],
+  "counterweight guide rail @ front": [
+   37,
+   166,
+   170
+  ],
+  "counterweight guide shoe @ counter": [
+   74,
+   16,
+   82
+  ],
+  "counterweight rope socket @ counter": [
+   111,
+   107,
+   233
+  ],
+  "counterweight slab @ counter": [
+   148,
+   198,
+   145
+  ],
+  "coupling buffer element @ coupling": [
+   185,
+   48,
+   57
+  ],
+  "coupling hub @ coupling": [
+   222,
+   139,
+   208
+  ],
+  "coupling lug 1 @ coupling": [
+   8,
+   230,
+   120
+  ],
+  "coupling lug 2 @ coupling": [
+   45,
+   80,
+   32
+  ],
+  "coupling lug 3 @ coupling": [
+   82,
+   171,
+   183
+  ],
+  "coupling lug 4 @ coupling": [
+   119,
+   21,
+   95
+  ],
+  "coupling lug 5 @ coupling": [
+   156,
+   112,
+   246
+  ],
+  "coupling lug mark @ coupling": [
+   193,
+   203,
+   158
+  ],
+  "cylinder stand @ back": [
+   230,
+   53,
+   70
+  ],
+  "cylinder stand @ front": [
+   16,
+   144,
+   221
+  ],
+  "cylinder stand boss @ back": [
+   53,
+   235,
+   133
+  ],
+  "cylinder stand boss @ front": [
+   90,
+   85,
+   45
+  ],
+  "cylinder stand footing @ back": [
+   127,
+   176,
+   196
+  ],
+  "cylinder stand tie @ back": [
+   164,
+   26,
+   108
+  ],
+  "deck @ back": [
+   201,
+   117,
+   20
+  ],
+  "deck @ front": [
+   238,
+   208,
+   171
+  ],
+  "deck grating @ back": [
+   24,
+   58,
+   83
+  ],
+  "deck grating @ front": [
+   61,
+   149,
+   234
+  ],
+  "deck slot trimmer @ back": [
+   98,
+   240,
+   146
+  ],
+  "deck slot trimmer @ front": [
+   135,
+   90,
+   58
+  ],
+  "drum bearing bolt @ back": [
+   172,
+   181,
+   209
+  ],
+  "drum bearing cap @ back": [
+   209,
+   31,
+   121
+  ],
+  "drum bearing pedestal @ back": [
+   246,
+   122,
+   33
+  ],
+  "drum flange bolt @ drum_face0": [
+   32,
+   213,
+   184
+  ],
+  "drum flange bolt @ drum_face1": [
+   69,
+   63,
+   96
+  ],
+  "drum flange bolt @ drum_face2": [
+   106,
+   154,
+   247
+  ],
+  "drum flange mark (first rib, at +x for angle 0) @ drum_face0": [
+   143,
+   245,
+   159
+  ],
+  "drum flange mark (first rib, at +x for angle 0) @ drum_face1": [
+   180,
+   95,
+   71
+  ],
+  "drum flange mark (first rib, at +x for angle 0) @ drum_face2": [
+   217,
+   186,
+   222
+  ],
+  "drum flange rib @ drum_face0": [
+   3,
+   36,
+   134
+  ],
+  "drum flange rib @ drum_face1": [
+   40,
+   127,
+   46
+  ],
+  "drum flange rib @ drum_face2": [
+   77,
+   218,
+   197
+  ],
+  "drum lightening hole @ drum_face0": [
+   114,
+   68,
+   109
+  ],
+  "drum lightening hole @ drum_face1": [
+   151,
+   159,
+   21
+  ],
+  "drum lightening hole @ drum_face2": [
+   188,
+   9,
+   172
+  ],
+  "drum shaft @ brake_disc": [
+   225,
+   100,
+   84
+  ],
+  "drum shaft collar @ drum_f0": [
+   11,
+   191,
+   235
+  ],
+  "engine foundation @ back": [
+   48,
+   41,
+   147
+  ],
+  "engine house roof @ back": [
+   85,
+   132,
+   59
+  ],
+  "engine house wall @ back": [
+   122,
+   223,
+   210
+  ],
+  "engine house window @ back": [
+   159,
+   73,
+   122
+  ],
+  "floodlight @ back": [
+   196,
+   164,
+   34
+  ],
+  "floodlight @ front": [
+   233,
+   14,
+   185
+  ],
+  "footing @ back": [
+   19,
+   105,
+   97
+  ],
+  "footing @ front": [
+   56,
+   196,
+   9
+  ],
+  "gangway column @ back": [
+   93,
+   46,
+   160
+  ],
+  "gangway column tie @ back": [
+   130,
+   137,
+   72
+  ],
+  "gangway grating @ back": [
+   167,
+   228,
+   223
+  ],
+  "gangway knee brace @ back": [
+   204,
+   78,
+   135
+  ],
+  "gate cylinder @ back": [
+   241,
+   169,
+   47
+  ],
+  "gate cylinder post @ back": [
+   27,
+   19,
+   198
+  ],
+  "gate cylinder rod @ gate_rod": [
+   64,
+   110,
+   110
+  ],
+  "gate cylinder saddle @ back": [
+   101,
+   201,
+   22
+  ],
+  "gate guide @ back": [
+   138,
+   51,
+   173
+  ],
+  "gate guide beam @ back": [
+   175,
+   142,
+   85
+  ],
+  "gate plate @ gate_plate": [
+   212,
+   233,
+   236
+  ],
+  "gate plate clevis @ gate_rod": [
+   249,
+   83,
+   148
+  ],
+  "gate plate tail @ gate_rod": [
+   35,
+   174,
+   60
+  ],
+  "gear bearing cap @ back": [
+   72,
+   24,
+   211
+  ],
+  "gear casing (two stages, 12 : 1) @ back": [
+   109,
+   115,
+   123
+  ],
+  "gear casing base @ back": [
+   146,
+   206,
+   35
+  ],
+  "gear casing bolt @ back": [
+   183,
+   56,
+   186
+  ],
+  "gear casing breather @ back": [
+   220,
+   147,
+   98
+  ],
+  "gear casing flange (split line) @ back": [
+   6,
+   238,
+   10
+  ],
+  "gear casing input bearing @ back": [
+   43,
+   88,
+   161
+  ],
+  "gear casing sight frame @ back": [
+   80,
+   179,
+   73
+  ],
+  "guide bracket @ back": [
+   117,
+   29,
+   224
+  ],
+  "guide bracket @ front": [
+   154,
+   120,
+   136
+  ],
+  "gusset plate @ back": [
+   191,
+   211,
+   48
+  ],
+  "gusset plate @ front": [
+   228,
+   61,
+   199
+  ],
+  "headframe leg @ back": [
+   14,
+   152,
+   111
+  ],
+  "headframe leg @ front": [
+   51,
+   243,
+   23
+  ],
+  "hopper column @ back": [
+   88,
+   93,
+   174
+  ],
+  "hopper column @ front": [
+   125,
+   184,
+   86
+  ],
+  "hopper rim @ back": [
+   162,
+   34,
+   237
+  ],
+  "hopper rim @ front": [
+   199,
+   125,
+   149
+  ],
+  "hopper support ring @ back": [
+   236,
+   216,
+   61
+  ],
+  "hopper support ring @ front": [
+   22,
+   66,
+   212
+  ],
+  "hydraulic fitting @ back": [
+   59,
+   157,
+   124
+  ],
+  "hydraulic manifold @ back": [
+   96,
+   7,
+   36
+  ],
+  "hydraulic manifold bracket @ back": [
+   133,
+   98,
+   187
+  ],
+  "hydraulic pipe @ back": [
+   170,
+   189,
+   99
+  ],
+  "hydraulic pump @ back": [
+   207,
+   39,
+   11
+  ],
+  "hydraulic pump motor @ back": [
+   244,
+   130,
+   162
+  ],
+  "hydraulic tank @ back": [
+   30,
+   221,
+   74
+  ],
+  "insulator @ back": [
+   67,
+   71,
+   225
+  ],
+  "keps actuator @ back": [
+   104,
+   162,
+   137
+  ],
+  "keps bolt @ keps_n": [
+   141,
+   12,
+   49
+  ],
+  "keps bolt @ keps_p": [
+   178,
+   103,
+   200
+  ],
+  "keps housing @ back": [
+   215,
+   194,
+   112
+  ],
+  "lamp bracket @ back": [
    252,
+   44,
+   24
+  ],
+  "lamp glass (engine house) @ back": [
+   38,
+   135,
+   175
+  ],
+  "lamp glass (tippler) @ back": [
+   75,
+   226,
+   87
+  ],
+  "lamp post @ back": [
+   112,
+   76,
+   238
+  ],
+  "lamp post @ front": [
+   149,
+   167,
+   150
+  ],
+  "leg base plate @ back": [
+   186,
+   17,
+   62
+  ],
+  "leg base plate @ front": [
+   223,
+   108,
+   213
+  ],
+  "leg cap plate @ back": [
+   9,
+   199,
+   125
+  ],
+  "leg cap plate @ front": [
+   46,
+   49,
+   37
+  ],
+  "leg footing @ back": [
+   83,
+   140,
+   188
+  ],
+  "leg footing @ front": [
+   120,
+   231,
+   100
+  ],
+  "leg splice plate @ back": [
+   157,
+   81,
+   12
+  ],
+  "loading spoon @ back": [
+   194,
+   172,
+   163
+  ],
+  "loading spoon @ front": [
+   231,
+   22,
+   75
+  ],
+  "loading spoon back plate @ back": [
+   17,
+   113,
+   226
+  ],
+  "motor base @ back": [
+   54,
+   204,
+   138
+  ],
+  "motor cooling fin @ back": [
+   91,
+   54,
+   50
+  ],
+  "motor terminal box @ back": [
+   128,
+   145,
+   201
+  ],
+  "ore hopper @ back": [
+   165,
+   236,
+   113
+  ],
+  "ore hopper @ front": [
+   202,
+   86,
+   25
+  ],
+  "pit lining @ back": [
+   239,
+   177,
+   176
+  ],
+  "portal beam @ front": [
+   25,
+   27,
+   88
+  ],
+  "power conduit @ back": [
+   62,
+   118,
+   239
+  ],
+  "power feed crossarm @ back": [
+   99,
+   209,
+   151
+  ],
+  "power feed mast @ back": [
+   136,
+   59,
+   63
+  ],
+  "railing @ back": [
+   173,
+   150,
+   214
+  ],
+  "railing @ front": [
+   210,
+   241,
+   126
+  ],
+  "railing kick plate @ back": [
+   247,
+   91,
+   38
+  ],
+  "ring beam @ back": [
+   33,
+   182,
+   189
+  ],
+  "ring beam @ front": [
+   70,
+   32,
+   101
+  ],
+  "sheave 1 hub @ sheave1_far": [
+   107,
+   123,
+   13
+  ],
+  "sheave 1 hub @ sheave1_near": [
+   144,
+   214,
+   164
+  ],
+  "sheave 1 mark (first spoke, at +x for angle 0) @ sheave1_spokes": [
+   181,
    64,
    76
   ],
-  "sheave 2": [
-   33,
+  "sheave 1 rim @ sheave1_far": [
+   218,
    155,
    227
   ],
-  "sheave axle (fixed; both wheels run loose on it, they turn in opposite directions)": [
-   70,
+  "sheave 1 rim @ sheave1_near": [
+   4,
    246,
-   122
+   139
   ],
-  "sheave bearing cap": [
-   107,
-   81,
-   17
-  ],
-  "sheave bearing girder": [
-   144,
-   172,
-   168
-  ],
-  "splice bolt": [
-   181,
-   7,
-   63
-  ],
-  "stair column": [
-   218,
-   98,
-   214
-  ],
-  "stair footing": [
-   255,
-   189,
-   109
-  ],
-  "stair handrail": [
-   36,
-   24,
-   4
-  ],
-  "stair landing grating": [
-   73,
-   115,
-   155
-  ],
-  "stair stringer": [
-   110,
-   206,
-   50
-  ],
-  "stair tread": [
-   147,
+  "sheave 1 spoke @ sheave1_spokes": [
    41,
-   201
+   96,
+   51
   ],
-  "sweep: cage": [
-   184,
-   132,
-   96
-  ],
-  "sweep: counterweight": [
-   221,
-   223,
-   247
-  ],
-  "sweep: falling ore": [
-   2,
-   58,
-   142
-  ],
-  "sweep: sheaves": [
-   39,
-   149,
-   37
-  ],
-  "sweep: tub on the bank": [
-   76,
-   240,
-   188
-  ],
-  "sweep: tub tipping": [
-   113,
-   75,
-   83
-  ],
-  "switch cabinet (motor starter)": [
-   150,
-   166,
-   234
-  ],
-  "tipping cylinder barrel": [
+  "sheave 2 hub @ sheave2_far": [
+   78,
    187,
-   1,
-   129
+   202
   ],
-  "tipping cylinder gland": [
-   224,
-   92,
-   24
+  "sheave 2 hub @ sheave2_near": [
+   115,
+   37,
+   114
   ],
-  "tipping cylinder rod": [
-   5,
-   183,
-   175
+  "sheave 2 mark (first spoke, at +x for angle 0) @ sheave2_spokes": [
+   152,
+   128,
+   26
   ],
-  "tipping cylinder rod eye": [
+  "sheave 2 rim @ sheave2_far": [
+   189,
+   219,
+   177
+  ],
+  "sheave 2 rim @ sheave2_near": [
+   226,
+   69,
+   89
+  ],
+  "sheave 2 spoke @ sheave2_spokes": [
+   12,
+   160,
+   240
+  ],
+  "sheave axle (fixed; both wheels run loose on it) @ back": [
+   49,
+   10,
+   152
+  ],
+  "sheave bearing block @ back": [
+   86,
+   101,
+   64
+  ],
+  "sheave bearing block @ front": [
+   123,
+   192,
+   215
+  ],
+  "sheave bearing cap @ back": [
+   160,
    42,
-   18,
-   70
+   127
   ],
-  "tipping cylinder trunnion pin": [
+  "sheave bearing cap @ front": [
+   197,
+   133,
+   39
+  ],
+  "sheave bearing girder @ back": [
+   234,
+   224,
+   190
+  ],
+  "sheave bearing girder @ front": [
+   20,
+   74,
+   102
+  ],
+  "sight glass pane (the game draws the passing teeth here) @ back": [
+   57,
+   165,
+   14
+  ],
+  "splice bolt @ back": [
+   94,
+   15,
+   165
+  ],
+  "stair column @ back": [
+   131,
+   106,
+   77
+  ],
+  "stair footing @ back": [
+   168,
+   197,
+   228
+  ],
+  "stair handrail @ back": [
+   205,
+   47,
+   140
+  ],
+  "stair landing grating @ back": [
+   242,
+   138,
+   52
+  ],
+  "stair stringer @ back": [
+   28,
+   229,
+   203
+  ],
+  "stair toe board @ back": [
+   65,
    79,
-   109,
-   221
+   115
   ],
-  "tippler chute": [
-   116,
-   200,
-   116
+  "stair tread @ back": [
+   102,
+   170,
+   27
   ],
-  "tippler cradle": [
-   153,
-   35,
-   11
+  "sweep: bank gate @ sweep:bankgate": [
+   139,
+   20,
+   178
   ],
-  "tippler pivot post": [
-   190,
-   126,
-   162
+  "sweep: belt inside the plot @ sweep:belt": [
+   176,
+   111,
+   90
   ],
-  "tippler pivot shaft": [
-   227,
-   217,
-   57
+  "sweep: brake disc @ sweep:brake_disc": [
+   213,
+   202,
+   241
   ],
-  "tub": [
-   8,
+  "sweep: brake shoe +x @ sweep:shoe_p": [
+   250,
    52,
-   208
+   153
   ],
-  "tub end door (hinged at the top)": [
-   45,
+  "sweep: brake shoe -x @ sweep:shoe_n": [
+   36,
    143,
+   65
+  ],
+  "sweep: cage @ sweep:cage": [
+   73,
+   234,
+   216
+  ],
+  "sweep: counterweight @ sweep:counter": [
+   110,
+   84,
+   128
+  ],
+  "sweep: coupling @ sweep:coupling": [
+   147,
+   175,
+   40
+  ],
+  "sweep: gate plate @ sweep:gate": [
+   184,
+   25,
+   191
+  ],
+  "sweep: keps bolt +x @ sweep:keps_p": [
+   221,
+   116,
    103
   ],
-  "tub ram cylinder": [
+  "sweep: keps bolt -x @ sweep:keps_n": [
+   7,
+   207,
+   15
+  ],
+  "sweep: lump under the gate and on the spoon @ sweep:ore_spoon": [
+   44,
+   57,
+   166
+  ],
+  "sweep: ore in the hopper @ sweep:ore_hopper": [
+   81,
+   148,
+   78
+  ],
+  "sweep: ore leaving the tub, on the chute and falling into the hopper @ sweep:ore_flight": [
+   118,
+   239,
+   229
+  ],
+  "sweep: rope 1, drum to sheave and round the sheave @ sweep:rope1a": [
+   155,
+   89,
+   141
+  ],
+  "sweep: rope 1, hanging part @ sweep:rope1v": [
+   192,
+   180,
+   53
+  ],
+  "sweep: rope 2, drum to sheave and round the sheave @ sweep:rope2a": [
+   229,
+   30,
+   204
+  ],
+  "sweep: rope 2, hanging part @ sweep:rope2v": [
+   15,
+   121,
+   116
+  ],
+  "sweep: sheave 1 @ sweep:sheave1": [
+   52,
+   212,
+   28
+  ],
+  "sweep: sheave 2 @ sweep:sheave2": [
+   89,
+   62,
+   179
+  ],
+  "sweep: tipping cylinder @ sweep:cylinder": [
+   126,
+   153,
+   91
+  ],
+  "sweep: tippler cradle @ sweep:cradle": [
+   163,
+   244,
+   242
+  ],
+  "sweep: tub and ram on the bank, tub tipping @ sweep:bank": [
+   200,
+   94,
+   154
+  ],
+  "sweep: tub ram @ sweep:ram": [
+   237,
+   185,
+   66
+  ],
+  "sweep: winding drum @ sweep:drum": [
+   23,
+   35,
+   217
+  ],
+  "switch cabinet (motor starter) @ back": [
+   60,
+   126,
+   129
+  ],
+  "tipping cylinder barrel @ cyl_barrel": [
+   97,
+   217,
+   41
+  ],
+  "tipping cylinder gland @ cyl_barrel": [
+   134,
+   67,
+   192
+  ],
+  "tipping cylinder port @ cyl_barrel": [
+   171,
+   158,
+   104
+  ],
+  "tipping cylinder rod @ cyl_rod": [
+   208,
+   8,
+   16
+  ],
+  "tipping cylinder rod eye @ cyl_rod": [
+   245,
+   99,
+   167
+  ],
+  "tipping cylinder trunnion pin @ cyl_barrel": [
+   31,
+   190,
+   79
+  ],
+  "tippler chute @ back": [
+   68,
+   40,
+   230
+  ],
+  "tippler chute @ front": [
+   105,
+   131,
+   142
+  ],
+  "tippler cradle end beam @ cradle": [
+   142,
+   222,
+   54
+  ],
+  "tippler cradle eye beam @ cradle": [
+   179,
+   72,
+   205
+  ],
+  "tippler cradle eye lug @ cradle": [
+   216,
+   163,
+   117
+  ],
+  "tippler cradle eye pin @ cradle": [
+   2,
+   13,
+   29
+  ],
+  "tippler cradle pivot boss @ cradle": [
+   39,
+   104,
+   180
+  ],
+  "tippler cradle rail @ cradle": [
+   76,
+   195,
+   92
+  ],
+  "tippler cradle side beam @ cradle": [
+   113,
+   45,
+   243
+  ],
+  "tippler cradle sleeper @ cradle": [
+   150,
+   136,
+   155
+  ],
+  "tippler cradle wheel stop @ cradle": [
+   187,
+   227,
+   67
+  ],
+  "tippler pivot bearing cap @ back": [
+   224,
+   77,
+   218
+  ],
+  "tippler pivot bearing cap @ front": [
+   10,
+   168,
+   130
+  ],
+  "tippler pivot post @ back": [
+   47,
+   18,
+   42
+  ],
+  "tippler pivot post @ front": [
+   84,
+   109,
+   193
+  ],
+  "tippler pivot shaft (stub; the cradle turns on the two stubs) @ back": [
+   121,
+   200,
+   105
+  ],
+  "tippler pivot shaft (stub; the cradle turns on the two stubs) @ front": [
+   158,
+   50,
+   17
+  ],
+  "tub body @ tub_back": [
+   195,
+   141,
+   168
+  ],
+  "tub body @ tub_front": [
+   232,
+   232,
+   80
+  ],
+  "tub coupling lug @ tub_back": [
+   18,
    82,
-   234,
-   254
+   231
   ],
-  "wall cable gland": [
+  "tub coupling pin (the ram pawl hooks behind it) @ tub_back": [
+   55,
+   173,
+   143
+  ],
+  "tub end door @ tub_door": [
+   92,
+   23,
+   55
+  ],
+  "tub floor @ tub_back": [
+   129,
+   114,
+   206
+  ],
+  "tub ram barrel @ back": [
+   166,
+   205,
+   118
+  ],
+  "tub ram barrel flange @ back": [
+   203,
+   55,
+   30
+  ],
+  "tub ram beam @ back": [
+   240,
+   146,
+   181
+  ],
+  "tub ram buffer @ ram_head": [
+   26,
+   237,
+   93
+  ],
+  "tub ram first stage tube @ ram_tube": [
+   63,
+   87,
+   244
+  ],
+  "tub ram head @ ram_head": [
+   100,
+   178,
+   156
+  ],
+  "tub ram knee brace @ back": [
+   137,
+   28,
+   68
+  ],
+  "tub ram pawl @ ram_pawl": [
+   174,
    119,
-   69,
-   149
+   219
   ],
-  "winding drum": [
+  "tub ram pawl finger @ ram_pawl": [
+   211,
+   210,
+   131
+  ],
+  "tub ram pawl pin @ ram_head": [
+   248,
+   60,
+   43
+  ],
+  "tub ram post @ back": [
+   34,
+   151,
+   194
+  ],
+  "tub ram saddle @ back": [
+   71,
+   242,
+   106
+  ],
+  "tub ram second stage rod @ ram_rod": [
+   108,
+   92,
+   18
+  ],
+  "tub sole bar @ tub_back": [
+   145,
+   183,
+   169
+  ],
+  "tub wheel @ tub_back": [
+   182,
+   33,
+   81
+  ],
+  "tub wheel arch @ tub_back": [
+   219,
+   124,
+   232
+  ],
+  "wall cable gland @ back": [
+   5,
+   215,
+   144
+  ],
+  "winding drum barrel @ drum_b1": [
+   42,
+   65,
+   56
+  ],
+  "winding drum barrel @ drum_b2": [
+   79,
    156,
-   160,
-   44
+   207
   ],
-  "winding motor": [
-   193,
-   251,
-   195
+  "winding drum flange @ drum_f0": [
+   116,
+   247,
+   119
+  ],
+  "winding drum flange @ drum_f1": [
+   153,
+   97,
+   31
+  ],
+  "winding drum flange @ drum_f2": [
+   190,
+   188,
+   182
+  ],
+  "winding motor @ back": [
+   227,
+   38,
+   94
+  ],
+  "winding motor fan cowl @ back": [
+   13,
+   129,
+   245
   ]
  },
+ "id_key": "component @ layer; layer is back or front for the fixed building, a sprite name for a movable part, sweep:<group> for a swept volume",
  "flags": {
-  "anchor bolt": [
-   "gloss"
-  ],
-  "backstay": [],
-  "backstay base plate": [],
-  "backstay footing": [
+  "collar @ back": [
    "snow"
   ],
-  "backstay tie": [],
-  "bank column": [],
-  "bank floor": [
+  "collar fence @ back": [
+   "gloss"
+  ],
+  "leg footing @ back": [
    "snow"
   ],
-  "bank gate": [],
-  "bank gate hinge post": [],
-  "bank rail": [
+  "anchor bolt @ back": [
    "gloss"
   ],
-  "bank railing": [
+  "splice bolt @ back": [
    "gloss"
   ],
-  "bracing": [],
-  "brake caliper": [],
-  "brake disc": [
-   "gloss"
-  ],
-  "brake stand": [],
-  "cable gland": [],
-  "cage": [
-   "gloss"
-  ],
-  "cage guide rail": [
-   "gloss"
-  ],
-  "collar": [
+  "leg footing @ front": [
    "snow"
   ],
-  "collar fence": [
+  "anchor bolt @ front": [
    "gloss"
   ],
-  "counterweight": [],
-  "cylinder stand": [],
-  "cylinder stand footing": [
+  "backstay footing @ back": [
    "snow"
   ],
-  "deck": [
+  "deck @ back": [
    "snow"
   ],
-  "drive shaft": [
+  "deck @ front": [
+   "snow"
+  ],
+  "deck grating @ back": [
+   "snow"
+  ],
+  "deck grating @ front": [
+   "snow"
+  ],
+  "sheave axle (fixed; both wheels run loose on it) @ back": [
    "gloss"
   ],
-  "drum bearing cap": [],
-  "drum bearing pedestal": [],
-  "engine foundation": [
-   "snow"
+  "sheave 1 rim @ sheave1_far": [
+   "gloss"
   ],
-  "engine house roof": [
-   "snow"
+  "sheave 1 rim @ sheave1_near": [
+   "gloss"
   ],
-  "engine house wall": [],
-  "engine house window": [
+  "sheave 2 rim @ sheave2_far": [
+   "gloss"
+  ],
+  "sheave 2 rim @ sheave2_near": [
+   "gloss"
+  ],
+  "floodlight @ front": [
    "light"
   ],
-  "floodlight": [
+  "floodlight @ back": [
    "light"
   ],
-  "footing": [
+  "stair tread @ back": [
    "snow"
   ],
-  "gangway column": [],
-  "gangway column tie": [],
-  "gangway grating": [
+  "stair footing @ back": [
    "snow"
   ],
-  "gangway knee brace": [],
-  "gate cylinder": [],
-  "gate guide": [],
-  "gate plate": [
-   "gloss"
-  ],
-  "gear casing (12 : 1, split at the shaft line)": [],
-  "gear casing bolt": [
-   "gloss"
-  ],
-  "gear casing flange": [],
-  "gusset plate": [],
-  "headframe leg": [],
-  "hopper column": [],
-  "hopper rim": [],
-  "hydraulic hose": [],
-  "hydraulic manifold": [],
-  "hydraulic pipe": [
-   "gloss"
-  ],
-  "hydraulic pump": [],
-  "hydraulic pump motor": [],
-  "hydraulic tank": [],
-  "inspection cover": [],
-  "insulator": [],
-  "keps housing": [],
-  "lamp post": [],
-  "leg base plate": [],
-  "leg cap plate": [],
-  "leg footing": [
+  "stair landing grating @ back": [
    "snow"
   ],
-  "leg splice plate": [],
-  "loading spoon": [],
-  "motor base": [],
-  "motor cooling fin": [],
-  "motor terminal box": [],
-  "ore hopper": [],
-  "portal beam": [],
-  "power conduit": [],
-  "power feed crossarm": [],
-  "power feed mast": [],
-  "railing": [],
-  "railing kick plate": [],
-  "ram bracket": [],
-  "ring beam": [],
-  "shaft opening": [],
-  "sheave 1": [
-   "gloss"
-  ],
-  "sheave 2": [
-   "gloss"
-  ],
-  "sheave axle (fixed; both wheels run loose on it, they turn in opposite directions)": [
-   "gloss"
-  ],
-  "sheave bearing cap": [],
-  "sheave bearing girder": [],
-  "splice bolt": [
-   "gloss"
-  ],
-  "stair column": [],
-  "stair footing": [
+  "gangway grating @ back": [
    "snow"
   ],
-  "stair handrail": [],
-  "stair landing grating": [
+  "cage guide rail @ back": [
+   "gloss"
+  ],
+  "counterweight guide rail @ back": [
+   "gloss"
+  ],
+  "counterweight guide rail @ front": [
+   "gloss"
+  ],
+  "keps bolt @ keps_n": [
+   "gloss"
+  ],
+  "keps bolt @ keps_p": [
+   "gloss"
+  ],
+  "bank floor @ back": [
    "snow"
   ],
-  "stair stringer": [],
-  "stair tread": [
+  "bank rail @ back": [
+   "gloss"
+  ],
+  "footing @ back": [
    "snow"
   ],
-  "sweep: cage": [],
-  "sweep: counterweight": [],
-  "sweep: falling ore": [],
-  "sweep: sheaves": [],
-  "sweep: tub on the bank": [],
-  "sweep: tub tipping": [],
-  "switch cabinet (motor starter)": [],
-  "tipping cylinder barrel": [],
-  "tipping cylinder gland": [],
-  "tipping cylinder rod": [
+  "bank railing @ back": [
    "gloss"
   ],
-  "tipping cylinder rod eye": [],
-  "tipping cylinder trunnion pin": [
+  "bank railing @ front": [
    "gloss"
   ],
-  "tippler chute": [],
-  "tippler cradle": [
+  "tub ram first stage tube @ ram_tube": [
    "gloss"
   ],
-  "tippler pivot post": [],
-  "tippler pivot shaft": [
+  "tub ram second stage rod @ ram_rod": [
    "gloss"
   ],
-  "tub": [
+  "engine foundation @ back": [
+   "snow"
+  ],
+  "engine house roof @ back": [
+   "snow"
+  ],
+  "engine house window @ back": [
+   "light"
+  ],
+  "lamp glass (engine house) @ back": [
+   "light"
+  ],
+  "gear casing bolt @ back": [
    "gloss"
   ],
-  "tub end door (hinged at the top)": [],
-  "tub ram cylinder": [],
-  "wall cable gland": [],
-  "winding drum": [],
-  "winding motor": []
+  "drum flange bolt @ drum_face0": [
+   "gloss"
+  ],
+  "drum flange bolt @ drum_face1": [
+   "gloss"
+  ],
+  "drum flange bolt @ drum_face2": [
+   "gloss"
+  ],
+  "drum bearing bolt @ back": [
+   "gloss"
+  ],
+  "drum shaft @ brake_disc": [
+   "gloss"
+  ],
+  "brake disc @ brake_disc": [
+   "gloss"
+  ],
+  "brake disc hub bolt @ brake_face": [
+   "gloss"
+  ],
+  "tippler pivot shaft (stub; the cradle turns on the two stubs) @ back": [
+   "gloss"
+  ],
+  "footing @ front": [
+   "snow"
+  ],
+  "tippler pivot shaft (stub; the cradle turns on the two stubs) @ front": [
+   "gloss"
+  ],
+  "tippler cradle rail @ cradle": [
+   "gloss"
+  ],
+  "tippler cradle eye pin @ cradle": [
+   "gloss"
+  ],
+  "cylinder stand footing @ back": [
+   "snow"
+  ],
+  "tipping cylinder trunnion pin @ cyl_barrel": [
+   "gloss"
+  ],
+  "tipping cylinder rod @ cyl_rod": [
+   "gloss"
+  ],
+  "hydraulic pipe @ back": [
+   "gloss"
+  ],
+  "gate plate @ gate_plate": [
+   "gloss"
+  ],
+  "gate plate tail @ gate_rod": [
+   "gloss"
+  ],
+  "gate cylinder rod @ gate_rod": [
+   "gloss"
+  ],
+  "lamp glass (tippler) @ back": [
+   "light"
+  ],
+  "cage rail @ cage_back": [
+   "gloss"
+  ],
+  "tub coupling pin (the ram pawl hooks behind it) @ tub_back": [
+   "gloss"
+  ],
+  "tub wheel @ tub_back": [
+   "gloss"
+  ]
  },
  "depth": "grey 1.0 = 8 tiles nearer than the ground target, 0.0 = 8 tiles farther; linear, along the view axis",
- "normal": "rgb = Blender world normal * 0.5 + 0.5; Blender x = game y, Blender y = game x, z = up"
+ "normal": "rgb = Blender world normal * 0.5 + 0.5; Blender x = game y, Blender y = game x, z = up",
+ "lamps_px": [
+  {
+   "name": "deck floodlight 1",
+   "at_px": [
+    485.0,
+    278.14
+   ],
+   "at_local_tiles": [
+    2.6499999999999995,
+    3.0999999999999996,
+    4.55
+   ]
+  },
+  {
+   "name": "deck floodlight 2",
+   "at_px": [
+    575.0,
+    233.14
+   ],
+   "at_local_tiles": [
+    2.6499999999999995,
+    1.5999999999999996,
+    4.55
+   ]
+  },
+  {
+   "name": "engine house lamp",
+   "at_px": [
+    385.4,
+    428.72
+   ],
+   "at_local_tiles": [
+    0.19,
+    2.3000000000000003,
+    1.17
+   ]
+  },
+  {
+   "name": "engine house window",
+   "at_px": [
+    350.78,
+    466.09
+   ],
+   "at_local_tiles": [
+    0.163,
+    2.85,
+    0.875
+   ]
+  },
+  {
+   "name": "tippler lamp",
+   "at_px": [
+    560.0,
+    359.63
+   ],
+   "at_local_tiles": [
+    2.6,
+    1.7999999999999998,
+    2.89
+   ]
+  }
+ ]
 }

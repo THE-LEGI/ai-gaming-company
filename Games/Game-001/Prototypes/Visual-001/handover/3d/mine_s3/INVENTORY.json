@@ -1,0 +1,2228 @@
+{
+ "version": "006.0",
+ "folder": "handover/3d/mine_s3",
+ "counts": {
+  "files": 96,
+  "bytes": 8459394,
+  "files_that_are_byte_copies_of_another": 0,
+  "components": 210,
+  "object_ids": 292,
+  "part_masters": 16,
+  "named_points": 35,
+  "ports": 14,
+  "components_by_layer": {
+   "back": 124,
+   "front": 37
+  },
+  "components_in_more_than_one_layer": 52,
+  "objects_static_and_movable": 766,
+  "runtime": {
+   "sprites": 24,
+   "framesets": {
+    "cyl_barrel": 11,
+    "cyl_rod": 11,
+    "cradle": 11,
+    "tub_back": 11,
+    "tub_front": 11,
+    "bankgate": 31
+   },
+   "textures": 5,
+   "occluder_layers": 25,
+   "coupling_frames": 7,
+   "recipe_steps": 93
+  },
+  "objects": {
+   "ground": 4,
+   "fixed, back": 428,
+   "fixed, front": 85,
+   "movable": 253,
+   "swept volumes": 37,
+   "total": 807
+  },
+  "sprite_ids_of_the_model": 37,
+  "swept_volume_groups": 25
+ },
+ "by_folder": {
+  "(root)": [
+   61,
+   3255749
+  ],
+  "export": [
+   16,
+   97473
+  ],
+  "reference": [
+   4,
+   3846907
+  ],
+  "runtime": [
+   9,
+   1009468
+  ],
+  "validation": [
+   6,
+   249797
+  ]
+ },
+ "reconciliation_with_ASSET_MANIFEST": [
+  {
+   "manifest_file": "buildings/mine/mine_s3_back.png",
+   "kind": "back",
+   "base3d": "3d/mine_s3/mine_s3_back.png",
+   "base3d_exists": true,
+   "template": "templates/mine/mine_s3_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "buildings/mine/mine_s3_front.png",
+   "kind": "front",
+   "base3d": "3d/mine_s3/mine_s3_front.png",
+   "base3d_exists": true,
+   "template": "templates/mine/mine_s3_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "buildings/mine/mine_s3_ports.json",
+   "kind": "ports",
+   "base3d": "3d/mine_s3/mine_s3_ports.json",
+   "base3d_exists": true,
+   "template": "templates/mine/mine_s3_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "buildings/mine/mine_s3_mask_lights.png",
+   "kind": "mask_lights",
+   "base3d": "3d/mine_s3/mine_s3_mask_lights.png",
+   "base3d_exists": true,
+   "template": "templates/mine/mine_s3_masks.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "buildings/mine/mine_s3_mask_snow.png",
+   "kind": "mask_snow",
+   "base3d": "3d/mine_s3/mine_s3_mask_snow.png",
+   "base3d_exists": true,
+   "template": "templates/mine/mine_s3_masks.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "buildings/mine/mine_s3_mask_gloss.png",
+   "kind": "mask_gloss",
+   "base3d": "3d/mine_s3/mine_s3_mask_gloss.png",
+   "base3d_exists": true,
+   "template": "templates/mine/mine_s3_masks.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/wheel_face.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/wheel_face.png",
+   "base3d_exists": true,
+   "template": "templates/parts/wheel_face_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/cage.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/part_cage.png",
+   "base3d_exists": true,
+   "template": "templates/parts/cage_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/tub.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/part_tub.png",
+   "base3d_exists": true,
+   "template": "templates/parts/tub_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/tub_loaded.png",
+   "kind": "part",
+   "base3d": null,
+   "base3d_exists": false,
+   "template": "templates/parts/tub_template.png",
+   "in_export_index": false,
+   "note": "no 3D base and no file: the load of the tub and the ore are drawn by the game (not part of this track)"
+  },
+  {
+   "manifest_file": "parts/counterweight.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/part_counter.png",
+   "base3d_exists": true,
+   "template": "templates/parts/counterweight_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/winding_drum.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/part_drum.png",
+   "base3d_exists": true,
+   "template": "templates/parts/winding_drum_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/tippler_cradle.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/part_tippler.png",
+   "base3d_exists": true,
+   "template": "templates/parts/tippler_cradle_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/gate_plate.png",
+   "kind": "part",
+   "base3d": "3d/mine_s3/part_gate.png",
+   "base3d_exists": true,
+   "template": "templates/parts/gate_plate_template.png",
+   "in_export_index": true,
+   "note": null
+  },
+  {
+   "manifest_file": "parts/ore_lumps.png",
+   "kind": "part",
+   "base3d": null,
+   "base3d_exists": false,
+   "template": "templates/parts/ore_lumps_template.png",
+   "in_export_index": false,
+   "note": "no 3D base and no file: the load of the tub and the ore are drawn by the game (not part of this track)"
+  }
+ ],
+ "part_masters_without_a_manifest_entry": [
+  "bankgate",
+  "brakeshoes",
+  "coupling",
+  "cylinder",
+  "gaterod",
+  "keps",
+  "ram",
+  "rod",
+  "sheave1",
+  "sheave2"
+ ],
+ "files": [
+  {
+   "file": "INVENTORY.json",
+   "bytes": 48638,
+   "sha256_16": "6f70fe618ec8dfff",
+   "what": "this inventory",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "README.md",
+   "bytes": 6568,
+   "sha256_16": "21f4f3f24fa8795f",
+   "what": "description of the folder",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "contact-sheet.jpg",
+   "bytes": 230469,
+   "sha256_16": "b36739a412960caa",
+   "what": "overview of the masters and data passes",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "design.json",
+   "bytes": 15484,
+   "sha256_16": "abf5578344b3533d",
+   "what": "the mechanical design the model is built from (tools/blender/design_dump.js writes it from mech/design.js)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "design_004.json",
+   "bytes": 9174,
+   "sha256_16": "6cc5df9045afd5d9",
+   "what": "the design as it stood for model 004/005, kept for comparison",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3.blend",
+   "bytes": 438573,
+   "sha256_16": "a95f57cf1944a60b",
+   "what": "the Blender scene of model 006 (all objects, both looks, swept volumes)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3_ao.png",
+   "bytes": 193885,
+   "sha256_16": "d9818bb3418c3794",
+   "what": "ambient occlusion",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_ao.png"
+   ]
+  },
+  {
+   "file": "mine_s3_back.png",
+   "bytes": 217807,
+   "sha256_16": "c5ae0c4832a92141",
+   "what": "layer master, neutral clay look: back",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": [
+    "mine_s3_mask_snow.png",
+    "mine_s3_mask_gloss.png",
+    "mine_s3_mask_lights.png"
+   ],
+   "template": "templates/mine/mine_s3_template.png",
+   "manifest": "buildings/mine/mine_s3_back.png",
+   "delivered_as": [
+    "neutral/buildings/mine/mine_s3_back.png"
+   ]
+  },
+  {
+   "file": "mine_s3_complete.png",
+   "bytes": 239004,
+   "sha256_16": "c4489680e25b45cd",
+   "what": "layer master, neutral clay look: complete (fixed building and all movable parts at rest)",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": [
+    "mine_s3_mask_snow.png",
+    "mine_s3_mask_gloss.png",
+    "mine_s3_mask_lights.png"
+   ],
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3_components.json",
+   "bytes": 78939,
+   "sha256_16": "f487dfbff4b7d6e6",
+   "what": "every component: layers, material, parent, origin, flags; pivots of the parts",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_components.json"
+   ]
+  },
+  {
+   "file": "mine_s3_depth.png",
+   "bytes": 330795,
+   "sha256_16": "a42ab1773c556d42",
+   "what": "depth, 16 bit",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_depth.png"
+   ]
+  },
+  {
+   "file": "mine_s3_front.png",
+   "bytes": 90215,
+   "sha256_16": "eea4fbd2f52ee072",
+   "what": "layer master, neutral clay look: front",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": [
+    "mine_s3_mask_snow.png",
+    "mine_s3_mask_gloss.png",
+    "mine_s3_mask_lights.png"
+   ],
+   "template": "templates/mine/mine_s3_template.png",
+   "manifest": "buildings/mine/mine_s3_front.png",
+   "delivered_as": [
+    "neutral/buildings/mine/mine_s3_front.png"
+   ]
+  },
+  {
+   "file": "mine_s3_id.png",
+   "bytes": 63192,
+   "sha256_16": "40573e554ce4ebc0",
+   "what": "object-ID pass (one colour per component and layer)",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_id.png"
+   ]
+  },
+  {
+   "file": "mine_s3_mask_gloss.png",
+   "bytes": 5440,
+   "sha256_16": "b2376d690bc44ada",
+   "what": "mask of the fixed building: gloss",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": null,
+   "template": "templates/mine/mine_s3_masks.png",
+   "manifest": "buildings/mine/mine_s3_mask_gloss.png",
+   "delivered_as": [
+    "neutral/buildings/mine/mine_s3_mask_gloss.png",
+    "material/buildings/mine/mine_s3_mask_gloss.png"
+   ]
+  },
+  {
+   "file": "mine_s3_mask_lights.png",
+   "bytes": 1681,
+   "sha256_16": "672671126cf7a69e",
+   "what": "mask of the fixed building: lights",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": null,
+   "template": "templates/mine/mine_s3_masks.png",
+   "manifest": "buildings/mine/mine_s3_mask_lights.png",
+   "delivered_as": [
+    "neutral/buildings/mine/mine_s3_mask_lights.png",
+    "material/buildings/mine/mine_s3_mask_lights.png"
+   ]
+  },
+  {
+   "file": "mine_s3_mask_snow.png",
+   "bytes": 19131,
+   "sha256_16": "c60904f92fcfbdc4",
+   "what": "mask of the fixed building: snow",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": null,
+   "template": "templates/mine/mine_s3_masks.png",
+   "manifest": "buildings/mine/mine_s3_mask_snow.png",
+   "delivered_as": [
+    "neutral/buildings/mine/mine_s3_mask_snow.png",
+    "material/buildings/mine/mine_s3_mask_snow.png"
+   ]
+  },
+  {
+   "file": "mine_s3_material.png",
+   "bytes": 241853,
+   "sha256_16": "524a4fb489052adc",
+   "what": "layer master, provisional material look: complete (fixed building and all movable parts at rest)",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": [
+    "mine_s3_mask_snow.png",
+    "mine_s3_mask_gloss.png",
+    "mine_s3_mask_lights.png"
+   ],
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3_material_back.png",
+   "bytes": 218715,
+   "sha256_16": "3eabdb5028b13d98",
+   "what": "layer master, provisional material look: back",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": [
+    "mine_s3_mask_snow.png",
+    "mine_s3_mask_gloss.png",
+    "mine_s3_mask_lights.png"
+   ],
+   "template": "templates/mine/mine_s3_template.png",
+   "manifest": null,
+   "delivered_as": [
+    "material/buildings/mine/mine_s3_back.png"
+   ]
+  },
+  {
+   "file": "mine_s3_material_front.png",
+   "bytes": 87917,
+   "sha256_16": "976864e207ab9421",
+   "what": "layer master, provisional material look: front",
+   "logical_part": "building",
+   "anchor": {
+    "name": "plot corner, tile (0, 0, 0)",
+    "px": [
+     512,
+     440
+    ],
+    "canvas": [
+     1024,
+     1024
+    ]
+   },
+   "masks": [
+    "mine_s3_mask_snow.png",
+    "mine_s3_mask_gloss.png",
+    "mine_s3_mask_lights.png"
+   ],
+   "template": "templates/mine/mine_s3_template.png",
+   "manifest": null,
+   "delivered_as": [
+    "material/buildings/mine/mine_s3_front.png"
+   ]
+  },
+  {
+   "file": "mine_s3_meta.json",
+   "bytes": 3095,
+   "sha256_16": "ffc4fca436e85a64",
+   "what": "projection, camera, sun, all named points",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3_motion.json",
+   "bytes": 2887,
+   "sha256_16": "7bc3fb169ead4c16",
+   "what": "result of the mesh tests over the working cycle",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3_normal.png",
+   "bytes": 269554,
+   "sha256_16": "901a96aabb884a5a",
+   "what": "world normal, 16 bit",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_normal.png"
+   ]
+  },
+  {
+   "file": "mine_s3_parts.json",
+   "bytes": 8867,
+   "sha256_16": "ba05ec328a4ed90d",
+   "what": "the part masters: rectangle, anchor, sprites, motion",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "mine_s3_passes.json",
+   "bytes": 22406,
+   "sha256_16": "ab47260d1b1c98fb",
+   "what": "object-ID table, flags, depth and normal encoding, lamp positions",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_passes.json"
+   ]
+  },
+  {
+   "file": "mine_s3_ports.json",
+   "bytes": 532,
+   "sha256_16": "bfcccb021d6474d0",
+   "what": "pixel position of every connection place",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": "templates/mine/mine_s3_template.png",
+   "manifest": "buildings/mine/mine_s3_ports.json",
+   "delivered_as": [
+    "neutral/buildings/mine/mine_s3_ports.json",
+    "material/buildings/mine/mine_s3_ports.json"
+   ]
+  },
+  {
+   "file": "mine_s3_sweep.png",
+   "bytes": 27080,
+   "sha256_16": "6e9ef38732ec74b4",
+   "what": "ID pass of the swept volumes",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "data/mine_s3_sweep.png"
+   ]
+  },
+  {
+   "file": "motion-check.jpg",
+   "bytes": 185648,
+   "sha256_16": "2274f743379f3c2c",
+   "what": "five states of the working cycle, rendered",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "part_bankgate.png",
+   "bytes": 3706,
+   "sha256_16": "c26db2009797a17d",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "bankgate",
+   "anchor": {
+    "name": "bankgate_hinge",
+    "px_in_file": [
+     41.0,
+     40.03
+    ],
+    "offset_on_building_canvas": [
+     501,
+     376
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/bankgate.png"
+   ],
+   "sprites": [
+    "bankgate"
+   ]
+  },
+  {
+   "file": "part_brakeshoes.png",
+   "bytes": 1046,
+   "sha256_16": "4db567b8c4c410b3",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "brakeshoes",
+   "anchor": {
+    "name": "brake",
+    "px_in_file": [
+     20.8,
+     19.18
+    ],
+    "offset_on_building_canvas": [
+     352,
+     480
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/brakeshoes.png"
+   ],
+   "sprites": [
+    "shoe_n",
+    "shoe_p"
+   ]
+  },
+  {
+   "file": "part_cage.png",
+   "bytes": 11538,
+   "sha256_16": "c70e24b35d40cb26",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "cage",
+   "anchor": {
+    "name": "cage_anchor",
+    "px_in_file": [
+     42.0,
+     87.03
+    ],
+    "offset_on_building_canvas": [
+     458,
+     326
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/cage_template.png",
+   "manifest": "parts/cage.png",
+   "delivered_as": null,
+   "sprites": [
+    "cage_back",
+    "cage_front"
+   ]
+  },
+  {
+   "file": "part_counter.png",
+   "bytes": 3925,
+   "sha256_16": "7b7638531313c8bb",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "counter",
+   "anchor": {
+    "name": "counter_anchor",
+    "px_in_file": [
+     17.0,
+     55.0
+    ],
+    "offset_on_building_canvas": [
+     453,
+     520
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/counterweight_template.png",
+   "manifest": "parts/counterweight.png",
+   "delivered_as": null,
+   "sprites": [
+    "counter"
+   ]
+  },
+  {
+   "file": "part_coupling.png",
+   "bytes": 586,
+   "sha256_16": "e74834a4b9c2ac86",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "coupling",
+   "anchor": {
+    "name": "coupling",
+    "px_in_file": [
+     8.05,
+     9.06
+    ],
+    "offset_on_building_canvas": [
+     427,
+     459
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/coupling.png"
+   ],
+   "sprites": [
+    "coupling"
+   ]
+  },
+  {
+   "file": "part_cylinder.png",
+   "bytes": 1584,
+   "sha256_16": "7bb65d4e981167a7",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "cylinder",
+   "anchor": {
+    "name": "cyl_base",
+    "px_in_file": [
+     13.0,
+     37.45
+    ],
+    "offset_on_building_canvas": [
+     535,
+     440
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/cylinder.png"
+   ],
+   "sprites": [
+    "cyl_barrel"
+   ]
+  },
+  {
+   "file": "part_drum.png",
+   "bytes": 9593,
+   "sha256_16": "12d590b25c616d78",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "drum",
+   "anchor": {
+    "name": "drum",
+    "px_in_file": [
+     47.0,
+     40.08
+    ],
+    "offset_on_building_canvas": [
+     354,
+     445
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/winding_drum_template.png",
+   "manifest": "parts/winding_drum.png",
+   "delivered_as": null,
+   "sprites": [
+    "drum_f0",
+    "drum_face0",
+    "drum_b1",
+    "drum_f1",
+    "drum_face1",
+    "drum_b2",
+    "drum_f2",
+    "drum_face2",
+    "brake_disc",
+    "brake_face"
+   ]
+  },
+  {
+   "file": "part_gate.png",
+   "bytes": 1368,
+   "sha256_16": "57b09fbbe0cceffa",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "gate",
+   "anchor": {
+    "name": "gate",
+    "px_in_file": [
+     21.0,
+     11.71
+    ],
+    "offset_on_building_canvas": [
+     566,
+     533
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/gate_plate_template.png",
+   "manifest": "parts/gate_plate.png",
+   "delivered_as": null,
+   "sprites": [
+    "gate_plate"
+   ]
+  },
+  {
+   "file": "part_gaterod.png",
+   "bytes": 1684,
+   "sha256_16": "c0425694e1ec4189",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "gaterod",
+   "anchor": {
+    "name": "gate",
+    "px_in_file": [
+     2.0,
+     26.71
+    ],
+    "offset_on_building_canvas": [
+     585,
+     518
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/gaterod.png"
+   ],
+   "sprites": [
+    "gate_rod"
+   ]
+  },
+  {
+   "file": "part_keps.png",
+   "bytes": 1462,
+   "sha256_16": "72e81bc772168eee",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "keps",
+   "anchor": {
+    "name": "bank",
+    "px_in_file": [
+     25.0,
+     26.03
+    ],
+    "offset_on_building_canvas": [
+     475,
+     387
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/keps.png"
+   ],
+   "sprites": [
+    "keps_n",
+    "keps_p"
+   ]
+  },
+  {
+   "file": "part_ram.png",
+   "bytes": 1873,
+   "sha256_16": "d511af6513d9f239",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "ram",
+   "anchor": {
+    "name": "ram_rest",
+    "px_in_file": [
+     44.8,
+     25.73
+    ],
+    "offset_on_building_canvas": [
+     430,
+     360
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/ram.png"
+   ],
+   "sprites": [
+    "ram_rod",
+    "ram_tube",
+    "ram_head",
+    "ram_pawl"
+   ]
+  },
+  {
+   "file": "part_rod.png",
+   "bytes": 1101,
+   "sha256_16": "8658e6195afbc0a4",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "rod",
+   "anchor": {
+    "name": "rod_eye",
+    "px_in_file": [
+     8.2,
+     7.14
+    ],
+    "offset_on_building_canvas": [
+     535,
+     433
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/rod.png"
+   ],
+   "sprites": [
+    "cyl_rod"
+   ]
+  },
+  {
+   "file": "part_sheave1.png",
+   "bytes": 8219,
+   "sha256_16": "078455caf03855a8",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "sheave1",
+   "anchor": {
+    "name": "sheave1",
+    "px_in_file": [
+     33.0,
+     41.49
+    ],
+    "offset_on_building_canvas": [
+     440,
+     178
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/sheave1.png"
+   ],
+   "sprites": [
+    "sheave1_far",
+    "sheave1_spokes",
+    "sheave1_near"
+   ]
+  },
+  {
+   "file": "part_sheave2.png",
+   "bytes": 8275,
+   "sha256_16": "62f1f76c84c275b6",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "sheave2",
+   "anchor": {
+    "name": "sheave2",
+    "px_in_file": [
+     33.0,
+     41.49
+    ],
+    "offset_on_building_canvas": [
+     410,
+     193
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "neutral/extra/sheave2.png"
+   ],
+   "sprites": [
+    "sheave2_far",
+    "sheave2_spokes",
+    "sheave2_near"
+   ]
+  },
+  {
+   "file": "part_tippler.png",
+   "bytes": 3115,
+   "sha256_16": "c6a5f76b53401a9f",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "tippler",
+   "anchor": {
+    "name": "tippler",
+    "px_in_file": [
+     42.8,
+     21.43
+    ],
+    "offset_on_building_canvas": [
+     522,
+     424
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tippler_cradle_template.png",
+   "manifest": "parts/tippler_cradle.png",
+   "delivered_as": null,
+   "sprites": [
+    "cradle"
+   ]
+  },
+  {
+   "file": "part_tub.png",
+   "bytes": 3415,
+   "sha256_16": "39e865d78109f7d5",
+   "what": "part master, neutral clay look (cropped; free-standing)",
+   "logical_part": "tub",
+   "anchor": {
+    "name": "tub_anchor",
+    "px_in_file": [
+     38.8,
+     42.93
+    ],
+    "offset_on_building_canvas": [
+     475,
+     377
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tub_template.png",
+   "manifest": "parts/tub.png",
+   "delivered_as": null,
+   "sprites": [
+    "tub_back",
+    "tub_front",
+    "tub_door"
+   ]
+  },
+  {
+   "file": "partm_bankgate.png",
+   "bytes": 3726,
+   "sha256_16": "ed89f36541faa2ae",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "bankgate",
+   "anchor": {
+    "name": "bankgate_hinge",
+    "px_in_file": [
+     41.0,
+     40.03
+    ],
+    "offset_on_building_canvas": [
+     501,
+     376
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/bankgate.png"
+   ],
+   "sprites": [
+    "bankgate"
+   ]
+  },
+  {
+   "file": "partm_brakeshoes.png",
+   "bytes": 965,
+   "sha256_16": "38dab4d7b846db98",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "brakeshoes",
+   "anchor": {
+    "name": "brake",
+    "px_in_file": [
+     20.8,
+     19.18
+    ],
+    "offset_on_building_canvas": [
+     352,
+     480
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/brakeshoes.png"
+   ],
+   "sprites": [
+    "shoe_n",
+    "shoe_p"
+   ]
+  },
+  {
+   "file": "partm_cage.png",
+   "bytes": 11667,
+   "sha256_16": "b7eb44688c891486",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "cage",
+   "anchor": {
+    "name": "cage_anchor",
+    "px_in_file": [
+     42.0,
+     87.03
+    ],
+    "offset_on_building_canvas": [
+     458,
+     326
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/cage_template.png",
+   "manifest": null,
+   "delivered_as": null,
+   "sprites": [
+    "cage_back",
+    "cage_front"
+   ]
+  },
+  {
+   "file": "partm_counter.png",
+   "bytes": 3422,
+   "sha256_16": "d324e60e6ff619b2",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "counter",
+   "anchor": {
+    "name": "counter_anchor",
+    "px_in_file": [
+     17.0,
+     55.0
+    ],
+    "offset_on_building_canvas": [
+     453,
+     520
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/counterweight_template.png",
+   "manifest": null,
+   "delivered_as": null,
+   "sprites": [
+    "counter"
+   ]
+  },
+  {
+   "file": "partm_coupling.png",
+   "bytes": 573,
+   "sha256_16": "aaa878f64407135f",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "coupling",
+   "anchor": {
+    "name": "coupling",
+    "px_in_file": [
+     8.05,
+     9.06
+    ],
+    "offset_on_building_canvas": [
+     427,
+     459
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/coupling.png"
+   ],
+   "sprites": [
+    "coupling"
+   ]
+  },
+  {
+   "file": "partm_cylinder.png",
+   "bytes": 1575,
+   "sha256_16": "d08bbb92342c1fb6",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "cylinder",
+   "anchor": {
+    "name": "cyl_base",
+    "px_in_file": [
+     13.0,
+     37.45
+    ],
+    "offset_on_building_canvas": [
+     535,
+     440
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/cylinder.png"
+   ],
+   "sprites": [
+    "cyl_barrel"
+   ]
+  },
+  {
+   "file": "partm_drum.png",
+   "bytes": 9322,
+   "sha256_16": "0e02a0a158a8c1f5",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "drum",
+   "anchor": {
+    "name": "drum",
+    "px_in_file": [
+     47.0,
+     40.08
+    ],
+    "offset_on_building_canvas": [
+     354,
+     445
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/winding_drum_template.png",
+   "manifest": null,
+   "delivered_as": null,
+   "sprites": [
+    "drum_f0",
+    "drum_face0",
+    "drum_b1",
+    "drum_f1",
+    "drum_face1",
+    "drum_b2",
+    "drum_f2",
+    "drum_face2",
+    "brake_disc",
+    "brake_face"
+   ]
+  },
+  {
+   "file": "partm_gate.png",
+   "bytes": 1259,
+   "sha256_16": "5af52a7ad55f4c45",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "gate",
+   "anchor": {
+    "name": "gate",
+    "px_in_file": [
+     21.0,
+     11.71
+    ],
+    "offset_on_building_canvas": [
+     566,
+     533
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/gate_plate_template.png",
+   "manifest": null,
+   "delivered_as": null,
+   "sprites": [
+    "gate_plate"
+   ]
+  },
+  {
+   "file": "partm_gaterod.png",
+   "bytes": 1579,
+   "sha256_16": "1ae963546ae0f409",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "gaterod",
+   "anchor": {
+    "name": "gate",
+    "px_in_file": [
+     2.0,
+     26.71
+    ],
+    "offset_on_building_canvas": [
+     585,
+     518
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/gaterod.png"
+   ],
+   "sprites": [
+    "gate_rod"
+   ]
+  },
+  {
+   "file": "partm_keps.png",
+   "bytes": 1406,
+   "sha256_16": "54f55c8b30feffc1",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "keps",
+   "anchor": {
+    "name": "bank",
+    "px_in_file": [
+     25.0,
+     26.03
+    ],
+    "offset_on_building_canvas": [
+     475,
+     387
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/keps.png"
+   ],
+   "sprites": [
+    "keps_n",
+    "keps_p"
+   ]
+  },
+  {
+   "file": "partm_ram.png",
+   "bytes": 1843,
+   "sha256_16": "5b72678fab8ad696",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "ram",
+   "anchor": {
+    "name": "ram_rest",
+    "px_in_file": [
+     44.8,
+     25.73
+    ],
+    "offset_on_building_canvas": [
+     430,
+     360
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/ram.png"
+   ],
+   "sprites": [
+    "ram_rod",
+    "ram_tube",
+    "ram_head",
+    "ram_pawl"
+   ]
+  },
+  {
+   "file": "partm_rod.png",
+   "bytes": 1042,
+   "sha256_16": "86d1c43a4f0682b7",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "rod",
+   "anchor": {
+    "name": "rod_eye",
+    "px_in_file": [
+     8.2,
+     7.14
+    ],
+    "offset_on_building_canvas": [
+     535,
+     433
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/rod.png"
+   ],
+   "sprites": [
+    "cyl_rod"
+   ]
+  },
+  {
+   "file": "partm_sheave1.png",
+   "bytes": 7981,
+   "sha256_16": "9eb6b6799eb778c3",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "sheave1",
+   "anchor": {
+    "name": "sheave1",
+    "px_in_file": [
+     33.0,
+     41.49
+    ],
+    "offset_on_building_canvas": [
+     440,
+     178
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/sheave1.png"
+   ],
+   "sprites": [
+    "sheave1_far",
+    "sheave1_spokes",
+    "sheave1_near"
+   ]
+  },
+  {
+   "file": "partm_sheave2.png",
+   "bytes": 8028,
+   "sha256_16": "f7184da900e08fc6",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "sheave2",
+   "anchor": {
+    "name": "sheave2",
+    "px_in_file": [
+     33.0,
+     41.49
+    ],
+    "offset_on_building_canvas": [
+     410,
+     193
+    ]
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": [
+    "material/extra/sheave2.png"
+   ],
+   "sprites": [
+    "sheave2_far",
+    "sheave2_spokes",
+    "sheave2_near"
+   ]
+  },
+  {
+   "file": "partm_tippler.png",
+   "bytes": 3058,
+   "sha256_16": "5d43f6fc8d9c9be0",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "tippler",
+   "anchor": {
+    "name": "tippler",
+    "px_in_file": [
+     42.8,
+     21.43
+    ],
+    "offset_on_building_canvas": [
+     522,
+     424
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tippler_cradle_template.png",
+   "manifest": null,
+   "delivered_as": null,
+   "sprites": [
+    "cradle"
+   ]
+  },
+  {
+   "file": "partm_tub.png",
+   "bytes": 3100,
+   "sha256_16": "cf3670d948c5b374",
+   "what": "part master, provisional material look (cropped; free-standing)",
+   "logical_part": "tub",
+   "anchor": {
+    "name": "tub_anchor",
+    "px_in_file": [
+     38.8,
+     42.93
+    ],
+    "offset_on_building_canvas": [
+     475,
+     377
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tub_template.png",
+   "manifest": null,
+   "delivered_as": null,
+   "sprites": [
+    "tub_back",
+    "tub_front",
+    "tub_door"
+   ]
+  },
+  {
+   "file": "wheel_face.png",
+   "bytes": 37813,
+   "sha256_16": "29ed85dc52784824",
+   "what": "head sheave face-on, neutral clay look (256 px, hub in the centre)",
+   "logical_part": "sheave1, sheave2",
+   "anchor": {
+    "name": "hub",
+    "px_in_file": [
+     128,
+     128
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/wheel_face_template.png",
+   "manifest": "parts/wheel_face.png",
+   "delivered_as": [
+    "neutral/parts/wheel_face.png"
+   ]
+  },
+  {
+   "file": "wheelm_face.png",
+   "bytes": 37351,
+   "sha256_16": "3bc41298a57bb20c",
+   "what": "head sheave face-on, provisional material look (256 px, hub in the centre)",
+   "logical_part": "sheave1, sheave2",
+   "anchor": {
+    "name": "hub",
+    "px_in_file": [
+     128,
+     128
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/wheel_face_template.png",
+   "manifest": null,
+   "delivered_as": [
+    "material/parts/wheel_face.png"
+   ]
+  },
+  {
+   "file": "runtime/README.md",
+   "bytes": 5943,
+   "sha256_16": "bd3e4dea5043d10d",
+   "what": "runtime pack: how to draw it",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/compose_check.jpg",
+   "bytes": 460136,
+   "sha256_16": "8b79f8148c8f6579",
+   "what": "runtime pack: composed picture, true render and difference for four poses",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/compose_check.json",
+   "bytes": 14715,
+   "sha256_16": "d852ef0c01ddcd74",
+   "what": "runtime pack: result of the compose check",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/mine_s3_fronts.webp",
+   "bytes": 70144,
+   "sha256_16": "828b3492521a470c",
+   "what": "runtime pack: atlas of the occluder layers (one per moving group)",
+   "logical_part": "building (occluders)",
+   "anchor": {
+    "offset_px": null,
+    "scale": 2,
+    "note": "anchors of the single pictures: mine_s3_runtime.json"
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/mine_s3_ground.webp",
+   "bytes": 42036,
+   "sha256_16": "cf3c4f55a1df16c9",
+   "what": "runtime pack: shadow of the building on the ground",
+   "logical_part": "building",
+   "anchor": {
+    "offset_px": [
+     199,
+     399
+    ],
+    "scale": 1,
+    "note": "anchors of the single pictures: mine_s3_runtime.json"
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/mine_s3_masks.webp",
+   "bytes": 40830,
+   "sha256_16": "9883154b6dce2557",
+   "what": "runtime pack: masks of the fixed building, R snow, G gloss, B lights",
+   "logical_part": "building",
+   "anchor": {
+    "offset_px": [
+     319,
+     176
+    ],
+    "scale": 1,
+    "note": "anchors of the single pictures: mine_s3_runtime.json"
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/mine_s3_parts.webp",
+   "bytes": 167632,
+   "sha256_16": "07a1c1246dccdaab",
+   "what": "runtime pack: atlas of the sprites, frames and face-on textures of the movable parts",
+   "logical_part": "all movable parts",
+   "anchor": {
+    "offset_px": null,
+    "scale": 2,
+    "note": "anchors of the single pictures: mine_s3_runtime.json"
+   },
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/mine_s3_runtime.json",
+   "bytes": 100638,
+   "sha256_16": "6334d410a7609e91",
+   "what": "runtime pack: the manifest",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "runtime/mine_s3_static.webp",
+   "bytes": 107394,
+   "sha256_16": "8bd506de6237aedb",
+   "what": "runtime pack: the fixed building, cropped",
+   "logical_part": "building",
+   "anchor": {
+    "offset_px": [
+     319.5,
+     176.5
+    ],
+    "scale": 2,
+    "note": "anchors of the single pictures: mine_s3_runtime.json"
+   },
+   "masks": [
+    "runtime/mine_s3_masks.webp"
+   ],
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "export/EXPORT_REPORT.json",
+   "bytes": 10723,
+   "sha256_16": "cde14e61223e42af",
+   "what": "export: all checks with their results",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "export/FILES.json",
+   "bytes": 10129,
+   "sha256_16": "e9c4f57bbcef70f8",
+   "what": "export: every delivery name with the file that holds it",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "export/mine_s3_pivots.json",
+   "bytes": 7968,
+   "sha256_16": "9a681cb64f1ada73",
+   "what": "export: placing of every part",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "export/mine_s3_visibility.json",
+   "bytes": 1361,
+   "sha256_16": "9a8f9f5dfb8931cb",
+   "what": "export: keep-open measurements",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "export/material/parts/cage.png",
+   "bytes": 12347,
+   "sha256_16": "f12f81c5985f170d",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (material look)",
+   "logical_part": "cage",
+   "anchor": {
+    "name": "cage_anchor",
+    "px_in_file": [
+     96,
+     200
+    ],
+    "canvas": [
+     192,
+     256
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/cage_template.png",
+   "manifest": "parts/cage.png",
+   "delivered_as": [
+    "material/parts/cage.png"
+   ]
+  },
+  {
+   "file": "export/material/parts/counterweight.png",
+   "bytes": 3536,
+   "sha256_16": "8d9ef012ba32bcd2",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (material look)",
+   "logical_part": "counter",
+   "anchor": {
+    "name": "counter_anchor",
+    "px_in_file": [
+     32,
+     80
+    ],
+    "canvas": [
+     64,
+     96
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/counterweight_template.png",
+   "manifest": "parts/counterweight.png",
+   "delivered_as": [
+    "material/parts/counterweight.png"
+   ]
+  },
+  {
+   "file": "export/material/parts/gate_plate.png",
+   "bytes": 1293,
+   "sha256_16": "6539a68bc08ef7fc",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (material look)",
+   "logical_part": "gate",
+   "anchor": {
+    "name": "gate",
+    "px_in_file": [
+     32,
+     24
+    ],
+    "canvas": [
+     64,
+     48
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/gate_plate_template.png",
+   "manifest": "parts/gate_plate.png",
+   "delivered_as": [
+    "material/parts/gate_plate.png"
+   ]
+  },
+  {
+   "file": "export/material/parts/tippler_cradle.png",
+   "bytes": 3201,
+   "sha256_16": "b4e002ad10f4b5d6",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (material look)",
+   "logical_part": "tippler",
+   "anchor": {
+    "name": "tippler",
+    "px_in_file": [
+     96,
+     56
+    ],
+    "canvas": [
+     128,
+     96
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tippler_cradle_template.png",
+   "manifest": "parts/tippler_cradle.png",
+   "delivered_as": [
+    "material/parts/tippler_cradle.png"
+   ]
+  },
+  {
+   "file": "export/material/parts/tub.png",
+   "bytes": 3358,
+   "sha256_16": "a64c9fd3eb7f149e",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (material look)",
+   "logical_part": "tub",
+   "anchor": {
+    "name": "tub_anchor",
+    "px_in_file": [
+     64,
+     96
+    ],
+    "canvas": [
+     128,
+     128
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tub_template.png",
+   "manifest": "parts/tub.png",
+   "delivered_as": [
+    "material/parts/tub.png"
+   ]
+  },
+  {
+   "file": "export/material/parts/winding_drum.png",
+   "bytes": 9372,
+   "sha256_16": "a6c6584fd724fb14",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (material look)",
+   "logical_part": "drum",
+   "anchor": {
+    "name": "drum",
+    "px_in_file": [
+     64,
+     64
+    ],
+    "canvas": [
+     128,
+     128
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/winding_drum_template.png",
+   "manifest": "parts/winding_drum.png",
+   "delivered_as": [
+    "material/parts/winding_drum.png"
+   ]
+  },
+  {
+   "file": "export/neutral/parts/cage.png",
+   "bytes": 12230,
+   "sha256_16": "63787baf771b21b8",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (neutral look)",
+   "logical_part": "cage",
+   "anchor": {
+    "name": "cage_anchor",
+    "px_in_file": [
+     96,
+     200
+    ],
+    "canvas": [
+     192,
+     256
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/cage_template.png",
+   "manifest": "parts/cage.png",
+   "delivered_as": [
+    "neutral/parts/cage.png"
+   ]
+  },
+  {
+   "file": "export/neutral/parts/counterweight.png",
+   "bytes": 4021,
+   "sha256_16": "e050066de7d5cab1",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (neutral look)",
+   "logical_part": "counter",
+   "anchor": {
+    "name": "counter_anchor",
+    "px_in_file": [
+     32,
+     80
+    ],
+    "canvas": [
+     64,
+     96
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/counterweight_template.png",
+   "manifest": "parts/counterweight.png",
+   "delivered_as": [
+    "neutral/parts/counterweight.png"
+   ]
+  },
+  {
+   "file": "export/neutral/parts/gate_plate.png",
+   "bytes": 1396,
+   "sha256_16": "b12bbb0d55421ab8",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (neutral look)",
+   "logical_part": "gate",
+   "anchor": {
+    "name": "gate",
+    "px_in_file": [
+     32,
+     24
+    ],
+    "canvas": [
+     64,
+     48
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/gate_plate_template.png",
+   "manifest": "parts/gate_plate.png",
+   "delivered_as": [
+    "neutral/parts/gate_plate.png"
+   ]
+  },
+  {
+   "file": "export/neutral/parts/tippler_cradle.png",
+   "bytes": 3204,
+   "sha256_16": "46d9e547c037da49",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (neutral look)",
+   "logical_part": "tippler",
+   "anchor": {
+    "name": "tippler",
+    "px_in_file": [
+     96,
+     56
+    ],
+    "canvas": [
+     128,
+     96
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tippler_cradle_template.png",
+   "manifest": "parts/tippler_cradle.png",
+   "delivered_as": [
+    "neutral/parts/tippler_cradle.png"
+   ]
+  },
+  {
+   "file": "export/neutral/parts/tub.png",
+   "bytes": 3662,
+   "sha256_16": "154984962d270bf7",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (neutral look)",
+   "logical_part": "tub",
+   "anchor": {
+    "name": "tub_anchor",
+    "px_in_file": [
+     64,
+     96
+    ],
+    "canvas": [
+     128,
+     128
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/tub_template.png",
+   "manifest": "parts/tub.png",
+   "delivered_as": [
+    "neutral/parts/tub.png"
+   ]
+  },
+  {
+   "file": "export/neutral/parts/winding_drum.png",
+   "bytes": 9672,
+   "sha256_16": "ae0b1868f0685824",
+   "what": "export: part on the canvas of ASSET_MANIFEST.json (neutral look)",
+   "logical_part": "drum",
+   "anchor": {
+    "name": "drum",
+    "px_in_file": [
+     64,
+     64
+    ],
+    "canvas": [
+     128,
+     128
+    ]
+   },
+   "masks": null,
+   "template": "templates/parts/winding_drum_template.png",
+   "manifest": "parts/winding_drum.png",
+   "delivered_as": [
+    "neutral/parts/winding_drum.png"
+   ]
+  },
+  {
+   "file": "validation/backgrounds_mine_s3.jpg",
+   "bytes": 61738,
+   "sha256_16": "2912872f42f77a8a",
+   "what": "output of the validation of the delivered art (written by the lead for model 005; not regenerated for 006)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "validation/edges_mine_s3_back.png",
+   "bytes": 80328,
+   "sha256_16": "e529bc7a9d978a28",
+   "what": "output of the validation of the delivered art (written by the lead for model 005; not regenerated for 006)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "validation/edges_mine_s3_front.png",
+   "bytes": 31370,
+   "sha256_16": "3fec46f8e61039f8",
+   "what": "output of the validation of the delivered art (written by the lead for model 005; not regenerated for 006)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "validation/overlay_mine_s3.jpg",
+   "bytes": 68667,
+   "sha256_16": "7e1951edc29e1eee",
+   "what": "output of the validation of the delivered art (written by the lead for model 005; not regenerated for 006)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "validation/report.json",
+   "bytes": 4629,
+   "sha256_16": "666fc4e10f0e9bdb",
+   "what": "output of the validation of the delivered art (written by the lead for model 005; not regenerated for 006)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "validation/report.md",
+   "bytes": 3065,
+   "sha256_16": "c55d57dccdff847d",
+   "what": "output of the validation of the delivered art (written by the lead for model 005; not regenerated for 006)",
+   "logical_part": null,
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "reference/reference_assembly_material.png",
+   "bytes": 1261287,
+   "sha256_16": "d697f169afd6f69d",
+   "what": "reference sheet for the artist (assembled / static / occluders, provisional material look)",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "reference/reference_assembly_neutral.png",
+   "bytes": 1242565,
+   "sha256_16": "ca8d7df5cb0522c3",
+   "what": "reference sheet for the artist (assembled / static / occluders, neutral clay look)",
+   "logical_part": "building",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "reference/reference_parts_material.png",
+   "bytes": 678089,
+   "sha256_16": "15df5c6efcfa605d",
+   "what": "reference sheet for the artist (movable parts on their own, provisional material look)",
+   "logical_part": "all movable parts",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  },
+  {
+   "file": "reference/reference_parts_neutral.png",
+   "bytes": 664966,
+   "sha256_16": "5d7adb73bddf1b49",
+   "what": "reference sheet for the artist (movable parts on their own, neutral clay look)",
+   "logical_part": "all movable parts",
+   "anchor": null,
+   "masks": null,
+   "template": null,
+   "manifest": null,
+   "delivered_as": null
+  }
+ ],
+ "state_before_006": {
+  "files": 101,
+  "bytes": 4939800,
+  "by_folder": {
+   "(root)": [
+    49,
+    2903100
+   ],
+   "export": [
+    46,
+    1786903
+   ],
+   "validation": [
+    6,
+    249797
+   ]
+  },
+  "duplicate_groups": 16,
+  "files_that_are_byte_copies": 21,
+  "bytes_in_copies": 1657241
+ }
+}

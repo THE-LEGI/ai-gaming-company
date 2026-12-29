@@ -194,9 +194,18 @@ function manifest(geo) {
     currentAssets: { package: 'S3 v2 (current-assets/S3-v2)', status: 'TEMPORARY - NOT APPROVED - painted before these templates existed; fails registration and several checks (see KNOWN_ISSUES.md)' }, files: list };
 }
 
+// The runtime pack of the rebuilt level-40 mine (handover/3d/mine_s3/runtime) goes into the world page itself: the five pictures as data
+// URLs and the manifest without the fields the renderer does not read (texts, statistics, outlines of the swept volumes).
+function minePack() { const dir = path.join(OUT, '3d', 'mine_s3', 'runtime'), man = JSON.parse(fs.readFileSync(path.join(dir, 'mine_s3_runtime.json'), 'utf8')), files = {};
+  for (const k of Object.keys(man.files)) files[k] = 'data:image/webp;base64,' + fs.readFileSync(path.join(dir, man.files[k].file)).toString('base64');
+  for (const k of ['units', 'projection', 'state', 'kinematics', 'sizes_bytes', 'render', 'keep_open', 'hose_note', 'frame_step_deg', 'look']) delete man[k];
+  const strip = o => { if (Array.isArray(o)) { o.forEach(strip); return; } if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (['footprint_px', 'bbox_px', 'note', 'what', 'size_px', 'insitu_pixels', 'centre_px', 'axle', 'thickness_note', 'end_note', 'anchor_tiles', 'channels', 'bytes'].includes(k) || (k === 'px' && o.tiles) || (k === 'rot' && typeof o[k] === 'string')) delete o[k]; else strip(o[k]); } }; strip(man);
+  const round = o => { if (Array.isArray(o)) return o.map(round); if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = round(o[k]); return r; } return typeof o === 'number' ? +o.toFixed(5) : o; };
+  return 'window.EFMinePackSrc = ' + JSON.stringify({ man: round(man), files }) + ';'; }
+
 async function main() {
   mk(T); { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'); fs.writeFileSync(path.join(OUT, 'mechanism-preview.html'), mech('view.src.html').replace('/*DESIGN*/', () => mech('design.js') + '\n' + mech('loadbay.js')).replace('/*DRAW*/', () => mech('draw.js')).replace('/*SIM*/', () => mech('sim.js')).replace('/*MONITOR*/', () => mech('monitor.js')));
-    const world = f => fs.readFileSync(path.join(__dirname, 'world', f), 'utf8'), fill = { DESIGN: mech('design.js') + '\n' + mech('loadbay.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('site.js'), PEOPLE: world('people.js'), CAMERA: world('camera.js'), RENDER: world('render.js') + '\n' + world('bay.js'), SCENE: world('scene.js'), AUDIO: world('audio.js') };
+    const world = f => fs.readFileSync(path.join(__dirname, 'world', f), 'utf8'), fill = { DESIGN: mech('design.js') + '\n' + mech('loadbay.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('site.js'), PEOPLE: world('people.js'), CAMERA: world('camera.js'), RENDER: world('render.js') + '\n' + world('bay.js') + '\n' + world('mine3d.js'), SCENE: world('scene.js'), AUDIO: world('audio.js'), MINEPACK: minePack() };
     fs.writeFileSync(path.join(OUT, 'world-preview.html'), world('page.src.html').replace(/\/\*([A-Z]+)\*\//g, (m, k) => fill[k] === undefined ? m : fill[k]));
     require('./world/harness.js')(path.join(OUT, 'screens-harness.html')); }
   const geo = geometryJson(); fs.writeFileSync(path.join(OUT, 'GEOMETRY.json'), JSON.stringify(geo, null, 1)); fs.writeFileSync(path.join(OUT, 'ASSET_MANIFEST.json'), JSON.stringify(manifest(geo), null, 1));

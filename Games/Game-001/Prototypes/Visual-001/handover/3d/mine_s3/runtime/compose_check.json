@@ -1,0 +1,718 @@
+{
+ "version": "006.0",
+ "scale": 2,
+ "samples": 48,
+ "thresholds": {
+  "class_map_channel_difference": 64,
+  "picture_channel_difference": 40,
+  "pass_rule": "largest solid region of the class map <= 64 pack pixels",
+  "solid": "differing pixels that belong to a 3x3 block of differing pixels (edge lines one or two pixels wide do not count); regions 8-connected",
+  "band": "upper bound of the width of the widest differing band, pack pixels",
+  "pixels": "pack pixels (scale 2); canvas 2048 x 2048"
+ },
+ "poses": [
+  {
+   "pose": "cage at pit bottom, loaded tub inside, bank gate closed",
+   "state": {
+    "cageZ": -1.25,
+    "ropeZ": -1.25,
+    "tilt": 0.0,
+    "tubX": 1.9,
+    "tubZ": -1.25,
+    "gate": 0.0,
+    "bankGate": 0.0,
+    "keps": 0.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 1.0,
+    "door": 0.0,
+    "drumA": 0.4,
+    "sheave1A": 0.9,
+    "sheave2A": 1.7,
+    "motorA": 0.2
+   },
+   "class_map": {
+    "differing_pixels": 136,
+    "share_of_building": 0.00034,
+    "solid_pixels": 68,
+    "largest_solid_region": 59,
+    "largest_region_box": [
+     931,
+     757,
+     939,
+     770
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.396
+   },
+   "picture": {
+    "differing_pixels": 2005,
+    "share_of_building": 0.00505,
+    "solid_pixels": 1164,
+    "largest_solid_region": 320,
+    "largest_region_box": [
+     1067,
+     862,
+     1104,
+     883
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.369
+   },
+   "passed": true
+  },
+  {
+   "pose": "cage in mid shaft going up, brake off",
+   "state": {
+    "cageZ": 0.42,
+    "ropeZ": 0.42,
+    "tilt": 0.0,
+    "tubX": 1.9,
+    "tubZ": 0.42,
+    "gate": 0.0,
+    "bankGate": 0.0,
+    "keps": 0.0,
+    "brake": 0.0,
+    "ram": 1.48,
+    "pawl": 1.0,
+    "door": 0.0,
+    "drumA": 2.1,
+    "sheave1A": 2.6,
+    "sheave2A": 0.5,
+    "motorA": 0.7
+   },
+   "class_map": {
+    "differing_pixels": 131,
+    "share_of_building": 0.00033,
+    "solid_pixels": 68,
+    "largest_solid_region": 59,
+    "largest_region_box": [
+     931,
+     757,
+     939,
+     770
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.457
+   },
+   "picture": {
+    "differing_pixels": 3812,
+    "share_of_building": 0.00956,
+    "solid_pixels": 2747,
+    "largest_solid_region": 383,
+    "largest_region_box": [
+     983,
+     892,
+     1021,
+     914
+    ],
+    "band_thickness_px": 11,
+    "mean_abs_difference": 4.137
+   },
+   "passed": true
+  },
+  {
+   "pose": "cage just under the bank, keps drawn back",
+   "state": {
+    "cageZ": 1.65,
+    "ropeZ": 1.65,
+    "tilt": 0.0,
+    "tubX": 1.9,
+    "tubZ": 1.65,
+    "gate": 0.0,
+    "bankGate": 0.0,
+    "keps": 0.0,
+    "brake": 0.0,
+    "ram": 1.48,
+    "pawl": 1.0,
+    "door": 0.0,
+    "drumA": 4.0,
+    "sheave1A": 4.4,
+    "sheave2A": 3.1,
+    "motorA": 0.5
+   },
+   "class_map": {
+    "differing_pixels": 56,
+    "share_of_building": 0.00014,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.418
+   },
+   "picture": {
+    "differing_pixels": 2502,
+    "share_of_building": 0.00629,
+    "solid_pixels": 1589,
+    "largest_solid_region": 294,
+    "largest_region_box": [
+     1072,
+     862,
+     1103,
+     883
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.591
+   },
+   "passed": true
+  },
+  {
+   "pose": "cage on the keps, tub in the cage, bank gate half open",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.0,
+    "tubX": 1.9,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 0.5,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 1.0,
+    "door": 0.0,
+    "drumA": 5.2,
+    "sheave1A": 5.0,
+    "sheave2A": 1.1,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 124,
+    "share_of_building": 0.00031,
+    "solid_pixels": 44,
+    "largest_solid_region": 44,
+    "largest_region_box": [
+     1082,
+     862,
+     1086,
+     873
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.418
+   },
+   "picture": {
+    "differing_pixels": 2197,
+    "share_of_building": 0.00552,
+    "solid_pixels": 1417,
+    "largest_solid_region": 314,
+    "largest_region_box": [
+     1072,
+     861,
+     1103,
+     883
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.587
+   },
+   "passed": true
+  },
+  {
+   "pose": "tub waits at the open bank gate, ram pushing",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.0,
+    "tubX": 2.035,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 1.0,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.79,
+    "pawl": 0.0,
+    "door": 0.0,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 68,
+    "share_of_building": 0.00017,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.41
+   },
+   "picture": {
+    "differing_pixels": 1843,
+    "share_of_building": 0.00463,
+    "solid_pixels": 1220,
+    "largest_solid_region": 284,
+    "largest_region_box": [
+     1070,
+     862,
+     1102,
+     883
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.496
+   },
+   "passed": true
+  },
+  {
+   "pose": "tub on the bank between cage and cradle, ram pushing",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.0,
+    "tubX": 2.3925,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 1.0,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 2.1475,
+    "pawl": 0.0,
+    "door": 0.0,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 90,
+    "share_of_building": 0.00023,
+    "solid_pixels": 18,
+    "largest_solid_region": 18,
+    "largest_region_box": [
+     1005,
+     796,
+     1010,
+     800
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.421
+   },
+   "picture": {
+    "differing_pixels": 1786,
+    "share_of_building": 0.00448,
+    "solid_pixels": 1104,
+    "largest_solid_region": 162,
+    "largest_region_box": [
+     1075,
+     864,
+     1101,
+     880
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.453
+   },
+   "passed": true
+  },
+  {
+   "pose": "tub on the cradle, flat, ram drawn back, bank gate open",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.0,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 1.0,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.68,
+    "pawl": 0.0,
+    "door": 0.0,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 62,
+    "share_of_building": 0.00016,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.408
+   },
+   "picture": {
+    "differing_pixels": 1008,
+    "share_of_building": 0.00253,
+    "solid_pixels": 540,
+    "largest_solid_region": 117,
+    "largest_region_box": [
+     1198,
+     947,
+     1208,
+     961
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.315
+   },
+   "passed": true
+  },
+  {
+   "pose": "tilt 17 deg, door hangs, hopper gate open, cage going down",
+   "state": {
+    "cageZ": 0.9,
+    "ropeZ": 0.9,
+    "tilt": 0.2967,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 1.0,
+    "bankGate": 1.0,
+    "keps": 0.0,
+    "brake": 0.0,
+    "ram": 1.48,
+    "pawl": 0.0,
+    "door": 0.4467,
+    "drumA": 1.0,
+    "sheave1A": 0.3,
+    "sheave2A": 2.2,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 304,
+    "share_of_building": 0.00077,
+    "solid_pixels": 65,
+    "largest_solid_region": 53,
+    "largest_region_box": [
+     931,
+     757,
+     939,
+     768
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.504
+   },
+   "picture": {
+    "differing_pixels": 2694,
+    "share_of_building": 0.00676,
+    "solid_pixels": 1821,
+    "largest_solid_region": 422,
+    "largest_region_box": [
+     1004,
+     951,
+     1029,
+     977
+    ],
+    "band_thickness_px": 11,
+    "mean_abs_difference": 3.739
+   },
+   "passed": true
+  },
+  {
+   "pose": "tilt 33 deg, door pushed out, hopper gate half open",
+   "state": {
+    "cageZ": -1.25,
+    "ropeZ": -1.25,
+    "tilt": 0.576,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 0.5,
+    "bankGate": 1.0,
+    "keps": 0.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 0.0,
+    "door": 1.076,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 233,
+    "share_of_building": 0.00059,
+    "solid_pixels": 65,
+    "largest_solid_region": 53,
+    "largest_region_box": [
+     931,
+     757,
+     939,
+     768
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.436
+   },
+   "picture": {
+    "differing_pixels": 1047,
+    "share_of_building": 0.00263,
+    "solid_pixels": 381,
+    "largest_solid_region": 104,
+    "largest_region_box": [
+     917,
+     481,
+     929,
+     493
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.209
+   },
+   "passed": true
+  },
+  {
+   "pose": "tilt 50 deg, door open, bank gate closed",
+   "state": {
+    "cageZ": -1.25,
+    "ropeZ": -1.25,
+    "tilt": 0.8727,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 0.0,
+    "keps": 0.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 0.0,
+    "door": 1.1727,
+    "drumA": 3.3,
+    "sheave1A": 1.9,
+    "sheave2A": 4.6,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 171,
+    "share_of_building": 0.00043,
+    "solid_pixels": 65,
+    "largest_solid_region": 53,
+    "largest_region_box": [
+     931,
+     757,
+     939,
+     768
+    ],
+    "band_thickness_px": 3,
+    "mean_abs_difference": 0.409
+   },
+   "picture": {
+    "differing_pixels": 1259,
+    "share_of_building": 0.00317,
+    "solid_pixels": 499,
+    "largest_solid_region": 81,
+    "largest_region_box": [
+     1090,
+     900,
+     1108,
+     910
+    ],
+    "band_thickness_px": 5,
+    "mean_abs_difference": 3.384
+   },
+   "passed": true
+  },
+  {
+   "pose": "tub pulled back to the cage, pawl hooked, bank gate closing (0.3)",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.0,
+    "tubX": 1.96,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 0.3,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.715,
+    "pawl": 1.0,
+    "door": 0.0,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 102,
+    "share_of_building": 0.00026,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.408
+   },
+   "picture": {
+    "differing_pixels": 1722,
+    "share_of_building": 0.00433,
+    "solid_pixels": 1096,
+    "largest_solid_region": 288,
+    "largest_region_box": [
+     1072,
+     862,
+     1103,
+     883
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.429
+   },
+   "passed": true
+  },
+  {
+   "pose": "residual: tilt 7.5 deg (between frames)",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.1309,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 1.0,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 0.0,
+    "door": 0.1309,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 353,
+    "share_of_building": 0.00089,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.497
+   },
+   "picture": {
+    "differing_pixels": 1116,
+    "share_of_building": 0.0028,
+    "solid_pixels": 526,
+    "largest_solid_region": 116,
+    "largest_region_box": [
+     1218,
+     1012,
+     1235,
+     1021
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.334
+   },
+   "passed": true
+  },
+  {
+   "pose": "residual: tilt 22.5 deg (between frames)",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.3927,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 1.0,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 0.0,
+    "door": 0.5927,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 258,
+    "share_of_building": 0.00065,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.474
+   },
+   "picture": {
+    "differing_pixels": 1105,
+    "share_of_building": 0.00277,
+    "solid_pixels": 527,
+    "largest_solid_region": 104,
+    "largest_region_box": [
+     917,
+     481,
+     929,
+     493
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.336
+   },
+   "passed": true
+  },
+  {
+   "pose": "residual: tilt 42.5 deg (between frames)",
+   "state": {
+    "cageZ": 2,
+    "ropeZ": 2,
+    "tilt": 0.7418,
+    "tubX": 2.75,
+    "tubZ": 2,
+    "gate": 0.0,
+    "bankGate": 1.0,
+    "keps": 1.0,
+    "brake": 1.0,
+    "ram": 1.48,
+    "pawl": 0.0,
+    "door": 1.1418,
+    "drumA": 0.0,
+    "sheave1A": 0.0,
+    "sheave2A": 0.0,
+    "motorA": 0.0
+   },
+   "class_map": {
+    "differing_pixels": 238,
+    "share_of_building": 0.0006,
+    "solid_pixels": 0,
+    "largest_solid_region": 0,
+    "largest_region_box": null,
+    "band_thickness_px": 1,
+    "mean_abs_difference": 0.46
+   },
+   "picture": {
+    "differing_pixels": 1020,
+    "share_of_building": 0.00256,
+    "solid_pixels": 425,
+    "largest_solid_region": 104,
+    "largest_region_box": [
+     917,
+     481,
+     929,
+     493
+    ],
+    "band_thickness_px": 7,
+    "mean_abs_difference": 3.342
+   },
+   "passed": true
+  }
+ ],
+ "faults": [
+  {
+   "fault": "cage sprites shifted by 4 px (1x)",
+   "pose": "cage on the keps, tub in the cage, bank gate half open",
+   "largest_solid_region": 1057,
+   "differing_pixels": 5274,
+   "detected": true
+  },
+  {
+   "fault": "layer order swapped (cage_back <-> cage_front)",
+   "pose": "cage on the keps, tub in the cage, bank gate half open",
+   "largest_solid_region": 1355,
+   "differing_pixels": 2731,
+   "detected": true
+  },
+  {
+   "fault": "front layer of the cage missing",
+   "pose": "cage on the keps, tub in the cage, bank gate half open",
+   "largest_solid_region": 2211,
+   "differing_pixels": 5796,
+   "detected": true
+  },
+  {
+   "fault": "tub frames anchored 4 px (1x) off",
+   "pose": "tub on the cradle, flat, ram drawn back, bank gate open",
+   "largest_solid_region": 515,
+   "differing_pixels": 1591,
+   "detected": true
+  },
+  {
+   "fault": "shaft clip missing",
+   "pose": "cage at pit bottom, loaded tub inside, bank gate closed",
+   "largest_solid_region": 6807,
+   "differing_pixels": 10484,
+   "detected": true
+  }
+ ],
+ "passed": true
+}

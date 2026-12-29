@@ -1,0 +1,14 @@
+demo-task-003-mine-cycle-normal-100.mp4 0.89 MB 508 frames
+  Normal speed, uncut · 100 % · one full mine cycle: sim 48.13-68.45 s, zoom 100 %, monitors {}
+demo-task-003-mine-cycle-normal-250.mp4 0.68 MB 508 frames
+  Normal speed, uncut · 250 % · one full mine cycle: sim 48.13-68.45 s, zoom 250 %, monitors {}
+demo-task-003-mechanisms-slow-300.mp4 1.74 MB 1684 frames
+  Quarter speed · 300 % · head sheaves: braking as the cage arrives: sim 52.32-54.32 s, zoom 300 %, monitors {}
+  Quarter speed · 300 % · head sheaves: reversal, cage leaves downward: sim 61.36-63.36 s, zoom 300 %, monitors {}
+  Quarter speed · 300 % · keps, bank gate opens, ram pushes the tub out: sim 53.32-55.92 s, zoom 300 %, monitors {}
+  Quarter speed · 300 % · tipping: cylinder, hoses, door, discharge: sim 55.62-58.39 s, zoom 300 %, monitors {}
+  Quarter speed · 300 % · chute, hopper, slide gate, belt: sim 56.42-59.42 s, zoom 300 %, monitors {}
+  Quarter speed · 300 % · tub returns on the pawl, gate closes, keps out: sim 57.99-62.47 s, zoom 300 %, monitors {}
+demo-task-003-inspection-winding-300.mp4 0.55 MB 469 frames
+  Half speed · 300 % · inspection view: motor, gear, brake, drum, rope turns (cage up): sim 49.13-54.52 s, zoom 300 %, monitors {}
+  Half speed · 300 % · inspection view: brake off, drum reverses (cage down): sim 60.76-64.76 s, zoom 300 %, monitors {}

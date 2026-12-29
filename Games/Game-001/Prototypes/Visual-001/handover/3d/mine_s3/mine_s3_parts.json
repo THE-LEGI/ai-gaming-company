@@ -1,55 +1,228 @@
 {
+ "version": "006.0",
  "parts": {
-  "bankgate": {
-   "file": "part_bankgate.png",
-   "file_material": "partm_bankgate.png",
-   "offset_on_building_canvas": [
-    540,
-    375
-   ],
-   "size": [
-    43,
-    58
-   ],
-   "anchor_in_file": [
-    2.0,
-    41.03
-   ],
-   "anchor_is": "bankgate_hinge"
-  },
   "cage": {
    "file": "part_cage.png",
    "file_material": "partm_cage.png",
    "offset_on_building_canvas": [
-    461,
+    458,
     326
    ],
    "size": [
-    78,
+    80,
     108
    ],
+   "anchor_is": "cage_anchor",
    "anchor_in_file": [
-    39.0,
+    42.0,
     87.03
    ],
-   "anchor_is": "cage_anchor"
+   "sprites_of_the_runtime_pack": [
+    "cage_back",
+    "cage_front"
+   ],
+   "motion": "slides along z",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 1702
+  },
+  "tub": {
+   "file": "part_tub.png",
+   "file_material": "partm_tub.png",
+   "offset_on_building_canvas": [
+    475,
+    377
+   ],
+   "size": [
+    50,
+    47
+   ],
+   "anchor_is": "tub_anchor",
+   "anchor_in_file": [
+    38.8,
+    42.93
+   ],
+   "sprites_of_the_runtime_pack": [
+    "tub_back",
+    "tub_front",
+    "tub_door"
+   ],
+   "motion": "rolls along x; tips with the cradle about its discharge end",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 361
   },
   "counter": {
    "file": "part_counter.png",
    "file_material": "partm_counter.png",
    "offset_on_building_canvas": [
     453,
-    499
+    520
    ],
    "size": [
     34,
-    71
+    65
    ],
+   "anchor_is": "counter_anchor",
    "anchor_in_file": [
     17.0,
-    61.3
+    55.0
    ],
-   "anchor_is": "counter_anchor"
+   "sprites_of_the_runtime_pack": [
+    "counter"
+   ],
+   "motion": "slides along z, opposite to the cage",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 0
+  },
+  "drum": {
+   "file": "part_drum.png",
+   "file_material": "partm_drum.png",
+   "offset_on_building_canvas": [
+    354,
+    445
+   ],
+   "size": [
+    92,
+    81
+   ],
+   "anchor_is": "drum",
+   "anchor_in_file": [
+    47.0,
+    40.08
+   ],
+   "sprites_of_the_runtime_pack": [
+    "drum_f0",
+    "drum_face0",
+    "drum_b1",
+    "drum_f1",
+    "drum_face1",
+    "drum_b2",
+    "drum_f2",
+    "drum_face2",
+    "brake_disc",
+    "brake_face"
+   ],
+   "motion": "turns about y",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 1406
+  },
+  "sheave1": {
+   "file": "part_sheave1.png",
+   "file_material": "partm_sheave1.png",
+   "offset_on_building_canvas": [
+    440,
+    178
+   ],
+   "size": [
+    66,
+    83
+   ],
+   "anchor_is": "sheave1",
+   "anchor_in_file": [
+    33.0,
+    41.49
+   ],
+   "sprites_of_the_runtime_pack": [
+    "sheave1_far",
+    "sheave1_spokes",
+    "sheave1_near"
+   ],
+   "motion": "turns about y",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 1688
+  },
+  "sheave2": {
+   "file": "part_sheave2.png",
+   "file_material": "partm_sheave2.png",
+   "offset_on_building_canvas": [
+    410,
+    193
+   ],
+   "size": [
+    66,
+    83
+   ],
+   "anchor_is": "sheave2",
+   "anchor_in_file": [
+    33.0,
+    41.49
+   ],
+   "sprites_of_the_runtime_pack": [
+    "sheave2_far",
+    "sheave2_spokes",
+    "sheave2_near"
+   ],
+   "motion": "turns about y",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 1791
+  },
+  "tippler": {
+   "file": "part_tippler.png",
+   "file_material": "partm_tippler.png",
+   "offset_on_building_canvas": [
+    522,
+    424
+   ],
+   "size": [
+    60,
+    34
+   ],
+   "anchor_is": "tippler",
+   "anchor_in_file": [
+    42.8,
+    21.43
+   ],
+   "sprites_of_the_runtime_pack": [
+    "cradle"
+   ],
+   "motion": "turns about y, 0 .. 50 deg",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 689
+  },
+  "gate": {
+   "file": "part_gate.png",
+   "file_material": "partm_gate.png",
+   "offset_on_building_canvas": [
+    566,
+    533
+   ],
+   "size": [
+    43,
+    26
+   ],
+   "anchor_is": "gate",
+   "anchor_in_file": [
+    21.0,
+    11.71
+   ],
+   "sprites_of_the_runtime_pack": [
+    "gate_plate"
+   ],
+   "motion": "slides along -y by hopM.gate.stroke",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 73
+  },
+  "gaterod": {
+   "file": "part_gaterod.png",
+   "file_material": "partm_gaterod.png",
+   "offset_on_building_canvas": [
+    585,
+    518
+   ],
+   "size": [
+    54,
+    31
+   ],
+   "anchor_is": "gate",
+   "anchor_in_file": [
+    2.0,
+    26.71
+   ],
+   "sprites_of_the_runtime_pack": [
+    "gate_rod"
+   ],
+   "motion": "tail of the plate, clevis and piston rod: slide with the plate",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 49
   },
   "cylinder": {
    "file": "part_cylinder.png",
@@ -59,48 +232,20 @@
     440
    ],
    "size": [
-    23,
-    45
+    25,
+    46
    ],
+   "anchor_is": "cyl_base",
    "anchor_in_file": [
     13.0,
     37.45
    ],
-   "anchor_is": "cyl_base"
-  },
-  "drum": {
-   "file": "part_drum.png",
-   "file_material": "partm_drum.png",
-   "offset_on_building_canvas": [
-    354,
-    442
+   "sprites_of_the_runtime_pack": [
+    "cyl_barrel"
    ],
-   "size": [
-    94,
-    86
-   ],
-   "anchor_in_file": [
-    47.0,
-    43.08
-   ],
-   "anchor_is": "drum"
-  },
-  "gate": {
-   "file": "part_gate.png",
-   "file_material": "partm_gate.png",
-   "offset_on_building_canvas": [
-    564,
-    532
-   ],
-   "size": [
-    46,
-    28
-   ],
-   "anchor_in_file": [
-    23.0,
-    12.71
-   ],
-   "anchor_is": "gate"
+   "motion": "turns about y on its trunnion; length fixed",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 242
   },
   "rod": {
    "file": "part_rod.png",
@@ -113,118 +258,164 @@
     18,
     46
    ],
+   "anchor_is": "rod_eye",
    "anchor_in_file": [
     8.2,
     7.14
    ],
-   "anchor_is": "rod_eye"
+   "sprites_of_the_runtime_pack": [
+    "cyl_rod"
+   ],
+   "motion": "eye follows the cradle; slides in the barrel",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 16
   },
-  "sheave1": {
-   "file": "part_sheave1.png",
-   "file_material": "partm_sheave1.png",
+  "bankgate": {
+   "file": "part_bankgate.png",
+   "file_material": "partm_bankgate.png",
    "offset_on_building_canvas": [
-    441,
-    180
+    501,
+    376
    ],
    "size": [
-    64,
-    79
+    43,
+    56
    ],
+   "anchor_is": "bankgate_hinge",
    "anchor_in_file": [
-    32.0,
-    39.49
+    41.0,
+    40.03
    ],
-   "anchor_is": "sheave1"
+   "sprites_of_the_runtime_pack": [
+    "bankgate"
+   ],
+   "motion": "turns about z by 90 deg",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 487
   },
-  "sheave2": {
-   "file": "part_sheave2.png",
-   "file_material": "partm_sheave2.png",
+  "ram": {
+   "file": "part_ram.png",
+   "file_material": "partm_ram.png",
    "offset_on_building_canvas": [
-    411,
-    195
+    430,
+    360
    ],
    "size": [
-    64,
-    79
+    53,
+    33
    ],
+   "anchor_is": "ram_rest",
    "anchor_in_file": [
-    32.0,
-    39.49
+    44.8,
+    25.73
    ],
-   "anchor_is": "sheave2"
+   "sprites_of_the_runtime_pack": [
+    "ram_rod",
+    "ram_tube",
+    "ram_head",
+    "ram_pawl"
+   ],
+   "motion": "two stages slide along x; pawl turns about y on the head",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 54
   },
-  "tippler": {
-   "file": "part_tippler.png",
-   "file_material": "partm_tippler.png",
+  "keps": {
+   "file": "part_keps.png",
+   "file_material": "partm_keps.png",
    "offset_on_building_canvas": [
-    522,
-    423
+    475,
+    387
    ],
    "size": [
-    58,
-    35
+    74,
+    44
    ],
-   "anchor_in_file": [
-    42.8,
-    22.43
-   ],
-   "anchor_is": "tippler"
-  },
-  "tub": {
-   "file": "part_tub.png",
-   "file_material": "partm_tub.png",
-   "offset_on_building_canvas": [
-    571,
-    572
-   ],
-   "size": [
-    50,
-    46
-   ],
+   "anchor_is": "bank",
    "anchor_in_file": [
     25.0,
-    36.0
+    26.03
    ],
-   "anchor_is": "tub_anchor"
+   "sprites_of_the_runtime_pack": [
+    "keps_n",
+    "keps_p"
+   ],
+   "motion": "two bolts slide along x by keps.stroke, towards each other",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 43
+  },
+  "coupling": {
+   "file": "part_coupling.png",
+   "file_material": "partm_coupling.png",
+   "offset_on_building_canvas": [
+    427,
+    459
+   ],
+   "size": [
+    16,
+    18
+   ],
+   "anchor_is": "coupling",
+   "anchor_in_file": [
+    8.05,
+    9.06
+   ],
+   "sprites_of_the_runtime_pack": [
+    "coupling"
+   ],
+   "motion": "turns about y at motor speed",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 0
+  },
+  "brakeshoes": {
+   "file": "part_brakeshoes.png",
+   "file_material": "partm_brakeshoes.png",
+   "offset_on_building_canvas": [
+    352,
+    480
+   ],
+   "size": [
+    41,
+    39
+   ],
+   "anchor_is": "brake",
+   "anchor_in_file": [
+    20.8,
+    19.18
+   ],
+   "sprites_of_the_runtime_pack": [
+    "shoe_n",
+    "shoe_p"
+   ],
+   "motion": "slide along x by brakeDisc.gap, away from the disc",
+   "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
+   "pixels_seen_at_rest": 67
   }
  },
  "registration_check": {
-  "sheave 1": {
+  "sheave1": {
    "expected_px": [
     473.0,
-    219.49
+    219.493
    ],
    "centre_of_visible_bounding_box_px": [
     473.0,
     219.5
    ],
-   "pixels": 1441,
+   "pixels": 1688,
    "difference_px": 0.01
   },
-  "sheave 2": {
+  "sheave2": {
    "expected_px": [
     443.0,
-    234.49
+    234.493
    ],
    "centre_of_visible_bounding_box_px": [
     443.0,
     234.5
    ],
-   "pixels": 1564,
+   "pixels": 1791,
    "difference_px": 0.01
-  },
-  "winding drum": {
-   "expected_px": [
-    401.0,
-    485.08
-   ],
-   "centre_of_visible_bounding_box_px": [
-    402.0,
-    480.5
-   ],
-   "pixels": 1109,
-   "difference_px": 4.69
   }
  },
- "note": "sheave centres are measured on the visible bounding box in the ID pass; the drum is partly hidden, its value is informative only"
+ "note": "sheave centres are measured on the visible bounding box in the object-ID pass (the building hides a part of each sheave); the other parts are measured on their free-standing masters by export_mine.py"
 }

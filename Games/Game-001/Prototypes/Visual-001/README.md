@@ -77,6 +77,7 @@ workers, renderer, sound, page, harness). Nothing here touches `Development/`.
 
 ## Workflow since 2026-12-28: one task at a time
 
-Rules, backlog and the active task are in `docs/`: `DEVELOPMENT_WORKFLOW.md`, `MASTER_BACKLOG.md`, `CURRENT_TASK.md` (closed tasks: `TASK_001_CAMERA.md`), `DESIGN_DECISIONS.md`, `QUALITY_STANDARDS.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`.
+Rules, backlog and the active task are in `docs/`: `DEVELOPMENT_WORKFLOW.md`, `MASTER_BACKLOG.md`, `CURRENT_TASK.md` (closed tasks: `TASK_001_CAMERA.md`, `TASK_002_LOADING.md`), `DESIGN_DECISIONS.md`, `QUALITY_STANDARDS.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`.
 Closed: **TASK 001 — camera, zoom and inspection** (approved 2026-12-28; `docs/TASK_001_CAMERA.md`, handovers `docs/HANDOVER_TASK_001.md`, `docs/HANDOVER_TASK_001a.md`).
-Active: **TASK 002 — loading bay**, correction round 002a (ready for review). Handover: `docs/HANDOVER_TASK_002A.md`, ZIP `dist/EndlessFactory-Task-002a-Loading.zip`. Quick look: open `handover/world-preview.html#next=load`. First delivery: `docs/HANDOVER_TASK_002.md`.
+Closed: **TASK 002 — loading bay** including round 002a (approved 2026-12-29; `docs/TASK_002_LOADING.md`, handovers `docs/HANDOVER_TASK_002.md`, `docs/HANDOVER_TASK_002A.md`).
+Active: **TASK 003 — mine and hoisting mechanics** (ready for review). Handover: `docs/HANDOVER_TASK_003.md`, ZIP `dist/EndlessFactory-Task-003-Mine.zip`. Quick look: open `handover/world-preview.html` (level 40) and zoom to the mine; `#mine=39` / `#mine=60` show the neighbouring levels with the same simulation. Rebuild of the 3D model: `handover/3d/mine_s3/README.md`.

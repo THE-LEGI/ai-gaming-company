@@ -1,0 +1,61 @@
+=== node tests/loading.check.js
+ok   frame time against the original benchmark 001a (simulation step + drawing, median of 240 frames, better of two runs, headless desktop browser, not a phone)  [100 %: step + drawing, median: 001a 2.00 ms, ed337bb 2.70 ms, this build 2.80 ms (x1.40 of 001a, x1.04 of ed337bb); drawing alone, median: 1.70 / 2.20 / 2.40 ms; mean 7.3 / 8.4 / 8.8 ms; frames over 50 ms 14 / 17 / 20 of 240; 250 %: step
+ok   display frame intervals of the free-running page are reported (informative: no real display, no limit)  [ed337bb: 241 frames in 4 s, median 16.7 ms, 95th percentile 16.8 ms, longest 17 ms, over 25 ms: 0; this build: 241 frames in 4 s, median 16.7 ms, 95th percentile 16.7 ms, longest 17 ms, over 25 ms: 0]
+
+loading check passed (65 checks, 0 failed, 1112 s)
+exit code 0
+=== node tests/world.check.js
+ok   harness: nothing reaches real storage  [0 keys]
+
+world check passed (69 checks)
+
+exit code 0
+=== node tests/visual.check.js
+412x700: top 12 %, factory 45 % (312 px), controls 45 %
+360x520: top 16 %, factory 27 % (142 px), controls 59 %
+size changes 7, empty pictures shown 0
+visual check passed
+exit code 0
+=== node tests/mechanism.check.js
+ok   emergency stop: belt and hoist stand still {"belt":0,"hoist":0,"text":"Weiter"}
+ok   restart: belt runs again, monitors clean {}
+ok   no page errors []
+mechanism check passed (17 checks)
+exit code 0
+=== node --test tests/sim.test.js
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 183.750106
+exit code 0
+=== node --test tests/camera.regression.cjs
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42.780936
+exit code 0
+=== node tests/camera.check.js
+ok   slow device (4x CPU throttle): the sharp copy is still produced during continuous panning (the build is not stalled by movement)  [detail builds in 5.5 s: 5, dropped 1]
+
+camera checks passed (93 checks)
+
+exit code 0
+=== node tests/mine.check.js
+ok   tub load at rest: a heap of two layers, no lump through the door or the rear wall  —  7.6 overlapping pairs per load, deepest 0.079; the two lanes still overlap and stand 0.040 through the side walls (two lumps are wider than the tub)
+ok   the new state of the mine is deterministic  —  b08c143da8369555 = b08c143da8369555
+
+20 of 20 checks passed in 167 s  (trace and monitors, 20 runs of 600 s 102 s; continuity 0 s; order of the cycle 1 s; emergency stop, full hopper, restart 32 s; change of stage 25 s; faults 4 s; ropes, hoses, slide gate, tub load, determinism 2 s)
+exit code 0
+=== node tests/physics.check.js
+pass drawing rule: rim velocity formula equals the derivative of wheelPoint
+pass gear train and sheaves: senses of rotation
+belt throw without hood 7.452 7.508 7.566 7.566 | time 305 s
+physics check passed (40 checks)
+exit code 0
+=== node tests/mine.browser.js
+ok   no page error and no console error in any run
+ok   the whole test takes less than 10 minutes  [110 s]
+
+65/65 checks passed, 0 failed, 110 s (headless desktop browser)
+exit code 0
+ALLDONE

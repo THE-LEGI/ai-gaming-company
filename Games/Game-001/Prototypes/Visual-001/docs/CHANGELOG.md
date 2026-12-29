@@ -6,6 +6,15 @@ tags: [endless-factory]
 
 The published game has its own versions (latest 8.1) and is not part of this list.
 
+## 2026-12-29 — TASK-003 Mine and hoisting mechanics (READY FOR REVIEW)
+- TASK-002 including 002a approved by owner and ChatGPT; its note moved to [[TASK_002_LOADING]]. Truck and crane finish stays provisional (separate art review later).
+- New: Blender model 006 of the level-40 mine and its runtime pack; the world page draws mine levels 40–59 from it (normal and inspection view); ropes, drum turns, hoses, ore and belt furniture drawn from the simulation.
+- New mechanics in the one simulation: counterweight, two rope paths with wraps, brake disc, coupling, keps, two-stage ram with pawl, bank gate, true cylinder, hoses, tub door, waiting slide gate, live stage change. Item trace identical to 38258b2.
+- Page: `mine=<level>`, buttons 39/40/59/60, fault controls, probe.
+- Tests: new `mine.check.js` (20), `mine.browser.js` (65); loading matrix extended to all five stages (65); other suites unchanged in count.
+- Over budget and reported: prototype file 1.58 MB (K-030), mine drawing at 300 % (K-031).
+- Evidence: videos `demo-task-003-*.mp4`, sheets and logs in `handover/diagnostics/task-003/`, reference sheets in `handover/3d/mine_s3/reference/`. Handover: [[HANDOVER_TASK_003]].
+
 ## 2026-12-29 — TASK-002a Second placement readable (READY FOR REVIEW)
 - Review of the first delivery: not approved, second set-down hidden by cab and heat shield.
 - Changed: stack places on the carrier 1 m to the tail, stop 1 m forward (crane targets unchanged); posts refitted; keeper bars raised, with keeper shoes; stock spacing in the hall 0.70 → 0.63.

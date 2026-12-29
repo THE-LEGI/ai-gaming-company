@@ -30,44 +30,58 @@
   const seg = (pl, s, col, w) => { const P_ = D.planes[pl]; L(P_.axis === 'x' ? [[s[0], P_.y, s[1]], [s[2], P_.y, s[3]]] : [[P_.x, s[0], s[1]], [P_.x, s[2], s[3]]], col, w); };
   const trough = (pl, s, half) => { const P_ = D.planes[pl], a = P_.axis === 'x'; for (const o of [-half, half]) L(a ? [[s[0], P_.y + o, s[1]], [s[2], P_.y + o, s[3]]] : [[P_.x + o, s[0], s[1]], [P_.x + o, s[2], s[3]]], C1, 1); L(a ? [[s[0], P_.y - half, s[1]], [s[0], P_.y + half, s[1]]] : [[P_.x - half, s[0], s[1]], [P_.x + half, s[0], s[1]]], C1, 0.7); L(a ? [[s[2], P_.y - half, s[3]], [s[2], P_.y + half, s[3]]] : [[P_.x - half, s[2], s[3]], [P_.x + half, s[2], s[3]]], C1, 0.7); };
   // ---------- scene
+  // The mine is drawn from the poses the simulation gives (S.drumRope, S.counterPose, S.brakePose, S.kepsPose, S.ramPose, S.bankGatePose,
+  // S.cylinderPose, S.hoses, S.doorPose) and from the design; nothing here has a motion of its own.
   function drawMine() {
-    const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ;
+    const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ, K = H.counter, GRN = '#7dff9a', ROD = '#c8d4e0';
     L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
     box(H.house.min, H.house.max, C3, 0.7);
-    // winding engine: motor - shaft - gearbox - drum - brake, all on one axis along y
-    const dz = H.drum[2]; wheel([H.drum[0], H.drumY[0], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
+    // winding engine on one axis along y: motor - coupling - gear casing with sight glass - drum with the wraps of both ropes - brake disc with its shoes
+    const dz = H.drum[2], DRP = S.drumRope(), BR = S.brakePose(), wp = (c, r, a) => EFDesign.wheelPoint(c, r, a, 0);
+    wheel([H.drum[0], H.drumY[0], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drum[1], dz], H.drumR, WA.drum, 'y', C2, 0, 0.7); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
     box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, WA.motor, 'y', C2, 2, 0.8);
+    wheel([H.motor[0], H.coupling.y, dz], H.coupling.r, WA.coupling, 'y', C2, 2, 0.8);
     box([H.gearbox[0] - 0.16, H.gearbox[1] - 0.06, dz - 0.18], [H.gearbox[0] + 0.16, H.gearbox[1] + 0.1, dz + 0.18], C2, 0.8);
-    wheel(H.brake, 0.24, WA.brake, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 0, 1.4); const bo = 0.05 * (1 - m.brake); L([[H.brake[0] - 0.24 - bo, H.brake[1], dz - 0.15], [H.brake[0] - 0.24 - bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2); L([[H.brake[0] + 0.24 + bo, H.brake[1], dz - 0.15], [H.brake[0] + 0.24 + bo, H.brake[1], dz + 0.15]], '#ff7a59', 2.2);
-    // headframe and guides
+    { const c = H.gearMid, sg = H.sight, zt = dz + 0.18; wheel(c, sg.r, WA.gearMid, 'y', ROD, 3, 0.6); for (let i = 0; i < sg.teeth; i++) { const a = WA.gearMid + i * TAU / sg.teeth; L([wp(c, sg.r * 0.9, a), wp(c, sg.r, a)], ROD, 0.5); }
+      L([[c[0] - sg.len / 2, c[1] - sg.wid / 2, zt], [c[0] + sg.len / 2, c[1] - sg.wid / 2, zt], [c[0] + sg.len / 2, c[1] + sg.wid / 2, zt], [c[0] - sg.len / 2, c[1] + sg.wid / 2, zt]], '#ffffff', 0.8, true); }
+    wheel(H.brake, BR.r, WA.brake, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 3, 1.4); for (const s of BR.shoes) L([[s.x, s.y, dz - 0.15], [s.x, s.y, dz + 0.15]], '#ff7a59', 2.2);
+    // headframe, guides of cage and counterweight, shaft collar
     const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
     box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
-    for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8);
-    L([[C.x - 0.4, y - 0.4, 0], [C.x + 0.4, y - 0.4, 0], [C.x + 0.4, H.counter.y + 0.2, 0], [C.x - 0.4, H.counter.y + 0.2, 0]], '#0a1522', 1.5, true);
-    // ropes: drum - tangent - over the sheave - down to cage / counterweight
-    const cz = S.cageFloor(), cwz = C.zBank - (m.z - C.zBottom) - 0.4 + 0.0, ax = H.sheave1[2];
-    const rope = (r, yy, zEnd) => { const pts = [[r[0][0], yy, r[0][1]], [r[1][0], yy, r[1][1]]], a0 = Math.atan2(r[1][1] - ax, r[1][0] - H.sheave1[0]); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; pts.push([H.sheave1[0] + H.sheaveR * Math.cos(a), yy, ax + H.sheaveR * Math.sin(a)]); } pts.push([C.x, yy, zEnd]); L(pts, '#e8e2d0', 0.8); };
-    rope(H.rope1, y, cz + C.h); rope(H.rope2, H.counter.y, cwz + H.counter.h);
+    for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8); for (const gd of K.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.6);
+    L([[H.collar.x[0], H.collar.y[0], 0], [H.collar.x[1], H.collar.y[0], 0], [H.collar.x[1], H.collar.y[1], 0], [H.collar.x[0], H.collar.y[1], 0]], '#0a1522', 1.5, true);
+    // ropes: fixed end on the drum - wraps - leaving point - sheave - down to the cage hanger / the counterweight
+    const cz = S.cageFloor(), CP = S.counterPose(), ax = H.sheave1[2];
+    for (const r of DRP.ropes) { const pts = [], n = Math.ceil(r.wraps * 20), sx = H.sheave1[0]; for (let i = n; i >= 0; i--) { const u = r.wraps * TAU * i / n, a = r.a + r.dir * u; pts.push([H.drum[0] + H.drumR * Math.cos(a), r.yLeave + r.side * H.rope.pitch * u / TAU, dz + H.drumR * Math.sin(a)]); }
+      L(pts, '#e8e2d0', 0.5); const run = [r.drum, r.sheave], a0 = Math.atan2(r.sheave[2] - ax, r.sheave[0] - sx); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; run.push([sx + H.sheaveR * Math.cos(a), r.sheave[1], ax + H.sheaveR * Math.sin(a)]); } run.push(r.end); L(run, '#e8e2d0', 0.8); }
     wheel(H.sheave1, H.sheaveR, WA.sheave1, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, WA.sheave2, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
-    if (cwz + H.counter.h > 0) box([C.x - 0.12, H.counter.y - 0.12, Math.max(0, cwz)], [C.x + 0.12, H.counter.y + 0.12, cwz + H.counter.h], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
-    // bank, keps, rams, tippler
-    box([C.x + 0.36, y - 0.4, C.zBank - 0.06], [T.pivot[0] - T.tubL - 0.03, y + 0.4, C.zBank], C1, 0.8);
-    const kx = 0.3 - 0.12 * m.keps; for (const s of [-1, 1]) L([[C.x + s * 0.42, y - 0.2, C.zBank - 0.03], [C.x + s * kx, y - 0.2, C.zBank - 0.03]], m.keps > 0.5 ? '#7dff9a' : C2, 2);
-    const tp = S.tubPose(), tubIn = m.tubX < T.xCage + 0.02;
+    if (CP.top > 0) box([CP.x - K.w / 2, CP.y - K.w / 2, Math.max(0, CP.z)], [CP.x + K.w / 2, CP.y + K.w / 2, CP.top], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    // bank floor, keps (housing and bolt on either side of the shaft)
+    box(T.bank.min, T.bank.max, C1, 0.8);
+    for (const k of S.kepsPose()) { const hs = H.keps.house; box([k.house[0] - hs[0], k.house[1] - hs[1], k.house[2] - hs[2]], [k.house[0] + hs[0], k.house[1] + hs[1], k.house[2] + hs[2]], C3, 0.6); L([k.house, k.tip], m.keps > 0.5 ? GRN : C2, 2); }
+    const tp = S.tubPose();
     if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
-    const ramX = Math.max(T.ramOut.x0, m.tubX - T.tubL / 2 - 0.02); if (!tubIn || m.onKeps) L([[C.x - 0.9, y, C.zBank + 0.2], [ramX, y, C.zBank + 0.2]], C2, 1.6);
-    // tippler cradle with hydraulic cylinder
-    const cr0 = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL - 0.02, 0), cr1 = [T.pivot[0], y, C.zBank]; L([[cr0[0], y - 0.17, cr0[2]], [cr1[0], y - 0.17, cr1[2]]], C1, 1.6); L([[cr0[0], y + 0.17, cr0[2]], [cr1[0], y + 0.17, cr1[2]]], C1, 1.6);
-    const cyl = [T.cylinder.base[0], y, T.cylinder.base[1]], rod = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, -T.tubL * 0.8, 0); L([cyl, rod], '#c8d4e0', 2.2); L([cyl, [cyl[0] + (rod[0] - cyl[0]) * 0.55, y, cyl[2] + (rod[2] - cyl[2]) * 0.55]], C2, 3.4);
+    // tub ram: barrel, first stage, rod, head with its pawl
+    { const R = T.ram, rp = S.ramPose(), z = R.z; box([R.barrel[0], R.y - 0.05, z - 0.05], [R.barrel[1], R.y + 0.05, z + 0.05], C2, 0.8); L([[R.barrel[1], R.y, z], [rp.tubeEnd, R.y, z]], C2, 2.8); L([[rp.tubeEnd, R.y, z], [rp.headBack, R.y, z]], ROD, 1.4);
+      L([[rp.headBack, R.y, z], [rp.x, R.y, z]], C2, 3.2); L([[rp.x, R.y - 0.07, z], [rp.x, R.y + 0.07, z]], C2, 1.6); L([[rp.x, R.y, z - 0.08], [rp.x, R.y, z + 0.06]], C2, 1.6);
+      L([[rp.x - 0.05, R.y, z + 0.07], [rp.x + R.gap - 0.008, R.y, z + 0.03 + 0.06 * (1 - rp.pawl)], [rp.x + R.gap + 0.014, R.y, z - 0.02 + 0.06 * (1 - rp.pawl)]], rp.pawl >= 1 ? GRN : C2, 1.6); }
+    // bank gate: one leaf on a post, closed across the track (along +y), open along the track (along +x)
+    { const B = T.bankGate, gp = S.bankGatePose(), h = gp.hinge, t = gp.tip; L([[h[0], h[1], C.zBank], [h[0], h[1], B.z[1] + 0.04]], C3, 1); L([[h[0], h[1], B.z[0]], [t[0], t[1], B.z[0]], [t[0], t[1], B.z[1]], [h[0], h[1], B.z[1]]], gp.open >= 1 ? GRN : gp.open > 0 ? C2 : '#ff7a59', 1.4, true); L([[h[0], h[1], B.z[1]], [t[0], t[1], B.z[0]]], C3, 0.6); }
+    // tippler cradle on its pivot shaft; tipping cylinder on its stand, with the two hoses from the manifold
+    const cr0 = S.tubPoint({ px: T.pivot[0], pz: C.zBank, th: m.tilt }, T.cradle.end, 0), cr1 = [T.pivot[0], y, C.zBank]; for (const o of [-T.cradle.y, T.cradle.y]) L([[cr0[0], y + o, cr0[2]], [cr1[0], y + o, cr1[2]]], C1, 1.6); L([[cr0[0], y - T.cradle.y, cr0[2]], [cr0[0], y + T.cradle.y, cr0[2]]], C1, 1.2);
+    { const cp = S.cylinderPose(); for (const so of T.solids) if (/cylinder stand/.test(so.name)) box(so.min, so.max, C3, 0.6); L([cp.base, cp.barrelEnd], C2, 3.4); L([cp.barrelEnd, cp.eye], ROD, 2.2); disc(cp.eye, 0.02, ROD); disc(cp.base, 0.02, C2);
+      const hs = S.hoses(), f0 = hs[0].from, f1 = hs[hs.length - 1].from; box([Math.min(f0[0], f1[0]) - 0.02, f0[1] - 0.02, f0[2] - 0.05], [Math.max(f0[0], f1[0]) + 0.02, f0[1] + 0.02, f0[2]], C3, 0.6); for (const h of hs) L(h.pts, '#9aa7b3', 1.1); }
     for (const o of [-0.62, 0.62]) L([[T.pivot[0], y + o, C.zBank], [T.pivot[0], y + o, 0]], C3, 0.8);
     L([[T.pivot[0], y - 0.62, C.zBank - 0.03], [T.pivot[0], y + 0.62, C.zBank - 0.03]], C1, 1.2);
-    // tub (only visible above ground)
-    if (tp.pz > -0.1) { const tb = (lx, lz, oy) => { const q = S.tubPoint(tp, lx, lz); q[1] += oy; return q; }, w = T.tubW / 2;
-      for (const o of [-w, w]) L([tb(-0.005, T.floor, o), tb(-0.005 - T.tubL, T.floor, o), tb(-0.005 - T.tubL, T.tubH, o), tb(-0.005, T.tubH, o)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.floor, -w), tb(-0.005 - T.tubL, T.floor, w)], '#ffd98a', 1.2); L([tb(-0.005 - T.tubL, T.tubH, -w), tb(-0.005 - T.tubL, T.tubH, w)], '#ffd98a', 1.2); L([tb(-0.005, T.floor, -w), tb(-0.005, T.floor, w)], '#ffd98a', 1.2);
-      const hinge = tb(-0.005, T.tubH, 0); L([[hinge[0], y - w, hinge[2]], [hinge[0], y + w, hinge[2]]], '#ffd98a', 1); L([[hinge[0], y - w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y - w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1); L([[hinge[0], y + w, hinge[2]], [hinge[0] + 0.02 * Math.sin(m.tilt), y + w, hinge[2] - (T.tubH - T.floor)]], '#ffd98a', 1);
-      for (const lx of [-0.1, -0.36]) { const q = tb(lx, 0.025, 0); wheel([q[0], y - w, q[2]], 0.03, D.sense.tub * (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); wheel([q[0], y + w, q[2]], 0.03, D.sense.tub * (m.tubX - T.xCage) / 0.03, 'y', '#ffd98a', 2, 0.7); } }
+    // tub (only visible above ground): body, end door on its hinge, coupling pin, wheels
+    if (tp.pz > -0.1) { const tb = (lx, lz, oy) => { const q = S.tubPoint(tp, lx, lz); q[1] += oy; return q; }, w = T.tubW / 2, TW = T.wheels, TUB = '#ffd98a';
+      for (const o of [-w, w]) L([tb(-0.005, T.floor, o), tb(-0.005 - T.tubL, T.floor, o), tb(-0.005 - T.tubL, T.tubH, o), tb(-0.005, T.tubH, o)], TUB, 1.2); L([tb(-0.005 - T.tubL, T.floor, -w), tb(-0.005 - T.tubL, T.floor, w)], TUB, 1.2); L([tb(-0.005 - T.tubL, T.tubH, -w), tb(-0.005 - T.tubL, T.tubH, w)], TUB, 1.2); L([tb(-0.005, T.floor, -w), tb(-0.005, T.floor, w)], TUB, 1.2);
+      const dp = S.doorPose(), hg = dp.hinge, dt = dp.tip; L([[hg[0], y - w, hg[2]], [hg[0], y + w, hg[2]]], TUB, 1); L([[hg[0], y - w, hg[2]], [dt[0], y - w, dt[2]], [dt[0], y + w, dt[2]], [hg[0], y + w, hg[2]]], TUB, 1);
+      disc(tb(T.ram.pawl.pin[0], T.ram.pawl.pin[1], 0), 0.012, TUB);
+      let i = 0; for (const lx of TW.lx) for (const o of [-TW.y, TW.y]) { const q = tb(lx, TW.z, o); wheel(q, TW.r, WA['tubWheel' + i++], 'y', TUB, 2, 0.7); } }
     trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
-    const gz = D.hopM.z0, go = m.gate * 0.3; L([[D.hopM.c[0] - 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y - 0.17 - go, gz], [D.hopM.c[0] + 0.15, y + 0.15 - go, gz], [D.hopM.c[0] - 0.15, y + 0.15 - go, gz]], '#7dff9a', 1.4, true); L([[D.hopM.c[0], y - 0.17 - go, gz], [D.hopM.c[0], y - 0.6, gz]], C2, 1.6);
+    // slide gate under the hopper: the plate and its actuator rod
+    { const GT = D.hopM.gate, hc = D.hopM.c, gz = D.hopM.z0 + GT.z[1], go = m.gate * GT.stroke; L([[hc[0] + GT.x[0], y + GT.y[0] - go, gz], [hc[0] + GT.x[1], y + GT.y[0] - go, gz], [hc[0] + GT.x[1], y + GT.y[1] - go, gz], [hc[0] + GT.x[0], y + GT.y[1] - go, gz]], GRN, 1.4, true); L([[hc[0], y + GT.y[0] - go, gz], [hc[0], y - 0.6, gz]], C2, 1.6); }
     trough('A', D.planes.A.segs[1], 0.17);
   }
   function drawBelt() {

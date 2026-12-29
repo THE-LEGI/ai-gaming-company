@@ -22,6 +22,26 @@ Open defects by task. The history up to Prototype 005 is in `../handover/KNOWN_I
 | K-011 | After rotating the phone during a gesture the fingers must be lifted and put down again (by design, D-014). | One extra touch. | review decision |
 | K-012 | On a slow device a sharp copy can be dropped several times during long continuous panning before one fits (measured: 1 finished, 5 dropped in 5.5 s at 4× throttle). | Ground stays scaled longer while panning without pause. | TASK-014 |
 
+## TASK-003 Mine
+| # | Issue | Effect | Planned in |
+|---|---|---|---|
+| K-030 | The embedded mine pack lifts the prototype file over its budget: `dist/EndlessFactory-Visual-001.html` 936,366 → 1,582,918 bytes, `world-preview.html` 391,509 → 1,034,160 bytes (budget 1 MB). | Budget broken on purpose and reported; alternatives measured: 1× q80 pack 246,946 bytes (blurred at 300 %). | **owner decision** |
+| K-031 | Drawing the pack mine at 300 % costs 7.7 ms (phone-sized view) to 10.3 ms (desktop view) per picture including forced rasterising in the software renderer; target 4 ms. At 100 % about 2.1 ms. JavaScript part 0.6 ms; the work timed in the page (frame-time check) is at the level of 002a (2.8–2.9 ms). | Unknown on a phone (graphics chip rasterises differently). Possible savings not yet done: ground shadow into the ground cache (≈1.6 ms), fewer occluder layers. | TASK-014 |
+| K-032 | Nothing of TASK-003 is tested on a phone; sound not touched. | Readability of ropes and small mechanisms on a 6-inch screen is unknown. | owner review, TASK-014 |
+| K-033 | Materials of the mine are a provisional colour pass. Moving parts keep the light of the place they were rendered in and cast no shadow on the building; grading for day time is one multiply; the ground shadow has a baked direction. | Not final art; light differs from a true render by 0.25–0.96 % of building pixels. | art review, TASK-006/008 |
+| K-034 | The flexible coupling is modelled and turns, but the gear casing hides it completely from the game camera (0 pixels). | "Visible coupling" not met in the game view; needs about 0.13 tiles of room in the design. | review decision |
+| K-035 | `parts/tub_loaded.png` and `parts/ore_lumps.png` are manifest entries without a file. Ore is drawn by the game from the simulation (each lump is an item). | No ore picture asset. | art review |
+| K-036 | Hose 1 bends at 2.2 hose diameters (hose 2 at 3.2) with the present fittings and lengths; a real hose needs more. | Mechanically too tight; visible only at 300 %. | review decision |
+| K-037 | Lumps in the tub overlap (7.6 pairs per load, deepest 0.079), stand 0.040 through the side walls and 0.19 above the rim; discharge uses the approved overlapping layer. Hopper re-slotting through neighbours and instant loading underground are unchanged. | Material is continuous as items (none lost, none twice) but not a physical heap. A fix changes the approved item trace. | review decision |
+| K-038 | The ram head is inside the cage while the cage creeps the last/first 0.04 tiles onto/off the keps; the pawl lifts as tipping begins. Approved drives still overrun by 0.0011 tiles and end with a step of ≤ 0.0008 tiles. Actuator rates do not scale with the speed setting. | Kept to leave the item trace identical. | review decision |
+| K-039 | Retracted keps bolts stand at the cage envelope of the simulation (clearance 0.000); in the model the cage is 0.005 tiles narrower (10 mm clearance). | Small margin. | — |
+| K-040 | The pack's occluder atlas carries faint 1-px outlines at sweep edges; the renderer clears them at load (alpha < 200 with no solid pixel within 2 px). One faint hairline remains on the slab left of the hopper foot. | Cosmetic; should be fixed in the export. | TASK-003 follow-up |
+| K-041 | The other mine stages (levels 1, 20, 60, 80) stay procedural and now also show ram, bank gate, cylinder and counterweight as line drawing (1,770–11,964 of 848,514 px differ from 002a). Their rope ends were inspected at 300 % for stage index 1 and 3 only. | Different look between levels 39/40 and 59/60. | TASK-016, later mine stages |
+| K-042 | Bank gate uses the nearest of 31 frames (3° steps; registration error up to 1.24 px); tub wheels do not turn; the pawl has two pictures; the tub door falls at a fixed rate. Sight-glass teeth are drawn but mostly behind tower members. | Small steps at 300 %. | — |
+| K-043 | Structure changed to keep the openings clear: near bank column removed (bank on cross beams), near tippler post raked, chute on struts. Cage-window cover 44.17 % of 45 %. | Not reviewed by the owner; little margin. | art review |
+| K-044 | Registration in the browser test compares the renderer's drawn anchor with the simulation projected independently; pixel-level proof exists for cage movement, rope/hose connections and the pack-vs-render check, not for every part. | Indirect for some parts. | — |
+| K-045 | The mine monitor makes monitored node runs about 60 % slower (`physics.check` 286 s, `loading.check` about 20 min). An emergency stop at certain instants loses one lump at the bucket elevator head — same as in 38258b2, pinned by `mine.check`. | Test time; old defect outside the mine. | TASK-004 |
+
 ## TASK-002 Loading bay
 | # | Issue | Effect | Planned in |
 |---|---|---|---|

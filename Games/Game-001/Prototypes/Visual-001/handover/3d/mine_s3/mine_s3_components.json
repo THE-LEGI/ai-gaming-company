@@ -1,100 +1,212 @@
 {
- "version": "005.1",
+ "version": "006.0",
  "units": "game tiles, 1 tile = 2 m; pixel = 512 + (x - y) * 60, 440 + (x + y) * 30 - z * 73.485",
+ "layer_note": "layers = number of objects per layer (back / front of the fixed building, or the sprite of a movable part); the old single field layer is kept only where it is unambiguous",
  "pivots": {
   "cage": {
    "port": "cage_anchor",
    "pixel": [
     500.0,
-    413.03
+    413.031
    ],
-   "motion": "slides along z"
+   "motion": "slides along z",
+   "sprites": [
+    "cage_back",
+    "cage_front"
+   ]
+  },
+  "tub": {
+   "port": "tub_anchor",
+   "pixel": [
+    513.8,
+    419.931
+   ],
+   "motion": "rolls along x; tips with the cradle about its discharge end",
+   "sprites": [
+    "tub_back",
+    "tub_front",
+    "tub_door"
+   ]
   },
   "counter": {
    "port": "counter_anchor",
    "pixel": [
     470.0,
-    560.3
+    575.0
    ],
-   "motion": "slides along z, opposite to the cage"
-  },
-  "tub": {
-   "port": "tub_anchor",
-   "pixel": [
-    596.0,
-    608.0
-   ],
-   "motion": "rolls along x; tips with the cradle"
-  },
-  "sheave1": {
-   "port": "sheave1",
-   "pixel": [
-    473.0,
-    219.49
-   ],
-   "motion": "turns about y"
-  },
-  "sheave2": {
-   "port": "sheave2",
-   "pixel": [
-    443.0,
-    234.49
-   ],
-   "motion": "turns about y, opposite to sheave 1"
+   "motion": "slides along z, opposite to the cage",
+   "sprites": [
+    "counter"
+   ]
   },
   "drum": {
    "port": "drum",
    "pixel": [
     401.0,
-    485.08
+    485.083
    ],
-   "motion": "turns about y"
+   "motion": "turns about y",
+   "sprites": [
+    "drum_f0",
+    "drum_face0",
+    "drum_b1",
+    "drum_f1",
+    "drum_face1",
+    "drum_b2",
+    "drum_f2",
+    "drum_face2",
+    "brake_disc",
+    "brake_face"
+   ]
+  },
+  "sheave1": {
+   "port": "sheave1",
+   "pixel": [
+    473.0,
+    219.493
+   ],
+   "motion": "turns about y",
+   "sprites": [
+    "sheave1_far",
+    "sheave1_spokes",
+    "sheave1_near"
+   ]
+  },
+  "sheave2": {
+   "port": "sheave2",
+   "pixel": [
+    443.0,
+    234.493
+   ],
+   "motion": "turns about y",
+   "sprites": [
+    "sheave2_far",
+    "sheave2_spokes",
+    "sheave2_near"
+   ]
   },
   "tippler": {
    "port": "tippler",
    "pixel": [
     564.8,
-    445.43
+    445.431
    ],
-   "motion": "turns about y, 0 .. 50.0 deg"
+   "motion": "turns about y, 0 .. 50 deg",
+   "sprites": [
+    "cradle"
+   ]
   },
   "gate": {
    "port": "gate",
    "pixel": [
     587.0,
-    544.71
+    544.712
    ],
-   "motion": "slides along -y by 0.34"
+   "motion": "slides along -y by hopM.gate.stroke",
+   "sprites": [
+    "gate_plate"
+   ]
+  },
+  "gaterod": {
+   "port": "gate",
+   "pixel": [
+    587.0,
+    544.712
+   ],
+   "motion": "tail of the plate, clevis and piston rod: slide with the plate",
+   "sprites": [
+    "gate_rod"
+   ]
   },
   "cylinder": {
    "port": "cyl_base",
    "pixel": [
     548.0,
-    477.45
+    477.447
    ],
-   "motion": "turns about y on its trunnion; length fixed"
+   "motion": "turns about y on its trunnion; length fixed",
+   "sprites": [
+    "cyl_barrel"
+   ]
   },
   "rod": {
    "port": "rod_eye",
    "pixel": [
     543.2,
-    440.14
+    440.142
    ],
-   "motion": "eye follows the cradle; slides in the barrel"
+   "motion": "eye follows the cradle; slides in the barrel",
+   "sprites": [
+    "cyl_rod"
+   ]
   },
   "bankgate": {
    "port": "bankgate_hinge",
    "pixel": [
     542.0,
-    416.03
+    416.031
    ],
-   "motion": "turns about z by 90 deg"
+   "motion": "turns about z by 90 deg",
+   "sprites": [
+    "bankgate"
+   ]
+  },
+  "ram": {
+   "port": "ram_rest",
+   "pixel": [
+    474.8,
+    385.734
+   ],
+   "motion": "two stages slide along x; pawl turns about y on the head",
+   "sprites": [
+    "ram_rod",
+    "ram_tube",
+    "ram_head",
+    "ram_pawl"
+   ]
+  },
+  "keps": {
+   "port": "bank",
+   "pixel": [
+    500.0,
+    413.031
+   ],
+   "motion": "two bolts slide along x by keps.stroke, towards each other",
+   "sprites": [
+    "keps_n",
+    "keps_p"
+   ]
+  },
+  "coupling": {
+   "port": "coupling",
+   "pixel": [
+    435.05,
+    468.058
+   ],
+   "motion": "turns about y at motor speed",
+   "sprites": [
+    "coupling"
+   ]
+  },
+  "brakeshoes": {
+   "port": "brake",
+   "pixel": [
+    372.8,
+    499.183
+   ],
+   "motion": "slide along x by brakeDisc.gap, away from the disc",
+   "sprites": [
+    "shoe_n",
+    "shoe_p"
+   ]
   }
  },
  "components": {
   "collar": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 5
+   },
    "material": "concrete",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -110,12 +222,15 @@
    "objects": 5,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
-  "shaft opening": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "void",
+  "pit lining": {
+   "version": "006.0",
+   "layers": {
+    "back": 5
+   },
+   "material": "pit lining",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -127,12 +242,15 @@
     30.0,
     73.485
    ],
-   "objects": 1,
-   "flags": []
+   "objects": 5,
+   "flags": [],
+   "layer": "back"
   },
   "collar fence": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 14
+   },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -148,11 +266,15 @@
    "objects": 14,
    "flags": [
     "gloss"
-   ]
+   ],
+   "layer": "back"
   },
   "headframe leg": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3,
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -166,11 +288,15 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "leg footing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3,
+    "front": 1
+   },
    "material": "concrete",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -186,11 +312,15 @@
    "objects": 4,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "several: see layers"
   },
   "leg base plate": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3,
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -204,11 +334,15 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "anchor bolt": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 20,
+    "front": 4
+   },
    "material": "bare steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -224,11 +358,15 @@
    "objects": 24,
    "flags": [
     "gloss"
-   ]
+   ],
+   "layer": "several: see layers"
   },
   "leg cap plate": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3,
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -242,11 +380,14 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "leg splice plate": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -260,11 +401,14 @@
     73.485
    ],
    "objects": 3,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "splice bolt": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 24
+   },
    "material": "bare steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -280,11 +424,15 @@
    "objects": 24,
    "flags": [
     "gloss"
-   ]
+   ],
+   "layer": "back"
   },
   "ring beam": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 10,
+    "front": 9
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -298,11 +446,15 @@
     73.485
    ],
    "objects": 19,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "gusset plate": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 20,
+    "front": 8
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -316,11 +468,15 @@
     73.485
    ],
    "objects": 28,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "bracing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 16,
+    "front": 6
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -334,11 +490,14 @@
     73.485
    ],
    "objects": 22,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "portal beam": {
-   "version": "005.1",
-   "layer": "front",
+   "version": "006.0",
+   "layers": {
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -352,11 +511,14 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "front"
   },
   "backstay": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -370,11 +532,14 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "backstay footing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "concrete",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -390,11 +555,14 @@
    "objects": 2,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
   "backstay base plate": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -408,11 +576,14 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "backstay tie": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -426,11 +597,15 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "deck": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 2
+   },
    "material": "grating",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -446,11 +621,61 @@
    "objects": 4,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "several: see layers"
+  },
+  "deck slot trimmer": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 2
+   },
+   "material": "grating",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "deck grating": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 2
+   },
+   "material": "grating",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [
+    "snow"
+   ],
+   "layer": "several: see layers"
   },
   "railing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 13,
+    "front": 12
+   },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -463,13 +688,60 @@
     30.0,
     73.485
    ],
-   "objects": 24,
-   "flags": []
+   "objects": 25,
+   "flags": [],
+   "layer": "several: see layers"
   },
   "railing kick plate": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3
+   },
    "material": "safety yellow",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "back"
+  },
+  "sheave bearing girder": {
+   "version": "006.0",
+   "layers": {
+    "back": 3,
+    "front": 3
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "sheave bearing block": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
+   "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -482,11 +754,281 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "sheave bearing cap": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "sheave axle (fixed; both wheels run loose on it)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "bare steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "back"
+  },
+  "sheave 1 rim": {
+   "version": "006.0",
+   "layers": {
+    "sheave1_far": 1,
+    "sheave1_near": 1
+   },
+   "material": "bare steel",
+   "parent": "sheave1",
+   "origin_px": [
+    473.0,
+    219.493
+   ],
+   "origin_is": "sheave1",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "sheave 1 hub": {
+   "version": "006.0",
+   "layers": {
+    "sheave1_far": 1,
+    "sheave1_near": 1
+   },
+   "material": "cast iron",
+   "parent": "sheave1",
+   "origin_px": [
+    473.0,
+    219.493
+   ],
+   "origin_is": "sheave1",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "sheave 1 spoke": {
+   "version": "006.0",
+   "layers": {
+    "sheave1_spokes": 6
+   },
+   "material": "cast iron",
+   "parent": "sheave1",
+   "origin_px": [
+    473.0,
+    219.493
+   ],
+   "origin_is": "sheave1",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [],
+   "layer": "sheave1_spokes"
+  },
+  "sheave 1 mark (first spoke, at +x for angle 0)": {
+   "version": "006.0",
+   "layers": {
+    "sheave1_spokes": 1
+   },
+   "material": "safety yellow",
+   "parent": "sheave1",
+   "origin_px": [
+    473.0,
+    219.493
+   ],
+   "origin_is": "sheave1",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "sheave1_spokes"
+  },
+  "sheave 2 rim": {
+   "version": "006.0",
+   "layers": {
+    "sheave2_far": 1,
+    "sheave2_near": 1
+   },
+   "material": "bare steel",
+   "parent": "sheave2",
+   "origin_px": [
+    443.0,
+    234.493
+   ],
+   "origin_is": "sheave2",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "sheave 2 hub": {
+   "version": "006.0",
+   "layers": {
+    "sheave2_far": 1,
+    "sheave2_near": 1
+   },
+   "material": "cast iron",
+   "parent": "sheave2",
+   "origin_px": [
+    443.0,
+    234.493
+   ],
+   "origin_is": "sheave2",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "sheave 2 spoke": {
+   "version": "006.0",
+   "layers": {
+    "sheave2_spokes": 6
+   },
+   "material": "cast iron",
+   "parent": "sheave2",
+   "origin_px": [
+    443.0,
+    234.493
+   ],
+   "origin_is": "sheave2",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [],
+   "layer": "sheave2_spokes"
+  },
+  "sheave 2 mark (first spoke, at +x for angle 0)": {
+   "version": "006.0",
+   "layers": {
+    "sheave2_spokes": 1
+   },
+   "material": "safety yellow",
+   "parent": "sheave2",
+   "origin_px": [
+    443.0,
+    234.493
+   ],
+   "origin_is": "sheave2",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "sheave2_spokes"
+  },
+  "lamp post": {
+   "version": "006.0",
+   "layers": {
+    "front": 1,
+    "back": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "floodlight": {
+   "version": "006.0",
+   "layers": {
+    "front": 1,
+    "back": 1
+   },
+   "material": "glass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "light"
+   ],
+   "layer": "several: see layers"
   },
   "stair stringer": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 4
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -500,11 +1042,14 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "stair handrail": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 54
+   },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -518,11 +1063,14 @@
     73.485
    ],
    "objects": 54,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "stair tread": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 18
+   },
    "material": "grating",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -538,11 +1086,14 @@
    "objects": 18,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
   "stair footing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 7
+   },
    "material": "concrete",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -558,11 +1109,14 @@
    "objects": 7,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
   "stair landing grating": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "grating",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -578,11 +1132,35 @@
    "objects": 1,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
+  },
+  "stair toe board": {
+   "version": "006.0",
+   "layers": {
+    "back": 6
+   },
+   "material": "safety yellow",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [],
+   "layer": "back"
   },
   "stair column": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 4
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -596,11 +1174,14 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "gangway grating": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "grating",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -616,11 +1197,14 @@
    "objects": 1,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
   "gangway column": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -634,11 +1218,14 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "gangway knee brace": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -652,11 +1239,14 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "gangway column tie": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -670,145 +1260,14 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
-  },
-  "sheave bearing girder": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 6,
-   "flags": []
-  },
-  "sheave bearing cap": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "brass",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": []
-  },
-  "sheave axle (fixed; both wheels run loose on it, they turn in opposite directions)": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "bare steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "sheave 1": {
-   "version": "005.1",
-   "layer": "p_sheave1",
-   "material": "bare steel",
-   "parent": "sheave1",
-   "origin_px": [
-    473.0,
-    219.49
-   ],
-   "origin_is": "sheave1",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 8,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "sheave 2": {
-   "version": "005.1",
-   "layer": "p_sheave2",
-   "material": "bare steel",
-   "parent": "sheave2",
-   "origin_px": [
-    443.0,
-    234.49
-   ],
-   "origin_is": "sheave2",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 8,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "lamp post": {
-   "version": "005.1",
-   "layer": "front",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": []
-  },
-  "floodlight": {
-   "version": "005.1",
-   "layer": "front",
-   "material": "glass",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": [
-    "light"
-   ]
+   "flags": [],
+   "layer": "back"
   },
   "cage guide rail": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "bare steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -824,11 +1283,194 @@
    "objects": 2,
    "flags": [
     "gloss"
-   ]
+   ],
+   "layer": "back"
+  },
+  "guide bracket": {
+   "version": "006.0",
+   "layers": {
+    "back": 6,
+    "front": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 8,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "counterweight guide rail": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
+   "material": "bare steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "bank bunton": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
   },
   "keps housing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 7
+   },
+   "material": "cast iron",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 7,
+   "flags": [],
+   "layer": "back"
+  },
+  "keps actuator": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "cast iron",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "keps bolt": {
+   "version": "006.0",
+   "layers": {
+    "keps_n": 1,
+    "keps_p": 1
+   },
+   "material": "bare steel",
+   "parent": "keps",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "bank",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "bank floor": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "grating",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "snow"
+   ],
+   "layer": "back"
+  },
+  "bank rail": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "bare steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "back"
+  },
+  "bank beam": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -842,11 +1484,189 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "bank column": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "footing": {
+   "version": "006.0",
+   "layers": {
+    "back": 6,
+    "front": 2
+   },
+   "material": "concrete",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 8,
+   "flags": [
+    "snow"
+   ],
+   "layer": "several: see layers"
+  },
+  "bank railing": {
+   "version": "006.0",
+   "layers": {
+    "back": 6,
+    "front": 4
+   },
+   "material": "safety yellow",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 10,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "bank toe board": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
+   "material": "safety yellow",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "bank cross beam": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "bank knee brace": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "bank trimmer": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "bank tie to the tippler post": {
+   "version": "006.0",
+   "layers": {
+    "front": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "front"
   },
   "bank gate hinge post": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -860,16 +1680,40 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
+  },
+  "bank gate latch": {
+   "version": "006.0",
+   "layers": {
+    "front": 1
+   },
+   "material": "safety yellow",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "front"
   },
   "bank gate": {
-   "version": "005.1",
-   "layer": "p_bankgate",
+   "version": "006.0",
+   "layers": {
+    "bankgate": 11
+   },
    "material": "safety yellow",
    "parent": "bankgate",
    "origin_px": [
     542.0,
-    416.03
+    416.031
    ],
    "origin_is": "bankgate_hinge",
    "scale_px_per_tile": [
@@ -877,12 +1721,292 @@
     30.0,
     73.485
    ],
-   "objects": 8,
-   "flags": []
+   "objects": 11,
+   "flags": [],
+   "layer": "bankgate"
+  },
+  "tub ram barrel": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "tub ram barrel flange": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "tub ram saddle": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "tub ram beam": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "tub ram post": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "tub ram knee brace": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "tub ram first stage tube": {
+   "version": "006.0",
+   "layers": {
+    "ram_tube": 1
+   },
+   "material": "bare steel",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "ram_tube"
+  },
+  "tub ram second stage rod": {
+   "version": "006.0",
+   "layers": {
+    "ram_rod": 1
+   },
+   "material": "bare steel",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "ram_rod"
+  },
+  "tub ram head": {
+   "version": "006.0",
+   "layers": {
+    "ram_head": 1
+   },
+   "material": "machine green",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "ram_head"
+  },
+  "tub ram buffer": {
+   "version": "006.0",
+   "layers": {
+    "ram_head": 1
+   },
+   "material": "rubber",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "ram_head"
+  },
+  "tub ram pawl pin": {
+   "version": "006.0",
+   "layers": {
+    "ram_head": 1
+   },
+   "material": "bare steel",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "ram_head"
+  },
+  "tub ram pawl": {
+   "version": "006.0",
+   "layers": {
+    "ram_pawl": 4
+   },
+   "material": "oxide red",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "ram_pawl"
+  },
+  "tub ram pawl finger": {
+   "version": "006.0",
+   "layers": {
+    "ram_pawl": 2
+   },
+   "material": "oxide red",
+   "parent": "ram",
+   "origin_px": [
+    474.8,
+    385.734
+   ],
+   "origin_is": "ram_rest",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "ram_pawl"
   },
   "engine foundation": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "concrete",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -898,11 +2022,14 @@
    "objects": 1,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
   "engine house wall": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "timber",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -916,11 +2043,14 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "engine house roof": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "slate",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -936,11 +2066,14 @@
    "objects": 1,
    "flags": [
     "snow"
-   ]
+   ],
+   "layer": "back"
   },
   "engine house window": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "glass",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -956,12 +2089,38 @@
    "objects": 1,
    "flags": [
     "light"
-   ]
+   ],
+   "layer": "back"
+  },
+  "lamp glass (engine house)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "glass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "light"
+   ],
+   "layer": "back"
   },
   "winding motor": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -974,12 +2133,15 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
-  "motor base": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
+  "winding motor fan cowl": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -992,11 +2154,98 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
   "motor cooling fin": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 4
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "back"
+  },
+  "motor base": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "motor terminal box": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "cable gland": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "power conduit": {
+   "version": "006.0",
+   "layers": {
+    "back": 5
+   },
    "material": "cast iron",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1010,12 +2259,15 @@
     73.485
    ],
    "objects": 5,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
-  "gear casing (12 : 1, split at the shaft line)": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "bare steel",
+  "switch cabinet (motor starter)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -1028,11 +2280,98 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
-  "gear casing flange": {
-   "version": "005.1",
-   "layer": "back",
+  "power feed mast": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "timber",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "power feed crossarm": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "timber",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "insulator": {
+   "version": "006.0",
+   "layers": {
+    "back": 3
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "back"
+  },
+  "wall cable gland": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "cable tray": {
+   "version": "006.0",
+   "layers": {
+    "back": 3
+   },
    "material": "cast iron",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1045,87 +2384,268 @@
     30.0,
     73.485
    ],
-   "objects": 1,
-   "flags": []
+   "objects": 3,
+   "flags": [],
+   "layer": "back"
   },
-  "inspection cover": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "brass",
-   "parent": "mine_s3 building origin",
+  "coupling hub": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 2
+   },
+   "material": "oxide red",
+   "parent": "coupling",
    "origin_px": [
-    512,
-    440
+    435.05,
+    468.058
    ],
-   "origin_is": "plot corner (0, 0, 0)",
+   "origin_is": "coupling",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling buffer element": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "rubber",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling lug mark": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "safety yellow",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling lug 1": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "oxide red",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling lug 2": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "oxide red",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling lug 3": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "oxide red",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling lug 4": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "oxide red",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "coupling lug 5": {
+   "version": "006.0",
+   "layers": {
+    "coupling": 1
+   },
+   "material": "oxide red",
+   "parent": "coupling",
+   "origin_px": [
+    435.05,
+    468.058
+   ],
+   "origin_is": "coupling",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "coupling"
+  },
+  "gear casing input bearing": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gear casing (two stages, 12 : 1)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gear casing base": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gear casing flange (split line)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
   },
   "gear casing bolt": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 6
+   },
    "material": "bare steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 4,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "motor terminal box": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "cable gland": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "brass",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "power conduit": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -1138,11 +2658,521 @@
     73.485
    ],
    "objects": 6,
-   "flags": []
+   "flags": [
+    "gloss"
+   ],
+   "layer": "back"
   },
-  "switch cabinet (motor starter)": {
-   "version": "005.1",
-   "layer": "back",
+  "gear bearing cap": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gear casing sight frame": {
+   "version": "006.0",
+   "layers": {
+    "back": 5
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 5,
+   "flags": [],
+   "layer": "back"
+  },
+  "sight glass pane (the game draws the passing teeth here)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "void",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gear casing breather": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "drum shaft collar": {
+   "version": "006.0",
+   "layers": {
+    "drum_f0": 1
+   },
+   "material": "cast iron",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "drum_f0"
+  },
+  "winding drum flange": {
+   "version": "006.0",
+   "layers": {
+    "drum_f0": 1,
+    "drum_f1": 1,
+    "drum_f2": 1
+   },
+   "material": "cast iron",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "winding drum barrel": {
+   "version": "006.0",
+   "layers": {
+    "drum_b1": 1,
+    "drum_b2": 1
+   },
+   "material": "cast iron",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "drum flange mark (first rib, at +x for angle 0)": {
+   "version": "006.0",
+   "layers": {
+    "drum_face0": 1,
+    "drum_face1": 1,
+    "drum_face2": 1
+   },
+   "material": "safety yellow",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "drum lightening hole": {
+   "version": "006.0",
+   "layers": {
+    "drum_face0": 6,
+    "drum_face1": 6,
+    "drum_face2": 6
+   },
+   "material": "void",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 18,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "drum flange rib": {
+   "version": "006.0",
+   "layers": {
+    "drum_face0": 5,
+    "drum_face1": 5,
+    "drum_face2": 5
+   },
+   "material": "cast iron",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 15,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "drum flange bolt": {
+   "version": "006.0",
+   "layers": {
+    "drum_face0": 12,
+    "drum_face1": 12,
+    "drum_face2": 12
+   },
+   "material": "bare steel",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 36,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "drum bearing pedestal": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "drum bearing cap": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "drum bearing bolt": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "bare steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "back"
+  },
+  "drum shaft": {
+   "version": "006.0",
+   "layers": {
+    "brake_disc": 2
+   },
+   "material": "bare steel",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "brake_disc"
+  },
+  "brake disc": {
+   "version": "006.0",
+   "layers": {
+    "brake_disc": 1
+   },
+   "material": "bare steel",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "brake_disc"
+  },
+  "brake disc hub": {
+   "version": "006.0",
+   "layers": {
+    "brake_disc": 1
+   },
+   "material": "bare steel",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "brake_disc"
+  },
+  "brake disc slot": {
+   "version": "006.0",
+   "layers": {
+    "brake_face": 8
+   },
+   "material": "void",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 8,
+   "flags": [],
+   "layer": "brake_face"
+  },
+  "brake disc mark (at 22.5 deg for angle 0)": {
+   "version": "006.0",
+   "layers": {
+    "brake_face": 1
+   },
+   "material": "safety yellow",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "brake_face"
+  },
+  "brake disc hub bolt": {
+   "version": "006.0",
+   "layers": {
+    "brake_face": 6
+   },
+   "material": "bare steel",
+   "parent": "drum",
+   "origin_px": [
+    401.0,
+    485.083
+   ],
+   "origin_is": "drum",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "brake_face"
+  },
+  "brake shoe": {
+   "version": "006.0",
+   "layers": {
+    "shoe_n": 1,
+    "shoe_p": 1
+   },
+   "material": "cast iron",
+   "parent": "brakeshoes",
+   "origin_px": [
+    372.8,
+    499.183
+   ],
+   "origin_is": "brake",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "brake stand shelf": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "cast iron",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "brake stand": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "cast iron",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "brake spring pot": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "cast iron",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1156,12 +3186,16 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
-  "power feed mast": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "timber",
+  "tippler pivot post": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
+   "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -1173,30 +3207,16 @@
     30.0,
     73.485
    ],
-   "objects": 1,
-   "flags": []
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
   },
-  "power feed crossarm": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "timber",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "insulator": {
-   "version": "005.1",
-   "layer": "back",
+  "tippler pivot bearing cap": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
    "material": "brass",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1209,30 +3229,16 @@
     30.0,
     73.485
    ],
-   "objects": 3,
-   "flags": []
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
   },
-  "wall cable gland": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "brass",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "drive shaft": {
-   "version": "005.1",
-   "layer": "back",
+  "tippler pivot shaft (stub; the cradle turns on the two stubs)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
    "material": "bare steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1245,14 +3251,232 @@
     30.0,
     73.485
    ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "several: see layers"
+  },
+  "tippler cradle side beam": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 2
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle pivot boss": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 2
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle rail": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 2
+   },
+   "material": "bare steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "cradle"
+  },
+  "tippler cradle wheel stop": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 2
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle sleeper": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 3
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle end beam": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 1
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle eye beam": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 1
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle eye lug": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 2
+   },
+   "material": "blue steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "cradle"
+  },
+  "tippler cradle eye pin": {
+   "version": "006.0",
+   "layers": {
+    "cradle": 1
+   },
+   "material": "bare steel",
+   "parent": "tippler",
+   "origin_px": [
+    564.8,
+    445.431
+   ],
+   "origin_is": "tippler",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
    "objects": 1,
    "flags": [
     "gloss"
-   ]
+   ],
+   "layer": "cradle"
   },
-  "drum bearing pedestal": {
-   "version": "005.1",
-   "layer": "back",
+  "tippler chute": {
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "chute strut": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1266,12 +3490,16 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "back"
   },
-  "drum bearing cap": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "brass",
+  "loading spoon": {
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 1
+   },
+   "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
     512,
@@ -1283,68 +3511,59 @@
     30.0,
     73.485
    ],
-   "objects": 2,
-   "flags": []
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
   },
-  "winding drum": {
-   "version": "005.1",
-   "layer": "p_drum",
+  "loading spoon back plate": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "blue steel",
-   "parent": "drum",
+   "parent": "mine_s3 building origin",
    "origin_px": [
-    401.0,
-    485.08
+    512,
+    440
    ],
-   "origin_is": "drum",
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "cylinder stand": {
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
-  "brake disc": {
-   "version": "005.1",
-   "layer": "p_drum",
-   "material": "bare steel",
-   "parent": "drum",
-   "origin_px": [
-    401.0,
-    485.08
-   ],
-   "origin_is": "drum",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "brake caliper": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": []
-  },
-  "brake stand": {
-   "version": "005.1",
-   "layer": "back",
+  "cylinder stand boss": {
+   "version": "006.0",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1358,51 +3577,14 @@
     73.485
    ],
    "objects": 2,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
-  "bank floor": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "grating",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": [
-    "snow"
-   ]
-  },
-  "bank rail": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "bare steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "bank column": {
-   "version": "005.1",
-   "layer": "back",
+  "cylinder stand tie": {
+   "version": "006.0",
+   "layers": {
+    "back": 4
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1415,218 +3597,15 @@
     30.0,
     73.485
    ],
-   "objects": 2,
-   "flags": []
-  },
-  "tippler pivot post": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": []
-  },
-  "footing": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "concrete",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": [
-    "snow"
-   ]
-  },
-  "bank railing": {
-   "version": "005.1",
-   "layer": "front",
-   "material": "safety yellow",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 3,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "tub ram cylinder": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "ram bracket": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": []
-  },
-  "tipping cylinder barrel": {
-   "version": "005.1",
-   "layer": "p_cylinder",
-   "material": "blue steel",
-   "parent": "cylinder",
-   "origin_px": [
-    548.0,
-    477.45
-   ],
-   "origin_is": "cyl_base",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "tipping cylinder gland": {
-   "version": "005.1",
-   "layer": "p_cylinder",
-   "material": "brass",
-   "parent": "cylinder",
-   "origin_px": [
-    548.0,
-    477.45
-   ],
-   "origin_is": "cyl_base",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "tipping cylinder trunnion pin": {
-   "version": "005.1",
-   "layer": "p_cylinder",
-   "material": "bare steel",
-   "parent": "cylinder",
-   "origin_px": [
-    548.0,
-    477.45
-   ],
-   "origin_is": "cyl_base",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "tipping cylinder rod": {
-   "version": "005.1",
-   "layer": "p_rod",
-   "material": "bare steel",
-   "parent": "rod",
-   "origin_px": [
-    543.2,
-    440.14
-   ],
-   "origin_is": "rod_eye",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "tipping cylinder rod eye": {
-   "version": "005.1",
-   "layer": "p_rod",
-   "material": "bare steel",
-   "parent": "rod",
-   "origin_px": [
-    543.2,
-    440.14
-   ],
-   "origin_is": "rod_eye",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "cylinder stand": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 2,
-   "flags": []
+   "objects": 4,
+   "flags": [],
+   "layer": "back"
   },
   "cylinder stand footing": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "concrete",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1642,65 +3621,144 @@
    "objects": 1,
    "flags": [
     "snow"
-   ]
-  },
-  "hydraulic tank": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
    ],
-   "origin_is": "plot corner (0, 0, 0)",
+   "layer": "back"
+  },
+  "tipping cylinder barrel": {
+   "version": "006.0",
+   "layers": {
+    "cyl_barrel": 2
+   },
+   "material": "machine green",
+   "parent": "cylinder",
+   "origin_px": [
+    548.0,
+    477.447
+   ],
+   "origin_is": "cyl_base",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "cyl_barrel"
+  },
+  "tipping cylinder gland": {
+   "version": "006.0",
+   "layers": {
+    "cyl_barrel": 1
+   },
+   "material": "brass",
+   "parent": "cylinder",
+   "origin_px": [
+    548.0,
+    477.447
+   ],
+   "origin_is": "cyl_base",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "cyl_barrel"
   },
-  "hydraulic pump motor": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
-   "parent": "mine_s3 building origin",
+  "tipping cylinder trunnion pin": {
+   "version": "006.0",
+   "layers": {
+    "cyl_barrel": 2
+   },
+   "material": "bare steel",
+   "parent": "cylinder",
    "origin_px": [
-    512,
-    440
+    548.0,
+    477.447
    ],
-   "origin_is": "plot corner (0, 0, 0)",
+   "origin_is": "cyl_base",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "cyl_barrel"
+  },
+  "tipping cylinder port": {
+   "version": "006.0",
+   "layers": {
+    "cyl_barrel": 2
+   },
+   "material": "brass",
+   "parent": "cylinder",
+   "origin_px": [
+    548.0,
+    477.447
+   ],
+   "origin_is": "cyl_base",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "cyl_barrel"
+  },
+  "tipping cylinder rod": {
+   "version": "006.0",
+   "layers": {
+    "cyl_rod": 1
+   },
+   "material": "bare steel",
+   "parent": "rod",
+   "origin_px": [
+    543.2,
+    440.142
+   ],
+   "origin_is": "rod_eye",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
    "objects": 1,
-   "flags": []
-  },
-  "hydraulic pump": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "cast iron",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
+   "flags": [
+    "gloss"
    ],
-   "origin_is": "plot corner (0, 0, 0)",
+   "layer": "cyl_rod"
+  },
+  "tipping cylinder rod eye": {
+   "version": "006.0",
+   "layers": {
+    "cyl_rod": 1
+   },
+   "material": "bare steel",
+   "parent": "rod",
+   "origin_px": [
+    543.2,
+    440.142
+   ],
+   "origin_is": "rod_eye",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "cyl_rod"
   },
   "hydraulic manifold": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
    "material": "brass",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1714,11 +3772,119 @@
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "back"
+  },
+  "hydraulic manifold bracket": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "hydraulic fitting": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "brass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "hydraulic tank": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "hydraulic pump motor": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "hydraulic pump": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
   },
   "hydraulic pipe": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 8
+   },
    "material": "bare steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1734,105 +3900,15 @@
    "objects": 8,
    "flags": [
     "gloss"
-   ]
-  },
-  "hydraulic hose": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "rubber",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
    ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 6,
-   "flags": []
-  },
-  "tippler cradle": {
-   "version": "005.1",
-   "layer": "p_tippler",
-   "material": "blue steel",
-   "parent": "tippler",
-   "origin_px": [
-    564.8,
-    445.43
-   ],
-   "origin_is": "tippler",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 5,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "tippler pivot shaft": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "bare steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": [
-    "gloss"
-   ]
-  },
-  "tippler chute": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 3,
-   "flags": []
-  },
-  "loading spoon": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 3,
-   "flags": []
+   "layer": "back"
   },
   "ore hopper": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1846,11 +3922,15 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "hopper column": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 3,
+    "front": 1
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1864,11 +3944,37 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "hopper support ring": {
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 2
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "several: see layers"
   },
   "hopper rim": {
-   "version": "005.1",
-   "layer": "back",
+   "version": "006.0",
+   "layers": {
+    "back": 2,
+    "front": 2
+   },
    "material": "blue steel",
    "parent": "mine_s3 building origin",
    "origin_px": [
@@ -1882,52 +3988,19 @@
     73.485
    ],
    "objects": 4,
-   "flags": []
-  },
-  "gate guide": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
-  },
-  "gate cylinder": {
-   "version": "005.1",
-   "layer": "back",
-   "material": "blue steel",
-   "parent": "mine_s3 building origin",
-   "origin_px": [
-    512,
-    440
-   ],
-   "origin_is": "plot corner (0, 0, 0)",
-   "scale_px_per_tile": [
-    60.0,
-    30.0,
-    73.485
-   ],
-   "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "several: see layers"
   },
   "gate plate": {
-   "version": "005.1",
-   "layer": "p_gate",
+   "version": "006.0",
+   "layers": {
+    "gate_plate": 1
+   },
    "material": "bare steel",
    "parent": "gate",
    "origin_px": [
     587.0,
-    544.71
+    544.712
    ],
    "origin_is": "gate",
    "scale_px_per_tile": [
@@ -1938,16 +4011,235 @@
    "objects": 1,
    "flags": [
     "gloss"
-   ]
+   ],
+   "layer": "gate_plate"
   },
-  "cage": {
-   "version": "005.1",
-   "layer": "p_cage",
+  "gate plate tail": {
+   "version": "006.0",
+   "layers": {
+    "gate_rod": 1
+   },
+   "material": "bare steel",
+   "parent": "gaterod",
+   "origin_px": [
+    587.0,
+    544.712
+   ],
+   "origin_is": "gate",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "gate_rod"
+  },
+  "gate plate clevis": {
+   "version": "006.0",
+   "layers": {
+    "gate_rod": 1
+   },
+   "material": "bare steel",
+   "parent": "gaterod",
+   "origin_px": [
+    587.0,
+    544.712
+   ],
+   "origin_is": "gate",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "gate_rod"
+  },
+  "gate cylinder rod": {
+   "version": "006.0",
+   "layers": {
+    "gate_rod": 1
+   },
+   "material": "bare steel",
+   "parent": "gaterod",
+   "origin_px": [
+    587.0,
+    544.712
+   ],
+   "origin_is": "gate",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "gate_rod"
+  },
+  "gate cylinder": {
+   "version": "006.0",
+   "layers": {
+    "back": 2
+   },
+   "material": "machine green",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "gate guide": {
+   "version": "006.0",
+   "layers": {
+    "back": 5
+   },
    "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 5,
+   "flags": [],
+   "layer": "back"
+  },
+  "gate guide beam": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gate cylinder post": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "gate cylinder saddle": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "lamp bracket": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "lamp glass (tippler)": {
+   "version": "006.0",
+   "layers": {
+    "back": 1
+   },
+   "material": "glass",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "light"
+   ],
+   "layer": "back"
+  },
+  "cage floor": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 4
+   },
+   "material": "grating",
    "parent": "cage",
    "origin_px": [
     500.0,
-    413.03
+    413.031
    ],
    "origin_is": "cage_anchor",
    "scale_px_per_tile": [
@@ -1955,57 +4247,279 @@
     30.0,
     73.485
    ],
-   "objects": 11,
-   "flags": [
-    "gloss"
-   ]
+   "objects": 4,
+   "flags": [],
+   "layer": "cage_back"
   },
-  "tub": {
-   "version": "005.1",
-   "layer": "p_tub",
+  "cage keps chair": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 2
+   },
    "material": "cast iron",
-   "parent": "tub",
+   "parent": "cage",
    "origin_px": [
-    596.0,
-    608.0
+    500.0,
+    413.031
    ],
-   "origin_is": "tub_anchor",
+   "origin_is": "cage_anchor",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
-   "objects": 8,
+   "objects": 2,
+   "flags": [],
+   "layer": "cage_back"
+  },
+  "cage rail": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 2
+   },
+   "material": "bare steel",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
    "flags": [
     "gloss"
-   ]
-  },
-  "tub end door (hinged at the top)": {
-   "version": "005.1",
-   "layer": "p_tub",
-   "material": "cast iron",
-   "parent": "tub",
-   "origin_px": [
-    596.0,
-    608.0
    ],
-   "origin_is": "tub_anchor",
+   "layer": "cage_back"
+  },
+  "cage sill": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 1,
+    "cage_front": 1
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "cage post": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 2,
+    "cage_front": 2
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "cage side rail": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 1,
+    "cage_front": 1
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "cage roof frame": {
+   "version": "006.0",
+   "layers": {
+    "cage_front": 4
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "cage_front"
+  },
+  "cage guide shoe": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 2,
+    "cage_front": 2
+   },
+   "material": "cast iron",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "cage safety catch housing": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 1,
+    "cage_front": 1
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "cage brace": {
+   "version": "006.0",
+   "layers": {
+    "cage_back": 1
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
    "scale_px_per_tile": [
     60.0,
     30.0,
     73.485
    ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "cage_back"
   },
-  "counterweight": {
-   "version": "005.1",
-   "layer": "p_counter",
+  "cage roof": {
+   "version": "006.0",
+   "layers": {
+    "cage_front": 1
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "cage_front"
+  },
+  "cage drawbar": {
+   "version": "006.0",
+   "layers": {
+    "cage_front": 3
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "cage_front"
+  },
+  "cage drawbar (rope socket)": {
+   "version": "006.0",
+   "layers": {
+    "cage_front": 1
+   },
+   "material": "oxide red",
+   "parent": "cage",
+   "origin_px": [
+    500.0,
+    413.031
+   ],
+   "origin_is": "cage_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "cage_front"
+  },
+  "counterweight frame": {
+   "version": "006.0",
+   "layers": {
+    "counter": 6
+   },
    "material": "cast iron",
    "parent": "counter",
    "origin_px": [
     470.0,
-    560.3
+    575.0
    ],
    "origin_is": "counter_anchor",
    "scale_px_per_tile": [
@@ -2013,8 +4527,245 @@
     30.0,
     73.485
    ],
+   "objects": 6,
+   "flags": [],
+   "layer": "counter"
+  },
+  "counterweight slab": {
+   "version": "006.0",
+   "layers": {
+    "counter": 6
+   },
+   "material": "cast iron",
+   "parent": "counter",
+   "origin_px": [
+    470.0,
+    575.0
+   ],
+   "origin_is": "counter_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [],
+   "layer": "counter"
+  },
+  "counterweight rope socket": {
+   "version": "006.0",
+   "layers": {
+    "counter": 2
+   },
+   "material": "cast iron",
+   "parent": "counter",
+   "origin_px": [
+    470.0,
+    575.0
+   ],
+   "origin_is": "counter_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "counter"
+  },
+  "counterweight guide shoe": {
+   "version": "006.0",
+   "layers": {
+    "counter": 6
+   },
+   "material": "cast iron",
+   "parent": "counter",
+   "origin_px": [
+    470.0,
+    575.0
+   ],
+   "origin_is": "counter_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 6,
+   "flags": [],
+   "layer": "counter"
+  },
+  "tub floor": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 1
+   },
+   "material": "grating",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
    "objects": 1,
-   "flags": []
+   "flags": [],
+   "layer": "tub_back"
+  },
+  "tub body": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 2,
+    "tub_front": 1
+   },
+   "material": "cast iron",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 3,
+   "flags": [],
+   "layer": "several: see layers"
+  },
+  "tub coupling pin (the ram pawl hooks behind it)": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 1
+   },
+   "material": "bare steel",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "tub_back"
+  },
+  "tub coupling lug": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 2
+   },
+   "material": "oxide red",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "tub_back"
+  },
+  "tub sole bar": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 2
+   },
+   "material": "cast iron",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "tub_back"
+  },
+  "tub wheel": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 4
+   },
+   "material": "cast iron",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "tub_back"
+  },
+  "tub wheel arch": {
+   "version": "006.0",
+   "layers": {
+    "tub_back": 4
+   },
+   "material": "cast iron",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 4,
+   "flags": [],
+   "layer": "tub_back"
+  },
+  "tub end door": {
+   "version": "006.0",
+   "layers": {
+    "tub_door": 1
+   },
+   "material": "cast iron",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "tub_door"
   }
  }
 }

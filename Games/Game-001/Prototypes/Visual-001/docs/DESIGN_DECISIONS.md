@@ -6,6 +6,18 @@ tags: [endless-factory, decisions]
 
 Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.md` and `../handover/ARCHITECTURE.md`.
 
+## TASK-003 Mine (2026-12-29)
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-033 | The level-40 mine is a pre-rendered pack: fixed building, one depth-correct occluder layer per moving group, sprites, tilt frames, face-on textures; the renderer follows the manifest's recipe in order. | Correct occlusion of every moving part without sorting 800 objects at run time; movable parts are never baked into fixed layers. | Baked light (K-033); 25 layers cost raster time (K-031). |
+| D-034 | Motor and gearbox moved in y at stage index 2 only (3.95 → 3.88, 4.15 → 4.065). | The 005 gear casing passed through the drum flange. | Other stages unchanged. |
+| D-035 | Pack at 2× the 1024 canvas, WebP q90 (428 KB). | Sharp at 300 % on a phone (scale ≈ 1.64); 1.5× is larger than 2×, 1× blurs. | File budget exceeded (K-030, owner decision). |
+| D-036 | New mechanisms ride on the approved phase timing; the item event trace stays bit-identical to 38258b2. Only an emergency stop during winding differs (brake applies; restart 20 steps later). | Approved behaviour of belt, furnace, loading bay must not shift. | Some mechanical compromises stay (K-037, K-038). |
+| D-037 | Ropes, rope turns, hoses, ore and belt furniture are drawn by the game from simulation helpers at `call` steps of the recipe, not rendered. | Their shape depends on continuous state; connection to the parts can be tested. | Flat colours. |
+| D-038 | `S.restage(k)` changes the mine stage in the running simulation; `stage=` keeps recreating it. | Transitions 39/40 and 59/60 without reset. | Mine only. |
+| D-039 | Other mine stages are not redrawn in this task; they receive the new mechanism through the shared blueprint drawing. | Scope is levels 40–59. | K-041. |
+| D-040 | Structure in front of the cage window and hopper was changed instead of the obstruction limits. | Limits of 005 stay (45/20/30 %). | K-043. |
+
 ## TASK-002 Loading bay (2026-12-28)
 | ID | Decision | Reason | Limit |
 |---|---|---|---|

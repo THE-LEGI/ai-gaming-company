@@ -28,7 +28,8 @@ show relations, not phone performance.
 | JavaScript heap | ≤ 32 MB | measured 4 to 10 MB |
 | First picture after start | ≤ 400 ms on the phone | measured 185 to 263 ms with pictures, 74 to 117 ms code-drawn (desktop) |
 | Decoding one more picture | never blocks a frame longer than 34 ms (decode off the main thread, then swap) | rule for the implementation |
-| Prototype file | ≤ 1 MB | measured 391 KB (143 KB pictures, 50 KB mechanism preview) |
+| Prototype file | ≤ 1 MB | **exceeded since TASK-003: measured 1,582,918 bytes** (world page 1,034,160 bytes; mine pack 428,036 bytes before base64). Budget not changed; owner decision pending (docs K-030). Before TASK-003: 936,366 bytes |
+| Level-40 mine as runtime pack (TASK-003: fixed building, 25 occluder layers, parts, masks, ground; 2x, WebP q90) | — | measured 428,036 bytes; 1x q80 would be 246,946 bytes. Decoded up to 41 MB with graded copies. Drawing with forced rasterising: about 2.1 ms at 100 %, 7.7 ms at 300 % (headless desktop; target 4 ms not met at 300 %, docs K-031) |
 | One building stage (back + front, WebP quality 90 to 95) | ≤ 250 KB | measured 5 to 31 KB per layer today (WebP quality 95) |
 | All building pictures (3 x 5 stages with masks) | ≤ 5 MB added to the app | estimate |
 | Battery | ≤ 4 % in 15 minutes at STANDARD, 50 % brightness | target, not measurable here |

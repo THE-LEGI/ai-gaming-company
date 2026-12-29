@@ -1,0 +1,1224 @@
+{
+ "passed": 20,
+ "checks": 20,
+ "seconds": 175.049,
+ "timing": {
+  "trace and monitors, 20 runs of 600 s": 106.352,
+  "continuity": 0,
+  "order of the cycle": 1.491,
+  "emergency stop, full hopper, restart": 32.529,
+  "change of stage": 27.926,
+  "faults": 4.59,
+  "ropes, hoses, slide gate, tub load, determinism": 2.161
+ },
+ "results": [
+  {
+   "name": "item trace identical to the approved build in all 20 runs",
+   "pass": true,
+   "detail": "20 of 20 runs: same hash, number of events and counters"
+  },
+  {
+   "name": "positions of all items outside the tub identical to the approved build (sampled once a second)",
+   "pass": true,
+   "detail": "20 of 20 runs"
+  },
+  {
+   "name": "all monitors clean in all 20 runs",
+   "pass": true,
+   "detail": "20 clean"
+  },
+  {
+   "name": "the monitors of the mine have measured the full motion",
+   "pass": true,
+   "detail": "17 recorded extremes show cylinder, door, ropes, ram, gates, hoses, wheels and the heaped load moving through their range"
+  },
+  {
+   "name": "ram and bank gate keep their speed and acceleration limits",
+   "pass": true,
+   "detail": "ram: speed 1.1553 (limit 1.1700); ram: change of speed in one step 0.0250 (limit 0.0250); bankGate: speed 2.2000 (limit 2.2000); bankGate: change of speed in one step 0.0750 (limit 0.0750); ram: step against its speed 1.6e-4 (limit 8.0e-4); bankGate: step against its speed 1.0e-13 (limit 1.0e-9)"
+  },
+  {
+   "name": "cage, counterweight, cylinder and rope leaving point move without a jump",
+   "pass": true,
+   "detail": "largest step: cage 0.0219, counterweight 0.0219, cylinder 0.0034, leaving point 2.3e-4 tiles (limits 0.0233, 0.0233, 0.0040, 2.3e-4)"
+  },
+  {
+   "name": "order of the cycle: ram, pawl, bank gate and keps always lead the cage and the tub",
+   "pass": true,
+   "detail": "all margins positive at 4 speeds; the head is in the cage only between kepsIn and unseat; the cage floor moves no faster than the creep speed when it is handed to the keps"
+  },
+  {
+   "name": "emergency stop and restart at 12 instants (every phase of the cycle): monitors clean, brake applied, everything at rest",
+   "pass": true,
+   "detail": "11 instants with ore on the belt, 1 with the loaded cage moving in the shaft; the instant known from the approved build loses the same lump at the bucket elevator and nothing else fails"
+  },
+  {
+   "name": "the stop instants include a loaded belt and a loaded cage in mid-shaft",
+   "pass": true,
+   "detail": "11 / 1"
+  },
+  {
+   "name": "full hopper: the loaded tub waits in the cage on the keps, ram at the tub, bank gate open, brake applied",
+   "pass": true,
+   "detail": "after 1119 s without trucks: {\"ramOn\":true,\"pawl\":1,\"gate\":1,\"keps\":1,\"brake\":1,\"onKeps\":true,\"hop\":11}; no monitor failed"
+  },
+  {
+   "name": "full hopper: restart under load when trucks return",
+   "pass": true,
+   "detail": "loads raised after the restart: 9; no monitor failed"
+  },
+  {
+   "name": "the stage of the mine changes neither the item trace nor the motion of the mine",
+   "pass": true,
+   "detail": "stages [k, 2, 2], k = 0..4, 120 s at speed 1: trace ab07a300 ab07a300 ab07a300 ab07a300 ab07a300; mine state at every step 126cbb06 126cbb06 126cbb06 126cbb06 126cbb06"
+  },
+  {
+   "name": "change of stage at 8 instants in 4 directions (32 runs): nothing is reset, monitors clean, trace unchanged",
+   "pass": true,
+   "detail": "phase, timers, positions and angles of the mine are at every step those of a plant that never changed its stage; the design objects are patched in place and equal a fresh design of the new stage; one restage event per change; the sheaves turn on without a jump"
+  },
+  {
+   "name": "restage: the same stage changes nothing, a wrong stage is refused, the event names both stages",
+   "pass": true,
+   "detail": "{\"same\":true,\"seven\":false,\"text\":false,\"events\":0,\"event\":{\"from\":2,\"to\":3}}"
+  },
+  {
+   "name": "10 faults are each found by their monitor; the same run without a fault is clean",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "ropes on the drum: one layer, each rope within its half, total length constant, rim speed = rope speed",
+   "pass": true,
+   "detail": "pitch 0.02 >= rope 0.016; width of the wraps = turns x pitch to 4.4e-16; length change 7.1e-15; drum rim against cage travel 2.7e-16 per step over 2744 moving steps"
+  },
+  {
+   "name": "hoses: fixed length, ends on their fittings, slack, no kink",
+   "pass": true,
+   "detail": "length error below 1.6e-14 (limit 1e-4); slack at least 30.7 %; bend radius at least 4.38 hose radii"
+  },
+  {
+   "name": "slide gate: the plate never closes into a lump (it did in the approved build)",
+   "pass": true,
+   "detail": "now the plate stays 0.0050 tiles clear; with the approved closing rule (fault gateCut) it cuts 0.1154 tiles into the lump; the release steps are the same (trace check above)"
+  },
+  {
+   "name": "tub load at rest: a heap of two layers, no lump through the door or the rear wall",
+   "pass": true,
+   "detail": "7.6 overlapping pairs per load, deepest 0.079; the two lanes still overlap and stand 0.040 through the side walls (two lumps are wider than the tub)"
+  },
+  {
+   "name": "the new state of the mine is deterministic",
+   "pass": true,
+   "detail": "b08c143da8369555 = b08c143da8369555"
+  }
+ ],
+ "tables": {
+  "Item trace against the approved build (600 s per run)": {
+   "head": [
+    "stage",
+    "speed",
+    "events approved",
+    "events now",
+    "hash approved",
+    "hash now",
+    "created/charged/cast/sold approved",
+    "now",
+    "positions outside the tub",
+    "failed monitors"
+   ],
+   "rows": [
+    [
+     0,
+     0,
+     4605,
+     4605,
+     "497e89e30cf55d740ef8461f",
+     "same",
+     "240/215/35/16",
+     "240/215/35/16",
+     "same",
+     0
+    ],
+    [
+     0,
+     1,
+     5409,
+     5409,
+     "4e9cd4f3484f2db6e3861137",
+     "same",
+     "280/254/42/16",
+     "280/254/42/16",
+     "same",
+     0
+    ],
+    [
+     0,
+     2,
+     6137,
+     6137,
+     "aece2a4c4ea4aca31ae64608",
+     "same",
+     "312/289/48/16",
+     "312/289/48/16",
+     "same",
+     0
+    ],
+    [
+     0,
+     3,
+     6137,
+     6137,
+     "aece2a4c4ea4aca31ae64608",
+     "same",
+     "312/289/48/16",
+     "312/289/48/16",
+     "same",
+     0
+    ],
+    [
+     1,
+     0,
+     4505,
+     4505,
+     "475e2a7e0d241f2d4d389238",
+     "same",
+     "232/211/34/16",
+     "232/211/34/16",
+     "same",
+     0
+    ],
+    [
+     1,
+     1,
+     5112,
+     5112,
+     "bada69e08ad4592f57ca2dd8",
+     "same",
+     "264/240/39/16",
+     "264/240/39/16",
+     "same",
+     0
+    ],
+    [
+     1,
+     2,
+     5835,
+     5835,
+     "ea62c539d598e57ed9bb14e6",
+     "same",
+     "296/273/45/16",
+     "296/273/45/16",
+     "same",
+     0
+    ],
+    [
+     1,
+     3,
+     5835,
+     5835,
+     "ea62c539d598e57ed9bb14e6",
+     "same",
+     "296/273/45/16",
+     "296/273/45/16",
+     "same",
+     0
+    ],
+    [
+     2,
+     0,
+     4341,
+     4341,
+     "789b1d7bf56393099fe0e40a",
+     "same",
+     "224/200/33/16",
+     "224/200/33/16",
+     "same",
+     0
+    ],
+    [
+     2,
+     1,
+     5087,
+     5087,
+     "ca2a3ada1421e7d003e22ca9",
+     "same",
+     "264/238/39/16",
+     "264/238/39/16",
+     "same",
+     0
+    ],
+    [
+     2,
+     2,
+     5772,
+     5772,
+     "787ad0c9feae5f97cbf968fe",
+     "same",
+     "296/272/45/16",
+     "296/272/45/16",
+     "same",
+     0
+    ],
+    [
+     2,
+     3,
+     5772,
+     5772,
+     "787ad0c9feae5f97cbf968fe",
+     "same",
+     "296/272/45/16",
+     "296/272/45/16",
+     "same",
+     0
+    ],
+    [
+     3,
+     0,
+     4222,
+     4222,
+     "9cf5e12171751146fb5f0096",
+     "same",
+     "224/198/32/8",
+     "224/198/32/8",
+     "same",
+     0
+    ],
+    [
+     3,
+     1,
+     4968,
+     4968,
+     "8d2603da892804587930b988",
+     "same",
+     "256/233/38/8",
+     "256/233/38/8",
+     "same",
+     0
+    ],
+    [
+     3,
+     2,
+     5475,
+     5475,
+     "cb94f518b7d92403e65e5ad6",
+     "same",
+     "280/258/42/16",
+     "280/258/42/16",
+     "same",
+     0
+    ],
+    [
+     3,
+     3,
+     5475,
+     5475,
+     "cb94f518b7d92403e65e5ad6",
+     "same",
+     "280/258/42/16",
+     "280/258/42/16",
+     "same",
+     0
+    ],
+    [
+     4,
+     0,
+     4031,
+     4031,
+     "a0e362b4b2eb1a9bbe89ebb4",
+     "same",
+     "216/188/31/8",
+     "216/188/31/8",
+     "same",
+     0
+    ],
+    [
+     4,
+     1,
+     4711,
+     4711,
+     "ef4142f7270685fbd9be6284",
+     "same",
+     "248/222/36/8",
+     "248/222/36/8",
+     "same",
+     0
+    ],
+    [
+     4,
+     2,
+     5317,
+     5317,
+     "c457adc4fb2c106c3168740c",
+     "same",
+     "272/250/41/16",
+     "272/250/41/16",
+     "same",
+     0
+    ],
+    [
+     4,
+     3,
+     5317,
+     5317,
+     "c457adc4fb2c106c3168740c",
+     "same",
+     "272/250/41/16",
+     "272/250/41/16",
+     "same",
+     0
+    ]
+   ]
+  },
+  "Continuity of the mine state over all 20 runs (largest values)": {
+   "head": [
+    "state",
+    "unit",
+    "change per step",
+    "as speed (/s)",
+    "change of speed per step (/s)",
+    "as acceleration (/s2)"
+   ],
+   "rows": [
+    [
+     "ram",
+     "tiles",
+     "0.00963",
+     "1.155",
+     "0.0504",
+     "6.04"
+    ],
+    [
+     "bankGate",
+     "0..1",
+     "0.01833",
+     "2.200",
+     "0.0750",
+     "9.00"
+    ],
+    [
+     "door",
+     "rad",
+     "0.09795",
+     "11.754",
+     "12.1282",
+     "1455.38"
+    ],
+    [
+     "gate",
+     "0..1",
+     "0.04167",
+     "5.000",
+     "5.0000",
+     "600.00"
+    ],
+    [
+     "pawl",
+     "0..1",
+     "0.08333",
+     "10.000",
+     "10.0000",
+     "1200.00"
+    ],
+    [
+     "keps",
+     "0..1",
+     "0.02917",
+     "3.500",
+     "3.5000",
+     "420.00"
+    ],
+    [
+     "brake",
+     "0..1",
+     "0.05000",
+     "6.000",
+     "6.0000",
+     "720.00"
+    ],
+    [
+     "cylinder",
+     "tiles",
+     "0.00337",
+     "0.404",
+     "0.0186",
+     "2.23"
+    ],
+    [
+     "counter",
+     "tiles",
+     "0.02193",
+     "2.632",
+     "0.1091",
+     "13.10"
+    ],
+    [
+     "cage",
+     "tiles",
+     "0.02191",
+     "2.629",
+     "0.1089",
+     "13.07"
+    ],
+    [
+     "tilt",
+     "rad",
+     "0.00977",
+     "1.173",
+     "0.0505",
+     "6.06"
+    ],
+    [
+     "tubX",
+     "tiles",
+     "0.00963",
+     "1.155",
+     "0.0504",
+     "6.04"
+    ],
+    [
+     "yLeave",
+     "tiles",
+     "2.3e-4",
+     "0.028",
+     "0.0012",
+     "0.15"
+    ],
+    [
+     "z",
+     "tiles",
+     "0.02167",
+     "2.600",
+     "0.1145",
+     "13.74"
+    ]
+   ]
+  },
+  "Order of the cycle, stage index 2: smallest margins in steps of 1/120 s over all cycles of 300 s": {
+   "head": [
+    "speed",
+    "cycles",
+    "head enters the cage after kepsIn began",
+    "head at the tub before the tub moves",
+    "pawl hooked before the tub moves",
+    "gate open before the tub nose is at the leaf",
+    "pawl lifted before the cage lifts off",
+    "head out of the cage before the cage leaves",
+    "head home before the cage leaves",
+    "gate shut before the cage leaves",
+    "pawl ahead of the rising pin (0..1)",
+    "step of the cage floor when it is handed to the keps",
+    "floor below bolt tops while bolts move",
+    "slide gate shut before it opens again"
+   ],
+   "rows": [
+    [
+     0,
+     14,
+     45,
+     28,
+     17,
+     38,
+     9,
+     59,
+     25,
+     60,
+     "0.000",
+     "0.000000",
+     "0.00000",
+     "yes, >= 26 steps"
+    ],
+    [
+     1,
+     16,
+     45,
+     28,
+     17,
+     35,
+     9,
+     59,
+     25,
+     59,
+     "0.000",
+     "0.000000",
+     "0.00000",
+     "yes, >= 24 steps"
+    ],
+    [
+     2,
+     18,
+     45,
+     28,
+     17,
+     35,
+     9,
+     59,
+     25,
+     59,
+     "0.000",
+     "0.000000",
+     "0.00000",
+     "yes, >= 24 steps"
+    ],
+    [
+     3,
+     18,
+     45,
+     28,
+     17,
+     35,
+     9,
+     59,
+     25,
+     59,
+     "0.000",
+     "0.000000",
+     "0.00000",
+     "yes, >= 24 steps"
+    ]
+   ]
+  },
+  "Emergency stop for 3 s and restart, stage index 2 (run 150 s)": {
+   "head": [
+    "speed",
+    "stopped in",
+    "at step",
+    "lumps in the tub",
+    "lumps on the belt",
+    "cage z",
+    "cage speed",
+    "brake after 3 s",
+    "mine after 3 s",
+    "material lost",
+    "lost in the approved build",
+    "monitors"
+   ],
+   "rows": [
+    [
+     1,
+     "below",
+     1966,
+     0,
+     2,
+     "-1.25",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "up",
+     2290,
+     8,
+     2,
+     "-0.25",
+     "1.30",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "kepsIn",
+     2510,
+     8,
+     2,
+     "2.04",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "seat",
+     2558,
+     8,
+     2,
+     "2.03",
+     "-0.15",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     0,
+     "wait",
+     3223,
+     8,
+     1,
+     "2.00",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "ramOut",
+     2679,
+     8,
+     1,
+     "2.00",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "tip",
+     2929,
+     7,
+     0,
+     "2.00",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     2,
+     "tipBack",
+     2988,
+     0,
+     0,
+     "2.00",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "ramBack",
+     3306,
+     0,
+     1,
+     "2.00",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     0,
+     "unseat",
+     4250,
+     0,
+     2,
+     "2.01",
+     "0.15",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     1,
+     "kepsOut",
+     3471,
+     0,
+     2,
+     "2.04",
+     "0.00",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     2,
+     "down",
+     3498,
+     0,
+     2,
+     "0.88",
+     "-2.03",
+     1,
+     "at rest",
+     0,
+     0,
+     "clean"
+    ],
+    [
+     0,
+     "down (known loss at the elevator)",
+     4600,
+     0,
+     3,
+     "-0.23",
+     "-1.20",
+     1,
+     "at rest",
+     1,
+     1,
+     "clean"
+    ]
+   ]
+  },
+  "Change of the mine stage in the running plant (speed 1, 120 s per run)": {
+   "head": [
+    "change",
+    "stage index",
+    "changed in the middle of",
+    "monitors clean, same trace, same mine state at every step, design patched in place",
+    "largest turn of a sheave in the step of the change (rad)"
+   ],
+   "rows": [
+    [
+     "level 39 > 40",
+     "1 > 2",
+     "up down seat ramOut tip ramBack kepsOut below",
+     "8 of 8",
+     "0.0370"
+    ],
+    [
+     "level 59 > 60",
+     "2 > 3",
+     "up down seat ramOut tip ramBack kepsOut below",
+     "8 of 8",
+     "0.0370"
+    ],
+    [
+     "level 60 > 59",
+     "3 > 2",
+     "up down seat ramOut tip ramBack kepsOut below",
+     "8 of 8",
+     "0.0370"
+    ],
+    [
+     "level 40 > 39",
+     "2 > 1",
+     "up down seat ramOut tip ramBack kepsOut below",
+     "8 of 8",
+     "0.0417"
+    ]
+   ]
+  },
+  "Faults switched on one at a time (speed 1, 60 s, stage index 2)": {
+   "head": [
+    "fault",
+    "monitor meant to find it",
+    "result",
+    "failures",
+    "first failure",
+    "other monitors that also failed"
+   ],
+   "rows": [
+    [
+     "drawSign",
+     "visible rotation",
+     "found",
+     5488,
+     "1.175 s: rim vs contact: sheave1 0.01415 > 0.000001 sheave1",
+     "-"
+    ],
+    [
+     "ropeSlip",
+     "rope continuity",
+     "found",
+     12554,
+     "1.175 s: hoist: sheave rim vs rope 0.000001769 > 0.000001",
+     "visible rotation"
+    ],
+    [
+     "detachedRope",
+     "rope attachment",
+     "found",
+     2322,
+     "0.008 s: cage rope end off its hanger 1.730 > 0.000001",
+     "rope continuity"
+    ],
+    [
+     "duplicateLoad",
+     "single owner",
+     "found",
+     63,
+     "8.142 s: the tub holds lump 2 which is owned by flight",
+     "velocity continuity"
+    ],
+    [
+     "ramThroughCage",
+     "tub ram",
+     "found",
+     1140,
+     "12.4 s: head inside the cage while the cage is not held at the bank (kepsOut)",
+     "-"
+    ],
+    [
+     "gateEarly",
+     "bank gate",
+     "found",
+     365,
+     "10.567 s: leaf to tub and ram 0.008080 < 0.01",
+     "-"
+    ],
+    [
+     "cwOffGuide",
+     "counterweight",
+     "found",
+     7200,
+     "0.008 s: counterweight beside its guides 0.06000 > 0.000001",
+     "-"
+    ],
+    [
+     "brakeOpen",
+     "brake",
+     "found",
+     163,
+     "4.483 s: the drum stands with the brake released",
+     "-"
+    ],
+    [
+     "gateCut",
+     "slide gate",
+     "found",
+     1770,
+     "9.642 s: plate inside a lump 0.005567 > 0.003 ore 2 as flight",
+     "-"
+    ],
+    [
+     "doorStuck",
+     "tub door",
+     "found",
+     970,
+     "8.208 s: lump through the door plate 0.0008282 > 0.000001 ore 2",
+     "-"
+    ]
+   ]
+  },
+  "Ropes on the drum over the whole travel (stage index 2)": {
+   "head": [
+    "rope",
+    "wraps, least",
+    "wraps, most",
+    "band on the drum, y from",
+    "to",
+    "its half of the drum, from",
+    "to"
+   ],
+   "rows": [
+    [
+     "1 cage",
+     "3.000",
+     "4.746",
+     "4.2225",
+     "4.3175",
+     "4.2030",
+     "4.5270"
+    ],
+    [
+     "2 counterweight",
+     "2.999",
+     "4.746",
+     "4.7825",
+     "4.8775",
+     "4.5730",
+     "4.8970"
+    ]
+   ]
+  },
+  "Hoses over the whole tilt (377 different angles)": {
+   "head": [
+    "hose",
+    "length",
+    "largest length error",
+    "least slack",
+    "smallest bend radius",
+    "in hose radii",
+    "ends off their fittings"
+   ],
+   "rows": [
+    [
+     1,
+     0.25,
+     "4.0e-15",
+     "45.5 %",
+     "0.0526",
+     "4.38",
+     "0.0e+0"
+    ],
+    [
+     2,
+     0.49,
+     "1.6e-14",
+     "30.7 %",
+     "0.0772",
+     "6.43",
+     "0.0e+0"
+    ]
+   ]
+  },
+  "Load in the level tub (17 loads, stage index 2, speed 1)": {
+   "head": [
+    "overlapping pairs per load (approved build: 18.0)",
+    "deepest overlap (approved: 0.125)",
+    "beyond the door plane (approved: 0.065)",
+    "beyond the rear wall (approved: 0.030)",
+    "beyond a side wall (approved: 0.040)",
+    "above the rim (approved: none)"
+   ],
+   "rows": [
+    [
+     "7.6",
+     "0.079",
+     "0.000",
+     "0.000",
+     "0.040",
+     "0.191"
+    ]
+   ]
+  }
+ },
+ "limits": {
+  "rope": 0.000001,
+  "attach": 0.000001,
+  "fleet": 0.0001,
+  "cwGap": 0.05,
+  "cwDeck": 0.3,
+  "standing": 0.5,
+  "ramGap": 0.005,
+  "holdStill": 1,
+  "stopStep": 0.03,
+  "leaf": 0.01,
+  "cyl": 0.01,
+  "cradleFloor": 0.01,
+  "hoseLen": 0.0001,
+  "hoseSlack": 0.03,
+  "hoseBend": 4,
+  "overrun": 0.002,
+  "deadTurn": 0.002,
+  "land": 0.006,
+  "snap": 0.0008,
+  "hoseMove": 6,
+  "door": 0.000001,
+  "plate": 0.003
+ },
+ "extremes": {
+  "bankGate: change of speed in one step": 0.07500000000000018,
+  "bankGate: speed": 2.2,
+  "bankGate: step against its speed": 9.989849659303163e-14,
+  "barrel, rod and eye to the fixed steel (smallest, as -x)": -0.11233205770336652,
+  "belt vs drive pulley": 2.5263489078497514e-9,
+  "belt vs idlers": 2.5263489078497514e-9,
+  "bolt tips against the keps state": 2.220446049250313e-16,
+  "brake disc vs drum": 0,
+  "brake shoes on the disc while the drum turns": 0,
+  "brake: change per step": 0.050000000000000044,
+  "bucket to lump distance": 0.036974893897936026,
+  "cage floor above the bolts it rests on": 0,
+  "cage floor below the bolts it rests on": 0,
+  "cage moved by the change of stage": 0.016898387363805667,
+  "cage not landed 0.5 s after the rope was lowered": 0,
+  "cage rope end off its hanger": 0,
+  "cage: change per step": 0.02190620324892667,
+  "change of speed per step: bankGate": 0.07500000001198782,
+  "change of speed per step: brake": 6.000000000000005,
+  "change of speed per step: cage": 0.1089247100507329,
+  "change of speed per step: counter": 0.11099098065977309,
+  "change of speed per step: cylinder": 0.018562779015807163,
+  "change of speed per step: door": 12.128155649062595,
+  "change of speed per step: gate": 5,
+  "change of speed per step: keps": 3.500000000000001,
+  "change of speed per step: pawl": 10.000000000000005,
+  "change of speed per step: ram": 0.05035603589986337,
+  "change of speed per step: tilt": 0.05051704540925227,
+  "change of speed per step: tubX": 0.05035603589986337,
+  "change of speed per step: yLeave": 0.0012145053817036455,
+  "change of speed per step: z": 0.11446443554783414,
+  "change per step: bankGate": 0.018333333333333368,
+  "change per step: brake": 0.050000000000000044,
+  "change per step: cage": 0.02190620324892667,
+  "change per step: counter": 0.02193255700538882,
+  "change per step: cylinder": 0.0033650418205849464,
+  "change per step: door": 0.09794795420746749,
+  "change per step: gate": 0.041666666666666685,
+  "change per step: keps": 0.029166666666666674,
+  "change per step: pawl": 0.08333333333333337,
+  "change per step: ram": 0.009627896197258679,
+  "change per step: tilt": 0.009770897530414213,
+  "change per step: tubX": 0.009627896197258679,
+  "change per step: yLeave": 0.0002298904733555318,
+  "change per step: z": 0.021666666666666667,
+  "claw to notch, horizontal": 0.012005253813865394,
+  "claw to notch, vertical": 0.000056299270803028545,
+  "counterweight below the sheave deck (smallest, as -x)": -0.5951313705096877,
+  "counterweight beside its guides": 0,
+  "counterweight beyond its end stops": -0.05402246548466638,
+  "counterweight moved by the change of stage": 0.016926913087787376,
+  "counterweight rope end off the counterweight": 0,
+  "counterweight to cage (smallest, as -x)": -0.08000000000000096,
+  "counterweight to keps (smallest, as -x)": -0.5200000000000014,
+  "counterweight to the collar edge (smallest, as -x)": -0.08000000000000007,
+  "counterweight: change per step": 0.02193255700538882,
+  "counterweight: elastic stretch": 0.007847861446015153,
+  "counterweight: not opposite to the cage": 4.440892098500626e-16,
+  "coupling vs motor": 0,
+  "cradle and tub to the ring and portal beams (smallest, as -x)": -0.07454236637505172,
+  "cradle to the edge of the bank floor (smallest, as -x)": -0.01651044166299699,
+  "crane swing": 0.23721712454600635,
+  "crane: rope drum vs hook travel": 2.042810365310288e-14,
+  "cylinder: moves further than its eye": 0,
+  "door swung into the tub": 0,
+  "door: falls faster than its rate": 0.025000000000000022,
+  "door: pushed open in one step": 0.09794795420746749,
+  "dv belt>flight": 4.85722573273506e-17,
+  "dv bucket>flight": 6.938893903907228e-18,
+  "dv mould>flight": 6.938893903907228e-18,
+  "dv tub>flight": 6.938893903907228e-18,
+  "elevator chain vs sprocket": 1.7932961782207713e-9,
+  "extension outside its two stages": 0,
+  "fleet angle, degrees": 0.3245032018483526,
+  "gap at release": 0.0009611418605316446,
+  "gap between head and tub while the tub is moved": 1.734723475976807e-17,
+  "gap under resting ingot": 0.0009611418605316446,
+  "hatch door open (min, as 1-x)": 0,
+  "head closer to the tub than its gap": -1.734723475976807e-17,
+  "heading at standstill in the bay, degrees": 0.25162342740923577,
+  "height error in stack": 0.00046418101719464255,
+  "hoist: counterweight sheave vs rope": 0,
+  "hoist: drum rope vs cage travel": 2.8985147615401274e-13,
+  "hoist: elastic stretch": 0.009599516622654236,
+  "hoist: motor vs drum through the gearbox": 3.396394276933279e-13,
+  "hoist: sheave rim vs rope": 3.5482727867020003e-13,
+  "hose 1: bend radius, in hose radii (smallest, as -x)": -4.379402264938678,
+  "hose 1: ends off the fitting or the port": 0,
+  "hose 1: free of the cylinder stand (smallest, as -x)": -0.007127241212600454,
+  "hose 1: largest move of a point in one step": 0.00012581549590909795,
+  "hose 1: length error": 4.0245584642661925e-15,
+  "hose 1: slack (smallest, as -x)": -0.45539524835080214,
+  "hose 2: bend radius, in hose radii (smallest, as -x)": -6.4302412853646524,
+  "hose 2: ends off the fitting or the port": 0,
+  "hose 2: free of the cylinder stand (smallest, as -x)": -0.01859863776692051,
+  "hose 2: largest move of a point in one step": 0.0005981200394960549,
+  "hose 2: length error": 1.6153745008296028e-14,
+  "hose 2: slack (smallest, as -x)": -0.30686754331635346,
+  "ingot overlap": 0.0002087024708501417,
+  "intermediate wheel vs drum (second gear stage)": 6.394884621840902e-14,
+  "intermediate wheel vs motor (first gear stage)": 9.094947017729283e-14,
+  "jump belt>flight": 0.00824985313261858,
+  "jump boot>bucket": 0,
+  "jump bucket>flight": 0.0006780481296509382,
+  "jump flight>belt": 0.011143178698791062,
+  "jump flight>boot": 0,
+  "jump flight>hopF": 0.01221081555544855,
+  "jump flight>hopM": 0.020808277891778276,
+  "jump flight>spill": 0.0003406250000000041,
+  "jump flight>table": 0.0001021874999995731,
+  "jump hopF>flight": 0.000010398721734005301,
+  "jump hopM>flight": 0.0003425782140373763,
+  "jump mould>flight": 0.001305473078849201,
+  "jump store>tong": 0.00014955301176090678,
+  "jump table>tong": 0.00017113534259895425,
+  "jump tong>store": 0.00022919864554989445,
+  "jump tong>truck": 0.00017736304202599313,
+  "jump tub>flight": 0.010052975028620242,
+  "keps: bolt tip to the passing cage (smallest, as -x)": 1.6653345369377348e-16,
+  "keps: change per step": 0.029166666666666674,
+  "leaf beyond its stops": 0,
+  "leaf to tub and ram (smallest, as -x)": -0.13499999999999945,
+  "length outside barrel and rod": -0.011631251782271756,
+  "lowest claw height (as -z)": -0.01950096318524208,
+  "lump through the door plate": 1.124100812432971e-15,
+  "lump to the beams of the headframe (smallest, as -x)": -0.041889264712943144,
+  "margin to rim hopF": -0.13551660105405716,
+  "margin to rim hopM": -0.37123184170558154,
+  "material balance": 7.332801033044234e-12,
+  "motor vs drum through 2 gear stages": 6.394884621840902e-14,
+  "mould chain vs sprocket": 1.7337242752546445e-12,
+  "offset on the ingot below": 0.007670759166664096,
+  "ore slipping on the belt": 0,
+  "pawl in the way of the coupling pin": 0,
+  "pawl: change per step": 0.08333333333333337,
+  "plate inside a lump": -0.004999999999999949,
+  "plate outside its stroke": 0,
+  "ram: change of speed in one step": 0.025000000000000022,
+  "ram: speed": 1.1553475436710239,
+  "ram: step against its speed": 0.00015627654262218016,
+  "rear axle side slip": 0.005394011262536247,
+  "rim vs contact: castHead": 5.286882200414018e-13,
+  "rim vs contact: castTail": 5.286882200414018e-13,
+  "rim vs contact: craneWheel": 2.986501064483604e-14,
+  "rim vs contact: drum": 3.2365440995666546e-14,
+  "rim vs contact: elevHead": 1.255107129348254e-11,
+  "rim vs contact: elevTail": 1.255107129348254e-11,
+  "rim vs contact: idler": 1.6916562055378027e-11,
+  "rim vs contact: pulley": 1.6916562055378027e-11,
+  "rim vs contact: roller": 3.6379788072205415e-12,
+  "rim vs contact: sheave1": 4.803752499263568e-14,
+  "rim vs contact: sheave2": 4.803387057510875e-14,
+  "rim vs contact: truckFront": 0.004324785249284516,
+  "rim vs contact: truckRear": 0.005394011262536307,
+  "rim vs contact: tub": 1.0658335810414973e-14,
+  "rod eye off its place on the cradle": 0,
+  "rope 1: change of its total length": 3.552713678800501e-15,
+  "rope 1: fewer than the dead wraps": 0.0003186512825767984,
+  "rope 1: fixed end moves on the drum": 4.085620730620576e-15,
+  "rope 1: length added by the fleet angle": 0.000048257681954044784,
+  "rope 1: more than one layer": 4.440892098500626e-16,
+  "rope 1: rope end against the rope paid out by the drum": 0.009599516622645687,
+  "rope 1: wraps outside its half of the drum": -0.019546007907588425,
+  "rope 2: change of its total length": 7.105427357601002e-15,
+  "rope 2: fewer than the dead wraps": 0.0006453006601780942,
+  "rope 2: fixed end moves on the drum": 3.0198066269804257e-15,
+  "rope 2: length added by the fleet angle": 0.000049460531067246905,
+  "rope 2: more than one layer": 4.440892098500626e-16,
+  "rope 2: rope end against the rope paid out by the drum": 0.00784786144601668,
+  "rope 2: wraps outside its half of the drum": -0.019546007907588425,
+  "rope leaving point on the drum: change per step": 0.0002298904733555318,
+  "shoe lift against the brake state": 1.3183898417423734e-16,
+  "slide gate: change per step": 0.041666666666666685,
+  "steering angle, degrees": 12.509817051559894,
+  "step belt": 0.010266135332392493,
+  "step boot": 0,
+  "step bucket": 0.010277288523299238,
+  "step flight": 0.049308523803506185,
+  "step hopF": 0.023024174349103088,
+  "step hopM": 0.04077919755654466,
+  "step mould": 0.017442045494478673,
+  "step spill": 0.049648682814301855,
+  "step store": 0,
+  "step table": 0.00416666666666643,
+  "step tong": 0.02170728512090176,
+  "step truck": 0.020009761598063145,
+  "step tub": 0.017217974246432455,
+  "table rollers vs surface speed": 8.183178579201922e-10,
+  "temperature at loading, C": 283.80675584045866,
+  "temperature step K": 0.13025371068283675,
+  "tilt: change of speed in one step": 0.01333333333333342,
+  "tilt: speed": 1.1725077036497034,
+  "tilt: step against its speed": 0.00027235514632184543,
+  "tipping cylinder: longest": 0.7776391505240771,
+  "tipping cylinder: shortest (as -x)": -0.4816312517822718,
+  "truck suspension": 0.0535148689248016,
+  "tub door: widest, against the tub (rad)": 1.3383590291783174,
+  "tub ram: smallest gap between head and tub (as -x)": -0.020000000000000018,
+  "tubX: change of speed in one step": 0.01333333333333342,
+  "tubX: speed": 1.1553475436710239,
+  "tubX: step against its speed": 0.00015627654262218016,
+  "wraps on the drum, rope 1": 4.746044509901298,
+  "wraps on the drum, rope 2": 4.745717860523696
+ }
+}

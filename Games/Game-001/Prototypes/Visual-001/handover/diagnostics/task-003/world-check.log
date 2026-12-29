@@ -1,0 +1,80 @@
+ok   site alpine stage 1: no violation  []
+ok   site alpine stage 2: no violation  []
+ok   site alpine stage 3: no violation  []
+ok   site alpine stage 4: no violation  []
+ok   site alpine stage 5: no violation  []
+ok   site lowland stage 1: no violation  []
+ok   site lowland stage 2: no violation  []
+ok   site lowland stage 3: no violation  []
+ok   site lowland stage 4: no violation  []
+ok   site lowland stage 5: no violation  []
+ok   site arid stage 1: no violation  []
+ok   site arid stage 2: no violation  []
+ok   site arid stage 3: no violation  []
+ok   site arid stage 4: no violation  []
+ok   site arid stage 5: no violation  []
+ok   negative control site: waterOverRoad is caught  [water over road]
+ok   negative control site: treeInRoad is caught  [tree in truck path]
+ok   negative control site: lampInSweep is caught  [object in swept area]
+ok   negative control site: pathUnderLoad is caught  [walking route in vehicle lane]
+ok   negative control site: puddleUnderRoof is caught  [puddle under roof | puddle on raised foundation]
+ok   site: same seed gives the same site, another seed another  [2514 trees]
+ok   env: sun height at solar noon on 21 June = 90 - lat + 23.44  [65.99 deg]
+ok   env: summer time offset +120 min, winter +60 min
+ok   env: map rotation day changes at Berlin midnight
+ok   env: weather label says test weather, not live  [Testwetter (aus Startwert berechnet, kein Live-Wetter)]
+ok   env: seeded weather is repeatable
+ok   env: ground gets wet in rain and does not dry at once  [1.00 -> 0.94]
+ok   env: test hazard runs warning/response/event/recovery, holds the plant and ends  [response>event>recovery]
+ok   env: simulation seconds, civil time and solar time are separate values  [civil 13.00 h, solar 11.72]
+ok   workers: planted feet do not slide  [0.0000 tiles]
+ok   workers: nobody in the vehicle lane while the carrier is on site  [0 samples]
+ok   negative control workers: sliding feet are caught  [0.174 tiles]
+ok   page 320x568: runs without script error
+ok   page 320x568: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 320x568: picture is not black or flat  [mean 125 sd 32]
+ok   page 320x568: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":97.328125,"over":false,"sheetButtons":47,"small":0,"clipped":0,"mon":0}]
+ok   page 360x520: runs without script error
+ok   page 360x520: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 360x520: picture is not black or flat  [mean 124 sd 33]
+ok   page 360x520: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":47,"small":0,"clipped":0,"mon":0}]
+ok   page 360x640: runs without script error
+ok   page 360x640: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 360x640: picture is not black or flat  [mean 125 sd 32]
+ok   page 360x640: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":47,"small":0,"clipped":0,"mon":0}]
+ok   page 360x740: runs without script error
+ok   page 360x740: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 360x740: picture is not black or flat  [mean 126 sd 31]
+ok   page 360x740: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":47,"small":0,"clipped":0,"mon":0}]
+ok   page 412x700: runs without script error
+ok   page 412x700: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 412x700: picture is not black or flat  [mean 125 sd 32]
+ok   page 412x700: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":128,"over":false,"sheetButtons":47,"small":0,"clipped":0,"mon":0}]
+ok   page 412x915: runs without script error
+ok   page 412x915: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 412x915: picture is not black or flat  [mean 127 sd 30]
+ok   page 412x915: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":128,"over":false,"sheetButtons":47,"small":0,"clipped":0,"mon":0}]
+ok   page: German first, English table switches every heading  [Time of day|Weather (test weather, not live)|Landscape|Stage|Mine: level (keeps running, no restart)|Speed|Quality|Sound|View (test shots)|Test hazard (drill only, no damage)|More|Measurements]
+ok   page: observation mode hides the controls
+ok   page: reduced motion of the system is honoured
+ok   page: writes nothing to storage
+ok   water: reflections and ripples stay inside the water outline  [0 px outside, 2595 inside]
+ok   negative control: unclipped reflection is caught  [20 px outside]
+ok   warehouse closed: nothing inside shows through roof or east wall  [9 ingots in store, crane inside, 0 px changed]
+ok   negative control: interior drawn over the walls is caught  [36 px changed]
+ok   night: the loading bay is lit and clearly brighter than the dark surroundings  [bay 55.5 surroundings 27.1]
+ok   negative control: unlit night bay is caught  [bay 33.5 surroundings 27.1]
+ok   frame time STANDARD, desktop headless: median draw under 8 ms  [{"median":2.9,"p95":4.3,"p99":10.1}]
+
+frame times (headless desktop Chromium, software rendering; phones are not measured here):
+  {"quality":"LOW","cpuThrottle":1,"pixels":"412x915","frames":81,"frameMs":{"median":33.3,"p95":33.4,"p99":249.9,"over33":13,"over50":1,"over100":1},"drawMs":{"median":2.8,"p95":4.1,"p99":128.7},"groundBuildMs":35,"particlesPeak":39}
+  {"quality":"LOW","cpuThrottle":4,"pixels":"412x915","frames":0,"frameMs":{"median":0,"p95":0,"p99":0,"over33":0,"over50":0,"over100":0},"drawMs":{"median":839.3,"p95":839.3,"p99":839.3},"groundBuildMs":249,"particlesPeak":0}
+  {"quality":"STANDARD","cpuThrottle":1,"pixels":"618x1373","frames":157,"frameMs":{"median":16.7,"p95":16.8,"p99":16.8,"over33":1,"over50":1,"over100":1},"drawMs":{"median":2.9,"p95":4.3,"p99":10.1},"groundBuildMs":36,"particlesPeak":38}
+  {"quality":"STANDARD","cpuThrottle":4,"pixels":"618x1373","frames":1,"frameMs":{"median":1100,"p95":1100,"p99":1100,"over33":1,"over50":1,"over100":1},"drawMs":{"median":624.8,"p95":624.8,"p99":624.8},"groundBuildMs":157,"particlesPeak":2}
+  {"quality":"HIGH","cpuThrottle":1,"pixels":"824x1830","frames":138,"frameMs":{"median":16.7,"p95":33.3,"p99":33.4,"over33":3,"over50":1,"over100":1},"drawMs":{"median":3.2,"p95":4.6,"p99":6.8},"groundBuildMs":38,"particlesPeak":39}
+  {"quality":"HIGH","cpuThrottle":4,"pixels":"824x1830","frames":1,"frameMs":{"median":1183.3,"p95":1183.3,"p99":1183.3,"over33":1,"over50":1,"over100":1},"drawMs":{"median":675.6,"p95":675.6,"p99":675.6},"groundBuildMs":167,"particlesPeak":2}
+ok   harness: the four game screens load without error on in-memory storage  [{"tabs":[true,true,true,true],"mem":2} ]
+ok   harness: nothing reaches real storage  [0 keys]
+
+world check passed (69 checks)
+

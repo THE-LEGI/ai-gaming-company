@@ -1,5 +1,5 @@
 {
- "version": "005.1",
+ "version": "006.0",
  "units": "game tiles, 1 tile = 2 m; pixel = 512 + (x - y) * 60, 440 + (x + y) * 30 - z * 73.485",
  "building": {
   "canvas": [
@@ -15,59 +15,59 @@
  "ports_px": {
   "sheave1": [
    473.0,
-   219.49
+   219.493
   ],
   "sheave2": [
    443.0,
-   234.49
+   234.493
   ],
   "drum": [
    401.0,
-   485.08
+   485.083
   ],
   "rope1Drum": [
-   398.36,
-   464.35
+   398.364,
+   464.352
   ],
   "rope1Sheave": [
-   446.55,
-   199.65
+   446.547,
+   199.646
   ],
   "rope2Drum": [
-   403.98,
-   502.7
+   403.977,
+   502.695
   ],
   "rope2Sheave": [
-   416.04,
-   219.33
+   416.035,
+   219.325
   ],
   "tippler": [
    564.8,
-   445.43
+   445.431
   ],
   "bank": [
    500.0,
-   413.03
+   413.031
   ],
   "shaft": [
    500.0,
-   552.65
-  ],
-  "hopperTop": [
-   587.0,
-   493.27
-  ],
-  "gate": [
-   587.0,
-   544.71
+   552.652
   ],
   "outlet": [
    600.2,
-   564.91
+   564.907
   ],
   "beltStart": [
    620.0,
-   579.58
+   579.583
+  ],
+  "hopperTop": [
+   587.0,
+   493.273
+  ],
+  "gate": [
+   587.0,
+   544.712
   ]
  },
  "parts": {
@@ -92,14 +92,15 @@
    "pivot": "cage_anchor",
    "pivot_on_building_canvas": [
     500.0,
-    413.03
+    413.031
    ],
    "draw_at_rest": [
     404.0,
     213.0
    ],
    "motion": "slides along z",
-   "group": "cage"
+   "group": "cage",
+   "in_manifest": true
   },
   "counterweight.png": {
    "master": "part_counter.png",
@@ -113,23 +114,24 @@
    ],
    "exact_anchor_in_file": [
     32.0,
-    80.3
+    80.0
    ],
    "sub_pixel_rest": [
     0.0,
-    0.3
+    0.0
    ],
    "pivot": "counter_anchor",
    "pivot_on_building_canvas": [
     470.0,
-    560.3
+    575.0
    ],
    "draw_at_rest": [
     438.0,
-    480.0
+    495.0
    ],
    "motion": "slides along z, opposite to the cage",
-   "group": "counter"
+   "group": "counter",
+   "in_manifest": true
   },
   "gate_plate.png": {
    "master": "part_gate.png",
@@ -152,14 +154,15 @@
    "pivot": "gate",
    "pivot_on_building_canvas": [
     587.0,
-    544.71
+    544.712
    ],
    "draw_at_rest": [
     555.0,
     521.0
    ],
-   "motion": "slides along -y by 0.34",
-   "group": "gate"
+   "motion": "slides along -y by hopM.gate.stroke",
+   "group": "gate",
+   "in_manifest": true
   },
   "tippler_cradle.png": {
    "master": "part_tippler.png",
@@ -182,14 +185,15 @@
    "pivot": "tippler",
    "pivot_on_building_canvas": [
     564.8,
-    445.43
+    445.431
    ],
    "draw_at_rest": [
     469.0,
     389.0
    ],
-   "motion": "turns about y, 0 .. 50.0 deg",
-   "group": "tippler"
+   "motion": "turns about y, 0 .. 50 deg",
+   "group": "tippler",
+   "in_manifest": true
   },
   "tub.png": {
    "master": "part_tub.png",
@@ -202,24 +206,25 @@
     96
    ],
    "exact_anchor_in_file": [
-    64.0,
-    96.0
+    63.8,
+    95.93
    ],
    "sub_pixel_rest": [
-    0.0,
-    0.0
+    -0.2,
+    -0.07
    ],
    "pivot": "tub_anchor",
    "pivot_on_building_canvas": [
-    596.0,
-    608.0
+    513.8,
+    419.931
    ],
    "draw_at_rest": [
-    532.0,
-    512.0
+    450.0,
+    324.0
    ],
-   "motion": "rolls along x; tips with the cradle",
-   "group": "tub"
+   "motion": "rolls along x; tips with the cradle about its discharge end",
+   "group": "tub",
+   "in_manifest": true
   },
   "winding_drum.png": {
    "master": "part_drum.png",
@@ -242,158 +247,254 @@
    "pivot": "drum",
    "pivot_on_building_canvas": [
     401.0,
-    485.08
+    485.083
    ],
    "draw_at_rest": [
     337.0,
     421.0
    ],
    "motion": "turns about y",
-   "group": "drum"
+   "group": "drum",
+   "in_manifest": true
   },
-  "extra/tipping_cylinder__cylinder.png": {
-   "master": "part_cylinder.png",
-   "group": "tipping_cylinder",
-   "group_rectangle_on_building_canvas": [
-    531,
-    429,
-    562,
-    489
-   ],
-   "canvas": [
-    31,
-    60
-   ],
-   "exact_anchor_in_file": [
-    17.0,
-    48.45
-   ],
-   "pivot": "cyl_base",
-   "pivot_on_building_canvas": [
-    548.0,
-    477.45
-   ],
-   "draw_at_rest": [
-    531,
-    429
-   ],
-   "motion": "turns about y on its trunnion; length fixed",
-   "in_manifest": false
-  },
-  "extra/tipping_cylinder__rod.png": {
-   "master": "part_rod.png",
-   "group": "tipping_cylinder",
-   "group_rectangle_on_building_canvas": [
-    531,
-    429,
-    562,
-    489
-   ],
-   "canvas": [
-    31,
-    60
-   ],
-   "exact_anchor_in_file": [
-    12.2,
-    11.14
-   ],
-   "pivot": "rod_eye",
-   "pivot_on_building_canvas": [
-    543.2,
-    440.14
-   ],
-   "draw_at_rest": [
-    531,
-    429
-   ],
-   "motion": "eye follows the cradle; slides in the barrel",
-   "in_manifest": false
-  },
-  "extra/bank_gate__bankgate.png": {
-   "master": "part_bankgate.png",
-   "group": "bank_gate",
-   "group_rectangle_on_building_canvas": [
-    536,
-    371,
-    587,
-    437
-   ],
-   "canvas": [
-    51,
-    66
-   ],
-   "exact_anchor_in_file": [
-    6.0,
-    45.03
-   ],
-   "pivot": "bankgate_hinge",
-   "pivot_on_building_canvas": [
-    542.0,
-    416.03
-   ],
-   "draw_at_rest": [
-    536,
-    371
-   ],
-   "motion": "turns about z by 90 deg",
-   "in_manifest": false
-  },
-  "extra/sheaves_isometric__sheave1.png": {
+  "3d/part_sheave1.png": {
    "master": "part_sheave1.png",
-   "group": "sheaves_isometric",
-   "group_rectangle_on_building_canvas": [
-    407,
-    176,
-    509,
-    278
-   ],
+   "master_material": "partm_sheave1.png",
    "canvas": [
-    102,
-    102
+    66,
+    83
    ],
    "exact_anchor_in_file": [
-    66.0,
-    43.49
+    33.0,
+    41.49
    ],
    "pivot": "sheave1",
    "pivot_on_building_canvas": [
     473.0,
-    219.49
+    219.493
    ],
    "draw_at_rest": [
-    407,
-    176
+    440,
+    178
    ],
    "motion": "turns about y",
+   "group": "sheave1",
    "in_manifest": false
   },
-  "extra/sheaves_isometric__sheave2.png": {
+  "3d/part_sheave2.png": {
    "master": "part_sheave2.png",
-   "group": "sheaves_isometric",
-   "group_rectangle_on_building_canvas": [
-    407,
-    176,
-    509,
-    278
-   ],
+   "master_material": "partm_sheave2.png",
    "canvas": [
-    102,
-    102
+    66,
+    83
    ],
    "exact_anchor_in_file": [
-    36.0,
-    58.49
+    33.0,
+    41.49
    ],
    "pivot": "sheave2",
    "pivot_on_building_canvas": [
     443.0,
-    234.49
+    234.493
    ],
    "draw_at_rest": [
-    407,
-    176
+    410,
+    193
    ],
-   "motion": "turns about y, opposite to sheave 1",
+   "motion": "turns about y",
+   "group": "sheave2",
+   "in_manifest": false
+  },
+  "3d/part_gaterod.png": {
+   "master": "part_gaterod.png",
+   "master_material": "partm_gaterod.png",
+   "canvas": [
+    54,
+    31
+   ],
+   "exact_anchor_in_file": [
+    2.0,
+    26.71
+   ],
+   "pivot": "gate",
+   "pivot_on_building_canvas": [
+    587.0,
+    544.712
+   ],
+   "draw_at_rest": [
+    585,
+    518
+   ],
+   "motion": "tail of the plate, clevis and piston rod: slide with the plate",
+   "group": "gaterod",
+   "in_manifest": false
+  },
+  "3d/part_cylinder.png": {
+   "master": "part_cylinder.png",
+   "master_material": "partm_cylinder.png",
+   "canvas": [
+    25,
+    46
+   ],
+   "exact_anchor_in_file": [
+    13.0,
+    37.45
+   ],
+   "pivot": "cyl_base",
+   "pivot_on_building_canvas": [
+    548.0,
+    477.447
+   ],
+   "draw_at_rest": [
+    535,
+    440
+   ],
+   "motion": "turns about y on its trunnion; length fixed",
+   "group": "cylinder",
+   "in_manifest": false
+  },
+  "3d/part_rod.png": {
+   "master": "part_rod.png",
+   "master_material": "partm_rod.png",
+   "canvas": [
+    18,
+    46
+   ],
+   "exact_anchor_in_file": [
+    8.2,
+    7.14
+   ],
+   "pivot": "rod_eye",
+   "pivot_on_building_canvas": [
+    543.2,
+    440.142
+   ],
+   "draw_at_rest": [
+    535,
+    433
+   ],
+   "motion": "eye follows the cradle; slides in the barrel",
+   "group": "rod",
+   "in_manifest": false
+  },
+  "3d/part_bankgate.png": {
+   "master": "part_bankgate.png",
+   "master_material": "partm_bankgate.png",
+   "canvas": [
+    43,
+    56
+   ],
+   "exact_anchor_in_file": [
+    41.0,
+    40.03
+   ],
+   "pivot": "bankgate_hinge",
+   "pivot_on_building_canvas": [
+    542.0,
+    416.031
+   ],
+   "draw_at_rest": [
+    501,
+    376
+   ],
+   "motion": "turns about z by 90 deg",
+   "group": "bankgate",
+   "in_manifest": false
+  },
+  "3d/part_ram.png": {
+   "master": "part_ram.png",
+   "master_material": "partm_ram.png",
+   "canvas": [
+    53,
+    33
+   ],
+   "exact_anchor_in_file": [
+    44.8,
+    25.73
+   ],
+   "pivot": "ram_rest",
+   "pivot_on_building_canvas": [
+    474.8,
+    385.734
+   ],
+   "draw_at_rest": [
+    430,
+    360
+   ],
+   "motion": "two stages slide along x; pawl turns about y on the head",
+   "group": "ram",
+   "in_manifest": false
+  },
+  "3d/part_keps.png": {
+   "master": "part_keps.png",
+   "master_material": "partm_keps.png",
+   "canvas": [
+    74,
+    44
+   ],
+   "exact_anchor_in_file": [
+    25.0,
+    26.03
+   ],
+   "pivot": "bank",
+   "pivot_on_building_canvas": [
+    500.0,
+    413.031
+   ],
+   "draw_at_rest": [
+    475,
+    387
+   ],
+   "motion": "two bolts slide along x by keps.stroke, towards each other",
+   "group": "keps",
+   "in_manifest": false
+  },
+  "3d/part_coupling.png": {
+   "master": "part_coupling.png",
+   "master_material": "partm_coupling.png",
+   "canvas": [
+    16,
+    18
+   ],
+   "exact_anchor_in_file": [
+    8.05,
+    9.06
+   ],
+   "pivot": "coupling",
+   "pivot_on_building_canvas": [
+    435.05,
+    468.058
+   ],
+   "draw_at_rest": [
+    427,
+    459
+   ],
+   "motion": "turns about y at motor speed",
+   "group": "coupling",
+   "in_manifest": false
+  },
+  "3d/part_brakeshoes.png": {
+   "master": "part_brakeshoes.png",
+   "master_material": "partm_brakeshoes.png",
+   "canvas": [
+    41,
+    39
+   ],
+   "exact_anchor_in_file": [
+    20.8,
+    19.18
+   ],
+   "pivot": "brake",
+   "pivot_on_building_canvas": [
+    372.8,
+    499.183
+   ],
+   "draw_at_rest": [
+    352,
+    480
+   ],
+   "motion": "slide along x by brakeDisc.gap, away from the disc",
+   "group": "brakeshoes",
    "in_manifest": false
   }
  }

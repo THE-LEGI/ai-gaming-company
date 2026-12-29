@@ -1,0 +1,8440 @@
+{
+ "version": "006.0",
+ "look": "provisional materials",
+ "scale": 2,
+ "canvas": [
+  1024,
+  1024
+ ],
+ "anchor_px": [
+  512,
+  440
+ ],
+ "units": {
+  "tiles": "game tiles local to the mine plot (world tile minus plot origin [1.2, 2.2]); 1 tile = 2 m",
+  "px": "pixels of the 1024 canvas (1x); multiply by scale for pixels of the page files",
+  "rect": "x, y, w, h in pixels of the page file"
+ },
+ "projection": {
+  "px": "512 + 60 * (x - y)",
+  "py": "440 + 30 * (x + y) - 73.4847 * z",
+  "height_px_per_tile": 73.4847,
+  "depth": "at one pixel the nearer surface has the larger x + y"
+ },
+ "files": {
+  "static": {
+   "file": "mine_s3_static.webp",
+   "bytes": 107394,
+   "size": [
+    737,
+    923
+   ],
+   "scale": 2,
+   "offset_px": [
+    319.5,
+    176.5
+   ]
+  },
+  "fronts": {
+   "file": "mine_s3_fronts.webp",
+   "bytes": 70144,
+   "size": [
+    2048,
+    874
+   ],
+   "scale": 2
+  },
+  "parts": {
+   "file": "mine_s3_parts.webp",
+   "bytes": 167632,
+   "size": [
+    2048,
+    507
+   ],
+   "scale": 2
+  },
+  "masks": {
+   "file": "mine_s3_masks.webp",
+   "bytes": 40830,
+   "size": [
+    369,
+    462
+   ],
+   "scale": 1,
+   "offset_px": [
+    319,
+    176
+   ],
+   "channels": "R snow, G gloss, B lights; black outside the building"
+  },
+  "ground": {
+   "file": "mine_s3_ground.webp",
+   "bytes": 42036,
+   "size": [
+    797,
+    331
+   ],
+   "scale": 1,
+   "offset_px": [
+    199,
+    399
+   ],
+   "note": "black with alpha: shadow of the fixed building on the ground (sun and contact shading); draw it on the ground before the static layer"
+  }
+ },
+ "sprites": {
+  "shoe_n": {
+   "page": "parts",
+   "rect": [
+    1356,
+    427,
+    15,
+    42
+   ],
+   "offset_px": [
+    354.5,
+    481.5
+   ],
+   "size_px": [
+    7.5,
+    21.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "brake",
+    "ref": 1,
+    "k": 0.03
+   },
+   "anchor": {
+    "name": "brake",
+    "tiles_when_rendered": [
+     0.5,
+     2.82,
+     0.55
+    ],
+    "px_in_sprite": [
+     18.3,
+     17.683
+    ]
+   }
+  },
+  "shoe_p": {
+   "page": "parts",
+   "rect": [
+    1373,
+    427,
+    16,
+    42
+   ],
+   "offset_px": [
+    383.5,
+    496.0
+   ],
+   "size_px": [
+    8.0,
+    21.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "brake",
+    "ref": 1,
+    "k": -0.03
+   },
+   "anchor": {
+    "name": "brake",
+    "tiles_when_rendered": [
+     0.5,
+     2.82,
+     0.55
+    ],
+    "px_in_sprite": [
+     -10.7,
+     3.183
+    ]
+   }
+  },
+  "drum_f0": {
+   "page": "parts",
+   "rect": [
+    1885,
+    2,
+    87,
+    112
+   ],
+   "offset_px": [
+    400.5,
+    446.5
+   ],
+   "size_px": [
+    43.5,
+    56.0
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "drum",
+    "tiles_when_rendered": [
+     0.5,
+     2.35,
+     0.55
+    ],
+    "px_in_sprite": [
+     0.5,
+     38.583
+    ]
+   }
+  },
+  "drum_b1": {
+   "page": "parts",
+   "rect": [
+    1502,
+    2,
+    113,
+    115
+   ],
+   "offset_px": [
+    383.5,
+    451.0
+   ],
+   "size_px": [
+    56.5,
+    57.5
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "drum",
+    "tiles_when_rendered": [
+     0.5,
+     2.35,
+     0.55
+    ],
+    "px_in_sprite": [
+     17.5,
+     34.083
+    ]
+   }
+  },
+  "drum_f1": {
+   "page": "parts",
+   "rect": [
+    2,
+    212,
+    88,
+    112
+   ],
+   "offset_px": [
+    379.0,
+    457.0
+   ],
+   "size_px": [
+    44.0,
+    56.0
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "drum",
+    "tiles_when_rendered": [
+     0.5,
+     2.35,
+     0.55
+    ],
+    "px_in_sprite": [
+     22.0,
+     28.083
+    ]
+   }
+  },
+  "drum_b2": {
+   "page": "parts",
+   "rect": [
+    1165,
+    2,
+    113,
+    116
+   ],
+   "offset_px": [
+    362.0,
+    461.5
+   ],
+   "size_px": [
+    56.5,
+    58.0
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "drum",
+    "tiles_when_rendered": [
+     0.5,
+     2.35,
+     0.55
+    ],
+    "px_in_sprite": [
+     39.0,
+     23.583
+    ]
+   }
+  },
+  "drum_f2": {
+   "page": "parts",
+   "rect": [
+    200,
+    212,
+    87,
+    111
+   ],
+   "offset_px": [
+    358.0,
+    468.0
+   ],
+   "size_px": [
+    43.5,
+    55.5
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "drum",
+    "tiles_when_rendered": [
+     0.5,
+     2.35,
+     0.55
+    ],
+    "px_in_sprite": [
+     43.0,
+     17.083
+    ]
+   }
+  },
+  "brake_disc": {
+   "page": "parts",
+   "rect": [
+    1722,
+    326,
+    66,
+    82
+   ],
+   "offset_px": [
+    356.5,
+    478.5
+   ],
+   "size_px": [
+    33.0,
+    41.0
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "brake",
+    "tiles_when_rendered": [
+     0.5,
+     2.82,
+     0.55
+    ],
+    "px_in_sprite": [
+     16.3,
+     20.683
+    ]
+   }
+  },
+  "sheave1_far": {
+   "page": "parts",
+   "rect": [
+    305,
+    2,
+    119,
+    155
+   ],
+   "offset_px": [
+    445.0,
+    180.0
+   ],
+   "size_px": [
+    59.5,
+    77.5
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "sheave1",
+    "tiles_when_rendered": [
+     1.45,
+     2.1,
+     4.45
+    ],
+    "px_in_sprite": [
+     28.0,
+     39.493
+    ]
+   }
+  },
+  "sheave1_near": {
+   "page": "parts",
+   "rect": [
+    426,
+    2,
+    119,
+    155
+   ],
+   "offset_px": [
+    441.5,
+    181.5
+   ],
+   "size_px": [
+    59.5,
+    77.5
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "sheave1",
+    "tiles_when_rendered": [
+     1.45,
+     2.1,
+     4.45
+    ],
+    "px_in_sprite": [
+     31.5,
+     37.993
+    ]
+   }
+  },
+  "sheave2_far": {
+   "page": "parts",
+   "rect": [
+    547,
+    2,
+    119,
+    155
+   ],
+   "offset_px": [
+    415.0,
+    195.0
+   ],
+   "size_px": [
+    59.5,
+    77.5
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "sheave2",
+    "tiles_when_rendered": [
+     1.45,
+     2.6,
+     4.45
+    ],
+    "px_in_sprite": [
+     28.0,
+     39.493
+    ]
+   }
+  },
+  "sheave2_near": {
+   "page": "parts",
+   "rect": [
+    668,
+    2,
+    119,
+    155
+   ],
+   "offset_px": [
+    411.5,
+    196.5
+   ],
+   "size_px": [
+    59.5,
+    77.5
+   ],
+   "motion": {
+    "type": "fixed"
+   },
+   "anchor": {
+    "name": "sheave2",
+    "tiles_when_rendered": [
+     1.45,
+     2.6,
+     4.45
+    ],
+    "px_in_sprite": [
+     31.5,
+     37.993
+    ]
+   }
+  },
+  "cage_back": {
+   "page": "parts",
+   "rect": [
+    157,
+    2,
+    146,
+    203
+   ],
+   "offset_px": [
+    463.5,
+    331.0
+   ],
+   "size_px": [
+    73.0,
+    101.5
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "var": "cageZ",
+    "ref": 2,
+    "k": 1
+   },
+   "anchor": {
+    "name": "cage_anchor",
+    "tiles_when_rendered": [
+     1.9,
+     2.1,
+     2.0
+    ],
+    "px_in_sprite": [
+     36.5,
+     82.031
+    ]
+   }
+  },
+  "cage_front": {
+   "page": "parts",
+   "rect": [
+    2,
+    2,
+    153,
+    208
+   ],
+   "offset_px": [
+    460.0,
+    328.0
+   ],
+   "size_px": [
+    76.5,
+    104.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "var": "cageZ",
+    "ref": 2,
+    "k": 1
+   },
+   "anchor": {
+    "name": "cage_anchor",
+    "tiles_when_rendered": [
+     1.9,
+     2.1,
+     2.0
+    ],
+    "px_in_sprite": [
+     40.0,
+     85.031
+    ]
+   }
+  },
+  "keps_n": {
+   "page": "parts",
+   "rect": [
+    1752,
+    427,
+    40,
+    29
+   ],
+   "offset_px": [
+    484.0,
+    393.0
+   ],
+   "size_px": [
+    20.0,
+    14.5
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "keps",
+    "ref": 1,
+    "k": 0.12
+   },
+   "anchor": {
+    "name": "keps_n_tip",
+    "tiles_when_rendered": [
+     1.72,
+     1.9,
+     1.97
+    ],
+    "px_in_sprite": [
+     17.2,
+     10.835
+    ]
+   }
+  },
+  "keps_p": {
+   "page": "parts",
+   "rect": [
+    1794,
+    427,
+    40,
+    29
+   ],
+   "offset_px": [
+    520.0,
+    411.0
+   ],
+   "size_px": [
+    20.0,
+    14.5
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "keps",
+    "ref": 1,
+    "k": -0.12
+   },
+   "anchor": {
+    "name": "keps_p_tip",
+    "tiles_when_rendered": [
+     2.08,
+     1.9,
+     1.97
+    ],
+    "px_in_sprite": [
+     2.8,
+     3.635
+    ]
+   }
+  },
+  "counter": {
+   "page": "parts",
+   "rect": [
+    939,
+    2,
+    62,
+    122
+   ],
+   "offset_px": [
+    454.5,
+    404.5
+   ],
+   "size_px": [
+    31.0,
+    61.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "var": "counterZ",
+    "ref": 1.6,
+    "k": 1
+   },
+   "anchor": {
+    "name": "counter_anchor",
+    "tiles_when_rendered": [
+     1.9,
+     2.6,
+     1.6
+    ],
+    "px_in_sprite": [
+     15.5,
+     52.924
+    ]
+   }
+  },
+  "ram_tube": {
+   "page": "parts",
+   "rect": [
+    1058,
+    427,
+    84,
+    52
+   ],
+   "offset_px": [
+    431.5,
+    361.5
+   ],
+   "size_px": [
+    42.0,
+    26.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "ram",
+    "ref": 1.4799999999999998,
+    "k": 1,
+    "max": 0.55
+   },
+   "anchor": {
+    "name": "ram_rest",
+    "tiles_when_rendered": [
+     1.48,
+     2.1,
+     2.2
+    ],
+    "px_in_sprite": [
+     43.3,
+     24.234
+    ]
+   }
+  },
+  "ram_rod": {
+   "page": "parts",
+   "rect": [
+    1171,
+    427,
+    76,
+    45
+   ],
+   "offset_px": [
+    434.5,
+    364.0
+   ],
+   "size_px": [
+    38.0,
+    22.5
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "ram",
+    "ref": 1.4799999999999998,
+    "k": 1
+   },
+   "anchor": {
+    "name": "ram_rest",
+    "tiles_when_rendered": [
+     1.48,
+     2.1,
+     2.2
+    ],
+    "px_in_sprite": [
+     40.3,
+     21.734
+    ]
+   }
+  },
+  "ram_head": {
+   "page": "parts",
+   "rect": [
+    1836,
+    427,
+    25,
+    28
+   ],
+   "offset_px": [
+    466.0,
+    377.5
+   ],
+   "size_px": [
+    12.5,
+    14.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "ram",
+    "ref": 1.4799999999999998,
+    "k": 1
+   },
+   "anchor": {
+    "name": "ram_rest",
+    "tiles_when_rendered": [
+     1.48,
+     2.1,
+     2.2
+    ],
+    "px_in_sprite": [
+     8.8,
+     8.234
+    ]
+   }
+  },
+  "ram_pawl": {
+   "page": "parts",
+   "rect": [
+    1918,
+    427,
+    31,
+    18
+   ],
+   "offset_px": [
+    465.5,
+    380.0
+   ],
+   "size_px": [
+    15.5,
+    9.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "ram",
+    "ref": 1.4799999999999998,
+    "k": 1
+   },
+   "anchor": {
+    "name": "pawl_pivot",
+    "tiles_when_rendered": [
+     1.42,
+     2.1,
+     2.2
+    ],
+    "px_in_sprite": [
+     5.7,
+     3.934
+    ]
+   }
+  },
+  "ram_pawl_up": {
+   "page": "parts",
+   "rect": [
+    1890,
+    427,
+    26,
+    22
+   ],
+   "offset_px": [
+    465.5,
+    376.5
+   ],
+   "size_px": [
+    13.0,
+    11.0
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "var": "ram",
+    "ref": 1.4799999999999998,
+    "k": 1
+   },
+   "class": "ram_pawl",
+   "anchor": {
+    "name": "pawl_pivot",
+    "tiles_when_rendered": [
+     1.42,
+     2.1,
+     2.2
+    ],
+    "px_in_sprite": [
+     5.7,
+     7.434
+    ]
+   }
+  },
+  "gate_plate": {
+   "page": "parts",
+   "rect": [
+    1249,
+    427,
+    78,
+    45
+   ],
+   "offset_px": [
+    568.0,
+    534.5
+   ],
+   "size_px": [
+    39.0,
+    22.5
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "var": "gate",
+    "ref": 0,
+    "k": -0.3
+   },
+   "anchor": {
+    "name": "gate",
+    "tiles_when_rendered": [
+     3.35,
+     2.1,
+     0.8
+    ],
+    "px_in_sprite": [
+     19.0,
+     10.212
+    ]
+   }
+  },
+  "gate_rod": {
+   "page": "parts",
+   "rect": [
+    930,
+    427,
+    99,
+    55
+   ],
+   "offset_px": [
+    587.5,
+    520.0
+   ],
+   "size_px": [
+    49.5,
+    27.5
+   ],
+   "motion": {
+    "type": "slide",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "var": "gate",
+    "ref": 0,
+    "k": -0.3
+   },
+   "anchor": {
+    "name": "gate",
+    "tiles_when_rendered": [
+     3.35,
+     2.1,
+     0.8
+    ],
+    "px_in_sprite": [
+     -0.5,
+     24.712
+    ]
+   }
+  }
+ },
+ "framesets": {
+  "cyl_barrel": {
+   "by": "tilt",
+   "anchor": "cyl_base",
+   "rot": "rot = cyl_angle(tilt) - cyl_angle(0)",
+   "frames": [
+    {
+     "tilt_deg": 0,
+     "rot": 0.0,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      11.0,
+      35.947
+     ],
+     "page": "parts",
+     "rect": [
+      918,
+      326,
+      36,
+      85
+     ],
+     "offset_px": [
+      537.0,
+      441.5
+     ],
+     "size_px": [
+      18.0,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 5,
+     "rot": -0.000318,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      11.0,
+      35.947
+     ],
+     "page": "parts",
+     "rect": [
+      956,
+      326,
+      36,
+      85
+     ],
+     "offset_px": [
+      537.0,
+      441.5
+     ],
+     "size_px": [
+      18.0,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 10,
+     "rot": -0.005721,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      11.0,
+      35.947
+     ],
+     "page": "parts",
+     "rect": [
+      994,
+      326,
+      36,
+      85
+     ],
+     "offset_px": [
+      537.0,
+      441.5
+     ],
+     "size_px": [
+      18.0,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 15,
+     "rot": -0.015336,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.5,
+      35.947
+     ],
+     "page": "parts",
+     "rect": [
+      1032,
+      326,
+      35,
+      85
+     ],
+     "offset_px": [
+      537.5,
+      441.5
+     ],
+     "size_px": [
+      17.5,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 20,
+     "rot": -0.028459,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      35.447
+     ],
+     "page": "parts",
+     "rect": [
+      1270,
+      326,
+      34,
+      84
+     ],
+     "offset_px": [
+      538.0,
+      442.0
+     ],
+     "size_px": [
+      17.0,
+      42.0
+     ]
+    },
+    {
+     "tilt_deg": 25,
+     "rot": -0.044525,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      35.447
+     ],
+     "page": "parts",
+     "rect": [
+      1306,
+      326,
+      34,
+      84
+     ],
+     "offset_px": [
+      538.0,
+      442.0
+     ],
+     "size_px": [
+      17.0,
+      42.0
+     ]
+    },
+    {
+     "tilt_deg": 30,
+     "rot": -0.063073,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      35.447
+     ],
+     "page": "parts",
+     "rect": [
+      1342,
+      326,
+      34,
+      84
+     ],
+     "offset_px": [
+      538.0,
+      442.0
+     ],
+     "size_px": [
+      17.0,
+      42.0
+     ]
+    },
+    {
+     "tilt_deg": 35,
+     "rot": -0.083725,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      35.447
+     ],
+     "page": "parts",
+     "rect": [
+      1446,
+      326,
+      34,
+      84
+     ],
+     "offset_px": [
+      538.0,
+      442.0
+     ],
+     "size_px": [
+      17.0,
+      42.0
+     ]
+    },
+    {
+     "tilt_deg": 40,
+     "rot": -0.106173,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      34.947
+     ],
+     "page": "parts",
+     "rect": [
+      1550,
+      326,
+      34,
+      83
+     ],
+     "offset_px": [
+      538.0,
+      442.5
+     ],
+     "size_px": [
+      17.0,
+      41.5
+     ]
+    },
+    {
+     "tilt_deg": 45,
+     "rot": -0.130158,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      34.947
+     ],
+     "page": "parts",
+     "rect": [
+      1586,
+      326,
+      34,
+      83
+     ],
+     "offset_px": [
+      538.0,
+      442.5
+     ],
+     "size_px": [
+      17.0,
+      41.5
+     ]
+    },
+    {
+     "tilt_deg": 50,
+     "rot": -0.155465,
+     "anchor_tiles": [
+      2.7,
+      2.1,
+      1.45
+     ],
+     "anchor_px_in_sprite": [
+      10.0,
+      34.947
+     ],
+     "page": "parts",
+     "rect": [
+      1622,
+      326,
+      34,
+      83
+     ],
+     "offset_px": [
+      538.0,
+      442.5
+     ],
+     "size_px": [
+      17.0,
+      41.5
+     ]
+    }
+   ]
+  },
+  "cyl_rod": {
+   "by": "tilt",
+   "anchor": "rod_eye",
+   "rot": "rot = cyl_angle(tilt) - cyl_angle(0)",
+   "frames": [
+    {
+     "tilt_deg": 0,
+     "rot": 0.0,
+     "anchor_tiles": [
+      2.62,
+      2.1,
+      1.925
+     ],
+     "anchor_px_in_sprite": [
+      6.2,
+      5.642
+     ],
+     "page": "parts",
+     "rect": [
+      1863,
+      427,
+      25,
+      25
+     ],
+     "offset_px": [
+      537.0,
+      434.5
+     ],
+     "size_px": [
+      12.5,
+      12.5
+     ]
+    },
+    {
+     "tilt_deg": 5,
+     "rot": -0.000318,
+     "anchor_tiles": [
+      2.61483,
+      2.1,
+      1.95666
+     ],
+     "anchor_px_in_sprite": [
+      6.39,
+      5.66
+     ],
+     "page": "parts",
+     "rect": [
+      1725,
+      427,
+      25,
+      30
+     ],
+     "offset_px": [
+      536.5,
+      432.0
+     ],
+     "size_px": [
+      12.5,
+      15.0
+     ]
+    },
+    {
+     "tilt_deg": 10,
+     "rot": -0.005721,
+     "anchor_tiles": [
+      2.61245,
+      2.1,
+      1.98865
+     ],
+     "anchor_px_in_sprite": [
+      6.247,
+      5.738
+     ],
+     "page": "parts",
+     "rect": [
+      1474,
+      427,
+      25,
+      35
+     ],
+     "offset_px": [
+      536.5,
+      429.5
+     ],
+     "size_px": [
+      12.5,
+      17.5
+     ]
+    },
+    {
+     "tilt_deg": 15,
+     "rot": -0.015336,
+     "anchor_tiles": [
+      2.61286,
+      2.1,
+      2.02073
+     ],
+     "anchor_px_in_sprite": [
+      6.271,
+      5.393
+     ],
+     "page": "parts",
+     "rect": [
+      1447,
+      427,
+      25,
+      39
+     ],
+     "offset_px": [
+      536.5,
+      427.5
+     ],
+     "size_px": [
+      12.5,
+      19.5
+     ]
+    },
+    {
+     "tilt_deg": 20,
+     "rot": -0.028459,
+     "anchor_tiles": [
+      2.61606,
+      2.1,
+      2.05265
+     ],
+     "anchor_px_in_sprite": [
+      6.464,
+      5.643
+     ],
+     "page": "parts",
+     "rect": [
+      1329,
+      427,
+      25,
+      44
+     ],
+     "offset_px": [
+      536.5,
+      425.0
+     ],
+     "size_px": [
+      12.5,
+      22.0
+     ]
+    },
+    {
+     "tilt_deg": 25,
+     "rot": -0.044525,
+     "anchor_tiles": [
+      2.62203,
+      2.1,
+      2.08417
+     ],
+     "anchor_px_in_sprite": [
+      6.322,
+      5.506
+     ],
+     "page": "parts",
+     "rect": [
+      1144,
+      427,
+      25,
+      48
+     ],
+     "offset_px": [
+      537.0,
+      423.0
+     ],
+     "size_px": [
+      12.5,
+      24.0
+     ]
+    },
+    {
+     "tilt_deg": 30,
+     "rot": -0.063073,
+     "anchor_tiles": [
+      2.63073,
+      2.1,
+      2.11505
+     ],
+     "anchor_px_in_sprite": [
+      6.344,
+      5.498
+     ],
+     "page": "parts",
+     "rect": [
+      1031,
+      427,
+      25,
+      53
+     ],
+     "offset_px": [
+      537.5,
+      421.0
+     ],
+     "size_px": [
+      12.5,
+      26.5
+     ]
+    },
+    {
+     "tilt_deg": 35,
+     "rot": -0.083725,
+     "anchor_tiles": [
+      2.64209,
+      2.1,
+      2.14505
+     ],
+     "anchor_px_in_sprite": [
+      6.025,
+      5.634
+     ],
+     "page": "parts",
+     "rect": [
+      903,
+      427,
+      25,
+      57
+     ],
+     "offset_px": [
+      538.5,
+      419.0
+     ],
+     "size_px": [
+      12.5,
+      28.5
+     ]
+    },
+    {
+     "tilt_deg": 40,
+     "rot": -0.106173,
+     "anchor_tiles": [
+      2.65601,
+      2.1,
+      2.17395
+     ],
+     "anchor_px_in_sprite": [
+      6.361,
+      5.428
+     ],
+     "page": "parts",
+     "rect": [
+      876,
+      427,
+      25,
+      61
+     ],
+     "offset_px": [
+      539.0,
+      417.5
+     ],
+     "size_px": [
+      12.5,
+      30.5
+     ]
+    },
+    {
+     "tilt_deg": 45,
+     "rot": -0.130158,
+     "anchor_tiles": [
+      2.67241,
+      2.1,
+      2.20153
+     ],
+     "anchor_px_in_sprite": [
+      6.345,
+      5.394
+     ],
+     "page": "parts",
+     "rect": [
+      735,
+      427,
+      25,
+      64
+     ],
+     "offset_px": [
+      540.0,
+      416.0
+     ],
+     "size_px": [
+      12.5,
+      32.0
+     ]
+    },
+    {
+     "tilt_deg": 50,
+     "rot": -0.155465,
+     "anchor_tiles": [
+      2.69114,
+      2.1,
+      2.22757
+     ],
+     "anchor_px_in_sprite": [
+      6.469,
+      5.542
+     ],
+     "page": "parts",
+     "rect": [
+      708,
+      427,
+      25,
+      68
+     ],
+     "offset_px": [
+      541.0,
+      414.5
+     ],
+     "size_px": [
+      12.5,
+      34.0
+     ]
+    }
+   ]
+  },
+  "cradle": {
+   "by": "tilt",
+   "anchor": "tippler_pivot",
+   "rot": "rot = -tilt",
+   "frames": [
+    {
+     "tilt_deg": 0,
+     "rot": -0.0,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      40.8,
+      19.931
+     ],
+     "page": "parts",
+     "rect": [
+      762,
+      427,
+      112,
+      62
+     ],
+     "offset_px": [
+      524.0,
+      425.5
+     ],
+     "size_px": [
+      56.0,
+      31.0
+     ]
+    },
+    {
+     "tilt_deg": 5,
+     "rot": -0.087266,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      41.3,
+      22.931
+     ],
+     "page": "parts",
+     "rect": [
+      593,
+      427,
+      113,
+      68
+     ],
+     "offset_px": [
+      523.5,
+      422.5
+     ],
+     "size_px": [
+      56.5,
+      34.0
+     ]
+    },
+    {
+     "tilt_deg": 10,
+     "rot": -0.174533,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      41.3,
+      25.931
+     ],
+     "page": "parts",
+     "rect": [
+      354,
+      427,
+      113,
+      73
+     ],
+     "offset_px": [
+      523.5,
+      419.5
+     ],
+     "size_px": [
+      56.5,
+      36.5
+     ]
+    },
+    {
+     "tilt_deg": 15,
+     "rot": -0.261799,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      40.8,
+      28.431
+     ],
+     "page": "parts",
+     "rect": [
+      2,
+      427,
+      112,
+      78
+     ],
+     "offset_px": [
+      524.0,
+      417.0
+     ],
+     "size_px": [
+      56.0,
+      39.0
+     ]
+    },
+    {
+     "tilt_deg": 20,
+     "rot": -0.349066,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      40.3,
+      30.931
+     ],
+     "page": "parts",
+     "rect": [
+      1790,
+      326,
+      111,
+      82
+     ],
+     "offset_px": [
+      524.5,
+      414.5
+     ],
+     "size_px": [
+      55.5,
+      41.0
+     ]
+    },
+    {
+     "tilt_deg": 25,
+     "rot": -0.436332,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      39.8,
+      33.431
+     ],
+     "page": "parts",
+     "rect": [
+      623,
+      326,
+      110,
+      87
+     ],
+     "offset_px": [
+      525.0,
+      412.0
+     ],
+     "size_px": [
+      55.0,
+      43.5
+     ]
+    },
+    {
+     "tilt_deg": 30,
+     "rot": -0.523599,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      38.8,
+      35.431
+     ],
+     "page": "parts",
+     "rect": [
+      513,
+      326,
+      108,
+      91
+     ],
+     "offset_px": [
+      526.0,
+      410.0
+     ],
+     "size_px": [
+      54.0,
+      45.5
+     ]
+    },
+    {
+     "tilt_deg": 35,
+     "rot": -0.610865,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      37.8,
+      37.431
+     ],
+     "page": "parts",
+     "rect": [
+      209,
+      326,
+      106,
+      95
+     ],
+     "offset_px": [
+      527.0,
+      408.0
+     ],
+     "size_px": [
+      53.0,
+      47.5
+     ]
+    },
+    {
+     "tilt_deg": 40,
+     "rot": -0.698132,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      36.8,
+      39.431
+     ],
+     "page": "parts",
+     "rect": [
+      2,
+      326,
+      104,
+      99
+     ],
+     "offset_px": [
+      528.0,
+      406.0
+     ],
+     "size_px": [
+      52.0,
+      49.5
+     ]
+    },
+    {
+     "tilt_deg": 45,
+     "rot": -0.785398,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      35.3,
+      40.931
+     ],
+     "page": "parts",
+     "rect": [
+      1631,
+      212,
+      101,
+      102
+     ],
+     "offset_px": [
+      529.5,
+      404.5
+     ],
+     "size_px": [
+      50.5,
+      51.0
+     ]
+    },
+    {
+     "tilt_deg": 50,
+     "rot": -0.872665,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      33.3,
+      41.931
+     ],
+     "page": "parts",
+     "rect": [
+      1123,
+      212,
+      97,
+      104
+     ],
+     "offset_px": [
+      531.5,
+      403.5
+     ],
+     "size_px": [
+      48.5,
+      52.0
+     ]
+    }
+   ]
+  },
+  "tub_back": {
+   "by": "tilt",
+   "anchor": "tub_pivot",
+   "rot": "rot = -tilt",
+   "frames": [
+    {
+     "tilt_deg": 0,
+     "rot": -0.0,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      37.3,
+      40.931
+     ],
+     "page": "parts",
+     "rect": [
+      735,
+      326,
+      93,
+      86
+     ],
+     "offset_px": [
+      527.5,
+      404.5
+     ],
+     "size_px": [
+      46.5,
+      43.0
+     ]
+    },
+    {
+     "tilt_deg": 5,
+     "rot": -0.087266,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      36.8,
+      42.931
+     ],
+     "page": "parts",
+     "rect": [
+      416,
+      326,
+      95,
+      91
+     ],
+     "offset_px": [
+      528.0,
+      402.5
+     ],
+     "size_px": [
+      47.5,
+      45.5
+     ]
+    },
+    {
+     "tilt_deg": 10,
+     "rot": -0.174533,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      36.3,
+      44.431
+     ],
+     "page": "parts",
+     "rect": [
+      317,
+      326,
+      97,
+      94
+     ],
+     "offset_px": [
+      528.5,
+      401.0
+     ],
+     "size_px": [
+      48.5,
+      47.0
+     ]
+    },
+    {
+     "tilt_deg": 15,
+     "rot": -0.261799,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      35.8,
+      45.931
+     ],
+     "page": "parts",
+     "rect": [
+      108,
+      326,
+      99,
+      97
+     ],
+     "offset_px": [
+      529.0,
+      399.5
+     ],
+     "size_px": [
+      49.5,
+      48.5
+     ]
+    },
+    {
+     "tilt_deg": 20,
+     "rot": -0.349066,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      34.8,
+      46.931
+     ],
+     "page": "parts",
+     "rect": [
+      1937,
+      212,
+      100,
+      99
+     ],
+     "offset_px": [
+      530.0,
+      398.5
+     ],
+     "size_px": [
+      50.0,
+      49.5
+     ]
+    },
+    {
+     "tilt_deg": 25,
+     "rot": -0.436332,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      33.8,
+      47.931
+     ],
+     "page": "parts",
+     "rect": [
+      1734,
+      212,
+      101,
+      101
+     ],
+     "offset_px": [
+      531.0,
+      397.5
+     ],
+     "size_px": [
+      50.5,
+      50.5
+     ]
+    },
+    {
+     "tilt_deg": 30,
+     "rot": -0.523599,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      32.3,
+      48.431
+     ],
+     "page": "parts",
+     "rect": [
+      1222,
+      212,
+      101,
+      103
+     ],
+     "offset_px": [
+      532.5,
+      397.0
+     ],
+     "size_px": [
+      50.5,
+      51.5
+     ]
+    },
+    {
+     "tilt_deg": 35,
+     "rot": -0.610865,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      30.8,
+      48.431
+     ],
+     "page": "parts",
+     "rect": [
+      1325,
+      212,
+      101,
+      103
+     ],
+     "offset_px": [
+      534.0,
+      397.0
+     ],
+     "size_px": [
+      50.5,
+      51.5
+     ]
+    },
+    {
+     "tilt_deg": 40,
+     "rot": -0.698132,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      29.3,
+      48.431
+     ],
+     "page": "parts",
+     "rect": [
+      1428,
+      212,
+      100,
+      103
+     ],
+     "offset_px": [
+      535.5,
+      397.0
+     ],
+     "size_px": [
+      50.0,
+      51.5
+     ]
+    },
+    {
+     "tilt_deg": 45,
+     "rot": -0.785398,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      27.3,
+      47.931
+     ],
+     "page": "parts",
+     "rect": [
+      1530,
+      212,
+      99,
+      103
+     ],
+     "offset_px": [
+      537.5,
+      397.5
+     ],
+     "size_px": [
+      49.5,
+      51.5
+     ]
+    },
+    {
+     "tilt_deg": 50,
+     "rot": -0.872665,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      25.8,
+      46.931
+     ],
+     "page": "parts",
+     "rect": [
+      1837,
+      212,
+      98,
+      101
+     ],
+     "offset_px": [
+      539.0,
+      398.5
+     ],
+     "size_px": [
+      49.0,
+      50.5
+     ]
+    }
+   ]
+  },
+  "tub_front": {
+   "by": "tilt",
+   "anchor": "tub_pivot",
+   "rot": "rot = -tilt",
+   "frames": [
+    {
+     "tilt_deg": 0,
+     "rot": -0.0,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      37.3,
+      32.431
+     ],
+     "page": "parts",
+     "rect": [
+      532,
+      427,
+      59,
+      68
+     ],
+     "offset_px": [
+      527.5,
+      413.0
+     ],
+     "size_px": [
+      29.5,
+      34.0
+     ]
+    },
+    {
+     "tilt_deg": 5,
+     "rot": -0.087266,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      36.8,
+      34.431
+     ],
+     "page": "parts",
+     "rect": [
+      469,
+      427,
+      61,
+      72
+     ],
+     "offset_px": [
+      528.0,
+      411.0
+     ],
+     "size_px": [
+      30.5,
+      36.0
+     ]
+    },
+    {
+     "tilt_deg": 10,
+     "rot": -0.174533,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      36.3,
+      35.931
+     ],
+     "page": "parts",
+     "rect": [
+      289,
+      427,
+      63,
+      75
+     ],
+     "offset_px": [
+      528.5,
+      409.5
+     ],
+     "size_px": [
+      31.5,
+      37.5
+     ]
+    },
+    {
+     "tilt_deg": 15,
+     "rot": -0.261799,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      35.3,
+      37.431
+     ],
+     "page": "parts",
+     "rect": [
+      116,
+      427,
+      64,
+      78
+     ],
+     "offset_px": [
+      529.5,
+      408.0
+     ],
+     "size_px": [
+      32.0,
+      39.0
+     ]
+    },
+    {
+     "tilt_deg": 20,
+     "rot": -0.349066,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      34.3,
+      38.931
+     ],
+     "page": "parts",
+     "rect": [
+      1903,
+      326,
+      65,
+      81
+     ],
+     "offset_px": [
+      530.5,
+      406.5
+     ],
+     "size_px": [
+      32.5,
+      40.5
+     ]
+    },
+    {
+     "tilt_deg": 25,
+     "rot": -0.436332,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      33.3,
+      39.431
+     ],
+     "page": "parts",
+     "rect": [
+      1482,
+      326,
+      66,
+      83
+     ],
+     "offset_px": [
+      531.5,
+      406.0
+     ],
+     "size_px": [
+      33.0,
+      41.5
+     ]
+    },
+    {
+     "tilt_deg": 30,
+     "rot": -0.523599,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      31.8,
+      39.931
+     ],
+     "page": "parts",
+     "rect": [
+      1378,
+      326,
+      66,
+      84
+     ],
+     "offset_px": [
+      533.0,
+      405.5
+     ],
+     "size_px": [
+      33.0,
+      42.0
+     ]
+    },
+    {
+     "tilt_deg": 35,
+     "rot": -0.610865,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      30.3,
+      39.931
+     ],
+     "page": "parts",
+     "rect": [
+      1069,
+      326,
+      66,
+      85
+     ],
+     "offset_px": [
+      534.5,
+      405.5
+     ],
+     "size_px": [
+      33.0,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 40,
+     "rot": -0.698132,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      28.8,
+      39.931
+     ],
+     "page": "parts",
+     "rect": [
+      1137,
+      326,
+      65,
+      85
+     ],
+     "offset_px": [
+      536.0,
+      405.5
+     ],
+     "size_px": [
+      32.5,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 45,
+     "rot": -0.785398,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      26.8,
+      39.431
+     ],
+     "page": "parts",
+     "rect": [
+      1204,
+      326,
+      64,
+      85
+     ],
+     "offset_px": [
+      538.0,
+      406.0
+     ],
+     "size_px": [
+      32.0,
+      42.5
+     ]
+    },
+    {
+     "tilt_deg": 50,
+     "rot": -0.872665,
+     "anchor_tiles": [
+      2.98,
+      2.1,
+      2
+     ],
+     "anchor_px_in_sprite": [
+      24.8,
+      38.431
+     ],
+     "page": "parts",
+     "rect": [
+      1658,
+      326,
+      62,
+      83
+     ],
+     "offset_px": [
+      540.0,
+      407.0
+     ],
+     "size_px": [
+      31.0,
+      41.5
+     ]
+    }
+   ]
+  },
+  "bankgate": {
+   "by": "bankGate",
+   "anchor": "bankgate_hinge",
+   "note": "nearest frame, drawn where it was rendered; no residual turn",
+   "frames": [
+    {
+     "value": 0.0,
+     "anchor_px_in_sprite": [
+      39.0,
+      38.031
+     ],
+     "page": "parts",
+     "rect": [
+      965,
+      212,
+      77,
+      104
+     ],
+     "offset_px": [
+      503.0,
+      378.0
+     ],
+     "size_px": [
+      38.5,
+      52.0
+     ]
+    },
+    {
+     "value": 0.03333,
+     "anchor_px_in_sprite": [
+      37.0,
+      38.031
+     ],
+     "page": "parts",
+     "rect": [
+      813,
+      212,
+      74,
+      106
+     ],
+     "offset_px": [
+      505.0,
+      378.0
+     ],
+     "size_px": [
+      37.0,
+      53.0
+     ]
+    },
+    {
+     "value": 0.06667,
+     "anchor_px_in_sprite": [
+      35.0,
+      38.031
+     ],
+     "page": "parts",
+     "rect": [
+      669,
+      212,
+      70,
+      107
+     ],
+     "offset_px": [
+      507.0,
+      378.0
+     ],
+     "size_px": [
+      35.0,
+      53.5
+     ]
+    },
+    {
+     "value": 0.1,
+     "anchor_px_in_sprite": [
+      32.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      535,
+      212,
+      65,
+      108
+     ],
+     "offset_px": [
+      509.5,
+      378.5
+     ],
+     "size_px": [
+      32.5,
+      54.0
+     ]
+    },
+    {
+     "value": 0.13333,
+     "anchor_px_in_sprite": [
+      30.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      407,
+      212,
+      62,
+      110
+     ],
+     "offset_px": [
+      511.5,
+      378.5
+     ],
+     "size_px": [
+      31.0,
+      55.0
+     ]
+    },
+    {
+     "value": 0.16667,
+     "anchor_px_in_sprite": [
+      28.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      289,
+      212,
+      57,
+      111
+     ],
+     "offset_px": [
+      514.0,
+      378.5
+     ],
+     "size_px": [
+      28.5,
+      55.5
+     ]
+    },
+    {
+     "value": 0.2,
+     "anchor_px_in_sprite": [
+      25.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      92,
+      212,
+      52,
+      112
+     ],
+     "offset_px": [
+      516.5,
+      378.5
+     ],
+     "size_px": [
+      26.0,
+      56.0
+     ]
+    },
+    {
+     "value": 0.23333,
+     "anchor_px_in_sprite": [
+      23.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1787,
+      2,
+      47,
+      113
+     ],
+     "offset_px": [
+      519.0,
+      378.5
+     ],
+     "size_px": [
+      23.5,
+      56.5
+     ]
+    },
+    {
+     "value": 0.26667,
+     "anchor_px_in_sprite": [
+      20.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1697,
+      2,
+      43,
+      114
+     ],
+     "offset_px": [
+      521.5,
+      378.5
+     ],
+     "size_px": [
+      21.5,
+      57.0
+     ]
+    },
+    {
+     "value": 0.3,
+     "anchor_px_in_sprite": [
+      18.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1617,
+      2,
+      38,
+      115
+     ],
+     "offset_px": [
+      524.0,
+      378.5
+     ],
+     "size_px": [
+      19.0,
+      57.5
+     ]
+    },
+    {
+     "value": 0.33333,
+     "anchor_px_in_sprite": [
+      15.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1280,
+      2,
+      33,
+      116
+     ],
+     "offset_px": [
+      526.5,
+      378.5
+     ],
+     "size_px": [
+      16.5,
+      58.0
+     ]
+    },
+    {
+     "value": 0.36667,
+     "anchor_px_in_sprite": [
+      13.0,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1315,
+      2,
+      29,
+      116
+     ],
+     "offset_px": [
+      529.0,
+      379.0
+     ],
+     "size_px": [
+      14.5,
+      58.0
+     ]
+    },
+    {
+     "value": 0.4,
+     "anchor_px_in_sprite": [
+      10.0,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1346,
+      2,
+      23,
+      116
+     ],
+     "offset_px": [
+      532.0,
+      379.0
+     ],
+     "size_px": [
+      11.5,
+      58.0
+     ]
+    },
+    {
+     "value": 0.43333,
+     "anchor_px_in_sprite": [
+      7.5,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1371,
+      2,
+      18,
+      116
+     ],
+     "offset_px": [
+      534.5,
+      379.0
+     ],
+     "size_px": [
+      9.0,
+      58.0
+     ]
+    },
+    {
+     "value": 0.46667,
+     "anchor_px_in_sprite": [
+      4.5,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1125,
+      2,
+      13,
+      117
+     ],
+     "offset_px": [
+      537.5,
+      379.0
+     ],
+     "size_px": [
+      6.5,
+      58.5
+     ]
+    },
+    {
+     "value": 0.5,
+     "anchor_px_in_sprite": [
+      2.0,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1140,
+      2,
+      8,
+      117
+     ],
+     "offset_px": [
+      540.0,
+      379.0
+     ],
+     "size_px": [
+      4.0,
+      58.5
+     ]
+    },
+    {
+     "value": 0.53333,
+     "anchor_px_in_sprite": [
+      2.0,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1150,
+      2,
+      13,
+      117
+     ],
+     "offset_px": [
+      540.0,
+      379.0
+     ],
+     "size_px": [
+      6.5,
+      58.5
+     ]
+    },
+    {
+     "value": 0.56667,
+     "anchor_px_in_sprite": [
+      1.5,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1391,
+      2,
+      18,
+      116
+     ],
+     "offset_px": [
+      540.5,
+      379.0
+     ],
+     "size_px": [
+      9.0,
+      58.0
+     ]
+    },
+    {
+     "value": 0.6,
+     "anchor_px_in_sprite": [
+      1.5,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1411,
+      2,
+      23,
+      116
+     ],
+     "offset_px": [
+      540.5,
+      379.0
+     ],
+     "size_px": [
+      11.5,
+      58.0
+     ]
+    },
+    {
+     "value": 0.63333,
+     "anchor_px_in_sprite": [
+      1.5,
+      37.031
+     ],
+     "page": "parts",
+     "rect": [
+      1436,
+      2,
+      29,
+      116
+     ],
+     "offset_px": [
+      540.5,
+      379.0
+     ],
+     "size_px": [
+      14.5,
+      58.0
+     ]
+    },
+    {
+     "value": 0.66667,
+     "anchor_px_in_sprite": [
+      1.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1467,
+      2,
+      33,
+      116
+     ],
+     "offset_px": [
+      541.0,
+      378.5
+     ],
+     "size_px": [
+      16.5,
+      58.0
+     ]
+    },
+    {
+     "value": 0.7,
+     "anchor_px_in_sprite": [
+      1.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1657,
+      2,
+      38,
+      115
+     ],
+     "offset_px": [
+      541.0,
+      378.5
+     ],
+     "size_px": [
+      19.0,
+      57.5
+     ]
+    },
+    {
+     "value": 0.73333,
+     "anchor_px_in_sprite": [
+      1.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1742,
+      2,
+      43,
+      114
+     ],
+     "offset_px": [
+      541.0,
+      378.5
+     ],
+     "size_px": [
+      21.5,
+      57.0
+     ]
+    },
+    {
+     "value": 0.76667,
+     "anchor_px_in_sprite": [
+      0.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      1836,
+      2,
+      47,
+      113
+     ],
+     "offset_px": [
+      541.5,
+      378.5
+     ],
+     "size_px": [
+      23.5,
+      56.5
+     ]
+    },
+    {
+     "value": 0.8,
+     "anchor_px_in_sprite": [
+      0.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      146,
+      212,
+      52,
+      112
+     ],
+     "offset_px": [
+      541.5,
+      378.5
+     ],
+     "size_px": [
+      26.0,
+      56.0
+     ]
+    },
+    {
+     "value": 0.83333,
+     "anchor_px_in_sprite": [
+      0.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      348,
+      212,
+      57,
+      111
+     ],
+     "offset_px": [
+      541.5,
+      378.5
+     ],
+     "size_px": [
+      28.5,
+      55.5
+     ]
+    },
+    {
+     "value": 0.86667,
+     "anchor_px_in_sprite": [
+      0.5,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      471,
+      212,
+      62,
+      110
+     ],
+     "offset_px": [
+      541.5,
+      378.5
+     ],
+     "size_px": [
+      31.0,
+      55.0
+     ]
+    },
+    {
+     "value": 0.9,
+     "anchor_px_in_sprite": [
+      0.0,
+      37.531
+     ],
+     "page": "parts",
+     "rect": [
+      602,
+      212,
+      65,
+      108
+     ],
+     "offset_px": [
+      542.0,
+      378.5
+     ],
+     "size_px": [
+      32.5,
+      54.0
+     ]
+    },
+    {
+     "value": 0.93333,
+     "anchor_px_in_sprite": [
+      0.0,
+      38.031
+     ],
+     "page": "parts",
+     "rect": [
+      741,
+      212,
+      70,
+      107
+     ],
+     "offset_px": [
+      542.0,
+      378.0
+     ],
+     "size_px": [
+      35.0,
+      53.5
+     ]
+    },
+    {
+     "value": 0.96667,
+     "anchor_px_in_sprite": [
+      0.0,
+      38.031
+     ],
+     "page": "parts",
+     "rect": [
+      889,
+      212,
+      74,
+      106
+     ],
+     "offset_px": [
+      542.0,
+      378.0
+     ],
+     "size_px": [
+      37.0,
+      53.0
+     ]
+    },
+    {
+     "value": 1.0,
+     "anchor_px_in_sprite": [
+      -0.5,
+      38.031
+     ],
+     "page": "parts",
+     "rect": [
+      1044,
+      212,
+      77,
+      104
+     ],
+     "offset_px": [
+      542.5,
+      378.0
+     ],
+     "size_px": [
+      38.5,
+      52.0
+     ]
+    }
+   ]
+  }
+ },
+ "frame_step_deg": 5,
+ "textures": {
+  "drum_face": {
+   "page": "parts",
+   "rect": [
+    1003,
+    2,
+    120,
+    120
+   ],
+   "tiles_per_texel": 0.0058067,
+   "centre_texel": [
+    60.0,
+    60.0
+   ],
+   "radius_tiles": 0.335
+  },
+  "brake_face": {
+   "page": "parts",
+   "rect": [
+    830,
+    326,
+    86,
+    86
+   ],
+   "tiles_per_texel": 0.0058047,
+   "centre_texel": [
+    43.0,
+    43.0
+   ],
+   "radius_tiles": 0.24
+  },
+  "sheave_spokes": {
+   "page": "parts",
+   "rect": [
+    789,
+    2,
+    148,
+    148
+   ],
+   "tiles_per_texel": 0.0058324,
+   "centre_texel": [
+    74.0,
+    74.0
+   ],
+   "radius_tiles": 0.415
+  },
+  "bankgate": {
+   "page": "parts",
+   "rect": [
+    182,
+    427,
+    105,
+    78
+   ],
+   "tiles_per_texel": 0.0058426
+  },
+  "tub_door": {
+   "page": "parts",
+   "rect": [
+    1391,
+    427,
+    54,
+    42
+   ],
+   "tiles_per_texel": 0.0058469
+  }
+ },
+ "texture_instances": {
+  "drum_face0": {
+   "texture": "drum_face",
+   "centre_tiles": [
+    0.5,
+    2.0149999999999992,
+    0.55
+   ],
+   "angle": "drumA",
+   "gain": [
+    0.042,
+    0.041,
+    0.038
+   ],
+   "insitu_pixels": 1480,
+   "axle": [
+    0,
+    1,
+    0
+   ],
+   "centre_px": [
+    421.1,
+    475.033
+   ],
+   "radius_tiles": 0.335
+  },
+  "drum_face1": {
+   "texture": "drum_face",
+   "centre_tiles": [
+    0.5,
+    2.37,
+    0.55
+   ],
+   "angle": "drumA",
+   "gain": [
+    0.047,
+    0.047,
+    0.044
+   ],
+   "insitu_pixels": 1501,
+   "axle": [
+    0,
+    1,
+    0
+   ],
+   "centre_px": [
+    399.8,
+    485.683
+   ],
+   "radius_tiles": 0.335
+  },
+  "drum_face2": {
+   "texture": "drum_face",
+   "centre_tiles": [
+    0.5,
+    2.7250000000000005,
+    0.55
+   ],
+   "angle": "drumA",
+   "gain": [
+    0.268,
+    0.26,
+    0.233
+   ],
+   "insitu_pixels": 1483,
+   "axle": [
+    0,
+    1,
+    0
+   ],
+   "centre_px": [
+    378.5,
+    496.333
+   ],
+   "radius_tiles": 0.335
+  },
+  "brake_face": {
+   "texture": "brake_face",
+   "centre_tiles": [
+    0.5,
+    2.842,
+    0.55
+   ],
+   "angle": "drumA",
+   "gain": [
+    0.64,
+    0.636,
+    0.615
+   ],
+   "insitu_pixels": 427,
+   "axle": [
+    0,
+    1,
+    0
+   ],
+   "centre_px": [
+    371.48,
+    499.843
+   ],
+   "radius_tiles": 0.24
+  },
+  "sheave1_spokes": {
+   "texture": "sheave_spokes",
+   "centre_tiles": [
+    1.4499999999999995,
+    2.1119999999999997,
+    4.45
+   ],
+   "also_at_y": [
+    2.0879999999999996
+   ],
+   "also_gain": [
+    0.444,
+    0.448,
+    0.452
+   ],
+   "angle": "sheave1A",
+   "gain": [
+    0.74,
+    0.747,
+    0.754
+   ],
+   "insitu_pixels": 2003,
+   "axle": [
+    0,
+    1,
+    0
+   ],
+   "centre_px": [
+    472.28,
+    219.853
+   ],
+   "radius_tiles": 0.415
+  },
+  "sheave2_spokes": {
+   "texture": "sheave_spokes",
+   "centre_tiles": [
+    1.4499999999999995,
+    2.6120000000000005,
+    4.45
+   ],
+   "also_at_y": [
+    2.5880000000000005
+   ],
+   "also_gain": [
+    0.442,
+    0.446,
+    0.447
+   ],
+   "angle": "sheave2A",
+   "gain": [
+    0.737,
+    0.743,
+    0.745
+   ],
+   "insitu_pixels": 2006,
+   "axle": [
+    0,
+    1,
+    0
+   ],
+   "centre_px": [
+    442.28,
+    234.853
+   ],
+   "radius_tiles": 0.415
+  },
+  "bankgate_flat": {
+   "texture": "bankgate",
+   "alternative_to": "bankgate",
+   "note": "not used by the recipe: the frames of frameset bankgate show the depth of the bars, this flat face does not",
+   "thickness": 0.03,
+   "thickness_note": "draw the texture twice, displaced by -thickness/2 and +thickness/2 along the leaf normal (cos a, -sin a, 0)",
+   "hinge_tiles": [
+    2.3,
+    1.7999999999999998,
+    2
+   ],
+   "hinge_texel": [
+    -3.058,
+    90.347
+   ],
+   "gain_by_open": [
+    [
+     0,
+     [
+      0.588,
+      0.588,
+      0.53
+     ]
+    ],
+    [
+     0.25,
+     [
+      0.604,
+      0.606,
+      0.547
+     ]
+    ],
+    [
+     0.5,
+     [
+      0.578,
+      0.593,
+      0.568
+     ]
+    ],
+    [
+     0.75,
+     [
+      0.611,
+      0.614,
+      0.559
+     ]
+    ],
+    [
+     1.0,
+     [
+      0.613,
+      0.617,
+      0.553
+     ]
+    ]
+   ]
+  },
+  "tub_door": {
+   "texture": "tub_door",
+   "hinge_texel": [
+    27.0,
+    1.331
+   ],
+   "gain_by_world_angle": [
+    [
+     0.0,
+     [
+      0.605,
+      0.631,
+      0.676
+     ]
+    ],
+    [
+     0.3,
+     [
+      0.694,
+      0.718,
+      0.761
+     ]
+    ],
+    [
+     0.6,
+     [
+      0.75,
+      0.774,
+      0.82
+     ]
+    ],
+    [
+     0.9,
+     [
+      0.8,
+      0.823,
+      0.869
+     ]
+    ]
+   ]
+  }
+ },
+ "coupling": {
+  "period": 1.047198,
+  "angle": "motorA",
+  "offset_px": [
+   427.5,
+   460.0
+  ],
+  "frames": [
+   {
+    "angle": 0.0,
+    "rect": [
+     1501,
+     427,
+     30,
+     32
+    ]
+   },
+   {
+    "angle": 0.174533,
+    "rect": [
+     1533,
+     427,
+     30,
+     32
+    ]
+   },
+   {
+    "angle": 0.349066,
+    "rect": [
+     1565,
+     427,
+     30,
+     32
+    ]
+   },
+   {
+    "angle": 0.523599,
+    "rect": [
+     1597,
+     427,
+     30,
+     32
+    ]
+   },
+   {
+    "angle": 0.698132,
+    "rect": [
+     1629,
+     427,
+     30,
+     32
+    ]
+   },
+   {
+    "angle": 0.872665,
+    "rect": [
+     1661,
+     427,
+     30,
+     32
+    ]
+   }
+  ],
+  "blurred": {
+   "rect": [
+    1693,
+    427,
+    30,
+    32
+   ]
+  },
+  "page": "parts"
+ },
+ "fronts": {
+  "bank": {
+   "footprint_px": [
+    [
+     508.58,
+     404.515
+    ],
+    [
+     527.06,
+     395.275
+    ],
+    [
+     562.134,
+     396.219
+    ],
+    [
+     563.199,
+     396.284
+    ],
+    [
+     564.277,
+     396.399
+    ],
+    [
+     565.365,
+     396.565
+    ],
+    [
+     566.463,
+     396.78
+    ],
+    [
+     567.571,
+     397.045
+    ],
+    [
+     568.685,
+     397.359
+    ],
+    [
+     569.805,
+     397.721
+    ],
+    [
+     570.93,
+     398.133
+    ],
+    [
+     598.199,
+     448.526
+    ],
+    [
+     598.603,
+     449.279
+    ],
+    [
+     598.155,
+     449.745
+    ],
+    [
+     597.917,
+     449.95
+    ],
+    [
+     597.427,
+     450.353
+    ],
+    [
+     597.168,
+     450.524
+    ],
+    [
+     596.639,
+     450.858
+    ],
+    [
+     578.519,
+     459.918
+    ],
+    [
+     578.242,
+     460.055
+    ],
+    [
+     577.678,
+     460.321
+    ],
+    [
+     577.385,
+     460.423
+    ],
+    [
+     576.788,
+     460.618
+    ],
+    [
+     576.48,
+     460.685
+    ],
+    [
+     575.854,
+     460.807
+    ],
+    [
+     575.534,
+     460.837
+    ],
+    [
+     574.882,
+     460.887
+    ],
+    [
+     574.55,
+     460.882
+    ],
+    [
+     573.877,
+     460.859
+    ],
+    [
+     573.536,
+     460.817
+    ],
+    [
+     572.846,
+     460.721
+    ],
+    [
+     572.497,
+     460.644
+    ],
+    [
+     571.793,
+     460.476
+    ],
+    [
+     571.441,
+     460.363
+    ],
+    [
+     570.726,
+     460.123
+    ],
+    [
+     570.371,
+     459.975
+    ],
+    [
+     569.652,
+     459.666
+    ],
+    [
+     569.295,
+     459.484
+    ],
+    [
+     568.576,
+     459.106
+    ],
+    [
+     508.58,
+     426.524
+    ]
+   ],
+   "bbox_px": [
+    506.5,
+    393.0,
+    601.0,
+    463.0
+   ],
+   "page": "fronts",
+   "rect": [
+    1230,
+    2,
+    182,
+    134
+   ],
+   "offset_px": [
+    508.0,
+    394.5
+   ],
+   "size_px": [
+    91.0,
+    67.0
+   ]
+  },
+  "bankgate": {
+   "footprint_px": [
+    [
+     502.033,
+     394.596
+    ],
+    [
+     525.975,
+     380.024
+    ],
+    [
+     539.636,
+     377.642
+    ],
+    [
+     544.364,
+     377.642
+    ],
+    [
+     558.025,
+     380.024
+    ],
+    [
+     581.967,
+     394.596
+    ],
+    [
+     581.967,
+     428.104
+    ],
+    [
+     578.275,
+     430.024
+    ],
+    [
+     574.217,
+     431.749
+    ],
+    [
+     569.833,
+     433.261
+    ],
+    [
+     565.167,
+     434.545
+    ],
+    [
+     560.266,
+     435.589
+    ],
+    [
+     555.181,
+     436.38
+    ],
+    [
+     549.962,
+     436.913
+    ],
+    [
+     544.663,
+     437.18
+    ],
+    [
+     539.337,
+     437.18
+    ],
+    [
+     534.038,
+     436.913
+    ],
+    [
+     528.819,
+     436.38
+    ],
+    [
+     523.734,
+     435.589
+    ],
+    [
+     518.833,
+     434.545
+    ],
+    [
+     514.167,
+     433.261
+    ],
+    [
+     509.783,
+     431.749
+    ],
+    [
+     505.724,
+     430.024
+    ],
+    [
+     502.033,
+     428.104
+    ]
+   ],
+   "bbox_px": [
+    500.0,
+    375.5,
+    584.0,
+    439.5
+   ],
+   "page": "fronts",
+   "rect": [
+    1539,
+    2,
+    162,
+    122
+   ],
+   "offset_px": [
+    501.5,
+    377.0
+   ],
+   "size_px": [
+    81.0,
+    61.0
+   ]
+  },
+  "belt": {
+   "footprint_px": [
+    [
+     569.6,
+     576.884
+    ],
+    [
+     591.8,
+     562.149
+    ],
+    [
+     612.2,
+     551.948
+    ],
+    [
+     637.4,
+     558.807
+    ],
+    [
+     642.8,
+     572.714
+    ],
+    [
+     642.8,
+     590.644
+    ],
+    [
+     611.6,
+     606.245
+    ],
+    [
+     569.6,
+     594.814
+    ]
+   ],
+   "bbox_px": [
+    567.5,
+    549.5,
+    645.0,
+    608.5
+   ],
+   "page": "fronts",
+   "rect": [
+    2,
+    772,
+    127,
+    100
+   ],
+   "offset_px": [
+    580.0,
+    551.5
+   ],
+   "size_px": [
+    63.5,
+    50.0
+   ]
+  },
+  "brake_disc": {
+   "footprint_px": [
+    [
+     354.74,
+     493.634
+    ],
+    [
+     354.865,
+     491.365
+    ],
+    [
+     355.237,
+     489.26
+    ],
+    [
+     355.85,
+     487.355
+    ],
+    [
+     356.693,
+     485.682
+    ],
+    [
+     357.753,
+     484.269
+    ],
+    [
+     359.01,
+     483.142
+    ],
+    [
+     360.445,
+     482.319
+    ],
+    [
+     365.245,
+     479.919
+    ],
+    [
+     366.83,
+     479.414
+    ],
+    [
+     368.541,
+     479.236
+    ],
+    [
+     370.346,
+     479.389
+    ],
+    [
+     372.217,
+     479.868
+    ],
+    [
+     374.12,
+     480.666
+    ],
+    [
+     376.023,
+     481.771
+    ],
+    [
+     377.894,
+     483.162
+    ],
+    [
+     379.7,
+     484.815
+    ],
+    [
+     381.41,
+     486.704
+    ],
+    [
+     382.995,
+     488.795
+    ],
+    [
+     384.43,
+     491.051
+    ],
+    [
+     385.687,
+     493.437
+    ],
+    [
+     386.747,
+     495.909
+    ],
+    [
+     387.59,
+     498.425
+    ],
+    [
+     388.203,
+     500.943
+    ],
+    [
+     388.575,
+     503.421
+    ],
+    [
+     388.7,
+     505.813
+    ],
+    [
+     388.575,
+     508.082
+    ],
+    [
+     388.203,
+     510.187
+    ],
+    [
+     387.59,
+     512.092
+    ],
+    [
+     386.747,
+     513.765
+    ],
+    [
+     385.687,
+     515.178
+    ],
+    [
+     384.43,
+     516.305
+    ],
+    [
+     382.995,
+     517.128
+    ],
+    [
+     378.195,
+     519.528
+    ],
+    [
+     376.61,
+     520.033
+    ],
+    [
+     374.899,
+     520.211
+    ],
+    [
+     373.094,
+     520.058
+    ],
+    [
+     371.223,
+     519.579
+    ],
+    [
+     369.32,
+     518.78
+    ],
+    [
+     367.417,
+     517.676
+    ],
+    [
+     365.546,
+     516.285
+    ],
+    [
+     363.74,
+     514.631
+    ],
+    [
+     362.03,
+     512.743
+    ],
+    [
+     360.445,
+     510.652
+    ],
+    [
+     359.01,
+     508.396
+    ],
+    [
+     357.753,
+     506.01
+    ],
+    [
+     356.693,
+     503.538
+    ],
+    [
+     355.85,
+     501.022
+    ],
+    [
+     355.237,
+     498.503
+    ],
+    [
+     354.865,
+     496.026
+    ]
+   ],
+   "bbox_px": [
+    352.5,
+    477.0,
+    391.0,
+    522.5
+   ],
+   "page": "fronts",
+   "rect": [
+    307,
+    772,
+    71,
+    85
+   ],
+   "offset_px": [
+    354.0,
+    478.5
+   ],
+   "size_px": [
+    35.5,
+    42.5
+   ]
+  },
+  "cage": {
+   "footprint_px": [
+    [
+     460.64,
+     332.845
+    ],
+    [
+     497.18,
+     314.575
+    ],
+    [
+     536.09,
+     334.03
+    ],
+    [
+     536.09,
+     652.513
+    ],
+    [
+     499.55,
+     670.783
+    ],
+    [
+     460.64,
+     651.327
+    ]
+   ],
+   "bbox_px": [
+    458.5,
+    312.5,
+    538.5,
+    673.0
+   ],
+   "page": "fronts",
+   "rect": [
+    22,
+    2,
+    154,
+    648
+   ],
+   "offset_px": [
+    460.0,
+    314.0
+   ],
+   "size_px": [
+    77.0,
+    324.0
+   ]
+  },
+  "counter": {
+   "footprint_px": [
+    [
+     452.75,
+     403.798
+    ],
+    [
+     459.29,
+     400.529
+    ],
+    [
+     469.19,
+     397.378
+    ],
+    [
+     485.45,
+     405.509
+    ],
+    [
+     485.45,
+     700.476
+    ],
+    [
+     470.81,
+     707.796
+    ],
+    [
+     452.75,
+     698.766
+    ]
+   ],
+   "bbox_px": [
+    450.5,
+    395.0,
+    487.5,
+    710.0
+   ],
+   "page": "fronts",
+   "rect": [
+    539,
+    2,
+    68,
+    482
+   ],
+   "offset_px": [
+    452.0,
+    397.0
+   ],
+   "size_px": [
+    34.0,
+    241.0
+   ]
+  },
+  "coupling": {
+   "footprint_px": [
+    [
+     429.41,
+     466.558
+    ],
+    [
+     429.447,
+     465.887
+    ],
+    [
+     429.557,
+     465.262
+    ],
+    [
+     429.739,
+     464.698
+    ],
+    [
+     429.989,
+     464.202
+    ],
+    [
+     430.303,
+     463.784
+    ],
+    [
+     430.675,
+     463.45
+    ],
+    [
+     431.1,
+     463.206
+    ],
+    [
+     433.74,
+     461.886
+    ],
+    [
+     434.21,
+     461.736
+    ],
+    [
+     434.717,
+     461.683
+    ],
+    [
+     435.252,
+     461.729
+    ],
+    [
+     435.806,
+     461.871
+    ],
+    [
+     436.37,
+     462.108
+    ],
+    [
+     436.934,
+     462.435
+    ],
+    [
+     437.488,
+     462.847
+    ],
+    [
+     438.023,
+     463.337
+    ],
+    [
+     438.53,
+     463.897
+    ],
+    [
+     439.0,
+     464.516
+    ],
+    [
+     439.425,
+     465.185
+    ],
+    [
+     439.798,
+     465.891
+    ],
+    [
+     440.111,
+     466.623
+    ],
+    [
+     440.361,
+     467.37
+    ],
+    [
+     440.543,
+     468.115
+    ],
+    [
+     440.653,
+     468.849
+    ],
+    [
+     440.69,
+     469.558
+    ],
+    [
+     440.653,
+     470.231
+    ],
+    [
+     440.543,
+     470.854
+    ],
+    [
+     440.361,
+     471.418
+    ],
+    [
+     440.111,
+     471.914
+    ],
+    [
+     439.798,
+     472.333
+    ],
+    [
+     439.425,
+     472.667
+    ],
+    [
+     439.0,
+     472.911
+    ],
+    [
+     436.36,
+     474.231
+    ],
+    [
+     435.89,
+     474.38
+    ],
+    [
+     435.383,
+     474.433
+    ],
+    [
+     434.848,
+     474.388
+    ],
+    [
+     434.294,
+     474.246
+    ],
+    [
+     433.73,
+     474.01
+    ],
+    [
+     433.166,
+     473.682
+    ],
+    [
+     432.612,
+     473.27
+    ],
+    [
+     432.077,
+     472.78
+    ],
+    [
+     431.57,
+     472.221
+    ],
+    [
+     431.1,
+     471.601
+    ],
+    [
+     430.675,
+     470.933
+    ],
+    [
+     430.303,
+     470.226
+    ],
+    [
+     429.989,
+     469.493
+    ],
+    [
+     429.739,
+     468.748
+    ],
+    [
+     429.557,
+     468.002
+    ],
+    [
+     429.447,
+     467.267
+    ]
+   ],
+   "bbox_px": [
+    427.0,
+    459.5,
+    443.0,
+    476.5
+   ],
+   "page": "fronts",
+   "rect": [
+    644,
+    772,
+    26,
+    28
+   ],
+   "offset_px": [
+    428.5,
+    461.0
+   ],
+   "size_px": [
+    13.0,
+    14.0
+   ]
+  },
+  "cradle": {
+   "footprint_px": [
+    [
+     524.08,
+     437.096
+    ],
+    [
+     524.097,
+     435.928
+    ],
+    [
+     524.148,
+     434.778
+    ],
+    [
+     524.23,
+     433.647
+    ],
+    [
+     524.344,
+     432.535
+    ],
+    [
+     524.49,
+     431.445
+    ],
+    [
+     524.668,
+     430.377
+    ],
+    [
+     524.879,
+     429.334
+    ],
+    [
+     525.12,
+     428.315
+    ],
+    [
+     525.391,
+     427.322
+    ],
+    [
+     525.694,
+     426.357
+    ],
+    [
+     526.028,
+     425.42
+    ],
+    [
+     526.391,
+     424.512
+    ],
+    [
+     526.784,
+     423.635
+    ],
+    [
+     527.207,
+     422.789
+    ],
+    [
+     527.658,
+     421.975
+    ],
+    [
+     528.136,
+     421.195
+    ],
+    [
+     528.644,
+     420.449
+    ],
+    [
+     529.178,
+     419.737
+    ],
+    [
+     529.738,
+     419.061
+    ],
+    [
+     530.324,
+     418.422
+    ],
+    [
+     530.936,
+     417.82
+    ],
+    [
+     531.572,
+     417.256
+    ],
+    [
+     533.756,
+     416.015
+    ],
+    [
+     534.479,
+     415.612
+    ],
+    [
+     558.659,
+     403.522
+    ],
+    [
+     559.402,
+     403.159
+    ],
+    [
+     560.164,
+     402.837
+    ],
+    [
+     578.65,
+     438.11
+    ],
+    [
+     578.961,
+     438.726
+    ],
+    [
+     579.191,
+     439.369
+    ],
+    [
+     579.332,
+     440.012
+    ],
+    [
+     579.38,
+     440.63
+    ],
+    [
+     579.332,
+     441.202
+    ],
+    [
+     579.191,
+     441.703
+    ],
+    [
+     578.961,
+     442.115
+    ],
+    [
+     578.65,
+     442.423
+    ],
+    [
+     576.77,
+     443.955
+    ],
+    [
+     552.59,
+     456.045
+    ],
+    [
+     524.33,
+     441.915
+    ],
+    [
+     524.219,
+     440.69
+    ],
+    [
+     524.14,
+     439.478
+    ],
+    [
+     524.094,
+     438.279
+    ]
+   ],
+   "bbox_px": [
+    522.0,
+    400.5,
+    581.5,
+    458.5
+   ],
+   "page": "fronts",
+   "rect": [
+    1825,
+    2,
+    113,
+    106
+   ],
+   "offset_px": [
+    523.5,
+    403.5
+   ],
+   "size_px": [
+    56.5,
+    53.0
+   ]
+  },
+  "cylinder": {
+   "footprint_px": [
+    [
+     535.231,
+     445.658
+    ],
+    [
+     536.924,
+     429.4
+    ],
+    [
+     537.019,
+     428.529
+    ],
+    [
+     537.139,
+     427.672
+    ],
+    [
+     537.285,
+     426.832
+    ],
+    [
+     537.457,
+     426.009
+    ],
+    [
+     537.653,
+     425.205
+    ],
+    [
+     537.875,
+     424.42
+    ],
+    [
+     538.12,
+     423.656
+    ],
+    [
+     538.391,
+     422.912
+    ],
+    [
+     538.686,
+     422.191
+    ],
+    [
+     539.004,
+     421.493
+    ],
+    [
+     539.345,
+     420.818
+    ],
+    [
+     539.709,
+     420.168
+    ],
+    [
+     540.096,
+     419.543
+    ],
+    [
+     540.505,
+     418.945
+    ],
+    [
+     540.936,
+     418.373
+    ],
+    [
+     541.388,
+     417.829
+    ],
+    [
+     541.861,
+     417.313
+    ],
+    [
+     548.04,
+     414.224
+    ],
+    [
+     553.02,
+     416.644
+    ],
+    [
+     556.322,
+     446.249
+    ],
+    [
+     557.162,
+     474.258
+    ],
+    [
+     556.87,
+     479.029
+    ],
+    [
+     556.869,
+     479.032
+    ],
+    [
+     556.863,
+     479.058
+    ],
+    [
+     556.855,
+     479.091
+    ],
+    [
+     556.837,
+     479.162
+    ],
+    [
+     556.821,
+     479.22
+    ],
+    [
+     556.812,
+     479.252
+    ],
+    [
+     556.803,
+     479.284
+    ],
+    [
+     556.792,
+     479.32
+    ],
+    [
+     556.781,
+     479.356
+    ],
+    [
+     556.769,
+     479.392
+    ],
+    [
+     556.757,
+     479.431
+    ],
+    [
+     556.744,
+     479.47
+    ],
+    [
+     556.73,
+     479.51
+    ],
+    [
+     556.716,
+     479.551
+    ],
+    [
+     556.7,
+     479.592
+    ],
+    [
+     556.684,
+     479.635
+    ],
+    [
+     556.668,
+     479.678
+    ],
+    [
+     556.65,
+     479.721
+    ],
+    [
+     556.631,
+     479.764
+    ],
+    [
+     548.052,
+     484.054
+    ],
+    [
+     540.763,
+     483.173
+    ],
+    [
+     540.501,
+     483.14
+    ],
+    [
+     540.23,
+     483.037
+    ],
+    [
+     539.958,
+     482.868
+    ],
+    [
+     539.697,
+     482.641
+    ],
+    [
+     539.457,
+     482.363
+    ],
+    [
+     539.245,
+     482.046
+    ],
+    [
+     539.072,
+     481.7
+    ],
+    [
+     538.944,
+     481.341
+    ],
+    [
+     538.865,
+     480.982
+    ]
+   ],
+   "bbox_px": [
+    533.0,
+    412.0,
+    559.5,
+    486.5
+   ],
+   "page": "fronts",
+   "rect": [
+    1181,
+    2,
+    47,
+    143
+   ],
+   "offset_px": [
+    534.5,
+    413.5
+   ],
+   "size_px": [
+    23.5,
+    71.5
+   ]
+  },
+  "drum": {
+   "footprint_px": [
+    [
+     357.32,
+     486.584
+    ],
+    [
+     357.494,
+     483.419
+    ],
+    [
+     358.013,
+     480.483
+    ],
+    [
+     358.868,
+     477.825
+    ],
+    [
+     360.045,
+     475.49
+    ],
+    [
+     361.523,
+     473.52
+    ],
+    [
+     363.277,
+     471.947
+    ],
+    [
+     365.278,
+     470.799
+    ],
+    [
+     411.646,
+     447.615
+    ],
+    [
+     413.858,
+     446.911
+    ],
+    [
+     416.244,
+     446.663
+    ],
+    [
+     418.764,
+     446.875
+    ],
+    [
+     421.373,
+     447.544
+    ],
+    [
+     424.028,
+     448.658
+    ],
+    [
+     426.683,
+     450.199
+    ],
+    [
+     429.293,
+     452.139
+    ],
+    [
+     431.812,
+     454.447
+    ],
+    [
+     434.198,
+     457.08
+    ],
+    [
+     436.41,
+     459.997
+    ],
+    [
+     438.411,
+     463.146
+    ],
+    [
+     440.165,
+     466.473
+    ],
+    [
+     441.643,
+     469.921
+    ],
+    [
+     442.82,
+     473.432
+    ],
+    [
+     443.675,
+     476.945
+    ],
+    [
+     444.194,
+     480.401
+    ],
+    [
+     444.368,
+     483.74
+    ],
+    [
+     444.194,
+     486.904
+    ],
+    [
+     443.675,
+     489.841
+    ],
+    [
+     442.82,
+     492.498
+    ],
+    [
+     441.643,
+     494.832
+    ],
+    [
+     440.165,
+     496.803
+    ],
+    [
+     438.411,
+     498.375
+    ],
+    [
+     436.41,
+     499.524
+    ],
+    [
+     390.042,
+     522.708
+    ],
+    [
+     387.83,
+     523.412
+    ],
+    [
+     385.444,
+     523.66
+    ],
+    [
+     382.925,
+     523.448
+    ],
+    [
+     380.315,
+     522.779
+    ],
+    [
+     377.66,
+     521.664
+    ],
+    [
+     375.005,
+     520.124
+    ],
+    [
+     372.396,
+     518.183
+    ],
+    [
+     369.876,
+     515.876
+    ],
+    [
+     367.49,
+     513.242
+    ],
+    [
+     365.278,
+     510.326
+    ],
+    [
+     363.277,
+     507.177
+    ],
+    [
+     361.523,
+     503.85
+    ],
+    [
+     360.045,
+     500.401
+    ],
+    [
+     358.868,
+     496.89
+    ],
+    [
+     358.013,
+     493.377
+    ],
+    [
+     357.494,
+     489.922
+    ]
+   ],
+   "bbox_px": [
+    355.0,
+    444.5,
+    446.5,
+    526.0
+   ],
+   "page": "fronts",
+   "rect": [
+    1002,
+    2,
+    177,
+    157
+   ],
+   "offset_px": [
+    356.5,
+    446.0
+   ],
+   "size_px": [
+    88.5,
+    78.5
+   ]
+  },
+  "gate": {
+   "footprint_px": [
+    [
+     568.7,
+     544.939
+    ],
+    [
+     621.74,
+     518.419
+    ],
+    [
+     652.76,
+     511.616
+    ],
+    [
+     653.02,
+     511.615
+    ],
+    [
+     653.3,
+     511.709
+    ],
+    [
+     653.58,
+     511.894
+    ],
+    [
+     653.84,
+     512.157
+    ],
+    [
+     654.063,
+     512.479
+    ],
+    [
+     654.236,
+     512.838
+    ],
+    [
+     654.343,
+     513.211
+    ],
+    [
+     654.38,
+     513.572
+    ],
+    [
+     654.343,
+     513.896
+    ],
+    [
+     654.236,
+     514.161
+    ],
+    [
+     640.1,
+     530.024
+    ],
+    [
+     587.06,
+     556.544
+    ],
+    [
+     568.7,
+     547.365
+    ]
+   ],
+   "bbox_px": [
+    566.5,
+    509.5,
+    656.5,
+    559.0
+   ],
+   "page": "fronts",
+   "rect": [
+    131,
+    772,
+    174,
+    93
+   ],
+   "offset_px": [
+    568.0,
+    511.0
+   ],
+   "size_px": [
+    87.0,
+    46.5
+   ]
+  },
+  "keps_n": {
+   "footprint_px": [
+    [
+     477.65,
+     391.723
+    ],
+    [
+     481.31,
+     389.892
+    ],
+    [
+     503.15,
+     400.812
+    ],
+    [
+     503.15,
+     405.221
+    ],
+    [
+     499.49,
+     407.051
+    ],
+    [
+     477.65,
+     396.132
+    ]
+   ],
+   "bbox_px": [
+    475.5,
+    387.5,
+    505.5,
+    409.5
+   ],
+   "page": "fronts",
+   "rect": [
+    532,
+    772,
+    54,
+    38
+   ],
+   "offset_px": [
+    477.0,
+    389.0
+   ],
+   "size_px": [
+    27.0,
+    19.0
+   ]
+  },
+  "keps_p": {
+   "footprint_px": [
+    [
+     520.85,
+     413.322
+    ],
+    [
+     524.51,
+     411.493
+    ],
+    [
+     546.35,
+     422.413
+    ],
+    [
+     546.35,
+     426.822
+    ],
+    [
+     542.69,
+     428.651
+    ],
+    [
+     520.85,
+     417.731
+    ]
+   ],
+   "bbox_px": [
+    518.5,
+    409.0,
+    548.5,
+    431.0
+   ],
+   "page": "fronts",
+   "rect": [
+    588,
+    772,
+    54,
+    37
+   ],
+   "offset_px": [
+    520.0,
+    411.0
+   ],
+   "size_px": [
+    27.0,
+    18.5
+   ]
+  },
+  "ore_flight": {
+   "footprint_px": [
+    [
+     555.02,
+     421.377
+    ],
+    [
+     578.42,
+     409.677
+    ],
+    [
+     594.5,
+     417.717
+    ],
+    [
+     627.98,
+     457.972
+    ],
+    [
+     627.98,
+     501.769
+    ],
+    [
+     604.58,
+     513.469
+    ],
+    [
+     569.18,
+     486.363
+    ],
+    [
+     555.02,
+     455.695
+    ]
+   ],
+   "bbox_px": [
+    553.0,
+    407.5,
+    630.0,
+    515.5
+   ],
+   "page": "fronts",
+   "rect": [
+    609,
+    2,
+    148,
+    210
+   ],
+   "offset_px": [
+    554.5,
+    409.0
+   ],
+   "size_px": [
+    74.0,
+    105.0
+   ]
+  },
+  "ore_hopper": {
+   "footprint_px": [
+    [
+     527.48,
+     493.273
+    ],
+    [
+     587.0,
+     463.513
+    ],
+    [
+     646.52,
+     493.273
+    ],
+    [
+     605.0,
+     544.125
+    ],
+    [
+     587.0,
+     553.125
+    ],
+    [
+     569.0,
+     544.125
+    ]
+   ],
+   "bbox_px": [
+    525.0,
+    461.5,
+    649.0,
+    555.5
+   ],
+   "page": "fronts",
+   "rect": [
+    759,
+    2,
+    241,
+    182
+   ],
+   "offset_px": [
+    526.5,
+    463.0
+   ],
+   "size_px": [
+    120.5,
+    91.0
+   ]
+  },
+  "ore_spoon": {
+   "footprint_px": [
+    [
+     574.4,
+     539.543
+    ],
+    [
+     591.8,
+     530.843
+    ],
+    [
+     608.45,
+     539.168
+    ],
+    [
+     622.7,
+     553.862
+    ],
+    [
+     622.7,
+     574.071
+    ],
+    [
+     605.3,
+     582.77
+    ],
+    [
+     591.8,
+     568.966
+    ],
+    [
+     574.4,
+     550.346
+    ]
+   ],
+   "bbox_px": [
+    572.0,
+    528.5,
+    625.0,
+    585.0
+   ],
+   "page": "fronts",
+   "rect": [
+    1940,
+    2,
+    100,
+    101
+   ],
+   "offset_px": [
+    573.5,
+    530.0
+   ],
+   "size_px": [
+    50.0,
+    50.5
+   ]
+  },
+  "ram": {
+   "footprint_px": [
+    [
+     431.93,
+     367.089
+    ],
+    [
+     431.983,
+     366.395
+    ],
+    [
+     432.142,
+     365.675
+    ],
+    [
+     432.4,
+     364.955
+    ],
+    [
+     432.747,
+     364.264
+    ],
+    [
+     433.17,
+     363.627
+    ],
+    [
+     433.652,
+     363.07
+    ],
+    [
+     434.175,
+     362.615
+    ],
+    [
+     434.72,
+     362.276
+    ],
+    [
+     435.264,
+     362.07
+    ],
+    [
+     435.788,
+     362.003
+    ],
+    [
+     436.27,
+     362.077
+    ],
+    [
+     474.35,
+     374.575
+    ],
+    [
+     483.62,
+     379.21
+    ],
+    [
+     483.62,
+     389.792
+    ],
+    [
+     474.98,
+     394.112
+    ],
+    [
+     465.71,
+     389.477
+    ],
+    [
+     432.747,
+     369.096
+    ],
+    [
+     432.4,
+     368.752
+    ],
+    [
+     432.142,
+     368.29
+    ],
+    [
+     431.983,
+     367.728
+    ]
+   ],
+   "bbox_px": [
+    429.5,
+    360.0,
+    486.0,
+    396.5
+   ],
+   "page": "fronts",
+   "rect": [
+    380,
+    772,
+    107,
+    66
+   ],
+   "offset_px": [
+    431.0,
+    361.5
+   ],
+   "size_px": [
+    53.5,
+    33.0
+   ]
+  },
+  "rope1a": {
+   "footprint_px": [
+    [
+     395.651,
+     466.026
+    ],
+    [
+     444.194,
+     199.34
+    ],
+    [
+     447.132,
+     193.048
+    ],
+    [
+     447.938,
+     191.478
+    ],
+    [
+     448.847,
+     190.028
+    ],
+    [
+     449.856,
+     188.704
+    ],
+    [
+     450.959,
+     187.511
+    ],
+    [
+     452.152,
+     186.455
+    ],
+    [
+     453.43,
+     185.54
+    ],
+    [
+     454.789,
+     184.769
+    ],
+    [
+     456.169,
+     184.079
+    ],
+    [
+     457.601,
+     183.458
+    ],
+    [
+     459.101,
+     182.986
+    ],
+    [
+     460.663,
+     182.667
+    ],
+    [
+     462.28,
+     182.502
+    ],
+    [
+     463.945,
+     182.493
+    ],
+    [
+     465.651,
+     182.637
+    ],
+    [
+     467.392,
+     182.937
+    ],
+    [
+     469.158,
+     183.389
+    ],
+    [
+     470.944,
+     183.992
+    ],
+    [
+     472.741,
+     184.744
+    ],
+    [
+     474.543,
+     185.641
+    ],
+    [
+     476.341,
+     186.679
+    ],
+    [
+     478.127,
+     187.855
+    ],
+    [
+     479.896,
+     189.162
+    ],
+    [
+     481.637,
+     190.597
+    ],
+    [
+     483.346,
+     192.152
+    ],
+    [
+     485.013,
+     193.821
+    ],
+    [
+     486.632,
+     195.597
+    ],
+    [
+     488.197,
+     197.472
+    ],
+    [
+     489.701,
+     199.44
+    ],
+    [
+     491.137,
+     201.49
+    ],
+    [
+     492.5,
+     203.615
+    ],
+    [
+     493.783,
+     205.805
+    ],
+    [
+     494.981,
+     208.052
+    ],
+    [
+     496.089,
+     210.345
+    ],
+    [
+     497.102,
+     212.677
+    ],
+    [
+     498.017,
+     215.035
+    ],
+    [
+     498.829,
+     217.411
+    ],
+    [
+     499.534,
+     219.793
+    ],
+    [
+     500.13,
+     222.173
+    ],
+    [
+     500.615,
+     224.541
+    ],
+    [
+     500.986,
+     226.886
+    ],
+    [
+     501.243,
+     229.197
+    ],
+    [
+     501.382,
+     231.467
+    ],
+    [
+     501.404,
+     233.685
+    ],
+    [
+     400.597,
+     465.317
+    ],
+    [
+     397.062,
+     467.085
+    ]
+   ],
+   "bbox_px": [
+    393.5,
+    180.0,
+    503.5,
+    469.5
+   ],
+   "page": "fronts",
+   "rect": [
+    323,
+    2,
+    214,
+    533
+   ],
+   "offset_px": [
+    395.0,
+    201.0
+   ],
+   "size_px": [
+    107.0,
+    266.5
+   ]
+  },
+  "rope1v": {
+   "footprint_px": [
+    [
+     498.56,
+     232.993
+    ],
+    [
+     500.0,
+     232.273
+    ],
+    [
+     501.44,
+     232.993
+    ],
+    [
+     501.44,
+     577.636
+    ],
+    [
+     500.0,
+     578.356
+    ],
+    [
+     498.56,
+     577.636
+    ]
+   ],
+   "bbox_px": [
+    496.5,
+    230.0,
+    503.5,
+    580.5
+   ],
+   "page": "fronts",
+   "rect": [
+    12,
+    2,
+    8,
+    694
+   ],
+   "offset_px": [
+    498.0,
+    232.0
+   ],
+   "size_px": [
+    4.0,
+    347.0
+   ]
+  },
+  "rope2a": {
+   "footprint_px": [
+    [
+     401.429,
+     504.611
+    ],
+    [
+     413.579,
+     219.086
+    ],
+    [
+     415.69,
+     212.058
+    ],
+    [
+     416.253,
+     210.227
+    ],
+    [
+     416.927,
+     208.503
+    ],
+    [
+     417.709,
+     206.891
+    ],
+    [
+     418.598,
+     205.399
+    ],
+    [
+     419.587,
+     204.032
+    ],
+    [
+     420.673,
+     202.798
+    ],
+    [
+     421.853,
+     201.7
+    ],
+    [
+     423.12,
+     200.744
+    ],
+    [
+     424.469,
+     199.935
+    ],
+    [
+     425.849,
+     199.244
+    ],
+    [
+     427.274,
+     198.584
+    ],
+    [
+     428.769,
+     198.076
+    ],
+    [
+     430.329,
+     197.721
+    ],
+    [
+     431.945,
+     197.524
+    ],
+    [
+     433.612,
+     197.482
+    ],
+    [
+     435.322,
+     197.598
+    ],
+    [
+     437.068,
+     197.87
+    ],
+    [
+     438.842,
+     198.298
+    ],
+    [
+     440.637,
+     198.878
+    ],
+    [
+     442.445,
+     199.61
+    ],
+    [
+     444.258,
+     200.489
+    ],
+    [
+     446.069,
+     201.513
+    ],
+    [
+     447.87,
+     202.676
+    ],
+    [
+     449.652,
+     203.974
+    ],
+    [
+     451.409,
+     205.401
+    ],
+    [
+     453.134,
+     206.951
+    ],
+    [
+     454.817,
+     208.618
+    ],
+    [
+     456.454,
+     210.393
+    ],
+    [
+     458.035,
+     212.27
+    ],
+    [
+     459.555,
+     214.242
+    ],
+    [
+     461.007,
+     216.298
+    ],
+    [
+     462.385,
+     218.43
+    ],
+    [
+     463.684,
+     220.63
+    ],
+    [
+     464.897,
+     222.887
+    ],
+    [
+     466.018,
+     225.193
+    ],
+    [
+     467.045,
+     227.537
+    ],
+    [
+     467.971,
+     229.91
+    ],
+    [
+     468.793,
+     232.3
+    ],
+    [
+     469.508,
+     234.699
+    ],
+    [
+     470.113,
+     237.095
+    ],
+    [
+     470.604,
+     239.478
+    ],
+    [
+     470.981,
+     241.839
+    ],
+    [
+     471.24,
+     244.167
+    ],
+    [
+     471.382,
+     246.452
+    ],
+    [
+     471.404,
+     248.685
+    ],
+    [
+     406.402,
+     503.654
+    ],
+    [
+     402.868,
+     505.421
+    ]
+   ],
+   "bbox_px": [
+    399.0,
+    195.0,
+    473.5,
+    507.5
+   ],
+   "page": "fronts",
+   "rect": [
+    178,
+    2,
+    143,
+    572
+   ],
+   "offset_px": [
+    400.5,
+    220.0
+   ],
+   "size_px": [
+    71.5,
+    286.0
+   ]
+  },
+  "rope2v": {
+   "footprint_px": [
+    [
+     468.56,
+     247.993
+    ],
+    [
+     470.0,
+     247.273
+    ],
+    [
+     471.44,
+     247.993
+    ],
+    [
+     471.44,
+     648.631
+    ],
+    [
+     470.0,
+     649.351
+    ],
+    [
+     468.56,
+     648.631
+    ]
+   ],
+   "bbox_px": [
+    466.5,
+    245.0,
+    473.5,
+    651.5
+   ],
+   "page": "fronts",
+   "rect": [
+    2,
+    2,
+    8,
+    768
+   ],
+   "offset_px": [
+    468.0,
+    247.0
+   ],
+   "size_px": [
+    4.0,
+    384.0
+   ]
+  },
+  "sheave1": {
+   "footprint_px": [
+    [
+     441.08,
+     206.653
+    ],
+    [
+     441.327,
+     202.173
+    ],
+    [
+     442.062,
+     198.014
+    ],
+    [
+     443.272,
+     194.251
+    ],
+    [
+     444.938,
+     190.946
+    ],
+    [
+     447.031,
+     188.156
+    ],
+    [
+     449.515,
+     185.929
+    ],
+    [
+     452.348,
+     184.304
+    ],
+    [
+     458.587,
+     181.184
+    ],
+    [
+     461.72,
+     180.186
+    ],
+    [
+     465.099,
+     179.835
+    ],
+    [
+     468.666,
+     180.136
+    ],
+    [
+     472.361,
+     181.083
+    ],
+    [
+     476.12,
+     182.661
+    ],
+    [
+     479.879,
+     184.842
+    ],
+    [
+     483.574,
+     187.589
+    ],
+    [
+     487.142,
+     190.856
+    ],
+    [
+     490.52,
+     194.586
+    ],
+    [
+     493.652,
+     198.715
+    ],
+    [
+     496.485,
+     203.174
+    ],
+    [
+     498.969,
+     207.885
+    ],
+    [
+     501.062,
+     212.768
+    ],
+    [
+     502.728,
+     217.738
+    ],
+    [
+     503.938,
+     222.713
+    ],
+    [
+     504.673,
+     227.606
+    ],
+    [
+     504.92,
+     232.333
+    ],
+    [
+     504.673,
+     236.814
+    ],
+    [
+     503.938,
+     240.971
+    ],
+    [
+     502.728,
+     244.735
+    ],
+    [
+     501.062,
+     248.04
+    ],
+    [
+     498.969,
+     250.83
+    ],
+    [
+     496.485,
+     253.057
+    ],
+    [
+     493.652,
+     254.683
+    ],
+    [
+     487.413,
+     257.803
+    ],
+    [
+     484.28,
+     258.8
+    ],
+    [
+     480.901,
+     259.151
+    ],
+    [
+     477.334,
+     258.851
+    ],
+    [
+     473.639,
+     257.904
+    ],
+    [
+     469.88,
+     256.326
+    ],
+    [
+     466.121,
+     254.144
+    ],
+    [
+     462.426,
+     251.397
+    ],
+    [
+     458.858,
+     248.13
+    ],
+    [
+     455.48,
+     244.4
+    ],
+    [
+     452.348,
+     240.27
+    ],
+    [
+     449.515,
+     235.812
+    ],
+    [
+     447.031,
+     231.101
+    ],
+    [
+     444.938,
+     226.219
+    ],
+    [
+     443.272,
+     221.248
+    ],
+    [
+     442.062,
+     216.273
+    ],
+    [
+     441.327,
+     211.381
+    ]
+   ],
+   "bbox_px": [
+    439.0,
+    177.5,
+    507.0,
+    261.5
+   ],
+   "page": "fronts",
+   "rect": [
+    1703,
+    2,
+    120,
+    121
+   ],
+   "offset_px": [
+    445.5,
+    199.5
+   ],
+   "size_px": [
+    60.0,
+    60.5
+   ]
+  },
+  "sheave2": {
+   "footprint_px": [
+    [
+     411.08,
+     221.653
+    ],
+    [
+     411.327,
+     217.173
+    ],
+    [
+     412.062,
+     213.014
+    ],
+    [
+     413.272,
+     209.251
+    ],
+    [
+     414.938,
+     205.946
+    ],
+    [
+     417.031,
+     203.156
+    ],
+    [
+     419.515,
+     200.929
+    ],
+    [
+     422.348,
+     199.304
+    ],
+    [
+     428.587,
+     196.184
+    ],
+    [
+     431.72,
+     195.186
+    ],
+    [
+     435.099,
+     194.835
+    ],
+    [
+     438.666,
+     195.136
+    ],
+    [
+     442.361,
+     196.083
+    ],
+    [
+     446.12,
+     197.661
+    ],
+    [
+     449.879,
+     199.842
+    ],
+    [
+     453.574,
+     202.589
+    ],
+    [
+     457.142,
+     205.856
+    ],
+    [
+     460.52,
+     209.586
+    ],
+    [
+     463.652,
+     213.715
+    ],
+    [
+     466.485,
+     218.174
+    ],
+    [
+     468.969,
+     222.885
+    ],
+    [
+     471.062,
+     227.768
+    ],
+    [
+     472.728,
+     232.738
+    ],
+    [
+     473.938,
+     237.713
+    ],
+    [
+     474.673,
+     242.606
+    ],
+    [
+     474.92,
+     247.333
+    ],
+    [
+     474.673,
+     251.814
+    ],
+    [
+     473.938,
+     255.971
+    ],
+    [
+     472.728,
+     259.735
+    ],
+    [
+     471.062,
+     263.04
+    ],
+    [
+     468.969,
+     265.83
+    ],
+    [
+     466.485,
+     268.057
+    ],
+    [
+     463.652,
+     269.683
+    ],
+    [
+     457.413,
+     272.803
+    ],
+    [
+     454.28,
+     273.8
+    ],
+    [
+     450.901,
+     274.151
+    ],
+    [
+     447.334,
+     273.851
+    ],
+    [
+     443.639,
+     272.904
+    ],
+    [
+     439.88,
+     271.326
+    ],
+    [
+     436.121,
+     269.144
+    ],
+    [
+     432.426,
+     266.397
+    ],
+    [
+     428.858,
+     263.13
+    ],
+    [
+     425.48,
+     259.4
+    ],
+    [
+     422.348,
+     255.27
+    ],
+    [
+     419.515,
+     250.812
+    ],
+    [
+     417.031,
+     246.101
+    ],
+    [
+     414.938,
+     241.219
+    ],
+    [
+     413.272,
+     236.248
+    ],
+    [
+     412.062,
+     231.273
+    ],
+    [
+     411.327,
+     226.381
+    ]
+   ],
+   "bbox_px": [
+    409.0,
+    192.5,
+    477.0,
+    276.5
+   ],
+   "page": "fronts",
+   "rect": [
+    1414,
+    2,
+    123,
+    124
+   ],
+   "offset_px": [
+    414.0,
+    213.0
+   ],
+   "size_px": [
+    61.5,
+    62.0
+   ]
+  },
+  "shoe_n": {
+   "footprint_px": [
+    [
+     353.27,
+     482.438
+    ],
+    [
+     356.21,
+     480.967
+    ],
+    [
+     361.536,
+     483.63
+    ],
+    [
+     361.536,
+     500.532
+    ],
+    [
+     358.596,
+     502.002
+    ],
+    [
+     353.27,
+     499.339
+    ]
+   ],
+   "bbox_px": [
+    351.0,
+    478.5,
+    364.0,
+    504.5
+   ],
+   "page": "fronts",
+   "rect": [
+    510,
+    772,
+    20,
+    44
+   ],
+   "offset_px": [
+    352.5,
+    480.5
+   ],
+   "size_px": [
+    10.0,
+    22.0
+   ]
+  },
+  "shoe_p": {
+   "footprint_px": [
+    [
+     384.064,
+     497.834
+    ],
+    [
+     387.004,
+     496.365
+    ],
+    [
+     392.33,
+     499.027
+    ],
+    [
+     392.33,
+     515.929
+    ],
+    [
+     389.39,
+     517.399
+    ],
+    [
+     384.064,
+     514.736
+    ]
+   ],
+   "bbox_px": [
+    382.0,
+    494.0,
+    394.5,
+    519.5
+   ],
+   "page": "fronts",
+   "rect": [
+    489,
+    772,
+    19,
+    45
+   ],
+   "offset_px": [
+    383.5,
+    495.5
+   ],
+   "size_px": [
+    9.5,
+    22.5
+   ]
+  }
+ },
+ "clips": {
+  "shaft": {
+   "polygon_px": [
+    [
+     434.0,
+     569.0
+    ],
+    [
+     482.0,
+     593.0
+    ],
+    [
+     548.0,
+     560.0
+    ],
+    [
+     548.0,
+     -100
+    ],
+    [
+     434.0,
+     -100
+    ]
+   ],
+   "note": "everything in the shaft is hidden by the ground outside this polygon (collar opening at z = 0, extended upwards)"
+  },
+  "ram_in_cage": {
+   "polygon_px": [
+    [
+     477.11,
+     383.875
+    ],
+    [
+     484.31,
+     380.275
+    ],
+    [
+     521.42,
+     398.83
+    ],
+    [
+     521.42,
+     409.412
+    ],
+    [
+     514.22,
+     413.012
+    ],
+    [
+     477.11,
+     394.457
+    ]
+   ],
+   "note": "the tub ram where it is inside the cage (second pass of the ram, over the far side of the cage)"
+  },
+  "keps_p_out": {
+   "polygon_px": [
+    [
+     528.89,
+     417.342
+    ],
+    [
+     532.55,
+     415.512
+    ],
+    [
+     546.35,
+     422.412
+    ],
+    [
+     546.35,
+     426.821
+    ],
+    [
+     542.69,
+     428.651
+    ],
+    [
+     528.89,
+     421.751
+    ]
+   ],
+   "note": "the near keps bolt outside the cage column; its second pass (over the cage) is clipped to it, the first pass lies under the cage"
+  },
+  "bank": {
+   "polygon_px": [
+    [
+     508.58,
+     404.515
+    ],
+    [
+     527.06,
+     395.275
+    ],
+    [
+     562.134,
+     396.219
+    ],
+    [
+     563.199,
+     396.284
+    ],
+    [
+     564.277,
+     396.399
+    ],
+    [
+     565.365,
+     396.565
+    ],
+    [
+     566.463,
+     396.78
+    ],
+    [
+     567.571,
+     397.045
+    ],
+    [
+     568.685,
+     397.359
+    ],
+    [
+     569.805,
+     397.721
+    ],
+    [
+     570.93,
+     398.133
+    ],
+    [
+     598.199,
+     448.526
+    ],
+    [
+     598.603,
+     449.279
+    ],
+    [
+     598.155,
+     449.745
+    ],
+    [
+     597.917,
+     449.95
+    ],
+    [
+     597.427,
+     450.353
+    ],
+    [
+     597.168,
+     450.524
+    ],
+    [
+     596.639,
+     450.858
+    ],
+    [
+     578.519,
+     459.918
+    ],
+    [
+     578.242,
+     460.055
+    ],
+    [
+     577.678,
+     460.321
+    ],
+    [
+     577.385,
+     460.423
+    ],
+    [
+     576.788,
+     460.618
+    ],
+    [
+     576.48,
+     460.685
+    ],
+    [
+     575.854,
+     460.807
+    ],
+    [
+     575.534,
+     460.837
+    ],
+    [
+     574.882,
+     460.887
+    ],
+    [
+     574.55,
+     460.882
+    ],
+    [
+     573.877,
+     460.859
+    ],
+    [
+     573.536,
+     460.817
+    ],
+    [
+     572.846,
+     460.721
+    ],
+    [
+     572.497,
+     460.644
+    ],
+    [
+     571.793,
+     460.476
+    ],
+    [
+     571.441,
+     460.363
+    ],
+    [
+     570.726,
+     460.123
+    ],
+    [
+     570.371,
+     459.975
+    ],
+    [
+     569.652,
+     459.666
+    ],
+    [
+     569.295,
+     459.484
+    ],
+    [
+     568.576,
+     459.106
+    ],
+    [
+     508.58,
+     426.524
+    ]
+   ],
+   "note": "outline of the swept volume of tub and ram beyond the cage; the second pass of tub and ram is clipped to it"
+  }
+ },
+ "recipe": [
+  {
+   "draw": "static"
+  },
+  {
+   "draw": "coupling"
+  },
+  {
+   "front": "coupling"
+  },
+  {
+   "draw": "shoe_n"
+  },
+  {
+   "front": "shoe_n"
+  },
+  {
+   "draw": "drum_f0"
+  },
+  {
+   "draw": "drum_face0"
+  },
+  {
+   "draw": "drum_b1"
+  },
+  {
+   "call": "wraps1",
+   "what": "rope turns on the far half of the drum barrel"
+  },
+  {
+   "call": "rope1_span",
+   "what": "rope 1 from the drum to sheave 1"
+  },
+  {
+   "front": "rope1a"
+  },
+  {
+   "draw": "drum_f1"
+  },
+  {
+   "draw": "drum_face1"
+  },
+  {
+   "draw": "drum_b2"
+  },
+  {
+   "call": "wraps2",
+   "what": "rope turns on the near half of the drum barrel"
+  },
+  {
+   "call": "rope2_span",
+   "what": "rope 2 from the drum to sheave 2"
+  },
+  {
+   "front": "rope2a"
+  },
+  {
+   "draw": "drum_f2"
+  },
+  {
+   "draw": "drum_face2"
+  },
+  {
+   "front": "drum"
+  },
+  {
+   "draw": "brake_disc"
+  },
+  {
+   "draw": "brake_face"
+  },
+  {
+   "front": "brake_disc"
+  },
+  {
+   "draw": "shoe_p"
+  },
+  {
+   "front": "shoe_p"
+  },
+  {
+   "draw": "keps_n"
+  },
+  {
+   "front": "keps_n"
+  },
+  {
+   "draw": "ram_rod"
+  },
+  {
+   "draw": "ram_tube"
+  },
+  {
+   "draw": "ram_head"
+  },
+  {
+   "draw": "ram_pawl",
+   "when": [
+    {
+     "var": "pawl",
+     "ge": 0.5
+    }
+   ]
+  },
+  {
+   "draw": "ram_pawl_up",
+   "when": [
+    {
+     "var": "pawl",
+     "lt": 0.5
+    }
+   ]
+  },
+  {
+   "front": "ram"
+  },
+  {
+   "draw": "keps_p"
+  },
+  {
+   "draw": "cage_back",
+   "clip": "shaft"
+  },
+  {
+   "draw": "ram_rod",
+   "clip": "ram_in_cage",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    }
+   ]
+  },
+  {
+   "draw": "ram_tube",
+   "clip": "ram_in_cage",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    }
+   ]
+  },
+  {
+   "draw": "ram_head",
+   "clip": "ram_in_cage",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    }
+   ]
+  },
+  {
+   "draw": "ram_pawl",
+   "clip": "ram_in_cage",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    },
+    {
+     "var": "pawl",
+     "ge": 0.5
+    }
+   ]
+  },
+  {
+   "draw": "ram_pawl_up",
+   "clip": "ram_in_cage",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    },
+    {
+     "var": "pawl",
+     "lt": 0.5
+    }
+   ]
+  },
+  {
+   "draw": "tub_back",
+   "clip": "shaft"
+  },
+  {
+   "call": "ore_in_tub",
+   "what": "the load of the tub",
+   "clip": "shaft"
+  },
+  {
+   "draw": "tub_front",
+   "clip": "shaft"
+  },
+  {
+   "draw": "tub_door",
+   "clip": "shaft"
+  },
+  {
+   "draw": "cage_front",
+   "clip": "shaft"
+  },
+  {
+   "call": "rope1_hang",
+   "what": "rope 1 from sheave 1 down to the cage hanger",
+   "clip": "shaft"
+  },
+  {
+   "front": "cage"
+  },
+  {
+   "front": "rope1v"
+  },
+  {
+   "draw": "keps_p",
+   "clip": "keps_p_out"
+  },
+  {
+   "front": "keps_p"
+  },
+  {
+   "draw": "bankgate"
+  },
+  {
+   "front": "bankgate"
+  },
+  {
+   "call": "hoses",
+   "what": "the two hoses of the tipping cylinder"
+  },
+  {
+   "draw": "cyl_barrel"
+  },
+  {
+   "draw": "cyl_rod"
+  },
+  {
+   "front": "cylinder"
+  },
+  {
+   "draw": "cradle"
+  },
+  {
+   "front": "cradle"
+  },
+  {
+   "draw": "ram_rod",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    }
+   ]
+  },
+  {
+   "draw": "ram_tube",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    }
+   ]
+  },
+  {
+   "draw": "ram_head",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    }
+   ]
+  },
+  {
+   "draw": "ram_pawl",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    },
+    {
+     "var": "pawl",
+     "ge": 0.5
+    }
+   ]
+  },
+  {
+   "draw": "ram_pawl_up",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "ram",
+     "ge": 1.5485
+    },
+    {
+     "var": "pawl",
+     "lt": 0.5
+    }
+   ]
+  },
+  {
+   "draw": "tub_back",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "tubZ",
+     "ge": 1.999
+    },
+    {
+     "var": "tubX",
+     "ge": 1.92
+    }
+   ]
+  },
+  {
+   "call": "ore_in_tub",
+   "what": "the load of the tub, second pass",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "tubZ",
+     "ge": 1.999
+    },
+    {
+     "var": "tubX",
+     "ge": 1.92
+    }
+   ]
+  },
+  {
+   "draw": "tub_front",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "tubZ",
+     "ge": 1.999
+    },
+    {
+     "var": "tubX",
+     "ge": 1.92
+    }
+   ]
+  },
+  {
+   "draw": "tub_door",
+   "clip": "bank",
+   "when": [
+    {
+     "var": "tubZ",
+     "ge": 1.999
+    },
+    {
+     "var": "tubX",
+     "ge": 1.92
+    }
+   ]
+  },
+  {
+   "front": "bank"
+  },
+  {
+   "draw": "counter",
+   "clip": "shaft"
+  },
+  {
+   "call": "rope2_hang",
+   "what": "rope 2 from sheave 2 down to the counterweight socket",
+   "clip": "shaft"
+  },
+  {
+   "front": "counter"
+  },
+  {
+   "front": "rope2v"
+  },
+  {
+   "draw": "sheave1_far"
+  },
+  {
+   "draw": "sheave1_spokes"
+  },
+  {
+   "call": "rope1_arc",
+   "what": "rope 1 in the groove of sheave 1"
+  },
+  {
+   "draw": "sheave1_near"
+  },
+  {
+   "front": "sheave1"
+  },
+  {
+   "draw": "sheave2_far"
+  },
+  {
+   "draw": "sheave2_spokes"
+  },
+  {
+   "call": "rope2_arc",
+   "what": "rope 2 in the groove of sheave 2"
+  },
+  {
+   "draw": "sheave2_near"
+  },
+  {
+   "front": "sheave2"
+  },
+  {
+   "call": "belt",
+   "what": "the conveyor inside the plot (tail pulley, belt)"
+  },
+  {
+   "front": "belt"
+  },
+  {
+   "call": "ore_spoon",
+   "what": "lump under the gate and on the loading spoon"
+  },
+  {
+   "front": "ore_spoon"
+  },
+  {
+   "draw": "gate_rod"
+  },
+  {
+   "draw": "gate_plate"
+  },
+  {
+   "front": "gate"
+  },
+  {
+   "call": "ore_hopper",
+   "what": "ore in the hopper"
+  },
+  {
+   "front": "ore_hopper"
+  },
+  {
+   "call": "ore_flight",
+   "what": "ore leaving the tub, on the chute, falling into the hopper"
+  },
+  {
+   "front": "ore_flight"
+  }
+ ],
+ "state": {
+  "cageZ": "z of the cage floor (rail tops)",
+  "ropeZ": "as cageZ without rope stretch; the reference compositor takes counterZ from it",
+  "counterZ": "z of the counterweight base = cage.zBank - (ropeZ - cage.zBottom) - counter.drop",
+  "tubX": "x of the tub centre (tiles, local)",
+  "tubZ": "z of the rails under the tub",
+  "tilt": "cradle and tub, rad, 0 .. maxTilt",
+  "door": "angle of the end door against the tub end, rad",
+  "gate": "hopper slide gate 0 closed .. 1 open",
+  "bankGate": "0 closed (leaf along +y) .. 1 open (leaf along +x)",
+  "keps": "0 drawn back .. 1 under the cage",
+  "brake": "1 applied .. 0 released",
+  "ram": "x of the head face of the tub ram (local)",
+  "pawl": "1 hooked .. 0 lifted",
+  "drumA": "drawn angle of drum and brake disc",
+  "sheave1A": "drawn angle",
+  "sheave2A": "drawn angle",
+  "motorA": "drawn angle of motor and coupling"
+ },
+ "state_ranges": {
+  "cageZ": [
+   -1.25,
+   2.04
+  ],
+  "ropeZ": [
+   -1.25,
+   2.04
+  ],
+  "counterZ": [
+   -1.75,
+   1.6600000000000001
+  ],
+  "tubX": [
+   1.9,
+   2.75
+  ],
+  "tubZ": [
+   -1.25,
+   2.04
+  ],
+  "tilt": [
+   0,
+   0.8726646259971648
+  ],
+  "door": [
+   "tilt",
+   "tilt + 0.90"
+  ],
+  "gate": [
+   0,
+   1
+  ],
+  "bankGate": [
+   0,
+   1
+  ],
+  "keps": [
+   0,
+   1
+  ],
+  "brake": [
+   0,
+   1
+  ],
+  "pawl": [
+   0,
+   1
+  ],
+  "ram": [
+   1.4799999999999998,
+   2.505
+  ],
+  "note": "the ranges the pictures and swept volumes were made for; the tub is in the cage (tubZ = cageZ) or at bank level"
+ },
+ "numbers": {
+  "tubL": 0.45,
+  "tub_pivot_dx": 0.005,
+  "cage_y": 2.0999999999999996,
+  "tippler_pivot": [
+   2.9799999999999995,
+   2.0999999999999996,
+   2
+  ],
+  "cyl_base": [
+   2.7,
+   2.0999999999999996,
+   1.45
+  ],
+  "rod_eye": [
+   -0.36000000000000004,
+   -0.075
+  ],
+  "door_hinge": [
+   -0.005,
+   0.3
+  ],
+  "max_tilt": 0.8726646259971648,
+  "counterZ": {
+   "var": "ropeZ",
+   "k": -1,
+   "add": 0.35
+  },
+  "frames_rendered_at": {
+   "tubX": 2.75,
+   "tubZ": 2
+  }
+ },
+ "kinematics": {
+  "tub_pivot": "[tubX + tubL / 2 + 0.005, cage.y, tubZ]",
+  "tub_point": "x = pivot.x + lx cos(tilt) + lz sin(tilt), z = pivot.z - lx sin(tilt) + lz cos(tilt)  (lx along the tub from its discharge end, lz above the rails)",
+  "tippler_pivot": {
+   "tiles": [
+    2.98,
+    2.1,
+    2
+   ],
+   "px": [
+    564.8,
+    445.431
+   ]
+  },
+  "cyl_base": {
+   "tiles": [
+    2.7,
+    2.1,
+    1.45
+   ],
+   "px": [
+    548.0,
+    477.447
+   ]
+  },
+  "rod_eye_in_cradle_frame": [
+   -0.36000000000000004,
+   -0.075
+  ],
+  "rod_eye": "tippler_pivot + [ex cos(tilt) + ez sin(tilt), 0, -ex sin(tilt) + ez cos(tilt)]",
+  "cyl_angle": "atan2(rod_eye.z - cyl_base.z, rod_eye.x - cyl_base.x)",
+  "rot": "angle about the y axis, positive from +x towards +z (EFDesign.wheelPoint)",
+  "residual": "draw the frame nearest to the tilt; turn it by rot(now) - rot(frame) about its anchor with the affine map of the x-z plane: screen vector (U, V) -> dx = U / 60, dz = (30 dx - V) / 73.4847, rotate (dx, dz), U = 60 dx, V = 30 dx - 73.4847 dz",
+  "wheel": "a texel (u, v) from centre_texel lies at centre + t (u cos a + v sin a, 0, u sin a - v cos a); t = tiles_per_texel, a = drawn angle; texture right = +x, up = +z at angle 0; axle along y",
+  "bankgate": "texel (u, v) from the hinge texel: point = hinge + u t (sin a, cos a, 0) + (0, 0, -v t), a = bankGate * pi / 2, t = tiles_per_texel",
+  "door": "texel (u, v) from the hinge texel: point = door hinge + (0, u t, 0) + v t (sin w, 0, -cos w), w = door - tilt; door hinge = tub_point([-0.005, 0.3])",
+  "door_hinge_in_tub_frame": [
+   -0.005,
+   0.3
+  ],
+  "pawl_lift_rad": 1.0,
+  "ram": {
+   "rest": 1.4799999999999998,
+   "first_stage_travel": 0.55,
+   "head": 0.08,
+   "axis": {
+    "tiles": [
+     1.48,
+     2.1,
+     2.2
+    ],
+    "px": [
+     474.8,
+     385.734
+    ]
+   }
+  }
+ },
+ "ports": {
+  "bank": {
+   "tiles": [
+    1.9,
+    2.1,
+    2
+   ],
+   "px": [
+    500.0,
+    413.031
+   ]
+  },
+  "bankgate_hinge": {
+   "tiles": [
+    2.3,
+    1.8,
+    2
+   ],
+   "px": [
+    542.0,
+    416.031
+   ]
+  },
+  "beltStart": {
+   "tiles": [
+    3.9,
+    2.1,
+    0.55
+   ],
+   "px": [
+    620.0,
+    579.583
+   ]
+  },
+  "brake": {
+   "tiles": [
+    0.5,
+    2.82,
+    0.55
+   ],
+   "px": [
+    372.8,
+    499.183
+   ]
+  },
+  "cage_anchor": {
+   "tiles": [
+    1.9,
+    2.1,
+    2
+   ],
+   "px": [
+    500.0,
+    413.031
+   ]
+  },
+  "cage_rope": {
+   "tiles": [
+    1.9,
+    2.1,
+    3.02
+   ],
+   "px": [
+    500.0,
+    338.076
+   ]
+  },
+  "chute_end": {
+   "tiles": [
+    3.25,
+    2.1,
+    1.62
+   ],
+   "px": [
+    581.0,
+    481.455
+   ]
+  },
+  "chute_start": {
+   "tiles": [
+    3.0,
+    2.1,
+    1.95
+   ],
+   "px": [
+    566.0,
+    449.705
+   ]
+  },
+  "counter_anchor": {
+   "tiles": [
+    1.9,
+    2.6,
+    0.0
+   ],
+   "px": [
+    470.0,
+    575.0
+   ]
+  },
+  "counter_rope": {
+   "tiles": [
+    1.9,
+    2.6,
+    0.7
+   ],
+   "px": [
+    470.0,
+    523.561
+   ]
+  },
+  "coupling": {
+   "tiles": [
+    0.5,
+    1.7825,
+    0.55
+   ],
+   "px": [
+    435.05,
+    468.058
+   ]
+  },
+  "cyl_base": {
+   "tiles": [
+    2.7,
+    2.1,
+    1.45
+   ],
+   "px": [
+    548.0,
+    477.447
+   ]
+  },
+  "drum": {
+   "tiles": [
+    0.5,
+    2.35,
+    0.55
+   ],
+   "px": [
+    401.0,
+    485.083
+   ]
+  },
+  "gate": {
+   "tiles": [
+    3.35,
+    2.1,
+    0.8
+   ],
+   "px": [
+    587.0,
+    544.712
+   ]
+  },
+  "hopperTop": {
+   "tiles": [
+    3.35,
+    2.1,
+    1.5
+   ],
+   "px": [
+    587.0,
+    493.273
+   ]
+  },
+  "hose0_from": {
+   "tiles": [
+    2.615,
+    1.94,
+    1.39
+   ],
+   "px": [
+    552.5,
+    474.506
+   ]
+  },
+  "hose0_port": {
+   "tiles": [
+    2.67031,
+    2.045,
+    1.50585
+   ],
+   "px": [
+    549.519,
+    470.803
+   ]
+  },
+  "hose1_from": {
+   "tiles": [
+    2.665,
+    1.94,
+    1.39
+   ],
+   "px": [
+    555.5,
+    476.006
+   ]
+  },
+  "hose1_port": {
+   "tiles": [
+    2.63045,
+    2.045,
+    1.74251
+   ],
+   "px": [
+    547.127,
+    452.216
+   ]
+  },
+  "keps_n_tip": {
+   "tiles": [
+    1.6,
+    1.9,
+    1.97
+   ],
+   "px": [
+    494.0,
+    400.235
+   ]
+  },
+  "keps_p_tip": {
+   "tiles": [
+    2.2,
+    1.9,
+    1.97
+   ],
+   "px": [
+    530.0,
+    418.235
+   ]
+  },
+  "outlet": {
+   "tiles": [
+    3.57,
+    2.1,
+    0.615
+   ],
+   "px": [
+    600.2,
+    564.907
+   ]
+  },
+  "pawl_pivot": {
+   "tiles": [
+    1.42,
+    2.1,
+    2.2
+   ],
+   "px": [
+    471.2,
+    383.934
+   ]
+  },
+  "power_feed": {
+   "tiles": [
+    0.3,
+    1.28,
+    2.25
+   ],
+   "px": [
+    453.2,
+    322.059
+   ]
+  },
+  "ram_rest": {
+   "tiles": [
+    1.48,
+    2.1,
+    2.2
+   ],
+   "px": [
+    474.8,
+    385.734
+   ]
+  },
+  "rod_eye": {
+   "tiles": [
+    2.62,
+    2.1,
+    1.925
+   ],
+   "px": [
+    543.2,
+    440.142
+   ]
+  },
+  "rope1Drum": {
+   "tiles": [
+    0.20607,
+    2.1,
+    0.61006
+   ],
+   "px": [
+    398.364,
+    464.352
+   ]
+  },
+  "rope1Sheave": {
+   "tiles": [
+    1.00911,
+    2.1,
+    4.54009
+   ],
+   "px": [
+    446.547,
+    199.646
+   ]
+  },
+  "rope2Drum": {
+   "tiles": [
+    0.79961,
+    2.6,
+    0.53471
+   ],
+   "px": [
+    403.977,
+    502.695
+   ]
+  },
+  "rope2Sheave": {
+   "tiles": [
+    1.00058,
+    2.6,
+    4.47293
+   ],
+   "px": [
+    416.035,
+    219.325
+   ]
+  },
+  "shaft": {
+   "tiles": [
+    1.9,
+    2.1,
+    0.1
+   ],
+   "px": [
+    500.0,
+    552.652
+   ]
+  },
+  "sheave1": {
+   "tiles": [
+    1.45,
+    2.1,
+    4.45
+   ],
+   "px": [
+    473.0,
+    219.493
+   ]
+  },
+  "sheave2": {
+   "tiles": [
+    1.45,
+    2.6,
+    4.45
+   ],
+   "px": [
+    443.0,
+    234.493
+   ]
+  },
+  "tippler": {
+   "tiles": [
+    2.98,
+    2.1,
+    2
+   ],
+   "px": [
+    564.8,
+    445.431
+   ]
+  },
+  "tub_anchor": {
+   "tiles": [
+    2.13,
+    2.1,
+    2
+   ],
+   "px": [
+    513.8,
+    419.931
+   ]
+  }
+ },
+ "sight_glass": {
+  "corners": [
+   {
+    "tiles": [
+     0.4,
+     1.85,
+     0.749
+    ],
+    "px": [
+     425.0,
+     452.46
+    ]
+   },
+   {
+    "tiles": [
+     0.6,
+     1.85,
+     0.749
+    ],
+    "px": [
+     437.0,
+     458.46
+    ]
+   },
+   {
+    "tiles": [
+     0.6,
+     1.92,
+     0.749
+    ],
+    "px": [
+     432.8,
+     460.56
+    ]
+   },
+   {
+    "tiles": [
+     0.4,
+     1.92,
+     0.749
+    ],
+    "px": [
+     420.8,
+     454.56
+    ]
+   }
+  ],
+  "wheel_centre": {
+   "tiles": [
+    0.5,
+    1.885,
+    0.56
+   ],
+   "px": [
+    428.9,
+    470.399
+   ]
+  },
+  "wheel_radius": 0.16,
+  "teeth": 24,
+  "note": "dark pane in the static layer; draw the passing teeth of the intermediate wheel inside the four corners"
+ },
+ "ropes": {
+  "diameter": 0.016,
+  "drum": {
+   "centre": {
+    "tiles": [
+     0.5,
+     2.35,
+     0.55
+    ],
+    "px": [
+     401.0,
+     485.083
+    ]
+   },
+   "pitch_radius": 0.3,
+   "barrel_radius": 0.292,
+   "flange_radius": 0.335,
+   "flanges_y": [
+    1.9799999999999995,
+    2.0099999999999993,
+    2.335,
+    2.365,
+    2.690000000000001,
+    2.7200000000000006
+   ],
+   "fleet_half_travel": 0.02945
+  },
+  "rope1": {
+   "plane_y": 2.0999999999999996,
+   "drum_tangent": {
+    "tiles": [
+     0.20607,
+     2.1,
+     0.61006
+    ],
+    "px": [
+     398.364,
+     464.352
+    ]
+   },
+   "sheave_tangent": {
+    "tiles": [
+     1.00911,
+     2.1,
+     4.54009
+    ],
+    "px": [
+     446.547,
+     199.646
+    ]
+   },
+   "end": {
+    "tiles": [
+     1.9,
+     2.1,
+     3.02
+    ],
+    "px": [
+     500.0,
+     338.076
+    ]
+   },
+   "end_moves_with": "cage_back"
+  },
+  "rope2": {
+   "plane_y": 2.6000000000000005,
+   "drum_tangent": {
+    "tiles": [
+     0.79961,
+     2.6,
+     0.53471
+    ],
+    "px": [
+     403.977,
+     502.695
+    ]
+   },
+   "sheave_tangent": {
+    "tiles": [
+     1.00058,
+     2.6,
+     4.47293
+    ],
+    "px": [
+     416.035,
+     219.325
+    ]
+   },
+   "end": {
+    "tiles": [
+     1.9,
+     2.6,
+     0.7
+    ],
+    "px": [
+     470.0,
+     523.561
+    ]
+   },
+   "end_note": "at counterZ = 0; add counterZ",
+   "end_moves_with": "counter"
+  },
+  "sheaves": {
+   "pitch_radius": 0.45,
+   "groove_bottom_radius": 0.442,
+   "rim_radius": 0.47500000000000003,
+   "centre1": {
+    "tiles": [
+     1.45,
+     2.1,
+     4.45
+    ],
+    "px": [
+     473.0,
+     219.493
+    ]
+   },
+   "centre2": {
+    "tiles": [
+     1.45,
+     2.6,
+     4.45
+    ],
+    "px": [
+     443.0,
+     234.493
+    ]
+   },
+   "rope_leaves_at": "angle 0 (x = centre.x + pitch radius), straight down"
+  },
+  "deck_slot": {
+   "x": [
+    0.9199999999999993,
+    2.0199999999999996
+   ],
+   "y": [
+    2.0,
+    2.7
+   ],
+   "z": 3.8
+  }
+ },
+ "hoses": [
+  {
+   "fixed_fitting": {
+    "tiles": [
+     2.615,
+     1.94,
+     1.39
+    ],
+    "px": [
+     552.5,
+     474.506
+    ]
+   },
+   "barrel_port_flat": {
+    "tiles": [
+     2.67031,
+     2.045,
+     1.50585
+    ],
+    "px": [
+     549.519,
+     470.803
+    ]
+   },
+   "port_along_barrel": 0.06,
+   "length": 0.25
+  },
+  {
+   "fixed_fitting": {
+    "tiles": [
+     2.665,
+     1.94,
+     1.39
+    ],
+    "px": [
+     555.5,
+     476.006
+    ]
+   },
+   "barrel_port_flat": {
+    "tiles": [
+     2.63045,
+     2.045,
+     1.74251
+    ],
+    "px": [
+     547.127,
+     452.216
+    ]
+   },
+   "port_along_barrel": 0.3,
+   "length": 0.49
+  }
+ ],
+ "hose_note": "barrel ports: design tip.hosePort (y offset, radial offset); they turn with the barrel about cyl_base",
+ "keps": {
+  "bolt_tip_under_the_cage_n": {
+   "tiles": [
+    1.6,
+    1.9,
+    1.97
+   ],
+   "px": [
+    494.0,
+    400.235
+   ]
+  },
+  "bolt_tip_under_the_cage_p": {
+   "tiles": [
+    2.2,
+    1.9,
+    1.97
+   ],
+   "px": [
+    530.0,
+    418.235
+   ]
+  },
+  "bolt_tip_drawn_back_n": {
+   "tiles": [
+    1.48,
+    1.9,
+    1.97
+   ],
+   "px": [
+    486.8,
+    396.635
+   ]
+  },
+  "bolt_tip_drawn_back_p": {
+   "tiles": [
+    2.32,
+    1.9,
+    1.97
+   ],
+   "px": [
+    537.2,
+    421.835
+   ]
+  },
+  "stroke": 0.12,
+  "rendered_at": "keps = 1 (under the cage)",
+  "note": "n = bolt on the -x side of the shaft, p = on the +x side (bank side)"
+ },
+ "lamps": [
+  {
+   "name": "deck floodlight 1",
+   "tiles": [
+    2.65,
+    3.1,
+    4.55
+   ],
+   "px": [
+    485.0,
+    278.145
+   ]
+  },
+  {
+   "name": "deck floodlight 2",
+   "tiles": [
+    2.65,
+    1.6,
+    4.55
+   ],
+   "px": [
+    575.0,
+    233.145
+   ]
+  },
+  {
+   "name": "engine house lamp",
+   "tiles": [
+    0.19,
+    2.3,
+    1.17
+   ],
+   "px": [
+    385.4,
+    428.723
+   ]
+  },
+  {
+   "name": "engine house window",
+   "tiles": [
+    0.163,
+    2.85,
+    0.875
+   ],
+   "px": [
+    350.78,
+    466.091
+   ]
+  },
+  {
+   "name": "tippler lamp",
+   "tiles": [
+    2.6,
+    1.8,
+    2.89
+   ],
+   "px": [
+    560.0,
+    359.629
+   ]
+  }
+ ],
+ "sizes_bytes": {
+  "1.0x q80": 246946,
+  "1.0x q90": 296322,
+  "1.5x q80": 370234,
+  "1.5x q90": 447832,
+  "2.0x q80": 341800,
+  "2.0x q90": 428036
+ },
+ "render": {
+  "samples": 64,
+  "renders": 163,
+  "seconds": 311.1,
+  "engine": "Cycles, CPU",
+  "scale": 2
+ },
+ "keep_open": {
+  "cage window": {
+   "cover": 0.4417,
+   "limit": 0.45,
+   "ok": true,
+   "occluder_layers": [
+    "cage"
+   ]
+  },
+  "hopper opening": {
+   "cover": 0.1339,
+   "limit": 0.2,
+   "ok": true,
+   "occluder_layers": [
+    "ore_hopper",
+    "ore_flight"
+   ]
+  },
+  "sheaves": {
+   "cover": 0.0523,
+   "limit": 0.3,
+   "ok": true,
+   "occluder_layers": [
+    "sheave1"
+   ]
+  },
+  "sheave 2 (no zone in GEOMETRY.json; same rule as sheave 1)": {
+   "cover": 0.1987,
+   "limit": 0.3,
+   "ok": true,
+   "occluder_layers": [
+    "sheave2"
+   ]
+  }
+ }
+}
