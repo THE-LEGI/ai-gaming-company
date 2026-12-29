@@ -12,10 +12,10 @@
     const n = [c * u[0] + s * p[0], c * u[1] + s * p[1]];
     return [[A[0] + a * sa * n[0], A[1] + a * sa * n[1]], [B[0] + b * sb * n[0], B[1] + b * sb * n[1]]];
   }
-  function frustumSlots(c, z0, z1, h0, h1, r, cap) {     // resting places of lumps in a hopper, filled from the bottom
+  function frustumSlots(c, z0, z1, h0, h1, r, cap) {     // resting places of lumps in a hopper, filled from the bottom; each lump just touches the sloping walls
     const out = []; let z = z0 + r, n = 1;
     while (out.length < cap) {
-      const half = Math.max(0, h0 + (h1 - h0) * (z - z0) / (z1 - z0) - r), m = Math.min(n, Math.max(1, Math.floor(half * 2 / (2 * r * 0.92)) + 1));
+      const half = Math.max(0, h0 + (h1 - h0) * (z - z0) / (z1 - z0) - r * Math.hypot(1, (h1 - h0) / (z1 - z0))), m = Math.min(n, Math.max(1, Math.floor(half * 2 / (2 * r * 0.92)) + 1));
       for (let j = 0; j < m && out.length < cap; j++) for (let i = 0; i < m && out.length < cap; i++)
         out.push([c[0] + (m === 1 ? 0 : -half + 2 * half * i / (m - 1)), c[1] + (m === 1 ? 0 : -half + 2 * half * j / (m - 1)), z]);
       z += 2 * r * 0.82; n++;
@@ -25,7 +25,9 @@
   function design(km, kf, kd) {
     km = km === undefined ? 2 : km; kf = kf === undefined ? km : kf; kd = kd === undefined ? kf : kd;
     const PM = [1.2, 2.2], PF = [7.4, 1.3], PD = [12.1, 4.3], YA = 4.3;       // plots; YA: the ore line (mine, belt and charging hopper share y = 4.3)
-    const LUMP = 0.105, ING = { lx: 0.5, ly: 0.25, h: 0.12, taper: 0.86, notch: { x: 0.15, w: 0.08, d: 0.05, h: 0.032 } };                  // mean lump radius; ingot: long side along x
+    // TASK-003a. LUMP is the radius of the core sphere of a lump of ore: every lump is one rigid body with this one radius from the shaft to the furnace
+    // (0.064 tiles: two lumps lie side by side between the side walls of the tub, 0.264 clear). The drawn rock is an irregular outline inside that sphere.
+    const LUMP = 0.064, ING = { lx: 0.5, ly: 0.25, h: 0.12, taper: 0.86, notch: { x: 0.15, w: 0.08, d: 0.05, h: 0.032 } };                  // mean lump radius; ingot: long side along x
     // ---------------- mine: balanced drum hoist ----------------
     const deck = st(km, [2.9, 3.3, 3.8, 4.5, 5.2]), R = st(km, [0.40, 0.40, 0.45, 0.45, 0.50]), axle = deck + 0.2 + R, bank = 2.0;
     const cx = PM[0] + 1.9, cwy = PM[1] + 2.6, sx = cx - R, Rd = 0.30, drum = [PM[0] + 0.5, st(km, [0.5, 0.5, 0.55, 0.6, 0.65])];
@@ -60,7 +62,7 @@
       bankGate: { hinge: [cx + 0.4, YA - 0.3], len: 0.62, z: [bank + 0.08, bank + 0.52], rate: 2.2, acc: 9 },
       door: { len: 0.23, rate: 3.0 },            // end door of the tub, hinged at the top edge; hangs plumb when the tub tips, the ore pushes it further
       // hoses of the tipping cylinder: fixed end on the manifold, moving end on the barrel (at 'port' from the trunnion); 'len' is the fixed hose length
-      hoses: [{ from: [tipX - 0.135, YA - 0.16, bank - 0.61], port: 0.06, len: 0.25 }, { from: [tipX - 0.085, YA - 0.16, bank - 0.61], port: 0.30, len: 0.49 }], hosePort: [-0.055, 0.02] };   // hosePort: offset of the barrel ports in y and radially
+      hoses: [{ from: [tipX - 0.08, YA - 0.23, bank - 0.61], port: 0.06, len: 0.25 }, { from: [tipX - 0.13, YA - 0.23, bank - 0.61], port: 0.30, len: 0.49 }], hosePort: [-0.055, 0.02] };   // hosePort: offset of the barrel ports in y and radially
     const hopM = { c: [PM[0] + 3.35, YA], z0: 0.8, z1: 1.5, h0: 0.15, h1: 0.5, cap: 16 };
     hopM.slots = frustumSlots(hopM.c, hopM.z0, hopM.z1, hopM.h0, hopM.h1, LUMP, hopM.cap);
     hopM.open = { x: [hopM.c[0] - hopM.h1, hopM.c[0] + hopM.h1], y: [YA - hopM.h1, YA + hopM.h1], z: hopM.z1 };
@@ -80,12 +82,25 @@
     tip.bankGate.thick = 0.03; tip.bankGate.clear = 0.04;
     // End door of the tub: hinge in the tub frame (discharge end, top edge).
     tip.door.hinge = [-0.005, tip.tubH];
+    tip.door.thick = 0.005;       // TASK-003a: the plate lies on the inside of the hinge line with this thickness (as modelled); the ore pushes its inner face
     // Load in the tub: at rest the eight lumps stand as a heap of two layers (rows 0 and 2 on the floor, rows 1 and 3 on top of them); between the two tilt
     // angles the heap slumps into the single layer the discharge is computed in, before any lump can slide (smallest friction 0.52: 30 degrees).
-    tip.load = { s0: 0.12, ds: 0.21, rise: 0.21, slump: [4 * Math.PI / 180, 24 * Math.PI / 180] };
+    tip.load = { s0: 0.12, ds: 0.21, rise: 0.21, slump: [4 * Math.PI / 180, 24 * Math.PI / 180] };       // (the heap of TASK-003; no longer used, see tip.body)
+    // TASK-003a. The tub as it is built (measures of the model of the rebuilt mine, tub frame: lx along the tub from the pivot side, ly from the track
+    // centre, lz above the rails): side walls and rear wall inside the outline tubL x tubW, the end door in front of the body, the floor plate, and the
+    // four wheel arches that stand 0.016 into the box. The load is carried as eight core spheres at rest in this box (S.seat, computed by the simulation).
+    tip.body = { side: 0.018, rear: 0.02, door: 0.005, lip: 0.006, floorT: 0.014, arch: { lx: [-0.1, -0.36], y: 0.11, half: [0.036, 0.02], top: 0.066 } };
+    // Friction of the ore (sliding rock, not rolling balls): against the steel of the tub it is the lump's own value (0.52 .. 0.72), lump on lump 'lump'.
+    // slipAt: the load comes loose when the tilt passes atan(slipAt x smallest friction of the load).
+    tip.ore = { lump: 0.35, slipAt: 1.12 };
+    // Tippler chute as a trough in space: half width, height of the far (-y) and near (+y) cheek, where the cheeks begin, sheet thickness.
+    tip.chute = { half: 0.2, cheek: [0.14, 0.06], x0: pivot[0] + 0.045, t: 0.03 };
     // Hoses: radius, number of straight pieces of the drawn curve, and the shape of each arch: 'dip' is the angle below the horizontal at which the
     // hose runs into its port, 'ratio' the stiffness of that end against the end at the manifold (chosen for the largest bend radius the lengths allow).
-    tip.hoseR = 0.012; tip.hoseN = 24; tip.hoseShape = [{ dip: 40 * Math.PI / 180, ratio: 0.5 }, { dip: 20 * Math.PI / 180, ratio: 1.5 }];
+    // TASK-003a (K-036): the fittings on the manifold stand 0.07 further behind the cylinder stand and each in the plane of its port, so that a hose of
+    // the same length runs in one open bend instead of an arch with a tight crest. Design target of this animation (no claim of industrial
+    // compliance): centre-line bend radius of at least 4 outer hose diameters (hoseBendMin, in diameters) at every tilt.
+    tip.hoseR = 0.012; tip.hoseN = 24; tip.hoseShape = [{ dip: 22.5 * Math.PI / 180, ratio: 1.0 }, { dip: 0, ratio: 3.0 }]; tip.hoseBendMin = 4;
     // Tub wheels (four, on the rails at y = YA +- y): radius, places along the tub from its discharge end, height of the axles above the rails
     tip.wheels = { r: 0.03, lx: [-0.1, -0.36], y: 0.11, z: 0.03 };
     // Bank floor and the fixed steel the tipping gear has to clear, as boxes [min, max] (measures of the model of the rebuilt mine, stage index 2; the
@@ -102,26 +117,46 @@
       tip.cylinder.r = { barrel: 0.06, gland: 0.07, rod: 0.028, eye: 0.04, eyeY: 0.05 }; tip.cradle = { y: 0.17, beam: 0.06, z: -0.03, end: -tubL - 0.02 }; }
     // Slide gate under the hopper: stroke along -y, rate of the plate, and the plate itself relative to the hopper centre at z0
     hopM.gate = { stroke: 0.3, rate: 5, x: [-0.15, 0.15], y: [-0.17, 0.15], z: [-0.035, -0.005] };
+    // TASK-003a. The hopper as it is built: its walls end 0.004 above z0 (the plate slides under them), the +x wall ends 'mouth' higher; wall friction.
+    // Loading spoon as a trough: half width, cheeks (far, near; never above 'cap'), back plate [thickness, half width, depth below the spoon start].
+    // Guide plate in the foot of the hopper, across its whole width in front of the -x wall: without it the lumps between that wall and the start of the
+    // spoon could never be let out (dead stock). x, z: lower edge; top: height at which it meets the wall (45 degrees).
+    hopM.liner = { x: hopM.c[0] - 0.09, z: hopM.z0 + 0.004, x1: hopM.c[0] - 0.206, top: hopM.z0 + 0.12, t: 0.008 };
+    hopM.lip = 0.004; hopM.mouth = 0.105; hopM.mu = 0.08; hopM.muLump = 0.08; hopM.spoon = { half: 0.215, cheek: [0.1, 0.06], cap: hopM.z0 - 0.06, back: [0.03, 0.245, 0.05] };
+    // The gate lets ore out until a lump has left the outlet and then closes; it never pushes a lump (it waits for it). 'jam': seconds the plate may stand
+    // fully open over a loaded hopper without a lump leaving before the monitors report a blocked outlet.
+    hopM.gate.jam = 1.5;
     // ---------------- conveyor ----------------
-    const bA = [5.1, 0.55], bB = [7.25, 0.95], al = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]), bt = [Math.cos(al), Math.sin(al)], bn = [-bt[1], bt[0]];
+    // TASK-003a: the head stands clear above the charging hopper (before, head pulley, return strand and the last legs stood inside it): the belt rises
+    // 16.2 degrees instead of 10.5 through the same point (5.1, 0.55), the hopper sits 0.06 lower. Return strand over the rim: 0.03 clear.
+    const bA = [5.1, 0.55], bB = [7.25, 1.1735], al = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]), bt = [Math.cos(al), Math.sin(al)], bn = [-bt[1], bt[0]];
     const tailX = hopM.c[0] + 0.07, T0 = [tailX, bA[1] - (bA[0] - tailX) * Math.tan(al)];
     const belt = { y: YA, T0, t: bt, n: bn, angle: al, len: (bB[0] - tailX) / bt[0], width: 0.5, pulleyR: 0.09, idlerR: 0.045, idlerPitch: 0.3, returnDrop: 0.2,
       speed: [0.65, 0.8, 0.95, 0.95], acc: 0.9, brake: 1.6, mu: 0.5, tension: 60, loadPoint: 0.25, motor: [bB[0], YA + 0.42, bB[1] - 0.09] };
-    belt.legs = [0.6, 1.5, 2.4].map(s => [T0[0] + bt[0] * s, T0[1] + bt[1] * s]);
+    belt.legs = [0.6, 1.3, 1.98].map(s => [T0[0] + bt[0] * s, T0[1] + bt[1] * s]);
     // ---------------- furnace ----------------
     const wall = st(kf, [2.0, 2.2, 2.5, 2.8, 3.1]), ridge = wall + st(kf, [0.8, 0.9, 1.0, 1.1, 1.2]), stack = ridge + st(kf, [1.2, 1.5, 1.8, 2.1, 2.4]);
-    const hopF = { c: [PF[0] - 0.35, YA], z0: 0.5, z1: 0.8, h0: 0.15, h1: 0.4, cap: 5 };
+    const hopF = { c: [PF[0] - 0.35, YA], z0: 0.44, z1: 0.74, h0: 0.15, h1: 0.4, cap: 5 };
     hopF.slots = frustumSlots(hopF.c, hopF.z0, hopF.z1, hopF.h0, hopF.h1, LUMP, hopF.cap);
     hopF.open = { x: [hopF.c[0] - hopF.h1, hopF.c[0] + hopF.h1], y: [YA - hopF.h1, YA + hopF.h1], z: hopF.z1 };
     const ex = PF[0] - 0.35 + 0.11 + 0.06, ey = PF[1] + 2.3, er = 0.11, eb = 0.06, eTail = 0.14, eHead = wall + 1.3;
     const eLoop = 2 * (eHead - eTail) + 2 * Math.PI * er, eN = Math.round(eLoop / 0.45);
     const elev = { x: ex, y: ey, r: er, bucketOut: eb, zTail: eTail, zHead: eHead, loop: eLoop, n: eN, pitch: eLoop / eN, speed: 0.7, acc: 4.0, brake: 6.0, release: 95 * Math.PI / 180, releaseSlow: 135 * Math.PI / 180,
       pick: [ex - er - eb, ey + 0.04, eTail + 0.02], motor: [ex + 0.3, ey, eHead] };
-    const hatch = { x: PF[0] + 0.75, y: ey, z: wall + 0.7, w: 0.3 };
+    // Elevator structure (TASK-003a): four posts at the corners of the casing outline carry the head shaft, the drive bracket and the chute; they stand on
+    // base plates on the ground. half: half extent of the post rectangle in x and y; top: height of the head frame above the head shaft.
+    elev.frame = { hx: er + eb + 0.1, hy: 0.14, top: er + eb + 0.12, post: 0.03, tiers: 0.9 };
+    // Charging hatch (TASK-003a): it stands in a dormer ON the near roof slope. Its sill follows the roof surface under it at every stage (the roof is
+    // steeper at the higher stages), so the discharge chute ends on the roof and not above or inside it. Written as the stage-3 value plus the change of
+    // the roof height under the hatch: at stage index 2 the result is exactly the approved wall + 0.7.
+    const roofAt = y => wall + (ridge - wall) * (1 - Math.abs(y - (PF[1] + 1.7)) / 1.7);
+    const hatch = { x: PF[0] + 0.75, y: ey, z: wall + 0.7 + ((ridge - wall) - 1.0) * (1 - 0.6 / 1.7), w: 0.3, h: 0.35, sill: 0.05,
+      dormer: { x: [PF[0] + 0.75, PF[0] + 1.15], y: [ey - 0.2, ey + 0.2], top: 0.43 } };   // dormer box behind the hatch plane (east of it), top above the sill
     const AX = PF[0] + 1.6, FY = PF[1] + 3.4, casterZ = 1.05;
     const fur = { body: { min: [PF[0] + 0.5, PF[1], 0], max: [PF[0] + 4.4, FY, wall] }, wall, ridge, stack, stackTop: [PF[0] + 2.55, PF[1] + 1.55, stack],
-      arch: { x: AX, y: FY, w: 1.4, h: 2.1 }, tapHole: [AX, FY - 0.25, casterZ + 0.25], spout: [AX, PF[1] + 4.25, casterZ + 0.19], fire: [AX, FY - 0.2, 1.55],
+      arch: { x: AX, y: FY, w: 1.4, h: Math.min(2.1, wall - 0.25) },       /* TASK-003a: the arch stays 0.25 under the eaves (it stood 0.1 above the wall at stage 1) */ tapHole: [AX, FY - 0.25, casterZ + 0.25], spout: [AX, PF[1] + 4.25, casterZ + 0.19], fire: [AX, FY - 0.2, 1.55],
       capSolid: 8, capMelt: 12, perIngot: 6, meltRate: 0.9, pourRate: 5.0, flowSpeed: 1.5, heatUp: 3.5, heatDown: 45 };
+    fur.roofAt = roofAt; fur.ridgeY = PF[1] + 1.7; fur.eave = 0.12; fur.plinth = 0.18; fur.chimney = { x: PF[0] + 2.55, y: PF[1] + 1.55, half: 0.35 };       // TASK-003a: one roof and chimney geometry for every renderer and check
     fur.runnerLen = Math.hypot(fur.spout[1] - fur.tapHole[1], fur.spout[2] - fur.tapHole[2]);
     // ---------------- pig casting machine: endless chain of moulds ----------------
     const cr = 1 / (2 * Math.PI), y0 = fur.spout[1], top = 3.5;
@@ -135,9 +170,9 @@
       A: { axis: 'x', y: YA, segs: [                                                                    // ore: tippler -> chute -> hopper; gate -> spoon -> belt; belt -> hood -> hopper
         [pivot[0] + 0.02, bank - 0.05, hopM.c[0] - 0.1, 1.62, 0.35],                                    // 0 tippler chute
         [hopM.c[0] - 0.07, 0.75, hopM.c[0] + 0.22, 0.615, 0.30], [hopM.c[0] - 0.07, 0.75, hopM.c[0] - 0.07, 0.80, 0.3],   // 1 loading spoon, 2 its back plate
-        [bB[0] + 0.35, 1.45, bB[0] + 0.35, 0.98, 0.3], [bB[0] + 0.35, 0.98, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
+        [bB[0] + 0.35, bB[1] + 0.5, bB[0] + 0.35, bB[1] + 0.03, 0.3], [bB[0] + 0.35, bB[1] + 0.03, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
       ] },
-      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, 0.475, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor, boot end plate
+      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor, boot end plate
       C: { axis: 'x', y: ey, segs: [[ex + 0.245, eHead - 0.16, hatch.x, hatch.z, 0.30], [ex + 0.55, eHead + 0.42, hatch.x, hatch.z + 0.3, 0.3]] },                             // discharge chute to the hatch and its cover
       D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
     };

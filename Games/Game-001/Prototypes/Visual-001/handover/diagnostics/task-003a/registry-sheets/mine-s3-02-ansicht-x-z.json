@@ -1,0 +1,145 @@
+{
+"sheet": "mine-s3-02-ansicht-x-z",
+"title": "Mine Stufe 40 · Übersicht Ansicht x-z · Baugruppen",
+"view": "side",
+"box_tiles": [
+-0.0900000013411045,
+-2.580000066757202,
+4.070000076293946,
+5.075000190734864
+],
+"lookup": [
+[
+"M-002",
+"mine.s3.asm.shaft",
+"Schacht und Schachtkragen",
+"shaft and collar"
+],
+[
+"M-003",
+"mine.s3.asm.headframe",
+"Fördergerüst",
+"headframe"
+],
+[
+"M-004",
+"mine.s3.asm.deck",
+"Seilscheibenbühne",
+"sheave deck"
+],
+[
+"M-005",
+"mine.s3.asm.sheaves",
+"Seilscheibenlagerung",
+"sheave bearings"
+],
+[
+"M-006",
+"mine.s3.asm.sheave1",
+"Seilscheibe 1 (Korbseil)",
+"head sheave 1 (cage rope)"
+],
+[
+"M-007",
+"mine.s3.asm.sheave2",
+"Seilscheibe 2 (Gegengewichtsseil)",
+"head sheave 2 (counterweight rope)"
+],
+[
+"M-008",
+"mine.s3.asm.stairs",
+"Treppe und Laufsteg",
+"stair and gangway"
+],
+[
+"M-009",
+"mine.s3.asm.guides",
+"Schachtführungen",
+"shaft guides"
+],
+[
+"M-010",
+"mine.s3.asm.keps",
+"Aufsetzvorrichtung (Schachtfallen)",
+"keps"
+],
+[
+"M-011",
+"mine.s3.asm.bank",
+"Hängebank",
+"bank (landing)"
+],
+[
+"M-012",
+"mine.s3.asm.bankgate",
+"Schachtsperre",
+"bank gate"
+],
+[
+"M-013",
+"mine.s3.asm.ram",
+"Aufschieber (Lorenstoßer)",
+"tub ram"
+],
+[
+"M-014",
+"mine.s3.asm.house",
+"Maschinenhaus",
+"engine house"
+],
+[
+"M-015",
+"mine.s3.asm.winder",
+"Fördermaschine",
+"winding engine"
+],
+[
+"M-016",
+"mine.s3.asm.power",
+"Stromversorgung",
+"power supply"
+],
+[
+"M-017",
+"mine.s3.asm.tippler",
+"Kipper (Wipper)",
+"tippler"
+],
+[
+"M-018",
+"mine.s3.asm.hydraulics",
+"Kipphydraulik",
+"tipping hydraulics"
+],
+[
+"M-019",
+"mine.s3.asm.hopper",
+"Bunker mit Trichterschieber",
+"hopper and slide gate"
+],
+[
+"M-020",
+"mine.s3.asm.lamps",
+"Arbeitsleuchten",
+"work lamps"
+],
+[
+"M-021",
+"mine.s3.asm.cage",
+"Förderkorb",
+"cage"
+],
+[
+"M-022",
+"mine.s3.asm.counter",
+"Gegengewicht",
+"counterweight"
+],
+[
+"M-023",
+"mine.s3.asm.tub",
+"Förderwagen (Lore)",
+"tub"
+]
+]
+}

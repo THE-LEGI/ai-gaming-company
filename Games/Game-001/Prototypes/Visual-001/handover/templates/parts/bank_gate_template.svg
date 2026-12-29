@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80" font-family="Arial, Helvetica, sans-serif">
+<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e0202a" stroke-width="2"/></pattern><pattern id="snow" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#1aa3c8"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0a8a3a"/></marker></defs>
+<polygon points="70.5,43.1 33.3,61.8 33.3,29.4 70.5,10.8" fill="#2f6fd6" fill-opacity="0.08" stroke="#2f6fd6" stroke-width="1.5"/><polygon points="31.5,60.9 33.3,61.8 33.3,29.4 31.5,28.5" fill="#2f6fd6" fill-opacity="0.14" stroke="#2f6fd6" stroke-width="1.5"/><polygon points="68.7,9.9 70.5,10.8 33.3,29.4 31.5,28.5" fill="#2f6fd6" fill-opacity="0.2" stroke="#2f6fd6" stroke-width="1.5"/>
+<path d="M45,52 h12 M51,46 v12" stroke="#d0021b" stroke-width="1.5"/>
+<rect x="0.5" y="0.5" width="63" height="79" fill="none" stroke="#c2188f" stroke-dasharray="8 5"/>
+</svg>

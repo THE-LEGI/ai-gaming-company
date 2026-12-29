@@ -2,8 +2,8 @@
  "masters_1024": {
   "cage window": {
    "front": 0.3951,
-   "back": 0.8682,
-   "combined": 0.9137,
+   "back": 0.8685,
+   "combined": 0.9141,
    "limit": 0.45,
    "limit_applies_to": "front",
    "pixels": 15860,
@@ -39,7 +39,7 @@
  },
  "runtime_pack": {
   "cage window": {
-   "cover": 0.4417,
+   "cover": 0.4425,
    "limit": 0.45,
    "ok": true,
    "occluder_layers": [

@@ -1,0 +1,61 @@
+{
+"sheet": "mine-s3-08-maschinenhaus",
+"title": "Maschinenhaus: Wände, Dach, Fördermaschine · Ansicht x-z (ganze Tiefe)",
+"view": "side",
+"box_tiles": [
+-0.1,
+-0.1,
+1.2,
+1.8
+],
+"lookup": [
+[
+"M-108",
+"mine.s3.engine_foundation",
+"Maschinenfundament",
+"engine foundation"
+],
+[
+"M-109",
+"mine.s3.engine_house_wall",
+"Maschinenhauswand",
+"engine house wall"
+],
+[
+"M-110",
+"mine.s3.engine_house_roof",
+"Maschinenhausdach",
+"engine house roof"
+],
+[
+"M-111",
+"mine.s3.engine_house_window",
+"Maschinenhausfenster",
+"engine house window"
+],
+[
+"M-112",
+"mine.s3.lamp_glass_engine_house",
+"Leuchtenglas (Maschinenhaus)",
+"lamp glass (engine house)"
+],
+[
+"M-274",
+"mine.s3.engine_house_wall_stud",
+"Wandstiel des Maschinenhauses",
+"engine house wall stud"
+],
+[
+"M-275",
+"mine.s3.engine_house_wall_post",
+"Wandpfosten des Maschinenhauses",
+"engine house wall post"
+],
+[
+"M-276",
+"mine.s3.engine_house_wall_plate",
+"Wandrähm des Maschinenhauses",
+"engine house wall plate"
+]
+]
+}

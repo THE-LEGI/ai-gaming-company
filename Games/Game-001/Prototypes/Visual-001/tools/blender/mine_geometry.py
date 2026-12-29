@@ -4,6 +4,8 @@
 # Movable parts: one target per sprite; several sprites can belong to one rigid body (see the sprite table at the top of build()).
 # Swept volumes: 'sweep:<group>' (never rendered into a picture; used as holdouts for the occluder layers and in the mesh tests).
 import math
+import bpy
+from mathutils import Vector
 from mine_model import G, px
 
 
@@ -201,6 +203,8 @@ def build(M):
         if s < 0: box((xa, kb_y - KHY, kb_z + kbz + 0.001), (xb, kb_y + KHY, kb_z + KHZ), 'back', 'keps housing')      # the +x housing is an open channel in the bank floor: the tub runs over it
         for u in (-1, 1): box((xa, kb_y + u * KHY, kb_z - kbz - 0.001), (xb, kb_y + u * (kby + 0.001), kb_z + kbz - (0.001 if s > 0 else -0.001)), 'back', 'keps housing')
         cyl((xc - 0.06, kb_y, kb_z - KHZ - 0.03), (xc + 0.06, kb_y, kb_z - KHZ - 0.03), 0.026, 'back', 'keps actuator', seg=12)
+        if s < 0:                                                           # 006.1: the -x housing stood 0.03 above the bunton that carries it: two packers beside the actuator
+            for u in (-1, 1): box((BX - 0.03, kb_y + u * KHY, 1.9), (BX + 0.03, kb_y + u * (kby + 0.001), kb_z - KHZ), 'back', 'keps housing seat')
         tip = cx + s * KP['tip']; back_ = tip + s * KL                      # modelled drawn back: the tip stands at the side plane of the cage envelope
         box((min(tip, back_), kb_y - kby, kb_z - kbz), (max(tip, back_), kb_y + kby, kb_z + kbz - 0.001), name, 'keps bolt', 'gloss')      # 0.001 under the cage chair
         lo, hi = min(tip - s * KP['stroke'], back_), max(tip - s * KP['stroke'], back_)
@@ -212,7 +216,9 @@ def build(M):
     FT = BK['max'][2]; FB = BK['min'][2]                                # floor top; the rail heads stand 0.01 above it, level with the cage rails
     box((x0b, kb_y + KHY + 0.002, FB), (x1b, cy + 0.4, FT), 'back', 'bank floor', 'snow'); box((x0b, cy - 0.4, FB), (x1b, kb_y - KHY - 0.002, FT), 'back', 'bank floor', 'snow')
     for s in (-1, 1):
-        box((x0b, cy + s * 0.11 - 0.01, FT), (x1b, cy + s * 0.11 + 0.01, bank), 'back', 'bank rail', 'gloss')
+        # 006.1: the rail ends reach over the floor edges to 0.010 from the cage rail and 0.013 from the cradle rail (the floor edges stand
+        # 0.065 and 0.050 off: more than the tub wheel is wide, diameter 0.06)
+        box((cx + H['cage']['w'] / 2 + 0.005, cy + s * 0.11 - 0.01, FT), (x1b + 0.037, cy + s * 0.11 + 0.01, bank), 'back', 'bank rail', 'gloss')
         L_ = 'back' if s < 0 else 'front'
         ibeam((x0b, cy + s * 0.37, FB - 0.03), (x1b, cy + s * 0.37, FB - 0.03), 0.06, 0.04, L_, 'bank beam')
         if s < 0: beam(((x0b + x1b) / 2, cy - 0.36, 0.04), ((x0b + x1b) / 2, cy - 0.36, FB - 0.06), 0.07, 'back', 'bank column'); box(((x0b + x1b) / 2 - 0.07, cy - 0.43, 0), ((x0b + x1b) / 2 + 0.07, cy - 0.29, 0.04), 'back', 'footing', 'snow')
@@ -267,6 +273,13 @@ def build(M):
     hy0, hy1 = ly(H['house']['min'][1]), ly(H['house']['max'][1]); hz = H['house']['max'][2]
     box((0.1, hy0, 0), (0.92, hy1, 0.1), 'back', 'engine foundation', 'snow'); box((0.1, hy0, 0.1), (0.16, hy1, hz), 'back', 'engine house wall'); box((0.1, hy0, 0.1), (0.92, hy0 + 0.03, hz), 'back', 'engine house wall')
     pxz([(0.06, hz + 0.22), (0.34, hz + 0.08), (0.34, hz + 0.13), (0.06, hz + 0.27)], hy0 - 0.05, hy1 + 0.05, 'back', 'engine house roof', 'snow')
+    # 006.1: the roof floated 0.17 above the wall. It stands on studs on the wall head and on a post at the open end of the wall (open eaves);
+    # the gable wall, which carries no roof, is closed by a wall plate. The roof overhangs the wall by 0.18 towards the engine (eave).
+    zr = lambda x: hz + 0.22 - 0.5 * (x - 0.06)
+    for k in range(7): ys = hy0 + 0.04 + k * (hy1 - hy0 - 0.13) / 6; pxz([(0.1, hz), (0.16, hz), (0.16, zr(0.16)), (0.1, zr(0.1))], ys, ys + 0.05, 'back', 'engine house wall stud')
+    pxz([(0.16, 0.1), (0.22, 0.1), (0.22, zr(0.22)), (0.16, zr(0.16))], hy1 - 0.06, hy1, 'back', 'engine house wall post')
+    box((0.16, hy0 - 0.01, hz), (0.92, hy0 + 0.04, hz + 0.03), 'back', 'engine house wall plate')
+    box((0.16, hy1 - 0.94, 1.2), (0.215, hy1 - 0.86, 1.212), 'back', 'lamp bracket (engine house)')
     box((0.16, hy1 - 0.5, 0.7), (0.165, hy1 - 0.2, 1.05), 'back', 'engine house window', 'light')
     box((0.165, hy1 - 0.95, 1.14), (0.21, hy1 - 0.85, 1.2), 'back', 'lamp glass (engine house)', 'light'); M.LAMPS.append(dict(name='engine house lamp', at=[0.19, hy1 - 0.9, 1.17]))
     # motor (body between my - 0.14 and my + 0.08 as in the blueprint; the far end is kept 0.015 off the shed wall)
@@ -285,7 +298,7 @@ def build(M):
     P['power_feed'] = (MX, MY, MZ - 0.05)
     # cable tray from the cabinet along the far backstay to the deck lamps
     beam((0.24, hy0 + 0.1, 1.0), (0.24, hy0 + 0.1, 1.24), 0.03, 'back', 'cable tray'); beam((0.24, hy0 + 0.1, 1.24), (1.02, tc[1] - 0.62, 1.24), 0.03, 'back', 'cable tray')
-    beam((1.02, tc[1] - 0.62, 1.24), (tc[0] - 0.45, tc[1] - 0.49, deck - 0.02), 0.035, 'back', 'cable tray', wid=0.02)
+    beam((1.02, tc[1] - 0.62, 1.24), (tc[0] - 0.45, tc[1] - 0.49, deck + 0.012), 0.035, 'back', 'cable tray', wid=0.02)       # 006.1: ended 0.024 short of the deck
     # flexible coupling between motor and gear casing (turns at motor speed; design hoist.coupling): two hubs, a rubber element, six driving lugs
     CP = H['coupling']; cr_ = CP['r']; c0y, c1y = my + 0.0815, gy - 0.0615
     cyl((dx_, c0y, dz), (dx_, c0y + 0.012, dz), cr_, 'coupling', 'coupling hub', seg=32); cyl((dx_, c1y - 0.012, dz), (dx_, c1y, dz), cr_, 'coupling', 'coupling hub', seg=32)
@@ -398,6 +411,10 @@ def build(M):
     for u in (-1, 1): xs_ = ce[0] - 0.1; zs_ = SEG[0][3] + 0.1 * (SEG[0][1] - SEG[0][3]) / (ce[0] - lx(SEG[0][0])) - 0.034; beam((hc[0] - h1 - 0.02, cy + u * 0.1, z1 + 0.012), (xs_, cy + u * 0.1, zs_ - 0.02), 0.035, 'back', 'chute strut')
     trough(SEG[1], 0.215, 'loading spoon', 0.1, 0.06, z0 - 0.06)
     sa = (lx(SEG[1][0]), SEG[1][1]); box((sa[0] - 0.03, cy - 0.245, sa[1] - 0.05), (sa[0], cy + 0.245, z0 - 0.06), 'back', 'loading spoon back plate')
+    # 006.1: the spoon hung in the air (0.039 from its nearest neighbour). It now hangs on two straps from the side walls of the hopper at its
+    # outlet end and lies on a bearer under the two guide rails of the slide gate at its back plate; all three stand outside the path of the lump.
+    sb_ = lx(SEG[1][2])
+    for u, L_ in ((-1, 'back'), (1, 'front')): ya, yb = sorted((cy + u * 0.245, cy + u * 0.26)); box((sb_ - 0.03, ya, SEG[1][3] + 0.01), (sb_, yb, z0 + 0.14), L_, 'loading spoon hanger')
     P['chute_start'] = (lx(SEG[0][0]), cy, SEG[0][1]); P['chute_end'] = (ce[0], cy, ce[1]); P['outlet'] = (lx(SEG[1][2]), cy, SEG[1][3]); P['beltStart'] = (3.9, cy, 0.55)
     # tipping cylinder: trunnion on an open A-frame stand, barrel of fixed length, rod with eye; manifold with the two fixed hose fittings of the design
     cb = TP['cylinder']['base']; CB = (lx(cb[0]), cy, cb[1]); K['CB'] = CB; BARREL, ROD = TP['cylinder']['barrel'], TP['cylinder']['rodLen']; K['EYE0'] = EYE
@@ -437,6 +454,10 @@ def build(M):
     for i, layer in enumerate(['back', 'front', 'front', 'back']):      # walls -y, +x, +y, -x
         j = (i + 1) % 4; zc = zb + (mouth if i == 1 else 0); hb = h0 + (h1 - h0) * (zc - z0) / (z1 - z0); bq, bqo = hq(hb, zc), hq(hb + 0.04, zc)
         solid([bq[i], bq[j], bqo[j], bqo[i]], [tq[i], tq[j], tqo[j], tqo[i]], layer, 'ore hopper')
+    # 006.2: guide plate in the foot of the hopper before the -x wall, across the whole width: every lump rolls in front of the start of the loading spoon
+    LN = HM['liner']; wz_ = lambda z: h0 + (h1 - h0) * (z - z0) / (z1 - z0); tn_ = LN['t'] * math.sqrt(0.5); lq_ = lambda x, z: [(x, hc[1] - wz_(z), z), (x, hc[1] + wz_(z), z)]
+    ox_ = hc[0] - HM['c'][0]; la_, lb_ = lq_(LN['x'] + ox_, LN['z']), lq_(LN['x1'] + ox_, LN['top']); lp_ = [la_[0], la_[1], lb_[1], lb_[0]]
+    solid([(p[0] - tn_, p[1], p[2] - tn_) for p in lp_], lp_, 'back', 'hopper guide plate')
     RZ = 1.25; rw = h0 + (h1 - h0) * (RZ + 0.03 - z0) / (z1 - z0) + 0.04 + 0.032       # support ring round the hopper: its inner face clears the wall
     for i, s in enumerate([(-1, -1), (1, -1), (1, 1), (-1, 1)]):
         layer = 'front' if s == (1, 1) else 'back'; beam((hc[0] + s[0] * rw, hc[1] + s[1] * rw, 0.04), (hc[0] + s[0] * rw, hc[1] + s[1] * rw, RZ - 0.03), 0.08, layer, 'hopper column')
@@ -453,10 +474,13 @@ def build(M):
     tube((hc[0], 0, gz), 'y', by0, by1, 0.04, 0.02, 'back', 'gate cylinder'); cyl((hc[0], by0 - 0.02, gz), (hc[0], by0, gz), 0.04, 'back', 'gate cylinder', seg=16)
     gf0, gf1 = yr - GS - 0.04, hc[1] - h0 - 0.045                          # guide frame behind the hopper outlet (the lump leaves towards +x, nothing may stand beside the outlet)
     for u in (-1, 1):
-        xa, xb_ = hc[0] + u * (ph + 0.005), hc[0] + u * (ph + 0.035); box((min(xa, xb_), gf0, pb - 0.016), (max(xa, xb_), gf1, pt + 0.004), 'back', 'gate guide')
-        xc_ = hc[0] + u * (ph - 0.012); box((min(xa, xc_), gf0, pb - 0.016), (max(xa, xc_), gf1, pb - 0.003), 'back', 'gate guide')
+        ge = gy1_ if u < 0 else gf1                                     # 006.1: the guide on the far side (-x) runs on under the outlet to the end of the shut plate; the side the lump leaves by (+x) stays free
+        xa, xb_ = hc[0] + u * (ph + 0.005), hc[0] + u * (ph + 0.035); box((min(xa, xb_), gf0, pb - 0.016), (max(xa, xb_), ge, pt + 0.004), 'back', 'gate guide')
+        xc_ = hc[0] + u * (ph - 0.012); box((min(xa, xc_), gf0, pb - 0.016), (max(xa, xc_), ge, pb - 0.003), 'back', 'gate guide')
     fcy = hc[1] - (h1 - 0.03)
     beam((hc[0] - (h1 - 0.03), fcy, pb - 0.041), (hc[0] + (h1 - 0.03), fcy, pb - 0.041), 0.05, 'back', 'gate guide beam'); box((hc[0] - 0.2, gf0, pb - 0.03), (hc[0] + 0.2, gf0 + 0.03, pb - 0.016), 'back', 'gate guide')
+    # 006.1: bearer under the two guide rails, in the plane of the far side wall of the loading spoon: the back plate of the spoon is fixed to it
+    box((hc[0] - ph - 0.035, cy - 0.24, pb - 0.046), (hc[0] + ph + 0.035, cy - 0.215, pb - 0.016), 'back', 'loading spoon bearer')
     beam((hc[0], by0 + 0.05, 0), (hc[0], by0 + 0.05, gz - 0.04), 0.05, 'back', 'gate cylinder post'); box((hc[0] - 0.06, by0 + 0.02, 0), (hc[0] + 0.06, by0 + 0.08, 0.04), 'back', 'footing', 'snow')
     box((hc[0] - 0.04, by1 - 0.06, pb - 0.016), (hc[0] + 0.04, by1 - 0.02, gz - 0.04), 'back', 'gate cylinder saddle')
     box((hc[0] - ph - 0.003, yr - GS - 0.032, pb - 0.0015), (hc[0] + ph + 0.003, gy1_ + 0.002, pt + 0.0015), 'sweep:gate', 'sweep: gate plate')
@@ -530,7 +554,10 @@ def build(M):
             box((c[0] - 0.036, c[1] - 0.02, tft), (c[0] + 0.036, c[1] + 0.02, bank + 2 * WR + 0.006), 'tub_back', 'tub wheel arch')
     K['tub_wheels'] = wheels; K['tub_wheel_r'] = WR
     dh = (cx + tl2 + 0.005 + TP['door']['hinge'][0], cy, bank + TP['door']['hinge'][1]); K['door_hinge'] = dh; K['door'] = dict(len=DL, half=tubW / 2 - 0.003)
-    box((tx1 - 0.005, ty0 + 0.003, ttop - DL), (tx1, ty1 - 0.003, ttop - 0.001), 'tub_door', 'tub end door'); P['tub_anchor'] = (cx + tl2 + 0.005, cy, bank)
+    box((tx1 - 0.005, ty0 + 0.003, ttop - DL), (tx1, ty1 - 0.003, ttop - 0.001), 'tub_door', 'tub end door')
+    # 006.1: the door is a top-hung flap (no latch: its weight keeps it shut on the level tub). Hinge pin over its upper edge, in a lug on each side wall
+    cyl((tx1 - 0.0025, ty0, ttop + 0.003), (tx1 - 0.0025, ty1, ttop + 0.003), 0.0025, 'tub_front', 'tub door hinge pin', 'gloss', seg=8)
+    box((tx1 - 0.009, ty0, ttop - 0.004), (tx1, ty0 + 0.0025, ttop + 0.006), 'tub_back', 'tub door hinge lug'); box((tx1 - 0.009, ty1 - 0.0025, ttop - 0.004), (tx1, ty1, ttop + 0.006), 'tub_front', 'tub door hinge lug'); P['tub_anchor'] = (cx + tl2 + 0.005, cy, bank)
     K['tub'] = dict(x0=-tl2, x1=tl2, half=tubW / 2, top=tubH)
 
     # ---------------------------------------------------------------- swept volumes that need the positions above
@@ -554,7 +581,7 @@ def build(M):
         return out
     MT = TP['maxTilt']; xT = lx(TP['xTip'])
     tubrect = [(-tubL - 0.012, 0.0005), (0.0005, tubH + 0.02)]
-    pts = swing(tubrect, (pvx, bank), 0, MT) + [(cx + hw - 0.003, bank + 0.0005), (cx + hw - 0.003, bank + 0.3), (pvx, bank + 0.0005)]
+    pts = swing(tubrect, (pvx, bank), 0, MT) + [(cx + hw - 0.003, bank + 0.0005), (cx + hw - 0.003, bank + tubH + 0.02), (pvx, bank + 0.0005)]       # 006.1: as high as the tub rectangle (the hinge pin of the door lies over the rim)
     DH = TP['door']['hinge']; K['door_max'] = 0.9                         # the door may swing this far beyond plumb (the ore pushes it)
     pxz(hull(pts), cy - tubW / 2 - 0.004, cy + tubW / 2 + 0.004, 'sweep:bank', 'sweep: tub and ram on the bank, tub tipping')
     dpts = []
@@ -594,7 +621,10 @@ def build(M):
     ch0 = (lx(SEG[0][0]), SEG[0][1]); r_ = D['LUMP']
     pxz([(ch0[0] + 0.012, ch0[1] + 0.003), (ce[0] - 0.002, ce[1] + 0.012), (hc[0] + h1 - 0.012, z1 + 0.004), (hc[0] + h1 - 0.012, bank + 0.1), (pvx + 0.3, bank + 0.42), (ch0[0] + 0.012, bank + 0.42)], cy - 0.195, cy + 0.195, 'sweep:ore_flight', 'sweep: ore leaving the tub, on the chute and falling into the hopper')
     hb = lambda z: h0 + (h1 - h0) * (z - z0) / (z1 - z0)
-    solid(hq(hb(zb + 0.004) - 0.004, zb + 0.004), hq(h1 - 0.004, z1), 'sweep:ore_hopper', 'sweep: ore in the hopper')
+    # the swept volume of the ore ends 0.004 before the walls and before the guide plate (a five-sided body between the two side walls)
+    zl_ = zb + 0.004; xl_ = lambda z: LN['x'] + ox_ + (z - LN['z']) * (LN['x1'] - LN['x']) / (LN['top'] - LN['z']) + 0.006; zt_ = next(z for z in [LN['z'] + i * 0.001 for i in range(1, 400)] if hc[0] - hb(z) + 0.004 >= xl_(z))
+    sw_ = [(xl_(zl_), zl_), (hc[0] + hb(zl_) - 0.004, zl_), (hc[0] + h1 - 0.004, z1), (hc[0] - h1 + 0.004, z1), (hc[0] - hb(zt_) + 0.004, zt_)]
+    solid([(x, hc[1] - hb(z) + 0.004, z) for x, z in sw_], [(x, hc[1] + hb(z) - 0.004, z) for x, z in sw_], 'sweep:ore_hopper', 'sweep: ore in the hopper')
     s0, s1 = (lx(SEG[1][0]), SEG[1][1]), (lx(SEG[1][2]), SEG[1][3])
     pxz([(s0[0] + 0.005, s0[1] + 0.006), (s1[0] + 0.005, s1[1] + 0.006), (s1[0] + 0.23, s1[1] - 0.09), (s1[0] + 0.23, z0), (hc[0] + hb(zb + mouth) + 0.008, zb + mouth - 0.006), (s0[0] + 0.005, zb + mouth - 0.006)], cy - h0 + 0.005, cy + h0 - 0.005, 'sweep:ore_spoon', 'sweep: lump under the gate and on the spoon')
     B = D['belt']; T0 = (lx(B['T0'][0]), B['T0'][1]); bt_ = B['t']
@@ -606,5 +636,11 @@ def build(M):
     K['sweeps_of'] = dict(coupling=['coupling'], shoe_n=['shoe_n'], shoe_p=['shoe_p'], keps_n=['keps_n'], keps_p=['keps_p'], cage=['cage'], counter=['counter'],
                           ram_tube=['ram', 'cage', 'bank'], ram_head=['ram', 'cage', 'bank'], pawl=['ram', 'cage', 'bank'], tub=['cage', 'bank'], door=['cage', 'bank'], cradle=['cradle'],
                           barrel=['cylinder'], rod=['cylinder'], gate=['gate'], bankgate=['bankgate'], sheave1=['sheave1'], sheave2=['sheave2'])
+    # 006.1: one object per place. Adjoining runs of railings and fences each emitted their shared corner post; the second copy is removed.
+    M.vl.update(); seen = set(); K['removed_duplicates'] = []
+    for r in list(M.OBJ):
+        o = r['o']; key = (r['comp'], r['to'], len(o.data.vertices), tuple(round(c, 5) for v in o.bound_box for c in (o.matrix_world @ Vector(v))))
+        if key in seen: K['removed_duplicates'].append(r['comp']); M.OBJ.remove(r); bpy.data.objects.remove(o)
+        else: seen.add(key)
     M.freeze()
     return M

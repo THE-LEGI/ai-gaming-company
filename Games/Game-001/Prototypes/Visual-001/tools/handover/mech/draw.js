@@ -20,7 +20,7 @@
   const heat = T => { const s = [[20, [140, 152, 165]], [250, [120, 80, 80]], [500, [190, 50, 28]], [750, [255, 105, 40]], [1000, [255, 180, 70]], [1450, [255, 245, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return 'rgb(' + a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',') + ')'; };
   const ORE = ['#a9825a', '#8d6e4f', '#b08b63', '#7d6a58', '#9c7a52', '#86705c'];
   const C1 = '#7fb2de', C2 = '#f2c14e', C3 = '#4d7397', CD = '#ff5cf0';
-  pen.lump = function (it) { const q = P(it.p), r = it.r * 62 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
+  pen.lump = function (it) { const q = P(it.p), r = it.r * 80 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
   pen.ingot = function (it) {       // box 0.5 x 0.25 x 0.12, turned about the x axis by it.ang (in the mould and while it tumbles)
     const I = D.ING, c = Math.cos(it.ang || 0), s = Math.sin(it.ang || 0), f = it.f === undefined ? 1 : it.f, hh = I.h * f, pts = [];
     for (const dz of [-I.h / 2, -I.h / 2 + hh]) for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ly = dy * I.ly / 2 * (dz > -I.h / 2 ? 1 : 0.86), lz = dz; pts.push([it.p[0] + dx * I.lx / 2, it.p[1] + ly * c + lz * s, it.p[2] - ly * s + lz * c]); }
@@ -32,12 +32,16 @@
   // ---------- scene
   // The mine is drawn from the poses the simulation gives (S.drumRope, S.counterPose, S.brakePose, S.kepsPose, S.ramPose, S.bankGatePose,
   // S.cylinderPose, S.hoses, S.doorPose) and from the design; nothing here has a motion of its own.
-  function drawMine() {
+  // part: undefined = everything (blueprint); 'engine' = the winding engine inside the engine house (with the rope up to the sheaves);
+  // 'rest' = everything else. The world view draws the near walls and the roof of the engine house between the two, because the house stands
+  // behind the shaft: nothing of it may be painted over headframe, cage, counterweight or ropes.
+  function drawMine(part, roofZ) { const eng = part !== 'rest', rest = part !== 'engine';       // roofZ(x): height of the roof of the engine house, for part 'rest'
     const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ, K = H.counter, GRN = '#7dff9a', ROD = '#c8d4e0';
-    L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
-    box(H.house.min, H.house.max, C3, 0.7);
+    if (eng) { L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
+    box(H.house.min, H.house.max, C3, 0.7); }
     // winding engine on one axis along y: motor - coupling - gear casing with sight glass - drum with the wraps of both ropes - brake disc with its shoes
     const dz = H.drum[2], DRP = S.drumRope(), BR = S.brakePose(), wp = (c, r, a) => EFDesign.wheelPoint(c, r, a, 0);
+    if (eng) {
     wheel([H.drum[0], H.drumY[0], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drum[1], dz], H.drumR, WA.drum, 'y', C2, 0, 0.7); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
     box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, WA.motor, 'y', C2, 2, 0.8);
     wheel([H.motor[0], H.coupling.y, dz], H.coupling.r, WA.coupling, 'y', C2, 2, 0.8);
@@ -45,22 +49,36 @@
     { const c = H.gearMid, sg = H.sight, zt = dz + 0.18; wheel(c, sg.r, WA.gearMid, 'y', ROD, 3, 0.6); for (let i = 0; i < sg.teeth; i++) { const a = WA.gearMid + i * TAU / sg.teeth; L([wp(c, sg.r * 0.9, a), wp(c, sg.r, a)], ROD, 0.5); }
       L([[c[0] - sg.len / 2, c[1] - sg.wid / 2, zt], [c[0] + sg.len / 2, c[1] - sg.wid / 2, zt], [c[0] + sg.len / 2, c[1] + sg.wid / 2, zt], [c[0] - sg.len / 2, c[1] + sg.wid / 2, zt]], '#ffffff', 0.8, true); }
     wheel(H.brake, BR.r, WA.brake, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 3, 1.4); for (const s of BR.shoes) L([[s.x, s.y, dz - 0.15], [s.x, s.y, dz + 0.15]], '#ff7a59', 2.2);
+    // rope turns on the drum; with part 'engine' also the two spans up to the sheaves (the roof is then drawn over their lower part)
+    for (const r of DRP.ropes) { const pts = [], n = Math.ceil(r.wraps * 20); for (let i = n; i >= 0; i--) { const u = r.wraps * TAU * i / n, a = r.a + r.dir * u; pts.push([H.drum[0] + H.drumR * Math.cos(a), r.yLeave + r.side * H.rope.pitch * u / TAU, dz + H.drumR * Math.sin(a)]); }
+      L(pts, '#e8e2d0', 0.5); if (!rest) L([r.drum, r.sheave], '#e8e2d0', 0.8); }
+    }
+    if (!rest) return;
     // headframe, guides of cage and counterweight, shaft collar
     const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
-    box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
+    // deck of the headframe: an open frame (ring beams, two beams over the legs), not a closed slab: cage, guides and ropes pass through it and
+    // nothing under it is painted over a surface that would hide it
+    { const a = [tc[0] - 0.75, tc[1] - 0.75], b = [tc[0] + 0.75, tc[1] + 0.75]; for (const z of [top, top + 0.08]) L([[a[0], a[1], z], [b[0], a[1], z], [b[0], b[1], z], [a[0], b[1], z]], C1, 1.2, true);
+      for (const q of [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]) L([[q[0], q[1], top], [q[0], q[1], top + 0.08]], C1, 1.2); for (const o of [-0.6, 0.6]) L([[tc[0] + o, a[1], top], [tc[0] + o, b[1], top]], C1, 1.2); }
     for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8); for (const gd of K.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.6);
     L([[H.collar.x[0], H.collar.y[0], 0], [H.collar.x[1], H.collar.y[0], 0], [H.collar.x[1], H.collar.y[1], 0], [H.collar.x[0], H.collar.y[1], 0]], '#0a1522', 1.5, true);
     // ropes: fixed end on the drum - wraps - leaving point - sheave - down to the cage hanger / the counterweight
     const cz = S.cageFloor(), CP = S.counterPose(), ax = H.sheave1[2];
-    for (const r of DRP.ropes) { const pts = [], n = Math.ceil(r.wraps * 20), sx = H.sheave1[0]; for (let i = n; i >= 0; i--) { const u = r.wraps * TAU * i / n, a = r.a + r.dir * u; pts.push([H.drum[0] + H.drumR * Math.cos(a), r.yLeave + r.side * H.rope.pitch * u / TAU, dz + H.drumR * Math.sin(a)]); }
-      L(pts, '#e8e2d0', 0.5); const run = [r.drum, r.sheave], a0 = Math.atan2(r.sheave[2] - ax, r.sheave[0] - sx); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; run.push([sx + H.sheaveR * Math.cos(a), r.sheave[1], ax + H.sheaveR * Math.sin(a)]); } run.push(r.end); L(run, '#e8e2d0', 0.8); }
-    wheel(H.sheave1, H.sheaveR, WA.sheave1, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, WA.sheave2, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
-    if (CP.top > 0) box([CP.x - K.w / 2, CP.y - K.w / 2, Math.max(0, CP.z)], [CP.x + K.w / 2, CP.y + K.w / 2, CP.top], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    // (with part 'rest' the span starts where it comes out of the roof of the engine house)
+    const out = r => { if (eng || !roofZ) return r.drum; const f = t => r.drum[2] + (r.sheave[2] - r.drum[2]) * t - roofZ(r.drum[0] + (r.sheave[0] - r.drum[0]) * t), f0 = f(0), f1 = f(1), t = f0 >= 0 || f1 <= f0 ? 0 : Math.min(1, -f0 / (f1 - f0)); return [r.drum[0] + (r.sheave[0] - r.drum[0]) * t, r.drum[1] + (r.sheave[1] - r.drum[1]) * t, r.drum[2] + (r.sheave[2] - r.drum[2]) * t]; };
+    for (const r of DRP.ropes) { const sx = H.sheave1[0], run = [out(r), r.sheave], a0 = Math.atan2(r.sheave[2] - ax, r.sheave[0] - sx); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; run.push([sx + H.sheaveR * Math.cos(a), r.sheave[1], ax + H.sheaveR * Math.sin(a)]); } if (r.k !== 1) run.push(r.end); L(run, '#e8e2d0', 0.8); }       // the hanging part of the counterweight rope follows below, with the counterweight
+    wheel(H.sheave1, H.sheaveR, WA.sheave1, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, WA.sheave2, 'y', C2, 6, 1.4);
+    // sheave axle in three bearing trestles that stand on two bearers of the deck
+    { const sx = H.sheave1[0], zb = top + 0.08, ys = [H.sheave1[1] - 0.12, (H.sheave1[1] + H.sheave2[1]) / 2, H.sheave2[1] + 0.12]; L([[sx, ys[0], ax], [sx, ys[2], ax]], C2, 1);
+      for (const o of [-0.16, 0.16]) L([[sx + o, tc[1] - 0.75, zb], [sx + o, tc[1] + 0.75, zb]], C1, 1.2); for (const yy of ys) L([[sx - 0.16, yy, zb], [sx, yy, ax], [sx + 0.16, yy, zb]], C1, 1.2); }
     // bank floor, keps (housing and bolt on either side of the shaft)
     box(T.bank.min, T.bank.max, C1, 0.8);
     for (const k of S.kepsPose()) { const hs = H.keps.house; box([k.house[0] - hs[0], k.house[1] - hs[1], k.house[2] - hs[2]], [k.house[0] + hs[0], k.house[1] + hs[1], k.house[2] + hs[2]], C3, 0.6); L([k.house, k.tip], m.keps > 0.5 ? GRN : C2, 2); }
     const tp = S.tubPose();
-    if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
+    // cage: an open frame (floor frame, four posts, roof frame with a cross beam) and the bridle that carries it on the rope end. The far half is
+    // drawn here, the near half (drawCageNear) after the tub: the tub stands inside the frame and leaves it between the posts.
+    if (cz + C.h > 0) { const z0 = Math.max(0, cz), a = [C.x - 0.3, y - 0.3], b = [C.x + 0.3, y + 0.3]; if (cz >= 0) L([[a[0], a[1], cz], [b[0], a[1], cz], [b[0], b[1], cz], [a[0], b[1], cz]], C2, 1.6, true);
+      for (const q of [[a[0], a[1]], [b[0], a[1]], [a[0], b[1]]]) L([[q[0], q[1], z0], [q[0], q[1], cz + C.h]], C2, 1.1); }
     // tub ram: barrel, first stage, rod, head with its pawl
     { const R = T.ram, rp = S.ramPose(), z = R.z; box([R.barrel[0], R.y - 0.05, z - 0.05], [R.barrel[1], R.y + 0.05, z + 0.05], C2, 0.8); L([[R.barrel[1], R.y, z], [rp.tubeEnd, R.y, z]], C2, 2.8); L([[rp.tubeEnd, R.y, z], [rp.headBack, R.y, z]], ROD, 1.4);
       L([[rp.headBack, R.y, z], [rp.x, R.y, z]], C2, 3.2); L([[rp.x, R.y - 0.07, z], [rp.x, R.y + 0.07, z]], C2, 1.6); L([[rp.x, R.y, z - 0.08], [rp.x, R.y, z + 0.06]], C2, 1.6);
@@ -79,11 +97,24 @@
       const dp = S.doorPose(), hg = dp.hinge, dt = dp.tip; L([[hg[0], y - w, hg[2]], [hg[0], y + w, hg[2]]], TUB, 1); L([[hg[0], y - w, hg[2]], [dt[0], y - w, dt[2]], [dt[0], y + w, dt[2]], [hg[0], y + w, hg[2]]], TUB, 1);
       disc(tb(T.ram.pawl.pin[0], T.ram.pawl.pin[1], 0), 0.012, TUB);
       let i = 0; for (const lx of TW.lx) for (const o of [-TW.y, TW.y]) { const q = tb(lx, TW.z, o); wheel(q, TW.r, WA['tubWheel' + i++], 'y', TUB, 2, 0.7); } }
+    drawCageNear();
+    // counterweight and the hanging part of its rope: they travel on the near side of the cage and of the ram, so they are drawn after both;
+    // the rope ends on the middle of the top face, in front of that face
+    if (CP.top > 0) box([CP.x - K.w / 2, CP.y - K.w / 2, Math.max(0, CP.z)], [CP.x + K.w / 2, CP.y + K.w / 2, CP.top], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    { const r = DRP.ropes[1]; if (r.end[2] < r.top[2]) L([r.top, [r.end[0], r.end[1], Math.max(r.end[2], 0)]], '#e8e2d0', 0.8); }
     trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
+    { const h = D.hopM, G = h.liner, hw = z => h.h0 + (h.h1 - h.h0) * (z - h.z0) / (h.z1 - h.z0); L([[G.x, h.c[1] - hw(G.z), G.z], [G.x, h.c[1] + hw(G.z), G.z], [G.x1, h.c[1] + hw(G.top), G.top], [G.x1, h.c[1] - hw(G.top), G.top]], C1, 1, true); }       // guide plate in the foot of the hopper
     // slide gate under the hopper: the plate and its actuator rod
     { const GT = D.hopM.gate, hc = D.hopM.c, gz = D.hopM.z0 + GT.z[1], go = m.gate * GT.stroke; L([[hc[0] + GT.x[0], y + GT.y[0] - go, gz], [hc[0] + GT.x[1], y + GT.y[0] - go, gz], [hc[0] + GT.x[1], y + GT.y[1] - go, gz], [hc[0] + GT.x[0], y + GT.y[1] - go, gz]], GRN, 1.4, true); L([[hc[0], y + GT.y[0] - go, gz], [hc[0], y - 0.6, gz]], C2, 1.6); }
     trough('A', D.planes.A.segs[1], 0.17);
   }
+  // near half of the cage: the post at the near corner, the roof frame with its cross beam, and the bridle from the roof beam to the rope end
+  function drawCageNear() { const H = D.hoist, C = H.cage, y = D.YA, cz = S.cageFloor(), top = cz + C.h, C2_ = C2; if (top <= 0) return;
+    const a = [C.x - 0.3, y - 0.3], b = [C.x + 0.3, y + 0.3], hz = top + H.rope.hanger;
+    L([[b[0], b[1], Math.max(0, cz)], [b[0], b[1], top]], C2_, 1.1); L([[a[0], a[1], top], [b[0], a[1], top], [b[0], b[1], top], [a[0], b[1], top]], C2_, 1.1, true); L([[a[0], y, top], [b[0], y, top]], C2_, 1.1);
+    // the last piece of the cage rope hangs in front of the far post of the frame (same screen column): it is drawn again here, after that post
+    { const e = S.drumRope().ropes[0].end; if (Math.abs(e[2] - hz) < 1e-6) L([[C.x, C.y, hz], [C.x, C.y, Math.min(hz + 0.16, H.sheave1[2])]], '#e8e2d0', 0.8); }
+    L([[C.x - 0.12, y, top], [C.x, C.y, hz], [C.x + 0.12, y, top]], C2_, 1.1); disc([C.x, C.y, hz], 0.014, C2_); }
   function drawBelt() {
     const B = D.belt, bl = S.belt, y = D.YA, w = B.width / 2, A = S.beltPoint(0, 0), E = S.beltPoint(B.len, 0), cA = [A[0] - B.n[0] * B.pulleyR, y, A[2] - B.n[1] * B.pulleyR], cE = [E[0] - B.n[0] * B.pulleyR, y, E[2] - B.n[1] * B.pulleyR];
     for (const l of B.legs) for (const o of [-w, w]) L([[l[0], y + o, l[1] - 0.12], [l[0], y + o, 0]], C3, 0.8);
@@ -97,27 +128,53 @@
     const s3 = D.planes.A.segs[3], s4 = D.planes.A.segs[4]; for (const o of [-0.28, 0.28]) { L([[s3[0], y + o, s3[1]], [s3[2], y + o, s3[3]], [s4[2], y + o, s4[3]]], C1, 1.3); } L([[s3[0], y - 0.28, s3[1]], [s3[0], y + 0.28, s3[1]]], C1, 1.3); L([[s3[2], y - 0.28, s3[3]], [s3[2], y + 0.28, s3[3]]], C1, 0.8);
     L([[s3[0], y - 0.28, s3[1]], [E[0] - 0.1, y - 0.28, s3[1]]], C1, 0.8); L([[s3[0], y + 0.28, s3[1]], [E[0] - 0.1, y + 0.28, s3[1]]], C1, 0.8);
   }
-  function drawFurnace() {
-    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace;
+  // The furnace is drawn in parts, so that a renderer with solid buildings can put each part where it stands in depth (TASK-003a):
+  // 'elev'   bucket elevator with its frame, boot and feed chute (west of the house, behind its south-west corner),
+  // 'hopper' far faces and legs of the charging hopper (its ore and its near faces follow), 'roof' discharge chute and hatch flap above the roof,
+  // 'front'  arch, tap hole and runner on the south wall, 'house' outline of the house (blueprint only). No argument: everything, in this order.
+  function drawFurnace(part) {
+    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace, all = !part;
+    if (all || part === 'house') {
     box(F.body.min, F.body.max, C3, 0.8); const b = F.body, ry = (b.min[1] + b.max[1]) / 2; L([[b.min[0], b.min[1], F.wall], [b.min[0], ry, F.ridge], [b.min[0], b.max[1], F.wall]], C3, 0.8); L([[b.max[0], b.min[1], F.wall], [b.max[0], ry, F.ridge], [b.max[0], b.max[1], F.wall]], C3, 0.8); L([[b.min[0], ry, F.ridge], [b.max[0], ry, F.ridge]], C3, 0.8);
     box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
+    { const dm = D.hatch.dormer, zt = D.hatch.z + dm.top; box([dm.x[0], dm.y[0], F.roofAt(dm.y[1])], [dm.x[1], dm.y[1], zt], C3, 0.6); }       // dormer of the charging hatch on the roof
+    }
+    if (all || part === 'front') {
     // arch with glow that follows the furnace heat
     const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
     if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
     if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
-    hopper(D.hopF, C1); trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
-    // bucket elevator: both strands, sprockets, drive
-    const rb = E.r + E.bucketOut; box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
+    }
+    if (all || part === 'hopper') hopper(D.hopF, C1);
+    if (all || part === 'elev') {
+    trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
+    // bucket elevator: frame (far side), both strands, sprockets, drive, buckets, frame (near side)
+    const rb = E.r + E.bucketOut, fr = E.frame, zt = E.zHead + fr.top, tiers = []; for (let z = fr.tiers; z < zt - 0.3; z += fr.tiers) tiers.push(z); tiers.push(zt);
+    const post = (sx, sy) => { const x = E.x + sx * fr.hx, y = E.y + sy * fr.hy; L([[x, y, 0], [x, y, zt]], C1, 1.1); L([[x - 0.05, y - 0.05, 0], [x + 0.05, y - 0.05, 0], [x + 0.05, y + 0.05, 0], [x - 0.05, y + 0.05, 0]], C1, 0.7, true); };
+    const tie = (a, b, z) => L([[E.x + a[0] * fr.hx, E.y + a[1] * fr.hy, z], [E.x + b[0] * fr.hx, E.y + b[1] * fr.hy, z]], C1, 0.7);
+    box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
+    post(-1, -1); post(1, -1); post(-1, 1); for (const z of tiers) { tie([-1, -1], [1, -1], z); tie([-1, -1], [-1, 1], z); }
+    for (const z of [E.zHead, E.zTail]) L([[E.x, E.y - fr.hy, z], [E.x, E.y + fr.hy, z]], C1, 0.9);       // head and tail shaft in their bearings on the frame
+    L([[E.x - fr.hx, E.y - fr.hy, E.zHead], [E.x + fr.hx, E.y - fr.hy, E.zHead]], C1, 0.9);
     L([[E.x - E.r, E.y, E.zTail], [E.x - E.r, E.y, E.zHead]], '#8ea0b3', 0.8); L([[E.x + E.r, E.y, E.zTail], [E.x + E.r, E.y, E.zHead]], '#8ea0b3', 0.8); wheel([E.x, E.y, E.zHead], E.r, WA.elevHead, 'y', C2, 4, 1.2); wheel([E.x, E.y, E.zTail], E.r, WA.elevHead, 'y', C2, 4, 1.2);
+    // drive on a bracket of the near east post: two arms under the gear motor and a strut back to the post
+    { const mx = E.motor[0], my0 = E.motor[1] + 0.16, my1 = E.motor[1] + 0.4, mz = E.motor[2] - 0.1, px = E.x + fr.hx, py = E.y + fr.hy; L([[px, py, mz], [px, my1, mz]], C1, 0.9); L([[mx + 0.1, py, mz], [mx + 0.1, my1, mz]], C1, 0.7); L([[px, py, mz - 0.3], [px, my1, mz]], C1, 0.7); }
     box([E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], C2, 0.8); L([[E.x, E.y, E.zHead], [E.motor[0], E.motor[1] + 0.16, E.zHead]], C2, 1.2);
     for (let i = 0; i < E.n; i++) { const p = S.bucketPose(i), c = Math.cos(p.a), s = Math.sin(p.a), pt = (u, v) => [p.p[0] + (-u * c + v * s) * 1, p.p[1], p.p[2] + (u * s + v * c)]; L([pt(-0.05, 0.05), pt(-0.05, -0.05), pt(0.06, -0.05), pt(0.03, 0.05)], '#ffd98a', 1.1); }
+    post(1, 1); for (const z of tiers) { tie([1, -1], [1, 1], z); tie([-1, 1], [1, 1], z); }
+    L([[E.x - fr.hx, E.y + fr.hy, E.zHead], [E.x + fr.hx, E.y + fr.hy, E.zHead]], C1, 0.9);
+    }
+    if (all || part === 'roof') {
     trough('C', D.planes.C.segs[0], 0.15); seg('C', D.planes.C.segs[1], C3, 0.8);
     const h = D.hatch, da = fu.door * 1.3; L([[h.x, h.y - 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z + 0.3], [h.x, h.y - 0.15, h.z + 0.3]], C1, 1, true); L([[h.x, h.y - 0.15, h.z + 0.3], [h.x - 0.35 * Math.sin(da), h.y - 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x - 0.35 * Math.sin(da), h.y + 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x, h.y + 0.15, h.z + 0.3]], '#7dff9a', 1.3);
+    }
+    if (all || part === 'front') {
     // tap hole with stopper rod, runner with the metal that is actually in it
     const t0 = F.tapHole, t1 = F.spout; for (const o of [-0.07, 0.07]) L([[t0[0] + o, t0[1], t0[2]], [t1[0] + o, t1[1], t1[2]]], C1, 1.2); L([[t0[0], t0[1], t0[2] + 0.02 + 0.2 * fu.stopper], [t0[0], t0[1] - 0.3, t0[2] + 0.5 + 0.2 * fu.stopper]], '#7dff9a', 1.8);
     const n = fu.pipe.length; for (let i = 0; i < n; i++) { const q = fu.pipe[(fu.pi - 1 - i + 2 * n) % n]; if (q > 0) { const f0 = i / n, f1 = (i + 1) / n; L([[t0[0], t0[1] + (t1[1] - t0[1]) * f0, t0[2] + (t1[2] - t0[2]) * f0 + 0.01], [t0[0], t0[1] + (t1[1] - t0[1]) * f1, t0[2] + (t1[2] - t0[2]) * f1 + 0.01]], heat(1450), 2.6); } }
     if (fu.qOut > 0) L([t1, [t1[0], t1[1], D.cast.z + 0.03]], heat(1450), 2.2);
     for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
+    }
   }
   function drawCaster() {
     const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
@@ -160,7 +217,7 @@
     disc([T.stopX + 2.1, T.y - 0.75, 1.1], 0.05, tr.signal === 'green' ? '#39d353' : tr.signal === 'yellow' ? '#ffd23f' : '#ff3b30'); L([[T.stopX + 2.1, T.y - 0.75, 0], [T.stopX + 2.1, T.y - 0.75, 1.1]], C3, 1);
   }
   function bind(sim, scale) { S = sim; D = S.D; sc = scale; for (const k in WA) delete WA[k]; for (const w of S.wheels()) { WA[w.name] = w.a; if (!(w.kind in WA)) WA[w.kind] = w.a; } }
-  return { pen, WA, bind, heat, seg, trough, drawMine, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck, C: { C1, C2, C3, CD }, ORE };
+  return { pen, WA, bind, heat, seg, trough, drawMine, drawCageNear, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck, C: { C1, C2, C3, CD }, ORE };
   }
   const api = { create };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFDraw = api;

@@ -1,0 +1,84 @@
+PASS stage 1: plan: no solid stands in another one (64 solids; meant contacts and reported open conflicts apart)
+PASS stage 1: plan: every solid stands on the ground or names what carries it
+PASS stage 1: plan: every solid has a name of its own
+PASS stage 1: warehouse: no wall or post in the crane portal of the south side
+PASS stage 1: workers: nobody walks or stands inside a machine, wall or post (36000 samples over 600 s, hazard walk included)
+PASS stage 1: workers: the toolbox moves continuously (largest step in 0.05 s)  [0.074 tiles]
+PASS stage 1: negative control: the old route through the casting machine is caught  [yardman in casting machine 0.285]
+PASS stage 1: workers: what a hand reaches for is within arm's length (0.34 x build)  [mechanic reach at furW 0.298]
+PASS stage 1: negative control: the old far reach is caught  [mechanic reach at beltS 1.267]
+PASS stage 1: depth: points of the elevator frame behind the furnace house are not painted, points above the roof are (50 hidden, 61 visible, 13 on an edge left out)  [painted though hidden: 0, missing though visible: 0]
+PASS stage 1: negative control: elevator painted over the house is caught  [49 hidden points painted]
+PASS stage 1: order: elevator, far side of the charging hopper, its near side, the house, the chute on the roof, the dormer  [slot:mine > elevator > hopperF far > hopperF near > slot:furnace > furnaceHouse > roof chute > dormer > furnace front > slot:hall > hall > slot:caster > caster > slot:open]
+PASS stage 1: depth: dust inside the mine hopper and inside the charging hopper is covered by their near walls, dust above the rim is seen  [{"mine":{"inside":0,"above":206,"fault":189},"furnace":{"inside":0,"above":206,"fault":189}}]
+PASS stage 1: negative control: dust painted over everything is caught  [mine 189, furnace 189]
+PASS stage 1: depth: a worker in the alley behind the warehouse is covered by it, a worker east of it is seen  [difference with/without workers at the probes: 0 / 0 / 74; slots hall, open]
+PASS stage 1: negative control: workers painted after all buildings are caught  [103 / 56 / 74]
+PASS stage 1: roof: the roof in front of the chimney foot is not painted over by the shaft (3 probes)  [0 covered; the joint lies 0.706 above the eaves]
+PASS stage 1: negative control: a shaft painted from below the roof is caught  [3 covered]
+PASS stage 2: plan: no solid stands in another one (64 solids; meant contacts and reported open conflicts apart)
+PASS stage 2: plan: every solid stands on the ground or names what carries it
+PASS stage 2: plan: every solid has a name of its own
+PASS stage 2: warehouse: no wall or post in the crane portal of the south side
+PASS stage 2: depth: points of the elevator frame behind the furnace house are not painted, points above the roof are (56 hidden, 60 visible, 16 on an edge left out)  [painted though hidden: 0, missing though visible: 1]
+PASS stage 2: negative control: elevator painted over the house is caught  [56 hidden points painted]
+PASS stage 2: order: elevator, far side of the charging hopper, its near side, the house, the chute on the roof, the dormer  [slot:mine > elevator > hopperF far > hopperF near > slot:furnace > furnaceHouse > roof chute > dormer > furnace front > slot:hall > hall > slot:caster > caster > slot:open]
+PASS stage 2: depth: dust inside the mine hopper and inside the charging hopper is covered by their near walls, dust above the rim is seen  [{"mine":{"inside":0,"above":206,"fault":189},"furnace":{"inside":0,"above":206,"fault":189}}]
+PASS stage 2: negative control: dust painted over everything is caught  [mine 189, furnace 189]
+PASS stage 2: depth: a worker in the alley behind the warehouse is covered by it, a worker east of it is seen  [difference with/without workers at the probes: 0 / 0 / 87; slots hall, open]
+PASS stage 2: negative control: workers painted after all buildings are caught  [105 / 62 / 87]
+PASS stage 2: roof: the roof in front of the chimney foot is not painted over by the shaft (3 probes)  [0 covered; the joint lies 0.794 above the eaves]
+PASS stage 2: negative control: a shaft painted from below the roof is caught  [3 covered]
+PASS stage 3: plan: no solid stands in another one (64 solids; meant contacts and reported open conflicts apart)
+PASS stage 3: plan: every solid stands on the ground or names what carries it
+PASS stage 3: plan: every solid has a name of its own
+PASS stage 3: warehouse: no wall or post in the crane portal of the south side
+PASS stage 3: workers: nobody walks or stands inside a machine, wall or post (36000 samples over 600 s, hazard walk included)
+PASS stage 3: workers: the toolbox moves continuously (largest step in 0.05 s)  [0.074 tiles]
+PASS stage 3: negative control: the old route through the casting machine is caught  [yardman in casting machine 0.285]
+PASS stage 3: workers: what a hand reaches for is within arm's length (0.34 x build)  [mechanic reach at furW 0.298]
+PASS stage 3: negative control: the old far reach is caught  [mechanic reach at beltS 1.267]
+PASS stage 3: depth: points of the elevator frame behind the furnace house are not painted, points above the roof are (61 hidden, 60 visible, 17 on an edge left out)  [painted though hidden: 0, missing though visible: 0]
+PASS stage 3: negative control: elevator painted over the house is caught  [60 hidden points painted]
+PASS stage 3: order: elevator, far side of the charging hopper, its near side, the house, the chute on the roof, the dormer  [slot:mine > elevator > hopperF far > hopperF near > slot:furnace > furnaceHouse > roof chute > dormer > furnace front > slot:hall > hall > slot:caster > caster > slot:open]
+PASS stage 3: depth: the resting lumps in the charging hopper are painted inside it (2 lumps)  [2 of 2 visible]
+PASS stage 3: negative control: hopper painted inside out hides its ore  [0 visible]
+PASS stage 3: depth: dust inside the mine hopper and inside the charging hopper is covered by their near walls, dust above the rim is seen  [{"mine":{"inside":0,"above":212,"fault":213},"furnace":{"inside":0,"above":194,"fault":189}}]
+PASS stage 3: negative control: dust painted over everything is caught  [mine 213, furnace 189]
+PASS stage 3: depth: a worker in the alley behind the warehouse is covered by it, a worker east of it is seen  [difference with/without workers at the probes: 0 / 0 / 115; slots hall, open]
+PASS stage 3: negative control: workers painted after all buildings are caught  [113 / 40 / 115]
+PASS stage 3: roof: the roof in front of the chimney foot is not painted over by the shaft (3 probes)  [0 covered; the joint lies 0.882 above the eaves]
+PASS stage 3: negative control: a shaft painted from below the roof is caught  [3 covered]
+PASS stage 3: cut-away: opening and closing the warehouse changes neither the simulation state nor the plan of the solids
+PASS stage 3: negative control: a stub of a south wall in the cut view is caught  [difference 122]
+PASS stage 4: plan: no solid stands in another one (64 solids; meant contacts and reported open conflicts apart)
+PASS stage 4: plan: every solid stands on the ground or names what carries it
+PASS stage 4: plan: every solid has a name of its own
+PASS stage 4: warehouse: no wall or post in the crane portal of the south side
+PASS stage 4: depth: points of the elevator frame behind the furnace house are not painted, points above the roof are (69 hidden, 60 visible, 21 on an edge left out)  [painted though hidden: 0, missing though visible: 0]
+PASS stage 4: negative control: elevator painted over the house is caught  [68 hidden points painted]
+PASS stage 4: order: elevator, far side of the charging hopper, its near side, the house, the chute on the roof, the dormer  [slot:mine > elevator > hopperF far > hopperF near > slot:furnace > furnaceHouse > roof chute > dormer > furnace front > slot:hall > hall > slot:caster > caster > slot:open]
+PASS stage 4: depth: dust inside the mine hopper and inside the charging hopper is covered by their near walls, dust above the rim is seen  [{"mine":{"inside":0,"above":206,"fault":189},"furnace":{"inside":0,"above":206,"fault":189}}]
+PASS stage 4: negative control: dust painted over everything is caught  [mine 189, furnace 189]
+PASS stage 4: depth: a worker in the alley behind the warehouse is covered by it, a worker east of it is seen  [difference with/without workers at the probes: 0 / 0 / 73; slots hall, open]
+PASS stage 4: negative control: workers painted after all buildings are caught  [161 / 72 / 73]
+PASS stage 4: roof: the roof in front of the chimney foot is not painted over by the shaft (3 probes)  [0 covered; the joint lies 0.971 above the eaves]
+PASS stage 4: negative control: a shaft painted from below the roof is caught  [3 covered]
+PASS stage 5: plan: no solid stands in another one (64 solids; meant contacts and reported open conflicts apart)
+PASS stage 5: plan: every solid stands on the ground or names what carries it
+PASS stage 5: plan: every solid has a name of its own
+PASS stage 5: warehouse: no wall or post in the crane portal of the south side
+PASS stage 5: depth: points of the elevator frame behind the furnace house are not painted, points above the roof are (79 hidden, 56 visible, 23 on an edge left out)  [painted though hidden: 0, missing though visible: 1]
+PASS stage 5: negative control: elevator painted over the house is caught  [78 hidden points painted]
+PASS stage 5: order: elevator, far side of the charging hopper, its near side, the house, the chute on the roof, the dormer  [slot:mine > elevator > hopperF far > hopperF near > slot:furnace > furnaceHouse > roof chute > dormer > furnace front > slot:hall > hall > slot:caster > caster > slot:open]
+PASS stage 5: depth: dust inside the mine hopper and inside the charging hopper is covered by their near walls, dust above the rim is seen  [{"mine":{"inside":0,"above":206,"fault":189},"furnace":{"inside":0,"above":206,"fault":189}}]
+PASS stage 5: negative control: dust painted over everything is caught  [mine 189, furnace 189]
+PASS stage 5: depth: a worker in the alley behind the warehouse is covered by it, a worker east of it is seen  [difference with/without workers at the probes: 0 / 0 / 50; slots hall, open]
+PASS stage 5: negative control: workers painted after all buildings are caught  [65 / 94 / 50]
+PASS stage 5: roof: the roof in front of the chimney foot is not painted over by the shaft (3 probes)  [0 covered; the joint lies 1.059 above the eaves]
+PASS stage 5: negative control: a shaft painted from below the roof is caught  [3 covered]
+PASS all stages: the sill of the charging hatch lies 0.05 above the roof under it  [0.053 0.053 0.053 0.053 0.053]
+PASS all stages: the arch ends at least 0.25 under the eaves  [0.25 0.25 0.40 0.70 1.00]
+PASS all stages: the discharge chute clears the edge of the roof on its way to the hatch  [0.341 0.306 0.271 0.236 0.201]
+
+82 of 82 checks passed in 40 s.

@@ -6,6 +6,16 @@ tags: [endless-factory]
 
 The published game has its own versions (latest 8.1) and is not part of this list.
 
+## 2026-12-29 — TASK-003a Retrospective audit and mine correction (READY FOR REVIEW)
+- Mine: eight equal lumps that fit the tub as built, contact model from tub to belt, ram and cage interlocks, hose routing, slide gate that waits for the ore, model 006.2 with a guide plate in the hopper and bearings for every part, hinge of the tub door; other stages with open cage and correct order.
+- Charging hopper at the furnace: lumps no longer enter each other, the leaving lump or the walls. Dust of the ore is covered by the hopper walls.
+- Contact model 2.3 times faster than its first version of this round, with bit-identical results; colour texts, wheel rims and bank distances are kept instead of being worked out for every picture, pixel-identical.
+- Conveyor head raised above the charging hopper; furnace elevator, chimney, hatch and arch corrected; people, lamps and machines ordered by what covers them.
+- Site plan checked against all solids; bridge ramps and span, water, reflections, houses, fields, trees, night colours, cache keys.
+- Older picture and app shell: tap area, worker order and routes, landscape layout, reduced motion.
+- New: object registry with test overlay `#ids=1`; suites `tub.check`, `gates.check`, `gates.browser`, `structure.check`, `registry.check`, `audit.world`, `audit.flow`, `audit.landscape`, `audit.legacy`.
+- Declared change of the item trace; the mine raises about 5 % less ore (K-059).
+
 ## 2026-12-29 — TASK-003 Mine and hoisting mechanics (READY FOR REVIEW)
 - TASK-002 including 002a approved by owner and ChatGPT; its note moved to [[TASK_002_LOADING]]. Truck and crane finish stays provisional (separate art review later).
 - New: Blender model 006 of the level-40 mine and its runtime pack; the world page draws mine levels 40–59 from it (normal and inspection view); ropes, drum turns, hoses, ore and belt furniture drawn from the simulation.

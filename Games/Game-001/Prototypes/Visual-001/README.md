@@ -81,3 +81,7 @@ Rules, backlog and the active task are in `docs/`: `DEVELOPMENT_WORKFLOW.md`, `M
 Closed: **TASK 001 — camera, zoom and inspection** (approved 2026-12-28; `docs/TASK_001_CAMERA.md`, handovers `docs/HANDOVER_TASK_001.md`, `docs/HANDOVER_TASK_001a.md`).
 Closed: **TASK 002 — loading bay** including round 002a (approved 2026-12-29; `docs/TASK_002_LOADING.md`, handovers `docs/HANDOVER_TASK_002.md`, `docs/HANDOVER_TASK_002A.md`).
 Active: **TASK 003 — mine and hoisting mechanics** (ready for review). Handover: `docs/HANDOVER_TASK_003.md`, ZIP `dist/EndlessFactory-Task-003-Mine.zip`. Quick look: open `handover/world-preview.html` (level 40) and zoom to the mine; `#mine=39` / `#mine=60` show the neighbouring levels with the same simulation. Rebuild of the 3D model: `handover/3d/mine_s3/README.md`.
+
+## Object registry (since TASK-003a)
+
+Every object of the prototype has a stable ID: `registry/` (data), `docs/OBJECT_REGISTRY.md` (the permanent rules), `registry/INDEX.de.md` / `INDEX.en.md` (generated review index), `registry/COVERAGE.md` (coverage and findings). Validate with `node tools/registry/build.js --check`; test with `node tests/registry.check.js`. Test-only name overlay of the world page: `handover/world-preview.html#ids=1`.

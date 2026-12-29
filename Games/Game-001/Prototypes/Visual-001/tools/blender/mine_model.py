@@ -9,7 +9,7 @@ import bpy, bmesh, json, math, os, time
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
-VERSION = '006.0'
+VERSION = '006.2'
 CANVAS, TILE, ANCHOR = 1024, 120, (512, 440)
 ZPX = TILE / math.sqrt(2) * math.cos(math.radians(30))          # 73.485 px per tile of height
 CAMDIST = 60.0

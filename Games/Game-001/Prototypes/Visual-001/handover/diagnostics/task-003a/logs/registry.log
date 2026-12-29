@@ -1,0 +1,41 @@
+ok   registry validates without error
+ok   level-40 mine: 220 groups, 778 object entries, 37 swept helpers, 4 ground entries, 819 objects  [{"groups":220,"entries":778,"parts":778,"sweeps":37,"ground":4,"total":819,"sweepGroups":25,"idPass":304,"idPassParts":279,"instances":819,"partTypes":220}]
+ok   one part type per inventory group; every object has exactly one minted instance
+ok   304 ID-pass values are kept apart from the 819 instance IDs  [304 values: 279 parts + 25 swept groups]
+ok   the 210 proposed aliases of the owner index are the IDs of the part types
+ok   every runtime key of the mine manifest has exactly one owner  [141 keys]
+ok   every record resolves all required fields (value, reason for n/a, or marked unknown)  [475 records x 38 fields]
+ok   all seven classes are in use
+ok   the four named candidates are separate records with their own neighbours  [mine.s3.gate_guide mine.s3.gate_plate_tail mine.s3.hopper_guide_plate mine.s3.ore_hopper]
+ok   generated index, coverage report and overlay table on disk are current  [INDEX.de.md, INDEX.en.md, index.csv, instances.csv, overlay.json, COVERAGE.md]
+ok   reordered meshes keep their instance IDs (identity by socket position and size, not by order)  [819 objects, 0 coincident pairs]
+ok   a renamed label keeps the ID valid (no reassignment)
+ok   planted fault is caught: duplicate ID  [errors: duplicate-id; wanted duplicate-id]
+ok   planted fault is caught: duplicate instance ID  [errors: alias-lost,duplicate-id; wanted duplicate-id]
+ok   planted fault is caught: orphan parent  [errors: orphan-parent; wanted orphan-parent]
+ok   planted fault is caught: owner that is not an assembly  [errors: owner-not-assembly; wanted owner-not-assembly]
+ok   planted fault is caught: unowned runtime key  [errors: unowned-runtime-key; wanted unowned-runtime-key]
+ok   planted fault is caught: runtime key owned twice  [errors: runtime-key-owned-twice; wanted runtime-key-owned-twice]
+ok   planted fault is caught: silently reassigned alias (two part types swap their components)  [errors: alias-reassigned,lost-instance,runtime-key-owned-twice,unminted-instance; wanted alias-reassigned]
+ok   planted fault is caught: inventory group without a record (record deleted)  [errors: alias-lost,count-mismatch,orphan-parent,unowned-component,unowned-id-pass,unowned-object,unowned-runtime-key; wanted unowned-component + alias-lost]
+ok   planted fault is caught: ID removed without retirement  [errors: alias-lost; wanted alias-lost]
+ok   planted fault is caught: new ID that was never minted  [errors: not-minted; wanted not-minted]
+ok   planted fault is caught: object of the model moved away from its minted socket  [errors: lost-instance,unminted-instance; wanted unminted-instance + lost-instance]
+ok   planted fault is caught: object added to the model without minting  [errors: count-mismatch,unminted-instance; wanted count-mismatch + unminted-instance]
+ok   planted fault is caught: required field without value or reason  [errors: missing-field; wanted missing-field]
+ok   planted fault is caught: anchor that gives no world point  [errors: bad-anchor; wanted bad-anchor]
+ok   planted fault is caught: unknown status word  [errors: bad-status; wanted bad-status]
+ok   the page code never calls the overlay (one empty hook, no reference in the frame loop)
+ok   overlay on (#ids=1): registered objects are marked, the layer takes no pointer input  [30 markers]
+ok   overlay off (default): nothing is created - no object, no layer, no label
+ok   same session with overlay off and on: identical simulation hash, camera and page state at all 8 checkpoints  [more taps and four seconds of plant {"sim":"5954e0e1","t":21.96666666666606,"cam":"{\"z\":1.8221188003905089,\"tx\":-369.953460175729,\"ty\":-287.7415]
+ok   the session really moved things (taps counted by the overlay, camera moved, plant ran)  [[11,1.8221188003905089,21.96666666666606]]
+ok   negative control: a layer that swallows taps makes the comparison fail  [first difference at checkpoint 3]
+ok   negative control: a layer that steps the simulation on a tap makes the comparison fail  [first difference at checkpoint 1]
+ok   markers of bank gate leaf and cage floor follow the simulation pose at the same simulation time (independent geometry, <= 1 canvas px)  [40 samples, worst 0.000 px, gate open in 20, cage travel 3.29]
+ok   planted fault: a marker 0.1 s older than the simulation is detected by the position check  [error 21.46 px]
+ok   tap on a marker shows ID, German and English name, class and status; tap elsewhere clears it  [M-004  Seilscheibenbühne / mine.s3.asm.deck / sheave deck / Baugruppe · Status: angenähert / gehört zu: M-001 Mine Stufe 40 (Schachtanlage)]
+ok   selecting and clearing changed neither simulation nor camera
+ok   no page error in any overlay run
+
+39 of 39 checks passed

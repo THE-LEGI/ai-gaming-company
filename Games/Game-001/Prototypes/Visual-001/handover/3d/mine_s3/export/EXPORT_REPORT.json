@@ -1,5 +1,5 @@
 {
- "version": "006.0",
+ "version": "006.2",
  "failed": 0,
  "drift_limit_px": 3.0,
  "checks": [
@@ -69,38 +69,38 @@
   {
    "check": "object-ID pass keeps exact colours",
    "result": "PASS",
-   "detail": "0 opaque pixels carry a colour that is not a declared ID (292 IDs declared)",
+   "detail": "0 opaque pixels carry a colour that is not a declared ID (304 IDs declared)",
    "value": 0
   },
   {
    "check": "component layer lists agree with the object-ID table",
    "result": "PASS",
-   "detail": "267 pairs of component and layer (124 in back, 37 in front, 106 in sprites of movable parts); differing: none",
+   "detail": "279 pairs of component and layer (132 in back, 38 in front, 109 in sprites of movable parts); differing: none",
    "value": {
-    "back_ids": 124,
-    "front_ids": 37
+    "back_ids": 132,
+    "front_ids": 38
    }
   },
   {
    "check": "layers registered on the object-ID pass",
    "result": "PASS",
-   "detail": "back [0, 0] px on 124 IDs, front [0, 0] px on 37 IDs (limit 3)",
+   "detail": "back [0, 0] px on 132 IDs, front [0, 0] px on 38 IDs (limit 3)",
    "value": {
     "back": {
      "shift_px": [
       0,
       0
      ],
-     "ids_tested": 124,
-     "id_pixels": 61558,
-     "covered_at_best_shift": 61513
+     "ids_tested": 132,
+     "id_pixels": 61604,
+     "covered_at_best_shift": 61561
     },
     "front": {
      "shift_px": [
       0,
       0
      ],
-     "ids_tested": 37,
+     "ids_tested": 38,
      "id_pixels": 25076,
      "covered_at_best_shift": 25008
     }
@@ -144,31 +144,31 @@
   {
    "check": "mine_s3_back.png is 8-bit RGBA with straight alpha",
    "result": "PASS",
-   "detail": "bit depth 8, colour type 6; 5721 of 8955 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "detail": "bit depth 8, colour type 6; 5694 of 8919 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
    "value": null
   },
   {
    "check": "mine_s3_front.png is 8-bit RGBA with straight alpha",
    "result": "PASS",
-   "detail": "bit depth 8, colour type 6; 3830 of 5376 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "detail": "bit depth 8, colour type 6; 3829 of 5376 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
    "value": null
   },
   {
    "check": "mine_s3_material_back.png is 8-bit RGBA with straight alpha",
    "result": "PASS",
-   "detail": "bit depth 8, colour type 6; 5083 of 8955 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "detail": "bit depth 8, colour type 6; 5084 of 8919 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
    "value": null
   },
   {
    "check": "mine_s3_material_front.png is 8-bit RGBA with straight alpha",
    "result": "PASS",
-   "detail": "bit depth 8, colour type 6; 3023 of 5376 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
+   "detail": "bit depth 8, colour type 6; 3026 of 5376 half-transparent pixels have a colour brighter than their alpha (impossible with premultiplied colour)",
    "value": null
   },
   {
    "check": "every component carries version, origin, scale, material, parent, layers",
    "result": "PASS",
-   "detail": "210 components; incomplete: none",
+   "detail": "220 components; incomplete: none",
    "value": null
   },
   {
@@ -186,14 +186,14 @@
   {
    "check": "chute and spoon have no unlit (black) faces",
    "result": "PASS",
-   "detail": "tippler chute: 0 of 1246 visible pixels are black; loading spoon: 0 of 485 visible pixels are black",
+   "detail": "tippler chute: 0 of 1246 visible pixels are black; loading spoon: 0 of 525 visible pixels are black",
    "value": {
     "tippler chute": {
      "pixels": 1246,
      "black": 0
     },
     "loading spoon": {
-     "pixels": 485,
+     "pixels": 525,
      "black": 0
     }
    }
@@ -201,11 +201,11 @@
   {
    "check": "keep open: cage window",
    "result": "PASS",
-   "detail": "front 39.5 %, back 86.8 %, combined 91.4 %; the limit of 45 % applies to: front",
+   "detail": "front 39.5 %, back 86.9 %, combined 91.4 %; the limit of 45 % applies to: front",
    "value": {
     "front": 0.3951,
-    "back": 0.8682,
-    "combined": 0.9137,
+    "back": 0.8685,
+    "combined": 0.9141,
     "limit": 0.45,
     "limit_applies_to": "front",
     "pixels": 15860,
@@ -257,7 +257,7 @@
   {
    "check": "runtime pack: files complete",
    "result": "PASS",
-   "detail": "5 files, version 006.0; missing or of another size: none",
+   "detail": "5 files, version 006.2; missing or of another size: none",
    "value": null
   },
   {
@@ -265,7 +265,7 @@
    "result": "PASS",
    "detail": "occluder layers cage cover 44.2 % (limit 45 %)",
    "value": {
-    "cover": 0.4417,
+    "cover": 0.4425,
     "limit": 0.45,
     "ok": true,
     "occluder_layers": [
@@ -320,6 +320,18 @@
    "value": null
   },
   {
+   "check": "neutral/bank_gate.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 43 x 56 placed at (10, 12) on 64 x 80",
+   "value": null
+  },
+  {
+   "check": "neutral/brake_shoes.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 41 x 39 placed at (11, 12) on 64 x 64",
+   "value": null
+  },
+  {
    "check": "neutral/cage.png fits its manifest canvas",
    "result": "PASS",
    "detail": "master 80 x 108 placed at (54, 113) on 192 x 256",
@@ -332,9 +344,51 @@
    "value": null
   },
   {
+   "check": "neutral/coupling.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 16 x 18 placed at (8, 15) on 32 x 48",
+   "value": null
+  },
+  {
    "check": "neutral/gate_plate.png fits its manifest canvas",
    "result": "PASS",
    "detail": "master 43 x 26 placed at (11, 12) on 64 x 48",
+   "value": null
+  },
+  {
+   "check": "neutral/gate_rod.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 54 x 31 placed at (13, 8) on 80 x 48",
+   "value": null
+  },
+  {
+   "check": "neutral/keps.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 74 x 44 placed at (11, 10) on 96 x 64",
+   "value": null
+  },
+  {
+   "check": "neutral/sheave_1.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 66 x 83 placed at (15, 14) on 96 x 112",
+   "value": null
+  },
+  {
+   "check": "neutral/sheave_2.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 66 x 83 placed at (15, 14) on 96 x 112",
+   "value": null
+  },
+  {
+   "check": "neutral/tip_cylinder.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 25 x 46 placed at (11, 9) on 48 x 64",
+   "value": null
+  },
+  {
+   "check": "neutral/tip_cylinder_rod.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 18 x 46 placed at (15, 9) on 48 x 64",
    "value": null
   },
   {
@@ -350,9 +404,27 @@
    "value": null
   },
   {
+   "check": "neutral/tub_ram.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 53 x 33 placed at (13, 15) on 80 x 64",
+   "value": null
+  },
+  {
    "check": "neutral/winding_drum.png fits its manifest canvas",
    "result": "PASS",
    "detail": "master 92 x 81 placed at (17, 24) on 128 x 128",
+   "value": null
+  },
+  {
+   "check": "material/bank_gate.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 43 x 56 placed at (10, 12) on 64 x 80",
+   "value": null
+  },
+  {
+   "check": "material/brake_shoes.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 41 x 39 placed at (11, 12) on 64 x 64",
    "value": null
   },
   {
@@ -368,9 +440,51 @@
    "value": null
   },
   {
+   "check": "material/coupling.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 16 x 18 placed at (8, 15) on 32 x 48",
+   "value": null
+  },
+  {
    "check": "material/gate_plate.png fits its manifest canvas",
    "result": "PASS",
    "detail": "master 43 x 26 placed at (11, 12) on 64 x 48",
+   "value": null
+  },
+  {
+   "check": "material/gate_rod.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 54 x 31 placed at (13, 8) on 80 x 48",
+   "value": null
+  },
+  {
+   "check": "material/keps.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 74 x 44 placed at (11, 10) on 96 x 64",
+   "value": null
+  },
+  {
+   "check": "material/sheave_1.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 66 x 83 placed at (15, 14) on 96 x 112",
+   "value": null
+  },
+  {
+   "check": "material/sheave_2.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 66 x 83 placed at (15, 14) on 96 x 112",
+   "value": null
+  },
+  {
+   "check": "material/tip_cylinder.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 25 x 46 placed at (11, 9) on 48 x 64",
+   "value": null
+  },
+  {
+   "check": "material/tip_cylinder_rod.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 18 x 46 placed at (15, 9) on 48 x 64",
    "value": null
   },
   {
@@ -386,6 +500,12 @@
    "value": null
   },
   {
+   "check": "material/tub_ram.png fits its manifest canvas",
+   "result": "PASS",
+   "detail": "master 53 x 33 placed at (13, 15) on 80 x 64",
+   "value": null
+  },
+  {
    "check": "material/winding_drum.png fits its manifest canvas",
    "result": "PASS",
    "detail": "master 92 x 81 placed at (17, 24) on 128 x 128",
@@ -394,7 +514,7 @@
   {
    "check": "exported pixels identical to the masters",
    "result": "PASS",
-   "detail": "53 delivery names: 12 files written on manifest canvases, 41 are the masters themselves",
+   "detail": "53 delivery names: 32 files written on manifest canvases, 21 are the masters themselves",
    "value": null
   }
  ],

@@ -1,0 +1,11 @@
+{
+ "system": "people",
+ "title": {"de":"Arbeiter","en":"Workers"},
+ "version": 1,
+ "records": [
+  {"id":"worker","class":"part_type","de":"Arbeiter (Körper, Arme, Beine, Helm, Weste)","en":"worker (body, arms, legs, helmet, vest)","function":"Walks on the routes of the site plan; feet are planted on fixed points of the route; hands aim at the task point.","owner":"world","extends":"def.worker","source":{"paths":["world/people.js","world/scene.js person()"],"keys":[]},"runtime_key":"people.list[i]"},
+  {"id":"worker.signaller","class":"instance","de":"Einweiser","en":"signaller","function":"Works at the signal post of the loading bay.","owner":"world","extends":"def.worker","source":{"paths":["world/people.js mk('signaller')"],"keys":[]},"runtime_key":"people.list[0], id signaller","anchor":"[people.list[0].pos[0],people.list[0].pos[1],0.9]"},
+  {"id":"worker.mechanic","class":"instance","de":"Schlosser","en":"mechanic","function":"Works at the engine house and the mine.","owner":"world","extends":"def.worker","source":{"paths":["world/people.js mk('mechanic')"],"keys":[]},"runtime_key":"people.list[1], id mechanic","anchor":"[people.list[1].pos[0],people.list[1].pos[1],0.9]"},
+  {"id":"worker.yardman","class":"instance","de":"Hofarbeiter","en":"yardman","function":"Works in the yard, at belt, caster and furnace.","owner":"world","extends":"def.worker","source":{"paths":["world/people.js mk('yardman')"],"keys":[]},"runtime_key":"people.list[2], id yardman","anchor":"[people.list[2].pos[0],people.list[2].pos[1],0.9]"}
+ ]
+}

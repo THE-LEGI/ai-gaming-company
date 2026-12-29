@@ -1,0 +1,76 @@
+
+Seat of the eight lumps in the tub (tub frame, tiles; radius 0.064, inner width 0.264)
+  lump  along    across   height  gap to the side wall  above the floor  contacts  deepest in steel
+  1     -0.3550  -0.0599  0.1225  0.0081                0.0085           3         -5.55e-17       
+  2     -0.3550  0.0680   0.1261  3.53e-10              0.0121           4         3.59e-13        
+  3     -0.2250  -0.0660  0.1140  0.0020                0.0000           1         0.0000          
+  4     -0.2250  0.0660   0.1140  0.0020                0.0000           1         0.0000          
+  5     -0.0950  -0.0599  0.1225  0.0081                0.0085           3         -1.25e-16       
+  6     -0.0950  0.0680   0.1261  3.53e-10              0.0121           4         3.59e-13        
+  7     -0.2890  0.0015   0.2133  0.0665                0.0993           3         -0.0665         
+  8     -0.1610  0.0015   0.2133  0.0665                0.0993           3         -0.0665         
+
+ok   the tub of the model takes the load: lump diameter against the inner width  —  two lumps side by side need 0.256 of 0.264 tiles between the side walls (outline 0.3, walls 0.018); volume of 8 lumps 0.00878 of 0.02798 tiles3 inside the body
+ok   seat: no lump in the floor, a wall, a wheel arch or the rear wall, no two lumps in each other  —  deepest in steel 3.59e-13, deepest pair 5.42e-14 (allowed 0.000001)
+ok   seat: every lump is carried (flat on the floor, or on three contacts or more), the load lies below the rim and does not lean on the door  —  contacts 3 4 1 1 3 4 3 3; highest point 0.2773 of rim 0.3; nearest lump 0.0210 from the door, 0.0160 from the rear wall, 3.53e-10 from a side wall
+ok   seat found by letting the lumps settle in the tub, and it stands  —  344 steps to rest, residual 7.29e-13
+
+Deepest reach of a lump into steel or into another lump at the end of a step (tiles; negative: clear)
+  stage  speed  seconds  loads  created  charged  lost  this file: tub, door, plate, pairs  at s      who                              phase    monitors: all solids  at s      who                             phase    failed monitors
+  3      0      300      14     112      92       0     7.27e-8                             284.0667  ore 117 (hopM) / ore 103 (hopM)  tipBack  1.08e-7               81.05     ore 27 (hopM) / hopper wall -y  tipBack  0              
+  3      1      300      17     136      115      0     8.57e-8                             290.2167  ore 131 (hopM) / slide plate     down     1.56e-7               124.7583  ore 56 (hopM) / hopper wall +x  down     0              
+  3      2      300      18     144      125      0     7.53e-8                             133.4167  ore 70 (hopM) / ore 64 (hopM)    tipBack  1.49e-7               170.2167  ore 83 (hopM) / hopper wall +x  ramBack  0              
+  3      3      300      18     144      125      0     7.53e-8                             133.4167  ore 70 (hopM) / ore 64 (hopM)    tipBack  1.49e-7               170.2167  ore 83 (hopM) / hopper wall +x  ramBack  0              
+  1      1      150      9      72       54       0     6.04e-8                             48.5333   ore 25 (hopM) / ore 19 (hopM)    ramBack  1.15e-7               47.9417   ore 18 (hopM) / hopper wall -y  tipBack  0              
+  5      1      150      9      72       50       0     7.27e-8                             122.8417  ore 58 (hopM) / ore 31 (hopM)    ramBack  1.09e-7               122.575   ore 56 (hopM) / hopper wall -y  ramBack  0              
+
+ok   whole motion: no lump reaches more than 0.000001 tiles into the tub, the door, the slide plate or another lump (this file's own geometry)  —  worst 8.57e-8 at 290.2167 s: ore 131 (hopM) against slide plate, phase down, stage 3, speed 1; 85 loads
+ok   whole motion: the same against every solid of the simulation (monitors), all monitors clean  —  worst 1.56e-7 at 124.7583 s: ore 56 (hopM) against hopper wall +x, phase down; no monitor failed
+ok   between two steps: no centre goes through a plate or a wall, no step is longer than half a lump, two lumps do not pass through each other  —  longest step 0.0265 of 0.032 tiles; two lumps on straight ways between two steps come 3.77e-4 closer than touching (lumps that roll round each other cut the corner; limit 6.4e-4, a lump that went through another would show about 0.064)
+ok   every full tub holds eight lumps with eight ids; a lump keeps id, radius and shape and has one owner after the other  —  680 lumps in 85 loads; owners always in the order tub > flight > hopM > flight > belt > flight > hopF > ...
+ok   the seated load does not move in the tub until it is tipped; lumps at rest are carried  —  largest distance of a seated lump from its seat 9.28e-16; 414256 lump-steps at rest, each with a contact below; of these 110298 carried at the level of the slide plate while the plate was away (stylisation, see DESIGN_DECISIONS); most lumps let out in one opening 1; lumps lying behind the spoon at most 5
+ok   blocked outlet: found, and the plant stops safely (nothing lost, nothing intersects, the tub is not tipped into a full hopper)  —  monitor slide gate: outlet blocked: the plate has been open for 1.51 s and the lump has not left; hopper 4 of 16, mine in tip with 8 lumps in the tub, charged 4, lost 0, worst depth 5.76e-8; other monitors clean
+
+Emergency stop for 6 s in the middle of the discharge, then restart (90 s per run)
+  speed  stopped at part of the tilt  tilt (rad)  lumps in the tub  lumps in the air  largest move of a lump in the sixth second of the stop  lost  worst depth  created  monitors
+  0      0.35                         0.308       8                 0                 0.0000                                                  0     7.02e-8      32       clean   
+  0      0.6                          0.524       8                 0                 0.0000                                                  0     7.78e-8      32       clean   
+  0      0.85                         0.744       6                 2                 0.0000                                                  0     7.02e-8      32       clean   
+  1      0.35                         0.308       8                 0                 0.0000                                                  0     5.76e-8      40       clean   
+  1      0.6                          0.528       8                 0                 0.0000                                                  0     6.04e-8      40       clean   
+  1      0.85                         0.746       8                 0                 0.0000                                                  0     5.76e-8      40       clean   
+  2      0.35                         0.307       8                 0                 0.0000                                                  0     7.14e-8      40       clean   
+  2      0.6                          0.527       8                 0                 0.0000                                                  0     6.89e-8      40       clean   
+  2      0.85                         0.745       8                 0                 0.0000                                                  0     5.87e-8      40       clean   
+  3      0.35                         0.307       8                 0                 0.0000                                                  0     7.14e-8      40       clean   
+  3      0.6                          0.527       8                 0                 0.0000                                                  0     6.89e-8      40       clean   
+  3      0.85                         0.745       8                 0                 0.0000                                                  0     5.87e-8      40       clean   
+
+ok   stop during the discharge and restart: the load comes to rest, nothing is lost, nothing intersects, the plant goes on  —  12 instants at 4 speeds: lumps in the air finish their fall and lie still while the plant is held; after the restart the tub empties and the cycle goes on
+
+Interlock order (steps of 1/120 s, smallest margin over all cycles) and ram clearance
+  speed  cycles  cage landed > gate open  gate open > ram starts  ram starts > head in the cage  pawl down > tub moves  pawl up > cradle lifts  pawl up > cage moves  head out of the cage > cage moves  ram home > cage moves  gate shut > cage moves  head to cage outline while the cage arrives (tiles)  while it leaves  overrun of hoist, tippler, tub  largest step that is not speed x time
+  0      8       82                       1                       34                             2                      1                       77                    54                                 20                     57                      0.1200                                               0.1200           0.0000                          1.00e-13                             
+  1      10      82                       1                       34                             2                      1                       77                    54                                 20                     55                      0.1200                                               0.1200           0.0000                          1.00e-13                             
+  2      11      82                       1                       34                             2                      1                       77                    54                                 20                     55                      0.1200                                               0.1200           0.0000                          1.00e-13                             
+  3      11      82                       1                       34                             2                      1                       77                    54                                 20                     55                      0.1200                                               0.1200           0.0000                          1.00e-13                             
+
+ok   interlocks: the ram enters only a landed cage behind an open gate, the cradle lifts only with the pawl up, the cage leaves only with ram home and gate shut; same order at all four speeds  —  all margins positive at 4 speeds; the ram head keeps its distance from the outline of the cage over the whole creep onto and off the keps
+ok   no drive of the mine passes its target or ends with a jump  —  largest overrun 0.0000 / 0.0000 / 0.0000 / 0.0000, largest step off speed x time 1.00e-13 / 1.00e-13 / 1.00e-13 / 1.00e-13 at speeds 0..3 (up to TASK-003: 0.0011 and 0.0008)
+
+Planted faults (stage index 2, speed 1, 60 s each; the same run without fault is clean)
+  fault             what it does                                     monitor that must fail  failures  first message                                                                        other monitors that fail                           depth measured by this file
+  lateralOffset     a lump 0.03 beside its seat                      ore contact             13470     ore 1 (tub) is 3.00e-2 inside ore 2 (tub) (up)                                       position continuity                                0.0300 (ore 1 (tub))       
+  intersectingPair  two lumps 0.05 apart                             ore contact             28092     ore 1 (tub) is 7.80e-2 inside ore 2 (tub) (up)                                       position continuity, continuity, receiving volume  0.0780 (ore 1 (tub))       
+  ramEarly          ram started while the cage creeps onto the keps  interlock order         468       the ram starts before the cage is landed and the bank gate open (kepsIn, gate 0.00)  -                                                  -                          
+  pawlLate          cradle lifted with the pawl down                 interlock order         126       pawl in the coupling while the cradle is lifted (tilt 0.0001, pawl 0.83)             -                                                  -                          
+  blockedOutlet     foreign body under the outlet                    slide gate              4983      outlet blocked: the plate has been open for 1.51 s and the lump has not left         -                                                  -                          
+  gateCut           plate closes through the lump                    slide gate              894       plate inside a lump 0.003196 > 0.003 ore 1 as hopM                                   ore contact                                        -                          
+  doorStuck         door ignores the ore                             tub door                56        lump through the door plate 0.0005310 > 0.000001 ore 7                               -                                                  -                          
+  duplicateLoad     lump kept by the tub and let go                  single owner            42        the tub holds lump 5 which is owned by flight                                        -                                                  -                          
+  ramThroughCage    cage leaves with the ram inside                  tub ram                 1140      head inside the cage while the cage is not held at the bank (kepsOut)                interlock order                                    -                          
+
+ok   every planted fault is found by its monitor; the run without fault is clean  —  9 faults; the lump beside its seat and the intersecting pair are also found by this file's own measurement
+ok   determinism: two runs give the same lump positions at every step, bit for bit  —  6812458350a4e9fcfd974e8e / 6812458350a4e9fcfd974e8e
+
+15 of 15 checks passed in 121.9 s

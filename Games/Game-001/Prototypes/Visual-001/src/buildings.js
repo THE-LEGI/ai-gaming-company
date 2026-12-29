@@ -47,7 +47,7 @@
   // ---- Mine. Shaft at (1.5, 2.6), entrance in the rock behind it, hopper at the fixed start of the belt.
   function mine(stage) {
     const top = [2.3, 3.3, 3.8, 4.2, 4.8][stage], r = [0.42, 0.66, 0.7, 0.7, 0.78][stage], cx = 1.5, cy = 2.6, half = stage ? 0.62 : 0.5;
-    const dyn = { shaft: [cx, cy], top: top, r: r, wheels: stage >= 3 ? 2 : 1, wheelColor: stage ? yellow : '#7a5a36', winch: stage >= 2 ? [0.55, 3.75, 0.9] : [0.35, 3.6, 0.25], dust: [3.55, 2.1, 0.9] };
+    const dyn = { shaft: [cx, cy], top: top, r: r, wheels: stage >= 3 ? 2 : 1, wheelColor: stage ? yellow : '#7a5a36', winch: stage >= 2 ? [0.55, 3.75, 0.9] : [0.35, 3.6, 0.25], dust: [3.55, 2.1, 0.9], foot: [0.1, 0.2, 3.95, 4.3] };   // foot: the ground all its parts stand on
     const draw = (p, g) => {
       boulders(p, g, [[0.2, 0.9, 1.5, 1.5], [1.3, 0.5, 1.6, 1.9], [2.4, 0.9, 1.2, 1.3], [0.1, 1.9, 0.9, 0.8]]);
       if (stage === 0) {   // timber-framed entrance
@@ -78,7 +78,7 @@
 
   // ---- Smelting furnace. Intake at the left wall (x = 0), mouth in the front wall at x 1.7 to 2.7.
   function furnace(stage) {
-    const dyn = { stacks: [], mouth: [2.2, 4.4, 0.5], sparks: [2.2, 4.6, 0.6] };
+    const dyn = { stacks: [], mouth: [2.2, 4.4, 0.5], sparks: [2.2, 4.6, 0.6], foot: stage ? [[0, 0.7, 0.45, 0.4, 0.3][stage], stage >= 3 ? 0.5 : [0, 1.9, 1.3][stage], stage >= 3 ? 4.5 : [0, 3.5, 3.7][stage], 4.4] : [0.9, 2.3, 3.3, 4.5] };   // foot: the ground the house stands on (stage 1: its four posts; from level 60 with the annex)
     const draw = (p, g) => {
       const hood = () => { p.box(-0.35, 2.6, 0.55, 0.75, 0.8, 0.75, stage ? 'metal' : 'planks'); };
       if (stage === 0) {
@@ -123,7 +123,7 @@
     const x0 = [0.6, 0.4, 0.3, 0.2, 0.1][stage], x1 = [3.2, 3.6, 3.7, 4.0, 4.4][stage], y0 = [1.3, 1.0, 0.8, 0.6, 0.4][stage], y1 = [3.6, 4.0, 4.2, 4.3, 4.4][stage];
     const h = [1.25, 1.5, 1.6, 1.9, 2.2][stage], rise = [0.55, 0.8, 0.85, 0.6, 0.55][stage];
     const wall = ['planks', 'planks', 'planks', 'metal', 'metal'][stage], post = stage >= 3 ? 'steelblue' : 'darkwood', roof = ['thatch', 'slate', 'slate', 'metal', 'metal'][stage];
-    const dyn = { area: [x0 + 0.5, y0 + 0.45, x1 - 0.35, y1 - 0.5], h: h, lamps: [], door: stage >= 2 ? { x0: x0 + 0.15, x1: x1 - 0.15, y: y1, h: h - 0.3 } : null, cap: [6, 12, 20, 30, 42][stage] };
+    const dyn = { foot: [x0, y0, x1, y1], area: [x0 + 0.5, y0 + 0.45, x1 - 0.35, y1 - 0.5], h: h, lamps: [], door: stage >= 2 ? { x0: x0 + 0.15, x1: x1 - 0.15, y: y1, h: h - 0.3 } : null, cap: [6, 12, 20, 30, 42][stage] };
     const back = (p) => {
       p.poly([[x0, y0, 0.02], [x1, y0, 0.02], [x1, y1, 0.02], [x0, y1, 0.02]], stage >= 2 ? '#6d6a64' : '#5b4a38', 'rgba(20,18,26,.3)');     // floor
       if (stage >= 1) { p.face([x0, y0, h], [x1 - x0, 0, 0], [0, 0, -h], wall, 0.7); }                                                      // inner back wall

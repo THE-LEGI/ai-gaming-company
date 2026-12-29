@@ -202,6 +202,10 @@ function minePack() { const dir = path.join(OUT, '3d', 'mine_s3', 'runtime'), ma
   const strip = o => { if (Array.isArray(o)) { o.forEach(strip); return; } if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (['footprint_px', 'bbox_px', 'note', 'what', 'size_px', 'insitu_pixels', 'centre_px', 'axle', 'thickness_note', 'end_note', 'anchor_tiles', 'channels', 'bytes'].includes(k) || (k === 'px' && o.tiles) || (k === 'rot' && typeof o[k] === 'string')) delete o[k]; else strip(o[k]); } }; strip(man);
   const round = o => { if (Array.isArray(o)) return o.map(round); if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = round(o[k]); return r; } return typeof o === 'number' ? +o.toFixed(5) : o; };
   return 'window.EFMinePackSrc = ' + JSON.stringify({ man: round(man), files }) + ';'; }
+// TASK-003a registry hook: the test-only object overlay (world/overlay.js) and the compact table of the object registry (deflated, base64).
+// The table is generated here from registry/ so the page can never carry a stale copy.
+function overlayPack() { const reg = require('../registry/build.js').run(path.join(__dirname, '..', '..', 'registry')); if (reg.B.errors.length) console.warn('object registry: ' + reg.B.errors.length + ' validation errors (node tools/registry/build.js --check)');
+  return 'window.EFRegistryPack = "' + require('node:zlib').deflateRawSync(reg.out['overlay.json'], { level: 9 }).toString('base64') + '";\n' + fs.readFileSync(path.join(__dirname, 'world', 'overlay.js'), 'utf8'); }
 
 async function main() {
   mk(T); { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'); fs.writeFileSync(path.join(OUT, 'mechanism-preview.html'), mech('view.src.html').replace('/*DESIGN*/', () => mech('design.js') + '\n' + mech('loadbay.js')).replace('/*DRAW*/', () => mech('draw.js')).replace('/*SIM*/', () => mech('sim.js')).replace('/*MONITOR*/', () => mech('monitor.js')));
@@ -218,6 +222,7 @@ async function main() {
     for (const m of b.masks) jobs.push([path.join(fx, kind, `mine_s3_mask_${m}`), fixtureSvg(b, 'mask'), true]);
     const ports = {}; Object.keys(b.ports).forEach(p => ports[p] = G.px(b.ports[p].at).map((v, i) => v + (kind === 'bad' && p === 'outlet' ? 9 : 0))); fs.writeFileSync(path.join(fx, kind, 'mine_s3_ports.json'), JSON.stringify(ports, null, 1)); }
   fs.writeFileSync(path.join(fx, 'README.md'), '# Self-test fixtures\n\nFlat grey test pictures made from the mine template (stage 3). They exist only to test `validate_assets.py` and are never loaded by the game.\n`good/` must pass every check. `bad/` is shifted, sheared and has one wrong connection place: it must fail.\n\n    python3 validate_assets.py --selftest --out /tmp/selftest\n');
+  { const f = path.join(OUT, 'world-preview.html'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('/*OVERLAY*/', () => overlayPack())); }       // TASK-003a registry hook
   if (process.argv.includes('--no-png')) return console.log('svg only', jobs.length);
   const { chromium } = require('playwright'), br = await chromium.launch(), pg = await br.newPage();
   for (const [file, svg, opaque] of jobs) { const m = /width="(\d+)" height="(\d+)"/.exec(svg); await pg.setViewportSize({ width: +m[1], height: +m[2] }); await pg.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`); await pg.screenshot({ path: file + '.png', omitBackground: !opaque, clip: { x: 0, y: 0, width: +m[1], height: +m[2] } }); }

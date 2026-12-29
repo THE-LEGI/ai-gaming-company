@@ -1,0 +1,18 @@
+visual exit 0 61 s :: node tests/visual.check.js
+camreg exit 0 0 s :: node tests/camera.regression.cjs
+legacy exit 0 246 s :: node tests/audit.legacy.js
+registry exit 0 57 s :: node tests/registry.check.js
+flow exit 0 40 s :: node tests/audit.flow.js
+auditworld exit 0 40 s :: node tests/audit.world.js
+structure exit 0 13 s :: node tests/structure.check.js
+mechanism exit 0 25 s :: node tests/mechanism.check.js
+landscape exit 0 376 s :: node tests/audit.landscape.js
+gatesbrowser exit 0 249 s :: node tests/gates.browser.js
+sim exit 0 0 s :: node --test tests/sim.test.js
+minebrowser exit 0 131 s :: node tests/mine.browser.js
+LANES_DONE
+loading exit 0 1244 s :: node tests/loading.check.js
+perf exit 0 47 s :: node <work>/t3a/perf.js <work>/t3a/logs/final/perf.json
+ALL_DONE
+camera exit 0 605 s :: node tests/camera.check.js
+world exit 0 359 s :: node tests/world.check.js

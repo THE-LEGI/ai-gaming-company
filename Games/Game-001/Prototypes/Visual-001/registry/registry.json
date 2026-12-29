@@ -1,0 +1,24 @@
+{
+ "what": "Object registry of the visual prototype (docs/OBJECT_REGISTRY.md). Maintained by hand: this file, definitions.json, materials.json, systems/*.json. Minted once and then only extended: LOCK.json, instances/*.json (tools/registry/mint.js). Measured, never edited: measured/*.json (tools/registry/mine_dump.py). Generated: INDEX.de.md, INDEX.en.md, index.csv, instances.csv, COVERAGE.md, overlay.json (tools/registry/build.js).",
+ "registry_version": 1,
+ "schema_version": 1,
+ "id_grammar": "lower-case words joined by dots: <system>[.<assembly>].<name>; an instance is <part type>#<socket key>; definitions start with def., materials with mat.",
+ "classes": ["assembly", "part_type", "instance", "material", "effect", "geometry_helper", "screen_control"],
+ "statuses": ["verified", "approximated", "pending", "failed"],
+ "units": "tiles (1 tile = 2 m), seconds, radians; screen controls in CSS pixels",
+ "detail_sheets": ["mine.s3.asm.bankgate", "mine.s3.bank_gate", "mine.s3.bank_gate_hinge_post", "mine.s3.bank_gate_latch", "mine.s3.asm.tub", "mine.s3.tub_end_door", "mine.s3.tub_body", "mine.s3.asm.hopper", "mine.s3.gate_plate", "mine.s3.gate_guide", "mine.s3.asm.house", "mine.s3.engine_house_wall", "mine.s3.engine_house_roof", "mine.s3.asm.cage", "mine.s3.asm.ram", "mine.s3.asm.tippler", "mine.s3.asm.keps", "mine.s3.proc.rope1", "mine.s3.proc.ore_lump", "mine.proc.house.wall_near", "depot.wall_near"],
+ "systems": [
+  {"id": "site", "code": "S", "file": "systems/site.json"},
+  {"id": "mine.s3", "code": "M", "file": "systems/mine.s3.json", "when": "D.stages[0] === 2"},
+  {"id": "mine.proc", "code": "P", "file": "systems/mine.proc.json", "when": "D.stages[0] !== 2"},
+  {"id": "transport", "code": "T", "file": "systems/transport.json"},
+  {"id": "furnace", "code": "F", "file": "systems/furnace.json"},
+  {"id": "caster", "code": "C", "file": "systems/caster.json"},
+  {"id": "depot", "code": "D", "file": "systems/depot.json"},
+  {"id": "truck", "code": "K", "file": "systems/truck.json"},
+  {"id": "people", "code": "A", "file": "systems/people.json"},
+  {"id": "env", "code": "E", "file": "systems/env.json"},
+  {"id": "ui", "code": "U", "file": "systems/ui.json"},
+  {"id": "legacy", "code": "L", "file": "systems/legacy.json"}
+ ]
+}

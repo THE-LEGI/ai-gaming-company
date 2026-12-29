@@ -1,0 +1,31 @@
+{
+"sheet": "mine-s3-09-maschinenhaus-plan",
+"title": "Maschinenhaus und Fördermaschine · Draufsicht (z 0 bis 1.6)",
+"view": "plan",
+"box_tiles": [
+-0.1,
+1.3,
+1.2,
+3.4
+],
+"lookup": [
+[
+"M-014",
+"mine.s3.asm.house",
+"Maschinenhaus",
+"engine house"
+],
+[
+"M-015",
+"mine.s3.asm.winder",
+"Fördermaschine",
+"winding engine"
+],
+[
+"M-016",
+"mine.s3.asm.power",
+"Stromversorgung",
+"power supply"
+]
+]
+}

@@ -1,0 +1,109 @@
+{
+"sheet": "mine-s3-06-trichterschieber",
+"title": "Bunker mit Trichterschieber und Führung · Ansicht y-z (x 3.1 bis 3.6)",
+"view": "end",
+"box_tiles": [
+1.2,
+0.4,
+2.8,
+1.7
+],
+"lookup": [
+[
+"M-177",
+"mine.s3.loading_spoon",
+"Aufgabelöffel",
+"loading spoon"
+],
+[
+"M-178",
+"mine.s3.loading_spoon_back_plate",
+"Löffelrückwand",
+"loading spoon back plate"
+],
+[
+"M-196",
+"mine.s3.ore_hopper",
+"Erzbunker",
+"ore hopper"
+],
+[
+"M-198",
+"mine.s3.hopper_support_ring",
+"Bunker-Tragring",
+"hopper support ring"
+],
+[
+"M-199",
+"mine.s3.hopper_rim",
+"Bunkerrand",
+"hopper rim"
+],
+[
+"M-200",
+"mine.s3.gate_plate",
+"Trichterschieber (Platte)",
+"gate plate"
+],
+[
+"M-201",
+"mine.s3.gate_plate_tail",
+"Schieber-Verlängerung",
+"gate plate tail"
+],
+[
+"M-202",
+"mine.s3.gate_plate_clevis",
+"Schieber-Gabelkopf",
+"gate plate clevis"
+],
+[
+"M-203",
+"mine.s3.gate_cylinder_rod",
+"Schieberzylinder Stange",
+"gate cylinder rod"
+],
+[
+"M-204",
+"mine.s3.gate_cylinder",
+"Schieberzylinder",
+"gate cylinder"
+],
+[
+"M-205",
+"mine.s3.hopper_guide_plate",
+"Bunker-Leitblech",
+"hopper guide plate"
+],
+[
+"M-206",
+"mine.s3.gate_guide",
+"Schieberführung",
+"gate guide"
+],
+[
+"M-207",
+"mine.s3.gate_guide_beam",
+"Schieber-Führungsträger",
+"gate guide beam"
+],
+[
+"M-209",
+"mine.s3.gate_cylinder_saddle",
+"Schieberzylinder-Sattel",
+"gate cylinder saddle"
+],
+[
+"M-278",
+"mine.s3.loading_spoon_hanger",
+"Aufhängung des Aufgabelöffels",
+"loading spoon hanger"
+],
+[
+"M-279",
+"mine.s3.loading_spoon_bearer",
+"Tragleiste des Aufgabelöffels",
+"loading spoon bearer"
+]
+]
+}

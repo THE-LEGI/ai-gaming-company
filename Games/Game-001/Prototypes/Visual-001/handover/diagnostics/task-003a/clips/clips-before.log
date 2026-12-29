@@ -1,0 +1,10 @@
+task003a-seated-normal-300.mp4: sim 37.10-39.10 s, zoom 300 %, ends in ramOut, lost 0, monitors {}, 50 frames, 0.10 MB
+task003a-seated-slow-300.mp4: sim 37.10-39.11 s, zoom 300 %, ends in ramOut, lost 0, monitors {}, 201 frames, 0.14 MB
+task003a-tip-normal-300.mp4: sim 39.21-41.97 s, zoom 300 %, ends in tipBack, lost 0, monitors {}, 69 frames, 0.10 MB
+task003a-tip-slow-300.mp4: sim 39.21-41.96 s, zoom 300 %, ends in tipBack, lost 0, monitors {}, 275 frames, 0.23 MB
+task003a-discharge-normal-300.mp4: sim 39.94-43.47 s, zoom 300 %, ends in ramBack, lost 0, monitors {}, 88 frames, 0.13 MB
+task003a-discharge-slow-300.mp4: sim 39.94-43.45 s, zoom 300 %, ends in ramBack, lost 0, monitors {}, 350 frames, 0.31 MB
+task003a-restart-normal-300.mp4: sim 39.74-45.27 s, zoom 300 %, ends in kepsOut, lost 0, monitors {}, 138 frames, 0.12 MB
+task003a-restart-slow-300.mp4: sim 39.74-45.25 s, zoom 300 %, ends in kepsOut, lost 0, monitors {}, 550 frames, 0.40 MB
+task003a-ram-normal-300.mp4: sim 42.95-46.23 s, zoom 300 %, ends in down, lost 0, monitors {}, 82 frames, 0.11 MB
+task003a-ram-slow-300.mp4: sim 42.95-46.22 s, zoom 300 %, ends in down, lost 0, monitors {}, 327 frames, 0.27 MB

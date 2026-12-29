@@ -125,4 +125,6 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
   const img = {}, jobs = Object.keys(src.files).map(k => { const im = new Image(); im.src = src.files[k]; img[k] = im; return im.decode(); });
   Promise.all(jobs).then(() => { window.EFMinePack = { man: src.man, img }; }, e => { window.EFMinePackError = String(e); }).then(start);
 })();
-</script></body></html>
+</script>
+<!-- TASK-003a registry hook: test-only object overlay, inactive without #ids (world/overlay.js) -->
+<script>/*OVERLAY*/</script></body></html>

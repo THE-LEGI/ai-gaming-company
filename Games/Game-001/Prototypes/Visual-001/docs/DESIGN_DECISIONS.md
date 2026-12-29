@@ -6,6 +6,17 @@ tags: [endless-factory, decisions]
 
 Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.md` and `../handover/ARCHITECTURE.md`.
 
+## TASK-003a Retrospective audit (2026-12-29)
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-041 | Ore lumps are equal core spheres of radius 0.064 tiles from the shaft to the furnace; the drawn outline (facets, vein, colour, rotation by id) stays inside that sphere. Slide gate: the plate opens under one lump at rest; while it is away the other lumps of the hopper are carried at the level of the plate. A lump that hangs on friction alone for 0.25 s in the open outlet is shaken loose by a knocker: it slides without friction until it is out (stylisation, no model part; K-046). A lump caught under others lets one it touches follow; the plate opens only when the charging hopper has room for that one too. Two fast lumps that turn round each other are kept apart so that the straight way between two steps cuts at most 0.0005. Lumps that touch come to rest together; a lump wakes as soon as what it lies on has moved. A guide plate in the foot of the hopper (model 006.2) leads every lump in front of the spoon. | Two lumps of radius 0.067 or more do not fit between the side walls of the tub as built (inner width 0.264). A single plate under a heap cannot meter one lump; a second gate or feeder would be a new machine. | The trace of TASK-002a no longer holds (`tests/baseline/mine-trace-003a.json`). The carried lumps have no real support for the time the plate is open (see K-046). |
+| D-042 | The ram waits for the cage landed on the keps and the open bank gate and is home before the cage leaves. | It stood in the travel envelope of the cage during the first and last 0.04 tiles (K-038). | The mine cycle is about 1.9 s longer; less ore is raised (K-059). |
+| D-043 | The conveyor rises 16.2 instead of 10.5 degrees; its head stands above the charging hopper, the hopper sits 0.06 lower. Hopper and ore are painted before the conveyor head. | Head pulley, return strand, one idler and the last legs stood inside the hopper (0.69 x 0.50 x 0.30 tiles). | Belt speed settings unchanged; the belt is 0.05 tiles longer. |
+| D-044 | People, lamps and carried things are painted in the slot of the building that covers them, found by a ray test against the plan of solids. | They were painted after every building. | One slot per building, not per wall. |
+| D-045 | Hose fittings moved and curve shapes changed, lengths kept, so that both hoses bend at 4 diameters or more over the whole tilt. | K-036. 4 diameters is a design target of this animation, not a claim of industrial compliance. | — |
+| D-046 | Object registry (`registry/`, [[OBJECT_REGISTRY]]) is permanent; IDs are minted once and never reassigned. | Reviewer brief TASK-003a. | Outside the level-40 mine most dimensions are still marked unknown (K-060). |
+| D-047 | Long simulation suites spread their independent runs over several processes (`tests/lib/par.js`). Same runs, same length, same limits. | Test time. | Frame-time checks must still run alone. |
+
 ## TASK-003 Mine (2026-12-29)
 | ID | Decision | Reason | Limit |
 |---|---|---|---|

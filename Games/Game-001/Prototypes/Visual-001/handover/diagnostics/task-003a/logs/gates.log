@@ -1,0 +1,41 @@
+
+Clearance minima over 5 stages x 4 speeds, 150 s each (150 winding cycles), swept between steps:
+  bank gate leaf  - tub, load, door, ram         0.1350  tub door  t 7.7917 s  ramOut  stage 0 speed 0  {"open":1,"tubX":3.1354}
+  tub end door   - ore                          -0.0000  ore 25  t 44.2917 s  tip  stage 0 speed 2  {"door":0.8999,"tilt":0.8684}
+  tub end door   - chute, pivot shaft, bank      0.0510  pivot shaft  t 113.525 s  tip  stage 3 speed 2  {"door":0.324,"tilt":0.324}
+  slide plate    - ore                          -0.0000  ore 38  t 103.6333 s  tipBack  stage 4 speed 0  {"gate":0.0833}
+  bodies inside the quarter circle swept by the leaf (steps): {"tub door":32149,"tub":108164,"ore":345516,"ram head":87345,"ram stages":81685}
+ok   bank gate: leaf keeps at least 0.005 tiles from tub, load, door and ram (swept)  — smallest 0.1350 to tub door at t 7.7917 s (ramOut, leaf 1)
+ok   bank gate: fully open whenever tub, load or door straddle its shut plane (an open flag is not taken for it)  — smallest opening during a crossing 1.000000
+ok   bank gate: the bodies that cross its sweep are the tub, its door, its load and the ram, nothing else  — tub door, tub, ore, ram head, ram stages
+ok   tub door: no lump through the plate at any step (contact allowed), and no lump or door edge travels more than 0.03 tiles in one step  — smallest -0.000000 to ore 25 at t 44.2917 s (tip); largest travel in one step 0.02084 (lump radius 0.064)
+ok   tub door: shut on a level tub; keeps 0.005 tiles from chute, pivot shaft and bank over its whole swing  — steps with the door open on a level loaded tub 0; smallest to fixed steel 0.0510 (pivot shaft, door 0.324 rad)
+ok   slide plate: never inside a lump at the end of a step, shut, moving or open; between two steps not more than the chord of the rolling lump (3.05e-4)  — between steps -0.000169 to ore 21 at t 63.0583 s; at step ends smallest -0.000000 to ore 38 at t 103.6333 s, plate 0.0833; shut plate to the lump on it -0.000000
+ok   every lump exists exactly once at every step  — 0 doubles, 0 in the tub but not in the item list
+ok   bank gate held at 0 of its swing for 6 s: the tub stops in front of the leaf and goes on after the release  — tub centre at most 3.100000 (stop line of the design 3.235000, overrun -1.3e-1), smallest clearance 0.1350, 24 lumps delivered afterwards
+ok   bank gate held at 0.5 of its swing for 6 s: the tub stops in front of the leaf and goes on after the release  — tub centre at most 3.100000 (stop line of the design 3.235000, overrun -1.3e-1), smallest clearance 0.1350, 24 lumps delivered afterwards
+ok   bank gate held at 0.97 of its swing for 6 s: the tub stops in front of the leaf and goes on after the release  — tub centre at most 3.100000 (stop line of the design 3.235000, overrun -1.3e-1), smallest clearance 0.1350, 24 lumps delivered afterwards
+ok   backed-up hopper: the shut slide plate carries the full hopper, the loaded tub waits in the cage, nothing passes a gate; the plant runs on afterwards  — hopper full at step 3281, loaded tub waited 6312 steps, shut plate to ore -0.000000, leaf 0.1350, 80 lumps into the hopper in all
+ok   stop and restart: before the tub reaches the bank gate  — stopped at step 791 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: tub in the plane of the bank gate, outward  — stopped at step 836 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: after the crossing, tub tipping, door open, ore leaving  — stopped at step 1127 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: tub in the plane of the bank gate, on its way back  — stopped at step 1479 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: bank gate closing behind the tub  — stopped at step 1565 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: bank gate opening  — stopped at step 643 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: slide plate half open  — stopped at step 1409 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: slide plate open, lump in the opening  — stopped at step 1426 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   stop and restart: slide plate closing  — stopped at step 1462 for 4 s; leaf 0.1350, door-ore -0.000000, plate-ore -0.000000 (between steps -0.000168); gates and tub at rest while stopped (moved 0); largest tub step 0.00750 (limit 0.00788); 4 cycles, 40 lumps into the hopper
+ok   negative control is found: tub forced through the shut bank gate  — bank gate clearance to tub = -0.131000
+ok   negative control is found: bank gate open flag set while the leaf is still shut (flag without geometry)  — opening of the leaf during a crossing = 0.600000
+ok   negative control is found: bank gate closes early, on the tub (fault gateEarly)  — bank gate clearance to tub = -0.247908
+ok   negative control is found: slide plate closes at once, through the lump (fault gateCut)  — slide plate clearance to ore 5 = -0.078919
+ok   negative control is found: door stuck shut while the ore leaves (fault doorStuck)  — door clearance to ore 7 = -0.041122
+ok   negative control is found: lump duplicated at the door (fault duplicateLoad)  — lumps counted twice = 16.000000
+
+Hoses over the whole tilt (378 different angles); hose diameter 0.024 tiles; design target of this animation: 4 diameters (no claim of industrial compliance)
+  hose 1: length 0.25, smallest bend radius 0.1204 tiles = 5.02 diameters (local, at tilt 0.038 rad); by the monitor's definition 4.92 diameters; slack 17.8 %; clear of the cylinder stand 0.0062
+  hose 2: length 0.49, smallest bend radius 0.1177 tiles = 4.91 diameters (local, at tilt 0.038 rad); by the monitor's definition 5.32 diameters; slack 21.3 %; clear of the cylinder stand 0.0885
+ok   hoses (K-036): bend radius at least 4 hose diameters at every tilt, by the local definition  — hose 1 5.02, hose 2 4.91 diameters
+ok   hoses: fixed length, ends on fitting and port, slack, clear of the cylinder stand and of each other  — length error 9.5e-14, clear of the stand 0.0062, hose to hose 0.0260
+
+28 of 28 checks passed

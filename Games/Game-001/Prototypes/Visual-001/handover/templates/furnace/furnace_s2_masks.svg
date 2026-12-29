@@ -11,7 +11,7 @@
 <polygon points="338,395.3 572,512.3 674,395.2 440,278.2" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
 <polygon points="572,204 614,225 572,246 530,225" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
 <polygon points="355.4,212.1 387.8,228.3 371,236.7 338.6,220.5" fill="url(#snow)" stroke="#1aa3c8" stroke-width="2"/>
-<polygon points="362,569 362,466.1 362,466.1 363.4,453.5 367.6,443.2 374.3,435.9 383,432.1 393.1,432 404,435.7 414.9,442.9 425,453.1 433.7,465.6 440.4,479.6 444.6,494.1 446,508.1 446,611" fill="#ff5a00" fill-opacity=".55" stroke="#b83a00" stroke-width="2"/>
+<polygon points="362,569 362,477.1 362,477.1 363.4,464.5 367.6,454.2 374.3,446.9 383,443.1 393.1,443 404,446.7 414.9,453.9 425,464.1 433.7,476.6 440.4,490.6 444.6,505.1 446,519.1 446,611" fill="#ff5a00" fill-opacity=".55" stroke="#b83a00" stroke-width="2"/>
 <polyline points="419,487 353,524.4" fill="none" stroke="#ff2a00" stroke-width="8"/>
 <g stroke="#111" stroke-width="2"><path d="M498,440 h28 M512,426 v28"/></g>
 <text x="12" y="856" font-size="14" font-weight="bold" fill="#111">Smelting furnace - stage 2 (from level 20) - MASK GUIDE</text>

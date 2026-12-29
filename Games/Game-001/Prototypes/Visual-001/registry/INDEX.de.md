@@ -1,0 +1,539 @@
+# Objektverzeichnis (erzeugt)
+
+Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. Nummern gelten je System (Buchstabe = System); die ID ist die Identität, die Nummer nur die Kurzform für Bilder. Beschreibungen (Funktion, Verhalten) werden nur englisch gepflegt: siehe `INDEX.en.md`.
+
+## S · Gelände, Straßen, Wasser, Pflanzen (`site`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| S-001 | `world` | Spielwelt | Baugruppe |  |  | angenähert |
+| S-002 | `site.works` | Werksgelände | Baugruppe | Spielwelt |  | offen |
+| S-003 | `site.terrain` | Gelände (Höhenfeld) | Teiletyp | Werksgelände |  | offen |
+| S-004 | `site.yard` | Werkshof (Pflaster) | Teiletyp | Werksgelände |  | offen |
+| S-005 | `site.pad` | Betonplatte unter Maschinen (7 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-006 | `site.road.main` | Durchgangsstraße | Exemplar | Werksgelände |  | offen |
+| S-007 | `site.road.bay` | Ladebucht (Fahrspur) | Exemplar | Werksgelände |  | offen |
+| S-008 | `site.road.branch` | Nebenstraße zur Brücke | Exemplar | Werksgelände |  | offen |
+| S-009 | `site.road.service` | Schotterweg in den Hof | Exemplar | Werksgelände |  | offen |
+| S-010 | `site.bridge` | Brücke | Baugruppe | Werksgelände |  | offen |
+| S-011 | `site.bridge.deck` | Brückenplatte mit Geländer | Teiletyp | Brücke |  | offen |
+| S-012 | `site.bridge.pier` | Brückenpfeiler | Teiletyp | Brücke |  | offen |
+| S-013 | `site.river` | Fluss | Baugruppe | Werksgelände |  | offen |
+| S-014 | `site.river.water` | Wasseroberfläche | Material | Fluss |  | offen |
+| S-015 | `site.river.bed` | Flussbett und Ufer | Teiletyp | Fluss |  | offen |
+| S-016 | `site.river.rock` | Stein im Fluss | Teiletyp | Fluss |  | offen |
+| S-017 | `site.drain.channel` | Entwässerungsrinne | Exemplar | Werksgelände |  | offen |
+| S-018 | `site.drain.culvert` | Durchlass zum Fluss | Exemplar | Werksgelände |  | offen |
+| S-019 | `site.drain.grate` | Ablaufrost (4 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-020 | `site.lowpoint` | Pfütze (Tiefpunkt) | Effekt | Werksgelände |  | offen |
+| S-021 | `site.prop.lamp` | Hofleuchte (7 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-022 | `site.prop.signal` | Signalmast Ladebucht | Exemplar | Ladebucht |  | offen |
+| S-023 | `site.prop.barrier` | Schranke Ladebucht | Exemplar | Ladebucht |  | offen |
+| S-024 | `site.prop.gatehouse` | Pförtnerhaus | Exemplar | Werksgelände |  | offen |
+| S-025 | `site.prop.mirror` | Verkehrsspiegel | Exemplar | Werksgelände |  | offen |
+| S-026 | `site.prop.sign` | Schild LADEZONE | Exemplar | Werksgelände |  | offen |
+| S-027 | `site.prop.wheelstop` | Radanschlag (2 Stück) | Teiletyp | Ladebucht |  | offen |
+| S-028 | `site.prop.stopline` | Haltelinie | Exemplar | Ladebucht |  | offen |
+| S-029 | `site.prop.cover` | Schachtdeckel (4 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-030 | `site.prop.valve` | Schieberkasten (2 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-031 | `site.prop.powerpole` | Strommast (6 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-032 | `site.prop.transformer` | Transformator | Exemplar | Werksgelände |  | offen |
+| S-033 | `site.tree` | Baum (Kiefer, Fichte, Laubbaum) | Teiletyp | Werksgelände |  | offen |
+| S-034 | `site.shrub` | Strauch | Teiletyp | Werksgelände |  | offen |
+| S-035 | `site.tuft` | Grasbüschel, Blume | Teiletyp | Werksgelände |  | offen |
+| S-036 | `site.reed` | Schilf | Teiletyp | Fluss |  | offen |
+| S-037 | `site.rock` | Fels | Teiletyp | Werksgelände |  | offen |
+| S-038 | `site.deadwood` | Totholz, Baumstumpf | Teiletyp | Werksgelände |  | offen |
+| S-039 | `site.settlement.house` | Fernes Haus (9 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-040 | `site.settlement.field` | Feld (4 Stück) | Teiletyp | Werksgelände |  | offen |
+| S-041 | `site.route` | Laufwege (Knoten und Kanten) | Hilfsgeometrie | Werksgelände |  | offen |
+| S-042 | `site.sweep.truck` | Fahrbereich des Trägerfahrzeugs | Hilfsgeometrie | Werksgelände |  | offen |
+| S-043 | `site.sweep.crane` | Schwenkbereich der Kranlast | Hilfsgeometrie | Werksgelände |  | offen |
+| S-044 | `site.wildlife` | Tiere | Effekt | Werksgelände |  | offen |
+
+## M · Mine Stufe 40 (Modell 006.1) (`mine.s3`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| M-001 | `mine.s3` | Mine Stufe 40 (Schachtanlage) | Baugruppe | Werksgelände | 778 | angenähert |
+| M-002 | `mine.s3.asm.shaft` | Schacht und Schachtkragen | Baugruppe | Mine Stufe 40 (Schachtanlage) | 23 | angenähert |
+| M-003 | `mine.s3.asm.headframe` | Fördergerüst | Baugruppe | Mine Stufe 40 (Schachtanlage) | 144 | angenähert |
+| M-004 | `mine.s3.asm.deck` | Seilscheibenbühne | Baugruppe | Mine Stufe 40 (Schachtanlage) | 42 | angenähert |
+| M-005 | `mine.s3.asm.sheaves` | Seilscheibenlagerung | Baugruppe | Mine Stufe 40 (Schachtanlage) | 11 | angenähert |
+| M-006 | `mine.s3.asm.sheave1` | Seilscheibe 1 (Korbseil) | Baugruppe | Mine Stufe 40 (Schachtanlage) | 11 | angenähert |
+| M-007 | `mine.s3.asm.sheave2` | Seilscheibe 2 (Gegengewichtsseil) | Baugruppe | Mine Stufe 40 (Schachtanlage) | 11 | angenähert |
+| M-008 | `mine.s3.asm.stairs` | Treppe und Laufsteg | Baugruppe | Mine Stufe 40 (Schachtanlage) | 95 | angenähert |
+| M-009 | `mine.s3.asm.guides` | Schachtführungen | Baugruppe | Mine Stufe 40 (Schachtanlage) | 13 | angenähert |
+| M-010 | `mine.s3.asm.keps` | Aufsetzvorrichtung (Schachtfallen) | Baugruppe | Mine Stufe 40 (Schachtanlage) | 13 | angenähert |
+| M-011 | `mine.s3.asm.bank` | Hängebank | Baugruppe | Mine Stufe 40 (Schachtanlage) | 32 | angenähert |
+| M-012 | `mine.s3.asm.bankgate` | Schachtsperre | Baugruppe | Mine Stufe 40 (Schachtanlage) | 13 | angenähert |
+| M-013 | `mine.s3.asm.ram` | Aufschieber (Lorenstoßer) | Baugruppe | Mine Stufe 40 (Schachtanlage) | 20 | angenähert |
+| M-014 | `mine.s3.asm.house` | Maschinenhaus | Baugruppe | Mine Stufe 40 (Schachtanlage) | 15 | angenähert |
+| M-015 | `mine.s3.asm.winder` | Fördermaschine | Baugruppe | Mine Stufe 40 (Schachtanlage) | 143 | angenähert |
+| M-016 | `mine.s3.asm.power` | Stromversorgung | Baugruppe | Mine Stufe 40 (Schachtanlage) | 16 | angenähert |
+| M-017 | `mine.s3.asm.tippler` | Kipper (Wipper) | Baugruppe | Mine Stufe 40 (Schachtanlage) | 27 | angenähert |
+| M-018 | `mine.s3.asm.hydraulics` | Kipphydraulik | Baugruppe | Mine Stufe 40 (Schachtanlage) | 35 | angenähert |
+| M-019 | `mine.s3.asm.hopper` | Bunker mit Trichterschieber | Baugruppe | Mine Stufe 40 (Schachtanlage) | 38 | angenähert |
+| M-020 | `mine.s3.asm.lamps` | Arbeitsleuchten | Baugruppe | Mine Stufe 40 (Schachtanlage) | 3 | angenähert |
+| M-021 | `mine.s3.asm.cage` | Förderkorb | Baugruppe | Mine Stufe 40 (Schachtanlage) | 32 | angenähert |
+| M-022 | `mine.s3.asm.counter` | Gegengewicht | Baugruppe | Mine Stufe 40 (Schachtanlage) | 20 | angenähert |
+| M-023 | `mine.s3.asm.tub` | Förderwagen (Lore) | Baugruppe | Mine Stufe 40 (Schachtanlage) | 21 | angenähert |
+| M-024 | `mine.s3.asm.helpers` | Hilfsgeometrie des Modells | Baugruppe | Mine Stufe 40 (Schachtanlage) |  | angenähert |
+| M-025 | `mine.s3.asm.proc` | Vom Spiel gezeichnete Teile der Mine | Baugruppe | Mine Stufe 40 (Schachtanlage) |  | angenähert |
+| M-026 | `mine.s3.collar` | Schachtkragen | Teiletyp | Schacht und Schachtkragen | 5 | angenähert |
+| M-027 | `mine.s3.pit_lining` | Schachtausbau | Teiletyp | Schacht und Schachtkragen | 5 | angenähert |
+| M-028 | `mine.s3.collar_fence` | Schachtumwehrung | Teiletyp | Schacht und Schachtkragen | 13 | angenähert |
+| M-029 | `mine.s3.headframe_leg` | Gerüststütze | Teiletyp | Fördergerüst | 4 | angenähert |
+| M-030 | `mine.s3.leg_footing` | Stützenfundament | Teiletyp | Fördergerüst | 4 | angenähert |
+| M-031 | `mine.s3.leg_base_plate` | Fußplatte | Teiletyp | Fördergerüst | 4 | angenähert |
+| M-032 | `mine.s3.anchor_bolt` | Ankerschraube | Teiletyp | Fördergerüst | 24 | angenähert |
+| M-033 | `mine.s3.leg_cap_plate` | Kopfplatte | Teiletyp | Fördergerüst | 4 | angenähert |
+| M-034 | `mine.s3.leg_splice_plate` | Stoßlasche | Teiletyp | Fördergerüst | 3 | angenähert |
+| M-035 | `mine.s3.splice_bolt` | Laschenschraube | Teiletyp | Fördergerüst | 24 | angenähert |
+| M-036 | `mine.s3.ring_beam` | Riegel | Teiletyp | Fördergerüst | 19 | angenähert |
+| M-037 | `mine.s3.gusset_plate` | Knotenblech | Teiletyp | Fördergerüst | 28 | angenähert |
+| M-038 | `mine.s3.bracing` | Verband | Teiletyp | Fördergerüst | 22 | angenähert |
+| M-039 | `mine.s3.portal_beam` | Portalriegel | Teiletyp | Fördergerüst | 1 | angenähert |
+| M-040 | `mine.s3.backstay` | Strebe | Teiletyp | Fördergerüst | 2 | angenähert |
+| M-041 | `mine.s3.backstay_footing` | Strebenfundament | Teiletyp | Fördergerüst | 2 | angenähert |
+| M-042 | `mine.s3.backstay_base_plate` | Strebenfußplatte | Teiletyp | Fördergerüst | 2 | angenähert |
+| M-043 | `mine.s3.backstay_tie` | Strebenriegel | Teiletyp | Fördergerüst | 1 | angenähert |
+| M-044 | `mine.s3.deck` | Seilscheibenbühne | Teiletyp | Seilscheibenbühne | 4 | angenähert |
+| M-045 | `mine.s3.deck_slot_trimmer` | Schlitzwechsel | Teiletyp | Seilscheibenbühne | 3 | angenähert |
+| M-046 | `mine.s3.deck_grating` | Bühnenrost | Teiletyp | Seilscheibenbühne | 3 | angenähert |
+| M-047 | `mine.s3.railing` | Geländer | Teiletyp | Seilscheibenbühne | 24 | angenähert |
+| M-048 | `mine.s3.railing_kick_plate` | Fußleiste | Teiletyp | Seilscheibenbühne | 3 | angenähert |
+| M-049 | `mine.s3.sheave_bearing_girder` | Lagerträger | Teiletyp | Seilscheibenlagerung | 6 | angenähert |
+| M-050 | `mine.s3.sheave_bearing_block` | Lagerbock | Teiletyp | Seilscheibenlagerung | 2 | angenähert |
+| M-051 | `mine.s3.sheave_bearing_cap` | Lagerdeckel | Teiletyp | Seilscheibenlagerung | 2 | angenähert |
+| M-052 | `mine.s3.sheave_axle_fixed_both_wheels_run_loose_on_it` | Seilscheibenachse | Teiletyp | Seilscheibenlagerung | 1 | angenähert |
+| M-053 | `mine.s3.sheave_1_rim` | Seilscheibe 1 Kranz | Teiletyp | Seilscheibe 1 (Korbseil) | 2 | angenähert |
+| M-054 | `mine.s3.sheave_1_hub` | Seilscheibe 1 Nabe | Teiletyp | Seilscheibe 1 (Korbseil) | 2 | angenähert |
+| M-055 | `mine.s3.sheave_1_spoke` | Seilscheibe 1 Speiche | Teiletyp | Seilscheibe 1 (Korbseil) | 6 | angenähert |
+| M-056 | `mine.s3.sheave_1_mark_first_spoke_at_x_for_angle_0` | Seilscheibe 1 Marke | Teiletyp | Seilscheibe 1 (Korbseil) | 1 | angenähert |
+| M-057 | `mine.s3.sheave_2_rim` | Seilscheibe 2 Kranz | Teiletyp | Seilscheibe 2 (Gegengewichtsseil) | 2 | angenähert |
+| M-058 | `mine.s3.sheave_2_hub` | Seilscheibe 2 Nabe | Teiletyp | Seilscheibe 2 (Gegengewichtsseil) | 2 | angenähert |
+| M-059 | `mine.s3.sheave_2_spoke` | Seilscheibe 2 Speiche | Teiletyp | Seilscheibe 2 (Gegengewichtsseil) | 6 | angenähert |
+| M-060 | `mine.s3.sheave_2_mark_first_spoke_at_x_for_angle_0` | Seilscheibe 2 Marke | Teiletyp | Seilscheibe 2 (Gegengewichtsseil) | 1 | angenähert |
+| M-061 | `mine.s3.lamp_post` | Leuchtenmast | Teiletyp | Seilscheibenbühne | 3 | angenähert |
+| M-062 | `mine.s3.floodlight` | Scheinwerfer | Teiletyp | Seilscheibenbühne | 2 | angenähert |
+| M-063 | `mine.s3.stair_stringer` | Treppenwange | Teiletyp | Treppe und Laufsteg | 4 | angenähert |
+| M-064 | `mine.s3.stair_handrail` | Treppenhandlauf | Teiletyp | Treppe und Laufsteg | 49 | angenähert |
+| M-065 | `mine.s3.stair_tread` | Treppenstufe | Teiletyp | Treppe und Laufsteg | 18 | angenähert |
+| M-066 | `mine.s3.stair_footing` | Treppenfundament | Teiletyp | Treppe und Laufsteg | 7 | angenähert |
+| M-067 | `mine.s3.stair_landing_grating` | Podestrost | Teiletyp | Treppe und Laufsteg | 1 | angenähert |
+| M-068 | `mine.s3.stair_toe_board` | Treppenfußleiste | Teiletyp | Treppe und Laufsteg | 6 | angenähert |
+| M-069 | `mine.s3.stair_column` | Podeststütze | Teiletyp | Treppe und Laufsteg | 4 | angenähert |
+| M-070 | `mine.s3.gangway_grating` | Laufstegrost | Teiletyp | Treppe und Laufsteg | 1 | angenähert |
+| M-071 | `mine.s3.gangway_column` | Laufstegstütze | Teiletyp | Treppe und Laufsteg | 2 | angenähert |
+| M-072 | `mine.s3.gangway_knee_brace` | Laufsteg-Kopfband | Teiletyp | Treppe und Laufsteg | 2 | angenähert |
+| M-073 | `mine.s3.gangway_column_tie` | Laufsteg-Riegel | Teiletyp | Treppe und Laufsteg | 1 | angenähert |
+| M-074 | `mine.s3.cage_guide_rail` | Korbführung | Teiletyp | Schachtführungen | 2 | angenähert |
+| M-075 | `mine.s3.guide_bracket` | Führungshalter | Teiletyp | Schachtführungen | 8 | angenähert |
+| M-076 | `mine.s3.counterweight_guide_rail` | Gegengewichtsführung | Teiletyp | Schachtführungen | 2 | angenähert |
+| M-077 | `mine.s3.bank_bunton` | Einstrich | Teiletyp | Schachtführungen | 1 | angenähert |
+| M-078 | `mine.s3.keps_housing` | Fallengehäuse | Teiletyp | Aufsetzvorrichtung (Schachtfallen) | 7 | angenähert |
+| M-079 | `mine.s3.keps_actuator` | Fallenantrieb | Teiletyp | Aufsetzvorrichtung (Schachtfallen) | 2 | angenähert |
+| M-080 | `mine.s3.keps_bolt` | Schachtfalle (Riegel) | Teiletyp | Aufsetzvorrichtung (Schachtfallen) | 2 | angenähert |
+| M-081 | `mine.s3.bank_floor` | Hängebankboden | Teiletyp | Hängebank | 2 | angenähert |
+| M-082 | `mine.s3.bank_rail` | Hängebankgleis | Teiletyp | Hängebank | 2 | angenähert |
+| M-083 | `mine.s3.bank_beam` | Hängebankträger | Teiletyp | Hängebank | 2 | angenähert |
+| M-084 | `mine.s3.bank_column` | Hängebankstütze | Teiletyp | Hängebank | 1 | angenähert |
+| M-085 | `mine.s3.footing` | Fundament | Teiletyp | Hängebank | 8 | angenähert |
+| M-086 | `mine.s3.bank_railing` | Hängebankgeländer | Teiletyp | Hängebank | 10 | angenähert |
+| M-087 | `mine.s3.bank_toe_board` | Hängebank-Fußleiste | Teiletyp | Hängebank | 2 | angenähert |
+| M-088 | `mine.s3.bank_cross_beam` | Hängebank-Querträger | Teiletyp | Hängebank | 2 | angenähert |
+| M-089 | `mine.s3.bank_knee_brace` | Hängebank-Kopfband | Teiletyp | Hängebank | 1 | angenähert |
+| M-090 | `mine.s3.bank_trimmer` | Hängebank-Wechsel | Teiletyp | Hängebank | 1 | angenähert |
+| M-091 | `mine.s3.bank_tie_to_the_tippler_post` | Zugband zum Kipperpfosten | Teiletyp | Hängebank | 1 | angenähert |
+| M-092 | `mine.s3.bank_gate_hinge_post` | Schachtsperre Pfosten | Teiletyp | Schachtsperre | 1 | angenähert |
+| M-093 | `mine.s3.bank_gate_latch` | Schachtsperre Riegelfalle | Teiletyp | Schachtsperre | 1 | angenähert |
+| M-094 | `mine.s3.bank_gate` | Schachtsperre (Flügel) | Teiletyp | Schachtsperre | 11 | angenähert |
+| M-095 | `mine.s3.tub_ram_barrel` | Aufschieber Zylinder | Teiletyp | Aufschieber (Lorenstoßer) | 2 | angenähert |
+| M-096 | `mine.s3.tub_ram_barrel_flange` | Aufschieber Flansch | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-097 | `mine.s3.tub_ram_saddle` | Aufschieber Sattel | Teiletyp | Aufschieber (Lorenstoßer) | 2 | angenähert |
+| M-098 | `mine.s3.tub_ram_beam` | Aufschieber Träger | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-099 | `mine.s3.tub_ram_post` | Aufschieber Stütze | Teiletyp | Aufschieber (Lorenstoßer) | 2 | angenähert |
+| M-100 | `mine.s3.tub_ram_knee_brace` | Aufschieber Kopfband | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-101 | `mine.s3.tub_ram_first_stage_tube` | Aufschieber Stufe 1 (Rohr) | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-102 | `mine.s3.tub_ram_second_stage_rod` | Aufschieber Stufe 2 (Stange) | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-103 | `mine.s3.tub_ram_head` | Aufschieber Kopf | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-104 | `mine.s3.tub_ram_buffer` | Aufschieber Puffer | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-105 | `mine.s3.tub_ram_pawl_pin` | Klinkenbolzen | Teiletyp | Aufschieber (Lorenstoßer) | 1 | angenähert |
+| M-106 | `mine.s3.tub_ram_pawl` | Klinke | Teiletyp | Aufschieber (Lorenstoßer) | 4 | angenähert |
+| M-107 | `mine.s3.tub_ram_pawl_finger` | Klinkenfinger | Teiletyp | Aufschieber (Lorenstoßer) | 2 | angenähert |
+| M-108 | `mine.s3.engine_foundation` | Maschinenfundament | Teiletyp | Maschinenhaus | 1 | angenähert |
+| M-109 | `mine.s3.engine_house_wall` | Maschinenhauswand | Teiletyp | Maschinenhaus | 2 | angenähert |
+| M-110 | `mine.s3.engine_house_roof` | Maschinenhausdach | Teiletyp | Maschinenhaus | 1 | geprüft |
+| M-111 | `mine.s3.engine_house_window` | Maschinenhausfenster | Teiletyp | Maschinenhaus | 1 | angenähert |
+| M-112 | `mine.s3.lamp_glass_engine_house` | Leuchtenglas (Maschinenhaus) | Teiletyp | Maschinenhaus | 1 | angenähert |
+| M-113 | `mine.s3.winding_motor` | Fördermotor | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-114 | `mine.s3.winding_motor_fan_cowl` | Lüfterhaube | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-115 | `mine.s3.motor_cooling_fin` | Kühlrippe | Teiletyp | Fördermaschine | 4 | angenähert |
+| M-116 | `mine.s3.motor_base` | Motorsockel | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-117 | `mine.s3.motor_terminal_box` | Klemmenkasten | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-118 | `mine.s3.cable_gland` | Kabelverschraubung | Teiletyp | Stromversorgung | 1 | angenähert |
+| M-119 | `mine.s3.power_conduit` | Leitungsrohr | Teiletyp | Stromversorgung | 5 | angenähert |
+| M-120 | `mine.s3.switch_cabinet_motor_starter` | Schaltschrank | Teiletyp | Stromversorgung | 1 | angenähert |
+| M-121 | `mine.s3.power_feed_mast` | Einspeisemast | Teiletyp | Stromversorgung | 1 | angenähert |
+| M-122 | `mine.s3.power_feed_crossarm` | Traverse | Teiletyp | Stromversorgung | 1 | angenähert |
+| M-123 | `mine.s3.insulator` | Isolator | Teiletyp | Stromversorgung | 3 | angenähert |
+| M-124 | `mine.s3.wall_cable_gland` | Wanddurchführung | Teiletyp | Stromversorgung | 1 | angenähert |
+| M-125 | `mine.s3.cable_tray` | Kabelpritsche | Teiletyp | Stromversorgung | 3 | angenähert |
+| M-126 | `mine.s3.coupling_hub` | Kupplungsnabe | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-127 | `mine.s3.coupling_buffer_element` | Kupplungspuffer | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-128 | `mine.s3.coupling_lug_mark` | Kupplungsmarke | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-129 | `mine.s3.coupling_lug_1` | Kupplungsklaue 1 | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-130 | `mine.s3.coupling_lug_2` | Kupplungsklaue 2 | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-131 | `mine.s3.coupling_lug_3` | Kupplungsklaue 3 | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-132 | `mine.s3.coupling_lug_4` | Kupplungsklaue 4 | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-133 | `mine.s3.coupling_lug_5` | Kupplungsklaue 5 | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-134 | `mine.s3.gear_casing_input_bearing` | Getriebe-Eingangslager | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-135 | `mine.s3.gear_casing_two_stages_12_1` | Getriebegehäuse | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-136 | `mine.s3.gear_casing_base` | Getriebesockel | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-137 | `mine.s3.gear_casing_flange_split_line` | Getriebeflansch | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-138 | `mine.s3.gear_casing_bolt` | Getriebeschraube | Teiletyp | Fördermaschine | 6 | angenähert |
+| M-139 | `mine.s3.gear_bearing_cap` | Getriebe-Lagerdeckel | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-140 | `mine.s3.gear_casing_sight_frame` | Schauglasrahmen | Teiletyp | Fördermaschine | 5 | angenähert |
+| M-141 | `mine.s3.sight_glass_pane_the_game_draws_the_passing_teeth_here` | Schauglas | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-142 | `mine.s3.gear_casing_breather` | Entlüfter | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-143 | `mine.s3.drum_shaft_collar` | Wellenbund | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-144 | `mine.s3.winding_drum_flange` | Trommelflansch | Teiletyp | Fördermaschine | 3 | angenähert |
+| M-145 | `mine.s3.winding_drum_barrel` | Trommelmantel | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-146 | `mine.s3.drum_flange_mark_first_rib_at_x_for_angle_0` | Trommelmarke | Teiletyp | Fördermaschine | 3 | angenähert |
+| M-147 | `mine.s3.drum_lightening_hole` | Trommel-Aussparung | Teiletyp | Fördermaschine | 18 | angenähert |
+| M-148 | `mine.s3.drum_flange_rib` | Trommelrippe | Teiletyp | Fördermaschine | 15 | angenähert |
+| M-149 | `mine.s3.drum_flange_bolt` | Trommelschraube | Teiletyp | Fördermaschine | 36 | angenähert |
+| M-150 | `mine.s3.drum_bearing_pedestal` | Trommellagerbock | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-151 | `mine.s3.drum_bearing_cap` | Trommellagerdeckel | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-152 | `mine.s3.drum_bearing_bolt` | Lagerschraube | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-153 | `mine.s3.drum_shaft` | Trommelwelle | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-154 | `mine.s3.brake_disc` | Bremsscheibe | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-155 | `mine.s3.brake_disc_hub` | Bremsscheibennabe | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-156 | `mine.s3.brake_disc_slot` | Bremsscheibenschlitz | Teiletyp | Fördermaschine | 8 | angenähert |
+| M-157 | `mine.s3.brake_disc_mark_at_22_5_deg_for_angle_0` | Bremsscheibenmarke | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-158 | `mine.s3.brake_disc_hub_bolt` | Nabenschraube | Teiletyp | Fördermaschine | 6 | angenähert |
+| M-159 | `mine.s3.brake_shoe` | Bremsbacke | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-160 | `mine.s3.brake_stand_shelf` | Bremsständer-Konsole | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-161 | `mine.s3.brake_stand` | Bremsständer | Teiletyp | Fördermaschine | 2 | angenähert |
+| M-162 | `mine.s3.brake_spring_pot` | Federtopf | Teiletyp | Fördermaschine | 1 | angenähert |
+| M-163 | `mine.s3.tippler_pivot_post` | Kipper-Lagerpfosten | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-164 | `mine.s3.tippler_pivot_bearing_cap` | Kipper-Lagerdeckel | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-165 | `mine.s3.tippler_pivot_shaft_stub_the_cradle_turns_on_the_two_stubs` | Kipper-Achsstummel | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-166 | `mine.s3.tippler_cradle_side_beam` | Wiege Längsträger | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-167 | `mine.s3.tippler_cradle_pivot_boss` | Wiege Lagerauge | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-168 | `mine.s3.tippler_cradle_rail` | Wiege Schiene | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-169 | `mine.s3.tippler_cradle_wheel_stop` | Wiege Radvorleger | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-170 | `mine.s3.tippler_cradle_sleeper` | Wiege Schwelle | Teiletyp | Kipper (Wipper) | 3 | angenähert |
+| M-171 | `mine.s3.tippler_cradle_end_beam` | Wiege Endträger | Teiletyp | Kipper (Wipper) | 1 | angenähert |
+| M-172 | `mine.s3.tippler_cradle_eye_beam` | Wiege Augenträger | Teiletyp | Kipper (Wipper) | 1 | angenähert |
+| M-173 | `mine.s3.tippler_cradle_eye_lug` | Wiege Augenlasche | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-174 | `mine.s3.tippler_cradle_eye_pin` | Wiege Augenbolzen | Teiletyp | Kipper (Wipper) | 1 | angenähert |
+| M-175 | `mine.s3.tippler_chute` | Kipprutsche | Teiletyp | Kipper (Wipper) | 3 | angenähert |
+| M-176 | `mine.s3.chute_strut` | Rutschenstrebe | Teiletyp | Kipper (Wipper) | 2 | angenähert |
+| M-177 | `mine.s3.loading_spoon` | Aufgabelöffel | Teiletyp | Bunker mit Trichterschieber | 3 | angenähert |
+| M-178 | `mine.s3.loading_spoon_back_plate` | Löffelrückwand | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-179 | `mine.s3.cylinder_stand` | Zylinderbock | Teiletyp | Kipphydraulik | 4 | angenähert |
+| M-180 | `mine.s3.cylinder_stand_boss` | Zylinderbock-Lagerauge | Teiletyp | Kipphydraulik | 2 | angenähert |
+| M-181 | `mine.s3.cylinder_stand_tie` | Zylinderbock-Riegel | Teiletyp | Kipphydraulik | 4 | angenähert |
+| M-182 | `mine.s3.cylinder_stand_footing` | Zylinderbock-Fundament | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-183 | `mine.s3.tipping_cylinder_barrel` | Kippzylinder Rohr | Teiletyp | Kipphydraulik | 2 | angenähert |
+| M-184 | `mine.s3.tipping_cylinder_gland` | Kippzylinder Stopfbuchse | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-185 | `mine.s3.tipping_cylinder_trunnion_pin` | Kippzylinder Zapfen | Teiletyp | Kipphydraulik | 2 | angenähert |
+| M-186 | `mine.s3.tipping_cylinder_port` | Kippzylinder Anschluss | Teiletyp | Kipphydraulik | 2 | angenähert |
+| M-187 | `mine.s3.tipping_cylinder_rod` | Kippzylinder Kolbenstange | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-188 | `mine.s3.tipping_cylinder_rod_eye` | Kippzylinder Stangenauge | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-189 | `mine.s3.hydraulic_manifold` | Hydraulikverteiler | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-190 | `mine.s3.hydraulic_manifold_bracket` | Verteilerkonsole | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-191 | `mine.s3.hydraulic_fitting` | Hydraulikverschraubung | Teiletyp | Kipphydraulik | 2 | angenähert |
+| M-192 | `mine.s3.hydraulic_tank` | Hydrauliktank | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-193 | `mine.s3.hydraulic_pump_motor` | Pumpenmotor | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-194 | `mine.s3.hydraulic_pump` | Hydraulikpumpe | Teiletyp | Kipphydraulik | 1 | angenähert |
+| M-195 | `mine.s3.hydraulic_pipe` | Hydraulikrohr | Teiletyp | Kipphydraulik | 8 | angenähert |
+| M-196 | `mine.s3.ore_hopper` | Erzbunker | Teiletyp | Bunker mit Trichterschieber | 4 | angenähert |
+| M-197 | `mine.s3.hopper_column` | Bunkerstütze | Teiletyp | Bunker mit Trichterschieber | 4 | angenähert |
+| M-198 | `mine.s3.hopper_support_ring` | Bunker-Tragring | Teiletyp | Bunker mit Trichterschieber | 4 | angenähert |
+| M-199 | `mine.s3.hopper_rim` | Bunkerrand | Teiletyp | Bunker mit Trichterschieber | 4 | angenähert |
+| M-200 | `mine.s3.gate_plate` | Trichterschieber (Platte) | Teiletyp | Bunker mit Trichterschieber | 1 | geprüft |
+| M-201 | `mine.s3.gate_plate_tail` | Schieber-Verlängerung | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-202 | `mine.s3.gate_plate_clevis` | Schieber-Gabelkopf | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-203 | `mine.s3.gate_cylinder_rod` | Schieberzylinder Stange | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-204 | `mine.s3.gate_cylinder` | Schieberzylinder | Teiletyp | Bunker mit Trichterschieber | 2 | angenähert |
+| M-205 | `mine.s3.hopper_guide_plate` | Bunker-Leitblech | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-206 | `mine.s3.gate_guide` | Schieberführung | Teiletyp | Bunker mit Trichterschieber | 5 | angenähert |
+| M-207 | `mine.s3.gate_guide_beam` | Schieber-Führungsträger | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-208 | `mine.s3.gate_cylinder_post` | Schieberzylinder-Stütze | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-209 | `mine.s3.gate_cylinder_saddle` | Schieberzylinder-Sattel | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-210 | `mine.s3.lamp_bracket` | Leuchtenhalter | Teiletyp | Arbeitsleuchten | 1 | angenähert |
+| M-211 | `mine.s3.lamp_glass_tippler` | Leuchtenglas (Kipper) | Teiletyp | Arbeitsleuchten | 1 | angenähert |
+| M-212 | `mine.s3.cage_floor` | Korbboden | Teiletyp | Förderkorb | 4 | angenähert |
+| M-213 | `mine.s3.cage_keps_chair` | Korb-Aufsetzklotz | Teiletyp | Förderkorb | 2 | angenähert |
+| M-214 | `mine.s3.cage_rail` | Korbgleis | Teiletyp | Förderkorb | 2 | angenähert |
+| M-215 | `mine.s3.cage_sill` | Korbschwelle | Teiletyp | Förderkorb | 2 | angenähert |
+| M-216 | `mine.s3.cage_post` | Korbpfosten | Teiletyp | Förderkorb | 4 | angenähert |
+| M-217 | `mine.s3.cage_side_rail` | Korb-Seitenholm | Teiletyp | Förderkorb | 2 | angenähert |
+| M-218 | `mine.s3.cage_roof_frame` | Korb-Dachrahmen | Teiletyp | Förderkorb | 4 | angenähert |
+| M-219 | `mine.s3.cage_guide_shoe` | Korb-Führungsschuh | Teiletyp | Förderkorb | 4 | angenähert |
+| M-220 | `mine.s3.cage_safety_catch_housing` | Fangvorrichtung | Teiletyp | Förderkorb | 2 | angenähert |
+| M-221 | `mine.s3.cage_brace` | Korbstrebe | Teiletyp | Förderkorb | 1 | angenähert |
+| M-222 | `mine.s3.cage_roof` | Korbdach | Teiletyp | Förderkorb | 1 | angenähert |
+| M-223 | `mine.s3.cage_drawbar` | Königsstange | Teiletyp | Förderkorb | 3 | angenähert |
+| M-224 | `mine.s3.cage_drawbar_rope_socket` | Seileinband (Korb) | Teiletyp | Förderkorb | 1 | angenähert |
+| M-225 | `mine.s3.counterweight_frame` | Gegengewichtsrahmen | Teiletyp | Gegengewicht | 6 | angenähert |
+| M-226 | `mine.s3.counterweight_slab` | Gegengewichtsplatte | Teiletyp | Gegengewicht | 6 | angenähert |
+| M-227 | `mine.s3.counterweight_rope_socket` | Seileinband (Gegengewicht) | Teiletyp | Gegengewicht | 2 | angenähert |
+| M-228 | `mine.s3.counterweight_guide_shoe` | Gegengewicht-Führungsschuh | Teiletyp | Gegengewicht | 6 | angenähert |
+| M-229 | `mine.s3.tub_floor` | Lorenboden | Teiletyp | Förderwagen (Lore) | 1 | angenähert |
+| M-230 | `mine.s3.tub_body` | Lorenkasten | Teiletyp | Förderwagen (Lore) | 3 | angenähert |
+| M-231 | `mine.s3.tub_coupling_pin_the_ram_pawl_hooks_behind_it` | Kuppelbolzen | Teiletyp | Förderwagen (Lore) | 1 | angenähert |
+| M-232 | `mine.s3.tub_coupling_lug` | Kuppellasche | Teiletyp | Förderwagen (Lore) | 2 | angenähert |
+| M-233 | `mine.s3.tub_sole_bar` | Lorenlangträger | Teiletyp | Förderwagen (Lore) | 2 | angenähert |
+| M-234 | `mine.s3.tub_wheel` | Lorenrad | Teiletyp | Förderwagen (Lore) | 4 | angenähert |
+| M-235 | `mine.s3.tub_wheel_arch` | Radkasten | Teiletyp | Förderwagen (Lore) | 4 | angenähert |
+| M-236 | `mine.s3.tub_end_door` | Entladeklappe der Lore | Teiletyp | Förderwagen (Lore) | 1 | angenähert |
+| M-237 | `mine.s3.sweep.sheave1` | Hüllraum: Seilscheibe 1 | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-238 | `mine.s3.sweep.sheave2` | Hüllraum: Seilscheibe 2 | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-239 | `mine.s3.sweep.keps_n` | Hüllraum: Schachtfalle -x | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-240 | `mine.s3.sweep.keps_p` | Hüllraum: Schachtfalle +x | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-241 | `mine.s3.sweep.bankgate` | Hüllraum: Schachtsperre | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-242 | `mine.s3.sweep.coupling` | Hüllraum: Kupplung | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-243 | `mine.s3.sweep.drum` | Hüllraum: Trommel | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-244 | `mine.s3.sweep.brake_disc` | Hüllraum: Bremsscheibe | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-245 | `mine.s3.sweep.shoe_n` | Hüllraum: Bremsbacke -x | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-246 | `mine.s3.sweep.shoe_p` | Hüllraum: Bremsbacke +x | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-247 | `mine.s3.sweep.gate` | Hüllraum: Trichterschieber | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-248 | `mine.s3.sweep.cage` | Hüllraum: Förderkorb | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-249 | `mine.s3.sweep.ram` | Hüllraum: Aufschieber | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-250 | `mine.s3.sweep.counter` | Hüllraum: Gegengewicht | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-251 | `mine.s3.sweep.bank` | Hüllraum: Lore und Aufschieber auf der Hängebank, Kippen | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-252 | `mine.s3.sweep.cradle` | Hüllraum: Kipperwiege | Hilfsgeometrie | Hilfsgeometrie des Modells | 3 | angenähert |
+| M-253 | `mine.s3.sweep.cylinder` | Hüllraum: Kippzylinder | Hilfsgeometrie | Hilfsgeometrie des Modells | 3 | angenähert |
+| M-254 | `mine.s3.sweep.rope1a` | Hüllraum: Seil 1 Trommel bis Scheibe | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-255 | `mine.s3.sweep.rope1v` | Hüllraum: Seil 1 hängend | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-256 | `mine.s3.sweep.rope2a` | Hüllraum: Seil 2 Trommel bis Scheibe | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-257 | `mine.s3.sweep.rope2v` | Hüllraum: Seil 2 hängend | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-258 | `mine.s3.sweep.ore_flight` | Hüllraum: Erz im Flug und auf der Rutsche | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-259 | `mine.s3.sweep.ore_hopper` | Hüllraum: Erz im Bunker | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-260 | `mine.s3.sweep.ore_spoon` | Hüllraum: Brocken unter dem Schieber und auf dem Löffel | Hilfsgeometrie | Hilfsgeometrie des Modells | 1 | angenähert |
+| M-261 | `mine.s3.sweep.belt` | Hüllraum: Band im Grundstück | Hilfsgeometrie | Hilfsgeometrie des Modells | 2 | angenähert |
+| M-262 | `mine.s3.ground` | Bodenflächen (Schattenfänger) | Hilfsgeometrie | Hilfsgeometrie des Modells | 4 | angenähert |
+| M-263 | `mine.s3.proc.rope1` | Förderseil 1 (Korbseil) | Exemplar | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-264 | `mine.s3.proc.rope2` | Förderseil 2 (Gegengewichtsseil) | Exemplar | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-265 | `mine.s3.proc.drum_wraps` | Seilwindungen auf der Trommel | Exemplar | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-266 | `mine.s3.proc.hose` | Hydraulikschlauch (2 Stück) | Teiletyp | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-267 | `mine.s3.proc.sight_teeth` | Zähne im Schauglas | Effekt | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-268 | `mine.s3.proc.ore_lump` | Erzbrocken (Ladung) | Exemplar | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-269 | `mine.s3.proc.belt_in_plot` | Bandabschnitt im Minengrundstück | Hilfsgeometrie | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-270 | `mine.s3.proc.lamp_light` | Lichtschein der Leuchten | Effekt | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-271 | `mine.s3.proc.ground_shadow` | Schlagschatten der Mine | Effekt | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-272 | `mine.s3.proc.snow_gloss` | Schnee- und Glanzmaske | Material | Vom Spiel gezeichnete Teile der Mine |  | offen |
+| M-273 | `mine.s3.keps_housing_seat` | Auflage des Fallengehäuses | Teiletyp | Aufsetzvorrichtung (Schachtfallen) | 2 | angenähert |
+| M-274 | `mine.s3.engine_house_wall_stud` | Wandstiel des Maschinenhauses | Teiletyp | Maschinenhaus | 7 | angenähert |
+| M-275 | `mine.s3.engine_house_wall_post` | Wandpfosten des Maschinenhauses | Teiletyp | Maschinenhaus | 1 | angenähert |
+| M-276 | `mine.s3.engine_house_wall_plate` | Wandrähm des Maschinenhauses | Teiletyp | Maschinenhaus | 1 | angenähert |
+| M-277 | `mine.s3.engine_house_lamp_bracket` | Leuchtenhalter im Maschinenhaus | Teiletyp | Arbeitsleuchten | 1 | angenähert |
+| M-278 | `mine.s3.loading_spoon_hanger` | Aufhängung des Aufgabelöffels | Teiletyp | Bunker mit Trichterschieber | 2 | angenähert |
+| M-279 | `mine.s3.loading_spoon_bearer` | Tragleiste des Aufgabelöffels | Teiletyp | Bunker mit Trichterschieber | 1 | angenähert |
+| M-280 | `mine.s3.tub_door_hinge_pin` | Scharnierbolzen der Entladeklappe | Teiletyp | Förderwagen (Lore) | 1 | angenähert |
+| M-281 | `mine.s3.tub_door_hinge_lug` | Scharnierauge der Entladeklappe | Teiletyp | Förderwagen (Lore) | 2 | angenähert |
+
+## P · Mine Stufen 1, 20, 60, 80 (vom Spiel gezeichnet) (`mine.proc`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| P-001 | `mine.proc` | Mine (gezeichnet, Stufen 1/20/60/80) | Baugruppe | Werksgelände |  | offen |
+| P-002 | `mine.proc.house` | Maschinenhaus | Baugruppe | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-003 | `mine.proc.house.wall_far` | Maschinenhauswand hinten (2 Stück) | Teiletyp | Maschinenhaus |  | offen |
+| P-004 | `mine.proc.house.wall_near` | Maschinenhauswand vorn (2 Stück) | Teiletyp | Maschinenhaus |  | offen |
+| P-005 | `mine.proc.house.roof` | Maschinenhausdach | Teiletyp | Maschinenhaus |  | offen |
+| P-006 | `mine.proc.house.window` | Maschinenhausfenster | Teiletyp | Maschinenhaus |  | offen |
+| P-007 | `mine.proc.collar` | Schachtkragen mit Schacht | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-008 | `mine.proc.collar.bars` | Gelbe Schachtschranken am Kragen | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-009 | `mine.proc.platform` | Bedienbühne mit Treppe | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-010 | `mine.proc.headframe` | Fördergerüst (Stützen, Bühne, Führungen) | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-011 | `mine.proc.sheave` | Seilscheibe (2 Stück) | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-012 | `mine.proc.rope` | Förderseil (2 Stück) | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-013 | `mine.proc.drum` | Fördertrommel mit Seilwindungen | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-014 | `mine.proc.motor` | Fördermotor, Kupplung, Getriebe mit Schauglas | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-015 | `mine.proc.brake` | Bremse (Scheibe und Backen) | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-016 | `mine.proc.counter` | Gegengewicht | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-017 | `mine.proc.cage` | Förderkorb | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-018 | `mine.proc.keps` | Schachtfallen (2 Stück) | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-019 | `mine.proc.bank` | Hängebankboden | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-020 | `mine.proc.ram` | Aufschieber | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-021 | `mine.proc.bankgate` | Schachtsperre | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-022 | `mine.proc.cradle` | Kipperwiege mit Zylinder und Schläuchen | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-023 | `mine.proc.tub` | Förderwagen mit Entladeklappe | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-024 | `mine.proc.chute` | Kipprutsche | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-025 | `mine.proc.hopper` | Erzbunker | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+| P-026 | `mine.proc.gate` | Trichterschieber | Teiletyp | Mine (gezeichnet, Stufen 1/20/60/80) |  | offen |
+
+## T · Erz, Band, Aufgabe (`transport`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| T-001 | `cargo.ore` | Erzbrocken | Exemplar | Spielwelt |  | offen |
+| T-002 | `cargo.ingot` | Barren | Exemplar | Spielwelt |  | offen |
+| T-003 | `belt.conveyor` | Förderband | Baugruppe | Werksgelände |  | offen |
+| T-004 | `belt.strand` | Gurt (Ober- und Untertrum) | Teiletyp | Förderband |  | offen |
+| T-005 | `belt.pulley.tail` | Umlenktrommel (Heck) | Exemplar | Förderband |  | offen |
+| T-006 | `belt.pulley.head` | Antriebstrommel (Kopf) | Exemplar | Förderband |  | offen |
+| T-007 | `belt.idler` | Tragrolle | Teiletyp | Förderband |  | offen |
+| T-008 | `belt.leg` | Bandstütze (3 Stück) | Teiletyp | Förderband |  | offen |
+| T-009 | `belt.motor` | Bandantrieb | Exemplar | Förderband |  | offen |
+| T-010 | `belt.hood` | Abwurfhaube (Prallplatte, Rückplatte) | Teiletyp | Förderband |  | offen |
+| T-011 | `furnace.hopper` | Aufgabebunker des Ofens | Teiletyp | Schmelzofen |  | offen |
+| T-012 | `furnace.hopper.chute` | Zulaufrutsche zum Becherwerk | Teiletyp | Schmelzofen |  | offen |
+
+## F · Schmelzofen und Becherwerk (`furnace`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| F-001 | `furnace` | Schmelzofen | Baugruppe | Werksgelände |  | offen |
+| F-002 | `furnace.wall` | Ofenhauswand (4 Stück) | Teiletyp | Schmelzofen |  | offen |
+| F-003 | `furnace.roof` | Ofenhausdach (2 Flächen, Traufe, First) | Teiletyp | Schmelzofen |  | offen |
+| F-004 | `furnace.door` | Servicetür mit Stufe | Teiletyp | Schmelzofen |  | offen |
+| F-005 | `furnace.gutter` | Dachrinne und Fallrohr | Teiletyp | Schmelzofen |  | offen |
+| F-006 | `furnace.chimney` | Schornstein | Teiletyp | Schmelzofen |  | offen |
+| F-007 | `furnace.fan` | Verbrennungsluftgebläse mit Kanal und Brennerleitung | Teiletyp | Schmelzofen |  | offen |
+| F-008 | `furnace.arch` | Ofenbogen (Mund) | Teiletyp | Schmelzofen |  | offen |
+| F-009 | `furnace.taphole` | Abstich mit Stopfenstange und Rinne | Teiletyp | Schmelzofen |  | offen |
+| F-010 | `furnace.melt` | Schmelze in der Rinne | Effekt | Schmelzofen |  | offen |
+| F-011 | `furnace.hatch` | Beschickungsluke | Teiletyp | Schmelzofen |  | offen |
+| F-012 | `elev` | Becherwerk | Baugruppe | Schmelzofen |  | offen |
+| F-013 | `elev.bucket` | Becher | Teiletyp | Becherwerk |  | offen |
+| F-014 | `elev.sprocket` | Kettenrad (Kopf, Fuß) | Teiletyp | Becherwerk |  | offen |
+| F-015 | `elev.motor` | Becherwerksantrieb | Exemplar | Becherwerk |  | offen |
+| F-016 | `elev.chute` | Abwurfrutsche zur Luke mit Deckel | Teiletyp | Becherwerk |  | offen |
+
+## C · Gießmaschine und Rollgang (`caster`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| C-001 | `caster` | Masselgießmaschine | Baugruppe | Werksgelände |  | offen |
+| C-002 | `caster.mould` | Kokille (16 Stück) | Teiletyp | Masselgießmaschine |  | offen |
+| C-003 | `caster.sprocket` | Kettenrad (Kopf, Fuß) | Teiletyp | Masselgießmaschine |  | offen |
+| C-004 | `caster.frame` | Maschinengestell mit Grube | Teiletyp | Masselgießmaschine |  | offen |
+| C-005 | `caster.motor` | Gießmaschinenantrieb | Exemplar | Masselgießmaschine |  | offen |
+| C-006 | `caster.spray` | Sprühkühlung und Dampf | Effekt | Masselgießmaschine |  | offen |
+| C-007 | `caster.slide` | Gleitblech zum Rollgang | Teiletyp | Masselgießmaschine |  | offen |
+| C-008 | `table` | Rollgang | Baugruppe | Werksgelände |  | offen |
+| C-009 | `table.roller` | Rolle | Teiletyp | Rollgang |  | offen |
+| C-010 | `table.motor` | Rollgangsantrieb | Exemplar | Rollgang |  | offen |
+
+## D · Lagerhalle, Kran, Ladebucht (`depot`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| D-001 | `depot` | Lagerhalle | Baugruppe | Werksgelände |  | offen |
+| D-002 | `depot.floor` | Bodenplatte mit Lagergassen | Teiletyp | Lagerhalle |  | offen |
+| D-003 | `depot.wall_far` | Hallenwand hinten (Innenseiten, 2 Stück) | Teiletyp | Lagerhalle |  | offen |
+| D-004 | `depot.wall_near` | Hallenwand vorn (2 Stück) | Teiletyp | Lagerhalle |  | offen |
+| D-005 | `depot.roof` | Hallendach | Teiletyp | Lagerhalle |  | offen |
+| D-006 | `depot.door` | Servicetür | Teiletyp | Lagerhalle |  | offen |
+| D-007 | `depot.portal` | Kranportal im Giebel | Teiletyp | Lagerhalle |  | offen |
+| D-008 | `depot.column` | Hallenstütze auf Fundament | Teiletyp | Lagerhalle |  | offen |
+| D-009 | `depot.stack` | Barrenstapel (16 Plätze, 4 Lagen) | Teiletyp | Lagerhalle |  | offen |
+| D-010 | `runway` | Kranbahn | Baugruppe | Lagerhalle |  | offen |
+| D-011 | `runway.girder` | Kranbahnträger mit Schiene (2 Stück) | Teiletyp | Kranbahn |  | offen |
+| D-012 | `runway.column` | Kranbahnstütze | Teiletyp | Kranbahn |  | offen |
+| D-013 | `crane` | Brückenkran | Baugruppe | Lagerhalle |  | offen |
+| D-014 | `crane.bridge` | Kranbrücke (2 Träger, Kopfträger, Räder) | Teiletyp | Brückenkran |  | offen |
+| D-015 | `crane.trolley` | Laufkatze mit Seiltrommel | Teiletyp | Brückenkran |  | offen |
+| D-016 | `crane.rope` | Hubseil (4 Stück) | Teiletyp | Brückenkran |  | offen |
+| D-017 | `crane.tongs` | Paketzange (Rahmen, 2 Backen, Arme, Zehen) | Teiletyp | Brückenkran |  | offen |
+| D-018 | `bay` | Ladebucht | Baugruppe | Werksgelände |  | offen |
+
+## K · Trägerfahrzeug (`truck`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| K-001 | `truck` | Trägerfahrzeug | Baugruppe | Spielwelt |  | offen |
+| K-002 | `truck.frame` | Rahmen, Achsen, Blattfedern | Teiletyp | Trägerfahrzeug |  | offen |
+| K-003 | `truck.wheel` | Rad (vorn, hinten) | Teiletyp | Trägerfahrzeug |  | offen |
+| K-004 | `truck.cab` | Fahrerhaus mit Hitzeschild | Teiletyp | Trägerfahrzeug |  | offen |
+| K-005 | `truck.bed` | Ladefläche mit markierten Stapelplätzen | Teiletyp | Trägerfahrzeug |  | offen |
+| K-006 | `truck.stanchion` | Runge (7 Stück) | Teiletyp | Trägerfahrzeug |  | offen |
+| K-007 | `truck.bar` | Sicherungsbügel mit Schuh und Steckbolzen (2 Stück) | Teiletyp | Trägerfahrzeug |  | offen |
+| K-008 | `truck.lights` | Scheinwerfer, Bremslicht, Blinker | Effekt | Trägerfahrzeug |  | offen |
+| K-009 | `truck.under` | Schatten, Reifenkontakt, Spritzwasser | Effekt | Trägerfahrzeug |  | offen |
+
+## A · Arbeiter (`people`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| A-001 | `worker` | Arbeiter (Körper, Arme, Beine, Helm, Weste) | Teiletyp | Spielwelt |  | offen |
+| A-002 | `worker.signaller` | Einweiser | Exemplar | Spielwelt |  | offen |
+| A-003 | `worker.mechanic` | Schlosser | Exemplar | Spielwelt |  | offen |
+| A-004 | `worker.yardman` | Hofarbeiter | Exemplar | Spielwelt |  | offen |
+
+## E · Licht, Wetter, Effekte (`env`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| E-001 | `env` | Umwelt (Uhr, Sonne, Wetter) | Baugruppe | Spielwelt |  | offen |
+| E-002 | `env.sun` | Sonnenlicht und Flächenhelligkeit | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-003 | `env.moon` | Mondlicht | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-004 | `env.shadow.static` | Schlagschatten fester Bauten (im Bodenbild) | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-005 | `env.shadow.contact` | Kontaktschatten | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-006 | `env.cloudshadow` | Wolkenschatten | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-007 | `env.rain` | Regen mit Spritzern und Ringen | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-008 | `env.snow` | Schneefall und Schneedecke | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-009 | `env.fog` | Nebel und Farbstimmung | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-010 | `env.wet` | Nässe der Oberflächen | Material | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-011 | `env.lamp` | Lampenlicht (Lichtkegel, Arbeitslicht) | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-012 | `env.particles` | Rauch, Flammen, Funken, Staub, Dampf | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-013 | `env.glow` | Glühen heißer Teile | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-014 | `env.hazard` | Testgefahr (Erdbeben-Probe u. a.) | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+| E-015 | `env.audio` | Ton | Effekt | Umwelt (Uhr, Sonne, Wetter) |  | offen |
+
+## U · Kamera, Auswahl, Bedienelemente (`ui`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| U-001 | `cam` | Kamera | Baugruppe | Spielwelt |  | offen |
+| U-002 | `cam.projection` | Projektion (Welt -> Bild) | Hilfsgeometrie | Kamera |  | offen |
+| U-003 | `cam.reveal` | Innenansicht (Öffnungsgrad) | Hilfsgeometrie | Kamera |  | offen |
+| U-004 | `cam.pick` | Auswahlflächen der Gebäude | Hilfsgeometrie | Kamera |  | offen |
+| U-005 | `ctl.canvas` | Spielfläche (Gesten) | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-006 | `ctl.zoom.plus` | Taste Vergrößern | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-007 | `ctl.zoom.minus` | Taste Verkleinern | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-008 | `ctl.zoom.home` | Taste Kamera zurücksetzen | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-009 | `ctl.zoom.info` | Zoomanzeige | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-010 | `ctl.hud.clock` | Uhr und Ort | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-011 | `ctl.hud.weather` | Wetteranzeige | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-012 | `ctl.banner` | Warnbanner | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-013 | `ctl.bar.menu` | Taste Menü | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-014 | `ctl.bar.watch` | Taste Nur schauen | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-015 | `ctl.bar.sound` | Taste Ton | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-016 | `ctl.sheet` | Menüblatt (Uhrzeit, Wetter, Landschaft, Stufe, Minenstufe, Tempo, Qualität, Ton, Ansicht, Testgefahr, Mehr, Diagnose) | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-017 | `ui.world` | Weltseite (Bedienoberfläche) | Baugruppe | Spielwelt |  | offen |
+| U-018 | `ctl.ids` | Prüf-Overlay Objektnamen (nur Test) | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
+| U-019 | `ui.blueprint` | Mechanik-Vorschau (Bauplanansicht) | Baugruppe | Spielwelt |  | offen |
+| U-020 | `ui.harness` | Bildschirm-Testseite | Baugruppe | Spielwelt |  | offen |
+
+## L · Ältere Prototyp-Ansicht (App-Rahmen) (`legacy`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| L-001 | `legacy` | Ältere Prototyp-Ansicht | Baugruppe | Spielwelt |  | offen |
+| L-002 | `legacy.iso` | Projektion der älteren Ansicht | Hilfsgeometrie | Ältere Prototyp-Ansicht |  | offen |
+| L-003 | `legacy.sim` | Vorführ-Simulation | Hilfsgeometrie | Ältere Prototyp-Ansicht |  | offen |
+| L-004 | `legacy.env` | Landschaft (Boden, Fluss, Hof, Straße, Gleis, Felsen, Pflanzen) | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-005 | `legacy.mine` | Mine (5 Stufen, gezeichnet; Stufe 40 auch als Bild) | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-006 | `legacy.furnace` | Schmelzofen (5 Stufen) | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-007 | `legacy.depot` | Lager (5 Stufen, Rück- und Vorderbild) | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-008 | `legacy.belt` | Band und Kühlbett (Streifen mit Gütern) | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-009 | `legacy.goods` | Erz, Barren | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-010 | `legacy.yard` | Hof: Fahrzeug, Kran oder Handwagen, Arbeiter | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-011 | `legacy.fx` | Teilchen, Licht, Wetter | Effekt | Ältere Prototyp-Ansicht |  | offen |
+| L-012 | `legacy.scaffold` | Baugerüst beim Umbau | Teiletyp | Ältere Prototyp-Ansicht |  | offen |
+| L-013 | `legacy.ui.top` | Kopfzeile (Titel, Zahnrad, Wetter, Zähler Erz / Stahl / Geld) | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+| L-014 | `ctl.legacy.cards` | Maschinenkarten mit Kaufen und Menge | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+| L-015 | `ctl.legacy.nav` | Navigation und Testmenü | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+| L-016 | `ctl.legacy.watch` | Nur-schauen-Modus, Hinweis, Zurück | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+| L-017 | `ctl.legacy.toast` | Kurzmeldung | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+| L-018 | `ctl.legacy.pick` | Gebäudeauswahl durch Antippen | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+| L-019 | `legacy.embed` | Eingebettete Seiten (Welt, Mechanik) | Hilfsgeometrie | Ältere Prototyp-Ansicht |  | offen |
+| L-020 | `legacy.perf` | Leistungsanzeige | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+

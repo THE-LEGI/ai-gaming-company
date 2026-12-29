@@ -1,0 +1,89 @@
+== validate_assets.py --selftest
+PASS    mine_s3_back                 canvas size            is 1024x1024, must be 1024x1024
+PASS    mine_s3_back                 has alpha channel      mode RGBA
+PASS    mine_s3_back                 opaque where painted   98.2 % of the painted pixels are fully opaque (at least 50 %)
+PASS    mine_s3_back                 transparent background 92.7 % of the canvas is fully transparent
+PASS    mine_s3_back                 stray pixels           0 small islands with 0 px (at most 20 px); 48 nearly invisible pixels (alpha 1..8)
+PASS    mine_s3_back                 colour fringe          edge pixels are on average 43 of 255 darker than the painted pixels next to them (a light fringe of more than 40 fails; a dark outline is allowed)
+PASS    mine_s3_back                 edge directions        100 % of 4644 px of long edges near an allowed direction are within 1.5 deg of it (at least 85 %); 0 px of diagonals not judged. Worst: none
+PASS    mine_s3_front                canvas size            is 1024x1024, must be 1024x1024
+PASS    mine_s3_front                has alpha channel      mode RGBA
+PASS    mine_s3_front                opaque where painted   75.9 % of the painted pixels are fully opaque (at least 50 %)
+PASS    mine_s3_front                transparent background 99.9 % of the canvas is fully transparent
+PASS    mine_s3_front                stray pixels           0 small islands with 0 px (at most 20 px); 14 nearly invisible pixels (alpha 1..8)
+SKIPPED mine_s3_front                colour fringe          too few half-transparent edge pixels to judge
+SKIPPED mine_s3_front                edge directions        no straight edge of 60 px or more in this picture
+PASS    mine_s3                      inside envelope        0 painted pixels lie outside the envelope (+6 px), at most 0.5 %
+PASS    mine_s3                      uses the envelope      painted area is 31 % of the envelope (a much smaller share means wrong scale or position)
+PASS    mine_s3                      keep open: cage window 0 % covered by the front layer (at most 45 %)
+PASS    mine_s3                      keep open: hopper opening 4 % covered by the front layer (at most 20 %)
+PASS    mine_s3                      keep open: sheaves     0 % covered by the front layer (at most 30 %)
+PASS    mine_s3                      no slits between layers 0 px in 0 slit lines of 5 px or more between the back and the front layer (at most 60 px); 0 single gap pixels ignored
+PASS    mine_s3                      mask lights size       is 1024x1024
+PASS    mine_s3                      mask lights on the picture 0 of 17514 white pixels lie outside the painted building
+PASS    mine_s3                      mask snow size         is 1024x1024
+PASS    mine_s3                      mask snow on the picture 0 of 17514 white pixels lie outside the painted building
+PASS    mine_s3                      mask gloss size        is 1024x1024
+PASS    mine_s3                      mask gloss on the picture 0 of 17514 white pixels lie outside the painted building
+PASS    mine_s3                      connection places      all 14 within 3 px
+PASS    mine_s3_back                 canvas size            is 1024x1024, must be 1024x1024
+PASS    mine_s3_back                 has alpha channel      mode RGBA
+PASS    mine_s3_back                 opaque where painted   98.3 % of the painted pixels are fully opaque (at least 50 %)
+PASS    mine_s3_back                 transparent background 92.7 % of the canvas is fully transparent
+PASS    mine_s3_back                 stray pixels           0 small islands with 0 px (at most 20 px); 80 nearly invisible pixels (alpha 1..8)
+PASS    mine_s3_back                 colour fringe          edge pixels are on average 44 of 255 darker than the painted pixels next to them (a light fringe of more than 40 fails; a dark outline is allowed)
+FAIL    mine_s3_back                 edge directions        51 % of 4065 px of long edges near an allowed direction are within 1.5 deg of it (at least 85 %); 0 px of diagonals not judged. Worst: 122 px at 150.1 deg (3.3 off 153.4) near (528,324); 121 px at 149.4 deg (4.0 off 153.4) near (573,344); 121 px at 149.8 deg (3.6 off 153.4) near (574,346); 119 px at 22.7 deg (3.9 off 26.6) near (577,497)
+PASS    mine_s3_front                canvas size            is 1024x1024, must be 1024x1024
+PASS    mine_s3_front                has alpha channel      mode RGBA
+PASS    mine_s3_front                opaque where painted   76.4 % of the painted pixels are fully opaque (at least 50 %)
+PASS    mine_s3_front                transparent background 99.9 % of the canvas is fully transparent
+PASS    mine_s3_front                stray pixels           0 small islands with 0 px (at most 20 px); 16 nearly invisible pixels (alpha 1..8)
+SKIPPED mine_s3_front                colour fringe          too few half-transparent edge pixels to judge
+SKIPPED mine_s3_front                edge directions        no straight edge of 60 px or more in this picture
+FAIL    mine_s3                      inside envelope        1405 painted pixels lie outside the envelope (+6 px), at most 0.5 %
+PASS    mine_s3                      uses the envelope      painted area is 31 % of the envelope (a much smaller share means wrong scale or position)
+PASS    mine_s3                      keep open: cage window 0 % covered by the front layer (at most 45 %)
+PASS    mine_s3                      keep open: hopper opening 0 % covered by the front layer (at most 20 %)
+PASS    mine_s3                      keep open: sheaves     0 % covered by the front layer (at most 30 %)
+PASS    mine_s3                      no slits between layers 0 px in 0 slit lines of 5 px or more between the back and the front layer (at most 60 px); 0 single gap pixels ignored
+PASS    mine_s3                      mask lights size       is 1024x1024
+FAIL    mine_s3                      mask lights on the picture 16455 of 17514 white pixels lie outside the painted building
+PASS    mine_s3                      mask snow size         is 1024x1024
+FAIL    mine_s3                      mask snow on the picture 16455 of 17514 white pixels lie outside the painted building
+PASS    mine_s3                      mask gloss size        is 1024x1024
+FAIL    mine_s3                      mask gloss on the picture 16455 of 17514 white pixels lie outside the painted building
+FAIL    mine_s3                      connection places      outlet off by 12.7 px
+
+SELF-TEST PASSED: good fixture 0 failures (must be 0); bad fixture fails: connection places, edge directions, inside envelope, mask gloss on the picture, mask lights on the picture, mask snow on the picture
+exit 0
+== validate_assets.py --geometry handover/GEOMETRY.json --assets handover/3d/mine_s3 --step 1
+PASS    mine_s3_back                 canvas size            is 1024x1024, must be 1024x1024
+PASS    mine_s3_back                 has alpha channel      mode RGBA
+PASS    mine_s3_back                 opaque where painted   82.9 % of the painted pixels are fully opaque (at least 50 %)
+PASS    mine_s3_back                 transparent background 91.1 % of the canvas is fully transparent
+PASS    mine_s3_back                 stray pixels           0 small islands with 0 px (at most 20 px); 0 nearly invisible pixels (alpha 1..8)
+PASS    mine_s3_back                 colour fringe          edge pixels are on average 3 of 255 lighter (white fringe) than the painted pixels next to them (a light fringe of more than 40 fails; a dark outline is allowed)
+PASS    mine_s3_back                 edge directions        100 % of 2202 px of long edges near an allowed direction are within 1.5 deg of it (at least 85 %); 0 px of diagonals not judged. Worst: none
+PASS    mine_s3_front                canvas size            is 1024x1024, must be 1024x1024
+PASS    mine_s3_front                has alpha channel      mode RGBA
+PASS    mine_s3_front                opaque where painted   70.2 % of the painted pixels are fully opaque (at least 50 %)
+PASS    mine_s3_front                transparent background 97.2 % of the canvas is fully transparent
+PASS    mine_s3_front                stray pixels           0 small islands with 0 px (at most 20 px); 0 nearly invisible pixels (alpha 1..8)
+PASS    mine_s3_front                colour fringe          edge pixels are on average 3 of 255 darker than the painted pixels next to them (a light fringe of more than 40 fails; a dark outline is allowed)
+PASS    mine_s3_front                edge directions        93 % of 1848 px of long edges near an allowed direction are within 1.5 deg of it (at least 85 %); 530 px of diagonals not judged. Worst: 72 px at 84.4 deg (3.0 off 81.4) near (524,501); 61 px at 87.2 deg (2.8 off 90.0) near (547,555)
+PASS    mine_s3                      inside envelope        0 painted pixels lie outside the envelope (+6 px), at most 0.5 %
+PASS    mine_s3                      uses the envelope      painted area is 40 % of the envelope (a much smaller share means wrong scale or position)
+PASS    mine_s3                      keep open: cage window 40 % covered by the front layer (at most 45 %)
+PASS    mine_s3                      keep open: hopper opening 11 % covered by the front layer (at most 20 %)
+PASS    mine_s3                      keep open: sheaves     0 % covered by the front layer (at most 30 %)
+PASS    mine_s3                      no slits between layers 0 px in 0 slit lines of 5 px or more between the back and the front layer (at most 60 px); 51 single gap pixels ignored
+PASS    mine_s3                      mask lights size       is 1024x1024
+PASS    mine_s3                      mask lights on the picture 0 of 1030 white pixels lie outside the painted building
+PASS    mine_s3                      mask snow size         is 1024x1024
+PASS    mine_s3                      mask snow on the picture 0 of 25313 white pixels lie outside the painted building
+PASS    mine_s3                      mask gloss size        is 1024x1024
+PASS    mine_s3                      mask gloss on the picture 0 of 3897 white pixels lie outside the painted building
+PASS    mine_s3                      connection places      all 14 within 3 px
+
+27 checks, 0 failed. Report: <work>/t3a/val/report.md
+exit 0

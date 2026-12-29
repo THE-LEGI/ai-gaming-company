@@ -90,7 +90,10 @@ function inPage() {
 
   // ---------------------------------------------------------------- 4 movement on the canvas, no clock of its own, sense of rotation
   { const p = await open('mine=40&t=14'), r = await p.evaluate(async () => { const E = EFWorldPage, S = E.S, out = {};
-      let pr = T.draw(3, [3.1, 4.5, 1.2]); const a = T.pixels(), bx = T.mineBox(); await new Promise(r => setTimeout(r, 350)); T.draw(); const a2 = T.pixels(); out.still = T.diff(a, a2, bx);
+      let pr = T.draw(3, [3.1, 4.5, 1.2]);
+      // the page draws the ground first from a coarse copy and replaces it by a sharp one when the computer has time (TASK-003a: that fell between the two pictures); it is let finish before the first picture
+      for (let same = 0, last = -1, n = 0; same < 3 && n < 60; n++) { await new Promise(r => setTimeout(r, 120)); T.draw(); if (E.R.stats.detailBuilds === last) same++; else { same = 0; last = E.R.stats.detailBuilds; } }
+      const a = T.pixels(), bx = T.mineBox(); await new Promise(r => setTimeout(r, 350)); T.draw(); const a2 = T.pixels(); out.still = T.diff(a, a2, bx);
       // run until the cage has moved by at least 0.25 tiles
       const z0 = S.cageFloor(), c0 = pr.drawn.cage, s0 = pr.angles, w0 = pr.ropes[0].wraps; let n = 0; while (Math.abs(S.cageFloor() - z0) < 0.25 && n++ < 4000) T.step(S.DT); pr = T.draw(); const c1 = pr.drawn.cage, bimg = T.pixels(), k = pr.sc * pr.cssPerCanvas, half = 24 * k / pr.cssPerCanvas;
       out.dz = S.cageFloor() - z0; out.movedPx = (c1[1] - c0[1]) / k; out.expectPx = -out.dz * 60 * Math.sqrt(1.5);

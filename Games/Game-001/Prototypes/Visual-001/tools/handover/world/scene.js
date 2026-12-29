@@ -13,14 +13,14 @@
       // weathering: darker foot, a few lighter bricks
       const gr = g.createLinearGradient(0, P(at(0, z0))[1], 0, P(at(0, z0 + 0.5))[1]); gr.addColorStop(0, 'rgba(20,16,12,.25)'); gr.addColorStop(1, 'rgba(20,16,12,0)'); g.fillStyle = gr; g.beginPath(); [at(0, z0), at(1, z0), at(1, z0 + 0.5), at(0, z0 + 0.5)].forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.fill(); }
     function windowPane(a, b, u0, u1, z0, z1, n, on) { const at = (u, z) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, z], pts = [at(u0, z0), at(u1, z0), at(u1, z1), at(u0, z1)]; const lightOn = on && env.dark > 0.35; poly(g, pts, lightOn ? 'rgb(255,214,140)' : col([70, 96, 112], n)); line(g, pts, col([52, 50, 48], n), Math.max(1, 1.6 * K.sc), true); line(g, [at((u0 + u1) / 2, z0), at((u0 + u1) / 2, z1)], col([52, 50, 48], n), 1); line(g, [at(u0, (z0 + z1) / 2), at(u1, (z0 + z1) / 2)], col([52, 50, 48], n), 1); if (lightOn) glow(at((u0 + u1) / 2, (z0 + z1) / 2), 0.7, 'rgb(255,200,120)', 0.25 * env.dark); }
-    const snowTop = (pts, k) => { if (env.snowCover > 0.05) poly(g, pts, 'rgba(240,246,250,' + (clamp(env.snowCover * (k || 1), 0, 0.92)).toFixed(2) + ')'); };
+    const snowTop = (pts, k) => { if (env.snowCover > 0.05) poly(g, pts, K.snowCss(clamp(env.snowCover * (k || 1), 0, 0.92))); };
     // how far a building is opened for inspection: 0 exterior, 1 interior (set by the camera; a test may force it)
     K.reveal = { mine: 0, furnace: 0, depot: 0 };
     // the mine of levels 40 to 59 is drawn from the runtime pack of the rebuilt model (world/mine3d.js); every other stage from primitives
     let MINE = null; const mine3 = () => K.D.stages[0] === 2 && root.EFMine3D && root.EFMinePack && !(ui.faults && ui.faults.oldMine) ? (MINE || (MINE = K.mine = root.EFMine3D.create(K, root.EFMinePack))) : null;
     const rv = id => ui.forceReveal != null ? ui.forceReveal : (K.reveal[id] || 0);
     // ---------------------------------------------------------------- furnace house (closed: nothing moves inside except behind the arch)
-    function furnace() { const D = K.D, S = K.S, F = D.fur, b = F.body, th = theme()[D.stages[1]], ry = (b.min[1] + b.max[1]) / 2, a = F.arch, fu = S.fur;
+    function furnace() { const D = K.D, S = K.S, F = D.fur, b = F.body, th = theme()[D.stages[1]], ry = (b.min[1] + b.max[1]) / 2, a = F.arch, fu = S.fur; note('furnaceHouse');
       sbox(g, [b.min[0] - 0.08, b.min[1] - 0.08, 0], [b.max[0] + 0.08, b.max[1] + 0.08, 0.18], [120, 116, 108]);       // plinth
       wallFace([b.max[0], b.min[1]], [b.max[0], b.max[1]], 0.18, F.wall, th.wall, NX); poly(g, [[b.max[0], b.min[1], F.wall], [b.max[0], b.max[1], F.wall], [b.max[0], ry, F.ridge]], col(th.wall, NX));
       wallFace([b.min[0], b.max[1]], [b.max[0], b.max[1]], 0.18, F.wall, th.wall.map(v => v * 0.96), NY);
@@ -34,7 +34,14 @@
       line(g, [[b.min[0] - eave, ry, F.ridge], [b.max[0] + eave, ry, F.ridge]], col(th.roof.map(v => v * 0.7), NZ), Math.max(1, 3 * K.sc)); line(g, [[b.min[0] - eave, b.max[1] + eave, F.wall - 0.06], [b.max[0] + eave, b.max[1] + eave, F.wall - 0.06]], col([60, 62, 66], NY), Math.max(1, 2.4 * K.sc));
       line(g, [[b.max[0] + eave - 0.05, b.max[1] + eave, F.wall - 0.06], [b.max[0] + eave - 0.05, b.max[1] + eave, 0.05]], col([60, 62, 66], NY), Math.max(1, 2 * K.sc));       // gutter and downpipe to the ground
       // chimney: brick shaft with a cap band, on its own footing through the roof
-      const cx = D.plots.furnace[0] + 2.55, cy = D.plots.furnace[1] + 1.55, cz0 = F.wall + 0.25; sbox(g, [cx - 0.35, cy - 0.35, cz0], [cx + 0.35, cy + 0.35, F.stack], th.wall.map(v => v * 0.9)); sbox(g, [cx - 0.4, cy - 0.4, F.stack - 0.16], [cx + 0.4, cy + 0.4, F.stack], [84, 78, 74], { top: [26, 22, 20] });
+      // TASK-003a: the two visible faces start ON the roof (the shaft stands across the ridge), with a flashing along the joint. Before, a box from below the
+      // roof surface was painted over the roof, so the shaft seemed to hang in front of it.
+      const cx = F.chimney.x, cy = F.chimney.y, ch = F.chimney.half, cw = th.wall.map(v => v * 0.9);
+      if (ui.omit && ui.omit.chimney) { /* test: the roof without the shaft */ } else if (RF().chimneyFloat) sbox(g, [cx - ch, cy - ch, F.wall + 0.25], [cx + ch, cy + ch, F.stack], cw);
+      else { const jx = [[cx + ch, cy - ch, F.roofAt(cy - ch)], [cx + ch, ry, F.ridge], [cx + ch, cy + ch, F.roofAt(cy + ch)]], jy = [[cx - ch, cy + ch, F.roofAt(cy + ch)], [cx + ch, cy + ch, F.roofAt(cy + ch)]];
+        poly(g, jx.concat([[cx + ch, cy + ch, F.stack], [cx + ch, cy - ch, F.stack]]), col(cw, NX)); poly(g, jy.concat([[cx + ch, cy + ch, F.stack], [cx - ch, cy + ch, F.stack]]), col(cw, NY));
+        line(g, [jy[0], jy[1]].concat([jx[1], jx[0]]), col([70, 72, 76], NZ), Math.max(1, 2.2 * K.sc)); }
+      sbox(g, [cx - 0.4, cy - 0.4, F.stack - 0.16], [cx + 0.4, cy + 0.4, F.stack], [84, 78, 74], { top: [26, 22, 20] });
       const so = g.createLinearGradient(0, P([cx, cy, F.stack])[1], 0, P([cx, cy, F.stack - 0.9])[1]); so.addColorStop(0, 'rgba(14,12,10,.5)'); so.addColorStop(1, 'rgba(14,12,10,0)'); g.fillStyle = so; g.beginPath(); [[cx + 0.35, cy - 0.35, F.stack - 0.9], [cx + 0.35, cy + 0.35, F.stack - 0.9], [cx - 0.35, cy + 0.35, F.stack - 0.9], [cx - 0.35, cy + 0.35, F.stack], [cx + 0.35, cy + 0.35, F.stack], [cx + 0.35, cy - 0.35, F.stack]].forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.fill();
       // combustion air fan and duct on the east wall, burner line with valve along the front (they end at the arch)
       sbox(g, [b.max[0], b.min[1] + 0.5, 0.18], [b.max[0] + 0.32, b.min[1] + 0.95, 0.62], [86, 104, 112], { edge: 1 }); line(g, [[b.max[0] + 0.16, b.min[1] + 0.95, 0.5], [b.max[0] + 0.16, b.max[1] + 0.14, 0.5], [a.x + a.w / 2 + 0.12, b.max[1] + 0.14, 0.5], [a.x + a.w / 2 + 0.12, b.max[1] + 0.02, 0.9]], col([156, 132, 70], NZ), Math.max(1.2, 3.2 * K.sc));
@@ -49,6 +56,56 @@
         if (fu.melt > 0.05) poly(g, [[a.x - 0.5, a.y, 0.3], [a.x + 0.5, a.y, 0.3], [a.x + 0.5, a.y, 0.3 + 0.2 * clamp(fu.melt / D.fur.capMelt, 0, 1) + 0.04], [a.x - 0.5, a.y, 0.3 + 0.2 * clamp(fu.melt / D.fur.capMelt, 0, 1) + 0.04]], css(hotRGB(1380)));
         g.restore(); glow([a.x, a.y + 0.2, 0.9], 1.6 + hk, css([255, 150, 60]), 0.32 * hk * (0.5 + 0.5 * env.dark)); }
       line(g, inner, 'rgba(20,10,6,.6)', Math.max(1, 2 * K.sc)); }
+    // dormer of the charging hatch: a small box ON the near roof slope behind the hatch plane; the chute ends at its west face, the ore disappears into it
+    function dormer() { const D = K.D, F = D.fur, h = D.hatch, dm = h.dormer, th = theme()[D.stages[1]], zt = h.z + dm.top, x0 = dm.x[0], x1 = dm.x[1], y0 = dm.y[0], y1 = dm.y[1]; note('dormer');
+      poly(g, [[x1, y0, F.roofAt(y0)], [x1, y1, F.roofAt(y1)], [x1, y1, zt], [x1, y0, zt]], col(th.wall.map(v => v * 0.92), NX)); poly(g, [[x0, y1, F.roofAt(y1)], [x1, y1, F.roofAt(y1)], [x1, y1, zt], [x0, y1, zt]], col(th.wall.map(v => v * 0.88), NY));
+      const top = [[x0 - 0.04, y0 - 0.04, zt], [x1 + 0.04, y0 - 0.04, zt], [x1 + 0.04, y1 + 0.04, zt - 0.05], [x0 - 0.04, y1 + 0.04, zt - 0.05]]; poly(g, top, col(th.roof, [0, 0.12, 0.99])); snowTop(top, 1 - 0.8 * S_heat());
+      line(g, [[x0, y1, F.roofAt(y1)], [x1, y1, F.roofAt(y1)], [x1, y0, F.roofAt(y0)]], col([70, 72, 76], NZ), Math.max(1, 1.8 * K.sc)); }
+    const S_heat = () => K.S.fur.heat;
+    // ---------------------------------------------------------------- depth of free-standing things against the buildings (TASK-003a)
+    // The scene is painted in a fixed order of buildings. A worker or a lamp is painted in the slot BEFORE the first building (in painting order) that
+    // stands between it and the camera, decided by a ray from its foot, middle and top along the viewing direction through the solids below. Before, every worker
+    // was painted after all buildings, so a worker behind the warehouse walked across its roof.
+    const VIEW = [1, 1, 60 / ZPX];       // towards the camera: one tile in x and y is 60 px on the screen, as much as 60 / ZPX tiles of height
+    function occluders() { const D = K.D, F = D.fur, fb = F.body, hall = D.depot.hall, Cs = D.cast, Tb = D.table, H = D.hoist, hs = H.house, Cg = H.cage, E = D.elev, out = [];
+      const add = (slot, name, min, max, top) => out.push({ slot, name, min, max, top });
+      add('mine', 'engine house', [hs.min[0], hs.min[1], 0], [hs.max[0], hs.max[1], hs.max[2] + 0.18]); add('mine', 'headframe', [Cg.x - 0.75, D.YA - 0.5, 0], [Cg.x + 0.75, H.counter.y + 0.5, H.deckZ + 0.08]); add('mine', 'mine hopper', [D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1]);
+      add('furnace', 'furnace house', [fb.min[0], fb.min[1], 0], [fb.max[0], fb.max[1], F.ridge], (x, y) => F.roofAt(y)); add('furnace', 'chimney', [F.chimney.x - 0.4, F.chimney.y - 0.4, 0], [F.chimney.x + 0.4, F.chimney.y + 0.4, F.stack]);
+      add('hall', 'warehouse', [hall.min[0], hall.min[1], 0], [hall.max[0], hall.max[1], D.depot.ridge], (x, y) => D.depot.wall + (D.depot.ridge - D.depot.wall) * (1 - Math.abs(x - (hall.min[0] + hall.max[0]) / 2) / ((hall.max[0] - hall.min[0]) / 2)));
+      add('caster', 'casting machine', [Cs.x - 0.45, Cs.y0 - 0.2, 0], [Cs.x + 0.45, Cs.y1 + 0.2, Cs.z + 0.2]); add('caster', 'roller table', [Tb.x0 - 0.3, Tb.y - 0.2, 0], [Tb.x1 + 0.3, Tb.y + 0.2, Tb.z + 0.14]);
+      void E; return out; }
+    // true when the ray from p towards the camera passes through the solid o (a box, under a roof surface where it has one)
+    function rayHits(p, o) { let t0 = 1e-6, t1 = 1e9; for (let a = 0; a < 3; a++) { const lo = (o.min[a] - p[a]) / VIEW[a], hi = (o.max[a] - p[a]) / VIEW[a]; t0 = Math.max(t0, Math.min(lo, hi)); t1 = Math.min(t1, Math.max(lo, hi)); } if (t0 >= t1) return false;
+      if (!o.top) return true; for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8, q = [p[0] + VIEW[0] * t, p[1] + VIEW[1] * t, p[2] + VIEW[2] * t]; if (q[2] <= o.top(q[0], q[1])) return true; } return false; }
+    const SLOTS = ['mine', 'furnace', 'hall', 'caster'];
+    function slotOf(x, y, h) { const occ = occluders(); for (const sl of SLOTS) for (const o of occ) if (o.slot === sl) for (const z of [0.02, h * 0.5, h]) if (rayHits([x, y, z], o)) return sl; return 'open'; }
+    Object.assign(K, { occluders, rayHits, slotOf, VIEW });
+    // Plan of the solid things outside the mine as named boxes in world tiles (TASK-003a): what stands where, for the checks of overlap, support and walking
+    // routes. 'g' groups parts of one object (parts of a group may touch); z0 > 0 without 'on' means: carried by the named neighbour.
+    function solids() { const D = K.D, F = D.fur, fb = F.body, hall = D.depot.hall, Cs = D.cast, Tb = D.table, E = D.elev, B = D.belt, hF = D.hopF, Rw = D.depot.runway, pr = site.props, out = [];
+      const add = (g_, name, min, max, on) => out.push({ g: g_, name, min, max, on: on || null }), lerpY = u => lerp(fb.min[1], fb.max[1], u);
+      add('furnace', 'furnace plinth', [fb.min[0] - 0.08, fb.min[1] - 0.08, 0], [fb.max[0] + 0.08, fb.max[1] + 0.08, F.plinth]); add('furnace', 'furnace house', [fb.min[0], fb.min[1], F.plinth], [fb.max[0], fb.max[1], F.wall], 'furnace plinth');
+      add('furnace', 'chimney', [F.chimney.x - F.chimney.half, F.chimney.y - F.chimney.half, F.roofAt(F.chimney.y + F.chimney.half)], [F.chimney.x + F.chimney.half, F.chimney.y + F.chimney.half, F.stack], 'furnace house');
+      add('furnace', 'hatch dormer', [D.hatch.dormer.x[0], D.hatch.dormer.y[0], F.roofAt(D.hatch.dormer.y[1])], [D.hatch.dormer.x[1], D.hatch.dormer.y[1], D.hatch.z + D.hatch.dormer.top], 'furnace house');
+      add('furnace', 'combustion air fan', [fb.max[0], fb.min[1] + 0.5, 0.18], [fb.max[0] + 0.32, fb.min[1] + 0.95, 0.62], 'furnace house'); add('furnace', 'door step', [fb.max[0], lerpY(0.82) - 0.05, 0], [fb.max[0] + 0.2, lerpY(0.93) + 0.05, 0.18]);
+      add('feed', 'charging hopper', [hF.c[0] - hF.h1, hF.c[1] - hF.h1, hF.z0], [hF.c[0] + hF.h1, hF.c[1] + hF.h1, hF.z1], 'hopper legs'); add('feed', 'hopper legs', [hF.c[0] - hF.h0 - 0.22, hF.c[1] - hF.h0 - 0.22, 0], [hF.c[0] + hF.h0 + 0.22, hF.c[1] + hF.h0 + 0.22, hF.z0]);
+      add('feed', 'feed chute', [hF.c[0] - 0.15, D.planes.B.segs[1][0], D.planes.B.segs[1][1]], [hF.c[0] + 0.15, D.planes.B.segs[0][0], D.planes.B.segs[0][1]], 'elevator frame');
+      add('feed', 'elevator frame', [E.x - E.frame.hx, E.y - E.frame.hy, 0], [E.x + E.frame.hx, E.y + E.frame.hy, E.zHead + E.frame.top]); add('feed', 'elevator drive', [E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], 'elevator frame');
+      { const A = K.S.beltPoint(0, 0), Z = K.S.beltPoint(B.len, 0); const nb = 12; for (let k = 0; k < nb; k++) { const a = K.S.beltPoint(B.len * k / nb, 0), b = K.S.beltPoint(B.len * (k + 1) / nb, 0); add('belt', 'conveyor part ' + (k + 1), [a[0] - (k ? 0 : B.pulleyR), B.y - B.width / 2, a[2] - 2 * B.pulleyR - 0.03], [b[0] + (k < nb - 1 ? 0 : B.pulleyR), B.y + B.width / 2, b[2]], 'conveyor legs 1'); }       /* the inclined belt in twelve short boxes: one box over its whole length would fill the room under its head */ add('belt', 'conveyor drive', [B.motor[0] - 0.12, B.motor[1] - 0.1, B.motor[2] - 0.1], [B.motor[0] + 0.12, B.motor[1] + 0.22, B.motor[2] + 0.1], 'conveyor part 12');
+        B.legs.forEach((l, i) => add('belt', 'conveyor legs ' + (i + 1), [l[0] - 0.02, B.y - B.width / 2 - 0.02, 0], [l[0] + 0.02, B.y + B.width / 2 + 0.02, l[1] - 0.12]));
+        const s3 = D.planes.A.segs[3]; add('belt', 'deflector hood', [Z[0] - 0.1, B.y - 0.28, s3[3]], [s3[0], B.y + 0.28, s3[1]], 'conveyor part 12'); }
+      add('caster', 'casting machine', [Cs.x - 0.34 - 0.03, Cs.y0 - Cs.r, 0], [Cs.x + 0.34 + 0.03, Cs.y1 + Cs.r, Cs.z + Cs.mould.h]); add('caster', 'caster drive', [Cs.motor[0] - 0.02, Cs.motor[1] - 0.12, Cs.motor[2] - 0.12], [Cs.motor[0] + 0.22, Cs.motor[1] + 0.12, Cs.motor[2] + 0.12], 'casting machine');
+      { const sg = D.planes.D.segs; add('caster', 'slide plate', [Cs.x - 0.3, sg[0][0], sg[0][3]], [Cs.x + 0.3, sg[0][2], sg[0][1]], 'roller table'); }
+      add('caster', 'roller table', [Tb.x0 - 0.3, Tb.y - Tb.width / 2, 0], [Tb.x1 + 0.3, Tb.y + Tb.width / 2, Tb.z]);
+      add('hall', 'warehouse north wall', [hall.min[0], hall.min[1], 0], [hall.max[0], hall.min[1] + 0.12, D.depot.wall]); add('hall', 'warehouse west wall', [hall.min[0], hall.min[1], 0], [hall.min[0] + 0.12, hall.max[1], D.depot.wall]); add('hall', 'warehouse east wall', [hall.max[0] - 0.12, hall.min[1], 0], [hall.max[0], hall.max[1], D.depot.wall]);
+      for (const x of [hall.min[0], hall.max[0] - 0.14]) add('hall', 'portal post ' + (x === hall.min[0] ? 'west' : 'east'), [x, hall.max[1] - 0.14, 0], [x + 0.14, hall.max[1], D.depot.gableZ]);
+      [hall.min[1] + 0.9, hall.min[1] + 2.4, hall.min[1] + 3.9].forEach((yy, i) => add('hall', 'wall column ' + (i + 1), [hall.min[0] + 0.02, yy - 0.07, 0], [hall.min[0] + 0.16, yy + 0.07, D.depot.wall]));
+      Rw.x.forEach((x, i) => Rw.cols.forEach((y, j) => add('runway', 'runway column ' + (i ? 'east ' : 'west ') + (j + 1), [x - Rw.col, y - Rw.col, 0], [x + Rw.col, y + Rw.col, Rw.z])));
+      { const gh = pr.gatehouse, b = pr.barrier, sg = pr.signal, sn = pr.sign, m = pr.mirror; add('props', 'gatehouse', [gh.x, gh.y, 0], [gh.x + gh.w, gh.y + gh.d, gh.h]); add('props', 'barrier post', [b.x - 0.08, b.y - 0.08, 0], [b.x + 0.08, b.y + 0.08, 0.5]);
+        add('props', 'signal post', [sg.x - 0.06, sg.y - 0.06, 0], [sg.x + 0.06, sg.y + 0.06, sg.h + 0.36]); add('props', 'sign', [sn.x - 0.4, sn.y - 0.02, 0], [sn.x + 0.4, sn.y + 0.02, sn.h + 0.22]); add('props', 'mirror post', [m.x - 0.02, m.y - 0.02, 0], [m.x + 0.02, m.y + 0.02, m.h + 0.2]);
+        pr.lamps.forEach((l, i) => add('props', 'lamp ' + (i + 1), [l.x - 0.03, l.y - 0.03, 0], [l.x + 0.03, l.y + 0.03, l.h])); (pr.wheelStops || []).forEach((w, i) => add('props', 'wheel stop ' + (i + 1), [w[0] - 0.06, w[1] - 0.15, 0], [w[0] + 0.06, w[1] + 0.15, 0.08])); }
+      return out; }
+    K.solids = solids;
     // ---------------------------------------------------------------- warehouse: interior, walls, roof or cut-away
     function hallBack() { const D = K.D, h = D.depot.hall, th = theme()[D.stages[2]], w = D.depot.wall;
       poly(g, [[h.min[0], h.min[1], 0.03], [h.max[0], h.min[1], 0.03], [h.max[0], h.max[1], 0.03], [h.min[0], h.max[1], 0.03]], col([146, 146, 140], NZ));       // floor slab through the whole depth
@@ -59,7 +116,8 @@
       }
     function hallFront() { const D = K.D, h = D.depot.hall, th = theme()[D.stages[2]], w = D.depot.wall, r = rv('depot'), rx = (h.min[0] + h.max[0]) / 2, kind = D.stages[2] < 1 ? 'board' : 'brick';
       if (r > 0) {       // inspection: the near walls end in a drawn cut at knee height; the roof and near walls fade over them
-        sbox(g, [h.max[0] - 0.12, h.min[1], 0.03], [h.max[0], h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); sbox(g, [h.min[0], h.max[1] - 0.12, 0.03], [h.min[0] + 0.9, h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); sbox(g, [h.max[0] - 0.9, h.max[1] - 0.12, 0.03], [h.max[0], h.max[1], 0.34], th.wall, { top: [226, 214, 196] });
+        sbox(g, [h.max[0] - 0.12, h.min[1], 0.03], [h.max[0], h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); if (RF().phantomWall) { sbox(g, [h.min[0], h.max[1] - 0.12, 0.03], [h.min[0] + 0.9, h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); sbox(g, [h.max[0] - 0.9, h.max[1] - 0.12, 0.03], [h.max[0], h.max[1], 0.34], th.wall, { top: [226, 214, 196] }); }
+        else for (const x of [h.min[0], h.max[0] - 0.14]) sbox(g, [x, h.max[1] - 0.14, 0.03], [x + 0.14, h.max[1], 0.34], [70, 84, 100], { top: [226, 214, 196] });       // TASK-003a: the south side is an open crane portal, so the cut shows its two posts and no wall (before: 0.9-long stubs of a wall that does not exist)
         if (r >= 1) return; }
       g.globalAlpha = 1 - r;
       wallFace([h.max[0], h.min[1]], [h.max[0], h.max[1]], 0.03, w, th.wall, NX, kind); for (const u of [0.18, 0.42, 0.66]) windowPane([h.max[0], h.min[1]], [h.max[0], h.max[1]], u - 0.06, u + 0.06, w - 0.75, w - 0.25, NX, K.S.crane.ph !== 'idle');
@@ -79,11 +137,11 @@
       poly(g, [[Cg.x - 0.4, y - 0.4, 0.01], [Cg.x + 0.4, y - 0.4, 0.01], [Cg.x + 0.4, cw + 0.2, 0.01], [Cg.x - 0.4, cw + 0.2, 0.01]], '#07090b');       // the shaft itself
       sbox(g, [Cg.x - 0.52, y - 0.52, 0], [Cg.x - 0.4, cw + 0.32, 0.14], [150, 148, 140]); sbox(g, [Cg.x - 0.52, y - 0.52, 0], [Cg.x + 0.52, y - 0.4, 0.14], [150, 148, 140]);       // far sides of the concrete collar
       return st; }
-    function shaftCollarFront() { const D = K.D, Cg = D.hoist.cage, y = D.YA, cw = D.hoist.counter.y, S = K.S, open = S.mine.onKeps ? 1 : 0;
+    function shaftCollarFront() { const D = K.D, Cg = D.hoist.cage, y = D.YA, cw = D.hoist.counter.y;
       sbox(g, [Cg.x + 0.4, y - 0.52, 0], [Cg.x + 0.52, cw + 0.32, 0.14], [150, 148, 140]); sbox(g, [Cg.x - 0.52, cw + 0.2, 0], [Cg.x + 0.52, cw + 0.32, 0.14], [150, 148, 140]);
-      // bank gates at the shaft collar: closed while the cage is away (yellow bars), posts fixed
+      // fixed guard rail on the near side of the shaft collar (posts and two bars; it is a rail, not a gate: the tub leaves the cage at the bank level, not here)
       for (const yy of [y + 0.42, cw + 0.3]) for (const x of [Cg.x - 0.5, Cg.x + 0.5]) line(g, [[x, yy, 0.14], [x, yy, 0.62]], col([196, 160, 50], null), Math.max(1, 2.4 * K.sc));
-      for (const z of [0.36, 0.58]) line(g, [[Cg.x - 0.5, cw + 0.3, z], [Cg.x + 0.5, cw + 0.3, z]], col([196, 160, 50], null), Math.max(1, 2 * K.sc)); void open; }
+      for (const z of [0.36, 0.58]) line(g, [[Cg.x - 0.5, cw + 0.3, z], [Cg.x + 0.5, cw + 0.3, z]], col([196, 160, 50], null), Math.max(1, 2 * K.sc)); }
     // service platform with stair and railings at the bank level (functional silhouette, not a decoration: it leads to the tippler and keps)
     function platform() { const D = K.D, Cg = D.hoist.cage, z = Cg.zBank - 0.06, st = [58, 92, 122], rail = [196, 160, 50], deck = [96, 104, 108], x0 = Cg.x - 0.85, x1 = Cg.x - 0.38, y0 = D.YA - 0.45, y1 = D.YA + 0.45, n = 12, run = 0.18;
       // ram platform at bank level west of the cage (it carries the tub ram), with a stair down to the yard on the north side
@@ -103,24 +161,28 @@
       const m = pr.mirror; line(g, [[m.x, m.y, 0], [m.x, m.y, m.h]], col([52, 58, 64], null), Math.max(1, 2 * K.sc)); { const q = P([m.x, m.y, m.h + 0.1]); g.fillStyle = col([170, 190, 200], NZ); g.strokeStyle = col([196, 60, 40], null); g.lineWidth = Math.max(1, 2 * K.sc); g.beginPath(); g.ellipse(q[0], q[1], 9 * K.sc, 9 * K.sc, 0, 0, TAU); g.fill(); g.stroke(); }
       const sn = pr.sign; line(g, [[sn.x, sn.y, 0], [sn.x, sn.y, sn.h]], col([52, 58, 64], null), Math.max(1, 2 * K.sc)); poly(g, [[sn.x - 0.4, sn.y, sn.h - 0.1], [sn.x + 0.4, sn.y, sn.h - 0.1], [sn.x + 0.4, sn.y, sn.h + 0.22], [sn.x - 0.4, sn.y, sn.h + 0.22]], col([36, 86, 124], NY)); if (K.sc > 0.55) { const q = P([sn.x - 0.34, sn.y, sn.h + 0.0]); g.fillStyle = col([236, 232, 214], NY); g.font = '600 ' + Math.round(9 * K.sc) + 'px system-ui'; g.fillText(sn.text, q[0], q[1]); } void T; }
     // ---------------------------------------------------------------- workers
-    function person(w) { const s = K.sc, b = w.build || 1, x = w.pos[0], y = w.pos[1], hip = 0.42 * b, sh = 0.72 * b, head = 0.86 * b, walk = w.pose === 'walk', bob = walk && w.feet ? 0.012 * Math.abs(Math.sin(w.dist / 0.36 * Math.PI)) : 0, lw = Math.max(1.2, 4.2 * s), dir = w.dir || [1, 0];
-      contact(g, x, y, 0.11, 0.11, 0.45); const lean = w.pose === 'reach' || w.pose === 'pull' || w.pose === 'sweep' ? 0.06 : w.pose === 'carry' ? -0.03 : 0, hp = [x, y, hip + bob], shp = [x + dir[0] * lean, y + dir[1] * lean, sh + bob - (w.pose === 'rest' ? 0.03 : 0)];
+    function person(w) { const s = K.sc, b = w.build || 1, x = w.pos[0], y = w.pos[1], hip = 0.42 * b, sh = 0.72 * b, head0 = 0.86 * b, walk = w.pose === 'walk', bob = walk && w.feet ? 0.012 * Math.abs(Math.sin(w.dist / 0.36 * Math.PI)) : 0, lw = Math.max(1.2, 4.2 * s), dir = w.dir || [1, 0];
+      contact(g, x, y, 0.11, 0.11, 0.45); const bend = (w.pose === 'pick' || w.pose === 'put') && w.hand, lean = w.pose === 'reach' || w.pose === 'pull' || w.pose === 'sweep' ? 0.06 : w.pose === 'carry' ? -0.03 : 0, hp = [x, y, hip + bob], bd = bend ? [w.hand[0] - x, w.hand[1] - y] : null, bl = bd ? Math.hypot(bd[0], bd[1]) || 1 : 1, shp = bend ? [x + bd[0] / bl * 0.2, y + bd[1] / bl * 0.2, hip + 0.14] : [x + dir[0] * lean, y + dir[1] * lean, sh + bob - (w.pose === 'rest' ? 0.03 : 0)], head = bend ? shp[2] + 0.12 : head0;
       const legs = w.feet ? w.feet.map(f => [f.p[0], f.p[1], f.lift]) : [[x - dir[1] * 0.05, y + dir[0] * 0.05, 0], [x + dir[1] * 0.05, y - dir[0] * 0.05, 0]]; for (const f of legs) { const knee = [(hp[0] + f[0]) / 2 + dir[0] * 0.05, (hp[1] + f[1]) / 2 + dir[1] * 0.05, hip * 0.52 + f[2]]; line(g, [hp, knee, f], col([52, 58, 70], null), lw); }
       line(g, [hp, shp], col(hexRGB(w.look.vest), null), lw * 1.7);
       // arms: towards the task point if there is one (hand contact), else swinging or at rest
-      const hands = []; if (w.hand) { const d = [w.hand[0] - shp[0], w.hand[1] - shp[1], w.hand[2] - shp[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, r = Math.min(0.34 * b, l), ph = w.pose === 'pull' ? 0.04 * Math.sin(K.tNow * 3) : 0; hands.push([shp[0] + d[0] / l * (r + ph), shp[1] + d[1] / l * (r + ph), shp[2] + d[2] / l * (r + ph)]); hands.push([shp[0] + d[0] / l * r * 0.8, shp[1] + d[1] / l * r * 0.8, shp[2] - 0.22]); }
+      const hands = [], PP = K.people && K.people.props ? K.people.props : {}, mine = Object.keys(PP).filter(k => k !== 'broom' && (PP[k].held === w.id || PP[k].by === w.id)); if (mine.length) { const k = mine[0], q = K.people.propAt(k), sz = PP[k].size; q[2] += bob; hands.push([q[0], q[1], q[2] + sz[2]]); hands.push([q[0], q[1], q[2] + sz[2]]); sbox(g, [q[0] - sz[0] / 2, q[1] - sz[1] / 2, q[2]], [q[0] + sz[0] / 2, q[1] + sz[1] / 2, q[2] + sz[2]], [150, 60, 50], { edge: 1 }); }
+      else if (w.hand) { const d = [w.hand[0] - shp[0], w.hand[1] - shp[1], w.hand[2] - shp[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, r = Math.min(0.34 * b, l), ph = w.pose === 'pull' ? 0.04 * Math.sin(K.tNow * 3) : 0; hands.push([shp[0] + d[0] / l * (r + ph), shp[1] + d[1] / l * (r + ph), shp[2] + d[2] / l * (r + ph)]); hands.push([shp[0] + d[0] / l * r * 0.8, shp[1] + d[1] / l * r * 0.8, shp[2] - 0.22]); }
       else if (w.pose === 'signal') { hands.push([shp[0] + 0.02, shp[1], shp[2] + 0.3 + 0.03 * Math.sin(K.tNow * 4)]); hands.push([shp[0], shp[1], shp[2] - 0.28]); }
       else if (w.pose === 'wave') { hands.push([shp[0] + 0.2 * Math.sin(K.tNow * 5), shp[1], shp[2] + 0.28]); hands.push([shp[0], shp[1], shp[2] - 0.28]); }
       else if (w.pose === 'sweep') { const a = Math.sin(K.tNow * 2.2) * 0.2; hands.push([x + dir[0] * 0.2 + a * dir[1], y + dir[1] * 0.2 - a * dir[0], 0.4]); hands.push([x + dir[0] * 0.12 + a * dir[1] * 0.5, y + dir[1] * 0.12 - a * dir[0] * 0.5, 0.55]); line(g, [hands[1], [x + dir[0] * 0.42 + a * dir[1] * 1.6, y + dir[1] * 0.42 - a * dir[0] * 1.6, 0.02]], col([120, 96, 64], null), Math.max(1, 1.6 * s)); }
-      else if (w.pose === 'carry') { hands.push([x + dir[0] * 0.14, y + dir[1] * 0.14, sh - 0.2]); hands.push([x + dir[0] * 0.14, y + dir[1] * 0.14, sh - 0.2]); sbox(g, [x + dir[0] * 0.16 - 0.07, y + dir[1] * 0.16 - 0.07, sh - 0.3], [x + dir[0] * 0.16 + 0.07, y + dir[1] * 0.16 + 0.07, sh - 0.16], [150, 60, 50]); }
+      else if (w.pose === 'carry') { hands.push([x + dir[0] * 0.14, y + dir[1] * 0.14, sh - 0.2 + bob]); hands.push([x + dir[0] * 0.14, y + dir[1] * 0.14, sh - 0.2 + bob]); sbox(g, [x + dir[0] * 0.16 - 0.07, y + dir[1] * 0.16 - 0.07, sh - 0.3 + bob], [x + dir[0] * 0.16 + 0.07, y + dir[1] * 0.16 + 0.07, sh - 0.16 + bob], [150, 60, 50]); }
       else { const sw = walk ? 0.12 * Math.sin(w.dist / 0.36 * Math.PI) : 0; hands.push([shp[0] + dir[0] * sw - dir[1] * 0.09, shp[1] + dir[1] * sw + dir[0] * 0.09, shp[2] - 0.3]); hands.push([shp[0] - dir[0] * sw + dir[1] * 0.09, shp[1] - dir[1] * sw - dir[0] * 0.09, shp[2] - 0.3]); }
       for (const h of hands) line(g, [shp, h], col(env.temperature < 6 ? hexRGB(w.look.vest).map(v => v * 0.7) : [196, 160, 130], null), lw * 0.8);
       const hq = P([shp[0], shp[1], head + bob]); g.fillStyle = col([206, 168, 140], null); g.beginPath(); g.arc(hq[0], hq[1], Math.max(1.6, 4.6 * s * b), 0, TAU); g.fill(); g.fillStyle = col(hexRGB(w.look.helmet), NZ); g.beginPath(); g.arc(hq[0], hq[1] - 1.5 * s, Math.max(1.6, 4.9 * s * b), Math.PI, TAU); g.fill();
       if (w.lookAt && s > 0.5) { const d = [w.lookAt[0] - x, w.lookAt[1] - y], q = P([shp[0] + d[0] * 0.03, shp[1] + d[1] * 0.03, head + bob]); g.fillStyle = 'rgba(20,20,20,.7)'; g.fillRect(q[0], q[1], 1.5, 1.5); } }
+    // the things the workers handle, where they lie while nobody holds them (see people.js)
+    function handProp(k, pr) { if (pr.held || pr.by) return; if (k === 'toolbox') { contact(g, pr.p[0], pr.p[1], 0.1, 0.08, 0.35); sbox(g, [pr.p[0] - pr.size[0] / 2, pr.p[1] - pr.size[1] / 2, 0], [pr.p[0] + pr.size[0] / 2, pr.p[1] + pr.size[1] / 2, pr.size[2]], [150, 60, 50], { edge: 1 }); }
+      else { line(g, [[pr.p[0], pr.p[1], 0.015], [pr.p[0], pr.p[1] + pr.len, 0.015]], col([120, 96, 64], null), Math.max(1, 1.6 * K.sc)); line(g, [[pr.p[0] - 0.08, pr.p[1], 0.02], [pr.p[0] + 0.08, pr.p[1], 0.02]], col([70, 60, 48], null), Math.max(1.5, 3 * K.sc)); } }
     const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     // ---------------------------------------------------------------- particles, precipitation, fog
     function effects(dt) { const S = K.S, D = K.D, mot = ui.reduceMotion ? 0.3 : 1, wv = env.wind.vec;
-      for (const ev of (S.frameEv || S.ev)) { if (ev.type === 'impact' && ev.j > 1.1 && env.dust > 0.2) for (let i = 0; i < 2; i++) spawn(ev.p, [0.25 * (i - 0.5), 0, 0.25], 'rgba(176,156,128,', 0.05 + 0.02 * i, 0.8, 0.35 * env.dust); if (ev.type === 'pourStart' || (ev.type === 'impact' && ev.hot)) for (let i = 0; i < 5; i++) spawn(D.fur.spout, [(Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, 0.8 + Math.random()], 'spark', 0.012, 0.5, 1, 'spark'); }
+      for (const ev of (S.frameEv || S.ev)) { if (ev.type === 'impact' && ev.j > 1.1 && env.dust > 0.2) for (let i = 0; i < 2; i++) spawn(ev.p, [0.25 * (i - 0.5), 0, 0.25], 'rgba(176,156,128,', 0.05 + 0.02 * i, 0.8, 0.35 * env.dust, 'dust'); if (ev.type === 'pourStart' || (ev.type === 'impact' && ev.hot)) for (let i = 0; i < 5; i++) spawn(D.fur.spout, [(Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, 0.8 + Math.random()], 'spark', 0.012, 0.5, 1, 'spark'); }
       const fu = S.fur; if (fu.heat > 0.15 && Math.random() < dt * 5 * fu.heat * mot) spawn([D.plots.furnace[0] + 2.55, D.plots.furnace[1] + 1.55, D.fur.stack + 0.05], [0, 0, 0.5 + 0.2 * fu.heat], fu.solid > 2 ? 'rgba(70,68,70,' : 'rgba(150,150,154,', 0.12, 4.5, 0.28 + 0.12 * fu.heat, 'smoke');
       if (fu.qOut > 0 && Math.random() < dt * 9 * mot) spawn([D.cast.x + (Math.random() - 0.5) * 0.1, D.cast.y0, D.cast.z + 0.1], [(Math.random() - 0.5) * 0.9, (Math.random() - 0.3) * 0.9, 0.7 + Math.random() * 0.8], 'spark', 0.01, 0.45, 1, 'spark');
       // spray and steam only over moulds that really carry a hot ingot inside the spray zone
@@ -128,7 +190,11 @@
       for (const it of S.items) if (it.kind === 'ingot' && it.T > 350 && (env.precip.rate > 0.2) && it.owner !== 'mould' && Math.random() < dt * 0.8) spawn([it.p[0], it.p[1], it.p[2] + 0.08], [0, 0, 0.35], 'rgba(236,240,244,', 0.05, 1.1, 0.25, 'steam');
       for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; } const drift = p.kind === 'spark' ? 0.05 : p.kind === 'spray' ? 0.2 : 1; p.p[0] += (p.v[0] + wv[0] * drift * 0.5) * dt; p.p[1] += (p.v[1] + wv[1] * drift * 0.5) * dt; p.p[2] += p.v[2] * dt; if (p.kind === 'spark' || p.kind === 'spray') { p.v[2] -= 4.9 * dt; if (p.p[2] < 0.02) p.life = 0; } else { p.r += dt * 0.07; p.v[2] *= 1 - 0.25 * dt; } }
       stats.particles = parts.length; stats.peakParticles = Math.max(stats.peakParticles, parts.length); rainPhase += dt; }
-    function drawParts() { for (const p of parts) { const q = P(p.p), a = Math.max(0, p.life / p.max) * p.a; if (p.kind === 'spark') { g.fillStyle = 'rgba(255,' + (190 + 60 * a | 0) + ',110,' + a.toFixed(2) + ')'; g.fillRect(q[0], q[1], Math.max(1, 2 * K.sc), Math.max(1, 2 * K.sc)); glow(p.p, 0.12, 'rgb(255,170,80)', 0.25 * a); continue; } g.fillStyle = p.c + a.toFixed(3) + ')'; g.beginPath(); g.arc(q[0], q[1], Math.max(1, p.r * 62 * K.sc), 0, TAU); g.fill(); } }
+    // Dust of the ore belongs to the place where it hangs: inside the mine hopper, at its chute, at the loading spoon or inside the charging hopper it is
+    // painted together with the ore of that place, so the near walls cover it. Everything else (and dust that has risen over a rim) is painted at the end.
+    function dustAt(p) { const D = K.D, M = D.hopM, H = D.hopF, q = p.p, in_ = h => Math.abs(q[0] - h.c[0]) <= h.h1 + 0.05 && Math.abs(q[1] - h.c[1]) <= h.h1 + 0.05 && q[2] < h.z1; if (p.kind !== 'dust' || RF().dustOnTop) return '';
+      if (in_(H) && q[2] > H.z0 - 0.05) return 'hopF'; if (in_(M)) return q[2] < M.z0 ? 'spoon' : 'hopM'; return q[0] < M.c[0] && Math.abs(q[1] - D.YA) < 0.5 && q[2] > M.z1 && q[2] < D.hoist.cage.zBank + 0.6 ? 'flight' : ''; }
+    function drawParts(where) { for (const p of parts) { if (dustAt(p) !== (where || '')) continue; const q = P(p.p), a = Math.max(0, p.life / p.max) * p.a; if (p.kind === 'spark') { g.fillStyle = 'rgba(255,' + (190 + 60 * a | 0) + ',110,' + a.toFixed(2) + ')'; g.fillRect(q[0], q[1], Math.max(1, 2 * K.sc), Math.max(1, 2 * K.sc)); glow(p.p, 0.12, 'rgb(255,170,80)', 0.25 * a); continue; } g.fillStyle = p.c + a.toFixed(3) + ')'; g.beginPath(); g.arc(q[0], q[1], Math.max(1, p.r * 62 * K.sc), 0, TAU); g.fill(); } }
     function precipitation() { const r = env.precip.rate, CW = K.CW, CH = K.CH; if (r < 0.02) return; const snow = env.precip.type === 'snow', n = Math.round((Q.level === 'LOW' ? 60 : Q.level === 'HIGH' ? 260 : 150) * r * (snow ? 0.9 : 1)), wx = env.wind.vec[0] - env.wind.vec[1], t = ui.reduceMotion ? 0 : rainPhase;
       if (snow) { g.fillStyle = 'rgba(248,250,252,.85)'; for (let i = 0; i < n; i++) { const sp = 40 + 50 * hash(i, 7), x = (hash(i, 1) * CW + t * (wx * 30 + 12 * Math.sin(t * 0.8 + i)) * K.sc * 3) % CW, y = (hash(i, 2) * CH + t * sp * Math.max(0.6, K.sc * 3)) % CH; g.fillRect((x + CW) % CW, y, 1 + 1.6 * hash(i, 3), 1 + 1.6 * hash(i, 3)); } return; }
       g.strokeStyle = 'rgba(214,226,238,' + (0.22 + 0.3 * r).toFixed(2) + ')'; g.lineWidth = 1; g.beginPath(); const len = (10 + 16 * r) * Math.max(0.6, K.sc * 2.4), sl = wx * 0.22; for (let i = 0; i < n; i++) { const sp = 700 + 500 * hash(i, 7), x = ((hash(i, 1) * CW + t * sl * sp) % CW + CW) % CW, y = (hash(i, 2) * CH + t * sp) % CH; g.moveTo(x, y); g.lineTo(x + sl * len, y + len); } g.stroke();
@@ -139,10 +205,11 @@
     function lampPools() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; for (const l of site.props.lamps) { const q = P([l.x + 0.22, l.y + 0.22, 0]), R = 150 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,206,130,' + (0.42 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,206,130,0)'); g.fillStyle = gr; g.save(); g.translate(q[0], q[1]); g.scale(1, 0.5); g.translate(-q[0], -q[1]); g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); g.restore();
         if (env.wetness > 0.3) { g.fillStyle = 'rgba(255,214,150,' + (0.1 * env.dark * env.wetness).toFixed(3) + ')'; g.fillRect(q[0] - 3 * K.sc, q[1], 6 * K.sc, 60 * K.sc); } } g.globalCompositeOperation = 'source-over'; }
     // light that falls on the machines at night: yard lamps and the work lights at shaft, casting line and loading bay
-    const workLights = () => { const D = K.D, M3 = mine3(); return (M3 ? M3.lamps() : [[D.hoist.cage.x + 0.3, D.YA + 0.4, 2.4]]).concat([[D.cast.x + 0.5, (D.cast.y0 + D.cast.y1) / 2, 1.6], [D.truck.stopX - 0.6, D.truck.y - 0.3, 1.9], [(D.depot.hall.min[0] + D.depot.hall.max[0]) / 2, (D.depot.hall.min[1] + D.depot.hall.max[1]) / 2, 1.8], [D.hopF.c[0], D.YA + 0.4, 1.6]]); };
-    function lampWash() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; const pts = site.props.lamps.map(l => [l.x + 0.22, l.y + 0.22, 0.7, 1.9]).concat(workLights().map(w => [w[0], w[1], 0.8, 2.6]));
-      for (const l of pts) { const q = P([l[0], l[1], l[2]]), R = l[3] * 60 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,214,150,' + (0.2 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
-      for (const w of workLights()) { DR.pen.disc(w, 0.03, 'rgb(255,236,190)'); } }
+    // the fourth value belongs to a lamp inside a building: its light is seen only as far as the roof is open (0 = closed, 1 = open)
+    const workLights = () => { const D = K.D, M3 = mine3(); return (M3 ? M3.lamps() : [[D.hoist.cage.x + 0.3, D.YA + 0.4, 2.4]]).concat([[D.cast.x + 0.5, (D.cast.y0 + D.cast.y1) / 2, 1.6], [D.truck.stopX - 0.6, D.truck.y - 0.3, 1.9], [(D.depot.hall.min[0] + D.depot.hall.max[0]) / 2, (D.depot.hall.min[1] + D.depot.hall.max[1]) / 2, 1.8, rv('depot')], [D.hopF.c[0], D.YA + 0.4, 1.6]]); };
+    function lampWash() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; const pts = site.props.lamps.map(l => [l.x + 0.22, l.y + 0.22, 0.7, 1.9]).concat(workLights().filter(w => w[3] !== 0).map(w => [w[0], w[1], 0.8, 2.6, w[3]]));
+      for (const l of pts) { const q = P([l[0], l[1], l[2]]), R = l[3] * 60 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,214,150,' + (0.2 * env.dark * (l[4] === undefined ? 1 : l[4])).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
+      for (const w of workLights()) if (w[3] === undefined || w[3] > 0.5) DR.pen.disc(w, 0.03, 'rgb(255,236,190)'); }
     // ---------------------------------------------------------------- selection from the projected geometry
     // Every building is a list of convex pieces (roof planes, visible walls, attached machines, footprint). A screen point selects the
     // nearest piece that contains it; ground without a piece is classified as road, water, vegetation or terrain. No distance-to-centre rule.
@@ -187,32 +254,46 @@
       const b = [((x0 + x1) / 2 - c.tx) / c.z, ((y0 + y1) / 2 - c.ty) / c.z], fit = Math.min(K.CW / ((x1 - x0) / c.z), K.CH * 0.8 / ((y1 - y0) / c.z)) * 0.92; return { b, z: clamp(fit, 1.9, 3) }; }
     Object.assign(K, { pick, pieces, focusOf, groundAt, hullOf });
     // ---------------------------------------------------------------- the frame
-    K.lampPools = [];
+    K.lampPools = []; K.order = []; const note = name => { K.order.push(name); };       // K.order: the groups of the last frame in painting order (read by the audit checks)
     function draw(dtReal) {
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
       g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); const M3 = mine3(); K.water(dtReal); K.surface(); if (M3) M3.ground(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
       DR.bind(S, K.sc); K.solidPen();
       if (!BAY) BAY = root.EFBay.create(K, { spawn }); K.bay = BAY; BAY.stats.drawn = {}; BAY.stats.ms = 0; { const old = DR.pen.ingot; DR.pen.ingot = it => { if (!BAY.restIngot(it)) { BAY.stats.drawn[it.id] = (BAY.stats.drawn[it.id] || 0) + 1; old(it); } }; }
-      const items = S.items.filter(i => !BAY.inBay(i)).sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
+      const items = S.items.filter(i => !BAY.inBay(i)).sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05 && !(ui.omit && ui.omit.ore)) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
       const tr = S.truck, cr = S.crane, lamps = site.props.lamps.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
-      for (const l of lamps) if (l.y < 3) lamp(l);
+      // TASK-003a. Free-standing things by depth: slot[k] holds what must be painted before building k (see slotOf); 'open' is in front of every building.
+      const OM = ui.omit || {}, slots = { mine: [], furnace: [], hall: [], caster: [], open: [] }, top = !!RF().peopleOnTop;
+      for (const l of lamps) slots[top ? (l.y < 3 ? 'mine' : 'open') : (l.y < 3 ? 'mine' : slotOf(l.x, l.y, l.h))].push(() => lamp(l));
+      if (!OM.people) for (const w of (K.people ? K.people.list : [])) { const sl = top ? 'open' : slotOf(w.pos[0], w.pos[1], 0.9 * (w.build || 1)); w.slot = sl; if (sl !== 'open') slots[sl].push(() => person(w)); }
+      if (!OM.people && K.people && K.people.props) for (const k of Object.keys(K.people.props)) { const pr = K.people.props[k]; slots[top ? 'open' : slotOf(pr.p[0], pr.p[1], 0.12)].push(() => handProp(k, pr)); }
+      const paintSlot = k => { note('slot:' + k); for (const f of slots[k]) f(); };
+      K.order.length = 0;
+      paintSlot('mine');
+      // elevator, boot and feed chute stand west of the furnace house behind its south-west corner and behind the charging hopper: painted first, the house
+      // and the hopper then cover what they really hide. The far faces of the charging hopper follow, before its ore and its near faces.
+      const elevGroup = () => { if (OM.elevator) return; note('elevator'); DR.drawFurnace('elev'); drawItems(i => i.kind === 'ore' && (i.owner === 'boot' || i.owner === 'bucket' || (i.owner === 'flight' && i.plane === 'B'))); };
+      if (!RF().elevatorOnTop) elevGroup(); if (!RF().hopperInsideOut) { note('hopperF far'); DR.drawFurnace('hopper'); }
+      // the head of the conveyor with its drive and hood stands above the charging hopper (TASK-003a): hopper with its ore first, conveyor after it
+      drawItems(i => i.owner === 'hopF'); drawParts('hopF'); note('hopperF near'); hopperFront(D.hopF);
       // far: mine with engine house and shaft
       // (levels 40 to 59: the pack draws the mine, its ore and the conveyor in the order of its recipe; see world/mine3d.js)
-      if (M3) M3.draw({ reveal: rv('mine'), drawBelt: () => DR.drawBelt() });
-      else { mineHouse(false); platform(); shaftCollar(); DR.drawMine(); drawItems(i => i.owner === 'tub' || i.owner === 'hopM' || (i.owner === 'flight' && i.p[0] < D.hopM.c[0] + 0.6)); hopperFront(D.hopM); shaftCollarFront(); mineHouse(true); }
+      if (M3) M3.draw({ reveal: rv('mine'), drawBelt: () => DR.drawBelt(), dust: drawParts });
+      else { const hs = D.hoist.house; mineHouse(false); DR.drawMine('engine'); mineHouse(true);       /* the engine house stands behind the shaft: its near walls and roof close it before anything else of the mine is drawn */ platform(); shaftCollar(); DR.drawMine('rest', x => hs.max[2] + 0.18 * (x - hs.min[0] + 0.08) / (hs.max[0] - hs.min[0] + 0.16)); drawItems(i => i.owner === 'tub' || i.owner === 'hopM' || (i.owner === 'flight' && i.p[0] < D.hopM.c[0] + 0.6)); if (K.S.mine.tubX < D.hoist.cage.x + 0.3) DR.drawCageNear();       /* the load stands inside the frame of the cage */ drawParts('flight'); drawParts('hopM'); drawParts('spoon'); hopperFront(D.hopM); shaftCollarFront(); }
       // conveyor, charging hopper, elevator; then the furnace house in front of the elevator foot
-      if (!M3) DR.drawBelt(); drawItems(i => (!M3 && i.owner === 'belt') || i.owner === 'hopF' || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A')); hopperFront(D.hopF);
-      furnace(); DR.drawFurnace(); drawItems(i => i.kind === 'ore' && (i.owner === 'boot' || i.owner === 'bucket' || (i.owner === 'flight' && i.plane !== 'A')));
+      if (!M3) DR.drawBelt(); drawItems(i => (!M3 && i.owner === 'belt') || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A'));
+      paintSlot('furnace'); furnace(); if (RF().hopperInsideOut) DR.drawFurnace('hopper'); if (RF().elevatorOnTop) elevGroup();
+      note('roof chute'); DR.drawFurnace('roof'); drawItems(i => i.kind === 'ore' && i.owner === 'flight' && i.plane === 'C'); dormer(); note('furnace front'); DR.drawFurnace('front');
       if (ui.bayDiag) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, K.CW, K.CH); const bay = BAY.build(S); BAY.paint(bay.inside); BAY.paint(bay.outside); return; }       // test view: the parts of the bay in flat colours, in the order of the normal view
       // warehouse and loading bay: every part of runway, crane, tongs, stock and carrier is ordered on its own (world/bay.js); what stands under the roof is drawn before the roof
-      hallBack(); DR.drawDepot(false); const bay = BAY.build(S); BAY.paint(bay.inside);
+      paintSlot('hall'); note('hall'); hallBack(); DR.drawDepot(false); const bay = BAY.build(S); BAY.paint(bay.inside);
       hallFront(); if (RF().interiorThroughWall) BAY.paint(bay.inside);
-      DR.drawCaster(); drawItems(i => i.kind === 'ingot' && (i.owner === 'mould' || i.owner === 'flight' || i.owner === 'table'));
-      for (const w of (K.people ? K.people.list : []).filter(w => w.pos[1] < 9.6)) person(w);
-      for (const l of lamps) if (l.y >= 3) lamp(l);
+      paintSlot('caster'); note('caster'); DR.drawCaster(); drawItems(i => i.kind === 'ingot' && (i.owner === 'mould' || i.owner === 'flight' || i.owner === 'table'));
+      if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] < 9.6)) person(w);
+      paintSlot('open');
       bayProps();
       BAY.truckUnder(); BAY.paint(bay.outside);
-      for (const w of (K.people ? K.people.list : []).filter(w => w.pos[1] >= 9.6)) person(w);
+      if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] >= 9.6)) person(w);
       if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } }
       lampWash(); drawParts(); K.flushGlows(); precipitation(); fogAndGrade();
       if (env.hazard.type && env.hazard.phase === 'event' && env.hazard.type !== 'earthquake' && !ui.reduceMotion) { g.strokeStyle = 'rgba(200,190,170,.35)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 40; i++) { const x = ((hash(i, 91) * K.CW + K.tNow * 900) % K.CW), y = hash(i, 92) * K.CH; g.moveTo(x, y); g.lineTo(x + 30, y + 4); } g.stroke(); }

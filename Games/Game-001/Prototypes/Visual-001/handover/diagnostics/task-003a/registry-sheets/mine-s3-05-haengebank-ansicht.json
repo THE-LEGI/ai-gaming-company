@@ -1,0 +1,235 @@
+{
+"sheet": "mine-s3-05-haengebank-ansicht",
+"title": "Hängebank: Schachtsperre, Lore mit Entladeklappe, Kipper · Ansicht x-z (y 1.7 bis 2.5)",
+"view": "side",
+"box_tiles": [
+1.3,
+1.3,
+3.8,
+2.9
+],
+"lookup": [
+[
+"M-092",
+"mine.s3.bank_gate_hinge_post",
+"Schachtsperre Pfosten",
+"bank gate hinge post"
+],
+[
+"M-093",
+"mine.s3.bank_gate_latch",
+"Schachtsperre Riegelfalle",
+"bank gate latch"
+],
+[
+"M-094",
+"mine.s3.bank_gate",
+"Schachtsperre (Flügel)",
+"bank gate"
+],
+[
+"M-165",
+"mine.s3.tippler_pivot_shaft_stub_the_cradle_turns_on_the_two_stubs",
+"Kipper-Achsstummel",
+"tippler pivot shaft (stub; the cradle turns on the two stubs)"
+],
+[
+"M-166",
+"mine.s3.tippler_cradle_side_beam",
+"Wiege Längsträger",
+"tippler cradle side beam"
+],
+[
+"M-167",
+"mine.s3.tippler_cradle_pivot_boss",
+"Wiege Lagerauge",
+"tippler cradle pivot boss"
+],
+[
+"M-168",
+"mine.s3.tippler_cradle_rail",
+"Wiege Schiene",
+"tippler cradle rail"
+],
+[
+"M-169",
+"mine.s3.tippler_cradle_wheel_stop",
+"Wiege Radvorleger",
+"tippler cradle wheel stop"
+],
+[
+"M-170",
+"mine.s3.tippler_cradle_sleeper",
+"Wiege Schwelle",
+"tippler cradle sleeper"
+],
+[
+"M-171",
+"mine.s3.tippler_cradle_end_beam",
+"Wiege Endträger",
+"tippler cradle end beam"
+],
+[
+"M-172",
+"mine.s3.tippler_cradle_eye_beam",
+"Wiege Augenträger",
+"tippler cradle eye beam"
+],
+[
+"M-173",
+"mine.s3.tippler_cradle_eye_lug",
+"Wiege Augenlasche",
+"tippler cradle eye lug"
+],
+[
+"M-174",
+"mine.s3.tippler_cradle_eye_pin",
+"Wiege Augenbolzen",
+"tippler cradle eye pin"
+],
+[
+"M-175",
+"mine.s3.tippler_chute",
+"Kipprutsche",
+"tippler chute"
+],
+[
+"M-176",
+"mine.s3.chute_strut",
+"Rutschenstrebe",
+"chute strut"
+],
+[
+"M-179",
+"mine.s3.cylinder_stand",
+"Zylinderbock",
+"cylinder stand"
+],
+[
+"M-180",
+"mine.s3.cylinder_stand_boss",
+"Zylinderbock-Lagerauge",
+"cylinder stand boss"
+],
+[
+"M-183",
+"mine.s3.tipping_cylinder_barrel",
+"Kippzylinder Rohr",
+"tipping cylinder barrel"
+],
+[
+"M-184",
+"mine.s3.tipping_cylinder_gland",
+"Kippzylinder Stopfbuchse",
+"tipping cylinder gland"
+],
+[
+"M-185",
+"mine.s3.tipping_cylinder_trunnion_pin",
+"Kippzylinder Zapfen",
+"tipping cylinder trunnion pin"
+],
+[
+"M-186",
+"mine.s3.tipping_cylinder_port",
+"Kippzylinder Anschluss",
+"tipping cylinder port"
+],
+[
+"M-187",
+"mine.s3.tipping_cylinder_rod",
+"Kippzylinder Kolbenstange",
+"tipping cylinder rod"
+],
+[
+"M-188",
+"mine.s3.tipping_cylinder_rod_eye",
+"Kippzylinder Stangenauge",
+"tipping cylinder rod eye"
+],
+[
+"M-189",
+"mine.s3.hydraulic_manifold",
+"Hydraulikverteiler",
+"hydraulic manifold"
+],
+[
+"M-190",
+"mine.s3.hydraulic_manifold_bracket",
+"Verteilerkonsole",
+"hydraulic manifold bracket"
+],
+[
+"M-191",
+"mine.s3.hydraulic_fitting",
+"Hydraulikverschraubung",
+"hydraulic fitting"
+],
+[
+"M-195",
+"mine.s3.hydraulic_pipe",
+"Hydraulikrohr",
+"hydraulic pipe"
+],
+[
+"M-229",
+"mine.s3.tub_floor",
+"Lorenboden",
+"tub floor"
+],
+[
+"M-230",
+"mine.s3.tub_body",
+"Lorenkasten",
+"tub body"
+],
+[
+"M-231",
+"mine.s3.tub_coupling_pin_the_ram_pawl_hooks_behind_it",
+"Kuppelbolzen",
+"tub coupling pin (the ram pawl hooks behind it)"
+],
+[
+"M-232",
+"mine.s3.tub_coupling_lug",
+"Kuppellasche",
+"tub coupling lug"
+],
+[
+"M-233",
+"mine.s3.tub_sole_bar",
+"Lorenlangträger",
+"tub sole bar"
+],
+[
+"M-234",
+"mine.s3.tub_wheel",
+"Lorenrad",
+"tub wheel"
+],
+[
+"M-235",
+"mine.s3.tub_wheel_arch",
+"Radkasten",
+"tub wheel arch"
+],
+[
+"M-236",
+"mine.s3.tub_end_door",
+"Entladeklappe der Lore",
+"tub end door"
+],
+[
+"M-280",
+"mine.s3.tub_door_hinge_pin",
+"Scharnierbolzen der Entladeklappe",
+"tub door hinge pin"
+],
+[
+"M-281",
+"mine.s3.tub_door_hinge_lug",
+"Scharnierauge der Entladeklappe",
+"tub door hinge lug"
+]
+]
+}

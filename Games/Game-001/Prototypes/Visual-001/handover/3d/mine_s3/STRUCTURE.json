@@ -1,0 +1,280 @@
+{
+ "version": "006.1",
+ "tolerance_tiles": 0.003,
+ "fault": null,
+ "rest_state": {
+  "cageZ": 2,
+  "ropeZ": 2,
+  "tilt": 0.0,
+  "tubX": 1.9,
+  "tubZ": 2,
+  "gate": 0.0,
+  "bankGate": 0.0,
+  "keps": 1.0,
+  "brake": 1.0,
+  "ram": 1.48,
+  "pawl": 1.0,
+  "door": 0.0,
+  "drumA": 0.0,
+  "sheave1A": 0.0,
+  "sheave2A": 0.0,
+  "motorA": 0.0
+ },
+ "counts": {
+  "solids": 781,
+  "fixed": 528,
+  "movable": 253,
+  "contacts": 1885,
+  "grounded_fixed": 54,
+  "all_objects": 822,
+  "swept": 37,
+  "ground": 4,
+  "components": 217
+ },
+ "unsupported_fixed": {
+  "solids": 0,
+  "islands": 0,
+  "list": []
+ },
+ "bodies": {
+  "keps_n": {
+   "objects": 1,
+   "held_by": [
+    "keps housing [back] #356",
+    "keps housing [back] #357",
+    "keps housing [back] #358",
+    "keps housing [back] #359"
+   ],
+   "status": "supported"
+  },
+  "keps_p": {
+   "objects": 1,
+   "held_by": [
+    "keps housing [back] #364",
+    "keps housing [back] #365",
+    "keps housing [back] #366"
+   ],
+   "status": "supported"
+  },
+  "ram_head": {
+   "objects": 4,
+   "held_by": [
+    "tub ram barrel [back] #407",
+    "tub ram barrel flange [back] #409"
+   ],
+   "status": "supported"
+  },
+  "pawl": {
+   "objects": 6,
+   "held_by": [
+    "tub ram head [ram_head] #418",
+    "tub ram pawl pin [ram_head] #420"
+   ],
+   "status": "supported"
+  },
+  "coupling": {
+   "objects": 9,
+   "held_by": [
+    "gear casing input bearing [back] #476",
+    "winding motor [back] #443"
+   ],
+   "status": "supported"
+  },
+  "drum": {
+   "objects": 97,
+   "held_by": [
+    "drum bearing cap [back] #573",
+    "gear casing (two stages, 12 : 1) [back] #477",
+    "gear casing base [back] #478",
+    "gear casing flange (split line) [back] #479"
+   ],
+   "status": "supported"
+  },
+  "shoe_n": {
+   "objects": 1,
+   "held_by": [
+    "brake disc [brake_disc] #577"
+   ],
+   "status": "supported"
+  },
+  "shoe_p": {
+   "objects": 1,
+   "held_by": [
+    "brake disc [brake_disc] #577"
+   ],
+   "status": "supported"
+  },
+  "barrel": {
+   "objects": 7,
+   "held_by": [
+    "cylinder stand boss [back] #639",
+    "cylinder stand boss [front] #642"
+   ],
+   "status": "supported"
+  },
+  "rod": {
+   "objects": 2,
+   "held_by": [
+    "tipping cylinder barrel [cyl_barrel] #649",
+    "tipping cylinder gland [cyl_barrel] #650"
+   ],
+   "status": "supported"
+  },
+  "gate": {
+   "objects": 4,
+   "held_by": [
+    "gate guide [back] #699",
+    "gate guide [back] #701"
+   ],
+   "status": "supported"
+  },
+  "cage": {
+   "objects": 32,
+   "held_by": [
+    "cage guide rail [back] #343",
+    "cage guide rail [back] #347",
+    "keps bolt [keps_n] #363",
+    "keps bolt [keps_p] #368"
+   ],
+   "status": "supported"
+  },
+  "counter": {
+   "objects": 20,
+   "held_by": [
+    "counterweight guide rail [back] #351"
+   ],
+   "status": "supported"
+  },
+  "tub": {
+   "objects": 17,
+   "held_by": [
+    "cage rail [cage_back] #717",
+    "cage rail [cage_back] #718"
+   ],
+   "status": "supported"
+  },
+  "door": {
+   "objects": 1,
+   "held_by": [
+    "tub body [tub_back] #764",
+    "tub body [tub_front] #766"
+   ],
+   "status": "supported"
+  },
+  "ram_tube": {
+   "objects": 1,
+   "held_by": [
+    "tub ram head [ram_head] #418",
+    "tub ram second stage rod [ram_rod] #417"
+   ],
+   "status": "supported"
+  },
+  "cradle": {
+   "objects": 16,
+   "held_by": [
+    "tipping cylinder rod eye [cyl_rod] #656"
+   ],
+   "status": "supported"
+  },
+  "sheave1": {
+   "objects": 11,
+   "status": "declared",
+   "reason": "runs loose on the fixed sheave axle: bearing fit with 0.005 radial clearance",
+   "gap": 0.005,
+   "nearest": "sheave axle (fixed; both wheels run loose on it) [back] #216"
+  },
+  "sheave2": {
+   "objects": 11,
+   "status": "declared",
+   "reason": "runs loose on the fixed sheave axle: bearing fit with 0.005 radial clearance",
+   "gap": 0.005,
+   "nearest": "sheave axle (fixed; both wheels run loose on it) [back] #216"
+  },
+  "bankgate": {
+   "objects": 11,
+   "status": "declared",
+   "reason": "turns on the hinge post: hinge knuckles with running clearance",
+   "gap": 0.0053,
+   "nearest": "bank gate hinge post [back] #392"
+  }
+ },
+ "loose_in_body": [],
+ "walls": [
+  {
+   "part": "engine house wall [back] #428",
+   "game_axis": "y",
+   "size_tiles": {
+    "x": 0.06,
+    "y": 1.7,
+    "z": 1.2
+   },
+   "ends": {
+    "end_lo": [
+     "engine foundation",
+     "engine house wall plate",
+     "engine house wall stud",
+     "switch cabinet (motor starter)",
+     "corner with engine house wall [back] #429"
+    ],
+    "end_hi": [
+     "engine foundation",
+     "engine house wall post",
+     "engine house wall stud"
+    ]
+   },
+   "top": [
+    "engine house wall plate",
+    "engine house wall stud"
+   ],
+   "bottom": [
+    "engine foundation"
+   ],
+   "free_edges": [],
+   "designed_free_edge": null,
+   "status": "ok"
+  },
+  {
+   "part": "engine house wall [back] #429",
+   "game_axis": "x",
+   "size_tiles": {
+    "x": 0.82,
+    "y": 0.03,
+    "z": 1.2
+   },
+   "ends": {
+    "end_lo": [
+     "engine foundation",
+     "corner with engine house wall [back] #428"
+    ],
+    "end_hi": [
+     "engine foundation",
+     "engine house wall plate",
+     "leg base plate",
+     "leg footing"
+    ]
+   },
+   "top": [
+    "engine house wall plate"
+   ],
+   "bottom": [
+    "engine foundation",
+    "leg base plate",
+    "leg footing"
+   ],
+   "free_edges": [],
+   "designed_free_edge": null,
+   "status": "ok"
+  }
+ ],
+ "open_lines": [],
+ "duplicate_ids": [],
+ "result": {
+  "unsupported_fixed": 0,
+  "unsupported_bodies": 0,
+  "loose_in_body": 0,
+  "unexplained_wall_edges": 0,
+  "open_line_ends": 0,
+  "duplicate_ids": 0
+ },
+ "pass": true
+}

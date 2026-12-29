@@ -96,43 +96,43 @@
     "from": [
      4.62,
      4.3,
-     0.461
+     0.411
     ],
     "to": [
      7.25,
      4.3,
-     0.95
+     1.1735
     ],
     "passes": [
      5.1,
      4.3,
      0.55
     ],
-    "note": "conveyor, rising 10.5 degrees. The tail pulley stands under the mine hopper (x 4.62) so the loading spoon lays the ore onto the belt; the head pulley is over the charging hopper under a deflector hood"
+    "note": "conveyor, rising 16.2 degrees. The tail pulley stands under the mine hopper (x 4.62) so the loading spoon lays the ore onto the belt; the head pulley is over the charging hopper under a deflector hood"
    },
    "hood": {
     "plate": [
      [
       7.6,
       4.3,
-      0.98
+      1.2035
      ],
      [
       7.6,
       4.3,
-      1.45
+      1.6735
      ]
     ],
     "returnPlate": [
      [
       7.6,
       4.3,
-      0.98
+      1.2035
      ],
      [
       7.43,
       4.3,
-      0.8
+      0.74
      ]
     ],
     "halfWidth": 0.28,
@@ -5079,8 +5079,8 @@
         ],
         "base": 0.15,
         "top": 0.4,
-        "z0": 0.5,
-        "z1": 0.8
+        "z0": 0.44,
+        "z1": 0.74
        },
        "layer": "back+front"
       },
@@ -5092,7 +5092,7 @@
          [
           -0.35,
           3.13,
-          0.475
+          0.415
          ],
          [
           -0.35,
@@ -5133,7 +5133,7 @@
          [
           0.75,
           2.3,
-          2.7
+          2.571
          ]
         ]
        ],
@@ -5141,14 +5141,14 @@
       },
       {
        "id": "arch",
-       "label": "arch in the front wall: 1.4 wide, 2.1 high; hearth with tap hole inside",
+       "label": "arch in the front wall: 1.4 wide, 1.75 high; hearth with tap hole inside",
        "arch": {
         "c": [
          1.6,
          3.4
         ],
         "w": 1.4,
-        "h": 2.1
+        "h": 1.75
        },
        "layer": "back"
       },
@@ -5194,33 +5194,33 @@
        "tiles": [
         -0.15,
         3,
-        0.95
+        1.1735
        ],
        "pixel": [
         323,
-        455.7
+        439.3
        ],
        "world": [
         7.25,
         4.3,
-        0.95
+        1.173
        ],
-       "note": "last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage."
+       "note": "last point of the belt surface (world 7.25, 4.3, 1.1735), above the hopper. Same for every stage."
       },
       "hopperTop": {
        "tiles": [
         -0.35,
         3,
-        0.8
+        0.74
        ],
        "pixel": [
         311,
-        460.7
+        465.1
        ],
        "world": [
         7.05,
         4.3,
-        0.8
+        0.74
        ]
       },
       "elevatorBoot": {
@@ -5312,16 +5312,16 @@
        "tiles": [
         0.75,
         2.3,
-        2.7
+        2.570588235294118
        ],
        "pixel": [
         419,
-        333.1
+        342.6
        ],
        "world": [
         8.15,
         3.6,
-        2.7
+        2.571
        ],
        "note": "charging hatch with a door, on the roof slope facing the viewer; the door opens only while ore arrives"
       },
@@ -5395,7 +5395,7 @@
        "pivot": [
         0.75,
         2.3,
-        3
+        2.8705882352941177
        ],
        "turn": [
         0,
@@ -5404,7 +5404,7 @@
        "note": "hinged at the top",
        "pivotPx": [
         419,
-        311
+        320.6
        ]
       },
       {
@@ -5516,10 +5516,9 @@
      ],
      "allowedEdgeDirectionsDeg": [
       4.4,
-      10.6,
       26.6,
       36.4,
-      52.2,
+      56.6,
       90,
       132.9,
       143.6,
@@ -5686,8 +5685,8 @@
         ],
         "base": 0.15,
         "top": 0.4,
-        "z0": 0.5,
-        "z1": 0.8
+        "z0": 0.44,
+        "z1": 0.74
        },
        "layer": "back+front"
       },
@@ -5699,7 +5698,7 @@
          [
           -0.35,
           3.13,
-          0.475
+          0.415
          ],
          [
           -0.35,
@@ -5740,7 +5739,7 @@
          [
           0.75,
           2.3,
-          2.9
+          2.835
          ]
         ]
        ],
@@ -5748,14 +5747,14 @@
       },
       {
        "id": "arch",
-       "label": "arch in the front wall: 1.4 wide, 2.1 high; hearth with tap hole inside",
+       "label": "arch in the front wall: 1.4 wide, 1.9500000000000002 high; hearth with tap hole inside",
        "arch": {
         "c": [
          1.6,
          3.4
         ],
         "w": 1.4,
-        "h": 2.1
+        "h": 1.9500000000000002
        },
        "layer": "back"
       },
@@ -5801,33 +5800,33 @@
        "tiles": [
         -0.15,
         3,
-        0.95
+        1.1735
        ],
        "pixel": [
         323,
-        455.7
+        439.3
        ],
        "world": [
         7.25,
         4.3,
-        0.95
+        1.173
        ],
-       "note": "last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage."
+       "note": "last point of the belt surface (world 7.25, 4.3, 1.1735), above the hopper. Same for every stage."
       },
       "hopperTop": {
        "tiles": [
         -0.35,
         3,
-        0.8
+        0.74
        ],
        "pixel": [
         311,
-        460.7
+        465.1
        ],
        "world": [
         7.05,
         4.3,
-        0.8
+        0.74
        ]
       },
       "elevatorBoot": {
@@ -5919,16 +5918,16 @@
        "tiles": [
         0.75,
         2.3,
-        2.9000000000000004
+        2.835294117647059
        ],
        "pixel": [
         419,
-        318.4
+        323.1
        ],
        "world": [
         8.15,
         3.6,
-        2.9
+        2.835
        ],
        "note": "charging hatch with a door, on the roof slope facing the viewer; the door opens only while ore arrives"
       },
@@ -6002,7 +6001,7 @@
        "pivot": [
         0.75,
         2.3,
-        3.2
+        3.135294117647059
        ],
        "turn": [
         0,
@@ -6011,7 +6010,7 @@
        "note": "hinged at the top",
        "pivotPx": [
         419,
-        296.3
+        301.1
        ]
       },
       {
@@ -6122,11 +6121,11 @@
       }
      ],
      "allowedEdgeDirectionsDeg": [
+      4.4,
       8.4,
-      10.6,
       26.6,
       36.4,
-      52.2,
+      54.5,
       90,
       131.1,
       143.6,
@@ -6293,8 +6292,8 @@
         ],
         "base": 0.15,
         "top": 0.4,
-        "z0": 0.5,
-        "z1": 0.8
+        "z0": 0.44,
+        "z1": 0.74
        },
        "layer": "back+front"
       },
@@ -6306,7 +6305,7 @@
          [
           -0.35,
           3.13,
-          0.475
+          0.415
          ],
          [
           -0.35,
@@ -6408,33 +6407,33 @@
        "tiles": [
         -0.15,
         3,
-        0.95
+        1.1735
        ],
        "pixel": [
         323,
-        455.7
+        439.3
        ],
        "world": [
         7.25,
         4.3,
-        0.95
+        1.173
        ],
-       "note": "last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage."
+       "note": "last point of the belt surface (world 7.25, 4.3, 1.1735), above the hopper. Same for every stage."
       },
       "hopperTop": {
        "tiles": [
         -0.35,
         3,
-        0.8
+        0.74
        ],
        "pixel": [
         311,
-        460.7
+        465.1
        ],
        "world": [
         7.05,
         4.3,
-        0.8
+        0.74
        ]
       },
       "elevatorBoot": {
@@ -6729,7 +6728,7 @@
       }
      ],
      "allowedEdgeDirectionsDeg": [
-      10.6,
+      4.4,
       12.4,
       26.6,
       36.4,
@@ -6900,8 +6899,8 @@
         ],
         "base": 0.15,
         "top": 0.4,
-        "z0": 0.5,
-        "z1": 0.8
+        "z0": 0.44,
+        "z1": 0.74
        },
        "layer": "back+front"
       },
@@ -6913,7 +6912,7 @@
          [
           -0.35,
           3.13,
-          0.475
+          0.415
          ],
          [
           -0.35,
@@ -6954,7 +6953,7 @@
          [
           0.75,
           2.3,
-          3.5
+          3.565
          ]
         ]
        ],
@@ -7015,33 +7014,33 @@
        "tiles": [
         -0.15,
         3,
-        0.95
+        1.1735
        ],
        "pixel": [
         323,
-        455.7
+        439.3
        ],
        "world": [
         7.25,
         4.3,
-        0.95
+        1.173
        ],
-       "note": "last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage."
+       "note": "last point of the belt surface (world 7.25, 4.3, 1.1735), above the hopper. Same for every stage."
       },
       "hopperTop": {
        "tiles": [
         -0.35,
         3,
-        0.8
+        0.74
        ],
        "pixel": [
         311,
-        460.7
+        465.1
        ],
        "world": [
         7.05,
         4.3,
-        0.8
+        0.74
        ]
       },
       "elevatorBoot": {
@@ -7133,16 +7132,16 @@
        "tiles": [
         0.75,
         2.3,
-        3.5
+        3.5647058823529414
        ],
        "pixel": [
         419,
-        274.3
+        269.5
        ],
        "world": [
         8.15,
         3.6,
-        3.5
+        3.565
        ],
        "note": "charging hatch with a door, on the roof slope facing the viewer; the door opens only while ore arrives"
       },
@@ -7216,7 +7215,7 @@
        "pivot": [
         0.75,
         2.3,
-        3.8
+        3.864705882352941
        ],
        "turn": [
         0,
@@ -7225,7 +7224,7 @@
        "note": "hinged at the top",
        "pivotPx": [
         419,
-        252.3
+        247.5
        ]
       },
       {
@@ -7336,11 +7335,11 @@
       }
      ],
      "allowedEdgeDirectionsDeg": [
-      10.6,
+      4.4,
       16.3,
       26.6,
       36.4,
-      52.2,
+      49.5,
       90,
       127.7,
       143.6,
@@ -7507,8 +7506,8 @@
         ],
         "base": 0.15,
         "top": 0.4,
-        "z0": 0.5,
-        "z1": 0.8
+        "z0": 0.44,
+        "z1": 0.74
        },
        "layer": "back+front"
       },
@@ -7520,7 +7519,7 @@
          [
           -0.35,
           3.13,
-          0.475
+          0.415
          ],
          [
           -0.35,
@@ -7561,7 +7560,7 @@
          [
           0.75,
           2.3,
-          3.8
+          3.929
          ]
         ]
        ],
@@ -7622,33 +7621,33 @@
        "tiles": [
         -0.15,
         3,
-        0.95
+        1.1735
        ],
        "pixel": [
         323,
-        455.7
+        439.3
        ],
        "world": [
         7.25,
         4.3,
-        0.95
+        1.173
        ],
-       "note": "last point of the belt surface (world 7.25, 4.3, 0.95), above the hopper. Same for every stage."
+       "note": "last point of the belt surface (world 7.25, 4.3, 1.1735), above the hopper. Same for every stage."
       },
       "hopperTop": {
        "tiles": [
         -0.35,
         3,
-        0.8
+        0.74
        ],
        "pixel": [
         311,
-        460.7
+        465.1
        ],
        "world": [
         7.05,
         4.3,
-        0.8
+        0.74
        ]
       },
       "elevatorBoot": {
@@ -7740,16 +7739,16 @@
        "tiles": [
         0.75,
         2.3,
-        3.8
+        3.929411764705882
        ],
        "pixel": [
         419,
-        252.3
+        242.7
        ],
        "world": [
         8.15,
         3.6,
-        3.8
+        3.929
        ],
        "note": "charging hatch with a door, on the roof slope facing the viewer; the door opens only while ore arrives"
       },
@@ -7823,7 +7822,7 @@
        "pivot": [
         0.75,
         2.3,
-        4.1
+        4.229411764705882
        ],
        "turn": [
         0,
@@ -7832,7 +7831,7 @@
        "note": "hinged at the top",
        "pivotPx": [
         419,
-        230.2
+        220.7
        ]
       },
       {
@@ -7943,11 +7942,11 @@
       }
      ],
      "allowedEdgeDirectionsDeg": [
-      10.6,
+      4.4,
       20,
       26.6,
       36.4,
-      52.2,
+      46.6,
       90,
       126.2,
       143.6,
@@ -10398,6 +10397,252 @@
    "base3d": "3d/mine_s3/part_gate.png",
    "accept": [
     "plate centre on the anchor within 2 px"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "bank_gate.png",
+   "step": 1,
+   "canvas": [
+    64,
+    80
+   ],
+   "anchor": [
+    51,
+    52
+   ],
+   "size": [
+    0.03,
+    0.62,
+    0.44
+   ],
+   "view": "isometric bank gate leaf, CLOSED (across the track, along +y), with its hinge eyes; hinge axis at the anchor, lower edge of the leaf 0.08 tiles above the anchor height",
+   "use": "the game turns it by 90 degrees about the vertical hinge axis (frames of the runtime pack)",
+   "base3d": "3d/mine_s3/part_bankgate.png",
+   "accept": [
+    "hinge axis on the anchor within 2 px",
+    "no post painted in (the post belongs to the building layer)"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "brake_shoes.png",
+   "step": 1,
+   "canvas": [
+    64,
+    64
+   ],
+   "anchor": [
+    32,
+    31
+   ],
+   "size": [
+    0.34,
+    0.1,
+    0.3
+   ],
+   "view": "isometric pair of brake shoes on both sides of the brake disc, APPLIED; disc centre at the anchor; the disc is not painted",
+   "use": "the game slides the two shoes apart along x",
+   "base3d": "3d/mine_s3/part_brakeshoes.png",
+   "accept": [
+    "disc centre on the anchor within 2 px",
+    "the disc itself is not painted in"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "coupling.png",
+   "step": 1,
+   "canvas": [
+    32,
+    48
+   ],
+   "anchor": [
+    16,
+    24
+   ],
+   "size": [
+    0.14,
+    0.06,
+    0.14
+   ],
+   "view": "isometric shaft coupling between motor and gear casing, axis along y, centre at the anchor",
+   "use": "turns at motor speed (drawn as a strip of frames by the game)",
+   "base3d": "3d/mine_s3/part_coupling.png",
+   "accept": [
+    "centre on the anchor within 1 px"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "tip_cylinder.png",
+   "step": 1,
+   "canvas": [
+    48,
+    64
+   ],
+   "anchor": [
+    24,
+    46
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.42
+   ],
+   "view": "isometric barrel of the tipping cylinder with its two hose ports, trunnion at the anchor, drawn at the angle of the level cradle; NO rod, NO hoses",
+   "use": "the game swings it about its trunnion",
+   "base3d": "3d/mine_s3/part_cylinder.png",
+   "accept": [
+    "trunnion on the anchor within 2 px",
+    "no hose and no rod painted in"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "tip_cylinder_rod.png",
+   "step": 1,
+   "canvas": [
+    48,
+    64
+   ],
+   "anchor": [
+    23,
+    16
+   ],
+   "size": [
+    0.04,
+    0.04,
+    0.42
+   ],
+   "view": "isometric piston rod of the tipping cylinder with its eye; eye centre at the anchor",
+   "use": "the eye follows the cradle, the rod slides in the barrel",
+   "base3d": "3d/mine_s3/part_rod.png",
+   "accept": [
+    "eye centre on the anchor within 2 px"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "gate_rod.png",
+   "step": 1,
+   "canvas": [
+    80,
+    48
+   ],
+   "anchor": [
+    15,
+    35
+   ],
+   "size": [
+    0.1,
+    0.5,
+    0.06
+   ],
+   "view": "isometric tail of the slide plate with clevis and piston rod of the gate cylinder, along -y; plate centre at the anchor; the plate itself is gate_plate.png",
+   "use": "slides with the plate",
+   "base3d": "3d/mine_s3/part_gaterod.png",
+   "accept": [
+    "no plate painted in"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "keps.png",
+   "step": 1,
+   "canvas": [
+    96,
+    64
+   ],
+   "anchor": [
+    36,
+    36
+   ],
+   "size": [
+    0.8,
+    0.1,
+    0.08
+   ],
+   "view": "isometric pair of keps bolts (the two bolts that carry the cage at the bank), ENGAGED, one on either side of the shaft; anchor = cage centre at bank level; housings are not painted",
+   "use": "the game slides the two bolts along x, towards each other",
+   "base3d": "3d/mine_s3/part_keps.png",
+   "accept": [
+    "no housing painted in (the housings belong to the building layer)"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "tub_ram.png",
+   "step": 1,
+   "canvas": [
+    80,
+    64
+   ],
+   "anchor": [
+    58,
+    41
+   ],
+   "size": [
+    0.75,
+    0.14,
+    0.16
+   ],
+   "view": "isometric tub ram, RETRACTED: first stage, rod, head with the pawl down; anchor = face of the head at rest; the barrel is not painted",
+   "use": "two stages slide along x; the pawl turns on the head",
+   "base3d": "3d/mine_s3/part_ram.png",
+   "accept": [
+    "face of the head on the anchor within 2 px",
+    "no barrel painted in (it belongs to the building layer)"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "sheave_1.png",
+   "step": 1,
+   "canvas": [
+    96,
+    112
+   ],
+   "anchor": [
+    48,
+    55
+   ],
+   "size": [
+    0.9,
+    0.08,
+    0.9
+   ],
+   "view": "isometric head sheave of the cage rope in the plane of the tower (axis along y), 6 spokes, axle centre at the anchor; NO rope, NO bearing trestle",
+   "use": "isometric reference of the sheave as it stands in the headframe; the game turns wheel_face.png into this plane",
+   "base3d": "3d/mine_s3/part_sheave1.png",
+   "accept": [
+    "axle centre on the anchor within 2 px",
+    "no rope painted in"
+   ],
+   "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
+  },
+  {
+   "file": "sheave_2.png",
+   "step": 1,
+   "canvas": [
+    96,
+    112
+   ],
+   "anchor": [
+    48,
+    55
+   ],
+   "size": [
+    0.9,
+    0.08,
+    0.9
+   ],
+   "view": "isometric head sheave of the counterweight rope, as sheave_1.png, 0.5 tiles further along +y",
+   "use": "as sheave_1.png",
+   "base3d": "3d/mine_s3/part_sheave2.png",
+   "accept": [
+    "axle centre on the anchor within 2 px",
+    "no rope painted in"
    ],
    "by": "Claude (3D base render) + ChatGPT (artistic refinement)"
   },

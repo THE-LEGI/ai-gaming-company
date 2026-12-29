@@ -1,0 +1,6 @@
+base3a exit 0 143 s :: node tests/mine.check.js --baseline003a --approved <approved>/Games/Game-001/Prototypes/Visual-001/tools/handover/mech
+minecheck exit 0 917 s :: node tests/mine.check.js --report <work>/t3a/logs/final/minerep
+tub exit 0 122 s :: node tests/tub.check.js --report <work>/t3a/logs/final/tubrep
+gates exit 0 47 s :: node tests/gates.check.js
+physics exit 0 1580 s :: node tests/physics.check.js
+SIM_DONE

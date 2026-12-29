@@ -1,0 +1,42 @@
+pass normal operation, stage 1, slow
+pass normal operation, stage 1, normal
+pass normal operation, stage 1, fast
+pass normal operation, stage 1, extreme
+pass normal operation, stage 3, slow
+pass normal operation, stage 3, normal
+pass normal operation, stage 3, fast
+pass normal operation, stage 3, extreme
+pass normal operation, stage 5, slow
+pass normal operation, stage 5, normal
+pass normal operation, stage 5, fast
+pass normal operation, stage 5, extreme
+pass mixed stages 1/5/3
+pass mixed stages 5/2/4
+pass mixed stages 3/1/5
+pass full storage: stock stops at 64 and production stops upstream
+pass full storage: restart when trucks return
+pass empty production: chain runs dry without loss
+pass empty production: restart when ore returns
+pass sudden shutdown and restart in 45 operating states
+pass variable frame rates and background pauses give the identical result
+pass fault detected: deflector hood removed at the belt head
+pass fault detected: crane aims 0.02 tiles above the ingot
+pass fault detected: one item moved 0.3 tiles in one step
+pass fault detected: cooling switched off while the crane carries
+pass fault detected: sheave turns 3 % too slowly
+pass fault detected: table rollers turn 10 % too slowly
+pass fault detected: crane lets go 0.03 tiles above the support
+pass fault detected: ingots set down 0.09 tiles beside the stack
+pass fault detected: sheave 1 drawn turning the wrong way (wrong sign of the drawn angle)
+pass fault detected: crane bridge wheel angle computed with radius 0.045 but drawn with 0.07
+pass fault detected: carrier leaves without closing the load restraint
+pass fault detected: stacks loaded without waiting for the cooling limit
+pass rope geometry, mine stage 1
+pass rope geometry, mine stage 2
+pass rope geometry, mine stage 3
+pass rope geometry, mine stage 4
+pass rope geometry, mine stage 5
+pass drawing rule: rim velocity formula equals the derivative of wheelPoint
+pass gear train and sheaves: senses of rotation
+belt throw without hood 7.537 7.614 7.694 7.694 | time 1580 s
+physics check passed (40 checks)

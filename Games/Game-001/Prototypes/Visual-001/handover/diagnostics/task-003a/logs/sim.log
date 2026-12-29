@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: the same seed gives the same factory
+ok 1 - the same seed gives the same factory
+  ---
+  duration_ms: 31.027357
+  type: 'test'
+  ...
+# Subtest: goods pass through the whole line and are sold, in every stage
+ok 2 - goods pass through the whole line and are sold, in every stage
+  ---
+  duration_ms: 137.159653
+  type: 'test'
+  ...
+# Subtest: a batch keeps its look for its whole way
+ok 3 - a batch keeps its look for its whole way
+  ---
+  duration_ms: 2.799842
+  type: 'test'
+  ...
+# Subtest: stopped: nothing moves and everything winds down
+ok 4 - stopped: nothing moves and everything winds down
+  ---
+  duration_ms: 1.627016
+  type: 'test'
+  ...
+# Subtest: shortage: the belt runs empty and the furnace waits
+ok 5 - shortage: the belt runs empty and the furnace waits
+  ---
+  duration_ms: 1.130535
+  type: 'test'
+  ...
+# Subtest: bottleneck: the belt stands with ore on it and the mine waits
+ok 6 - bottleneck: the belt stands with ore on it and the mine waits
+  ---
+  duration_ms: 2.11578
+  type: 'test'
+  ...
+# Subtest: full warehouse: the line backs up to the mine
+ok 7 - full warehouse: the line backs up to the mine
+  ---
+  duration_ms: 10.757926
+  type: 'test'
+  ...
+# Subtest: a new stage is built first, and levels never leave their range
+ok 8 - a new stage is built first, and levels never leave their range
+  ---
+  duration_ms: 0.326109
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 244.86374

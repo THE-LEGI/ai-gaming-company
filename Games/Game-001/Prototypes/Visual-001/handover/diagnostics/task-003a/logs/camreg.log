@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: pinch interrupted by rotation releases click lock after 400ms
+ok 1 - pinch interrupted by rotation releases click lock after 400ms
+  ---
+  duration_ms: 1.134308
+  type: 'test'
+  ...
+# Subtest: pan interrupted by rotation releases click lock after 400ms
+ok 2 - pan interrupted by rotation releases click lock after 400ms
+  ---
+  duration_ms: 0.17157
+  type: 'test'
+  ...
+# Subtest: hard cap during contact
+ok 3 - hard cap during contact
+  ---
+  duration_ms: 0.164134
+  type: 'test'
+  ...
+# Subtest: no change in focal point after release
+ok 4 - no change in focal point after release
+  ---
+  duration_ms: 0.641361
+  type: 'test'
+  ...
+# Subtest: reverse immediately after reaching maximum
+ok 5 - reverse immediately after reaching maximum
+  ---
+  duration_ms: 1.286664
+  type: 'test'
+  ...
+# Subtest: no double tap across resize
+ok 6 - no double tap across resize
+  ---
+  duration_ms: 0.113175
+  type: 'test'
+  ...
+# Subtest: fade and return unchanged
+ok 7 - fade and return unchanged
+  ---
+  duration_ms: 0.14997
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10.841213

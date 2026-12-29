@@ -37,6 +37,20 @@ Each task has: unique ID, priority, dependencies, requirements, acceptance crite
 
 Statuses: `BACKLOG` · `IN DEVELOPMENT` · `TESTING` · `NEEDS CORRECTION` · `READY FOR REVIEW` · `APPROVED` · `BLOCKED`
 
+## Object registry (permanent, since TASK-003a)
+Every object has a stable ID in `../registry/`; the rules are in [[OBJECT_REGISTRY]]. Map the objects of an area before changing it; new or changed objects get their record in the same commit. `node tools/registry/build.js --check` and `node tests/registry.check.js` belong to every suite run; the handover carries `registry/COVERAGE.md` and the numbered sheets.
+
+## Test suites (state TASK-003a)
+Build first: `node tools/handover/build.js && node tools/build.js`. Suites marked T measure frame times and must run alone on a quiet machine.
+
+| Area | Suites |
+|---|---|
+| Simulation | `sim.test`, `physics.check`, `mine.check`, `tub.check`, `gates.check`, `audit.flow` |
+| Structure and registry | `structure.check` (needs a Python with bpy, `EF_BPY_PYTHON`), `registry.check` |
+| Browser | `mechanism.check`, `mine.browser`, `gates.browser`, `audit.world`, `audit.landscape`, `audit.legacy`, `loading.check` T, `world.check` T, `visual.check` T, `camera.check` T, `camera.regression.cjs` |
+
+New placement or motion of an object needs a check with a planted fault. A finding that is not fixed stays in the output of its suite as OPEN and is never counted as passed.
+
 ## Project restrictions
 Prototype only. No production release. No change to the published economy or saves. No additional cost. No unnecessary runtime dependency. No engine migration without approval. The published game (`Games/Game-001/Development/`), its signing and release path are not touched.
 

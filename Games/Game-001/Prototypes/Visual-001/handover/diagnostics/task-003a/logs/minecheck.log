@@ -1,0 +1,159 @@
+
+Item trace against the baseline of TASK-003a (600 s per run)
+  stage  speed  events baseline  events now  hash baseline             hash now  positions of all items  failed monitors
+  0      0      4426             4426        f597a3e5e0ca99d5fd56c582  same      same                    0              
+  0      1      5518             5518        c389288f4d560c2dbde9f9e8  same      same                    0              
+  0      2      6044             6044        0312ac1e6ebf7fb3338399f8  same      same                    0              
+  0      3      6044             6044        0312ac1e6ebf7fb3338399f8  same      same                    0              
+  1      0      4680             4680        d5d3aa901f4e9a5e3d8a493d  same      same                    0              
+  1      1      5433             5433        129ec910ed260f594fbbc811  same      same                    0              
+  1      2      6046             6046        9882f41764ece067c588c79c  same      same                    0              
+  1      3      6046             6046        9882f41764ece067c588c79c  same      same                    0              
+  2      0      4372             4372        ef7a7e2ae2db15bd5bd3b1c1  same      same                    0              
+  2      1      5401             5401        4f7d3e531e4d408397760209  same      same                    0              
+  2      2      5918             5918        5747dcb9542071c47c9d5c0d  same      same                    0              
+  2      3      5918             5918        5747dcb9542071c47c9d5c0d  same      same                    0              
+  3      0      4510             4510        cdd484d62030c7e4e769b270  same      same                    0              
+  3      1      5042             5042        1d5078551d927f9ecb7ab98b  same      same                    0              
+  3      2      5792             5792        cda26008069e4028ea139193  same      same                    0              
+  3      3      5792             5792        cda26008069e4028ea139193  same      same                    0              
+  4      0      4257             4257        c8a37dd938baae2b8cefa9c5  same      same                    0              
+  4      1      4975             4975        1fc0a6908ebe459fecaf77f6  same      same                    0              
+  4      2      5395             5395        fd234ee863e611f85051e939  same      same                    0              
+  4      3      5395             5395        fd234ee863e611f85051e939  same      same                    0              
+
+
+Against the approved build of TASK-002a: first event that differs, and amounts after 600 s
+  stage  speed  trace    events before the first difference  approved build: event at that place  now: event at that place        raised/charged/cast/sold approved  now            raised   charged  cast     sold (ingots, difference)  lost
+  0      0      differs  1                                   10.133 s: own ore 2 tub>flight       11.392 s: own ore 5 tub>flight  240/215/35/16                      216/194/32/8   -10.0 %  -9.8 %   -8.6 %   -8                         0   
+  0      1      differs  1                                   8.142 s: own ore 2 tub>flight        9.392 s: own ore 5 tub>flight   280/254/42/16                      264/242/40/16  -5.7 %   -4.7 %   -4.8 %   0                          0   
+  0      2      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   312/289/48/16                      280/263/43/16  -10.3 %  -9.0 %   -10.4 %  0                          0   
+  0      3      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   312/289/48/16                      280/263/43/16  -10.3 %  -9.0 %   -10.4 %  0                          0   
+  1      0      differs  1                                   10.133 s: own ore 2 tub>flight       11.392 s: own ore 5 tub>flight  232/211/34/16                      216/200/33/16  -6.9 %   -5.2 %   -2.9 %   0                          0   
+  1      1      differs  1                                   8.142 s: own ore 2 tub>flight        9.392 s: own ore 5 tub>flight   264/240/39/16                      264/238/39/16  0.0 %    -0.8 %   0.0 %    0                          0   
+  1      2      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   296/273/45/16                      280/264/43/16  -5.4 %   -3.3 %   -4.4 %   0                          0   
+  1      3      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   296/273/45/16                      280/264/43/16  -5.4 %   -3.3 %   -4.4 %   0                          0   
+  2      0      differs  1                                   10.133 s: own ore 2 tub>flight       11.392 s: own ore 5 tub>flight  224/200/33/16                      216/191/31/8   -3.6 %   -4.5 %   -6.1 %   -8                         0   
+  2      1      differs  1                                   8.142 s: own ore 2 tub>flight        9.392 s: own ore 5 tub>flight   264/238/39/16                      264/237/39/16  0.0 %    -0.4 %   0.0 %    0                          0   
+  2      2      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   296/272/45/16                      280/260/43/16  -5.4 %   -4.4 %   -4.4 %   0                          0   
+  2      3      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   296/272/45/16                      280/260/43/16  -5.4 %   -4.4 %   -4.4 %   0                          0   
+  3      0      differs  1                                   10.133 s: own ore 2 tub>flight       11.392 s: own ore 5 tub>flight  224/198/32/8                       216/194/32/8   -3.6 %   -2.0 %   0.0 %    0                          0   
+  3      1      differs  1                                   8.142 s: own ore 2 tub>flight        9.392 s: own ore 5 tub>flight   256/233/38/8                       248/224/37/8   -3.1 %   -3.9 %   -2.6 %   0                          0   
+  3      2      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   280/258/42/16                      280/254/42/16  0.0 %    -1.6 %   0.0 %    0                          0   
+  3      3      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   280/258/42/16                      280/254/42/16  0.0 %    -1.6 %   0.0 %    0                          0   
+  4      0      differs  1                                   10.133 s: own ore 2 tub>flight       11.392 s: own ore 5 tub>flight  216/188/31/8                       208/185/30/8   -3.7 %   -1.6 %   -3.2 %   0                          0   
+  4      1      differs  1                                   8.142 s: own ore 2 tub>flight        9.392 s: own ore 5 tub>flight   248/222/36/8                       240/220/36/8   -3.2 %   -0.9 %   0.0 %    0                          0   
+  4      2      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   272/250/41/16                      264/242/40/16  -2.9 %   -3.2 %   -2.4 %   0                          0   
+  4      3      differs  1                                   7.775 s: own ore 2 tub>flight        9.017 s: own ore 5 tub>flight   272/250/41/16                      264/242/40/16  -2.9 %   -3.2 %   -2.4 %   0                          0   
+
+ok   item trace identical to the baseline of TASK-003a in all 20 runs  —  20 of 20 runs: same hash, number of events and counters
+ok   positions of all items identical to the baseline of TASK-003a (sampled once a second)  —  20 of 20 runs
+ok   against the approved build of TASK-002a: the trace differs as declared, nothing is lost, sales are the same, amounts stay within the declared band  —  20 of 20 runs with raised, charged and cast between 88 % and 101 % of the approved amounts, sales equal or one truck load later, nothing lost; first difference on record for 20 runs
+ok   all monitors clean in all 20 runs  —  20 clean
+ok   the monitors of the mine have measured the full motion  —  17 recorded extremes show cylinder, door, ropes, ram, gates, hoses, wheels and the heaped load moving through their range
+
+Continuity of the mine state over all 20 runs (largest values)
+  state     unit   change per step  as speed (/s)  change of speed per step (/s)  as acceleration (/s2)
+  ram       tiles  0.00967          1.160          0.0250                         3.00                 
+  bankGate  0..1   0.01833          2.200          0.0750                         9.00                 
+  door      rad    0.05216          6.260          6.1012                         732.15               
+  gate      0..1   0.04167          5.000          5.0000                         600.00               
+  pawl      0..1   0.08333          10.000         10.0000                        1200.00              
+  keps      0..1   0.02917          3.500          3.5000                         420.00               
+  brake     0..1   0.05000          6.000          6.0000                         720.00               
+  cylinder  tiles  0.00339          0.406          0.0058                         0.69                 
+  counter   tiles  0.02193          2.632          0.0314                         3.76                 
+  cage      tiles  0.02191          2.629          0.0819                         9.83                 
+  tilt      rad    0.00981          1.177          0.0133                         1.60                 
+  tubX      tiles  0.00967          1.160          0.0133                         1.60                 
+  yLeave    tiles  2.3e-4           0.028          2.6e-4                         0.03                 
+  z         tiles  0.02167          2.600          0.0247                         2.97                 
+
+ok   ram and bank gate keep their speed and acceleration limits  —  ram: speed 1.1600 (limit 1.1700); ram: change of speed in one step 0.0250 (limit 0.0250); bankGate: speed 2.2000 (limit 2.2000); bankGate: change of speed in one step 0.0750 (limit 0.0750); ram: step against its speed 1.0e-13 (limit 1.0e-9); bankGate: step against its speed 1.0e-13 (limit 1.0e-9)
+ok   cage, counterweight, cylinder and rope leaving point move without a jump  —  largest step: cage 0.0219, counterweight 0.0219, cylinder 0.0034, leaving point 2.3e-4 tiles (limits 0.0233, 0.0233, 0.0040, 2.3e-4)
+
+Order of the cycle, stage index 2: smallest margins in steps of 1/120 s over all cycles of 300 s
+  speed  cycles  head enters the cage after kepsIn began  head at the tub before the tub moves  pawl hooked before the tub moves  gate open before the tub nose is at the leaf  pawl lifted before the cage lifts off  head out of the cage before the cage leaves  head home before the cage leaves  gate shut before the cage leaves  pawl ahead of the rising pin (0..1)  step of the cage floor when it is handed to the keps  floor below bolt tops while bolts move  slide gate shut before it opens again
+  0      13      215                                      13                                    2                                 130                                           77                                     128                                          94                                131                               0.000                                0.000000                                              0.00000                                 yes, >= 57 steps                     
+  1      16      215                                      13                                    2                                 127                                           77                                     128                                          94                                129                               0.000                                0.000000                                              0.00000                                 yes, >= 66 steps                     
+  2      16      215                                      13                                    2                                 127                                           77                                     128                                          94                                129                               0.000                                0.000000                                              0.00000                                 yes, >= 51 steps                     
+  3      16      215                                      13                                    2                                 127                                           77                                     128                                          94                                129                               0.000                                0.000000                                              0.00000                                 yes, >= 51 steps                     
+
+ok   order of the cycle: ram, pawl, bank gate and keps always lead the cage and the tub  —  all margins positive at 4 speeds; the head is in the cage only between kepsIn and unseat; the cage floor moves no faster than the creep speed when it is handed to the keps
+
+Emergency stop for 3 s and restart, stage index 2 (run 150 s)
+  speed  stopped in                            at step  lumps in the tub  lumps on the belt  cage z  cage speed  brake after 3 s  mine after 3 s  material lost  lost in the approved build  monitors
+  1      below                                 2199     0                 3                  -1.25   0.00        1                at rest         0              0                           clean   
+  1      up                                    2520     8                 2                  -0.28   1.28        1                at rest         0              0                           clean   
+  1      kepsIn                                2737     8                 2                  2.04    0.00        1                at rest         0              0                           clean   
+  1      seat                                  2786     8                 1                  2.03    -0.15       1                at rest         0              0                           clean   
+  0      wait                                  3467     8                 2                  2.00    0.00        1                at rest         0              0                           clean   
+  1      ramOut                                3061     8                 1                  2.00    0.00        1                at rest         0              0                           clean   
+  1      tip                                   3306     8                 0                  2.00    0.00        1                at rest         0              0                           clean   
+  2      tipBack                               3367     0                 0                  2.00    0.00        1                at rest         0              0                           clean   
+  1      ramBack                               3686     0                 1                  2.00    0.00        1                at rest         0              0                           clean   
+  0      unseat                                4690     0                 2                  2.00    0.00        1                at rest         0              0                           clean   
+  1      kepsOut                               3926     0                 2                  2.04    0.00        1                at rest         0              0                           clean   
+  2      down                                  3959     0                 2                  0.88    -2.03       1                at rest         0              0                           clean   
+  0      ramBack (known loss at the elevator)  4600     0                 1                  2.00    0.00        1                at rest         0              1                           clean   
+
+ok   emergency stop and restart at 12 instants (every phase of the cycle): monitors clean, brake applied, everything at rest  —  11 instants with ore on the belt, 1 with the loaded cage moving in the shaft; at the instant known from the approved build (a lump lost at the head of the bucket elevator, not part of the mine) at most that one lump is lost
+ok   the stop instants include a loaded belt and a loaded cage in mid-shaft  —  11 / 1
+ok   full hopper: the loaded tub waits in the cage on the keps, ram at the tub, bank gate open, brake applied  —  after 1170 s without trucks: {"ramOn":true,"pawl":1,"gate":1,"keps":1,"brake":1,"onKeps":true,"hop":12}; no monitor failed
+ok   full hopper: restart under load when trucks return  —  loads raised after the restart: 9; no monitor failed
+ok   the stage of the mine changes neither the item trace nor the motion of the mine  —  stages [k, 2, 2], k = 0..4, 120 s at speed 1: trace ae6afd73 ae6afd73 ae6afd73 ae6afd73 ae6afd73; mine state at every step 90c886c2 90c886c2 90c886c2 90c886c2 90c886c2
+
+Change of the mine stage in the running plant (speed 1, 120 s per run)
+  change         stage index  changed in the middle of                       monitors clean, same trace, same mine state at every step, design patched in place  largest turn of a sheave in the step of the change (rad)
+  level 39 > 40  1 > 2        up down seat ramOut tip ramBack kepsOut below  8 of 8                                                                              0.0370                                                  
+  level 59 > 60  2 > 3        up down seat ramOut tip ramBack kepsOut below  8 of 8                                                                              0.0370                                                  
+  level 60 > 59  3 > 2        up down seat ramOut tip ramBack kepsOut below  8 of 8                                                                              0.0370                                                  
+  level 40 > 39  2 > 1        up down seat ramOut tip ramBack kepsOut below  8 of 8                                                                              0.0417                                                  
+
+ok   change of stage at 8 instants in 4 directions (32 runs): nothing is reset, monitors clean, trace unchanged  —  phase, timers, positions and angles of the mine are at every step those of a plant that never changed its stage; the design objects are patched in place and equal a fresh design of the new stage; one restage event per change; the sheaves turn on without a jump
+ok   restage: the same stage changes nothing, a wrong stage is refused, the event names both stages  —  {"same":true,"seven":false,"text":false,"events":0,"event":{"from":2,"to":3}}
+
+Faults switched on one at a time (speed 1, 60 s, stage index 2)
+  fault             monitor meant to find it  result  failures  first failure                                                                                 other monitors that also failed                  
+  drawSign          visible rotation          found   5440      1.175 s: rim vs contact: sheave1 0.01415 > 0.000001 sheave1                                   -                                                
+  ropeSlip          rope continuity           found   12548     1.175 s: hoist: sheave rim vs rope 0.000001769 > 0.000001                                     visible rotation                                 
+  detachedRope      rope attachment           found   2322      0.008 s: cage rope end off its hanger 1.730 > 0.000001                                        rope continuity                                  
+  duplicateLoad     single owner              found   42        9.392 s: the tub holds lump 5 which is owned by flight                                        -                                                
+  ramThroughCage    tub ram                   found   1140      13.775 s: head inside the cage while the cage is not held at the bank (kepsOut)               interlock order                                  
+  gateEarly         bank gate                 found   363       11.833 s: leaf to tub and ram 0.008080 < 0.01                                                 interlock order                                  
+  cwOffGuide        counterweight             found   7200      0.008 s: counterweight beside its guides 0.06000 > 0.000001                                   -                                                
+  brakeOpen         brake                     found   163       4.483 s: the drum stands with the brake released                                              -                                                
+  gateCut           slide gate                found   894       11.417 s: plate inside a lump 0.003196 > 0.003 ore 1 as hopM                                  ore contact                                      
+  doorStuck         tub door                  found   56        9.817 s: lump through the door plate 0.0005310 > 0.000001 ore 7                               -                                                
+  ramEarly          interlock order           found   468       4.433 s: the ram starts before the cage is landed and the bank gate open (kepsIn, gate 0.00)  -                                                
+  pawlLate          interlock order           found   126       7.95 s: pawl in the coupling while the cradle is lifted (tilt 0.0001, pawl 0.83)              -                                                
+  lateralOffset     ore contact               found   13470     1.008 s: ore 1 (tub) is 3.00e-2 inside ore 2 (tub) (up)                                       position continuity                              
+  intersectingPair  ore contact               found   28092     1.008 s: ore 1 (tub) is 7.80e-2 inside ore 2 (tub) (up)                                       position continuity, continuity, receiving volume
+  blockedOutlet     slide gate                found   4983      18.483 s: outlet blocked: the plate has been open for 1.51 s and the lump has not left        -                                                
+
+ok   15 faults are each found by their monitor; the same run without a fault is clean
+
+Ropes on the drum over the whole travel (stage index 2)
+  rope             wraps, least  wraps, most  band on the drum, y from  to      its half of the drum, from  to    
+  1 cage           3.000         4.745        4.2225                    4.3175  4.2030                      4.5270
+  2 counterweight  3.000         4.745        4.7825                    4.8775  4.5730                      4.8970
+
+ok   ropes on the drum: one layer, each rope within its half, total length constant, rim speed = rope speed  —  pitch 0.02 >= rope 0.016; width of the wraps = turns x pitch to 4.4e-16; length change 7.1e-15; drum rim against cage travel 2.7e-16 per step over 2720 moving steps
+
+Hoses over the whole tilt (378 different angles)
+  hose  length  largest length error  least slack  smallest bend radius  in hose radii  ends off their fittings
+  1     0.25    9.5e-14               17.8 %       0.1182                9.85           0.0e+0                 
+  2     0.49    6.8e-15               21.3 %       0.1277                10.64          0.0e+0                 
+
+ok   hoses: fixed length, ends on their fittings, slack, no kink  —  length error below 9.5e-14 (limit 1e-4); slack at least 17.8 %; bend radius at least 9.85 hose radii
+ok   slide gate: the plate never closes into a lump (it did in the approved build)  —  the lumps lie on the plate and touch it (deepest 8.8e-9 tiles, allowed 1e-6); with the approved closing rule (fault gateCut) it cuts 0.0640 tiles into the lump
+
+Load in the level tub (17 loads, stage index 2, speed 1; tiles, negative: clear)
+  overlapping pairs per load (approved build: 18.0, TASK-003: 7.9)  deepest pair (approved: 0.125)  beyond the inner face of the door (approved: 0.065 beyond its plane)  beyond the inner face of the rear wall (approved: 0.030 beyond the outline)  beyond the inner face of a side wall (approved: 0.040 beyond the outline)  below the floor  above the rim
+  0.0                                                               5.4e-14                         -0.0210                                                               -0.0160                                                                      -3.5e-10                                                                   1.2e-16          -0.0227      
+
+ok   tub load at rest: eight lumps with eight ids, none in another and none in the door, a wall, the floor or above the rim of the tub as built  —  17 loads; deepest pair 5.4e-14, door -0.0210, rear wall -0.0160, side wall -3.5e-10, floor 1.2e-16, rim -0.0227 (allowed 1e-6; inner width 0.264, lump radius 0.064)
+ok   the new state of the mine is deterministic  —  068bbed94768723d = 068bbed94768723d
+
+21 of 21 checks passed in 916 s  (trace and monitors, 20 runs of 600 s 614 s; continuity 0 s; order of the cycle 8 s; emergency stop, full hopper, restart 138 s; change of stage 119 s; faults 27 s; ropes, hoses, slide gate, tub load, determinism 11 s)
+report written to <work>/t3a/logs/final/minerep

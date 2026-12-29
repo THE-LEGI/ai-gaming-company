@@ -1,0 +1,25 @@
+state of the old and new sim.js, compared every 5th step (all numbers, flags, names of all lumps and machines)
+stage 1 speed 0 compared 2400 states over 100 s, lumps 40, cast 4, first difference -1, state as text 8130 characters
+stage 2 speed 0 compared 2400 states over 100 s, lumps 40, cast 4, first difference -1, state as text 8155 characters
+stage 3 speed 0 compared 2400 states over 100 s, lumps 40, cast 4, first difference -1, state as text 8129 characters
+stage 4 speed 0 compared 2400 states over 100 s, lumps 40, cast 4, first difference -1, state as text 8056 characters
+stage 5 speed 0 compared 2400 states over 100 s, lumps 40, cast 3, first difference -1, state as text 8521 characters
+exit 0
+stage 1 speed 1 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9836 characters
+stage 2 speed 1 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9630 characters
+stage 3 speed 1 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9526 characters
+stage 4 speed 1 compared 2400 states over 100 s, lumps 48, cast 4, first difference -1, state as text 9869 characters
+stage 5 speed 1 compared 2400 states over 100 s, lumps 48, cast 4, first difference -1, state as text 10063 characters
+exit 0
+stage 1 speed 2 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 8886 characters
+stage 2 speed 2 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 8447 characters
+stage 3 speed 2 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9202 characters
+stage 4 speed 2 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9512 characters
+stage 5 speed 2 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 10552 characters
+exit 0
+stage 1 speed 3 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 8117 characters
+stage 2 speed 3 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 8646 characters
+stage 3 speed 3 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9246 characters
+stage 4 speed 3 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 9678 characters
+stage 5 speed 3 compared 2400 states over 100 s, lumps 48, cast 5, first difference -1, state as text 11290 characters
+exit 0

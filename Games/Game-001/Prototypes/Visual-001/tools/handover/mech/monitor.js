@@ -57,18 +57,23 @@
       standing: 0.5,         // s the drum may stand with the brake released (the brake needs 1/6 s)
       ramGap: 0.005,         // head to tub beyond ram.gap while the tub is moved
       holdStill: 1.0,        // s after which every drive of the mine stands under an emergency stop (slowest: tilt 1.3 rad/s at 1.6 rad/s2 = 0.81 s)
-      stopStep: 0.03,        // a drive ends its move by stopping from below this speed in one step (rule of the drives)
+      stopStep: 0,           // no drive of the mine ends its move by a stop from a speed above what its braking takes off in one step (it was 0.03 up to TASK-003)
       leaf: 0.01,            // free space between the leaf of the bank gate (half its thickness) and tub or ram
       cyl: 0.01,             // free space between the tipping gear and the fixed steel
       cradleFloor: 0.01,     // cradle to the edge of the bank floor
       hoseLen: 1e-4, hoseSlack: 0.03, hoseBend: 4,   // hose: length error, least slack, smallest bend radius in hose radii (two diameters: what the given fittings and lengths allow)
-      overrun: 0.002,        // a drive may overrun its target by this much (rule of the drives; the hoist overruns by 0.0011)
+      overrun: 1e-9,         // no drive of the mine passes its target (the hoist overran by 0.0011 up to TASK-003)
       deadTurn: 0.002,       // turns the dead wraps may be short of rope.dead at the ends of the travel (the overrun above is 0.0006 turns)
       land: 0.006,           // height from which the cage still comes down on the keps when the rope has been lowered (stretch of the rope at that moment; measured 0.0003)
-      snap: 0.0008,          // a drive ends its move with one last step of at most this length (rule of the drives)
+      snap: 1e-9,            // every step of a drive is its speed times the time step: no last step onto the target (it was up to 0.0008 up to TASK-003)
       hoseMove: 6,           // a point of a hose moves at most this many times as far as its port in one step
       door: 1e-6,            // depth a lump may reach into the door plate
-      plate: 0.003           // depth a lump may reach into the slide plate (the lump the plate carries rests 0.005 above it)
+      plate: 0.003,          // depth a lump may reach into the slide plate (the lump the plate carries rests 0.005 above it)
+      ore: 1e-6,             // depth a lump may reach into steel or into another lump; touching is allowed
+      oreSweep: 6.4e-4,      // two lumps on the straight ways between two steps: lumps that touch and turn round each other by the angle a in one step cut the
+                             // corner by 2 r (1 - cos(a / 2)); this allows a = 0.2 rad per step (24 rad/s). A lump that went through another would show about r.
+      oreGap: 1e-3,          // a lump at rest touches what carries it within this distance
+      starve: 6              // s the slide gate may stand ready over ore in the hopper without a lump it can let out
     };
     const mm0 = { stand: 0, heldFor: 0, onKeps: 0, leaf: [], rope: null, anchor: null, sheave: 0, sheaveErr: 0, prev: null, hose: null, tiltGeo: null, geo: null };
     const lowKey = {}, low = (check, key, v, min) => { rec(lowKey[key] || (lowKey[key] = key + ' (smallest, as -x)'), -v); if (!(v >= min)) fail(check, key + ' ' + (+v).toPrecision(4) + ' < ' + min); };
@@ -126,6 +131,19 @@
       lim('tub ram', 'extension outside its two stages', Math.max(-rp.ext, -rp.tube, rp.tube - RM.tube, -rp.rod, rp.rod - RM.rod, Math.abs(rp.tube + rp.rod - Math.max(0, rp.ext))), 1e-9);
       lim('tub ram', 'head closer to the tub than its gap', RM.gap - gap, 1e-9); rec('tub ram: smallest gap between head and tub (as -x)', -gap);
       if (inCage && !(atBank && creeping && m.keps >= 1)) fail('tub ram', 'head inside the cage while the cage is not held at the bank (' + m.ph + ')');
+      // TASK-003a: the ram is in the way of the cage only while the cage stands on the keps, level with the bank; it does not start towards the cage
+      // before the bank gate is open, and the cage does not move before the ram is home, the pawl up and the gate shut. 'in the way' is measured:
+      // the head (and the pawl under it) against the outline of the cage and what the cage sweeps on its creep.
+      { const landed = m.onKeps && m.keps >= 1 && m.zV === 0 && Math.abs(floor - C.zBank) <= 1e-9, headIn = rp.x - (C.x - C.w / 2);
+        rec('tub ram: head into the travel of the cage while the cage is not landed (tiles, 0 = never)', landed ? 0 : Math.max(0, headIn));
+        if (headIn > 1e-9 && !landed) fail('interlock order', 'ram head ' + headIn.toFixed(4) + ' inside the travel of the cage while the cage is not landed on the keps (' + m.ph + ', floor ' + (floor - C.zBank).toFixed(4) + ' above the bank, speed ' + m.zV.toFixed(3) + ')');
+        if (P && m.ram > P.ram + 1e-12 && m.ram <= RM.rest + (m.ram - P.ram) + 1e-9 && !(landed && m.bankGate >= 1)) fail('interlock order', 'the ram starts before the cage is landed and the bank gate open (' + m.ph + ', gate ' + m.bankGate.toFixed(2) + ')');
+        if (m.bankGate > 1e-9 && !landed) fail('interlock order', 'bank gate open while the cage is not landed on the keps (' + m.ph + ')');
+        if (Math.abs(m.tubXV) > 1e-9) { lim('interlock order', 'rails of cage and bank out of line while the tub is moved', Math.abs(floor - C.zBank), 1e-9); if (m.bankGate < 1 && m.tubX + T.tubL / 2 > BG.hinge[0] - BG.clear - 1e-9) fail('interlock order', 'the tub passes the bank gate while it is not fully open'); }
+        if (m.tilt > 1e-12 && m.pawl > 1e-12) fail('interlock order', 'pawl in the coupling while the cradle is lifted (tilt ' + m.tilt.toFixed(4) + ', pawl ' + m.pawl.toFixed(2) + ')');
+        if (m.tilt > 1e-12 && Math.abs(m.tubXV) > 1e-12) fail('interlock order', 'the cradle is lifted while the tub still moves');
+        lim('drive rule', 'hoist beyond the ends of its travel', Math.max(m.z - (C.zBank + C.overshoot), C.zBottom - m.z), MINE.overrun); lim('drive rule', 'tippler beyond its stops', Math.max(-m.tilt, m.tilt - T.maxTilt), MINE.overrun); lim('drive rule', 'tub beyond the ends of its track', Math.max(T.xCage - m.tubX, m.tubX - T.xTip), MINE.overrun);
+        if (m.onKeps && m.zV === 0) lim('drive rule', 'cage on the keps off the level of the bank', Math.abs(m.z - C.zBank), MINE.overrun); }
       if (Math.abs(m.tubXV) > 1e-9) { lim('tub ram', 'gap between head and tub while the tub is moved', gap - RM.gap, MINE.ramGap); if ((m.tubXV < 0 || (m.tubXA || 0) < -1e-9) && m.pawl < 1) fail('tub ram', 'the tub is pulled or braked without the pawl'); }
       lim('tub ram', 'pawl in the way of the coupling pin', m.pawl - Math.max(0, Math.min(1, 1 - 2 * Math.hypot(RM.pawl.pin[0], RM.pawl.pin[1]) * Math.sin(m.tilt / 2) / RM.pawl.clear)), 1e-9);
       if (m.pawl > 0 && !(rp.on && Math.abs(gap - RM.gap) < 1e-9 + (m.tilt > 0 ? 1 : 0))) fail('tub ram', 'pawl down away from the tub');
@@ -197,6 +215,50 @@
         now.v = v; }
       now.cwRope = cp.zRope; now.items = S.items.length; now.ramV = m.ramV; now.bankGateV = m.bankGateV; now.tubXV = m.tubXV; now.tiltV = m.tiltV; mm0.prev = now;
     }
+    // ---- ore against steel and ore against ore, from the tub to the belt. The solids are those of the simulation (S.oreSolids: chute, cheeks, hopper
+    // walls, spoon, slide plate, and the tub with floor, walls and wheel arches in its own turning frame); the distances are measured here with this
+    // file's own geometry. Besides the depth at the end of every step, the way between two steps is checked: a centre that goes through a plate, the
+    // closest approach of two lumps on their straight ways, and a step so long that a lump could pass a wall unseen.
+    const oreWorst = { depth: -Infinity }, orePrev = new Map(); let orePose0 = null;
+    const ptPoly = (V, p) => {       // distance from p to a flat convex plate, and the height of p over its plane
+      const a = V[0], u = [V[1][0] - a[0], V[1][1] - a[1], V[1][2] - a[2]], w = [V[2][0] - a[0], V[2][1] - a[1], V[2][2] - a[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], nl = Math.hypot(n[0], n[1], n[2]);
+      const h = ((p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1] + (p[2] - a[2]) * n[2]) / nl, f = [p[0] - h * n[0] / nl, p[1] - h * n[1] / nl, p[2] - h * n[2] / nl]; let inside = true, edge = Infinity;
+      for (let i = 0; i < V.length; i++) { const A = V[i], B = V[(i + 1) % V.length], e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], q = [f[0] - A[0], f[1] - A[1], f[2] - A[2]], cr = [e[1] * q[2] - e[2] * q[1], e[2] * q[0] - e[0] * q[2], e[0] * q[1] - e[1] * q[0]];
+        if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) inside = false; const t = Math.max(0, Math.min(1, ((p[0] - A[0]) * e[0] + (p[1] - A[1]) * e[1] + (p[2] - A[2]) * e[2]) / (e[0] * e[0] + e[1] * e[1] + e[2] * e[2])));
+        edge = Math.min(edge, Math.hypot(p[0] - A[0] - e[0] * t, p[1] - A[1] - e[1] * t, p[2] - A[2] - e[2] * t)); }
+      return { d: inside ? Math.abs(h) : edge, h, inside, up: n[2] / nl * Math.sign(h || 1) }; };
+    const ptBox = (lo, hi, p) => { const ex = [Math.max(lo[0] - p[0], 0, p[0] - hi[0]), Math.max(lo[1] - p[1], 0, p[1] - hi[1]), Math.max(lo[2] - p[2], 0, p[2] - hi[2])], d = Math.hypot(ex[0], ex[1], ex[2]);
+      return d > 0 ? { d, up: ex[2] > 0 && p[2] > hi[2] ? ex[2] / d : 0 } : { d: -Math.min(p[0] - lo[0], hi[0] - p[0], p[1] - lo[1], hi[1] - p[1], p[2] - lo[2], hi[2] - p[2]), up: 0 }; };
+    const inTub = (P, p) => { const c = Math.cos(P.th), s = Math.sin(P.th), x = p[0] - P.px, z = p[2] - P.pz; return [x * c - z * s, p[1] - D.YA, x * s + z * c]; };
+    function ore() {
+      const m = S.mine, so = S.oreSolids(), P = S.tubPose(), P0 = orePose0 || P, L = [], B = D.belt, out = m.gateOut || [];
+      for (const it of S.items) if (it.kind === 'ore' && (it.owner === 'tub' || it.owner === 'hopM' || (it.owner === 'flight' && (it.dest === 'M' || it.dyn)))) L.push(it);
+      const note = (depth, a, b) => { rec('ore: deepest overlap of a lump with steel or with another lump', depth); if (depth > oreWorst.depth) Object.assign(oreWorst, { depth, t: +S.t.toFixed(4), a, b, phase: m.ph, stage: S.opt.stages[0], speed: S.opt.speed }); if (depth > MINE.ore) fail('ore contact', a + ' is ' + depth.toExponential(2) + ' inside ' + b + ' (' + m.ph + ')'); };
+      for (let i = 0; i < L.length; i++) { const it = L[i], p = it.p, q0 = orePrev.get(it.id), who = 'ore ' + it.id + ' (' + it.owner + ')', lp = inTub(P, p), ring = []; let touch = 0, carried = 0;
+        const see = (r, name) => { note(it.r - r.d, who, name); if (r.d - it.r < MINE.oreGap) { touch++; if (r.up > 0.15) carried++; } };
+        for (const Q of so.fixed) { const r = ptPoly(Q.V, p); see(r, Q.name);
+          if (q0) { const r0 = ptPoly(Q.V, q0); if (r0.h * r.h < 0) { const t = r0.h / (r0.h - r.h), x = [q0[0] + (p[0] - q0[0]) * t, q0[1] + (p[1] - q0[1]) * t, q0[2] + (p[2] - q0[2]) * t]; if (ptPoly(Q.V, x).inside) fail('ore contact', who + ' went through ' + Q.name + ' between two steps'); } } }
+        for (const b of so.fixedBoxes) see(ptBox(b.lo, b.hi, p), b.name);
+        { const r = ptBox(so.plate.lo, so.plate.hi, p); see(r, so.plate.name); if (it.owner === 'hopM' && out.indexOf(it) < 0 && !(r.d - it.r < MINE.oreGap && r.up > 0.15) && Math.abs(p[2] - it.r - so.plate.hi[2]) < MINE.oreGap) { carried++; touch++; oreWorst.held = (oreWorst.held || 0) + 1; } }       // carried at the level of the plate while the plate is away (DESIGN_DECISIONS, 'slide gate')
+        for (const b of so.tubBoxes) { const r = ptBox(b.lo, b.hi, lp); r.up = r.up * Math.cos(P.th); see(r, b.name); if (q0) { const l0 = inTub(P0, q0); if (ptBox(b.lo, b.hi, [(l0[0] + lp[0]) / 2, (l0[1] + lp[1]) / 2, (l0[2] + lp[2]) / 2]).d < 0) fail('ore contact', who + ' went through ' + b.name + ' between two steps'); } }
+        for (let j = 0; j < L.length; j++) if (j !== i) { const o = L[j], dx = p[0] - o.p[0], dy = p[1] - o.p[1], dz = p[2] - o.p[2], d = Math.hypot(dx, dy, dz); if (d - it.r - o.r < MINE.oreGap) { touch++; if (dz / d > 0.15) carried++; if (dz > 0) ring.push(Math.atan2(dy, dx)); }
+          if (j > i) { note(it.r + o.r - d, who, 'ore ' + o.id + ' (' + o.owner + ')'); const o0 = orePrev.get(o.id);
+            if (q0 && o0) { const a = [q0[0] - o0[0], q0[1] - o0[1], q0[2] - o0[2]], e = [dx - a[0], dy - a[1], dz - a[2]], ee = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], t = ee ? Math.max(0, Math.min(1, -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]) / ee)) : 0;
+              lim('ore contact', 'ore: two lumps closer between two steps than at both ends (overlap on straight ways)', it.r + o.r - Math.hypot(a[0] + e[0] * t, a[1] + e[1] * t, a[2] + e[2] * t), MINE.oreSweep, who + ' and ore ' + o.id); } } }
+        for (const o of S.items) if (o.owner === 'belt' && o.s < 0.7) note(it.r + o.r - Math.hypot(p[0] - o.p[0], p[1] - o.p[1], p[2] - o.p[2]), who, 'ore ' + o.id + ' (belt)');
+        if (q0) lim('ore contact', 'ore: way in one step, against half a lump (a longer step could pass a wall unseen)', Math.hypot(p[0] - q0[0], p[1] - q0[1], p[2] - q0[2]) - it.r / 2, it.r / 2, who);
+        // a lump in the pocket between flat-lying neighbours: every contact pushes up only a little, but when the contacts that push up stand all round it
+        // (no half of the circle free) their sides cancel and their sum carries it, without friction. One contact of little slope alone does not count.
+        if (!carried && ring.length > 2) { ring.sort((a, b) => a - b); let gap = ring[0] + 2 * Math.PI - ring[ring.length - 1]; for (let k = 1; k < ring.length; k++) gap = Math.max(gap, ring[k] - ring[k - 1]); if (gap < Math.PI) { carried++; oreWorst.pocket = (oreWorst.pocket || 0) + 1; } }
+        if (it.rest) { oreWorst.rested = (oreWorst.rested || 0) + 1; if (!carried) fail('ore support', who + ' rests on nothing (' + touch + ' contacts)'); }
+        if (it.owner === 'tub' && !it.dyn) { const sl = it.loc, e = Math.hypot(lp[0] - sl[0], lp[1] - sl[1], lp[2] - sl[2]); lim('ore support', 'ore: lump of the seated load away from its seat', e, 1e-9, who); }
+      }
+      orePrev.clear(); for (const it of L) orePrev.set(it.id, it.p.slice()); orePose0 = P;
+      // the slide gate: it is not left open on a lump that does not fall, and it does not stand over ore it cannot let out
+      rec('slide gate: longest time fully open for one lump (s)', m.gateOpen || 0); if (m.gateOpen > D.hopM.gate.jam) fail('slide gate', 'outlet blocked: the plate has been open for ' + m.gateOpen.toFixed(2) + ' s and the lump has not left');
+      rec('slide gate: longest time ready with no lump to let out (s)', m.gateStarve || 0); if (m.gateStarve > MINE.starve) fail('slide gate', 'ore in the hopper, way free, but no lump that can be let out for ' + m.gateStarve.toFixed(1) + ' s');
+      rec('slide gate: most lumps let out in one opening', out.length); rec('slide gate: lumps lying behind the spoon (dead stock)', S.hop.M.list.filter(i => i.rest && i.p[0] < D.planes.A.segs[1][0] + 0.01).length);
+    }
     function check() {
       const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
       for (const e of evs) if (e.type === 'own') owned.set(e.id, e);
@@ -259,7 +321,7 @@
       lim('wheel and belt synchronisation', 'belt vs drive pulley', Math.abs(S.belt.travel - S.belt.pulleyA * D.belt.pulleyR), TOL.sync); lim('wheel and belt synchronisation', 'belt vs idlers', Math.abs(S.belt.travel - S.belt.idlerA * D.belt.idlerR), TOL.sync);
       tableTravel.s += S.table.v * DT; lim('wheel and belt synchronisation', 'table rollers vs surface speed', Math.abs(tableTravel.s - S.table.rollA * D.table.rollerR), TOL.sync);
       lim('wheel and belt synchronisation', 'elevator chain vs sprocket', Math.abs(S.elev.s - S.elev.sprocketA * D.elev.r), TOL.sync); lim('wheel and belt synchronisation', 'mould chain vs sprocket', Math.abs(S.cast_.s - S.cast_.sprocketA * D.cast.r), TOL.sync);
-      rim(); mine();
+      rim(); mine(); ore();
       for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0 && it.s < D.belt.len) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
       // capacities and conservation
       if (S.hop.M.list.length > D.hopM.cap) fail('capacity', 'mine hopper over capacity'); if (S.hop.F.list.length > D.hopF.cap) fail('capacity', 'charging hopper over capacity');
@@ -268,7 +330,7 @@
       lim('conservation', 'material balance', Math.abs(S.mass() - S.created), TOL.mass); rec('crane swing', Math.max(Math.abs(S.crane.L * S.crane.thx), Math.abs(S.crane.L * S.crane.thy))); rec('truck suspension', S.truck.sz);
       if (S.spilled) fail('receiving volume', 'material on the ground');
     }
-    return { check, max, fails, count, TOL, CAP, MINE };
+    return { check, max, fails, count, TOL, CAP, MINE, oreWorst };
   }
   const api = { monitor, TOL, CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMonitor = api;

@@ -72,7 +72,8 @@
           hz.shake = hz.type === 'earthquake' && i === 2 && !E.reduceMotion ? [Math.sin(hz.t * 31) * 0.012 * hz.strength, Math.sin(hz.t * 27 + 1) * 0.008 * hz.strength] : [0, 0]; } }
       derive();
     };
-    E.setPreset = (name, instant) => { E.mode = name ? 'preset' : 'seeded'; E.preset = name; if (instant && name) { const T = Object.assign({ type: 'rain' }, PRESET[name]); E.cloud = T.cloud; E.fog = T.fog; E.temperature = T.temp; E.surfaceTemp = T.temp; E.precip = { type: T.type, rate: T.precip }; E.wind.speed = T.windSpeed; E.wetness = T.precip > 0.05 && T.type === 'rain' ? 1 : 0; E.puddle = T.precip > 0.5 && T.type === 'rain' ? 0.8 : 0; E.snowCover = T.type === 'snow' && T.precip > 0 ? 0.9 : 0; } derive(); };
+    E.setPreset = (name, instant) => { if (name && !PRESET[name] && !opt.acceptUnknownPreset) name = null;       /* an unknown name (for instance #weather=rain) means the computed weather; it gave NaN degrees, a white ground and black buildings */
+      E.mode = name ? 'preset' : 'seeded'; E.preset = name; if (instant && name) { const T = Object.assign({ type: 'rain' }, PRESET[name]); E.cloud = T.cloud; E.fog = T.fog; E.temperature = T.temp; E.surfaceTemp = T.temp; E.precip = { type: T.type, rate: T.precip }; E.wind.speed = T.windSpeed; E.wetness = T.precip > 0.05 && T.type === 'rain' ? 1 : 0; E.puddle = T.precip > 0.5 && T.type === 'rain' ? 0.8 : 0; E.snowCover = T.type === 'snow' && T.precip > 0 ? 0.9 : 0; } derive(); };
     E.setClock = (h, y, m, d) => { const c = civil(opt.tz, E.utcMs); E.utcMs = utcOf(opt.tz, y || c.y, m || c.m, d || c.d, h); derive(); };
     E.startHazard = type => { if (HAZ[type] && !E.hazard.type) E.hazard = { type, phase: 'warning', t: 0, hold: false, shake: [0, 0], strength: 0 }; };
     derive(); E.setPreset(opt.preset, true); return E;

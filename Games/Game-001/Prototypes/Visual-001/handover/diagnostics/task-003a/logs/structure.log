@@ -1,0 +1,21 @@
+ok   model: every fixed solid has a support path to the ground; walls, line parts and ids are in order  — {"solids":778,"fixed":522,"movable":256,"contacts":1846,"grounded_fixed":53,"all_objects":819,"swept":37,"ground":4,"components":220}; nothing reported
+ok   planted fault is found: a wall without its support  — unsupported_fixed 1
+ok   planted fault is found: a floating part  — unsupported_fixed 2
+ok   planted fault is found: a component id used twice  — duplicate_ids 2
+
+Rope ends per stage (largest deviation in tiles over the run; 1 tile = 60 px at 100 %):
+  stage 0: on the drum 5.6e-17, on the sheave 5.6e-17, tangent 9.0e-17, plumb 0.0e+0, cage hanger 0.0e+0, counterweight 0.0e+0, rope length varies by 5.3e-15, elastic stretch up to 0.0087, sheave rim against rope 4.2e-14, moved while stopped 1.5e-8 (17 reversals)
+ok   stage 0: both ropes end on drum, sheave, cage hanger and counterweight, hang plumb and keep their length, through 17 reversals and an emergency stop  — largest deviation 9.0e-17 tiles, length variation 5.3e-15, cage travel -1.25 to 2.04
+  stage 1: on the drum 1.7e-16, on the sheave 5.6e-17, tangent 2.8e-16, plumb 0.0e+0, cage hanger 0.0e+0, counterweight 0.0e+0, rope length varies by 5.3e-15, elastic stretch up to 0.0087, sheave rim against rope 4.2e-14, moved while stopped 1.5e-8 (17 reversals)
+ok   stage 1: both ropes end on drum, sheave, cage hanger and counterweight, hang plumb and keep their length, through 17 reversals and an emergency stop  — largest deviation 2.8e-16 tiles, length variation 5.3e-15, cage travel -1.25 to 2.04
+  stage 2: on the drum 1.1e-16, on the sheave 1.1e-16, tangent 2.0e-16, plumb 0.0e+0, cage hanger 0.0e+0, counterweight 0.0e+0, rope length varies by 7.1e-15, elastic stretch up to 0.0087, sheave rim against rope 2.4e-14, moved while stopped 1.5e-8 (17 reversals)
+ok   stage 2: both ropes end on drum, sheave, cage hanger and counterweight, hang plumb and keep their length, through 17 reversals and an emergency stop  — largest deviation 2.0e-16 tiles, length variation 7.1e-15, cage travel -1.25 to 2.04
+  stage 3: on the drum 1.1e-16, on the sheave 5.6e-17, tangent 3.6e-16, plumb 0.0e+0, cage hanger 0.0e+0, counterweight 0.0e+0, rope length varies by 3.6e-15, elastic stretch up to 0.0087, sheave rim against rope 2.4e-14, moved while stopped 1.5e-8 (17 reversals)
+ok   stage 3: both ropes end on drum, sheave, cage hanger and counterweight, hang plumb and keep their length, through 17 reversals and an emergency stop  — largest deviation 3.6e-16 tiles, length variation 3.6e-15, cage travel -1.25 to 2.04
+  stage 4: on the drum 1.1e-16, on the sheave 1.1e-16, tangent 2.9e-16, plumb 0.0e+0, cage hanger 0.0e+0, counterweight 0.0e+0, rope length varies by 7.1e-15, elastic stretch up to 0.0087, sheave rim against rope 1.4e-14, moved while stopped 1.5e-8 (17 reversals)
+ok   stage 4: both ropes end on drum, sheave, cage hanger and counterweight, hang plumb and keep their length, through 17 reversals and an emergency stop  — largest deviation 2.9e-16 tiles, length variation 7.1e-15, cage travel -1.25 to 2.04
+ok   planted fault is found on stage 0: rope end not at the cage hanger (detachedRope)  — cage hanger 1.7e+0, counterweight 0.0e+0, plumb 0.0e+0, sheave rim against rope 2.5e-14
+ok   planted fault is found on stage 0: rope slips on the sheave (ropeSlip)  — cage hanger 0.0e+0, counterweight 0.0e+0, plumb 0.0e+0, sheave rim against rope 9.9e-2
+ok   planted fault is found on stage 0: counterweight beside its rope (cwOffGuide)  — cage hanger 0.0e+0, counterweight 6.0e-2, plumb 6.0e-2, sheave rim against rope 2.5e-14
+
+12 of 12 checks passed

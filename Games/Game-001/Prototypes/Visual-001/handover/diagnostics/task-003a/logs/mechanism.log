@@ -1,0 +1,18 @@
+ok   overlays are off by default 
+ok   real time: about 120 steps per second 122
+ok   slow motion 1/10: about 12 steps per second 12
+ok   pause: no step 0
+ok   single step: exactly one step per press 2
+ok   overlays can be switched on 
+ok   7 canvas size changes: picture never empty 0
+ok   5 views render 
+ok   background pause: clock jumps are clamped, material conserved {"steps":98,"drift":0}
+ok   stage 1: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 2: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 3: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 4: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 5: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   emergency stop: belt and hoist stand still {"belt":0,"hoist":0,"text":"Weiter"}
+ok   restart: belt runs again, monitors clean {}
+ok   no page errors []
+mechanism check passed (17 checks)

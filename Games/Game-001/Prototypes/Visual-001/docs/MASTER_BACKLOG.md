@@ -12,7 +12,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 |---|---|---|---|---|---|
 | [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | APPROVED | owner + ChatGPT, 2026-12-28 |
 | [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | APPROVED | owner + ChatGPT, 2026-12-29 |
-| [[#TASK-003]] | Mine and hoisting mechanics: real S3 Blender geometry in the runtime picture | P1 | TASK-001, TASK-002 | READY FOR REVIEW | pending |
+| [[#TASK-003]] | Mine and hoisting mechanics: real S3 Blender geometry in the runtime picture | P1 | TASK-001, TASK-002 | READY FOR REVIEW (correction round 003a) | pending |
 | [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | BACKLOG | — |
 | [[#TASK-005]] | Warehouse: layered interior, full gripping sequence at high zoom | P2 | TASK-001, TASK-002 | BACKLOG | — |
 | [[#TASK-006]] | Night and cloudy-night readability | P2 | — | BACKLOG | — |
@@ -65,10 +65,11 @@ Every requirement that is not part of the active task lives here. Sources: brief
 
 - Priority: P1
 - Dependencies: TASK-001, TASK-002 (approved 2026-12-29)
-- Status: `READY FOR REVIEW` (2026-12-29) — details, measurements and limits in [[CURRENT_TASK]]
+- Status: `READY FOR REVIEW` (2026-12-29), correction round and retrospective audit TASK-003a in [[CURRENT_TASK]]; first delivery in [[TASK_003_MINE]]
+- Proposed next step (owner): draw only what can be seen; not started, see [[QUESTIONS_FOR_CHATGPT]] Q12
 - Requirements: reviewer brief of 2026-12-29 (root `START_HERE.md` of the TASK-003 package, private) and owner message; 006 §4, 005 §07.
 - Acceptance criteria: mine levels 40–59 from the rebuilt model in normal and inspection view; one simulation state; registration drift ≤ 3 px; visibility limits of 005 kept; transitions 39/40 and 59/60 without reset; fault controls detected.
-- Known defects: See [[KNOWN_ISSUES]] section TASK-003 (K-030…K-045). Two budgets exceeded and reported (file size, drawing time at 300 %).
+- Known defects: See [[KNOWN_ISSUES]] sections TASK-003 (K-030…K-045) and TASK-003a (K-046…K-063). Two budgets exceeded and reported (file size, drawing time at 300 %).
 - Test evidence: `tests/mine.check.js` (20), `tests/mine.browser.js` (65), `../handover/diagnostics/task-003/`, videos `demo-task-003-*.mp4`
 - Approval: pending (owner, ChatGPT). TASK-004 is not started.
 

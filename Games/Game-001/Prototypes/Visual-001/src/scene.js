@@ -18,8 +18,8 @@
     this.trees = VP.plantTrees(); this.lit = []; this.stats = { parts: 0, sprites: 0 };
     this.workers = [
       { path: [[5.4, 5.2], [7.0, 5.3], [7.0, 5.9], [5.7, 6.0]], art: [[5.2, 5.2], [7.0, 5.3], [7.6, 6.2], [5.6, 6.3]], seed: 1, at: 0, wait: 0, pos: 0 },
-      { path: [[8.9, 7.1], [11.4, 7.2], [12.2, 7.4], [10.0, 7.6]], art: [[6.2, 7.2], [8.6, 7.1], [8.6, 8.9], [6.4, 8.8]], seed: 5, at: 1, wait: 1, pos: 0 },
-      { path: [[12.3, 9.7], [15.1, 9.6], [15.5, 11.3], [11.8, 11.4]], art: [[15.6, 12.5], [17.2, 12.4], [17.3, 12.6], [15.2, 12.6]], seed: 6, at: 2, wait: 2, pos: 0 }
+      { path: [[8.9, 7.1], [11.4, 7.2], [11.85, 7.4], [10.0, 7.6]], art: [[6.2, 7.2], [8.6, 7.1], [8.6, 8.9], [6.4, 8.8]], seed: 5, at: 1, wait: 1, pos: 0 },
+      { path: [[14.95, 9.3], [16.6, 9.25], [16.7, 9.75], [15.0, 9.8]], art: [[15.6, 12.5], [17.2, 12.4], [17.3, 12.6], [15.2, 12.6]], yard: true, seed: 6, at: 2, wait: 2, pos: 0 }
     ];
   }
   const S = Scene.prototype;
@@ -217,7 +217,7 @@
     if (tr.state !== 'away') {
       const x = tr.pos <= 1 ? VP.lerp(-9, stop[0], VP.smooth(tr.pos) * 0.35 + tr.pos * 0.65) : VP.lerp(stop[0], 31, tr.pos - 1);
       items.push({ d: x + laneY, draw: () => {
-        const sp = VP.vehicle(tr.rail ? 'train' : 'truck', s), bump = this.moves() && tr.state !== 'loading' ? Math.sin(this.t * 31) * 0.4 * s : 0, q = this.W(x, laneY, 0);
+        const sp = VP.vehicle(tr.rail ? 'train' : 'truck', s), bump = this.moves() && tr.state !== 'loading' ? Math.sin(x * 5.2) * 0.4 * s : 0, q = this.W(x, laneY, 0);
         g.drawImage(sp.canvas, q[0] - sp.ax, q[1] - sp.ay + bump); this.lit.push([sp, q[0] - sp.ax, q[1] - sp.ay]);
         for (let i = 0; i < tr.load; i++) { const b = this.W(x - (tr.rail ? 1.25 : 0.8) + (i % 3) * 0.42, laneY + 0.02, (tr.rail ? 0.36 : 0.36) + Math.floor(i / 3) * 0.17); VP.drawIngot(g, b[0], b[1] + bump, s, 0, tr.seed * 13 + i, 1.15); }
         if (tr.state === 'leaving' && this.moves() && st < 2 && Math.random() < 0.3) { const p = this.D(x - 1.2, laneY, 0.05); this.emit('dust', p[0], p[1], -8, -3, 0.9, 3); }
@@ -245,20 +245,35 @@
         const q = this.W(cx, cy, 0);
         g.fillStyle = '#6b4a2a'; g.fillRect(q[0] - 6 * s, q[1] - 4 * s, 11 * s, 2.4 * s); g.fillStyle = '#26262a'; g.beginPath(); g.arc(q[0] - 3 * s, q[1], 2 * s, 0, 7); g.fill();
         if (c.loaded) VP.drawIngot(g, q[0], q[1] - 5.5 * s, s, 0, 99, 1.15);
-        if (c.busy) VP.drawWorker(g, q[0] + 9 * s, q[1] + 1 * s, s, 4, this.t * 9, false);
+        if (c.busy) VP.drawWorker(g, q[0] + 9 * s, q[1] + 1 * s, s, 4, this.gait(Math.hypot(cx - pick[0], cy - pick[1])), false);
       } });
     }
-    // Workers walk their rounds and stop for a moment at each corner.
-    const n = this.q().workers;
-    for (let i = 0; i < n; i++) {
-      const w = this.workers[i], path = this.isArt('depot') || this.isArt('furnace') ? w.art : w.path, a = path[w.at % path.length], b = path[(w.at + 1) % path.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const running = this.moves() && this.sim.mode !== 'stopped';
-      if (w.wait > 0) w.wait -= running ? dt : 0; else { w.pos += dt * 0.55 / len * (running ? 1 : 0); if (w.pos >= 1) { w.pos = 0; w.at++; w.wait = 1 + VP.hash(w.at * 17 + w.seed) * 3.5; } }
-      const x = VP.lerp(a[0], b[0], w.pos), y = VP.lerp(a[1], b[1], w.pos);
-      items.push({ d: x + y, draw: () => { const q = this.W(x, y, 0); VP.drawWorker(g, q[0], q[1], s, w.seed, w.wait > 0 ? 0 : this.t * 9, w.wait > 0 && w.at % 2 === 0); } });
-    }
+    // Workers that are not behind a building (those were painted before it, see crewAt).
+    for (const m of this.crew) if (!m.slot) items.push({ d: m.x + m.y, draw: m.draw });
     items.sort((p, q) => p.d - q.d).forEach(it => it.draw());
   };
+
+  // Workers walk their rounds and stop for a moment at each corner. A worker is a thing in the world like any other: one
+  // who stands behind a building is painted before that building, so the building covers him (crewAt), the others are
+  // sorted into the yard. The legs swing with the distance walked, so a worker who is held up does not walk on the spot.
+  S.gait = function (tiles) { return tiles * 16.4; };
+  S.walk = function (dt) {
+    const g = this.g, s = this.s, n = this.q().workers, running = this.moves() && this.sim.mode !== 'stopped', artAll = this.isArt('depot') || this.isArt('furnace');
+    this.crew = [];
+    for (let i = 0; i < n; i++) {
+      // the round in front of the warehouse follows the warehouse alone: the track of the later stages lies where its painted round is
+      const w = this.workers[i], path = (w.yard ? this.isArt('depot') : artAll) ? w.art : w.path, a = path[w.at % path.length], b = path[(w.at + 1) % path.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (w.wait > 0) w.wait -= running ? dt : 0; else { w.pos += dt * 0.55 / len * (running ? 1 : 0); if (w.pos >= 1) { w.pos = 0; w.at++; w.wait = 1 + VP.hash(w.at * 17 + w.seed) * 3.5; } }
+      const x = VP.lerp(a[0], b[0], w.pos), y = VP.lerp(a[1], b[1], w.pos), step = w.wait > 0 ? 0 : this.gait(w.pos * len), busy = w.wait > 0 && w.at % 2 === 0;
+      this.crew.push({ x: x, y: y, w: w, step: step, slot: ['mine', 'furnace', 'depot'].find(name => this.behind(name, x, y)) || '', draw: () => { const q = this.W(x, y, 0); VP.drawWorker(g, q[0], q[1], s, w.seed, step, busy); } });
+    }
+  };
+  // The ground a building stands on, in the world: [x0, y0, x1, y1].
+  S.foot = function (name) { const f = VP.buildingSprites(name, this.stages()[name], this.s).dyn.foot, L = this.at(name); return [L.x + f[0], L.y + f[1], L.x + f[2], L.y + f[3]]; };
+  // Is a point on the ground behind a building, as the camera sees it? Behind: not beyond its two near walls, and inside
+  // the strip of the picture the building takes up (half a body and the eaves to either side).
+  S.behind = function (name, x, y) { const f = this.foot(name), m = 0.35; return x < f[2] && y < f[3] && x - y > f[0] - f[3] - m && x - y < f[2] - f[1] + m; };
+  S.crewAt = function (name) { for (const m of this.crew) if (m.slot === name) m.draw(); };
 
   S.drawTrees = function (list) {
     const g = this.g, s = this.s, wind = this.opt.wind, snow = this.snow;
@@ -361,7 +376,8 @@
     this.drawWater();
     const sway = this.q().sway && this.moves();
     if (sway) this.drawTrees(this.backTrees);
-    const late = this.beltPath().late; if (!late) this.drawBelt(); this.drawMine(dt); this.drawFurnace(dt); if (late) { this.drawBelt(); this.beltOver(); } this.drawCooling(); this.drawDepot(); this.drawYard(dt);
+    this.walk(dt);
+    const late = this.beltPath().late; if (!late) this.drawBelt(); this.crewAt('mine'); this.drawMine(dt); this.crewAt('furnace'); this.drawFurnace(dt); if (late) { this.drawBelt(); this.beltOver(); } this.drawCooling(); this.crewAt('depot'); this.drawDepot(); this.drawYard(dt);
     this.scaffold();
     this.drawTrees(this.frontTrees);
     this.runParticles(dt); this.drawParticles(); this.stats.parts = this.parts.length;
@@ -384,12 +400,27 @@
     g.globalAlpha = 1;
   };
   // Which building lies under a point of the canvas (real pixels), front ones first.
+  // First what was actually painted there: the picture of a building, the nearest one first. Only where no picture lies
+  // does the ground around a building count (a finger is wider than a post).
   S.hit = function (px, py) {
+    const st = this.stages();
+    for (const name of ['depot', 'furnace', 'mine']) if (this.onPicture(name, st[name], px, py)) return name;
     for (const name of ['depot', 'furnace', 'mine']) {
       const L = this.at(name), c = this.W(L.x + 2.2, L.y + 2.4, 0.9), dx = (px - c[0]) / (64 * this.s), dy = (py - c[1]) / (52 * this.s);
       if (dx * dx + dy * dy < 1) return name;
     }
     return '';
+  };
+  // Does the picture of a building cover this point of the canvas? Asked of the very pictures the frame is made of.
+  S.onPicture = function (name, stage, px, py) {
+    const sp = VP.buildingSprites(name, stage, this.s), L = VP.LAYOUT[name], o = sp.off || [0, 0], q = this.W(L.x + o[0], L.y + o[1], 0);
+    for (const part of [sp.front, sp.back]) {
+      if (!part) continue;
+      const x = Math.round(px) - Math.round(q[0] - part.ax), y = Math.round(py) - Math.round(q[1] - part.ay);
+      if (x < 0 || y < 0 || x >= part.canvas.width || y >= part.canvas.height) continue;
+      try { if (part.canvas.getContext('2d').getImageData(x, y, 1, 1).data[3] > 40) return true; } catch (e) { return false; }   // pictures opened from a folder cannot be read: the ground rule below decides
+    }
+    return false;
   };
   VP.Scene = Scene;
 

@@ -1,0 +1,283 @@
+{
+"sheet": "mine-s3-04-haengebank-plan",
+"title": "Hängebank: Schachtsperre, Lore, Aufschieber, Korb · Draufsicht (z 1.9 bis 2.7)",
+"view": "plan",
+"box_tiles": [
+0.7,
+1.4,
+3.4,
+2.9
+],
+"lookup": [
+[
+"M-078",
+"mine.s3.keps_housing",
+"Fallengehäuse",
+"keps housing"
+],
+[
+"M-079",
+"mine.s3.keps_actuator",
+"Fallenantrieb",
+"keps actuator"
+],
+[
+"M-080",
+"mine.s3.keps_bolt",
+"Schachtfalle (Riegel)",
+"keps bolt"
+],
+[
+"M-081",
+"mine.s3.bank_floor",
+"Hängebankboden",
+"bank floor"
+],
+[
+"M-082",
+"mine.s3.bank_rail",
+"Hängebankgleis",
+"bank rail"
+],
+[
+"M-083",
+"mine.s3.bank_beam",
+"Hängebankträger",
+"bank beam"
+],
+[
+"M-086",
+"mine.s3.bank_railing",
+"Hängebankgeländer",
+"bank railing"
+],
+[
+"M-087",
+"mine.s3.bank_toe_board",
+"Hängebank-Fußleiste",
+"bank toe board"
+],
+[
+"M-088",
+"mine.s3.bank_cross_beam",
+"Hängebank-Querträger",
+"bank cross beam"
+],
+[
+"M-091",
+"mine.s3.bank_tie_to_the_tippler_post",
+"Zugband zum Kipperpfosten",
+"bank tie to the tippler post"
+],
+[
+"M-092",
+"mine.s3.bank_gate_hinge_post",
+"Schachtsperre Pfosten",
+"bank gate hinge post"
+],
+[
+"M-093",
+"mine.s3.bank_gate_latch",
+"Schachtsperre Riegelfalle",
+"bank gate latch"
+],
+[
+"M-094",
+"mine.s3.bank_gate",
+"Schachtsperre (Flügel)",
+"bank gate"
+],
+[
+"M-095",
+"mine.s3.tub_ram_barrel",
+"Aufschieber Zylinder",
+"tub ram barrel"
+],
+[
+"M-096",
+"mine.s3.tub_ram_barrel_flange",
+"Aufschieber Flansch",
+"tub ram barrel flange"
+],
+[
+"M-097",
+"mine.s3.tub_ram_saddle",
+"Aufschieber Sattel",
+"tub ram saddle"
+],
+[
+"M-098",
+"mine.s3.tub_ram_beam",
+"Aufschieber Träger",
+"tub ram beam"
+],
+[
+"M-099",
+"mine.s3.tub_ram_post",
+"Aufschieber Stütze",
+"tub ram post"
+],
+[
+"M-100",
+"mine.s3.tub_ram_knee_brace",
+"Aufschieber Kopfband",
+"tub ram knee brace"
+],
+[
+"M-101",
+"mine.s3.tub_ram_first_stage_tube",
+"Aufschieber Stufe 1 (Rohr)",
+"tub ram first stage tube"
+],
+[
+"M-102",
+"mine.s3.tub_ram_second_stage_rod",
+"Aufschieber Stufe 2 (Stange)",
+"tub ram second stage rod"
+],
+[
+"M-103",
+"mine.s3.tub_ram_head",
+"Aufschieber Kopf",
+"tub ram head"
+],
+[
+"M-104",
+"mine.s3.tub_ram_buffer",
+"Aufschieber Puffer",
+"tub ram buffer"
+],
+[
+"M-105",
+"mine.s3.tub_ram_pawl_pin",
+"Klinkenbolzen",
+"tub ram pawl pin"
+],
+[
+"M-106",
+"mine.s3.tub_ram_pawl",
+"Klinke",
+"tub ram pawl"
+],
+[
+"M-107",
+"mine.s3.tub_ram_pawl_finger",
+"Klinkenfinger",
+"tub ram pawl finger"
+],
+[
+"M-212",
+"mine.s3.cage_floor",
+"Korbboden",
+"cage floor"
+],
+[
+"M-213",
+"mine.s3.cage_keps_chair",
+"Korb-Aufsetzklotz",
+"cage keps chair"
+],
+[
+"M-214",
+"mine.s3.cage_rail",
+"Korbgleis",
+"cage rail"
+],
+[
+"M-215",
+"mine.s3.cage_sill",
+"Korbschwelle",
+"cage sill"
+],
+[
+"M-216",
+"mine.s3.cage_post",
+"Korbpfosten",
+"cage post"
+],
+[
+"M-217",
+"mine.s3.cage_side_rail",
+"Korb-Seitenholm",
+"cage side rail"
+],
+[
+"M-219",
+"mine.s3.cage_guide_shoe",
+"Korb-Führungsschuh",
+"cage guide shoe"
+],
+[
+"M-221",
+"mine.s3.cage_brace",
+"Korbstrebe",
+"cage brace"
+],
+[
+"M-229",
+"mine.s3.tub_floor",
+"Lorenboden",
+"tub floor"
+],
+[
+"M-230",
+"mine.s3.tub_body",
+"Lorenkasten",
+"tub body"
+],
+[
+"M-231",
+"mine.s3.tub_coupling_pin_the_ram_pawl_hooks_behind_it",
+"Kuppelbolzen",
+"tub coupling pin (the ram pawl hooks behind it)"
+],
+[
+"M-232",
+"mine.s3.tub_coupling_lug",
+"Kuppellasche",
+"tub coupling lug"
+],
+[
+"M-233",
+"mine.s3.tub_sole_bar",
+"Lorenlangträger",
+"tub sole bar"
+],
+[
+"M-234",
+"mine.s3.tub_wheel",
+"Lorenrad",
+"tub wheel"
+],
+[
+"M-235",
+"mine.s3.tub_wheel_arch",
+"Radkasten",
+"tub wheel arch"
+],
+[
+"M-236",
+"mine.s3.tub_end_door",
+"Entladeklappe der Lore",
+"tub end door"
+],
+[
+"M-273",
+"mine.s3.keps_housing_seat",
+"Auflage des Fallengehäuses",
+"keps housing seat"
+],
+[
+"M-280",
+"mine.s3.tub_door_hinge_pin",
+"Scharnierbolzen der Entladeklappe",
+"tub door hinge pin"
+],
+[
+"M-281",
+"mine.s3.tub_door_hinge_lug",
+"Scharnierauge der Entladeklappe",
+"tub door hinge lug"
+]
+]
+}

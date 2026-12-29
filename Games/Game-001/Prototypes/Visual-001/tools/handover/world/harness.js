@@ -4,6 +4,8 @@
 const fs = require('fs'), path = require('path');
 module.exports = function (outFile) {
   const web = path.join(__dirname, '..', '..', '..', '..', '..', 'Development', 'web'), rd = f => fs.readFileSync(path.join(web, f), 'utf8');
+  // in the review archive the published game is not included: the page built in the repository is kept as it is
+  if (!fs.existsSync(path.join(web, 'index.html')) && fs.existsSync(outFile)) { console.log('Development/web not here: ' + path.basename(outFile) + ' kept as delivered'); return; }
   const shim = `(function () { var mem = {}, st = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; }, clear: function () { mem = {}; }, key: function (i) { return Object.keys(mem)[i] || null; } };
   Object.defineProperty(st, 'length', { get: function () { return Object.keys(mem).length; } });
   Object.defineProperty(window, 'localStorage', { value: st, configurable: false }); Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: false }); Object.defineProperty(window, 'AndroidApp', { value: undefined, configurable: false, writable: false });

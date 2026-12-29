@@ -84,9 +84,9 @@
   "opaqueMinShare": 0.5
  },
  "counts": {
-  "files": 136,
+  "files": 146,
   "buildingFiles": 105,
-  "parts": 28
+  "parts": 38
  },
  "currentAssets": {
   "package": "S3 v2 (current-assets/S3-v2)",
@@ -3386,6 +3386,352 @@
     "light from the left and high as in ART_DIRECTION.md",
     "no ground shadow",
     "plate centre on the anchor within 2 px"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/bank_gate.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    64,
+    80
+   ],
+   "anchor": [
+    51,
+    52
+   ],
+   "sizeTiles": [
+    0.03,
+    0.62,
+    0.44
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric bank gate leaf, CLOSED (across the track, along +y), with its hinge eyes; hinge axis at the anchor, lower edge of the leaf 0.08 tiles above the anchor height",
+   "use": "the game turns it by 90 degrees about the vertical hinge axis (frames of the runtime pack)",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_bankgate.png",
+   "template": "templates/parts/bank_gate_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "hinge axis on the anchor within 2 px",
+    "no post painted in (the post belongs to the building layer)"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/brake_shoes.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    64,
+    64
+   ],
+   "anchor": [
+    32,
+    31
+   ],
+   "sizeTiles": [
+    0.34,
+    0.1,
+    0.3
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric pair of brake shoes on both sides of the brake disc, APPLIED; disc centre at the anchor; the disc is not painted",
+   "use": "the game slides the two shoes apart along x",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_brakeshoes.png",
+   "template": "templates/parts/brake_shoes_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "disc centre on the anchor within 2 px",
+    "the disc itself is not painted in"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/coupling.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    32,
+    48
+   ],
+   "anchor": [
+    16,
+    24
+   ],
+   "sizeTiles": [
+    0.14,
+    0.06,
+    0.14
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric shaft coupling between motor and gear casing, axis along y, centre at the anchor",
+   "use": "turns at motor speed (drawn as a strip of frames by the game)",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_coupling.png",
+   "template": "templates/parts/coupling_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "centre on the anchor within 1 px"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/tip_cylinder.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    48,
+    64
+   ],
+   "anchor": [
+    24,
+    46
+   ],
+   "sizeTiles": [
+    0.1,
+    0.1,
+    0.42
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric barrel of the tipping cylinder with its two hose ports, trunnion at the anchor, drawn at the angle of the level cradle; NO rod, NO hoses",
+   "use": "the game swings it about its trunnion",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_cylinder.png",
+   "template": "templates/parts/tip_cylinder_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "trunnion on the anchor within 2 px",
+    "no hose and no rod painted in"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/tip_cylinder_rod.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    48,
+    64
+   ],
+   "anchor": [
+    23,
+    16
+   ],
+   "sizeTiles": [
+    0.04,
+    0.04,
+    0.42
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric piston rod of the tipping cylinder with its eye; eye centre at the anchor",
+   "use": "the eye follows the cradle, the rod slides in the barrel",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_rod.png",
+   "template": "templates/parts/tip_cylinder_rod_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "eye centre on the anchor within 2 px"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/gate_rod.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    80,
+    48
+   ],
+   "anchor": [
+    15,
+    35
+   ],
+   "sizeTiles": [
+    0.1,
+    0.5,
+    0.06
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric tail of the slide plate with clevis and piston rod of the gate cylinder, along -y; plate centre at the anchor; the plate itself is gate_plate.png",
+   "use": "slides with the plate",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_gaterod.png",
+   "template": "templates/parts/gate_rod_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "no plate painted in"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/keps.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    96,
+    64
+   ],
+   "anchor": [
+    36,
+    36
+   ],
+   "sizeTiles": [
+    0.8,
+    0.1,
+    0.08
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric pair of keps bolts (the two bolts that carry the cage at the bank), ENGAGED, one on either side of the shaft; anchor = cage centre at bank level; housings are not painted",
+   "use": "the game slides the two bolts along x, towards each other",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_keps.png",
+   "template": "templates/parts/keps_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "no housing painted in (the housings belong to the building layer)"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/tub_ram.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    80,
+    64
+   ],
+   "anchor": [
+    58,
+    41
+   ],
+   "sizeTiles": [
+    0.75,
+    0.14,
+    0.16
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric tub ram, RETRACTED: first stage, rod, head with the pawl down; anchor = face of the head at rest; the barrel is not painted",
+   "use": "two stages slide along x; the pawl turns on the head",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_ram.png",
+   "template": "templates/parts/tub_ram_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "face of the head on the anchor within 2 px",
+    "no barrel painted in (it belongs to the building layer)"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/sheave_1.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    96,
+    112
+   ],
+   "anchor": [
+    48,
+    55
+   ],
+   "sizeTiles": [
+    0.9,
+    0.08,
+    0.9
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric head sheave of the cage rope in the plane of the tower (axis along y), 6 spokes, axle centre at the anchor; NO rope, NO bearing trestle",
+   "use": "isometric reference of the sheave as it stands in the headframe; the game turns wheel_face.png into this plane",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_sheave1.png",
+   "template": "templates/parts/sheave_1_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "axle centre on the anchor within 2 px",
+    "no rope painted in"
+   ],
+   "status": "missing"
+  },
+  {
+   "file": "parts/sheave_2.png",
+   "kind": "part",
+   "step": 1,
+   "canvas": [
+    96,
+    112
+   ],
+   "anchor": [
+    48,
+    55
+   ],
+   "sizeTiles": [
+    0.9,
+    0.08,
+    0.9
+   ],
+   "format": "PNG, 8-bit RGBA, straight alpha, sRGB",
+   "content": "isometric head sheave of the counterweight rope, as sheave_1.png, 0.5 tiles further along +y",
+   "use": "as sheave_1.png",
+   "note": null,
+   "madeBy": "Claude (3D base render) + ChatGPT (artistic refinement)",
+   "base3d": "3d/mine_s3/part_sheave2.png",
+   "template": "templates/parts/sheave_2_template.png",
+   "acceptance": [
+    "canvas and anchor exactly as listed",
+    "fits the blue box of its template within 3 px",
+    "transparent background, straight alpha, no fringe",
+    "light from the left and high as in ART_DIRECTION.md",
+    "no ground shadow",
+    "axle centre on the anchor within 2 px",
+    "no rope painted in"
    ],
    "status": "missing"
   },

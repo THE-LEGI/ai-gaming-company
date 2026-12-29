@@ -1,5 +1,5 @@
 {
- "version": "006.0",
+ "version": "006.2",
  "parts": {
   "cage": {
    "file": "part_cage.png",
@@ -222,7 +222,7 @@
    ],
    "motion": "tail of the plate, clevis and piston rod: slide with the plate",
    "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
-   "pixels_seen_at_rest": 49
+   "pixels_seen_at_rest": 45
   },
   "cylinder": {
    "file": "part_cylinder.png",
@@ -341,7 +341,7 @@
    ],
    "motion": "two bolts slide along x by keps.stroke, towards each other",
    "pose": "free-standing, as modelled: cage at the bank, tub in the cage, everything at rest",
-   "pixels_seen_at_rest": 43
+   "pixels_seen_at_rest": 40
   },
   "coupling": {
    "file": "part_coupling.png",

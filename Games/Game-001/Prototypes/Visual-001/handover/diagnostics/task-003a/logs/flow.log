@@ -1,0 +1,25 @@
+PASS stage 1, speed 3: an ingot sliding down the plate lies on it (deepest corner inside the plate, away from landing and knee)  [0.0002 tiles]
+PASS stage 1, speed 3: ingots outside the moulds never overlap each other  [0.0002 tiles]
+PASS stage 1, speed 3: production runs (cast, sold, nothing spilled)  [cast 43, sold 16, spilled 0]
+PASS stage 1, speed 3: ore on the conveyor, falling, in the charging hopper, in the boot and in the buckets does not overlap (limit 0.002)
+PASS stage 1, speed 3: no lump enters the sloping walls of the charging hopper, at rest or moving  [0.0e+0 tiles]
+PASS stage 3, speed 1: an ingot sliding down the plate lies on it (deepest corner inside the plate, away from landing and knee)  [0.0000 tiles]
+PASS stage 3, speed 1: ingots outside the moulds never overlap each other  [0.0002 tiles]
+PASS stage 3, speed 1: production runs (cast, sold, nothing spilled)  [cast 39, sold 16, spilled 0]
+PASS stage 3, speed 1: ore on the conveyor, falling, in the charging hopper, in the boot and in the buckets does not overlap (limit 0.002)
+PASS stage 3, speed 1: no lump enters the sloping walls of the charging hopper, at rest or moving  [0.0e+0 tiles]
+PASS stage 5, speed 2: an ingot sliding down the plate lies on it (deepest corner inside the plate, away from landing and knee)  [0.0002 tiles]
+PASS stage 5, speed 2: ingots outside the moulds never overlap each other  [0.0002 tiles]
+PASS stage 5, speed 2: production runs (cast, sold, nothing spilled)  [cast 39, sold 16, spilled 0]
+PASS stage 5, speed 2: ore on the conveyor, falling, in the charging hopper, in the boot and in the buckets does not overlap (limit 0.002)
+PASS stage 5, speed 2: no lump enters the sloping walls of the charging hopper, at rest or moving  [0.0e+0 tiles]
+PASS negative control: a charging hopper with springs only, without contacts, is caught  [lump in lump 0.0431, lump in wall 0.0562 tiles]
+PASS negative control: an ingot sliding level through the inclined plate is caught  [0.0496 tiles]
+PASS the slope of a sliding ingot changes no position, owner or count (300 s against the old behaviour)  [identical]
+PASS all stages: hatch on the roof, arch under the eaves, elevator head above the roof and its frame clear of the eaves, dormer and chimney on the slope  [s1 sill 0.053 arch 0.25 head +0.78 frame gap 0.29 | s2 sill 0.053 arch 0.25 head +0.72 frame gap 0.29 | s3 sill 0.053 arch 0.4 head +0.65 frame gap 0.29 | s4 sill 0.053 arch 0.7 head +0.59 frame gap 0.29 | s5 sill 0.053 arch 1 head +0.52 frame gap 0.29]
+PASS negative control: a hatch 0.06 off the roof is caught  [0.113]
+
+20 of 20 checks passed in 40 s.
+
+OPEN (confirmed, measured, not fixed; not counted as passed):
+  ingot corner inside the slide plate where it lands turning and at the knee to the table: 0.0294 tiles (may not exceed 0.031) - the collision proxy of an ingot in flight is its centre with half its thickness; the turning box is not tested corner by corner

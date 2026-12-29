@@ -1,5 +1,5 @@
 {
- "version": "006.0",
+ "version": "006.2",
  "units": "game tiles, 1 tile = 2 m; pixel = 512 + (x - y) * 60, 440 + (x + y) * 30 - z * 73.485",
  "layer_note": "layers = number of objects per layer (back / front of the fixed building, or the sprite of a movable part); the old single field layer is kept only where it is unambiguous",
  "pivots": {
@@ -203,7 +203,7 @@
  },
  "components": {
   "collar": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 5
    },
@@ -226,7 +226,7 @@
    "layer": "back"
   },
   "pit lining": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 5
    },
@@ -247,9 +247,9 @@
    "layer": "back"
   },
   "collar fence": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
-    "back": 14
+    "back": 13
    },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
@@ -263,14 +263,14 @@
     30.0,
     73.485
    ],
-   "objects": 14,
+   "objects": 13,
    "flags": [
     "gloss"
    ],
    "layer": "back"
   },
   "headframe leg": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3,
     "front": 1
@@ -292,7 +292,7 @@
    "layer": "several: see layers"
   },
   "leg footing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3,
     "front": 1
@@ -316,7 +316,7 @@
    "layer": "several: see layers"
   },
   "leg base plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3,
     "front": 1
@@ -338,7 +338,7 @@
    "layer": "several: see layers"
   },
   "anchor bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 20,
     "front": 4
@@ -362,7 +362,7 @@
    "layer": "several: see layers"
   },
   "leg cap plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3,
     "front": 1
@@ -384,7 +384,7 @@
    "layer": "several: see layers"
   },
   "leg splice plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3
    },
@@ -405,7 +405,7 @@
    "layer": "back"
   },
   "splice bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 24
    },
@@ -428,7 +428,7 @@
    "layer": "back"
   },
   "ring beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 10,
     "front": 9
@@ -450,7 +450,7 @@
    "layer": "several: see layers"
   },
   "gusset plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 20,
     "front": 8
@@ -472,7 +472,7 @@
    "layer": "several: see layers"
   },
   "bracing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 16,
     "front": 6
@@ -494,7 +494,7 @@
    "layer": "several: see layers"
   },
   "portal beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "front": 1
    },
@@ -515,7 +515,7 @@
    "layer": "front"
   },
   "backstay": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -536,7 +536,7 @@
    "layer": "back"
   },
   "backstay footing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -559,7 +559,7 @@
    "layer": "back"
   },
   "backstay base plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -580,7 +580,7 @@
    "layer": "back"
   },
   "backstay tie": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -601,7 +601,7 @@
    "layer": "back"
   },
   "deck": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 2
@@ -625,7 +625,7 @@
    "layer": "several: see layers"
   },
   "deck slot trimmer": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 2
@@ -647,7 +647,7 @@
    "layer": "several: see layers"
   },
   "deck grating": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 2
@@ -671,10 +671,10 @@
    "layer": "several: see layers"
   },
   "railing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 13,
-    "front": 12
+    "front": 11
    },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
@@ -688,12 +688,12 @@
     30.0,
     73.485
    ],
-   "objects": 25,
+   "objects": 24,
    "flags": [],
    "layer": "several: see layers"
   },
   "railing kick plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3
    },
@@ -714,7 +714,7 @@
    "layer": "back"
   },
   "sheave bearing girder": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3,
     "front": 3
@@ -736,7 +736,7 @@
    "layer": "several: see layers"
   },
   "sheave bearing block": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -758,7 +758,7 @@
    "layer": "several: see layers"
   },
   "sheave bearing cap": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -780,7 +780,7 @@
    "layer": "several: see layers"
   },
   "sheave axle (fixed; both wheels run loose on it)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -803,7 +803,7 @@
    "layer": "back"
   },
   "sheave 1 rim": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave1_far": 1,
     "sheave1_near": 1
@@ -827,7 +827,7 @@
    "layer": "several: see layers"
   },
   "sheave 1 hub": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave1_far": 1,
     "sheave1_near": 1
@@ -849,7 +849,7 @@
    "layer": "several: see layers"
   },
   "sheave 1 spoke": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave1_spokes": 6
    },
@@ -870,7 +870,7 @@
    "layer": "sheave1_spokes"
   },
   "sheave 1 mark (first spoke, at +x for angle 0)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave1_spokes": 1
    },
@@ -891,7 +891,7 @@
    "layer": "sheave1_spokes"
   },
   "sheave 2 rim": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave2_far": 1,
     "sheave2_near": 1
@@ -915,7 +915,7 @@
    "layer": "several: see layers"
   },
   "sheave 2 hub": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave2_far": 1,
     "sheave2_near": 1
@@ -937,7 +937,7 @@
    "layer": "several: see layers"
   },
   "sheave 2 spoke": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave2_spokes": 6
    },
@@ -958,7 +958,7 @@
    "layer": "sheave2_spokes"
   },
   "sheave 2 mark (first spoke, at +x for angle 0)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "sheave2_spokes": 1
    },
@@ -979,7 +979,7 @@
    "layer": "sheave2_spokes"
   },
   "lamp post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "front": 1,
     "back": 2
@@ -1001,7 +1001,7 @@
    "layer": "several: see layers"
   },
   "floodlight": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "front": 1,
     "back": 1
@@ -1025,7 +1025,7 @@
    "layer": "several: see layers"
   },
   "stair stringer": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 4
    },
@@ -1046,9 +1046,9 @@
    "layer": "back"
   },
   "stair handrail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
-    "back": 54
+    "back": 49
    },
    "material": "safety yellow",
    "parent": "mine_s3 building origin",
@@ -1062,12 +1062,12 @@
     30.0,
     73.485
    ],
-   "objects": 54,
+   "objects": 49,
    "flags": [],
    "layer": "back"
   },
   "stair tread": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 18
    },
@@ -1090,7 +1090,7 @@
    "layer": "back"
   },
   "stair footing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 7
    },
@@ -1113,7 +1113,7 @@
    "layer": "back"
   },
   "stair landing grating": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1136,7 +1136,7 @@
    "layer": "back"
   },
   "stair toe board": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 6
    },
@@ -1157,7 +1157,7 @@
    "layer": "back"
   },
   "stair column": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 4
    },
@@ -1178,7 +1178,7 @@
    "layer": "back"
   },
   "gangway grating": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1201,7 +1201,7 @@
    "layer": "back"
   },
   "gangway column": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1222,7 +1222,7 @@
    "layer": "back"
   },
   "gangway knee brace": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1243,7 +1243,7 @@
    "layer": "back"
   },
   "gangway column tie": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1264,7 +1264,7 @@
    "layer": "back"
   },
   "cage guide rail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1287,7 +1287,7 @@
    "layer": "back"
   },
   "guide bracket": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 6,
     "front": 2
@@ -1309,7 +1309,7 @@
    "layer": "several: see layers"
   },
   "counterweight guide rail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -1333,7 +1333,7 @@
    "layer": "several: see layers"
   },
   "bank bunton": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1354,7 +1354,7 @@
    "layer": "back"
   },
   "keps housing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 7
    },
@@ -1375,7 +1375,28 @@
    "layer": "back"
   },
   "keps actuator": {
-   "version": "006.0",
+   "version": "006.2",
+   "layers": {
+    "back": 2
+   },
+   "material": "cast iron",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "back"
+  },
+  "keps housing seat": {
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1396,7 +1417,7 @@
    "layer": "back"
   },
   "keps bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "keps_n": 1,
     "keps_p": 1
@@ -1420,7 +1441,7 @@
    "layer": "several: see layers"
   },
   "bank floor": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1443,7 +1464,7 @@
    "layer": "back"
   },
   "bank rail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1466,7 +1487,7 @@
    "layer": "back"
   },
   "bank beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -1488,7 +1509,7 @@
    "layer": "several: see layers"
   },
   "bank column": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1509,7 +1530,7 @@
    "layer": "back"
   },
   "footing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 6,
     "front": 2
@@ -1533,7 +1554,7 @@
    "layer": "several: see layers"
   },
   "bank railing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 6,
     "front": 4
@@ -1557,7 +1578,7 @@
    "layer": "several: see layers"
   },
   "bank toe board": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -1579,7 +1600,7 @@
    "layer": "several: see layers"
   },
   "bank cross beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1600,7 +1621,7 @@
    "layer": "back"
   },
   "bank knee brace": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1621,7 +1642,7 @@
    "layer": "back"
   },
   "bank trimmer": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1642,7 +1663,7 @@
    "layer": "back"
   },
   "bank tie to the tippler post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "front": 1
    },
@@ -1663,7 +1684,7 @@
    "layer": "front"
   },
   "bank gate hinge post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1684,7 +1705,7 @@
    "layer": "back"
   },
   "bank gate latch": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "front": 1
    },
@@ -1705,7 +1726,7 @@
    "layer": "front"
   },
   "bank gate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "bankgate": 11
    },
@@ -1726,7 +1747,7 @@
    "layer": "bankgate"
   },
   "tub ram barrel": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1747,7 +1768,7 @@
    "layer": "back"
   },
   "tub ram barrel flange": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1768,7 +1789,7 @@
    "layer": "back"
   },
   "tub ram saddle": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1789,7 +1810,7 @@
    "layer": "back"
   },
   "tub ram beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1810,7 +1831,7 @@
    "layer": "back"
   },
   "tub ram post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -1831,7 +1852,7 @@
    "layer": "back"
   },
   "tub ram knee brace": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -1852,7 +1873,7 @@
    "layer": "back"
   },
   "tub ram first stage tube": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_tube": 1
    },
@@ -1875,7 +1896,7 @@
    "layer": "ram_tube"
   },
   "tub ram second stage rod": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_rod": 1
    },
@@ -1898,7 +1919,7 @@
    "layer": "ram_rod"
   },
   "tub ram head": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_head": 1
    },
@@ -1919,7 +1940,7 @@
    "layer": "ram_head"
   },
   "tub ram buffer": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_head": 1
    },
@@ -1940,7 +1961,7 @@
    "layer": "ram_head"
   },
   "tub ram pawl pin": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_head": 1
    },
@@ -1961,7 +1982,7 @@
    "layer": "ram_head"
   },
   "tub ram pawl": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_pawl": 4
    },
@@ -1982,7 +2003,7 @@
    "layer": "ram_pawl"
   },
   "tub ram pawl finger": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "ram_pawl": 2
    },
@@ -2003,7 +2024,7 @@
    "layer": "ram_pawl"
   },
   "engine foundation": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2026,7 +2047,7 @@
    "layer": "back"
   },
   "engine house wall": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -2047,7 +2068,7 @@
    "layer": "back"
   },
   "engine house roof": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2069,8 +2090,92 @@
    ],
    "layer": "back"
   },
+  "engine house wall stud": {
+   "version": "006.2",
+   "layers": {
+    "back": 7
+   },
+   "material": "timber",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 7,
+   "flags": [],
+   "layer": "back"
+  },
+  "engine house wall post": {
+   "version": "006.2",
+   "layers": {
+    "back": 1
+   },
+   "material": "timber",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "engine house wall plate": {
+   "version": "006.2",
+   "layers": {
+    "back": 1
+   },
+   "material": "timber",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "lamp bracket (engine house)": {
+   "version": "006.2",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
   "engine house window": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2093,7 +2198,7 @@
    "layer": "back"
   },
   "lamp glass (engine house)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2116,7 +2221,7 @@
    "layer": "back"
   },
   "winding motor": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2137,7 +2242,7 @@
    "layer": "back"
   },
   "winding motor fan cowl": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2158,7 +2263,7 @@
    "layer": "back"
   },
   "motor cooling fin": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 4
    },
@@ -2179,7 +2284,7 @@
    "layer": "back"
   },
   "motor base": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2200,7 +2305,7 @@
    "layer": "back"
   },
   "motor terminal box": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2221,7 +2326,7 @@
    "layer": "back"
   },
   "cable gland": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2242,7 +2347,7 @@
    "layer": "back"
   },
   "power conduit": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 5
    },
@@ -2263,7 +2368,7 @@
    "layer": "back"
   },
   "switch cabinet (motor starter)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2284,7 +2389,7 @@
    "layer": "back"
   },
   "power feed mast": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2305,7 +2410,7 @@
    "layer": "back"
   },
   "power feed crossarm": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2326,7 +2431,7 @@
    "layer": "back"
   },
   "insulator": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3
    },
@@ -2347,7 +2452,7 @@
    "layer": "back"
   },
   "wall cable gland": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2368,7 +2473,7 @@
    "layer": "back"
   },
   "cable tray": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3
    },
@@ -2389,7 +2494,7 @@
    "layer": "back"
   },
   "coupling hub": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 2
    },
@@ -2410,7 +2515,7 @@
    "layer": "coupling"
   },
   "coupling buffer element": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2431,7 +2536,7 @@
    "layer": "coupling"
   },
   "coupling lug mark": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2452,7 +2557,7 @@
    "layer": "coupling"
   },
   "coupling lug 1": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2473,7 +2578,7 @@
    "layer": "coupling"
   },
   "coupling lug 2": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2494,7 +2599,7 @@
    "layer": "coupling"
   },
   "coupling lug 3": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2515,7 +2620,7 @@
    "layer": "coupling"
   },
   "coupling lug 4": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2536,7 +2641,7 @@
    "layer": "coupling"
   },
   "coupling lug 5": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "coupling": 1
    },
@@ -2557,7 +2662,7 @@
    "layer": "coupling"
   },
   "gear casing input bearing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2578,7 +2683,7 @@
    "layer": "back"
   },
   "gear casing (two stages, 12 : 1)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2599,7 +2704,7 @@
    "layer": "back"
   },
   "gear casing base": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2620,7 +2725,7 @@
    "layer": "back"
   },
   "gear casing flange (split line)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2641,7 +2746,7 @@
    "layer": "back"
   },
   "gear casing bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 6
    },
@@ -2664,7 +2769,7 @@
    "layer": "back"
   },
   "gear bearing cap": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2685,7 +2790,7 @@
    "layer": "back"
   },
   "gear casing sight frame": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 5
    },
@@ -2706,7 +2811,7 @@
    "layer": "back"
   },
   "sight glass pane (the game draws the passing teeth here)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2727,7 +2832,7 @@
    "layer": "back"
   },
   "gear casing breather": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2748,7 +2853,7 @@
    "layer": "back"
   },
   "drum shaft collar": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_f0": 1
    },
@@ -2769,7 +2874,7 @@
    "layer": "drum_f0"
   },
   "winding drum flange": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_f0": 1,
     "drum_f1": 1,
@@ -2792,7 +2897,7 @@
    "layer": "several: see layers"
   },
   "winding drum barrel": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_b1": 1,
     "drum_b2": 1
@@ -2814,7 +2919,7 @@
    "layer": "several: see layers"
   },
   "drum flange mark (first rib, at +x for angle 0)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_face0": 1,
     "drum_face1": 1,
@@ -2837,7 +2942,7 @@
    "layer": "several: see layers"
   },
   "drum lightening hole": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_face0": 6,
     "drum_face1": 6,
@@ -2860,7 +2965,7 @@
    "layer": "several: see layers"
   },
   "drum flange rib": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_face0": 5,
     "drum_face1": 5,
@@ -2883,7 +2988,7 @@
    "layer": "several: see layers"
   },
   "drum flange bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "drum_face0": 12,
     "drum_face1": 12,
@@ -2908,7 +3013,7 @@
    "layer": "several: see layers"
   },
   "drum bearing pedestal": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2929,7 +3034,7 @@
    "layer": "back"
   },
   "drum bearing cap": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -2950,7 +3055,7 @@
    "layer": "back"
   },
   "drum bearing bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -2973,7 +3078,7 @@
    "layer": "back"
   },
   "drum shaft": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "brake_disc": 2
    },
@@ -2996,7 +3101,7 @@
    "layer": "brake_disc"
   },
   "brake disc": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "brake_disc": 1
    },
@@ -3019,7 +3124,7 @@
    "layer": "brake_disc"
   },
   "brake disc hub": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "brake_disc": 1
    },
@@ -3040,7 +3145,7 @@
    "layer": "brake_disc"
   },
   "brake disc slot": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "brake_face": 8
    },
@@ -3061,7 +3166,7 @@
    "layer": "brake_face"
   },
   "brake disc mark (at 22.5 deg for angle 0)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "brake_face": 1
    },
@@ -3082,7 +3187,7 @@
    "layer": "brake_face"
   },
   "brake disc hub bolt": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "brake_face": 6
    },
@@ -3105,7 +3210,7 @@
    "layer": "brake_face"
   },
   "brake shoe": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "shoe_n": 1,
     "shoe_p": 1
@@ -3127,7 +3232,7 @@
    "layer": "several: see layers"
   },
   "brake stand shelf": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -3148,7 +3253,7 @@
    "layer": "back"
   },
   "brake stand": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -3169,7 +3274,7 @@
    "layer": "back"
   },
   "brake spring pot": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3190,7 +3295,7 @@
    "layer": "back"
   },
   "tippler pivot post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -3212,7 +3317,7 @@
    "layer": "several: see layers"
   },
   "tippler pivot bearing cap": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -3234,7 +3339,7 @@
    "layer": "several: see layers"
   },
   "tippler pivot shaft (stub; the cradle turns on the two stubs)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -3258,7 +3363,7 @@
    "layer": "several: see layers"
   },
   "tippler cradle side beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 2
    },
@@ -3279,7 +3384,7 @@
    "layer": "cradle"
   },
   "tippler cradle pivot boss": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 2
    },
@@ -3300,7 +3405,7 @@
    "layer": "cradle"
   },
   "tippler cradle rail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 2
    },
@@ -3323,7 +3428,7 @@
    "layer": "cradle"
   },
   "tippler cradle wheel stop": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 2
    },
@@ -3344,7 +3449,7 @@
    "layer": "cradle"
   },
   "tippler cradle sleeper": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 3
    },
@@ -3365,7 +3470,7 @@
    "layer": "cradle"
   },
   "tippler cradle end beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 1
    },
@@ -3386,7 +3491,7 @@
    "layer": "cradle"
   },
   "tippler cradle eye beam": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 1
    },
@@ -3407,7 +3512,7 @@
    "layer": "cradle"
   },
   "tippler cradle eye lug": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 2
    },
@@ -3428,7 +3533,7 @@
    "layer": "cradle"
   },
   "tippler cradle eye pin": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cradle": 1
    },
@@ -3451,7 +3556,7 @@
    "layer": "cradle"
   },
   "tippler chute": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 1
@@ -3473,7 +3578,7 @@
    "layer": "several: see layers"
   },
   "chute strut": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -3494,7 +3599,7 @@
    "layer": "back"
   },
   "loading spoon": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 1
@@ -3516,7 +3621,7 @@
    "layer": "several: see layers"
   },
   "loading spoon back plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3536,8 +3641,30 @@
    "flags": [],
    "layer": "back"
   },
+  "loading spoon hanger": {
+   "version": "006.2",
+   "layers": {
+    "back": 1,
+    "front": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
+  },
   "cylinder stand": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 2
@@ -3559,7 +3686,7 @@
    "layer": "several: see layers"
   },
   "cylinder stand boss": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1,
     "front": 1
@@ -3581,7 +3708,7 @@
    "layer": "several: see layers"
   },
   "cylinder stand tie": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 4
    },
@@ -3602,7 +3729,7 @@
    "layer": "back"
   },
   "cylinder stand footing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3625,7 +3752,7 @@
    "layer": "back"
   },
   "tipping cylinder barrel": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cyl_barrel": 2
    },
@@ -3646,7 +3773,7 @@
    "layer": "cyl_barrel"
   },
   "tipping cylinder gland": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cyl_barrel": 1
    },
@@ -3667,7 +3794,7 @@
    "layer": "cyl_barrel"
   },
   "tipping cylinder trunnion pin": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cyl_barrel": 2
    },
@@ -3690,7 +3817,7 @@
    "layer": "cyl_barrel"
   },
   "tipping cylinder port": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cyl_barrel": 2
    },
@@ -3711,7 +3838,7 @@
    "layer": "cyl_barrel"
   },
   "tipping cylinder rod": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cyl_rod": 1
    },
@@ -3734,7 +3861,7 @@
    "layer": "cyl_rod"
   },
   "tipping cylinder rod eye": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cyl_rod": 1
    },
@@ -3755,7 +3882,7 @@
    "layer": "cyl_rod"
   },
   "hydraulic manifold": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3776,7 +3903,7 @@
    "layer": "back"
   },
   "hydraulic manifold bracket": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3797,7 +3924,7 @@
    "layer": "back"
   },
   "hydraulic fitting": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -3818,7 +3945,7 @@
    "layer": "back"
   },
   "hydraulic tank": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3839,7 +3966,7 @@
    "layer": "back"
   },
   "hydraulic pump motor": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3860,7 +3987,7 @@
    "layer": "back"
   },
   "hydraulic pump": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -3881,7 +4008,7 @@
    "layer": "back"
   },
   "hydraulic pipe": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 8
    },
@@ -3904,7 +4031,7 @@
    "layer": "back"
   },
   "ore hopper": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 2
@@ -3925,8 +4052,29 @@
    "flags": [],
    "layer": "several: see layers"
   },
+  "hopper guide plate": {
+   "version": "006.2",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
   "hopper column": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 3,
     "front": 1
@@ -3948,7 +4096,7 @@
    "layer": "several: see layers"
   },
   "hopper support ring": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 2
@@ -3970,7 +4118,7 @@
    "layer": "several: see layers"
   },
   "hopper rim": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2,
     "front": 2
@@ -3992,7 +4140,7 @@
    "layer": "several: see layers"
   },
   "gate plate": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "gate_plate": 1
    },
@@ -4015,7 +4163,7 @@
    "layer": "gate_plate"
   },
   "gate plate tail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "gate_rod": 1
    },
@@ -4038,7 +4186,7 @@
    "layer": "gate_rod"
   },
   "gate plate clevis": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "gate_rod": 1
    },
@@ -4059,7 +4207,7 @@
    "layer": "gate_rod"
   },
   "gate cylinder rod": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "gate_rod": 1
    },
@@ -4082,7 +4230,7 @@
    "layer": "gate_rod"
   },
   "gate cylinder": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 2
    },
@@ -4103,7 +4251,7 @@
    "layer": "back"
   },
   "gate guide": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 5
    },
@@ -4124,7 +4272,28 @@
    "layer": "back"
   },
   "gate guide beam": {
-   "version": "006.0",
+   "version": "006.2",
+   "layers": {
+    "back": 1
+   },
+   "material": "blue steel",
+   "parent": "mine_s3 building origin",
+   "origin_px": [
+    512,
+    440
+   ],
+   "origin_is": "plot corner (0, 0, 0)",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [],
+   "layer": "back"
+  },
+  "loading spoon bearer": {
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -4145,7 +4314,7 @@
    "layer": "back"
   },
   "gate cylinder post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -4166,7 +4335,7 @@
    "layer": "back"
   },
   "gate cylinder saddle": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -4187,7 +4356,7 @@
    "layer": "back"
   },
   "lamp bracket": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -4208,7 +4377,7 @@
    "layer": "back"
   },
   "lamp glass (tippler)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "back": 1
    },
@@ -4231,7 +4400,7 @@
    "layer": "back"
   },
   "cage floor": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 4
    },
@@ -4252,7 +4421,7 @@
    "layer": "cage_back"
   },
   "cage keps chair": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 2
    },
@@ -4273,7 +4442,7 @@
    "layer": "cage_back"
   },
   "cage rail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 2
    },
@@ -4296,7 +4465,7 @@
    "layer": "cage_back"
   },
   "cage sill": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 1,
     "cage_front": 1
@@ -4318,7 +4487,7 @@
    "layer": "several: see layers"
   },
   "cage post": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 2,
     "cage_front": 2
@@ -4340,7 +4509,7 @@
    "layer": "several: see layers"
   },
   "cage side rail": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 1,
     "cage_front": 1
@@ -4362,7 +4531,7 @@
    "layer": "several: see layers"
   },
   "cage roof frame": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_front": 4
    },
@@ -4383,7 +4552,7 @@
    "layer": "cage_front"
   },
   "cage guide shoe": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 2,
     "cage_front": 2
@@ -4405,7 +4574,7 @@
    "layer": "several: see layers"
   },
   "cage safety catch housing": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 1,
     "cage_front": 1
@@ -4427,7 +4596,7 @@
    "layer": "several: see layers"
   },
   "cage brace": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_back": 1
    },
@@ -4448,7 +4617,7 @@
    "layer": "cage_back"
   },
   "cage roof": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_front": 1
    },
@@ -4469,7 +4638,7 @@
    "layer": "cage_front"
   },
   "cage drawbar": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_front": 3
    },
@@ -4490,7 +4659,7 @@
    "layer": "cage_front"
   },
   "cage drawbar (rope socket)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "cage_front": 1
    },
@@ -4511,7 +4680,7 @@
    "layer": "cage_front"
   },
   "counterweight frame": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "counter": 6
    },
@@ -4532,7 +4701,7 @@
    "layer": "counter"
   },
   "counterweight slab": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "counter": 6
    },
@@ -4553,7 +4722,7 @@
    "layer": "counter"
   },
   "counterweight rope socket": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "counter": 2
    },
@@ -4574,7 +4743,7 @@
    "layer": "counter"
   },
   "counterweight guide shoe": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "counter": 6
    },
@@ -4595,7 +4764,7 @@
    "layer": "counter"
   },
   "tub floor": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 1
    },
@@ -4616,7 +4785,7 @@
    "layer": "tub_back"
   },
   "tub body": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 2,
     "tub_front": 1
@@ -4638,7 +4807,7 @@
    "layer": "several: see layers"
   },
   "tub coupling pin (the ram pawl hooks behind it)": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 1
    },
@@ -4661,7 +4830,7 @@
    "layer": "tub_back"
   },
   "tub coupling lug": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 2
    },
@@ -4682,7 +4851,7 @@
    "layer": "tub_back"
   },
   "tub sole bar": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 2
    },
@@ -4703,7 +4872,7 @@
    "layer": "tub_back"
   },
   "tub wheel": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 4
    },
@@ -4726,7 +4895,7 @@
    "layer": "tub_back"
   },
   "tub wheel arch": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_back": 4
    },
@@ -4747,7 +4916,7 @@
    "layer": "tub_back"
   },
   "tub end door": {
-   "version": "006.0",
+   "version": "006.2",
    "layers": {
     "tub_door": 1
    },
@@ -4766,6 +4935,51 @@
    "objects": 1,
    "flags": [],
    "layer": "tub_door"
+  },
+  "tub door hinge pin": {
+   "version": "006.2",
+   "layers": {
+    "tub_front": 1
+   },
+   "material": "bare steel",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 1,
+   "flags": [
+    "gloss"
+   ],
+   "layer": "tub_front"
+  },
+  "tub door hinge lug": {
+   "version": "006.2",
+   "layers": {
+    "tub_back": 1,
+    "tub_front": 1
+   },
+   "material": "cast iron",
+   "parent": "tub",
+   "origin_px": [
+    513.8,
+    419.931
+   ],
+   "origin_is": "tub_anchor",
+   "scale_px_per_tile": [
+    60.0,
+    30.0,
+    73.485
+   ],
+   "objects": 2,
+   "flags": [],
+   "layer": "several: see layers"
   }
  }
 }

@@ -15,11 +15,13 @@ const line = e => mm(e[1].min).padStart(6) + '  ' + e[0].padEnd(64) + ' t=' + e[
 
 // ---------------------------------------------------------------- A1 clearances, every stage and speed
 log.push('MINIMUM SIGNED CLEARANCES (' + U + '; negative = penetration)', '');
-for (const [k, sp] of [].concat.apply([], [0, 1, 2, 3, 4].map(k => [0, 1, 2, 3].map(sp => [k, sp])))) {       // TASK-002a: stages 1 / 3 / 5 x speed settings 0 - 3; TASK-003: stages 2 and 4 added (the reviewer's extended matrix), all five stages x four speeds
-  const S = Sim.create({ stages: [k, k, k], speed: sp }), acc = {}, W = scanRun(S, 560, acc, 150);
+const CASES = [].concat.apply([], [0, 1, 2, 3, 4].map(k => [0, 1, 2, 3].map(sp => [k, sp])));
+const scans = require('./lib/par.js').map(__filename, 'clearances', CASES, ([k, sp]) => { const S = Sim.create({ stages: [k, k, k], speed: sp }), acc = {}, W = scanRun(S, 560, acc, 150); return { acc, sold: S.sold, count: W.count }; });       // in several processes
+for (const [ci, [k, sp]] of CASES.entries()) {       // TASK-002a: stages 1 / 3 / 5 x speed settings 0 - 3; TASK-003: stages 2 and 4 added (the reviewer's extended matrix), all five stages x four speeds
+  const { acc, sold, count } = scans[ci];
   const free = worst(acc, ['free']), beside = worst(acc, ['beside own load']), sup = worst(acc, ['support']), toe = worst(acc, ['toe over support']);
-  ok(`clearances, stage ${k + 1}, speed ${sp}: free parts keep at least ${mm(FREE_MIN)}`, free[0][1].min >= FREE_MIN && beside[0][1].min >= BESIDE_MIN && sup[0][1].min >= -0.001 && toe[0][1].min >= 0 && S.sold >= 8 && !Object.keys(W.count).length,
-    `smallest free ${mm(free[0][1].min)} (${free[0][0]}), jaw beside own stack ${mm(beside[0][1].min)}, support ${mm(sup[0][1].min)}, toe over support ${mm(toe[0][1].min)}, sold ${S.sold}, monitors ${JSON.stringify(W.count)}`);
+  ok(`clearances, stage ${k + 1}, speed ${sp}: free parts keep at least ${mm(FREE_MIN)}`, free[0][1].min >= FREE_MIN && beside[0][1].min >= BESIDE_MIN && sup[0][1].min >= -0.001 && toe[0][1].min >= 0 && sold >= 8 && !Object.keys(count).length,
+    `smallest free ${mm(free[0][1].min)} (${free[0][0]}), jaw beside own stack ${mm(beside[0][1].min)}, support ${mm(sup[0][1].min)}, toe over support ${mm(toe[0][1].min)}, sold ${sold}, monitors ${JSON.stringify(count)}`);
   log.push(`stage ${k + 1}, speed ${sp} — ten smallest free clearances`); free.slice(0, 10).forEach(e => log.push(line(e))); log.push('  intended contacts and near parts:'); beside.slice(0, 2).concat(sup.slice(0, 3), toe.slice(0, 2), worst(acc, ['grip']).slice(0, 2), worst(acc, ['hinge or latch']).slice(0, 2)).forEach(e => log.push(line(e))); log.push(''); }
 // the same measurement on the geometry of the previous build (005 / 001a)
 { const S = SimOld.create({ stages: [2, 2, 2], speed: 1 }), acc = {}; for (let i = 0; i < 440 * HZ; i++) { S.step(); if (S.t > 200 && i % 2 === 0) LB.scan(S, acc); } const neg = worst(acc, ['free']).filter(e => e[1].min < 0);

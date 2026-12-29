@@ -52,7 +52,7 @@
     if (name === 'furnace') lights.push({ kind: 'fire', x: P.archCenter[0] * f, y: P.archCenter[1] * f, pts: P.fireClip.map(q => [q[0] * f, q[1] * f]) });
     const one = file => ({ canvas: scaled(file, s), ax: 512 * f, ay: 300 * f, lights: [], s: s });
     const rec = { art: true, off: art.OFF[name], dyn: Object.assign({}, proc(name, art.STAGE, s).dyn) };
-    if (name === 'depot') { rec.back = one('depot_s3_back'); rec.front = one('depot_s3_front'); rec.dyn.area = [0.9, 2.9, 4.5, 4.7]; }
+    if (name === 'depot') { rec.back = one('depot_s3_back'); rec.front = one('depot_s3_front'); rec.dyn.area = [0.9, 2.9, 4.5, 4.7]; rec.dyn.foot = [0.9, 1.3, 4.7, 4.7]; }   // foot: the open side and the right wall are read from the picture (doorGround, floor); the far edge is an estimate
     else rec.front = one(name + '_s3');
     rec.front.lights = lights;
     return (cache[key] = rec);

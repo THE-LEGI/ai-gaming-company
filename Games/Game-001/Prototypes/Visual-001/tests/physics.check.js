@@ -10,20 +10,21 @@ function run(opt, seconds, hook) { const S = Sim.create(opt), W = Mon.monitor(S)
 const ok = (name, cond, detail) => { rows.push([name, cond ? 'pass' : 'FAIL', detail || '']); if (!cond) console.log('FAIL', name, detail || ''); };
 const clean = W => Object.keys(W.count).length === 0, why = W => JSON.stringify(W.count) + ' ' + (W.fails[0] ? W.fails[0].detail : '');
 const SPEED = ['slow', 'normal', 'fast', 'extreme'];
+const blocks = [], block = f => blocks.push(f);       // every block runs simulations of its own
 
 // 1. normal operation: every stage and every speed
-for (const k of [0, 2, 4]) for (let sp = 0; sp < 4; sp++) { const { S, W } = run({ stages: [k, k, k], speed: sp }, 480); merge(W.max); ok(`normal operation, stage ${k + 1}, ${SPEED[sp]}`, clean(W) && S.cast > 10 && S.sold >= 8, `cast ${S.cast}, sold ${S.sold}, spilled ${S.spilled}; ${why(W)}`); }
+for (const k of [0, 2, 4]) for (let sp = 0; sp < 4; sp++) block(() => { const { S, W } = run({ stages: [k, k, k], speed: sp }, 480); merge(W.max); ok(`normal operation, stage ${k + 1}, ${SPEED[sp]}`, clean(W) && S.cast > 10 && S.sold >= 8, `cast ${S.cast}, sold ${S.sold}, spilled ${S.spilled}; ${why(W)}`); });
 // 2. mixed building stages
-for (const st of [[0, 4, 2], [4, 1, 3], [2, 0, 4]]) { const { S, W } = run({ stages: st, speed: 1 }, 420); merge(W.max); ok(`mixed stages ${st.map(v => v + 1).join('/')}`, clean(W) && S.cast > 10, `cast ${S.cast}; ${why(W)}`); }
+for (const st of [[0, 4, 2], [4, 1, 3], [2, 0, 4]]) block(() => { const { S, W } = run({ stages: st, speed: 1 }, 420); merge(W.max); ok(`mixed stages ${st.map(v => v + 1).join('/')}`, clean(W) && S.cast > 10, `cast ${S.cast}; ${why(W)}`); });
 // 3. full storage: no trucks, everything upstream must stop with its load in place; then release
-{ const S = Sim.create({ speed: 3, trucks: false }), W = Mon.monitor(S); let t = 0; while (S.stock() < 64 && t < 3600 * HZ) { S.step(); W.check(); t++; }
+block(() => { const S = Sim.create({ speed: 3, trucks: false }), W = Mon.monitor(S); let t = 0; while (S.stock() < 64 && t < 3600 * HZ) { S.step(); W.check(); t++; }
   for (let i = 0; i < 240 * HZ; i++) { S.step(); W.check(); } const c1 = S.created, k1 = S.cast; for (let i = 0; i < 120 * HZ; i++) { S.step(); W.check(); }
   ok('full storage: stock stops at 64 and production stops upstream', clean(W) && S.stock() === 64 && S.created === c1 && S.cast === k1 && S.mine.ph === 'wait', `stock ${S.stock()}, table ${S.items.filter(i => i.owner === 'table').length}, mine ${S.mine.ph}, after ${(t / HZ / 60).toFixed(1)} min; ${why(W)}`);
-  S.opt.trucks = true; for (let i = 0; i < 300 * HZ; i++) { S.step(); W.check(); } merge(W.max); ok('full storage: restart when trucks return', clean(W) && S.sold >= 16 && S.cast > k1, `sold ${S.sold}, cast ${S.cast - k1} more; ${why(W)}`); }
+  S.opt.trucks = true; for (let i = 0; i < 300 * HZ; i++) { S.step(); W.check(); } merge(W.max); ok('full storage: restart when trucks return', clean(W) && S.sold >= 16 && S.cast > k1, `sold ${S.sold}, cast ${S.cast - k1} more; ${why(W)}`); });
 // 4. empty production: the mine delivers nothing; the chain runs dry and stands still; then ore returns
-{ const { S, W } = run({ speed: 1 }, 200); S.opt.ore = false; for (let i = 0; i < 400 * HZ; i++) { S.step(); W.check(); } const ore = S.items.filter(i => i.kind === 'ore').length, onChain = S.cast_.ing.filter(Boolean).length, k1 = S.cast;
+block(() => { const { S, W } = run({ speed: 1 }, 200); S.opt.ore = false; for (let i = 0; i < 400 * HZ; i++) { S.step(); W.check(); } const ore = S.items.filter(i => i.kind === 'ore').length, onChain = S.cast_.ing.filter(Boolean).length, k1 = S.cast;
   ok('empty production: chain runs dry without loss', clean(W) && ore === 0 && onChain === 0 && S.fur.solid + S.fur.melt < S.D.fur.perIngot && S.fur.stopper === 0, `ore items ${ore}, ingots on the mould chain ${onChain}, left in the furnace ${(S.fur.solid + S.fur.melt).toFixed(2)}; ${why(W)}`);
-  S.opt.ore = true; for (let i = 0; i < 200 * HZ; i++) { S.step(); W.check(); } merge(W.max); ok('empty production: restart when ore returns', clean(W) && S.cast > k1, `cast ${S.cast - k1} more; ${why(W)}`); }
+  S.opt.ore = true; for (let i = 0; i < 200 * HZ; i++) { S.step(); W.check(); } merge(W.max); ok('empty production: restart when ore returns', clean(W) && S.cast > k1, `cast ${S.cast - k1} more; ${why(W)}`); });
 // 5. sudden shutdown and restart in every major operating state
 const moving = S => [S.mine.zV, S.mine.tubXV, S.mine.tiltV, S.belt.v, S.elev.v, S.cast_.sV, S.table.v, S.crane.xV, S.crane.yV, S.crane.LV, S.truck.xV].map(v => Math.abs(v || 0)).reduce((a, b) => Math.max(a, b), 0);
 const STATES = [];
@@ -34,31 +35,37 @@ STATES.push(['discharge gate open', S => S.mine.gate > 0.5], ['ore on the loadin
 for (const kind of ['store', 'load']) for (const ph of ['toSrc', 'settleSrc', 'lowerSrc', 'grip', 'tension', 'lift', 'toDst', 'settleDst', 'lowerDst', 'transfer', 'open', 'retract']) STATES.push([`crane ${ph} (${kind})`, S => S.crane.ph === ph && S.crane.job && S.crane.job.kind === kind]);
 STATES.push(['truck arriving', S => S.truck.state === 'in' && S.truck.xV > 1], ['truck leaving', S => S.truck.state === 'out' && S.truck.xV > 0.5]);
 let shut = 0, shutFail = [];
-for (const [name, pred] of STATES) {
+const firstState = blocks.length;
+for (const [name, pred] of STATES) block(() => {
   const S = Sim.create({ speed: 1, seed: 777 }), W = Mon.monitor(S); let i = 0, found = false; const warm = /load|truck/.test(name) ? 200 : 60;
   for (; i < 1500 * HZ; i++) { S.step(); W.check(); if (i > warm * HZ && pred(S)) { found = true; break; } }
-  if (!found) { shutFail.push(name + ': state never reached'); continue; }
+  if (!found) { return name + ': state never reached'; }
   S.opt.stop = true; for (let j = 0; j < 8 * HZ; j++) { S.step(); W.check(); } const still = moving(S), k1 = S.cast, c1 = S.created;
   for (let j = 0; j < 20 * HZ; j++) { S.step(); W.check(); } const frozen = S.created === c1;
   S.opt.stop = false; for (let j = 0; j < 260 * HZ; j++) { S.step(); W.check(); } merge(W.max);
-  if (clean(W) && still < 1e-6 && frozen && S.cast > k1 + 5) shut++; else shutFail.push(`${name}: still moving ${still.toExponential(1)}, cast after restart ${S.cast - k1}; ${why(W)}`);
-}
-ok(`sudden shutdown and restart in ${STATES.length} operating states`, shut === STATES.length, `${shut} of ${STATES.length} passed. ${shutFail.join(' | ')}`);
+  if (clean(W) && still < 1e-6 && frozen && S.cast > k1 + 5) return ''; else return (`${name}: still moving ${still.toExponential(1)}, cast after restart ${S.cast - k1}; ${why(W)}`);
+});
+
 // 6. variable rendering frame rates and return from the background: the result must not depend on the frame pattern
-{ const digest = S => [S.n, S.created, S.cast, S.sold, S.items.length, S.items.reduce((a, i) => a + i.p[0] + i.p[1] * 3 + i.p[2] * 7, 0), S.crane.x, S.mine.z].join(',');
+block(() => { const digest = S => [S.n, S.created, S.cast, S.sold, S.items.length, S.items.reduce((a, i) => a + i.p[0] + i.p[1] * 3 + i.p[2] * 7, 0), S.crane.x, S.mine.z].join(',');
   const ref = Sim.create({ speed: 1 }); const N = 150 * HZ; for (let i = 0; i < N; i++) ref.step(); const want = digest(ref); let seed = 5; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, res = [];
   for (const [name, f] of [['30 per second', () => 1 / 30], ['60 per second', () => 1 / 60], ['144 per second', () => 1 / 144], ['irregular 4 to 70 ms', () => 0.004 + 0.066 * rnd()], ['with pauses of 5 s (background)', () => rnd() < 0.01 ? 5 : 1 / 60]]) {
     const S = Sim.create({ speed: 1 }), W = Mon.monitor(S); let most = 0; while (S.n < N) { const before = S.n; S.advance(f()); most = Math.max(most, S.n - before); for (let k = before; k < S.n; k++) { /* monitors run per step below */ } if (S.n > N) break; }
     const T = Sim.create({ speed: 1 }), V = Mon.monitor(T); let acc = 0; seed = 5; while (T.n < N) { acc += Math.min(f(), 0.1); while (acc >= T.DT && T.n < N) { T.step(); V.check(); acc -= T.DT; } }
     res.push(`${name}: ${digest(T) === want ? 'identical' : 'DIFFERENT'}, at most ${most} steps per frame, monitors ${clean(V) ? 'clean' : why(V)}`); if (digest(T) !== want || !clean(V) || most > 40) res.fail = true; }
-  ok('variable frame rates and background pauses give the identical result', !res.fail, res.join('; ')); }
+  ok('variable frame rates and background pauses give the identical result', !res.fail, res.join('; ')); });
 // 7. deliberately introduced faults: each must be reported by the matching monitor
 const FAULTS = [['noHood', {}, 'receiving volume', 'deflector hood removed at the belt head'], ['craneZ', {}, 'contact before pickup', 'crane aims 0.02 tiles above the ingot'], ['teleportAt', 9000, 'position continuity', 'one item moved 0.3 tiles in one step'],
   ['noCoolCrane', {}, 'temperature continuity', 'cooling switched off while the crane carries'], ['ropeSlip', {}, 'rope continuity', 'sheave turns 3 % too slowly'], ['rollerSlip', {}, 'wheel and belt synchronisation', 'table rollers turn 10 % too slowly'],
   ['earlyRelease', {}, 'support before release', 'crane lets go 0.03 tiles above the support'], ['stackOffset', {}, 'stack stability', 'ingots set down 0.09 tiles beside the stack'],
   ['drawSign', {}, 'visible rotation', 'sheave 1 drawn turning the wrong way (wrong sign of the drawn angle)'], ['bridgeR', {}, 'visible rotation', 'crane bridge wheel angle computed with radius 0.045 but drawn with 0.07'],
   ['noRestraint', {}, 'loading sequence', 'carrier leaves without closing the load restraint'], ['hotLoad', {}, 'loading sequence', 'stacks loaded without waiting for the cooling limit']];
-for (const [f, v, check, text] of FAULTS) { const { W } = run({ speed: 1, faults: { [f]: v === undefined ? true : (typeof v === 'number' ? v : true) } }, /Restraint|hotLoad/.test(f) ? 520 : 300); ok(`fault detected: ${text}`, W.count[check] > 0, `monitor "${check}" reported ${W.count[check] || 0} times; first: ${(W.fails.find(x => x.check === check) || {}).detail || '-'}`); }
+for (const [f, v, check, text] of FAULTS) block(() => { const { W } = run({ speed: 1, faults: { [f]: v === undefined ? true : (typeof v === 'number' ? v : true) } }, /Restraint|hotLoad/.test(f) ? 520 : 300); ok(`fault detected: ${text}`, W.count[check] > 0, `monitor "${check}" reported ${W.count[check] || 0} times; first: ${(W.fails.find(x => x.check === check) || {}).detail || '-'}`); });
+// all of the above in several processes (tests/lib/par.js), collected in the order in which it is written here
+{ const got = require('./lib/par.js').map(__filename, 'blocks', blocks, f => { rows.length = 0; for (const k in maxAll) delete maxAll[k]; const extra = f(); return { rows: rows.slice(), max: Object.assign({}, maxAll), extra: extra === undefined ? null : extra }; });
+  rows.length = 0; for (const k in maxAll) delete maxAll[k];
+  got.forEach((g, i) => { rows.push(...g.rows); merge(g.max); if (i >= firstState && i < firstState + STATES.length) { if (g.extra) shutFail.push(g.extra); else shut++; if (i === firstState + STATES.length - 1) ok(`sudden shutdown and restart in ${STATES.length} operating states`, shut === STATES.length, `${shut} of ${STATES.length} passed. ${shutFail.join(' | ')}`); } }); 
+  for (const r of rows) if (r[1] !== 'pass') console.log('FAIL', r[0], r[2]); }
 // 8. static geometry of the ropes: tangential contact, no rope through the sheave deck
 for (let k = 0; k < 5; k++) { const D = DS.design(k), H = D.hoist, c1 = [H.sheave1[0], H.sheave1[2]], d = [H.drum[0], H.drum[2]]; let worst = 0, deckHit = false;
   for (const r of [H.rope1, H.rope2]) { const dir = [r[1][0] - r[0][0], r[1][1] - r[0][1]], L = Math.hypot(dir[0], dir[1]);

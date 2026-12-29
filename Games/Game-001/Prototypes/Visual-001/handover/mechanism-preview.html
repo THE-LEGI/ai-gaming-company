@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;background:#0d2238;color:#dbe9f7;font:13px/1.3 sy
 canvas{flex:1 1 0;min-height:0;width:100%;display:block;touch-action:manipulation}
 #status{padding:2px 10px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:12px}#status b{color:#8fd0ff;font-weight:600}
 #bar{display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(6px + env(safe-area-inset-bottom));max-height:46%;overflow:auto}
-button{flex:1 1 0;min-height:40px;padding:0 4px;border-radius:8px;border:1px solid #4d7397;background:#17344f;color:#dbe9f7;font:inherit;font-size:12px}
+button{flex:1 1 0;min-height:48px;padding:0 4px;border-radius:8px;border:1px solid #4d7397;background:#17344f;color:#dbe9f7;font:inherit;font-size:12px}
 button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
 @media (orientation:landscape){#wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto}#top,#status{grid-column:1}canvas{grid-column:1;grid-row:2;height:100%}#bar{grid-column:2;grid-row:1/4;max-height:none;justify-content:center}}
 @media (max-height:560px){button{min-height:32px}#top small{display:none}#status{font-size:11px}}
@@ -37,10 +37,10 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     const n = [c * u[0] + s * p[0], c * u[1] + s * p[1]];
     return [[A[0] + a * sa * n[0], A[1] + a * sa * n[1]], [B[0] + b * sb * n[0], B[1] + b * sb * n[1]]];
   }
-  function frustumSlots(c, z0, z1, h0, h1, r, cap) {     // resting places of lumps in a hopper, filled from the bottom
+  function frustumSlots(c, z0, z1, h0, h1, r, cap) {     // resting places of lumps in a hopper, filled from the bottom; each lump just touches the sloping walls
     const out = []; let z = z0 + r, n = 1;
     while (out.length < cap) {
-      const half = Math.max(0, h0 + (h1 - h0) * (z - z0) / (z1 - z0) - r), m = Math.min(n, Math.max(1, Math.floor(half * 2 / (2 * r * 0.92)) + 1));
+      const half = Math.max(0, h0 + (h1 - h0) * (z - z0) / (z1 - z0) - r * Math.hypot(1, (h1 - h0) / (z1 - z0))), m = Math.min(n, Math.max(1, Math.floor(half * 2 / (2 * r * 0.92)) + 1));
       for (let j = 0; j < m && out.length < cap; j++) for (let i = 0; i < m && out.length < cap; i++)
         out.push([c[0] + (m === 1 ? 0 : -half + 2 * half * i / (m - 1)), c[1] + (m === 1 ? 0 : -half + 2 * half * j / (m - 1)), z]);
       z += 2 * r * 0.82; n++;
@@ -50,7 +50,9 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
   function design(km, kf, kd) {
     km = km === undefined ? 2 : km; kf = kf === undefined ? km : kf; kd = kd === undefined ? kf : kd;
     const PM = [1.2, 2.2], PF = [7.4, 1.3], PD = [12.1, 4.3], YA = 4.3;       // plots; YA: the ore line (mine, belt and charging hopper share y = 4.3)
-    const LUMP = 0.105, ING = { lx: 0.5, ly: 0.25, h: 0.12, taper: 0.86, notch: { x: 0.15, w: 0.08, d: 0.05, h: 0.032 } };                  // mean lump radius; ingot: long side along x
+    // TASK-003a. LUMP is the radius of the core sphere of a lump of ore: every lump is one rigid body with this one radius from the shaft to the furnace
+    // (0.064 tiles: two lumps lie side by side between the side walls of the tub, 0.264 clear). The drawn rock is an irregular outline inside that sphere.
+    const LUMP = 0.064, ING = { lx: 0.5, ly: 0.25, h: 0.12, taper: 0.86, notch: { x: 0.15, w: 0.08, d: 0.05, h: 0.032 } };                  // mean lump radius; ingot: long side along x
     // ---------------- mine: balanced drum hoist ----------------
     const deck = st(km, [2.9, 3.3, 3.8, 4.5, 5.2]), R = st(km, [0.40, 0.40, 0.45, 0.45, 0.50]), axle = deck + 0.2 + R, bank = 2.0;
     const cx = PM[0] + 1.9, cwy = PM[1] + 2.6, sx = cx - R, Rd = 0.30, drum = [PM[0] + 0.5, st(km, [0.5, 0.5, 0.55, 0.6, 0.65])];
@@ -85,7 +87,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       bankGate: { hinge: [cx + 0.4, YA - 0.3], len: 0.62, z: [bank + 0.08, bank + 0.52], rate: 2.2, acc: 9 },
       door: { len: 0.23, rate: 3.0 },            // end door of the tub, hinged at the top edge; hangs plumb when the tub tips, the ore pushes it further
       // hoses of the tipping cylinder: fixed end on the manifold, moving end on the barrel (at 'port' from the trunnion); 'len' is the fixed hose length
-      hoses: [{ from: [tipX - 0.135, YA - 0.16, bank - 0.61], port: 0.06, len: 0.25 }, { from: [tipX - 0.085, YA - 0.16, bank - 0.61], port: 0.30, len: 0.49 }], hosePort: [-0.055, 0.02] };   // hosePort: offset of the barrel ports in y and radially
+      hoses: [{ from: [tipX - 0.08, YA - 0.23, bank - 0.61], port: 0.06, len: 0.25 }, { from: [tipX - 0.13, YA - 0.23, bank - 0.61], port: 0.30, len: 0.49 }], hosePort: [-0.055, 0.02] };   // hosePort: offset of the barrel ports in y and radially
     const hopM = { c: [PM[0] + 3.35, YA], z0: 0.8, z1: 1.5, h0: 0.15, h1: 0.5, cap: 16 };
     hopM.slots = frustumSlots(hopM.c, hopM.z0, hopM.z1, hopM.h0, hopM.h1, LUMP, hopM.cap);
     hopM.open = { x: [hopM.c[0] - hopM.h1, hopM.c[0] + hopM.h1], y: [YA - hopM.h1, YA + hopM.h1], z: hopM.z1 };
@@ -105,12 +107,25 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     tip.bankGate.thick = 0.03; tip.bankGate.clear = 0.04;
     // End door of the tub: hinge in the tub frame (discharge end, top edge).
     tip.door.hinge = [-0.005, tip.tubH];
+    tip.door.thick = 0.005;       // TASK-003a: the plate lies on the inside of the hinge line with this thickness (as modelled); the ore pushes its inner face
     // Load in the tub: at rest the eight lumps stand as a heap of two layers (rows 0 and 2 on the floor, rows 1 and 3 on top of them); between the two tilt
     // angles the heap slumps into the single layer the discharge is computed in, before any lump can slide (smallest friction 0.52: 30 degrees).
-    tip.load = { s0: 0.12, ds: 0.21, rise: 0.21, slump: [4 * Math.PI / 180, 24 * Math.PI / 180] };
+    tip.load = { s0: 0.12, ds: 0.21, rise: 0.21, slump: [4 * Math.PI / 180, 24 * Math.PI / 180] };       // (the heap of TASK-003; no longer used, see tip.body)
+    // TASK-003a. The tub as it is built (measures of the model of the rebuilt mine, tub frame: lx along the tub from the pivot side, ly from the track
+    // centre, lz above the rails): side walls and rear wall inside the outline tubL x tubW, the end door in front of the body, the floor plate, and the
+    // four wheel arches that stand 0.016 into the box. The load is carried as eight core spheres at rest in this box (S.seat, computed by the simulation).
+    tip.body = { side: 0.018, rear: 0.02, door: 0.005, lip: 0.006, floorT: 0.014, arch: { lx: [-0.1, -0.36], y: 0.11, half: [0.036, 0.02], top: 0.066 } };
+    // Friction of the ore (sliding rock, not rolling balls): against the steel of the tub it is the lump's own value (0.52 .. 0.72), lump on lump 'lump'.
+    // slipAt: the load comes loose when the tilt passes atan(slipAt x smallest friction of the load).
+    tip.ore = { lump: 0.35, slipAt: 1.12 };
+    // Tippler chute as a trough in space: half width, height of the far (-y) and near (+y) cheek, where the cheeks begin, sheet thickness.
+    tip.chute = { half: 0.2, cheek: [0.14, 0.06], x0: pivot[0] + 0.045, t: 0.03 };
     // Hoses: radius, number of straight pieces of the drawn curve, and the shape of each arch: 'dip' is the angle below the horizontal at which the
     // hose runs into its port, 'ratio' the stiffness of that end against the end at the manifold (chosen for the largest bend radius the lengths allow).
-    tip.hoseR = 0.012; tip.hoseN = 24; tip.hoseShape = [{ dip: 40 * Math.PI / 180, ratio: 0.5 }, { dip: 20 * Math.PI / 180, ratio: 1.5 }];
+    // TASK-003a (K-036): the fittings on the manifold stand 0.07 further behind the cylinder stand and each in the plane of its port, so that a hose of
+    // the same length runs in one open bend instead of an arch with a tight crest. Design target of this animation (no claim of industrial
+    // compliance): centre-line bend radius of at least 4 outer hose diameters (hoseBendMin, in diameters) at every tilt.
+    tip.hoseR = 0.012; tip.hoseN = 24; tip.hoseShape = [{ dip: 22.5 * Math.PI / 180, ratio: 1.0 }, { dip: 0, ratio: 3.0 }]; tip.hoseBendMin = 4;
     // Tub wheels (four, on the rails at y = YA +- y): radius, places along the tub from its discharge end, height of the axles above the rails
     tip.wheels = { r: 0.03, lx: [-0.1, -0.36], y: 0.11, z: 0.03 };
     // Bank floor and the fixed steel the tipping gear has to clear, as boxes [min, max] (measures of the model of the rebuilt mine, stage index 2; the
@@ -127,26 +142,46 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       tip.cylinder.r = { barrel: 0.06, gland: 0.07, rod: 0.028, eye: 0.04, eyeY: 0.05 }; tip.cradle = { y: 0.17, beam: 0.06, z: -0.03, end: -tubL - 0.02 }; }
     // Slide gate under the hopper: stroke along -y, rate of the plate, and the plate itself relative to the hopper centre at z0
     hopM.gate = { stroke: 0.3, rate: 5, x: [-0.15, 0.15], y: [-0.17, 0.15], z: [-0.035, -0.005] };
+    // TASK-003a. The hopper as it is built: its walls end 0.004 above z0 (the plate slides under them), the +x wall ends 'mouth' higher; wall friction.
+    // Loading spoon as a trough: half width, cheeks (far, near; never above 'cap'), back plate [thickness, half width, depth below the spoon start].
+    // Guide plate in the foot of the hopper, across its whole width in front of the -x wall: without it the lumps between that wall and the start of the
+    // spoon could never be let out (dead stock). x, z: lower edge; top: height at which it meets the wall (45 degrees).
+    hopM.liner = { x: hopM.c[0] - 0.09, z: hopM.z0 + 0.004, x1: hopM.c[0] - 0.206, top: hopM.z0 + 0.12, t: 0.008 };
+    hopM.lip = 0.004; hopM.mouth = 0.105; hopM.mu = 0.08; hopM.muLump = 0.08; hopM.spoon = { half: 0.215, cheek: [0.1, 0.06], cap: hopM.z0 - 0.06, back: [0.03, 0.245, 0.05] };
+    // The gate lets ore out until a lump has left the outlet and then closes; it never pushes a lump (it waits for it). 'jam': seconds the plate may stand
+    // fully open over a loaded hopper without a lump leaving before the monitors report a blocked outlet.
+    hopM.gate.jam = 1.5;
     // ---------------- conveyor ----------------
-    const bA = [5.1, 0.55], bB = [7.25, 0.95], al = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]), bt = [Math.cos(al), Math.sin(al)], bn = [-bt[1], bt[0]];
+    // TASK-003a: the head stands clear above the charging hopper (before, head pulley, return strand and the last legs stood inside it): the belt rises
+    // 16.2 degrees instead of 10.5 through the same point (5.1, 0.55), the hopper sits 0.06 lower. Return strand over the rim: 0.03 clear.
+    const bA = [5.1, 0.55], bB = [7.25, 1.1735], al = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]), bt = [Math.cos(al), Math.sin(al)], bn = [-bt[1], bt[0]];
     const tailX = hopM.c[0] + 0.07, T0 = [tailX, bA[1] - (bA[0] - tailX) * Math.tan(al)];
     const belt = { y: YA, T0, t: bt, n: bn, angle: al, len: (bB[0] - tailX) / bt[0], width: 0.5, pulleyR: 0.09, idlerR: 0.045, idlerPitch: 0.3, returnDrop: 0.2,
       speed: [0.65, 0.8, 0.95, 0.95], acc: 0.9, brake: 1.6, mu: 0.5, tension: 60, loadPoint: 0.25, motor: [bB[0], YA + 0.42, bB[1] - 0.09] };
-    belt.legs = [0.6, 1.5, 2.4].map(s => [T0[0] + bt[0] * s, T0[1] + bt[1] * s]);
+    belt.legs = [0.6, 1.3, 1.98].map(s => [T0[0] + bt[0] * s, T0[1] + bt[1] * s]);
     // ---------------- furnace ----------------
     const wall = st(kf, [2.0, 2.2, 2.5, 2.8, 3.1]), ridge = wall + st(kf, [0.8, 0.9, 1.0, 1.1, 1.2]), stack = ridge + st(kf, [1.2, 1.5, 1.8, 2.1, 2.4]);
-    const hopF = { c: [PF[0] - 0.35, YA], z0: 0.5, z1: 0.8, h0: 0.15, h1: 0.4, cap: 5 };
+    const hopF = { c: [PF[0] - 0.35, YA], z0: 0.44, z1: 0.74, h0: 0.15, h1: 0.4, cap: 5 };
     hopF.slots = frustumSlots(hopF.c, hopF.z0, hopF.z1, hopF.h0, hopF.h1, LUMP, hopF.cap);
     hopF.open = { x: [hopF.c[0] - hopF.h1, hopF.c[0] + hopF.h1], y: [YA - hopF.h1, YA + hopF.h1], z: hopF.z1 };
     const ex = PF[0] - 0.35 + 0.11 + 0.06, ey = PF[1] + 2.3, er = 0.11, eb = 0.06, eTail = 0.14, eHead = wall + 1.3;
     const eLoop = 2 * (eHead - eTail) + 2 * Math.PI * er, eN = Math.round(eLoop / 0.45);
     const elev = { x: ex, y: ey, r: er, bucketOut: eb, zTail: eTail, zHead: eHead, loop: eLoop, n: eN, pitch: eLoop / eN, speed: 0.7, acc: 4.0, brake: 6.0, release: 95 * Math.PI / 180, releaseSlow: 135 * Math.PI / 180,
       pick: [ex - er - eb, ey + 0.04, eTail + 0.02], motor: [ex + 0.3, ey, eHead] };
-    const hatch = { x: PF[0] + 0.75, y: ey, z: wall + 0.7, w: 0.3 };
+    // Elevator structure (TASK-003a): four posts at the corners of the casing outline carry the head shaft, the drive bracket and the chute; they stand on
+    // base plates on the ground. half: half extent of the post rectangle in x and y; top: height of the head frame above the head shaft.
+    elev.frame = { hx: er + eb + 0.1, hy: 0.14, top: er + eb + 0.12, post: 0.03, tiers: 0.9 };
+    // Charging hatch (TASK-003a): it stands in a dormer ON the near roof slope. Its sill follows the roof surface under it at every stage (the roof is
+    // steeper at the higher stages), so the discharge chute ends on the roof and not above or inside it. Written as the stage-3 value plus the change of
+    // the roof height under the hatch: at stage index 2 the result is exactly the approved wall + 0.7.
+    const roofAt = y => wall + (ridge - wall) * (1 - Math.abs(y - (PF[1] + 1.7)) / 1.7);
+    const hatch = { x: PF[0] + 0.75, y: ey, z: wall + 0.7 + ((ridge - wall) - 1.0) * (1 - 0.6 / 1.7), w: 0.3, h: 0.35, sill: 0.05,
+      dormer: { x: [PF[0] + 0.75, PF[0] + 1.15], y: [ey - 0.2, ey + 0.2], top: 0.43 } };   // dormer box behind the hatch plane (east of it), top above the sill
     const AX = PF[0] + 1.6, FY = PF[1] + 3.4, casterZ = 1.05;
     const fur = { body: { min: [PF[0] + 0.5, PF[1], 0], max: [PF[0] + 4.4, FY, wall] }, wall, ridge, stack, stackTop: [PF[0] + 2.55, PF[1] + 1.55, stack],
-      arch: { x: AX, y: FY, w: 1.4, h: 2.1 }, tapHole: [AX, FY - 0.25, casterZ + 0.25], spout: [AX, PF[1] + 4.25, casterZ + 0.19], fire: [AX, FY - 0.2, 1.55],
+      arch: { x: AX, y: FY, w: 1.4, h: Math.min(2.1, wall - 0.25) },       /* TASK-003a: the arch stays 0.25 under the eaves (it stood 0.1 above the wall at stage 1) */ tapHole: [AX, FY - 0.25, casterZ + 0.25], spout: [AX, PF[1] + 4.25, casterZ + 0.19], fire: [AX, FY - 0.2, 1.55],
       capSolid: 8, capMelt: 12, perIngot: 6, meltRate: 0.9, pourRate: 5.0, flowSpeed: 1.5, heatUp: 3.5, heatDown: 45 };
+    fur.roofAt = roofAt; fur.ridgeY = PF[1] + 1.7; fur.eave = 0.12; fur.plinth = 0.18; fur.chimney = { x: PF[0] + 2.55, y: PF[1] + 1.55, half: 0.35 };       // TASK-003a: one roof and chimney geometry for every renderer and check
     fur.runnerLen = Math.hypot(fur.spout[1] - fur.tapHole[1], fur.spout[2] - fur.tapHole[2]);
     // ---------------- pig casting machine: endless chain of moulds ----------------
     const cr = 1 / (2 * Math.PI), y0 = fur.spout[1], top = 3.5;
@@ -160,9 +195,9 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       A: { axis: 'x', y: YA, segs: [                                                                    // ore: tippler -> chute -> hopper; gate -> spoon -> belt; belt -> hood -> hopper
         [pivot[0] + 0.02, bank - 0.05, hopM.c[0] - 0.1, 1.62, 0.35],                                    // 0 tippler chute
         [hopM.c[0] - 0.07, 0.75, hopM.c[0] + 0.22, 0.615, 0.30], [hopM.c[0] - 0.07, 0.75, hopM.c[0] - 0.07, 0.80, 0.3],   // 1 loading spoon, 2 its back plate
-        [bB[0] + 0.35, 1.45, bB[0] + 0.35, 0.98, 0.3], [bB[0] + 0.35, 0.98, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
+        [bB[0] + 0.35, bB[1] + 0.5, bB[0] + 0.35, bB[1] + 0.03, 0.3], [bB[0] + 0.35, bB[1] + 0.03, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
       ] },
-      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, 0.475, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor, boot end plate
+      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor, boot end plate
       C: { axis: 'x', y: ey, segs: [[ex + 0.245, eHead - 0.16, hatch.x, hatch.z, 0.30], [ex + 0.55, eHead + 0.42, hatch.x, hatch.z + 0.3, 0.3]] },                             // discharge chute to the hatch and its cover
       D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
     };
@@ -374,11 +409,12 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     }
     // Drive of the parts added to the mine (tub ram, bank gate): limited in speed and acceleration like drive(), but it never passes its target. Each
     // step takes the highest speed from which the part can still stop within the remaining way, so it lands on the target exactly and stands there.
-    function glide(o, k, target, vmax, acc) {
-      const d = target - o[k], v0 = o[k + 'V'] || 0, a = acc * DT; let v;
+    function glide(o, k, target, vmax, acc, dec) {       // dec: braking, where it differs from the acceleration
+      const d = target - o[k], v0 = o[k + 'V'] || 0, a = (dec || acc) * DT, up = acc * DT; let v;
       if (S.hold) v = Math.abs(v0) <= a ? 0 : v0 - Math.sign(v0) * a;
       else if (d === 0 && Math.abs(v0) <= a) v = 0;
-      else { const sg = d ? Math.sign(d) : Math.sign(v0), u0 = v0 * sg, D = Math.abs(d), lo = Math.max(0, u0 - a), hi = Math.max(lo, Math.min(vmax, u0 + a));
+      else if (d && v0 * Math.sign(d) < 0) v = Math.abs(v0) <= a ? 0 : v0 - Math.sign(v0) * a;       // moving away from a new target: brake first
+      else { const sg = d ? Math.sign(d) : Math.sign(v0), u0 = v0 * sg, D = Math.abs(d), lo = Math.max(0, u0 - a), hi = Math.max(lo, Math.min(vmax, u0 + up));
         const safe = u => { const n = Math.floor(u / a + 1e-12); return D - u * DT - DT * (n * u - a * n * (n + 1) / 2) >= -1e-13; };
         let u = hi; if (!safe(hi)) { let x0 = lo, x1 = hi; if (!safe(lo)) u = lo; else { for (let i = 0; i < 40; i++) { const x = (x0 + x1) / 2; if (safe(x)) x0 = x; else x1 = x; } u = x0; } }
         v = sg * u; }
@@ -411,26 +447,27 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     //                  D.hoist and D.tip are patched in place, so every holder of D sees the new stage; items, phase, timers and angles are kept.
     // Faults for the tests (opt.faults, all off): drawSign, ropeSlip, detachedRope, duplicateLoad, ramThroughCage, gateEarly, cwOffGuide, brakeOpen (the
     // brake stays released when the hoist is stopped), gateCut (the slide plate closes at once, through the lump), doorStuck (the door ignores the ore).
+    // TASK-003a: hopperSprings (charging hopper without contacts), lateralOffset (tiles: one lump of each load beside its seat), intersectingPair (tiles: two lumps that far apart), blockedOutlet (a foreign
+    // body under the outlet of the hopper), ramEarly (the ram starts while the cage creeps onto the keps), pawlLate (the cradle lifts with the pawl down).
     const H = D.hoist, TP = D.tip;
     const m = S.mine = { ph: 'below', timer: 1.0, z: H.cage.zBottom, zV: 0, zA: 0, xi: 0, xiV: 0, xi2: 0, xi2V: 0, drumA: 0, sheaveA: 0, sheave2A: 0, motorA: 0, brake: 1, keps: 0, onKeps: false, tubX: TP.xCage, tubXV: 0, tilt: 0, tiltV: 0, tub: [],
-      gate: 0, gateQ: 0, gateT: 1, gateBusy: false, gateLump: null, cylinder: 0, ram: TP.ram.rest, ramV: 0, ramA: 0, ramOn: false, pawl: 0, bankGate: 0, bankGateV: 0, bankGateA: 0, door: 0 };
+      gate: 0, gateQ: 0, gateT: 1, gateBusy: false, gateLump: null, cylinder: 0, ram: TP.ram.rest, ramV: 0, ramA: 0, ramOn: false, pawl: 0, bankGate: 0, bankGateV: 0, bankGateA: 0, door: 0, loose: false, muMin: 1, gateOpen: 0, gateStarve: 0, gateOut: [] };
     // the cage hangs on its rope (z + xi); once the keps are in under it, it cannot be lower than they are
     const cageFloor = () => m.keps >= 1 && m.z > H.cage.zBank - 0.01 ? Math.max(H.cage.zBank, m.z + m.xi) : m.z + m.xi;
     function tubPose() { return { px: m.tubX + TP.tubL / 2 + 0.005, pz: cageFloor(), th: m.tilt }; }
     function tubPoint(P, lx, lz) { const c = Math.cos(P.th), s = Math.sin(P.th); return [P.px + lx * c + lz * s, D.YA, P.pz - lx * s + lz * c]; }
-    // Place of a lump in the tub. The discharge is computed with all lumps in one layer on the floor (s along the tub, lz above the rails); a tub that is
-    // not tilted carries them as a heap of two layers, which slumps into that layer between the two angles of tip.load.slump, before any lump can slide.
-    function lumpInTub(P, it) {
-      const L = TP.load, q = (m.tilt - L.slump[0]) / (L.slump[1] - L.slump[0]); let p;
-      if (q >= 1 || it.row === undefined) p = tubPoint(P, -0.005 - it.s, it.lz);
-      else { const w = q <= 0 ? 1 : 1 - q * q * (3 - 2 * q); p = tubPoint(P, -0.005 - it.s - w * (L.s0 + (it.row >> 1) * L.ds - 0.05 - it.row * 0.105), it.lz + w * (it.row & 1 ? L.rise : 0)); }
-      p[1] += it.ly; return p;
-    }
+    // Load in the tub (TASK-003a). Every lump is a rigid body with a core sphere of radius D.LUMP. A level tub carries the eight lumps at rest in the
+    // places of S.seat (tub frame: lx, ly, lz), which the sphere model below has found by letting them settle in the tub as it is built; they hold by
+    // friction while the tub is hoisted and pushed. When the tilt passes the friction angle of the weakest lump the load comes loose (m.loose) and from
+    // then on every lump moves as a sphere under gravity (stepOre): tub, wheel arches, chute, hopper walls, slide plate, spoon and the other lumps hold it.
+    function lumpInTub(P, it) { const p = tubPoint(P, it.loc[0], it.loc[2]); p[1] += it.loc[1]; return p; }
     function loadTub() {
+      m.loose = false; m.muMin = 1;
       for (let i = 0; i < TP.lumps; i++) {
-        const r = D.LUMP * (0.9 + 0.2 * rnd()), it = { id: S.nextId++, kind: 'ore', r, variant: Math.floor(rnd() * 6), tint: rnd(), rot: rnd() * 6.28, w: 0, p: [0, 0, 0], v: [0, 0, 0], owner: 'tub', since: S.t, units: batch(),
-          s: 0.05 + (i >> 1) * 0.105, ly: (i % 2 ? 0.075 : -0.075), sv: 0, mu: 0.52 + 0.2 * rnd(), lz: TP.floor + r, row: i >> 1 };
-        S.items.push(it); m.tub.push(it); S.created += 1;
+        const shape = rnd(), it = { id: S.nextId++, kind: 'ore', r: D.LUMP, shape, variant: Math.floor(rnd() * 6), tint: rnd(), rot: rnd() * 6.28, w: 0, p: [0, 0, 0], v: [0, 0, 0], owner: 'tub', since: S.t, units: batch(),
+          mu: 0.52 + 0.2 * rnd(), loc: S.seat[i].slice(), dyn: false, rest: false, still: 0 };
+        if (F.lateralOffset && i === 0) it.loc[1] += F.lateralOffset; if (F.intersectingPair && i === 1) it.loc = [S.seat[0][0] + F.intersectingPair, S.seat[0][1], S.seat[0][2]];
+        if (it.mu < m.muMin) m.muMin = it.mu; S.items.push(it); m.tub.push(it); S.created += 1;
       }
       const P = tubPose(); m.tub.forEach(it => { it.p = lumpInTub(P, it); }); ev('load', { ids: m.tub.map(i => i.id) });
     }
@@ -442,9 +479,9 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       const T = tau(), C = H.cage, RM = TP.ram, BG = TP.bankGate;
       // Winding: the brake is released before the drum moves. Emergency stop: the drive brakes the drum to rest, then the brake is applied and holds
       // it; it is released again before the next move. ready === false: an interlock is still open (the brake may release, the drum does not move).
-      const hoistTo = (z, v, ready) => { const up = z > m.z, q = hoistAcc(up);
-        if (S.hold && !F.brakeOpen) { if (m.zV !== 0) drive(m, 'z', z, v, q.acc, q.dec); else { m.zA = 0; m.brake = Math.min(1, m.brake + 6 * DT); } return false; }
-        m.brake = Math.max(0, m.brake - 6 * DT); return m.brake > 0.02 || ready === false ? false : drive(m, 'z', z, v, q.acc, q.dec); };
+      const hoistTo = (z, v, ready) => { const up = m.zV !== 0 ? m.zV > 0 : z > m.z, q = hoistAcc(up);       // (the way it moves, so that the braking does not change in the last step)
+        if (S.hold && !F.brakeOpen) { if (m.zV !== 0) glide(m, 'z', z, v, q.acc, q.dec); else { m.zA = 0; m.brake = Math.min(1, m.brake + 6 * DT); } return false; }
+        m.brake = Math.max(0, m.brake - 6 * DT); return m.brake > 0.02 || ready === false ? false : glide(m, 'z', z, v, q.acc, q.dec); };
       const hold = () => { m.zV = 0; m.zA = 0; m.brake = Math.min(1, m.brake + 6 * DT); };
       const wasZ = m.z;
       switch (m.ph) {
@@ -453,13 +490,16 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
         case 'kepsIn': hold(); if (!S.hold) m.keps = Math.min(1, m.keps + DT * 3.5); if (m.keps >= 1) m.ph = 'seat'; break;
         case 'seat': if (hoistTo(C.zBank, 0.15)) { m.onKeps = true; m.ph = 'wait'; } break;
         // the tub leaves the cage only when the hopper has room for its load and the ram stands at the tub with the pawl on the coupling pin
-        case 'wait': hold(); if (!S.hold) { const inM = S.items.filter(i => i.owner === 'hopM' || i.dest === 'M').length; if (m.tub.length === 0) m.ph = 'unseat'; else if (D.hopM.cap - inM >= m.tub.length && m.ramOn && m.pawl >= 1) m.ph = 'ramOut'; } break;
+        case 'wait': hold(); if (!S.hold) { const inM = S.items.filter(i => i.owner === 'hopM' || i.dest === 'M').length; if (m.tub.length === 0) m.ph = 'unseat'; else if (D.hopM.cap - inM >= m.tub.length && m.ramOn && m.pawl >= 1 && m.bankGate >= 1) m.ph = 'ramOut'; } break;
         // the ram pushes the tub onto the tippler; as long as the bank gate is not fully open the tub stops short of the leaf
-        case 'ramOut': hold(); { const lim = m.bankGate >= 1 ? TP.xTip : Math.min(TP.xTip, BG.hinge[0] - BG.clear - TP.tubL / 2); if (drive(m, 'tubX', lim, RM.push * T, RM.pushAcc) && lim === TP.xTip) { m.ph = 'tip'; m.timer = 0.3; } } break;
-        case 'tip': hold(); drive(m, 'tilt', TP.maxTilt, 0.8 * T, 1.4); if (!m.tub.length && !S.hold) { m.timer -= DT; if (m.timer <= 0) m.ph = 'tipBack'; } break;
-        case 'tipBack': hold(); if (drive(m, 'tilt', 0, 1.0 * T, 1.6)) m.ph = 'ramBack'; break;
-        case 'ramBack': hold(); if (m.pawl >= 1 && drive(m, 'tubX', TP.xCage, RM.push * T, RM.pushAcc)) m.ph = 'unseat'; break;       // the ram pulls the tub back into the cage by the pawl, once the pawl has dropped
-        case 'unseat': m.onKeps = false; if (hoistTo(C.zBank + C.overshoot, 0.15, m.pawl <= 0 || !!F.ramThroughCage)) m.ph = 'kepsOut'; break;       // the cage lifts off only with the pawl out of the coupling
+        case 'ramOut': hold(); { const lim = m.bankGate >= 1 ? TP.xTip : Math.min(TP.xTip, BG.hinge[0] - BG.clear - TP.tubL / 2); if (glide(m, 'tubX', lim, RM.push * T, RM.pushAcc) && lim === TP.xTip) { m.ph = 'tip'; m.timer = 0.3; } } break;
+        // the load is not tipped out while the slide plate is away: the tippler waits just below the angle at which the load comes loose
+        // and the cradle is not lifted before the pawl is out of the coupling and the tub stands (F.pawlLate: the old order, for the tests)
+        case 'tip': hold(); if (m.pawl > 0 && !F.pawlLate && m.tilt === 0) { m.tiltV = 0; m.tiltA = 0; break; } glide(m, 'tilt', !m.loose && m.tub.length && (m.gate > 0 || m.gateBusy) ? Math.min(TP.maxTilt, Math.max(m.tilt, Math.atan(TP.ore.slipAt * m.muMin) - 0.05)) : TP.maxTilt, 0.8 * T, 1.4); if (!m.tub.length && !S.hold) { m.timer -= DT; if (m.timer <= 0) m.ph = 'tipBack'; } break;
+        case 'tipBack': hold(); if (glide(m, 'tilt', 0, 1.0 * T, 1.6)) m.ph = 'ramBack'; break;
+        case 'ramBack': hold(); if (m.pawl >= 1 && glide(m, 'tubX', TP.xCage, RM.push * T, RM.pushAcc)) m.ph = 'unseat'; break;       // the ram pulls the tub back into the cage by the pawl, once the pawl has dropped
+        // the cage lifts off the keps only when the pawl is out of the coupling, the ram is home and the bank gate is shut: until then it stands on the keps with the brake on
+        case 'unseat': if (m.onKeps && !((m.pawl <= 0 && !m.ramOn && m.ram === RM.rest && m.bankGate <= 0) || F.ramThroughCage)) { hold(); break; } m.onKeps = false; if (hoistTo(C.zBank + C.overshoot, 0.15)) m.ph = 'kepsOut'; break;
         // the cage leaves only when the ram is home and the bank gate is shut
         case 'kepsOut': hold(); if (!S.hold) m.keps = Math.max(0, m.keps - DT * 3.5); if (m.keps <= 0 && ((!m.ramOn && m.ram === RM.rest) || F.ramThroughCage) && m.bankGate <= 0) m.ph = 'down'; break;
         case 'down': if (hoistTo(C.zBottom, H.vmax * T)) { m.ph = 'below'; m.timer = TP.loadTime; } break;
@@ -475,55 +515,64 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       // Tub ram. The head enters the cage only while the cage is held at the bank; it reaches the tub before the tub is moved, pushes it out, stays
       // coupled while the tub tips, pulls it back and goes home before the cage leaves. While it is coupled its drive is the tub travel (tubX).
       const ph = m.ph, late = F.ramThroughCage && (ph === 'unseat' || ph === 'kepsOut' || ph === 'down');
-      const atBank = ph === 'seat' || ph === 'wait' || ph === 'ramOut' || ph === 'tip' || ph === 'tipBack' || ph === 'ramBack' || (ph === 'kepsIn' && m.brake > 0.5) || late;
+      // (F.ramEarly: the old rule, by which the ram started while the cage was still creeping onto the keps; for the tests)
+      const landed = m.onKeps && m.keps >= 1 && m.zV === 0 && m.z === C.zBank && m.xi === 0;
+      const atBank = ((ph === 'wait' || ph === 'ramOut' || ph === 'tip' || ph === 'tipBack' || ph === 'ramBack') && ((landed && m.bankGate >= 1) || m.ram > RM.rest || m.ramOn)) || (F.ramEarly && (ph === 'seat' || ph === 'wait' || (ph === 'kepsIn' && m.brake > 0.5))) || late;
       const touch = m.tubX - TP.tubL / 2 - RM.gap;
       if (m.ramOn) { if (atBank || m.pawl > 0) { const v0 = m.ramV; m.ram = touch; m.ramV = ph === 'ramOut' || ph === 'ramBack' ? m.tubXV : 0; m.ramA = (m.ramV - v0) / DT; } else m.ramOn = false; }
       if (!m.ramOn && glide(m, 'ram', atBank ? touch : RM.rest, RM.vmax, RM.acc) && atBank) m.ramOn = true;
       // Pawl: dropped on the coupling pin while the ram is coupled, lifted for tipping; while the cradle comes down it rides on the pin, which is
       // out of its seat by the chord of its arc about the pivot.
-      { const PW = RM.pawl, want = m.ramOn && atBank && ph !== 'tip' && !late ? 1 : 0, d = want - m.pawl, st = PW.rate * DT;
+      { const PW = RM.pawl, want = m.ramOn && atBank && ph !== 'tip' && (ph !== 'tipBack' || F.pawlLate) && !late ? 1 : 0, d = want - m.pawl, st = PW.rate * DT;
         if (!S.hold) m.pawl = Math.abs(d) <= st ? want : m.pawl + Math.sign(d) * st;
         const allowed = clamp(1 - 2 * Math.hypot(PW.pin[0], PW.pin[1]) * Math.sin(m.tilt / 2) / PW.clear, 0, 1); if (m.pawl > allowed) m.pawl = allowed; }
       // Bank gate: opens when the keps are in under the cage, closes behind the tub on its way back into the cage.
-      { const nose = m.tubX + TP.tubL / 2, open = m.keps >= 1 && (ph === 'seat' || ph === 'wait' || ph === 'ramOut' || ph === 'tip' || ph === 'tipBack' || (ph === 'ramBack' && !F.gateEarly && nose > BG.hinge[0] - BG.clear));
+      { const nose = m.tubX + TP.tubL / 2, open = m.keps >= 1 && ((ph === 'seat' && F.ramEarly) || (ph === 'wait' && (landed || m.bankGate > 0)) || ph === 'ramOut' || ph === 'tip' || ph === 'tipBack' || (ph === 'ramBack' && !F.gateEarly && nose > BG.hinge[0] - BG.clear));
         glide(m, 'bankGate', open ? 1 : 0, BG.rate, BG.acc); }
-      // lumps in the tub: rigid with the tub until the tilt overcomes their friction, then they slide towards the open end
-      const P = tubPose(); m.tub.sort((a, b) => a.s - b.s);
-      for (let i = 0; i < m.tub.length; i++) {
-        const it = m.tub[i], prev = it.p;
-        if (m.tilt > 0.01) {
-          const a = G * (Math.sin(m.tilt) - it.mu * Math.cos(m.tilt));
-          if (it.sv > 0 || Math.tan(m.tilt) > it.mu * 1.12) { it.sv = Math.max(0, it.sv + a * DT); it.s -= it.sv * DT; it.rot += it.sv / it.r * DT; }
-          let ah = null; for (let j = i - 1; j >= 0 && !ah; j--) if (m.tub[j].ly === it.ly) ah = m.tub[j]; if (ah && it.s < ah.s + 0.1) { it.s = Math.min(it.s + it.sv * DT, ah.s + 0.1); it.sv = Math.min(it.sv, ah.sv); }
-        }
-        it.p = lumpInTub(P, it); it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
-      }
-      for (const it of m.tub.slice()) if (it.s <= 0) { m.tub.splice(m.tub.indexOf(it), 1); it.plane = 'A'; it.dest = 'M'; if (it.owner === 'tub') own(it, 'flight'); if (F.duplicateLoad && !it.twice) { it.twice = true; m.tub.push(it); } }
-      // Discharge gate under the hopper: a slide plate; one lump per opening, at irregular intervals, only when the way is free. gateQ is the opening
-      // command: the lump is released when it has run for the opening time (the plate itself is moved in stepMineLate).
-      const bottom = hop.M.list[0], bl = S.belt;
+      // lumps in the tub: rigid with the tub until the tilt overcomes the friction of the weakest lump, then every lump is on its own (stepOre)
+      const P = tubPose();
+      if (m.tub.length && !m.loose && Math.tan(m.tilt) > TP.ore.slipAt * m.muMin) { m.loose = true; for (const it of m.tub) it.dyn = true; }
+      if (!m.loose) for (const it of m.tub) { const prev = it.p; it.p = lumpInTub(P, it); it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; }
+      for (const it of m.tub.slice()) if (it.owner !== 'tub') m.tub.splice(m.tub.indexOf(it), 1);       // (a lump the fault duplicateLoad has kept for one step)
+      // Slide gate under the hopper: one lump per opening, at irregular intervals, only when the way is free and the heap is at rest. The plate opens
+      // under the lump that lies at rest on it furthest down the spoon (gateLump), stays open until that lump has fallen out and has left the path of the
+      // plate, and then closes; it never pushes a lump. A single plate under a heap cannot let out one lump and hold the rest, so the model does that for
+      // the plate: while the plate is away the other lumps of the hopper are still carried at the level of the plate (they move and settle as before
+      // but do not follow through the outlet). The spoon runs only 0.11 under the plate, so the lump that is let out can be caught under lumps that
+      // lie in front of it: a lump that stands in the path of the plate lets the carried lump it touches in front follow it out (gateOut holds all of
+      // them), as long as the charging hopper has room for it; the plate opens only when there is room for one such follower too. See DESIGN_DECISIONS, 'slide gate'.
+      const hl = hop.M.list, bl = S.belt, GT = D.hopM.gate, gl = m.gateLump, rate = GT.rate * DT, x0 = D.planes.A.segs[1][0] + 0.01;       // x0: a lump behind it would lodge between spoon and hopper wall
+      const transit = S.items.filter(i => i.dest === 'F').length + hop.F.list.length;
       if (!m.gateBusy) {
         m.gateQ = Math.max(0, m.gateQ - DT * 5); if (!S.hold) m.gateT -= DT * T;
-        const transit = S.items.filter(i => i.dest === 'F').length + hop.F.list.length;
         const clear = !S.items.some(i => (i.owner === 'belt' && i.s < 0.45) || (i.owner === 'flight' && i.dest === 'F' && i.p[0] < D.belt.T0[0] + 0.5));
-        if (!S.hold && m.gateT <= 0 && bottom && bottom.rest && bl.v > 0.9 * D.belt.speed[opt.speed] && clear && transit < D.hopF.cap) m.gateBusy = true;
+        if (!S.hold && !F.gateShut && m.gateT <= 0 && m.gate === 0 && !m.gateOut.length && bl.v > 0.9 * D.belt.speed[opt.speed] && clear && transit + 1 < D.hopF.cap && hl.length && hl.every(i => i.rest) && !(ph === 'tip' && m.tub.length) && !S.items.some(i => i.dyn && (i.owner === 'tub' || i.dest === 'M'))) {
+          const zc = D.hopM.z0 + GT.z[1] + D.LUMP + 0.002; let L = null;
+          for (const it of hl) if (it.p[2] <= zc && it.p[0] >= x0 && (!L || it.p[0] > L.p[0] + 1e-9)) L = it;
+          if (L) { m.gateBusy = true; m.gateLump = L; m.gateOut = [L]; m.gateOpen = 0; m.gateStarve = 0; L.block = 0; } else if (hl.some(i => i.p[0] >= x0)) m.gateStarve += DT;       // (lumps behind x0 are dead stock: see x0)
+        }
       } else {
-        m.gateQ = Math.min(1, m.gateQ + DT * 5);
-        if (m.gateQ >= 1) { if (bottom && bottom.rest) { hop.M.list.shift(); bottom.plane = 'A'; bottom.dest = 'F'; bottom.v = [0, 0, 0]; own(bottom, 'flight'); m.gateLump = bottom; } m.gateBusy = false; m.gateT = 0.8 * (0.55 + 0.9 * rnd()); }
+        m.gateQ = Math.min(1, m.gateQ + DT * 5); if (m.gate >= 1 && !S.hold) m.gateOpen += DT;
+        if (gl.owner !== 'hopM') { m.gateBusy = false; m.gateT = 0.8 * (0.55 + 0.9 * rnd()); }       // it has left the hopper: the next opening is timed from here
       }
+      // lumps that have left the path of the plate; a lump that stands or creeps in it (slower than 0.1: a falling lump is faster after two steps) takes
+      // the carried lump in front along, or, if none is in front, one that props it
+      const inPath = q => !(q.p[0] - q.r >= D.hopM.c[0] + GT.x[1] + 0.005 || q.p[2] + q.r <= D.hopM.z0 + GT.z[0] - 0.005 || q.owner === 'spill' || q.owner === 'belt');
+      if (m.gate >= 1) for (const q of m.gateOut.slice()) { if (Math.hypot(q.v[0], q.v[1], q.v[2]) < 0.1 && inPath(q)) q.block++; else q.block = 0;
+        if (q.block > 30) q.shaken = true;       // the knocker of the gate: a lump that hangs on friction alone is shaken loose, it slides on what it touches without friction until it is out
+        if (q.block > 30 && transit + m.gateOut.filter(i => i.owner === 'hopM').length < D.hopF.cap) { let o = null; for (const from of [q.p[0] - 0.01, x0]) { if (o) break; for (const it of hl) if (m.gateOut.indexOf(it) < 0 && it.p[0] >= from && it.p[0] >= x0 && Math.hypot(it.p[0] - q.p[0], it.p[1] - q.p[1], it.p[2] - q.p[2]) < it.r + q.r + 1e-3 && (!o || it.p[0] > o.p[0])) o = it; }       // first one in front of it, else one that props it from behind or from the side
+          if (o) { o.block = 0; m.gateOut.push(o); wake(o); q.block = 0; ev('gateFollow', { id: o.id, behind: q.id }); } } }
+      if (!m.gateBusy) { m.gateOut = m.gateOut.filter(q => inPath(q) || (q.shaken = false)); if (!m.gateOut.length) m.gateLump = null; else if (m.gateOut.indexOf(m.gateLump) < 0) m.gateLump = m.gateOut[0]; }
+      if (F.gateCut) m.gate = m.gateQ; else if (S.hold) { /* the plate stands */ } else if (m.gateBusy) m.gate = Math.min(1, m.gate + rate); else if (!m.gateOut.length) m.gate = Math.max(0, m.gate - rate);
     }
     // Parts of the mine that are moved by the ore: they are set after the ore has moved in this step.
     function stepMineLate() {
-      // Slide plate: it opens with the command, stays open as long as the lump it has released is in its path, then closes at the same rate.
-      const GT = D.hopM.gate, gl = m.gateLump, rate = GT.rate * DT;
-      if (gl && (gl.p[0] - gl.r >= D.hopM.c[0] + GT.x[1] + 0.005 || gl.p[2] + gl.r <= D.hopM.z0 + GT.z[0] - 0.005 || gl.owner === 'spill')) m.gateLump = null;
-      if (F.gateCut) m.gate = m.gateQ; else if (m.gateBusy) m.gate = Math.min(1, m.gate + rate); else if (!m.gateLump) m.gate = Math.max(0, m.gate - rate);
       // End door of the tub: it hangs plumb from its hinge when the tub tips (angle against the tub = tilt); ore that leaves pushes it further
       // (the plate lies on the lump, or its lower edge rides on it); when nothing holds it, it falls back at the rate of tip.door.
       const P = tubPose(), c = Math.cos(P.th), s = Math.sin(P.th), DO = TP.door, len = DO.len; let need = m.tilt;
-      const push = it => { const dx = it.p[0] - P.px, dzw = it.p[2] - P.pz, lx = dx * c - dzw * s - DO.hinge[0], lz = DO.hinge[1] - (dx * s + dzw * c), rho = Math.hypot(lx, lz), r = it.r;
+      const push = it => { const dx = it.p[0] - P.px, dzw = it.p[2] - P.pz, lx = dx * c - dzw * s - DO.hinge[0], lz = DO.hinge[1] - (dx * s + dzw * c), rho = Math.hypot(lx, lz), r = it.r + (DO.thick || 0);       // the lump meets the inner face of the plate, which lies DO.thick inside the hinge line
         if (rho >= len + r || rho <= r) return; const a = Math.atan2(lx, lz) + (rho * rho - r * r <= len * len ? Math.asin(r / rho) : Math.acos((len * len + rho * rho - r * r) / (2 * len * rho))); if (a > need) need = a; };
-      if (!F.doorStuck) { for (const it of m.tub) push(it); for (const it of S.items) if (it.owner === 'flight' && it.dest === 'M') push(it); }
+      if (!F.doorStuck) { for (const it of m.tub) push(it); for (const it of S.items) if (it.owner === 'flight' && it.dest === 'M' && it.p[0] < P.px + 0.6) push(it); }
       m.door = Math.max(need, m.door - DO.rate * DT);
       m.cylinder = cylinderPose().len;
     }
@@ -590,6 +639,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       return hit;
     }
     function stepFlight(it) {
+      if (it.dyn) return;       // moved by stepOre
       const P = D.planes[it.plane], ui = P.axis === 'x' ? 0 : 1, z0 = it.p[2];
       it.v[2] -= G * DT; it.p[ui] += it.v[ui] * DT; it.p[2] += it.v[2] * DT; it.rot += it.w * DT;
       const hit = collide(it, P.segs, ui);
@@ -606,7 +656,11 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
           if (it.p[0] >= D.hatch.x - 0.02) { ev('hatch', { id: it.id, door: fu.door, p: it.p.slice() }); own(it, 'furnace'); S.items.splice(S.items.indexOf(it), 1); fu.solid += 1; S.charged += 1; return; }
         }
       } else {
-        it.ang += it.angV * DT; if (hit) { const flat = Math.round(it.ang / Math.PI) * Math.PI; it.angV = 0; it.ang += (flat - it.ang) * Math.min(1, 14 * DT); }
+        it.ang += it.angV * DT;
+        // TASK-003a: an ingot in contact lies ON what carries it. On the inclined slide plate it takes the slope of the plate (before, it slid down the plate
+        // lying level, its lower edge up to 0.05 tiles inside the plate); on the table it lies flat, and it swings level while it passes the knee
+        // between the two. The collision proxy is its half thickness, so the face touches.
+        if (hit) { const sl = P.segs[0], hl = D.ING.ly / 2, on = F.levelSlide || it.p[1] < sl[0] ? 0 : Math.atan2(sl[1] - sl[3], sl[2] - sl[0]) * clamp((sl[2] + hl - it.p[1]) / (2 * hl), 0, 1), flat = Math.round((it.ang - on) / Math.PI) * Math.PI + on; it.angV = 0; it.ang += (flat - it.ang) * Math.min(1, (F.levelSlide ? 14 : 60) * DT); }
         it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[2] < D.table.z + 0.075 ? (it.still || 0) + DT : 0;
         if (it.still > 0.1) { it.v = [0, 0, 0]; it.ang = Math.round(it.ang / Math.PI) * Math.PI; it.p[2] = D.table.z + D.ING.h / 2; it.vx = 0; own(it, 'table'); return; }
       }
@@ -614,14 +668,203 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     }
     // ------------------------------------------------------------------ hoppers: lumps settle onto ordered resting places
     const hop = S.hop = { M: { list: [], d: D.hopM }, F: { list: [], d: D.hopF } };
+    // Springs draw each lump to its place, contacts keep the lumps apart: no lump enters another one, and the next one does not move up before the lump that
+    // leaves at the bottom is out of its way (TASK-003a; before, it sank up to 0.13 tiles into the leaving lump).
     function stepHopper(h) {
-      h.list.forEach((it, i) => {
+      const L = h.list, was = L.map(it => it.p.slice()), out = F.hopperSprings ? [] : S.items.filter(o => o.kind === 'ore' && o.owner === 'flight' && o.plane === 'B' && o.p[2] > h.d.z0 - 0.3), foot = i => h.d.slots[Math.min(i, h.d.slots.length - 1)][2] - D.LUMP + L[i].r;
+      L.forEach((it, i) => {
         const tg = h.d.slots[Math.min(i, h.d.slots.length - 1)], tz = tg[2] - D.LUMP + it.r;
         for (let a = 0; a < 2; a++) { it.v[a] += (-90 * (it.p[a] - tg[a]) - 19 * it.v[a]) * DT; it.p[a] += it.v[a] * DT; }
+        if (Math.abs(it.p[0] - tg[0]) + Math.abs(it.p[1] - tg[1]) < 1e-6 && Math.abs(it.v[0]) + Math.abs(it.v[1]) < 1e-5) { it.p[0] = tg[0]; it.p[1] = tg[1]; it.v[0] = it.v[1] = 0; }       // it has arrived: it does not creep on for ever
         if (it.p[2] > tz) { it.v[2] -= G * DT; it.p[2] += it.v[2] * DT; }
         if (it.p[2] <= tz) { it.p[2] = tz; it.v[2] = 0; }
+      });
+      const moved = new Set(), apart = (a, b, share) => { const n = [a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]], d = Math.hypot(n[0], n[1], n[2]), g = a.r + b.r - d; if (g <= 0) return 0;        // a gives way by 'share' of the overlap, b by the rest
+        const u = d > 1e-9 ? n.map(x => x / d) : [0, 0, 1]; for (let k = 0; k < 3; k++) { a.p[k] += u[k] * (g + 1e-9) * share; b.p[k] -= u[k] * (g + 1e-9) * (1 - share); } if (share > 0) moved.add(a); if (share < 1) moved.add(b); return g; };
+      const hh = h.d, wt = (hh.h1 - hh.h0) / (hh.z1 - hh.z0), wc = 1 / Math.hypot(1, wt), inside = a => { let e = 0; for (const [k, s] of [[0, 1], [0, -1], [1, 1], [1, -1]]) { const g = a.r - (hh.h0 + wt * (a.p[2] - hh.z0) - s * (a.p[k] - hh.c[k])) * wc; if (g <= 0) continue; a.p[k] -= s * wc * (g + 1e-9); a.p[2] += wt * wc * (g + 1e-9); moved.add(a); e = Math.max(e, g); } return e; };       // the four sloping walls
+      for (let k = 0, e = 1; k < 60 && e > 1e-8 && !F.hopperSprings; k++) { e = 0;
+        for (let i = 0; i < L.length; i++) { for (const o of out) e = Math.max(e, apart(L[i], o, 1)); for (let j = i + 1; j < L.length; j++) e = Math.max(e, apart(L[i], L[j], L[i].rest && !L[j].rest ? 0 : L[j].rest && !L[i].rest ? 1 : 0.5)); e = Math.max(e, inside(L[i])); if (L[i].p[2] < foot(i)) L[i].p[2] = foot(i); } }
+      for (const it of moved) { const q = was[L.indexOf(it)]; for (let k = 0; k < 3; k++) it.v[k] = (it.p[k] - q[k]) / DT; }
+      L.forEach((it, i) => { const tg = h.d.slots[Math.min(i, h.d.slots.length - 1)], tz = foot(i);
         it.rot += it.v[0] / it.r * DT; it.rest = it.p[2] === tz && Math.hypot(it.p[0] - tg[0], it.p[1] - tg[1]) < 0.006 && Math.hypot(it.v[0], it.v[1]) < 0.02;
       });
+    }
+    // ------------------------------------------------------------------ ore as spheres (TASK-003a): tub -> chute -> hopper -> slide gate -> spoon -> belt
+    // One model for the whole way: each lump is a sphere (centre it.p, radius it.r) that gravity moves and that nothing may enter. Every step (the one
+    // clock of 1/120 s) the free lumps are moved and then pushed out of everything they would enter, repeatedly, until the deepest remaining overlap is
+    // below ORE.eps; friction is Coulomb friction on the way each lump has slid over what it touches in this step (sliding rock: a lump does not roll).
+    // What holds the ore: the tub as built (floor, walls, wheel arches; moving with the tub), the fixed plates (chute, hopper walls, spoon; polygons), the
+    // slide plate (moving), lumps at rest and lumps on the belt (as spheres that do not give way).  it.dyn: the lump is moved here;  it.rest: it has come
+    // to rest and stands until something touches it or its support leaves;  it.pin: held while the slide plate is open (see the gate).
+    // S.ore: { worst: deepest overlap left after a step, iters: most repetitions needed, seatSteps }.  S.oreSolids(): the same solids for the monitors.
+    const ORE = S.ore = { eps: 2e-8, max: 150, restEps: 2e-7, restSpeed: 0.01, restSteps: 18, over: 1.5, sweep: 5e-4, worst: 0, iters: 0, total: 0, polish: 0, woken: 0, steps: 0, seatSteps: 0 }, CH = TP.chute, BD = TP.body, HM = D.hopM, SP = HM.spoon;
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    function poly(name, V, mu) { const n = cross(sub3(V[1], V[0]), sub3(V[2], V[0])), l = Math.hypot(n[0], n[1], n[2]), N = [n[0] / l, n[1] / l, n[2] / l], E = [], M = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < V.length; i++) { const e = sub3(V[(i + 1) % V.length], V[i]); E.push([e[0], e[1], e[2], dot(e, e)]); M.push(cross(N, e)); for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], V[i][a]); hi[a] = Math.max(hi[a], V[i][a]); } }
+      return { name, V, n: N, E, M, lo, hi, mu }; }
+    // nearest point of a flat convex plate to p. On the rim of the plate the result says so: q.e is the direction of the edge it lies on, q.corner a corner.
+    // The result stands in NP (place x, y, z, direction of the edge), the kind of point is returned: 0 on the face, 1 on an edge, 2 on a corner, 3 centre
+    // inside the solid. One small array of numbers is used again and again, because this runs many thousand times a second.
+    const NP = new Float64Array(6);
+    // length of a vector with exactly the digits of Math.hypot (largest part taken out, sum of squares with carry), but without the slow call
+    const hyp3 = (x, y, z) => { x = Math.abs(x); y = Math.abs(y); z = Math.abs(z); const m = x > y ? (x > z ? x : z) : (y > z ? y : z); if (m === 0) return 0; const a = x / m, b = y / m, c = z / m, s1 = a * a, b2 = b * b, s2 = s1 + b2, k = (s2 - s1) - b2; return Math.sqrt(s2 + (c * c - k)) * m; };
+    const within = (x, y, z, R) => { const d2 = x * x + y * y + z * z, R2 = R * R; return d2 > R2 * 1.0000000001 ? false : d2 < R2 * 0.9999999999 ? true : hyp3(x, y, z) < R; };       // hyp3(x, y, z) < R
+    const apart3 = (a, b, R) => within(a[0] - b[0], a[1] - b[1], a[2] - b[2], R);
+    function polyNear(Q, px, py, pz) { const V = Q.V, n = Q.n, a0 = V[0], d = (px - a0[0]) * n[0] + (py - a0[1]) * n[1] + (pz - a0[2]) * n[2], qx = px - d * n[0], qy = py - d * n[1], qz = pz - d * n[2]; let inside = true;
+      for (let i = 0; i < V.length; i++) { const a = V[i], mm = Q.M[i]; if ((qx - a[0]) * mm[0] + (qy - a[1]) * mm[1] + (qz - a[2]) * mm[2] < 0) { inside = false; break; } }
+      if (inside) { NP[0] = qx; NP[1] = qy; NP[2] = qz; return 0; } let bd = Infinity, bi = 0, bt = 0;
+      for (let i = 0; i < V.length; i++) { const a = V[i], e = Q.E[i], t = clamp(((px - a[0]) * e[0] + (py - a[1]) * e[1] + (pz - a[2]) * e[2]) / e[3], 0, 1), cx = a[0] + e[0] * t, cy = a[1] + e[1] * t, cz = a[2] + e[2] * t, dd = (px - cx) * (px - cx) + (py - cy) * (py - cy) + (pz - cz) * (pz - cz);
+        if (dd < bd) { bd = dd; bi = i; bt = t; NP[0] = cx; NP[1] = cy; NP[2] = cz; } }
+      if (bt > 0 && bt < 1) { const e = Q.E[bi], l = Math.sqrt(e[3]); NP[3] = e[0] / l; NP[4] = e[1] / l; NP[5] = e[2] / l; return 1; } return 2; }
+    const fixed = [], fixedBoxes = [], tubBoxes = [];
+    { const YA = D.YA, sg = D.planes.A.segs, c0 = sg[0], zf = (q, x) => q[1] + (x - q[0]) * (q[3] - q[1]) / (q[2] - q[0]);
+      fixed.push(poly('tippler chute', [[c0[0], YA - CH.half, c0[1]], [c0[2], YA - CH.half, c0[3]], [c0[2], YA + CH.half, c0[3]], [c0[0], YA + CH.half, c0[1]]], c0[4]));
+      [-1, 1].forEach((u, k) => { const y = YA + u * CH.half, h = CH.cheek[k]; fixed.push(poly('chute cheek', [[CH.x0, y, zf(c0, CH.x0)], [c0[2], y, c0[3]], [c0[2], y, c0[3] + h], [CH.x0, y, zf(c0, CH.x0) + h]], c0[4])); });
+      const hc = HM.c, hb = z => HM.h0 + (HM.h1 - HM.h0) * (z - HM.z0) / (HM.z1 - HM.z0), cn = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      ['-y', '+x', '+y', '-x'].forEach((nm, i) => { const j = (i + 1) % 4, zc = HM.z0 + HM.lip + (i === 1 ? HM.mouth : 0), b = hb(zc);
+        fixed.push(poly('hopper wall ' + nm, [[hc[0] + cn[i][0] * b, hc[1] + cn[i][1] * b, zc], [hc[0] + cn[j][0] * b, hc[1] + cn[j][1] * b, zc], [hc[0] + cn[j][0] * HM.h1, hc[1] + cn[j][1] * HM.h1, HM.z1], [hc[0] + cn[i][0] * HM.h1, hc[1] + cn[i][1] * HM.h1, HM.z1]], HM.mu)); });
+      { const L = HM.liner, a = hb(L.z), b = hb(L.top); fixed.push(poly('hopper guide plate', [[L.x, hc[1] - a, L.z], [L.x, hc[1] + a, L.z], [L.x1, hc[1] + b, L.top], [L.x1, hc[1] - b, L.top]], HM.mu)); }
+      const s1 = sg[1], sl = (s1[3] - s1[1]) / (s1[2] - s1[0]);
+      fixed.push(poly('loading spoon', [[s1[0], YA - SP.half, s1[1]], [s1[2], YA - SP.half, s1[3]], [s1[2], YA + SP.half, s1[3]], [s1[0], YA + SP.half, s1[1]]], s1[4]));
+      [-1, 1].forEach((u, k) => { const y = YA + u * SP.half, h = SP.cheek[k], xs = Math.max(s1[0], s1[0] + (SP.cap - s1[1]) / sl), xk = s1[0] + (SP.cap - h - s1[1]) / sl, V = [[xs, y, zf(s1, xs)], [s1[2], y, s1[3]], [s1[2], y, Math.min(SP.cap, s1[3] + h)]];
+        if (xk > xs && xk < s1[2]) V.push([xk, y, SP.cap]); else V.push([xs, y, Math.min(SP.cap, zf(s1, xs) + h)]); fixed.push(poly('spoon cheek', V, s1[4])); });
+      fixedBoxes.push({ name: 'spoon back plate', lo: [s1[0] - SP.back[0], YA - SP.back[1], s1[1] - SP.back[2]], hi: [s1[0], YA + SP.back[1], SP.cap], mu: s1[4] });
+      // the tub in its own frame (lx along the tub, ly across, lz above the rails)
+      const x0 = -0.005 - TP.tubL, x1 = -0.005 - BD.lip, w = TP.tubW / 2;
+      tubBoxes.push({ name: 'tub floor', lo: [x0, -w, TP.floor - BD.floorT], hi: [x1, w, TP.floor] }, { name: 'tub side wall (far)', lo: [x0, -w, TP.floor], hi: [x1, -w + BD.side, TP.tubH] }, { name: 'tub side wall (near)', lo: [x0, w - BD.side, TP.floor], hi: [x1, w, TP.tubH] },
+        { name: 'tub rear wall', lo: [x0, -w + BD.side, TP.floor], hi: [x0 + BD.rear, w - BD.side, TP.tubH] });
+      for (const ax of BD.arch.lx) for (const u of [-1, 1]) tubBoxes.push({ name: 'tub wheel arch', lo: [-0.005 + ax - BD.arch.half[0], u * BD.arch.y - BD.arch.half[1], TP.floor], hi: [-0.005 + ax + BD.arch.half[0], u * BD.arch.y + BD.arch.half[1], BD.arch.top] }); }
+    const doorBox = { name: 'tub end door (shut)', lo: [-0.005 - BD.door, -TP.tubW / 2 + 0.003, TP.tubH - TP.door.len], hi: [-0.005, TP.tubW / 2 - 0.003, TP.tubH] };
+    const plateBox = g => { const GT = HM.gate, o = GT.stroke * g; return { name: 'slide plate', lo: [HM.c[0] + GT.x[0], HM.c[1] + GT.y[0] - 0.23 - o, HM.z0 + GT.z[0]], hi: [HM.c[0] + GT.x[1], HM.c[1] + GT.y[1] - o, HM.z0 + GT.z[1]], mu: HM.mu }; };       // plate and its tail in the guide
+    const blockBox = { name: 'foreign body under the outlet (fault)', lo: [HM.c[0] - 0.15, HM.c[1] - 0.15, HM.z0 - 0.05], hi: [HM.c[0] + 0.15, HM.c[1] + 0.15, HM.z0 - 0.04], mu: 0.3 };
+    S.oreSolids = () => ({ fixed, fixedBoxes: F.blockedOutlet ? fixedBoxes.concat([blockBox]) : fixedBoxes, tubBoxes, doorBox, plate: plateBox(m.gate) });
+    function wake(it) { if (it.rest) { it.rest = false; it.woke = true; } it.still = 0; support.delete(it); }
+    // what a lump touches when it comes to rest, with the places at that moment: it wakes as soon as one of them has moved or gone, however slowly
+    const support = new WeakMap();       // lump at rest -> the lumps it lies on and where they were (kept beside the lumps: their state stays plain data that can be written out)
+    const bed = (it, all) => all.filter(o => o !== it && Math.hypot(it.p[0] - o.p[0], it.p[1] - o.p[1], it.p[2] - o.p[2]) < it.r + o.r + 1e-3).map(o => [o, o.p[0], o.p[1], o.p[2]]);
+    const bedGone = it => support.has(it) && support.get(it).some(([o, x, y, z]) => !o.dyn || Math.abs(o.p[0] - x) + Math.abs(o.p[1] - y) + Math.abs(o.p[2] - z) > 2e-4);
+    // nearest point of a box to p (lo, hi); a centre inside the box is taken to the nearest face. Like polyNear it says when the point lies on an edge
+    // (q.e: direction of the edge) or on a corner: a lump tips freely over an edge and rubs only along it, and a corner does not rub at all.
+    function boxNear(lo, hi, x, y, z) { const a = clamp(x, lo[0], hi[0]), b = clamp(y, lo[1], hi[1]), c = clamp(z, lo[2], hi[2]), i = a !== x ? 1 : 0, j = b !== y ? 1 : 0, k = c !== z ? 1 : 0; NP[0] = a; NP[1] = b; NP[2] = c;
+      const n = i + j + k; if (n === 3) return 2; if (n === 2) { NP[3] = i ? 0 : 1; NP[4] = j ? 0 : 1; NP[5] = k ? 0 : 1; return 1; } if (n === 1) return 0;
+      let ax = 0, best = Infinity, to = 0; if (x - lo[0] < best) { best = x - lo[0]; ax = 0; to = lo[0]; } if (hi[0] - x < best) { best = hi[0] - x; ax = 0; to = hi[0]; } if (y - lo[1] < best) { best = y - lo[1]; ax = 1; to = lo[1]; } if (hi[1] - y < best) { best = hi[1] - y; ax = 1; to = hi[1]; } if (z - lo[2] < best) { best = z - lo[2]; ax = 2; to = lo[2]; } if (hi[2] - z < best) { best = hi[2] - z; ax = 2; to = hi[2]; }
+      NP[ax] = to; return 3; }
+    // working numbers of relax(): places X and places at the start of the step F of the free lumps (three each), radius, friction, hardest push. Kept side by side in plain
+    // number arrays: the lumps themselves carry many different fields, and reading those hundreds of times per step cost more than the arithmetic.
+    let CAP = 0, X, F0, RR, MU, JN; const room = n => { if (n <= CAP) return; CAP = Math.max(32, 2 * n); X = new Float64Array(3 * CAP); F0 = new Float64Array(3 * CAP); RR = new Float64Array(CAP); MU = new Float64Array(CAP); JN = new Float64Array(CAP); };
+    const TS = [0, 0, 0], NONE = [];
+    // push lump i out along NP -> its centre (or the other way when the centre is inside the solid), then take away the way it has slid, up to friction x depth.
+    // (dx, dy, dz) is the way of the touched point in this step; over: push a little further, no friction; free: no friction
+    function hit(i, kind, mu, dx, dy, dz, over, free) { const k = 3 * i, r = RR[i]; let nx = X[k] - NP[0], ny = X[k + 1] - NP[1], nz = X[k + 2] - NP[2], pen; const d2 = nx * nx + ny * ny + nz * nz; if (kind !== 3 && d2 > r * r * 1.0000000001) return 0; const d = hyp3(nx, ny, nz);
+      if (kind === 3) { if (d < 1e-12) return 0; nx = -nx / d; ny = -ny / d; nz = -nz / d; pen = r + d; } else { if (d >= r || d < 1e-12) return 0; nx /= d; ny /= d; nz /= d; pen = r - d; }
+      if (over) { const w = over * pen + 1e-7; X[k] += nx * w; X[k + 1] += ny * w; X[k + 2] += nz * w; return pen; }
+      const x = X[k] + nx * pen, y = X[k + 1] + ny * pen, z = X[k + 2] + nz * pen; X[k] = x; X[k + 1] = y; X[k + 2] = z; if (pen > JN[i]) JN[i] = pen; if (free || kind === 2) return pen;
+      let tx = x - F0[k] - dx, ty = y - F0[k + 1] - dy, tz = z - F0[k + 2] - dz; if (kind === 1) { const te = tx * NP[3] + ty * NP[4] + tz * NP[5]; tx = te * NP[3]; ty = te * NP[4]; tz = te * NP[5]; }
+      const tn = tx * nx + ty * ny + tz * nz; tx -= tn * nx; ty -= tn * ny; tz -= tn * nz; const lim = mu * pen, t2 = tx * tx + ty * ty + tz * tz; let w = 1; if (t2 < 1.01e-30 || t2 > lim * lim * 0.9999999999) { const tl = hyp3(tx, ty, tz); if (!(tl > 1e-15)) return pen; if (tl > lim) w = lim / tl; }
+      X[k] = x - tx * w; X[k + 1] = y - ty * w; X[k + 2] = z - tz * w; return pen; }
+    // One step of the free lumps A. env: { P, P0: pose of the tub now and one step ago (null: no tub), door: the shut door holds, plate, plate0, fixed: true,
+    // still: lumps that do not give way }.
+    function relax(A, env) {
+      const P = env.P, P0 = env.P0, c = P ? Math.cos(P.th) : 1, s = P ? Math.sin(P.th) : 0, c0 = P0 ? Math.cos(P0.th) : 1, s0 = P0 ? Math.sin(P0.th) : 0, eps = env.eps || ORE.eps, over = env.over || 0, still = env.still || NONE, boxes = env.boxes || NONE, max = env.max || ORE.max;
+      const tb = env.door ? tubBoxes.concat([doorBox]) : tubBoxes, nA = A.length; let it2 = 0, err = 0; room(nA);
+      // What can be touched in this step is listed once: a lump moves less than 'reach' while it is pushed out. A lump that touched nothing and has not
+      // been moved since is left out until a neighbour moves it: looking at it again would give the same (act).
+      const reach = 0.03, PI = [], PJ = [], PR = [], PM = [], PF = [], NS = new Array(nA), NB = new Array(nA), NR = new Array(nA), act = new Uint8Array(nA).fill(1), inTub = new Uint8Array(nA), free = new Uint8Array(nA), jn0 = new Array(nA);
+      for (let i = 0; i < nA; i++) { const a = A[i], p = a.p, k = 3 * i; X[k] = p[0]; X[k + 1] = p[1]; X[k + 2] = p[2]; F0[k] = a.q[0]; F0[k + 1] = a.q[1]; F0[k + 2] = a.q[2]; RR[i] = a.r; MU[i] = a.mu; JN[i] = jn0[i] = a.jn; inTub[i] = P && (a.owner === 'tub' || a.dest === 'M' || !a.owner) ? 1 : 0; free[i] = env.smooth || a.shaken ? 1 : 0; }
+      for (let i = 0; i < nA; i++) { const a = A[i], k = 3 * i, x = X[k], y = X[k + 1], z = X[k + 2], r = a.r, g = r + 0.05, hm = a.owner === 'hopM';
+        const ns = still.filter(o => within(x - o.p[0], y - o.p[1], z - o.p[2], r + o.r + reach)); if (ns.length) { const l = NS[i] = new Float64Array(9 * ns.length); ns.forEach((o, n) => { const w = o.d || TS; l.set([o.p[0], o.p[1], o.p[2], o.r, hm || o.owner === 'hopM' ? HM.muLump : TP.ore.lump, w[0], w[1], w[2], (r + o.r) * (r + o.r)], 9 * n); }); } else NS[i] = null;
+        NB[i] = env.fixed ? (a.bx || boxes).filter(b => x > b.lo[0] - r - reach && x < b.hi[0] + r + reach && y > b.lo[1] - r - reach && y < b.hi[1] + r + reach && z > b.lo[2] - r - reach && z < b.hi[2] + r + reach) : NONE;
+        NR[i] = env.fixed ? fixed.filter(Q => x > Q.lo[0] - g && x < Q.hi[0] + g && y > Q.lo[1] - g && y < Q.hi[1] + g && z > Q.lo[2] - g && z < Q.hi[2] + g) : NONE;       // the plates within reach in this step
+        for (let j = i + 1; j < nA; j++) { const b = A[j]; if (within(x - X[3 * j], y - X[3 * j + 1], z - X[3 * j + 2], r + b.r + 2 * reach)) { PI.push(i); PJ.push(j); PR.push(r + b.r); PM.push(hm || b.owner === 'hopM' ? HM.muLump : TP.ore.lump); PF.push(over || a.shaken || b.shaken ? 1 : 0); } } }
+      const nP = PI.length;
+      for (; it2 < max; it2++) { err = 0;
+        for (let i = 0; i < nA; i++) { if (!act[i]) continue; const k = 3 * i, r = RR[i], fr = free[i]; let top = 0;
+          if (inTub[i] && X[k] < P.px + 0.25 && X[k] > P.px - 0.75) { const dx = X[k] - P.px, dz = X[k + 2] - P.pz, lx = dx * c - dz * s, ly = X[k + 1] - D.YA, lz = dx * s + dz * c;       // (the place in the tub is that at the start of this pass, as for all its walls)
+            if (lz < TP.tubH + r && lz > -r) for (let q = 0; q < tb.length; q++) { const b = tb[q], kind = boxNear(b.lo, b.hi, lx, ly, lz); if (kind !== 3 && !within(NP[0] - lx, NP[1] - ly, NP[2] - lz, r)) continue;
+              const qx = NP[0], qz = NP[2]; NP[0] = P.px + qx * c + qz * s; NP[1] = D.YA + NP[1]; NP[2] = P.pz - qx * s + qz * c; if (kind === 1) { const ex = NP[3], ez = NP[5]; NP[3] = ex * c + ez * s; NP[5] = -ex * s + ez * c; } const e = hit(i, kind, b.mu === undefined ? MU[i] : b.mu, NP[0] - (P0.px + qx * c0 + qz * s0), 0, NP[2] - (P0.pz - qx * s0 + qz * c0), over, fr); if (e > top) top = e; } }
+          const near = NR[i], nb = NB[i], ns = NS[i];
+          for (let q = 0; q < near.length; q++) { const Q = near[q], a0 = Q.V[0], n = Q.n, d = (X[k] - a0[0]) * n[0] + (X[k + 1] - a0[1]) * n[1] + (X[k + 2] - a0[2]) * n[2]; if (d >= r || d <= -r) continue; const kind = polyNear(Q, X[k], X[k + 1], X[k + 2]), e = hit(i, kind, Q.mu, 0, 0, 0, over, fr); if (e > top) top = e; }
+          for (let q = 0; q < nb.length; q++) { const b = nb[q], x = X[k], y = X[k + 1], z = X[k + 2]; if (x <= b.lo[0] - r || x >= b.hi[0] + r || y <= b.lo[1] - r || y >= b.hi[1] + r || z <= b.lo[2] - r || z >= b.hi[2] + r) continue; const kind = boxNear(b.lo, b.hi, x, y, z), w = b.d || TS, e = hit(i, kind, b.mu, w[0], w[1], w[2], over, fr); if (e > top) top = e; }
+          if (ns) for (let q = 0; q < ns.length; q += 9) { const ox = ns[q], oy = ns[q + 1], oz = ns[q + 2], dx = X[k] - ox, dy = X[k + 1] - oy, dz = X[k + 2] - oz, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= ns[q + 8]) continue; const or = ns[q + 3], l = Math.sqrt(d2); NP[0] = ox + dx * or / l; NP[1] = oy + dy * or / l; NP[2] = oz + dz * or / l; const e = hit(i, 0, ns[q + 4], ns[q + 5], ns[q + 6], ns[q + 7], over, fr); if (e > top) top = e; }
+          act[i] = top > 0 ? 1 : 0; if (top > err) err = top;
+        }
+        for (let i = 0; i < nP; i++) { const ia = PI[i], ib = PJ[i], a = 3 * ia, b = 3 * ib, dx = X[a] - X[b], dy = X[a + 1] - X[b + 1], dz = X[a + 2] - X[b + 2], R = PR[i], d2 = dx * dx + dy * dy + dz * dz; if (d2 >= R * R || d2 < 1e-24) continue;
+          act[ia] = act[ib] = 1; const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, nz = dz / d, pen = R - d, h = over ? (over * pen + 1e-7) / 2 : pen / 2; if (pen > err) err = pen;
+          const px = X[a] + nx * h, py = X[a + 1] + ny * h, pz = X[a + 2] + nz * h, qx = X[b] - nx * h, qy = X[b + 1] - ny * h, qz = X[b + 2] - nz * h; X[a] = px; X[a + 1] = py; X[a + 2] = pz; X[b] = qx; X[b + 1] = qy; X[b + 2] = qz;
+          if (PF[i]) continue;
+          let tx = (px - F0[a]) - (qx - F0[b]), ty = (py - F0[a + 1]) - (qy - F0[b + 1]), tz = (pz - F0[a + 2]) - (qz - F0[b + 2]); const tn = tx * nx + ty * ny + tz * nz; tx -= tn * nx; ty -= tn * ny; tz -= tn * nz;
+          const lim = PM[i] * pen, t2 = tx * tx + ty * ty + tz * tz; let w = 1; if (t2 < 1.01e-30 || t2 > lim * lim * 0.9999999999) { const tl = hyp3(tx, ty, tz); if (!(tl > 1e-15)) continue; if (tl > lim) w = lim / tl; } w /= 2;
+          X[a] = px - tx * w; X[a + 1] = py - ty * w; X[a + 2] = pz - tz * w; X[b] = qx + tx * w; X[b + 1] = qy + ty * w; X[b + 2] = qz + tz * w; }
+        if (err < eps) break;
+      }
+      for (let i = 0; i < nA; i++) { const a = A[i], p = a.p, k = 3 * i; p[0] = X[k]; p[1] = X[k + 1]; p[2] = X[k + 2]; if (JN[i] > jn0[i]) a.jn = JN[i]; }
+      return { err, iters: it2 + 1 };
+    }
+    // The places of the load in a level tub: eight spheres are let down into the tub as it is built (shut door included) and settle; the result is S.seat.
+    S.seat = (() => { const r = D.LUMP, mid = -0.005 - (BD.door + TP.tubL - BD.rear) / 2 - 0.0025, A = [], y = TP.tubW / 2 - BD.side - r - 0.002;
+      for (let i = 0; i < TP.lumps; i++) { const low = i < 6, lx = low ? mid + ((i >> 1) - 1) * (2 * r + 0.002) : mid + (i === 6 ? -1 : 1) * (r + 0.001); A.push({ r, mu: 0.52, p: [lx, D.YA + (low ? (i % 2 ? y : -y) : 0), TP.floor + r + 0.02 + (low ? 0 : 2 * r)], v: [0, 0, 0] }); }
+      const env = { P: { px: 0, pz: 0, th: 0 }, P0: { px: 0, pz: 0, th: 0 }, door: false, max: 400, eps: 1e-9 }; let quiet = 0, n = 0;
+      for (; n < 2400 && quiet < 60; n++) { let vm = 0; for (const it of A) { it.q = it.p.slice(); it.jn = 0; it.v[2] -= G * DT; for (let a = 0; a < 3; a++) it.p[a] += it.v[a] * DT; } relax(A, env);
+        for (const it of A) { for (let a = 0; a < 3; a++) it.v[a] = (it.p[a] - it.q[a]) / DT; vm = Math.max(vm, Math.hypot(it.v[0], it.v[1], it.v[2])); } quiet = vm < 1e-7 ? quiet + 1 : 0; }
+      for (const it of A) it.q = it.p.slice(); ORE.seatErr = relax(A, { P: env.P, P0: env.P0, max: 4000, eps: 1e-12, smooth: true }).err; ORE.seatSteps = n; return A.map(it => [it.p[0], it.p[1] - D.YA, it.p[2]]); })();
+    let orePose = null, oreGate = 0;
+    function stepOre() {
+      const P = tubPose(), P0 = orePose || P, plate = plateBox(m.gate), dGate = -(m.gate - oreGate) * HM.gate.stroke; orePose = P; oreGate = m.gate; plate.d = [0, dGate, 0];
+      const all = S.items.filter(i => i.dyn); if (!all.length) return;
+      const tubStill = P.px === P0.px && P.pz === P0.pz && P.th === P0.th; if (!tubStill) for (const it of m.tub) if (it.rest) wake(it);       // a lump rests in the tub only while the tub stands
+      for (const it of all) if (it.rest && !it.pin && it.owner !== 'tub' && bedGone(it)) wake(it);
+      // lumps that have just come loose or woken up wake what touches them; a moving lump wakes the lump at rest it touches
+      for (const a of all) if (a.woke || (!a.rest && !a.pin && hyp3(a.v[0], a.v[1], a.v[2]) > 0.05)) { for (const b of all) if (b.rest && !b.pin && apart3(a.p, b.p, a.r + b.r + 2e-3)) wake(b); a.woke = false; }
+      for (const a of m.gateOut) { if (a.rest && m.gate > 0) wake(a); for (const b of all) if (b.rest && apart3(a.p, b.p, a.r + b.r + 2e-3)) wake(b); }       // the lumps over the opening plate, and what they lean on
+      const A = [], still = [];
+      for (const it of all) { if (it.rest || it.pin) { it.v = [0, 0, 0]; still.push(it); } else A.push(it); }
+      if (!A.length) return;
+      for (const it of S.items) if (it.owner === 'belt' && it.s < 0.7) still.push({ p: it.p, r: it.r, d: [it.v[0] * DT, 0, it.v[2] * DT] });
+      for (const it of A) { it.q = it.p.slice(); it.jn = 0; it.v[2] -= G * DT; it.p = [it.p[0] + it.v[0] * DT, it.p[1] + it.v[1] * DT, it.p[2] + it.v[2] * DT]; }
+      const boxes = [plate].concat(fixedBoxes); if (F.blockedOutlet) boxes.push(blockBox);
+      const shut = plateBox(0), held = [shut].concat(boxes.slice(1));       // what carries the lumps of the hopper that are not being let out
+      const cut = F.gateCut ? boxes.slice(1) : boxes;       // fault: the plate goes through the lump it has let out
+      for (const it of A) it.bx = it.owner === 'hopM' && m.gateOut.indexOf(it) < 0 ? held : cut;
+      const res = relax(A, { P, P0, fixed: true, boxes, still }); ORE.steps++; if (res.iters > ORE.iters) ORE.iters = res.iters; ORE.total += res.iters;
+      // What the step above leaves (friction keeps it from closing exactly) is taken out here: the free lumps are pushed out of everything and of each
+      // other once more, without gravity and friction, until nothing is left to ORE.restEps. A lump squeezed between lumps that already rest cannot
+      // be freed that way: those neighbours are woken and take part. Only a step that ends clean lets a lump come to rest.
+      let left = res.err;
+      for (let k = 0; k < 60 && left > ORE.restEps / 4; k++) {
+        left = relax(A, { P, P0, fixed: true, boxes, still, max: 600, eps: ORE.restEps / 4, smooth: true, over: ORE.over }).err; ORE.polish++; if (left <= ORE.restEps) break;
+        let n = 0; for (const a of A.slice()) for (let j = still.length - 1; j >= 0; j--) { const b = still[j]; if (b.rest && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]) < a.r + b.r + (k ? 1e-3 : 0)) { b.rest = false; b.still = 0; b.q = b.p.slice(); b.jn = 0; b.bx = b.owner === 'hopM' && m.gateOut.indexOf(b) < 0 ? held : cut; still.splice(j, 1); A.push(b); n++; } }
+        ORE.woken += n; }
+      // Two fast lumps that pass or turn round each other touch at both ends of the step, but on the straight ways in between (which are drawn) they cut
+      // the corner. Where that would be more than ORE.sweep they are moved apart a little at the end of the step, and what that disturbs is cleaned again.
+      for (let k = 0; k < 8; k++) { let cut = 0;
+        for (let i = 0; i < A.length; i++) { const a = A[i]; for (let q = i + 1, nn = A.length + still.length; q < nn; q++) { const b = q < A.length ? A[q] : still[q - A.length]; if (!b.dyn) continue; const R = a.r + b.r, b0 = b.rest || b.pin ? b.p : b.q, u0 = a.q[0] - b0[0], u1 = a.q[1] - b0[1], u2 = a.q[2] - b0[2]; if (Math.abs(u0) > 2 * R || Math.abs(u1) > 2 * R || Math.abs(u2) > 2 * R) continue;
+          const e0 = a.p[0] - b.p[0] - u0, e1 = a.p[1] - b.p[1] - u1, e2 = a.p[2] - b.p[2] - u2, ee = e0 * e0 + e1 * e1 + e2 * e2; if (ee < 8 * R * ORE.sweep) continue;
+          const t = clamp(-(u0 * e0 + u1 * e1 + u2 * e2) / ee, 0, 1), c = [u0 + e0 * t, u1 + e1 * t, u2 + e2 * t], d = hyp3(c[0], c[1], c[2]), ex = R - d - ORE.sweep; if (ex <= 0 || t < 0.05 || d < R / 2) continue;
+          const w = Math.min(2e-3, 1.3 * ex / t + 1e-7), free = !(b.rest || b.pin); for (let j = 0; j < 3; j++) { a.p[j] += c[j] / d * w * (free ? 0.5 : 1); if (free) b.p[j] -= c[j] / d * w * 0.5; } cut++; } }
+        if (!cut) break; ORE.swept = (ORE.swept || 0) + cut; left = relax(A, { P, P0, fixed: true, boxes, still, max: 600, eps: ORE.restEps / 4, smooth: true, over: ORE.over }).err; }
+      if (left > ORE.worst) ORE.worst = left; const canRest = left <= ORE.restEps;
+      const c = Math.cos(P.th), s = Math.sin(P.th), B = D.belt, o = HM.open;
+      for (const it of A) {
+        const z0 = it.q[2], v = [(it.p[0] - it.q[0]) / DT, (it.p[1] - it.q[1]) / DT, (it.p[2] - it.q[2]) / DT], sp = hyp3(v[0], v[1], v[2]);
+        if (it.jn / DT > 0.5) ev('impact', { id: it.id, p: it.p.slice(), j: it.jn / DT });
+        it.rot += (v[0] - v[2]) / it.r * DT * 0.5; it.v = v;       // the drawn lump tumbles with the way it travels
+        if (it.owner === 'tub') { const lx = (it.p[0] - P.px) * c - (it.p[2] - P.pz) * s; if (lx > -0.005) { m.tub.splice(m.tub.indexOf(it), 1); it.plane = 'A'; it.dest = 'M'; own(it, 'flight'); if (F.duplicateLoad && !it.twice) { it.twice = true; m.tub.push(it); } } }
+        else if (it.owner === 'flight' && it.dest === 'M') { if (z0 > o.z && it.p[2] <= o.z && it.p[0] >= o.x[0] && it.p[0] <= o.x[1] && it.p[1] >= o.y[0] && it.p[1] <= o.y[1]) { it.dest = null; hop.M.list.push(it); own(it, 'hopM'); } }
+        else if (it.owner === 'hopM') { if (it.p[2] < HM.z0) { hop.M.list.splice(hop.M.list.indexOf(it), 1); it.plane = 'A'; it.dest = 'F'; own(it, 'flight'); } }
+        else if (it.owner === 'flight' && it.dest === 'F') {       // onto the belt where the belt really is, sag included; it must arrive from above
+          const rx = it.p[0] - B.T0[0], rz = it.p[2] - B.T0[1], sb = rx * B.t[0] + rz * B.t[1], h = rx * B.n[0] + rz * B.n[1] - it.r, vn = v[0] * B.n[0] + v[2] * B.n[1];
+          if (sb >= -0.03 && sb <= B.len && h - sag(Math.max(0, sb)) <= 0 && h - vn * DT > -0.012 && vn < 0) { it.s = sb; it.sv = v[0] * B.t[0] + v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; it.by = it.p[1] - B.y; it.dyn = false; own(it, 'belt'); continue; } }
+        if (it.p[2] < it.r + 0.001) { S.spilled++; ev('spill', { id: it.id, p: it.p.slice() }); it.v = [0, 0, 0]; it.dyn = false; if (it.owner === 'hopM') hop.M.list.splice(hop.M.list.indexOf(it), 1); if (it.owner === 'tub') m.tub.splice(m.tub.indexOf(it), 1); own(it, 'spill'); continue; }
+        // rest: see below; in the tub only while the tub stands, and not while the lump is on its way out of the gate
+        if ((it.owner !== 'tub' || tubStill) && sp < ORE.restSpeed && m.gateOut.indexOf(it) < 0) it.still++; else it.still = 0;
+      }
+      // Lumps that touch each other come to rest together, when none of them has moved for 0.15 s. If they stood still one by one, the last ones would be
+      // squeezed between neighbours that no longer give way, and the heap would never come to rest.
+      if (canRest) { const seen = new Set();
+        for (const a of A) { if (seen.has(a) || !a.dyn) continue; const isle = [a]; seen.add(a); let ready = true;
+          for (let k = 0; k < isle.length; k++) { if (isle[k].still < ORE.restSteps) ready = false; for (const b of A) if (b.dyn && !seen.has(b) && apart3(isle[k].p, b.p, isle[k].r + b.r + 1e-3)) { seen.add(b); isle.push(b); } }
+          if (ready) for (const it of isle) { it.rest = true; it.v = [0, 0, 0]; } if (ready) for (const it of isle) support.set(it, bed(it, all)); } }
+      for (const a of A) a.bx = null;       // working list of this step; nothing of it stays with the lump
     }
     // ------------------------------------------------------------------ conveyor
     const bl = S.belt = { v: 0, vA: 0, travel: 0, pulleyA: 0, idlerA: 0 };
@@ -631,7 +874,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       const B = D.belt, target = S.hold ? 0 : B.speed[opt.speed], v0 = bl.v, eH = beltPoint(B.len, 0), headC = [eH[0] - B.n[0] * B.pulleyR, eH[2] - B.n[1] * B.pulleyR]; bl.v += clamp(target - bl.v, -B.brake * DT, B.acc * DT); bl.vA = (bl.v - v0) / DT;
       bl.travel += bl.v * DT; bl.pulleyA += bl.v * DT / B.pulleyR; bl.idlerA += bl.v * DT / B.idlerR;
       for (const it of by('belt')) {
-        const prev = it.p;
+        const prev = it.p, s0 = it.s, h0 = it.h;
         if (it.h > 0 || it.hv !== 0) { it.hv -= G * B.t[0] * DT; it.h += it.hv * DT; if (it.h <= 0) { it.h = 0; it.hv = it.hv < -0.35 ? -0.25 * it.hv : 0; } }
         if (it.s >= B.len && it.h === 0) {
           // On the head pulley the lump rides round with the belt until its weight no longer presses it on (discharge of a slow belt):
@@ -639,10 +882,14 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
           const R = B.pulleyR + it.r, phiN = Math.atan2(B.n[1], B.n[0]), phi = phiN - (it.s - B.len) / R, N = G * Math.sin(phi) - it.sv * it.sv / R, c = [headC[0], headC[1]];
           if (N <= 0 || phi < 0.2) { it.v = [it.sv * Math.sin(phi), 0, -it.sv * Math.cos(phi)]; it.w = 0; own(it, 'flight'); continue; }
           const ga = G * Math.cos(phi) * DT, f = clamp(bl.v - it.sv - ga, -B.mu * N * DT, B.mu * N * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += ga + f; it.s += it.sv * DT;
-          const ph2 = phiN - (it.s - B.len) / R; it.p = [c[0] + R * Math.cos(ph2), B.y, c[1] + R * Math.sin(ph2)]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; continue;
+          const ph2 = phiN - (it.s - B.len) / R; it.p = [c[0] + R * Math.cos(ph2), B.y + (it.by || 0), c[1] + R * Math.sin(ph2)]; it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT]; continue;
         }
         if (it.h === 0) { const dv = clamp(bl.v - it.sv, -B.mu * G * B.t[0] * DT, B.mu * G * B.t[0] * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += dv; } else it.sv -= G * B.t[1] * DT;
-        it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
+        it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.p[1] += it.by || 0;
+        // a lump that bounces on the belt under the spoon and meets a falling one stops where they touch (TASK-003a)
+        if (it.h > 0 && it.s < 0.7) { const free = S.items.filter(o => o.dyn && o !== it), at = f => { const q = beltPoint(s0 + (it.s - s0) * f, it.r + h0 + (it.h - h0) * f + sag(s0 + (it.s - s0) * f)); q[1] += it.by || 0; return q; }, hits = q => free.some(o => Math.hypot(q[0] - o.p[0], q[1] - o.p[1], q[2] - o.p[2]) < it.r + o.r - 5e-8);
+          if (hits(it.p)) { let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const f = (lo + hi) / 2; if (hits(at(f))) hi = f; else lo = f; } it.p = at(lo); it.s = s0 + (it.s - s0) * lo; it.h = h0 + (it.h - h0) * lo; it.hv = Math.min(it.hv, 0); S.ore.beltMet = (S.ore.beltMet || 0) + 1; } }
+        it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
         if (it.s >= B.len && it.h > 0) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
       }
     }
@@ -874,8 +1121,8 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       return out; };
     function step() {
       S.ev.length = 0; S.hold = !!opt.stop; if (restageTo !== null) applyRestage();
-      stepMine(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it); stepMineLate();
-      stepHopper(hop.M); stepBelt(); stepHopper(hop.F); stepElevator(); stepFurnace(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
+      stepMine(); stepOre(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it); stepMineLate();
+      stepBelt(); stepHopper(hop.F); stepElevator(); stepFurnace(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
       if (F.teleportAt && S.n >= F.teleportAt) { const it = S.items.find(i => i.owner === 'belt' && i.s < 1.5); if (it) { it.s += 0.3; F.teleportAt = 0; } }
       S.t += DT; S.n++;
     }
@@ -948,18 +1195,23 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       standing: 0.5,         // s the drum may stand with the brake released (the brake needs 1/6 s)
       ramGap: 0.005,         // head to tub beyond ram.gap while the tub is moved
       holdStill: 1.0,        // s after which every drive of the mine stands under an emergency stop (slowest: tilt 1.3 rad/s at 1.6 rad/s2 = 0.81 s)
-      stopStep: 0.03,        // a drive ends its move by stopping from below this speed in one step (rule of the drives)
+      stopStep: 0,           // no drive of the mine ends its move by a stop from a speed above what its braking takes off in one step (it was 0.03 up to TASK-003)
       leaf: 0.01,            // free space between the leaf of the bank gate (half its thickness) and tub or ram
       cyl: 0.01,             // free space between the tipping gear and the fixed steel
       cradleFloor: 0.01,     // cradle to the edge of the bank floor
       hoseLen: 1e-4, hoseSlack: 0.03, hoseBend: 4,   // hose: length error, least slack, smallest bend radius in hose radii (two diameters: what the given fittings and lengths allow)
-      overrun: 0.002,        // a drive may overrun its target by this much (rule of the drives; the hoist overruns by 0.0011)
+      overrun: 1e-9,         // no drive of the mine passes its target (the hoist overran by 0.0011 up to TASK-003)
       deadTurn: 0.002,       // turns the dead wraps may be short of rope.dead at the ends of the travel (the overrun above is 0.0006 turns)
       land: 0.006,           // height from which the cage still comes down on the keps when the rope has been lowered (stretch of the rope at that moment; measured 0.0003)
-      snap: 0.0008,          // a drive ends its move with one last step of at most this length (rule of the drives)
+      snap: 1e-9,            // every step of a drive is its speed times the time step: no last step onto the target (it was up to 0.0008 up to TASK-003)
       hoseMove: 6,           // a point of a hose moves at most this many times as far as its port in one step
       door: 1e-6,            // depth a lump may reach into the door plate
-      plate: 0.003           // depth a lump may reach into the slide plate (the lump the plate carries rests 0.005 above it)
+      plate: 0.003,          // depth a lump may reach into the slide plate (the lump the plate carries rests 0.005 above it)
+      ore: 1e-6,             // depth a lump may reach into steel or into another lump; touching is allowed
+      oreSweep: 6.4e-4,      // two lumps on the straight ways between two steps: lumps that touch and turn round each other by the angle a in one step cut the
+                             // corner by 2 r (1 - cos(a / 2)); this allows a = 0.2 rad per step (24 rad/s). A lump that went through another would show about r.
+      oreGap: 1e-3,          // a lump at rest touches what carries it within this distance
+      starve: 6              // s the slide gate may stand ready over ore in the hopper without a lump it can let out
     };
     const mm0 = { stand: 0, heldFor: 0, onKeps: 0, leaf: [], rope: null, anchor: null, sheave: 0, sheaveErr: 0, prev: null, hose: null, tiltGeo: null, geo: null };
     const lowKey = {}, low = (check, key, v, min) => { rec(lowKey[key] || (lowKey[key] = key + ' (smallest, as -x)'), -v); if (!(v >= min)) fail(check, key + ' ' + (+v).toPrecision(4) + ' < ' + min); };
@@ -1017,6 +1269,19 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       lim('tub ram', 'extension outside its two stages', Math.max(-rp.ext, -rp.tube, rp.tube - RM.tube, -rp.rod, rp.rod - RM.rod, Math.abs(rp.tube + rp.rod - Math.max(0, rp.ext))), 1e-9);
       lim('tub ram', 'head closer to the tub than its gap', RM.gap - gap, 1e-9); rec('tub ram: smallest gap between head and tub (as -x)', -gap);
       if (inCage && !(atBank && creeping && m.keps >= 1)) fail('tub ram', 'head inside the cage while the cage is not held at the bank (' + m.ph + ')');
+      // TASK-003a: the ram is in the way of the cage only while the cage stands on the keps, level with the bank; it does not start towards the cage
+      // before the bank gate is open, and the cage does not move before the ram is home, the pawl up and the gate shut. 'in the way' is measured:
+      // the head (and the pawl under it) against the outline of the cage and what the cage sweeps on its creep.
+      { const landed = m.onKeps && m.keps >= 1 && m.zV === 0 && Math.abs(floor - C.zBank) <= 1e-9, headIn = rp.x - (C.x - C.w / 2);
+        rec('tub ram: head into the travel of the cage while the cage is not landed (tiles, 0 = never)', landed ? 0 : Math.max(0, headIn));
+        if (headIn > 1e-9 && !landed) fail('interlock order', 'ram head ' + headIn.toFixed(4) + ' inside the travel of the cage while the cage is not landed on the keps (' + m.ph + ', floor ' + (floor - C.zBank).toFixed(4) + ' above the bank, speed ' + m.zV.toFixed(3) + ')');
+        if (P && m.ram > P.ram + 1e-12 && m.ram <= RM.rest + (m.ram - P.ram) + 1e-9 && !(landed && m.bankGate >= 1)) fail('interlock order', 'the ram starts before the cage is landed and the bank gate open (' + m.ph + ', gate ' + m.bankGate.toFixed(2) + ')');
+        if (m.bankGate > 1e-9 && !landed) fail('interlock order', 'bank gate open while the cage is not landed on the keps (' + m.ph + ')');
+        if (Math.abs(m.tubXV) > 1e-9) { lim('interlock order', 'rails of cage and bank out of line while the tub is moved', Math.abs(floor - C.zBank), 1e-9); if (m.bankGate < 1 && m.tubX + T.tubL / 2 > BG.hinge[0] - BG.clear - 1e-9) fail('interlock order', 'the tub passes the bank gate while it is not fully open'); }
+        if (m.tilt > 1e-12 && m.pawl > 1e-12) fail('interlock order', 'pawl in the coupling while the cradle is lifted (tilt ' + m.tilt.toFixed(4) + ', pawl ' + m.pawl.toFixed(2) + ')');
+        if (m.tilt > 1e-12 && Math.abs(m.tubXV) > 1e-12) fail('interlock order', 'the cradle is lifted while the tub still moves');
+        lim('drive rule', 'hoist beyond the ends of its travel', Math.max(m.z - (C.zBank + C.overshoot), C.zBottom - m.z), MINE.overrun); lim('drive rule', 'tippler beyond its stops', Math.max(-m.tilt, m.tilt - T.maxTilt), MINE.overrun); lim('drive rule', 'tub beyond the ends of its track', Math.max(T.xCage - m.tubX, m.tubX - T.xTip), MINE.overrun);
+        if (m.onKeps && m.zV === 0) lim('drive rule', 'cage on the keps off the level of the bank', Math.abs(m.z - C.zBank), MINE.overrun); }
       if (Math.abs(m.tubXV) > 1e-9) { lim('tub ram', 'gap between head and tub while the tub is moved', gap - RM.gap, MINE.ramGap); if ((m.tubXV < 0 || (m.tubXA || 0) < -1e-9) && m.pawl < 1) fail('tub ram', 'the tub is pulled or braked without the pawl'); }
       lim('tub ram', 'pawl in the way of the coupling pin', m.pawl - Math.max(0, Math.min(1, 1 - 2 * Math.hypot(RM.pawl.pin[0], RM.pawl.pin[1]) * Math.sin(m.tilt / 2) / RM.pawl.clear)), 1e-9);
       if (m.pawl > 0 && !(rp.on && Math.abs(gap - RM.gap) < 1e-9 + (m.tilt > 0 ? 1 : 0))) fail('tub ram', 'pawl down away from the tub');
@@ -1088,6 +1353,50 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
         now.v = v; }
       now.cwRope = cp.zRope; now.items = S.items.length; now.ramV = m.ramV; now.bankGateV = m.bankGateV; now.tubXV = m.tubXV; now.tiltV = m.tiltV; mm0.prev = now;
     }
+    // ---- ore against steel and ore against ore, from the tub to the belt. The solids are those of the simulation (S.oreSolids: chute, cheeks, hopper
+    // walls, spoon, slide plate, and the tub with floor, walls and wheel arches in its own turning frame); the distances are measured here with this
+    // file's own geometry. Besides the depth at the end of every step, the way between two steps is checked: a centre that goes through a plate, the
+    // closest approach of two lumps on their straight ways, and a step so long that a lump could pass a wall unseen.
+    const oreWorst = { depth: -Infinity }, orePrev = new Map(); let orePose0 = null;
+    const ptPoly = (V, p) => {       // distance from p to a flat convex plate, and the height of p over its plane
+      const a = V[0], u = [V[1][0] - a[0], V[1][1] - a[1], V[1][2] - a[2]], w = [V[2][0] - a[0], V[2][1] - a[1], V[2][2] - a[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], nl = Math.hypot(n[0], n[1], n[2]);
+      const h = ((p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1] + (p[2] - a[2]) * n[2]) / nl, f = [p[0] - h * n[0] / nl, p[1] - h * n[1] / nl, p[2] - h * n[2] / nl]; let inside = true, edge = Infinity;
+      for (let i = 0; i < V.length; i++) { const A = V[i], B = V[(i + 1) % V.length], e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], q = [f[0] - A[0], f[1] - A[1], f[2] - A[2]], cr = [e[1] * q[2] - e[2] * q[1], e[2] * q[0] - e[0] * q[2], e[0] * q[1] - e[1] * q[0]];
+        if (cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0) inside = false; const t = Math.max(0, Math.min(1, ((p[0] - A[0]) * e[0] + (p[1] - A[1]) * e[1] + (p[2] - A[2]) * e[2]) / (e[0] * e[0] + e[1] * e[1] + e[2] * e[2])));
+        edge = Math.min(edge, Math.hypot(p[0] - A[0] - e[0] * t, p[1] - A[1] - e[1] * t, p[2] - A[2] - e[2] * t)); }
+      return { d: inside ? Math.abs(h) : edge, h, inside, up: n[2] / nl * Math.sign(h || 1) }; };
+    const ptBox = (lo, hi, p) => { const ex = [Math.max(lo[0] - p[0], 0, p[0] - hi[0]), Math.max(lo[1] - p[1], 0, p[1] - hi[1]), Math.max(lo[2] - p[2], 0, p[2] - hi[2])], d = Math.hypot(ex[0], ex[1], ex[2]);
+      return d > 0 ? { d, up: ex[2] > 0 && p[2] > hi[2] ? ex[2] / d : 0 } : { d: -Math.min(p[0] - lo[0], hi[0] - p[0], p[1] - lo[1], hi[1] - p[1], p[2] - lo[2], hi[2] - p[2]), up: 0 }; };
+    const inTub = (P, p) => { const c = Math.cos(P.th), s = Math.sin(P.th), x = p[0] - P.px, z = p[2] - P.pz; return [x * c - z * s, p[1] - D.YA, x * s + z * c]; };
+    function ore() {
+      const m = S.mine, so = S.oreSolids(), P = S.tubPose(), P0 = orePose0 || P, L = [], B = D.belt, out = m.gateOut || [];
+      for (const it of S.items) if (it.kind === 'ore' && (it.owner === 'tub' || it.owner === 'hopM' || (it.owner === 'flight' && (it.dest === 'M' || it.dyn)))) L.push(it);
+      const note = (depth, a, b) => { rec('ore: deepest overlap of a lump with steel or with another lump', depth); if (depth > oreWorst.depth) Object.assign(oreWorst, { depth, t: +S.t.toFixed(4), a, b, phase: m.ph, stage: S.opt.stages[0], speed: S.opt.speed }); if (depth > MINE.ore) fail('ore contact', a + ' is ' + depth.toExponential(2) + ' inside ' + b + ' (' + m.ph + ')'); };
+      for (let i = 0; i < L.length; i++) { const it = L[i], p = it.p, q0 = orePrev.get(it.id), who = 'ore ' + it.id + ' (' + it.owner + ')', lp = inTub(P, p), ring = []; let touch = 0, carried = 0;
+        const see = (r, name) => { note(it.r - r.d, who, name); if (r.d - it.r < MINE.oreGap) { touch++; if (r.up > 0.15) carried++; } };
+        for (const Q of so.fixed) { const r = ptPoly(Q.V, p); see(r, Q.name);
+          if (q0) { const r0 = ptPoly(Q.V, q0); if (r0.h * r.h < 0) { const t = r0.h / (r0.h - r.h), x = [q0[0] + (p[0] - q0[0]) * t, q0[1] + (p[1] - q0[1]) * t, q0[2] + (p[2] - q0[2]) * t]; if (ptPoly(Q.V, x).inside) fail('ore contact', who + ' went through ' + Q.name + ' between two steps'); } } }
+        for (const b of so.fixedBoxes) see(ptBox(b.lo, b.hi, p), b.name);
+        { const r = ptBox(so.plate.lo, so.plate.hi, p); see(r, so.plate.name); if (it.owner === 'hopM' && out.indexOf(it) < 0 && !(r.d - it.r < MINE.oreGap && r.up > 0.15) && Math.abs(p[2] - it.r - so.plate.hi[2]) < MINE.oreGap) { carried++; touch++; oreWorst.held = (oreWorst.held || 0) + 1; } }       // carried at the level of the plate while the plate is away (DESIGN_DECISIONS, 'slide gate')
+        for (const b of so.tubBoxes) { const r = ptBox(b.lo, b.hi, lp); r.up = r.up * Math.cos(P.th); see(r, b.name); if (q0) { const l0 = inTub(P0, q0); if (ptBox(b.lo, b.hi, [(l0[0] + lp[0]) / 2, (l0[1] + lp[1]) / 2, (l0[2] + lp[2]) / 2]).d < 0) fail('ore contact', who + ' went through ' + b.name + ' between two steps'); } }
+        for (let j = 0; j < L.length; j++) if (j !== i) { const o = L[j], dx = p[0] - o.p[0], dy = p[1] - o.p[1], dz = p[2] - o.p[2], d = Math.hypot(dx, dy, dz); if (d - it.r - o.r < MINE.oreGap) { touch++; if (dz / d > 0.15) carried++; if (dz > 0) ring.push(Math.atan2(dy, dx)); }
+          if (j > i) { note(it.r + o.r - d, who, 'ore ' + o.id + ' (' + o.owner + ')'); const o0 = orePrev.get(o.id);
+            if (q0 && o0) { const a = [q0[0] - o0[0], q0[1] - o0[1], q0[2] - o0[2]], e = [dx - a[0], dy - a[1], dz - a[2]], ee = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], t = ee ? Math.max(0, Math.min(1, -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]) / ee)) : 0;
+              lim('ore contact', 'ore: two lumps closer between two steps than at both ends (overlap on straight ways)', it.r + o.r - Math.hypot(a[0] + e[0] * t, a[1] + e[1] * t, a[2] + e[2] * t), MINE.oreSweep, who + ' and ore ' + o.id); } } }
+        for (const o of S.items) if (o.owner === 'belt' && o.s < 0.7) note(it.r + o.r - Math.hypot(p[0] - o.p[0], p[1] - o.p[1], p[2] - o.p[2]), who, 'ore ' + o.id + ' (belt)');
+        if (q0) lim('ore contact', 'ore: way in one step, against half a lump (a longer step could pass a wall unseen)', Math.hypot(p[0] - q0[0], p[1] - q0[1], p[2] - q0[2]) - it.r / 2, it.r / 2, who);
+        // a lump in the pocket between flat-lying neighbours: every contact pushes up only a little, but when the contacts that push up stand all round it
+        // (no half of the circle free) their sides cancel and their sum carries it, without friction. One contact of little slope alone does not count.
+        if (!carried && ring.length > 2) { ring.sort((a, b) => a - b); let gap = ring[0] + 2 * Math.PI - ring[ring.length - 1]; for (let k = 1; k < ring.length; k++) gap = Math.max(gap, ring[k] - ring[k - 1]); if (gap < Math.PI) { carried++; oreWorst.pocket = (oreWorst.pocket || 0) + 1; } }
+        if (it.rest) { oreWorst.rested = (oreWorst.rested || 0) + 1; if (!carried) fail('ore support', who + ' rests on nothing (' + touch + ' contacts)'); }
+        if (it.owner === 'tub' && !it.dyn) { const sl = it.loc, e = Math.hypot(lp[0] - sl[0], lp[1] - sl[1], lp[2] - sl[2]); lim('ore support', 'ore: lump of the seated load away from its seat', e, 1e-9, who); }
+      }
+      orePrev.clear(); for (const it of L) orePrev.set(it.id, it.p.slice()); orePose0 = P;
+      // the slide gate: it is not left open on a lump that does not fall, and it does not stand over ore it cannot let out
+      rec('slide gate: longest time fully open for one lump (s)', m.gateOpen || 0); if (m.gateOpen > D.hopM.gate.jam) fail('slide gate', 'outlet blocked: the plate has been open for ' + m.gateOpen.toFixed(2) + ' s and the lump has not left');
+      rec('slide gate: longest time ready with no lump to let out (s)', m.gateStarve || 0); if (m.gateStarve > MINE.starve) fail('slide gate', 'ore in the hopper, way free, but no lump that can be let out for ' + m.gateStarve.toFixed(1) + ' s');
+      rec('slide gate: most lumps let out in one opening', out.length); rec('slide gate: lumps lying behind the spoon (dead stock)', S.hop.M.list.filter(i => i.rest && i.p[0] < D.planes.A.segs[1][0] + 0.01).length);
+    }
     function check() {
       const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
       for (const e of evs) if (e.type === 'own') owned.set(e.id, e);
@@ -1150,7 +1459,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       lim('wheel and belt synchronisation', 'belt vs drive pulley', Math.abs(S.belt.travel - S.belt.pulleyA * D.belt.pulleyR), TOL.sync); lim('wheel and belt synchronisation', 'belt vs idlers', Math.abs(S.belt.travel - S.belt.idlerA * D.belt.idlerR), TOL.sync);
       tableTravel.s += S.table.v * DT; lim('wheel and belt synchronisation', 'table rollers vs surface speed', Math.abs(tableTravel.s - S.table.rollA * D.table.rollerR), TOL.sync);
       lim('wheel and belt synchronisation', 'elevator chain vs sprocket', Math.abs(S.elev.s - S.elev.sprocketA * D.elev.r), TOL.sync); lim('wheel and belt synchronisation', 'mould chain vs sprocket', Math.abs(S.cast_.s - S.cast_.sprocketA * D.cast.r), TOL.sync);
-      rim(); mine();
+      rim(); mine(); ore();
       for (const it of S.items) if (it.owner === 'belt' && S.t - it.since > 1.2 && it.h === 0 && it.s < D.belt.len) lim('wheel and belt synchronisation', 'ore slipping on the belt', Math.abs(it.sv - S.belt.v), 0.02);
       // capacities and conservation
       if (S.hop.M.list.length > D.hopM.cap) fail('capacity', 'mine hopper over capacity'); if (S.hop.F.list.length > D.hopF.cap) fail('capacity', 'charging hopper over capacity');
@@ -1159,7 +1468,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       lim('conservation', 'material balance', Math.abs(S.mass() - S.created), TOL.mass); rec('crane swing', Math.max(Math.abs(S.crane.L * S.crane.thx), Math.abs(S.crane.L * S.crane.thy))); rec('truck suspension', S.truck.sz);
       if (S.spilled) fail('receiving volume', 'material on the ground');
     }
-    return { check, max, fails, count, TOL, CAP, MINE };
+    return { check, max, fails, count, TOL, CAP, MINE, oreWorst };
   }
   const api = { monitor, TOL, CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMonitor = api;
@@ -1186,7 +1495,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
   const heat = T => { const s = [[20, [140, 152, 165]], [250, [120, 80, 80]], [500, [190, 50, 28]], [750, [255, 105, 40]], [1000, [255, 180, 70]], [1450, [255, 245, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return 'rgb(' + a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',') + ')'; };
   const ORE = ['#a9825a', '#8d6e4f', '#b08b63', '#7d6a58', '#9c7a52', '#86705c'];
   const C1 = '#7fb2de', C2 = '#f2c14e', C3 = '#4d7397', CD = '#ff5cf0';
-  pen.lump = function (it) { const q = P(it.p), r = it.r * 62 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
+  pen.lump = function (it) { const q = P(it.p), r = it.r * 80 * sc; g.save(); g.translate(q[0], q[1]); g.rotate(it.rot); g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = 0.78 + 0.3 * (((it.variant * 7 + i * 13 + it.id * 3) % 10) / 10); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9) : g.moveTo(r * k, 0); } g.closePath(); g.fillStyle = ORE[it.variant]; g.fill(); g.strokeStyle = '#3b2c20'; g.lineWidth = 1; g.stroke(); g.restore(); }
   pen.ingot = function (it) {       // box 0.5 x 0.25 x 0.12, turned about the x axis by it.ang (in the mould and while it tumbles)
     const I = D.ING, c = Math.cos(it.ang || 0), s = Math.sin(it.ang || 0), f = it.f === undefined ? 1 : it.f, hh = I.h * f, pts = [];
     for (const dz of [-I.h / 2, -I.h / 2 + hh]) for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const ly = dy * I.ly / 2 * (dz > -I.h / 2 ? 1 : 0.86), lz = dz; pts.push([it.p[0] + dx * I.lx / 2, it.p[1] + ly * c + lz * s, it.p[2] - ly * s + lz * c]); }
@@ -1198,12 +1507,16 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
   // ---------- scene
   // The mine is drawn from the poses the simulation gives (S.drumRope, S.counterPose, S.brakePose, S.kepsPose, S.ramPose, S.bankGatePose,
   // S.cylinderPose, S.hoses, S.doorPose) and from the design; nothing here has a motion of its own.
-  function drawMine() {
+  // part: undefined = everything (blueprint); 'engine' = the winding engine inside the engine house (with the rope up to the sheaves);
+  // 'rest' = everything else. The world view draws the near walls and the roof of the engine house between the two, because the house stands
+  // behind the shaft: nothing of it may be painted over headframe, cage, counterweight or ropes.
+  function drawMine(part, roofZ) { const eng = part !== 'rest', rest = part !== 'engine';       // roofZ(x): height of the roof of the engine house, for part 'rest'
     const H = D.hoist, m = S.mine, C = H.cage, PM = D.plots.mine, T = D.tip, y = D.YA, top = H.deckZ, K = H.counter, GRN = '#7dff9a', ROD = '#c8d4e0';
-    L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
-    box(H.house.min, H.house.max, C3, 0.7);
+    if (eng) { L([[PM[0], PM[1], 0], [PM[0] + 4, PM[1], 0], [PM[0] + 4, PM[1] + 4, 0], [PM[0], PM[1] + 4, 0]], C3, 0.6, true);
+    box(H.house.min, H.house.max, C3, 0.7); }
     // winding engine on one axis along y: motor - coupling - gear casing with sight glass - drum with the wraps of both ropes - brake disc with its shoes
     const dz = H.drum[2], DRP = S.drumRope(), BR = S.brakePose(), wp = (c, r, a) => EFDesign.wheelPoint(c, r, a, 0);
+    if (eng) {
     wheel([H.drum[0], H.drumY[0], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drumY[1], dz], H.drumR, WA.drum, 'y', C2, 4, 1.2); wheel([H.drum[0], H.drum[1], dz], H.drumR, WA.drum, 'y', C2, 0, 0.7); L([[H.drum[0], H.motor[1], dz], [H.drum[0], H.brake[1] + 0.1, dz]], C2, 1.2);
     box([H.motor[0] - 0.13, H.motor[1] - 0.14, dz - 0.13], [H.motor[0] + 0.13, H.motor[1] + 0.08, dz + 0.13], C2, 0.8); wheel([H.motor[0], H.motor[1] - 0.14, dz], 0.08, WA.motor, 'y', C2, 2, 0.8);
     wheel([H.motor[0], H.coupling.y, dz], H.coupling.r, WA.coupling, 'y', C2, 2, 0.8);
@@ -1211,22 +1524,36 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     { const c = H.gearMid, sg = H.sight, zt = dz + 0.18; wheel(c, sg.r, WA.gearMid, 'y', ROD, 3, 0.6); for (let i = 0; i < sg.teeth; i++) { const a = WA.gearMid + i * TAU / sg.teeth; L([wp(c, sg.r * 0.9, a), wp(c, sg.r, a)], ROD, 0.5); }
       L([[c[0] - sg.len / 2, c[1] - sg.wid / 2, zt], [c[0] + sg.len / 2, c[1] - sg.wid / 2, zt], [c[0] + sg.len / 2, c[1] + sg.wid / 2, zt], [c[0] - sg.len / 2, c[1] + sg.wid / 2, zt]], '#ffffff', 0.8, true); }
     wheel(H.brake, BR.r, WA.brake, 'y', m.brake > 0.5 ? '#ff7a59' : C2, 3, 1.4); for (const s of BR.shoes) L([[s.x, s.y, dz - 0.15], [s.x, s.y, dz + 0.15]], '#ff7a59', 2.2);
+    // rope turns on the drum; with part 'engine' also the two spans up to the sheaves (the roof is then drawn over their lower part)
+    for (const r of DRP.ropes) { const pts = [], n = Math.ceil(r.wraps * 20); for (let i = n; i >= 0; i--) { const u = r.wraps * TAU * i / n, a = r.a + r.dir * u; pts.push([H.drum[0] + H.drumR * Math.cos(a), r.yLeave + r.side * H.rope.pitch * u / TAU, dz + H.drumR * Math.sin(a)]); }
+      L(pts, '#e8e2d0', 0.5); if (!rest) L([r.drum, r.sheave], '#e8e2d0', 0.8); }
+    }
+    if (!rest) return;
     // headframe, guides of cage and counterweight, shaft collar
     const tc = [C.x, y + 0.25], lg = (bx, by) => L([[tc[0] + bx * 0.95, tc[1] + by * 0.95, 0], [tc[0] + bx * 0.6, tc[1] + by * 0.6, top]], C1, 1.2); lg(-1, -1); lg(1, -1); lg(-1, 1); lg(1, 1);
-    box([tc[0] - 0.75, tc[1] - 0.75, top], [tc[0] + 0.75, tc[1] + 0.75, top + 0.08], C1, 0.8);
+    // deck of the headframe: an open frame (ring beams, two beams over the legs), not a closed slab: cage, guides and ropes pass through it and
+    // nothing under it is painted over a surface that would hide it
+    { const a = [tc[0] - 0.75, tc[1] - 0.75], b = [tc[0] + 0.75, tc[1] + 0.75]; for (const z of [top, top + 0.08]) L([[a[0], a[1], z], [b[0], a[1], z], [b[0], b[1], z], [a[0], b[1], z]], C1, 1.2, true);
+      for (const q of [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]]) L([[q[0], q[1], top], [q[0], q[1], top + 0.08]], C1, 1.2); for (const o of [-0.6, 0.6]) L([[tc[0] + o, a[1], top], [tc[0] + o, b[1], top]], C1, 1.2); }
     for (const gd of H.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.8); for (const gd of K.guides) L([[gd[0], gd[1], -0.3], [gd[0], gd[1], top]], C3, 0.6);
     L([[H.collar.x[0], H.collar.y[0], 0], [H.collar.x[1], H.collar.y[0], 0], [H.collar.x[1], H.collar.y[1], 0], [H.collar.x[0], H.collar.y[1], 0]], '#0a1522', 1.5, true);
     // ropes: fixed end on the drum - wraps - leaving point - sheave - down to the cage hanger / the counterweight
     const cz = S.cageFloor(), CP = S.counterPose(), ax = H.sheave1[2];
-    for (const r of DRP.ropes) { const pts = [], n = Math.ceil(r.wraps * 20), sx = H.sheave1[0]; for (let i = n; i >= 0; i--) { const u = r.wraps * TAU * i / n, a = r.a + r.dir * u; pts.push([H.drum[0] + H.drumR * Math.cos(a), r.yLeave + r.side * H.rope.pitch * u / TAU, dz + H.drumR * Math.sin(a)]); }
-      L(pts, '#e8e2d0', 0.5); const run = [r.drum, r.sheave], a0 = Math.atan2(r.sheave[2] - ax, r.sheave[0] - sx); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; run.push([sx + H.sheaveR * Math.cos(a), r.sheave[1], ax + H.sheaveR * Math.sin(a)]); } run.push(r.end); L(run, '#e8e2d0', 0.8); }
-    wheel(H.sheave1, H.sheaveR, WA.sheave1, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, WA.sheave2, 'y', C2, 6, 1.4); L([H.sheave1, H.sheave2], C2, 1);
-    if (CP.top > 0) box([CP.x - K.w / 2, CP.y - K.w / 2, Math.max(0, CP.z)], [CP.x + K.w / 2, CP.y + K.w / 2, CP.top], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    // (with part 'rest' the span starts where it comes out of the roof of the engine house)
+    const out = r => { if (eng || !roofZ) return r.drum; const f = t => r.drum[2] + (r.sheave[2] - r.drum[2]) * t - roofZ(r.drum[0] + (r.sheave[0] - r.drum[0]) * t), f0 = f(0), f1 = f(1), t = f0 >= 0 || f1 <= f0 ? 0 : Math.min(1, -f0 / (f1 - f0)); return [r.drum[0] + (r.sheave[0] - r.drum[0]) * t, r.drum[1] + (r.sheave[1] - r.drum[1]) * t, r.drum[2] + (r.sheave[2] - r.drum[2]) * t]; };
+    for (const r of DRP.ropes) { const sx = H.sheave1[0], run = [out(r), r.sheave], a0 = Math.atan2(r.sheave[2] - ax, r.sheave[0] - sx); for (let i = 1; i <= 8; i++) { const a = a0 - a0 * i / 8; run.push([sx + H.sheaveR * Math.cos(a), r.sheave[1], ax + H.sheaveR * Math.sin(a)]); } if (r.k !== 1) run.push(r.end); L(run, '#e8e2d0', 0.8); }       // the hanging part of the counterweight rope follows below, with the counterweight
+    wheel(H.sheave1, H.sheaveR, WA.sheave1, 'y', C2, 6, 1.4); wheel(H.sheave2, H.sheaveR, WA.sheave2, 'y', C2, 6, 1.4);
+    // sheave axle in three bearing trestles that stand on two bearers of the deck
+    { const sx = H.sheave1[0], zb = top + 0.08, ys = [H.sheave1[1] - 0.12, (H.sheave1[1] + H.sheave2[1]) / 2, H.sheave2[1] + 0.12]; L([[sx, ys[0], ax], [sx, ys[2], ax]], C2, 1);
+      for (const o of [-0.16, 0.16]) L([[sx + o, tc[1] - 0.75, zb], [sx + o, tc[1] + 0.75, zb]], C1, 1.2); for (const yy of ys) L([[sx - 0.16, yy, zb], [sx, yy, ax], [sx + 0.16, yy, zb]], C1, 1.2); }
     // bank floor, keps (housing and bolt on either side of the shaft)
     box(T.bank.min, T.bank.max, C1, 0.8);
     for (const k of S.kepsPose()) { const hs = H.keps.house; box([k.house[0] - hs[0], k.house[1] - hs[1], k.house[2] - hs[2]], [k.house[0] + hs[0], k.house[1] + hs[1], k.house[2] + hs[2]], C3, 0.6); L([k.house, k.tip], m.keps > 0.5 ? GRN : C2, 2); }
     const tp = S.tubPose();
-    if (cz + C.h > 0) { const z0 = Math.max(0, cz); box([C.x - 0.3, y - 0.3, z0], [C.x + 0.3, y + 0.3, cz + C.h], C2, 1.1); L([[C.x - 0.3, y - 0.3, cz], [C.x + 0.3, y - 0.3, cz], [C.x + 0.3, y + 0.3, cz], [C.x - 0.3, y + 0.3, cz]], C2, 1.6, true); }
+    // cage: an open frame (floor frame, four posts, roof frame with a cross beam) and the bridle that carries it on the rope end. The far half is
+    // drawn here, the near half (drawCageNear) after the tub: the tub stands inside the frame and leaves it between the posts.
+    if (cz + C.h > 0) { const z0 = Math.max(0, cz), a = [C.x - 0.3, y - 0.3], b = [C.x + 0.3, y + 0.3]; if (cz >= 0) L([[a[0], a[1], cz], [b[0], a[1], cz], [b[0], b[1], cz], [a[0], b[1], cz]], C2, 1.6, true);
+      for (const q of [[a[0], a[1]], [b[0], a[1]], [a[0], b[1]]]) L([[q[0], q[1], z0], [q[0], q[1], cz + C.h]], C2, 1.1); }
     // tub ram: barrel, first stage, rod, head with its pawl
     { const R = T.ram, rp = S.ramPose(), z = R.z; box([R.barrel[0], R.y - 0.05, z - 0.05], [R.barrel[1], R.y + 0.05, z + 0.05], C2, 0.8); L([[R.barrel[1], R.y, z], [rp.tubeEnd, R.y, z]], C2, 2.8); L([[rp.tubeEnd, R.y, z], [rp.headBack, R.y, z]], ROD, 1.4);
       L([[rp.headBack, R.y, z], [rp.x, R.y, z]], C2, 3.2); L([[rp.x, R.y - 0.07, z], [rp.x, R.y + 0.07, z]], C2, 1.6); L([[rp.x, R.y, z - 0.08], [rp.x, R.y, z + 0.06]], C2, 1.6);
@@ -1245,11 +1572,24 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
       const dp = S.doorPose(), hg = dp.hinge, dt = dp.tip; L([[hg[0], y - w, hg[2]], [hg[0], y + w, hg[2]]], TUB, 1); L([[hg[0], y - w, hg[2]], [dt[0], y - w, dt[2]], [dt[0], y + w, dt[2]], [hg[0], y + w, hg[2]]], TUB, 1);
       disc(tb(T.ram.pawl.pin[0], T.ram.pawl.pin[1], 0), 0.012, TUB);
       let i = 0; for (const lx of TW.lx) for (const o of [-TW.y, TW.y]) { const q = tb(lx, TW.z, o); wheel(q, TW.r, WA['tubWheel' + i++], 'y', TUB, 2, 0.7); } }
+    drawCageNear();
+    // counterweight and the hanging part of its rope: they travel on the near side of the cage and of the ram, so they are drawn after both;
+    // the rope ends on the middle of the top face, in front of that face
+    if (CP.top > 0) box([CP.x - K.w / 2, CP.y - K.w / 2, Math.max(0, CP.z)], [CP.x + K.w / 2, CP.y + K.w / 2, CP.top], '#9aa7b3', 0.8, 'rgba(120,135,150,.5)');
+    { const r = DRP.ropes[1]; if (r.end[2] < r.top[2]) L([r.top, [r.end[0], r.end[1], Math.max(r.end[2], 0)]], '#e8e2d0', 0.8); }
     trough('A', D.planes.A.segs[0], 0.2); hopper(D.hopM, C1);
+    { const h = D.hopM, G = h.liner, hw = z => h.h0 + (h.h1 - h.h0) * (z - h.z0) / (h.z1 - h.z0); L([[G.x, h.c[1] - hw(G.z), G.z], [G.x, h.c[1] + hw(G.z), G.z], [G.x1, h.c[1] + hw(G.top), G.top], [G.x1, h.c[1] - hw(G.top), G.top]], C1, 1, true); }       // guide plate in the foot of the hopper
     // slide gate under the hopper: the plate and its actuator rod
     { const GT = D.hopM.gate, hc = D.hopM.c, gz = D.hopM.z0 + GT.z[1], go = m.gate * GT.stroke; L([[hc[0] + GT.x[0], y + GT.y[0] - go, gz], [hc[0] + GT.x[1], y + GT.y[0] - go, gz], [hc[0] + GT.x[1], y + GT.y[1] - go, gz], [hc[0] + GT.x[0], y + GT.y[1] - go, gz]], GRN, 1.4, true); L([[hc[0], y + GT.y[0] - go, gz], [hc[0], y - 0.6, gz]], C2, 1.6); }
     trough('A', D.planes.A.segs[1], 0.17);
   }
+  // near half of the cage: the post at the near corner, the roof frame with its cross beam, and the bridle from the roof beam to the rope end
+  function drawCageNear() { const H = D.hoist, C = H.cage, y = D.YA, cz = S.cageFloor(), top = cz + C.h, C2_ = C2; if (top <= 0) return;
+    const a = [C.x - 0.3, y - 0.3], b = [C.x + 0.3, y + 0.3], hz = top + H.rope.hanger;
+    L([[b[0], b[1], Math.max(0, cz)], [b[0], b[1], top]], C2_, 1.1); L([[a[0], a[1], top], [b[0], a[1], top], [b[0], b[1], top], [a[0], b[1], top]], C2_, 1.1, true); L([[a[0], y, top], [b[0], y, top]], C2_, 1.1);
+    // the last piece of the cage rope hangs in front of the far post of the frame (same screen column): it is drawn again here, after that post
+    { const e = S.drumRope().ropes[0].end; if (Math.abs(e[2] - hz) < 1e-6) L([[C.x, C.y, hz], [C.x, C.y, Math.min(hz + 0.16, H.sheave1[2])]], '#e8e2d0', 0.8); }
+    L([[C.x - 0.12, y, top], [C.x, C.y, hz], [C.x + 0.12, y, top]], C2_, 1.1); disc([C.x, C.y, hz], 0.014, C2_); }
   function drawBelt() {
     const B = D.belt, bl = S.belt, y = D.YA, w = B.width / 2, A = S.beltPoint(0, 0), E = S.beltPoint(B.len, 0), cA = [A[0] - B.n[0] * B.pulleyR, y, A[2] - B.n[1] * B.pulleyR], cE = [E[0] - B.n[0] * B.pulleyR, y, E[2] - B.n[1] * B.pulleyR];
     for (const l of B.legs) for (const o of [-w, w]) L([[l[0], y + o, l[1] - 0.12], [l[0], y + o, 0]], C3, 0.8);
@@ -1263,27 +1603,53 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     const s3 = D.planes.A.segs[3], s4 = D.planes.A.segs[4]; for (const o of [-0.28, 0.28]) { L([[s3[0], y + o, s3[1]], [s3[2], y + o, s3[3]], [s4[2], y + o, s4[3]]], C1, 1.3); } L([[s3[0], y - 0.28, s3[1]], [s3[0], y + 0.28, s3[1]]], C1, 1.3); L([[s3[2], y - 0.28, s3[3]], [s3[2], y + 0.28, s3[3]]], C1, 0.8);
     L([[s3[0], y - 0.28, s3[1]], [E[0] - 0.1, y - 0.28, s3[1]]], C1, 0.8); L([[s3[0], y + 0.28, s3[1]], [E[0] - 0.1, y + 0.28, s3[1]]], C1, 0.8);
   }
-  function drawFurnace() {
-    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace;
+  // The furnace is drawn in parts, so that a renderer with solid buildings can put each part where it stands in depth (TASK-003a):
+  // 'elev'   bucket elevator with its frame, boot and feed chute (west of the house, behind its south-west corner),
+  // 'hopper' far faces and legs of the charging hopper (its ore and its near faces follow), 'roof' discharge chute and hatch flap above the roof,
+  // 'front'  arch, tap hole and runner on the south wall, 'house' outline of the house (blueprint only). No argument: everything, in this order.
+  function drawFurnace(part) {
+    const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace, all = !part;
+    if (all || part === 'house') {
     box(F.body.min, F.body.max, C3, 0.8); const b = F.body, ry = (b.min[1] + b.max[1]) / 2; L([[b.min[0], b.min[1], F.wall], [b.min[0], ry, F.ridge], [b.min[0], b.max[1], F.wall]], C3, 0.8); L([[b.max[0], b.min[1], F.wall], [b.max[0], ry, F.ridge], [b.max[0], b.max[1], F.wall]], C3, 0.8); L([[b.min[0], ry, F.ridge], [b.max[0], ry, F.ridge]], C3, 0.8);
     box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
+    { const dm = D.hatch.dormer, zt = D.hatch.z + dm.top; box([dm.x[0], dm.y[0], F.roofAt(dm.y[1])], [dm.x[1], dm.y[1], zt], C3, 0.6); }       // dormer of the charging hatch on the roof
+    }
+    if (all || part === 'front') {
     // arch with glow that follows the furnace heat
     const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
     if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
     if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
-    hopper(D.hopF, C1); trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
-    // bucket elevator: both strands, sprockets, drive
-    const rb = E.r + E.bucketOut; box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
+    }
+    if (all || part === 'hopper') hopper(D.hopF, C1);
+    if (all || part === 'elev') {
+    trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
+    // bucket elevator: frame (far side), both strands, sprockets, drive, buckets, frame (near side)
+    const rb = E.r + E.bucketOut, fr = E.frame, zt = E.zHead + fr.top, tiers = []; for (let z = fr.tiers; z < zt - 0.3; z += fr.tiers) tiers.push(z); tiers.push(zt);
+    const post = (sx, sy) => { const x = E.x + sx * fr.hx, y = E.y + sy * fr.hy; L([[x, y, 0], [x, y, zt]], C1, 1.1); L([[x - 0.05, y - 0.05, 0], [x + 0.05, y - 0.05, 0], [x + 0.05, y + 0.05, 0], [x - 0.05, y + 0.05, 0]], C1, 0.7, true); };
+    const tie = (a, b, z) => L([[E.x + a[0] * fr.hx, E.y + a[1] * fr.hy, z], [E.x + b[0] * fr.hx, E.y + b[1] * fr.hy, z]], C1, 0.7);
+    box([E.x - rb - 0.1, E.y - 0.14, -0.1], [E.x + rb + 0.1, E.y + 0.14, E.zHead + rb + 0.12], C3, 0.6);
+    post(-1, -1); post(1, -1); post(-1, 1); for (const z of tiers) { tie([-1, -1], [1, -1], z); tie([-1, -1], [-1, 1], z); }
+    for (const z of [E.zHead, E.zTail]) L([[E.x, E.y - fr.hy, z], [E.x, E.y + fr.hy, z]], C1, 0.9);       // head and tail shaft in their bearings on the frame
+    L([[E.x - fr.hx, E.y - fr.hy, E.zHead], [E.x + fr.hx, E.y - fr.hy, E.zHead]], C1, 0.9);
     L([[E.x - E.r, E.y, E.zTail], [E.x - E.r, E.y, E.zHead]], '#8ea0b3', 0.8); L([[E.x + E.r, E.y, E.zTail], [E.x + E.r, E.y, E.zHead]], '#8ea0b3', 0.8); wheel([E.x, E.y, E.zHead], E.r, WA.elevHead, 'y', C2, 4, 1.2); wheel([E.x, E.y, E.zTail], E.r, WA.elevHead, 'y', C2, 4, 1.2);
+    // drive on a bracket of the near east post: two arms under the gear motor and a strut back to the post
+    { const mx = E.motor[0], my0 = E.motor[1] + 0.16, my1 = E.motor[1] + 0.4, mz = E.motor[2] - 0.1, px = E.x + fr.hx, py = E.y + fr.hy; L([[px, py, mz], [px, my1, mz]], C1, 0.9); L([[mx + 0.1, py, mz], [mx + 0.1, my1, mz]], C1, 0.7); L([[px, py, mz - 0.3], [px, my1, mz]], C1, 0.7); }
     box([E.motor[0] - 0.1, E.motor[1] + 0.16, E.motor[2] - 0.1], [E.motor[0] + 0.1, E.motor[1] + 0.4, E.motor[2] + 0.1], C2, 0.8); L([[E.x, E.y, E.zHead], [E.motor[0], E.motor[1] + 0.16, E.zHead]], C2, 1.2);
     for (let i = 0; i < E.n; i++) { const p = S.bucketPose(i), c = Math.cos(p.a), s = Math.sin(p.a), pt = (u, v) => [p.p[0] + (-u * c + v * s) * 1, p.p[1], p.p[2] + (u * s + v * c)]; L([pt(-0.05, 0.05), pt(-0.05, -0.05), pt(0.06, -0.05), pt(0.03, 0.05)], '#ffd98a', 1.1); }
+    post(1, 1); for (const z of tiers) { tie([1, -1], [1, 1], z); tie([-1, 1], [1, 1], z); }
+    L([[E.x - fr.hx, E.y + fr.hy, E.zHead], [E.x + fr.hx, E.y + fr.hy, E.zHead]], C1, 0.9);
+    }
+    if (all || part === 'roof') {
     trough('C', D.planes.C.segs[0], 0.15); seg('C', D.planes.C.segs[1], C3, 0.8);
     const h = D.hatch, da = fu.door * 1.3; L([[h.x, h.y - 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z - 0.05], [h.x, h.y + 0.15, h.z + 0.3], [h.x, h.y - 0.15, h.z + 0.3]], C1, 1, true); L([[h.x, h.y - 0.15, h.z + 0.3], [h.x - 0.35 * Math.sin(da), h.y - 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x - 0.35 * Math.sin(da), h.y + 0.15, h.z + 0.3 - 0.35 * Math.cos(da)], [h.x, h.y + 0.15, h.z + 0.3]], '#7dff9a', 1.3);
+    }
+    if (all || part === 'front') {
     // tap hole with stopper rod, runner with the metal that is actually in it
     const t0 = F.tapHole, t1 = F.spout; for (const o of [-0.07, 0.07]) L([[t0[0] + o, t0[1], t0[2]], [t1[0] + o, t1[1], t1[2]]], C1, 1.2); L([[t0[0], t0[1], t0[2] + 0.02 + 0.2 * fu.stopper], [t0[0], t0[1] - 0.3, t0[2] + 0.5 + 0.2 * fu.stopper]], '#7dff9a', 1.8);
     const n = fu.pipe.length; for (let i = 0; i < n; i++) { const q = fu.pipe[(fu.pi - 1 - i + 2 * n) % n]; if (q > 0) { const f0 = i / n, f1 = (i + 1) / n; L([[t0[0], t0[1] + (t1[1] - t0[1]) * f0, t0[2] + (t1[2] - t0[2]) * f0 + 0.01], [t0[0], t0[1] + (t1[1] - t0[1]) * f1, t0[2] + (t1[2] - t0[2]) * f1 + 0.01]], heat(1450), 2.6); } }
     if (fu.qOut > 0) L([t1, [t1[0], t1[1], D.cast.z + 0.03]], heat(1450), 2.2);
     for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
+    }
   }
   function drawCaster() {
     const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
@@ -1326,7 +1692,7 @@ button.on{background:#2b6ea8;border-color:#9fd0ff}.grp{display:flex;gap:4px}
     disc([T.stopX + 2.1, T.y - 0.75, 1.1], 0.05, tr.signal === 'green' ? '#39d353' : tr.signal === 'yellow' ? '#ffd23f' : '#ff3b30'); L([[T.stopX + 2.1, T.y - 0.75, 0], [T.stopX + 2.1, T.y - 0.75, 1.1]], C3, 1);
   }
   function bind(sim, scale) { S = sim; D = S.D; sc = scale; for (const k in WA) delete WA[k]; for (const w of S.wheels()) { WA[w.name] = w.a; if (!(w.kind in WA)) WA[w.kind] = w.a; } }
-  return { pen, WA, bind, heat, seg, trough, drawMine, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck, C: { C1, C2, C3, CD }, ORE };
+  return { pen, WA, bind, heat, seg, trough, drawMine, drawCageNear, drawBelt, drawFurnace, drawCaster, drawDepot, drawTruck, C: { C1, C2, C3, CD }, ORE };
   }
   const api = { create };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFDraw = api;

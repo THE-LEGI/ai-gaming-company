@@ -5,25 +5,25 @@
    "delivery": "neutral/buildings/mine/mine_s3_back.png",
    "file": "../mine_s3_back.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "c5ae0c4832a92141"
+   "sha256_16": "2cab0e65f073039a"
   },
   {
    "delivery": "neutral/buildings/mine/mine_s3_front.png",
    "file": "../mine_s3_front.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "eea4fbd2f52ee072"
+   "sha256_16": "2449e0530f728156"
   },
   {
    "delivery": "neutral/buildings/mine/mine_s3_mask_snow.png",
    "file": "../mine_s3_mask_snow.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "c60904f92fcfbdc4"
+   "sha256_16": "f97d9f4f640c3927"
   },
   {
    "delivery": "neutral/buildings/mine/mine_s3_mask_gloss.png",
    "file": "../mine_s3_mask_gloss.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "b2376d690bc44ada"
+   "sha256_16": "5e5e62d9675fdc19"
   },
   {
    "delivery": "neutral/buildings/mine/mine_s3_mask_lights.png",
@@ -36,6 +36,20 @@
    "file": "../mine_s3_ports.json",
    "how": "the master itself (not copied)",
    "sha256_16": "bfcccb021d6474d0"
+  },
+  {
+   "delivery": "neutral/parts/bank_gate.png",
+   "file": "neutral/parts/bank_gate.png",
+   "from": "part_bankgate.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/brake_shoes.png",
+   "file": "neutral/parts/brake_shoes.png",
+   "from": "part_brakeshoes.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
   },
   {
    "delivery": "neutral/parts/cage.png",
@@ -52,9 +66,58 @@
    "pixels_identical_to_master": true
   },
   {
+   "delivery": "neutral/parts/coupling.png",
+   "file": "neutral/parts/coupling.png",
+   "from": "part_coupling.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
    "delivery": "neutral/parts/gate_plate.png",
    "file": "neutral/parts/gate_plate.png",
    "from": "part_gate.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/gate_rod.png",
+   "file": "neutral/parts/gate_rod.png",
+   "from": "part_gaterod.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/keps.png",
+   "file": "neutral/parts/keps.png",
+   "from": "part_keps.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/sheave_1.png",
+   "file": "neutral/parts/sheave_1.png",
+   "from": "part_sheave1.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/sheave_2.png",
+   "file": "neutral/parts/sheave_2.png",
+   "from": "part_sheave2.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/tip_cylinder.png",
+   "file": "neutral/parts/tip_cylinder.png",
+   "from": "part_cylinder.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/tip_cylinder_rod.png",
+   "file": "neutral/parts/tip_cylinder_rod.png",
+   "from": "part_rod.png",
    "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
    "pixels_identical_to_master": true
   },
@@ -69,6 +132,13 @@
    "delivery": "neutral/parts/tub.png",
    "file": "neutral/parts/tub.png",
    "from": "part_tub.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "neutral/parts/tub_ram.png",
+   "file": "neutral/parts/tub_ram.png",
+   "from": "part_ram.png",
    "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
    "pixels_identical_to_master": true
   },
@@ -89,25 +159,25 @@
    "delivery": "material/buildings/mine/mine_s3_back.png",
    "file": "../mine_s3_material_back.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "3eabdb5028b13d98"
+   "sha256_16": "42c4d568064546ba"
   },
   {
    "delivery": "material/buildings/mine/mine_s3_front.png",
    "file": "../mine_s3_material_front.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "976864e207ab9421"
+   "sha256_16": "8f08cdb958d30d0a"
   },
   {
    "delivery": "material/buildings/mine/mine_s3_mask_snow.png",
    "file": "../mine_s3_mask_snow.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "c60904f92fcfbdc4"
+   "sha256_16": "f97d9f4f640c3927"
   },
   {
    "delivery": "material/buildings/mine/mine_s3_mask_gloss.png",
    "file": "../mine_s3_mask_gloss.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "b2376d690bc44ada"
+   "sha256_16": "5e5e62d9675fdc19"
   },
   {
    "delivery": "material/buildings/mine/mine_s3_mask_lights.png",
@@ -120,6 +190,20 @@
    "file": "../mine_s3_ports.json",
    "how": "the master itself (not copied)",
    "sha256_16": "bfcccb021d6474d0"
+  },
+  {
+   "delivery": "material/parts/bank_gate.png",
+   "file": "material/parts/bank_gate.png",
+   "from": "partm_bankgate.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/brake_shoes.png",
+   "file": "material/parts/brake_shoes.png",
+   "from": "partm_brakeshoes.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
   },
   {
    "delivery": "material/parts/cage.png",
@@ -136,9 +220,58 @@
    "pixels_identical_to_master": true
   },
   {
+   "delivery": "material/parts/coupling.png",
+   "file": "material/parts/coupling.png",
+   "from": "partm_coupling.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
    "delivery": "material/parts/gate_plate.png",
    "file": "material/parts/gate_plate.png",
    "from": "partm_gate.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/gate_rod.png",
+   "file": "material/parts/gate_rod.png",
+   "from": "partm_gaterod.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/keps.png",
+   "file": "material/parts/keps.png",
+   "from": "partm_keps.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/sheave_1.png",
+   "file": "material/parts/sheave_1.png",
+   "from": "partm_sheave1.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/sheave_2.png",
+   "file": "material/parts/sheave_2.png",
+   "from": "partm_sheave2.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/tip_cylinder.png",
+   "file": "material/parts/tip_cylinder.png",
+   "from": "partm_cylinder.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
+   "delivery": "material/parts/tip_cylinder_rod.png",
+   "file": "material/parts/tip_cylinder_rod.png",
+   "from": "partm_rod.png",
    "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
    "pixels_identical_to_master": true
   },
@@ -157,6 +290,13 @@
    "pixels_identical_to_master": true
   },
   {
+   "delivery": "material/parts/tub_ram.png",
+   "file": "material/parts/tub_ram.png",
+   "from": "partm_ram.png",
+   "how": "pasted unscaled at a whole-pixel offset on the manifest canvas",
+   "pixels_identical_to_master": true
+  },
+  {
    "delivery": "material/parts/wheel_face.png",
    "file": "../wheelm_face.png",
    "how": "the master itself (not copied)",
@@ -170,166 +310,46 @@
    "pixels_identical_to_master": true
   },
   {
-   "delivery": "neutral/extra/sheave1.png",
-   "file": "../part_sheave1.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "078455caf03855a8"
-  },
-  {
-   "delivery": "material/extra/sheave1.png",
-   "file": "../partm_sheave1.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "9eb6b6799eb778c3"
-  },
-  {
-   "delivery": "neutral/extra/sheave2.png",
-   "file": "../part_sheave2.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "62f1f76c84c275b6"
-  },
-  {
-   "delivery": "material/extra/sheave2.png",
-   "file": "../partm_sheave2.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "f7184da900e08fc6"
-  },
-  {
-   "delivery": "neutral/extra/gaterod.png",
-   "file": "../part_gaterod.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "c0425694e1ec4189"
-  },
-  {
-   "delivery": "material/extra/gaterod.png",
-   "file": "../partm_gaterod.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "1ae963546ae0f409"
-  },
-  {
-   "delivery": "neutral/extra/cylinder.png",
-   "file": "../part_cylinder.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "7bb65d4e981167a7"
-  },
-  {
-   "delivery": "material/extra/cylinder.png",
-   "file": "../partm_cylinder.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "d08bbb92342c1fb6"
-  },
-  {
-   "delivery": "neutral/extra/rod.png",
-   "file": "../part_rod.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "8658e6195afbc0a4"
-  },
-  {
-   "delivery": "material/extra/rod.png",
-   "file": "../partm_rod.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "86d1c43a4f0682b7"
-  },
-  {
-   "delivery": "neutral/extra/bankgate.png",
-   "file": "../part_bankgate.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "c26db2009797a17d"
-  },
-  {
-   "delivery": "material/extra/bankgate.png",
-   "file": "../partm_bankgate.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "ed89f36541faa2ae"
-  },
-  {
-   "delivery": "neutral/extra/ram.png",
-   "file": "../part_ram.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "d511af6513d9f239"
-  },
-  {
-   "delivery": "material/extra/ram.png",
-   "file": "../partm_ram.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "5b72678fab8ad696"
-  },
-  {
-   "delivery": "neutral/extra/keps.png",
-   "file": "../part_keps.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "72e81bc772168eee"
-  },
-  {
-   "delivery": "material/extra/keps.png",
-   "file": "../partm_keps.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "54f55c8b30feffc1"
-  },
-  {
-   "delivery": "neutral/extra/coupling.png",
-   "file": "../part_coupling.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "e74834a4b9c2ac86"
-  },
-  {
-   "delivery": "material/extra/coupling.png",
-   "file": "../partm_coupling.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "aaa878f64407135f"
-  },
-  {
-   "delivery": "neutral/extra/brakeshoes.png",
-   "file": "../part_brakeshoes.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "4db567b8c4c410b3"
-  },
-  {
-   "delivery": "material/extra/brakeshoes.png",
-   "file": "../partm_brakeshoes.png",
-   "how": "the master itself (not copied)",
-   "sha256_16": "38dab4d7b846db98"
-  },
-  {
    "delivery": "data/mine_s3_id.png",
    "file": "../mine_s3_id.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "40573e554ce4ebc0"
+   "sha256_16": "ed6a2c6829afdb68"
   },
   {
    "delivery": "data/mine_s3_depth.png",
    "file": "../mine_s3_depth.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "a42ab1773c556d42"
+   "sha256_16": "5faefbd694eabd76"
   },
   {
    "delivery": "data/mine_s3_normal.png",
    "file": "../mine_s3_normal.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "901a96aabb884a5a"
+   "sha256_16": "59ddb59e00793514"
   },
   {
    "delivery": "data/mine_s3_ao.png",
    "file": "../mine_s3_ao.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "d9818bb3418c3794"
+   "sha256_16": "574ce8f1f1465503"
   },
   {
    "delivery": "data/mine_s3_sweep.png",
    "file": "../mine_s3_sweep.png",
    "how": "the master itself (not copied)",
-   "sha256_16": "6e9ef38732ec74b4"
+   "sha256_16": "e293ee5bc16192ab"
   },
   {
    "delivery": "data/mine_s3_passes.json",
    "file": "../mine_s3_passes.json",
    "how": "the master itself (not copied)",
-   "sha256_16": "ab47260d1b1c98fb"
+   "sha256_16": "dc034594987098cf"
   },
   {
    "delivery": "data/mine_s3_components.json",
    "file": "../mine_s3_components.json",
    "how": "the master itself (not copied)",
-   "sha256_16": "f487dfbff4b7d6e6"
+   "sha256_16": "d2a5ad7f88dcf793"
   }
  ]
 }

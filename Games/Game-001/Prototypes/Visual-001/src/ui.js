@@ -71,11 +71,13 @@
     scene.selected = name;
     for (const k in cards) cards[k].el.classList.toggle('chosen', k === name);
     const box = $('chosen'); box.hidden = !name;
-    if (name) { box.textContent = NAMES[name] + ' · ' + STAGE_NAMES[name][sim.stage(name)] + ' · Stufe ' + sim.levels[name]; cards[name].el.scrollIntoView({ block: 'nearest' }); }
+    if (name) { box.textContent = label(name); cards[name].el.scrollIntoView({ block: 'nearest' }); }
   }
+  const label = name => NAMES[name] + ' · ' + STAGE_NAMES[name][sim.stage(name)] + ' · Stufe ' + sim.levels[name];
   function refresh() {
     const c = sim.counters(), narrow = window.innerWidth < 350;
     $('c-ore').textContent = VP.fmt(c.ore); $('c-steel').textContent = VP.fmt(c.steel); $('c-money').textContent = VP.fmt(c.money);
+    if (scene.selected && cards[scene.selected]) { const text = label(scene.selected); if ($('chosen').textContent !== text) $('chosen').textContent = text; }   // the label follows the level however it changes
     VP.SIM_NAMES.forEach(name => {
       const card = cards[name], lv = sim.levels[name], stage = sim.stage(name), key = name + stage + ui.simple + VP.art.use(stage);
       if (card.shown !== key && !(sim.build && sim.build.name === name)) { card.shown = key; VP.miniature(card.pic, name, stage, ui.simple); }
@@ -197,6 +199,8 @@
   ui.jump = true;
   if (!/(^|[#&])(level|mine|furnace|depot)=/.test(location.hash)) set.level(40);   // open on the stage that has the delivered pictures
   new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { const val = v === 'true' ? true : v === 'false' ? false : k === 'level' ? +v : v; if (k === 'fixed') ui.fixed = true; else if (VP.SIM_NAMES.includes(k)) sim.setLevel(k, +v); else if (set[k]) set[k](val); });
+  // A device that asks for less motion gets the calm picture from the start, as in the world and blueprint pages. The switch in the test menu still works.
+  if (!/(^|[#&])calm=/.test(location.hash) && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) set.calm(true);
   sim.build = null; ui.jump = false; mark();
   for (let i = 0; i < 900; i++) sim.step(1 / 30);   // the factory is already at work when the picture appears
   sim.events.length = 0;

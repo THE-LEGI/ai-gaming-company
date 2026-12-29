@@ -1,0 +1,676 @@
+{
+ "root": "<approved>/Games/Game-001/Prototypes/Visual-001",
+ "results": [
+  {
+   "group": "packed",
+   "name": "the mechanism-preview.html inside the app page is the standalone file, byte for byte",
+   "pass": true,
+   "detail": "89397e1ac4f2 · 190834 characters"
+  },
+  {
+   "group": "packed",
+   "name": "the world-preview.html inside the app page is the standalone file, byte for byte",
+   "pass": true,
+   "detail": "b730787f526e · 1037465 characters"
+  },
+  {
+   "group": "packed",
+   "name": "the app page names no other file and no address",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "group": "packed",
+   "name": "\"Ganze Welt\" opens inside the app, the factory behind it stands still, the close button is a full touch target",
+   "pass": true,
+   "detail": "{\"w\":412,\"h\":859,\"world\":true,\"canvas\":true}"
+  },
+  {
+   "group": "packed",
+   "name": "\"Ganze Welt\" closed: the factory runs again",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "group": "packed",
+   "name": "\"Mechanik\" opens inside the app, the factory behind it stands still, the close button is a full touch target",
+   "pass": true,
+   "detail": "{\"w\":412,\"h\":859,\"world\":false,\"canvas\":true}"
+  },
+  {
+   "group": "packed",
+   "name": "\"Mechanik\" closed: the factory runs again",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "group": "packed",
+   "name": "app page, both overlays and the three standalone pages: no request leaves the device",
+   "pass": true,
+   "detail": "0 requests"
+  },
+  {
+   "group": "projection",
+   "name": "five planned connection places are painted where the shared projection puts them (both ground axes and height, 1 px)",
+   "pass": true,
+   "detail": "beltFrom 0.36 px, beltTo 0.37 px, mould 0.78 px, bedFrom 0.37 px, pallet 0.00 px"
+  },
+  {
+   "group": "projection",
+   "name": "painted mine and furnace: the frame shows their pixels at the place their anchor gives ([opaque pixels sampled, % unchanged in the frame, scale error at the picture edge in px]; mine 90 %, furnace 60 %, 1 px)",
+   "pass": true,
+   "detail": "{\"mine\":[2671,97.2,0.07],\"furnace\":[3968,69.7,0.07]}"
+  },
+  {
+   "group": "hit",
+   "name": "a tap on a visible pixel of a building chooses that building (six looks, every 4th pixel; [pixels, % right, % another building])",
+   "pass": false,
+   "detail": "worst right 44.2 %, worst wrong 12.5 % · {\"1\":{\"mine\":[738,92.5,0],\"furnace\":[775,88.5,3.2],\"depot\":[639,100,0]},\"20\":{\"mine\":[799,87.4,0],\"furnace\":[894,86.2,1.2],\"depot\":[1066,92.7,3.1]},\"40\":{\"mine\":[992,80,0],\"furnace\":[1199,77.2,0.6],\"depot\":[1304,87.3,5.4]},\"60\":{\"mine\":[1168,72.6,0],\"furnace\":[1582,60.4,0],\"depot\":[1583,79,8.5]},\"80\":{\"mine\":[1268,67.2,0],\"furnace\":[1955,44.2,0],\"depot\":[1998,64.1,12.5]},\"40 painted\":{\"mine\":[1541,68.9,0],\"furnace\":[1868,60.7,0],\"depot\":[2313,54.1,4.6]}}"
+  },
+  {
+   "group": "hit",
+   "name": "a tap far from every building chooses nothing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "group": "workers",
+   "name": "a worker behind the warehouse wall is covered by the warehouse, a worker in front of it is seen whole (3 stages x 6 places; seen = share of his body in the frame)",
+   "pass": false,
+   "detail": "painted over the wall: [{\"stage\":2,\"x\":11.85,\"y\":7.4,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.24},{\"stage\":2,\"x\":12,\"y\":7.6,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.51},{\"stage\":2,\"x\":11.6,\"y\":7,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.06},{\"stage\":3,\"x\":11.85,\"y\":7.4,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.56},{\"stage\":3,\"x\":12,\"y\":7.6,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.56},{\"stage\":3,\"x\":11.6,\"y\":7,\"hiddenByWall\":true,\"clear\":false,\"seen\":0.84},{\"stage\":4,\"x\":11.85,\"y\":7.4,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.35},{\"stage\":4,\"x\":12,\"y\":7.6,\"hiddenByWall\":true,\"clear\":false,\"seen\":1.41},{\"stage\":4,\"x\":11.6,\"y\":7,\"hiddenByWall\":true,\"clear\":false,\"seen\":0.93}] · missing in front: []"
+  },
+  {
+   "group": "workers",
+   "name": "no round enters a building, the belt, the cooling bed, the road, the track or the place under the crane (250 mixes of stages; least distances in tiles)",
+   "pass": false,
+   "detail": "{\"min\":{\"depot\":0,\"furnace\":9,\"mine\":0.55,\"bed\":0.45,\"belt\":0.64,\"craneLeg\":0.05,\"hookLane\":0},\"road\":5330,\"rail\":660,\"samples\":60000,\"bad\":230,\"firstBad\":[[\"hookLane worker 3 (002c)\",0.28],[\"craneLeg worker 3 (002c)\",0.24],[\"hookLane worker 3 (003p)\",0.28],[\"depot worker 2 (003p)\",0.1],[\"hookLane worker 3 (003c)\",0.28],[\"depot worker 2 (003c)\",0.1]]}"
+  },
+  {
+   "group": "workers",
+   "name": "a halted worker does not walk on the spot, a walking one does not slide; a halted lorry does not shake",
+   "pass": false,
+   "detail": "{\"stopped\":{\"slid\":0,\"onSpot\":33},\"running\":{\"slid\":0,\"onSpot\":0},\"truckHeights\":10}"
+  },
+  {
+   "group": "layout",
+   "name": "six screen sizes, pixel ratios 1 to 3: nothing scrolls or leaves the screen, every button is a 48 px target, no text is cut, the canvas fits its box, labels stay on the picture",
+   "pass": false,
+   "detail": "320x568@2: picture 320x187, whole buy buttons 3, outside: gear 0,-1,48,47 | 360x640@2: picture 360x255, whole buy buttons 3, outside: gear 0,-1,48,47 | 412x915@1: picture 412x469, whole buy buttons 3 | 412x915@2: picture 412x469, whole buy buttons 3 | 412x915@3: picture 412x469, whole buy buttons 3 | 568x320@2: picture 560x120, whole buy buttons 0, outside: gear 4,-1,52,47 | 640x360@2: picture 560x120, whole buy buttons 1, outside: gear 40,-1,88,47 | 915x412@2: picture 560x120, whole buy buttons 1, outside: gear 178,-1,226,47"
+  },
+  {
+   "group": "layout",
+   "name": "held sideways the factory keeps at least 55 % of the height and at least one whole buy button is in view",
+   "pass": false,
+   "detail": "568x320: 560x120, 0 | 640x360: 560x120, 1 | 915x412: 560x120, 1"
+  },
+  {
+   "group": "resize",
+   "name": "turned sideways, back and resized: the canvas and the kept ground follow at once, the road is where the projection puts it, taps still meet the buildings",
+   "pass": false,
+   "detail": "[{\"size\":\"412x915\",\"backing\":true,\"ground\":true,\"road\":407,\"right\":54,\"wrong\":5,\"s\":2.24},{\"size\":\"915x412\",\"backing\":true,\"ground\":true,\"road\":126,\"right\":55.2,\"wrong\":5.6,\"s\":0.67},{\"size\":\"412x915\",\"backing\":true,\"ground\":true,\"road\":407,\"right\":54,\"wrong\":5,\"s\":2.24},{\"size\":\"360x640\",\"backing\":true,\"ground\":true,\"road\":146,\"right\":54.3,\"wrong\":5,\"s\":1.43}]"
+  },
+  {
+   "group": "caches",
+   "name": "the kept ground is painted anew on a stage change: the track appears at level 60 and is gone again at level 20",
+   "pass": true,
+   "detail": "{\"before\":0,\"after\":148,\"back\":0,\"built\":true}"
+  },
+  {
+   "group": "caches",
+   "name": "the label of the chosen building follows its level",
+   "pass": false,
+   "detail": "Bergwerk · Fördermaschine · Stufe 40 -> Bergwerk · Fördermaschine · Stufe 40"
+  },
+  {
+   "group": "motion",
+   "name": "a device that asks for less motion opens the calm picture and the menu shows it; without the wish it moves; the address can still decide",
+   "pass": false,
+   "detail": "[[false,\"Aus\"],[false,\"Aus\"],[false,\"Aus\"]]"
+  },
+  {
+   "group": "layout",
+   "name": "blueprint page: every button is at least 44 px high and wide (412x859 and 320x512, the sizes it has inside the app)",
+   "pass": false,
+   "detail": "{\"buttons\":23,\"below44at412\":23,\"below44at320\":23,\"canvasHeightAt320x512\":211}"
+  },
+  {
+   "group": "pages",
+   "name": "no page reported an error",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "projection": [
+   [
+    "beltFrom",
+    23,
+    0.36247396571533896
+   ],
+   [
+    "beltTo",
+    22,
+    0.36689626863400987
+   ],
+   [
+    "mould",
+    25,
+    0.7798562018344911
+   ],
+   [
+    "bedFrom",
+    26,
+    0.36694436511904643
+   ],
+   [
+    "pallet",
+    16,
+    5.684341886080802e-14
+   ]
+  ],
+  "registration": {
+   "mine": [
+    2671,
+    97.2,
+    0.07
+   ],
+   "furnace": [
+    3968,
+    69.7,
+    0.07
+   ]
+  },
+  "hit": {
+   "1": {
+    "mine": [
+     738,
+     92.5,
+     0
+    ],
+    "furnace": [
+     775,
+     88.5,
+     3.2
+    ],
+    "depot": [
+     639,
+     100,
+     0
+    ]
+   },
+   "20": {
+    "mine": [
+     799,
+     87.4,
+     0
+    ],
+    "furnace": [
+     894,
+     86.2,
+     1.2
+    ],
+    "depot": [
+     1066,
+     92.7,
+     3.1
+    ]
+   },
+   "40": {
+    "mine": [
+     992,
+     80,
+     0
+    ],
+    "furnace": [
+     1199,
+     77.2,
+     0.6
+    ],
+    "depot": [
+     1304,
+     87.3,
+     5.4
+    ]
+   },
+   "60": {
+    "mine": [
+     1168,
+     72.6,
+     0
+    ],
+    "furnace": [
+     1582,
+     60.4,
+     0
+    ],
+    "depot": [
+     1583,
+     79,
+     8.5
+    ]
+   },
+   "80": {
+    "mine": [
+     1268,
+     67.2,
+     0
+    ],
+    "furnace": [
+     1955,
+     44.2,
+     0
+    ],
+    "depot": [
+     1998,
+     64.1,
+     12.5
+    ]
+   },
+   "40 painted": {
+    "mine": [
+     1541,
+     68.9,
+     0
+    ],
+    "furnace": [
+     1868,
+     60.7,
+     0
+    ],
+    "depot": [
+     2313,
+     54.1,
+     4.6
+    ]
+   }
+  },
+  "workerOrder": [
+   {
+    "stage": 2,
+    "x": 11.85,
+    "y": 7.4,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.24
+   },
+   {
+    "stage": 2,
+    "x": 12,
+    "y": 7.6,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.51
+   },
+   {
+    "stage": 2,
+    "x": 11.6,
+    "y": 7,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.06
+   },
+   {
+    "stage": 2,
+    "x": 11,
+    "y": 7.3,
+    "hiddenByWall": false,
+    "clear": false,
+    "seen": 1.73
+   },
+   {
+    "stage": 2,
+    "x": 12,
+    "y": 9.1,
+    "hiddenByWall": false,
+    "clear": true,
+    "seen": 1.56
+   },
+   {
+    "stage": 2,
+    "x": 13.5,
+    "y": 9,
+    "hiddenByWall": false,
+    "clear": true,
+    "seen": 1.65
+   },
+   {
+    "stage": 3,
+    "x": 11.85,
+    "y": 7.4,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.56
+   },
+   {
+    "stage": 3,
+    "x": 12,
+    "y": 7.6,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.56
+   },
+   {
+    "stage": 3,
+    "x": 11.6,
+    "y": 7,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 0.84
+   },
+   {
+    "stage": 3,
+    "x": 11,
+    "y": 7.3,
+    "hiddenByWall": false,
+    "clear": false,
+    "seen": 1.44
+   },
+   {
+    "stage": 3,
+    "x": 12,
+    "y": 9.2,
+    "hiddenByWall": false,
+    "clear": true,
+    "seen": 1.73
+   },
+   {
+    "stage": 3,
+    "x": 13.5,
+    "y": 9.1,
+    "hiddenByWall": false,
+    "clear": true,
+    "seen": 1.66
+   },
+   {
+    "stage": 4,
+    "x": 11.85,
+    "y": 7.4,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.35
+   },
+   {
+    "stage": 4,
+    "x": 12,
+    "y": 7.6,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 1.41
+   },
+   {
+    "stage": 4,
+    "x": 11.6,
+    "y": 7,
+    "hiddenByWall": true,
+    "clear": false,
+    "seen": 0.93
+   },
+   {
+    "stage": 4,
+    "x": 11,
+    "y": 7.3,
+    "hiddenByWall": false,
+    "clear": false,
+    "seen": 1.19
+   },
+   {
+    "stage": 4,
+    "x": 12,
+    "y": 9.299999999999999,
+    "hiddenByWall": false,
+    "clear": true,
+    "seen": 1.66
+   },
+   {
+    "stage": 4,
+    "x": 13.5,
+    "y": 9.2,
+    "hiddenByWall": false,
+    "clear": true,
+    "seen": 1.73
+   }
+  ],
+  "workerPaths": {
+   "min": {
+    "depot": 0,
+    "furnace": 9,
+    "mine": 0.55,
+    "bed": 0.45,
+    "belt": 0.64,
+    "craneLeg": 0.05,
+    "hookLane": 0
+   },
+   "road": 5330,
+   "rail": 660,
+   "samples": 60000,
+   "bad": 230,
+   "firstBad": [
+    [
+     "hookLane worker 3 (002c)",
+     0.28
+    ],
+    [
+     "craneLeg worker 3 (002c)",
+     0.24
+    ],
+    [
+     "hookLane worker 3 (003p)",
+     0.28
+    ],
+    [
+     "depot worker 2 (003p)",
+     0.1
+    ],
+    [
+     "hookLane worker 3 (003c)",
+     0.28
+    ],
+    [
+     "depot worker 2 (003c)",
+     0.1
+    ]
+   ]
+  },
+  "motion": {
+   "stopped": {
+    "slid": 0,
+    "onSpot": 33
+   },
+   "running": {
+    "slid": 0,
+    "onSpot": 0
+   },
+   "truckHeights": 10
+  },
+  "layout": {
+   "320x568@2": {
+    "page": true,
+    "outside": [
+     "gear 0,-1,48,47"
+    ],
+    "small": [],
+    "cut": [],
+    "stage": [
+     320,
+     187
+    ],
+    "fullBuy": 3,
+    "backing": true,
+    "ground": true,
+    "s": 1.05,
+    "ratio": 2,
+    "overlays": true
+   },
+   "360x640@2": {
+    "page": true,
+    "outside": [
+     "gear 0,-1,48,47"
+    ],
+    "small": [],
+    "cut": [],
+    "stage": [
+     360,
+     255
+    ],
+    "fullBuy": 3,
+    "backing": true,
+    "ground": true,
+    "s": 1.43,
+    "ratio": 2,
+    "overlays": true
+   },
+   "412x915@1": {
+    "page": true,
+    "outside": [],
+    "small": [],
+    "cut": [],
+    "stage": [
+     412,
+     469
+    ],
+    "fullBuy": 3,
+    "backing": true,
+    "ground": true,
+    "s": 1.12,
+    "ratio": 1,
+    "overlays": true
+   },
+   "412x915@2": {
+    "page": true,
+    "outside": [],
+    "small": [],
+    "cut": [],
+    "stage": [
+     412,
+     469
+    ],
+    "fullBuy": 3,
+    "backing": true,
+    "ground": true,
+    "s": 2.24,
+    "ratio": 2,
+    "overlays": true
+   },
+   "412x915@3": {
+    "page": true,
+    "outside": [],
+    "small": [],
+    "cut": [],
+    "stage": [
+     412,
+     469
+    ],
+    "fullBuy": 3,
+    "backing": true,
+    "ground": true,
+    "s": 2.24,
+    "ratio": 2,
+    "overlays": true
+   },
+   "568x320@2": {
+    "page": true,
+    "outside": [
+     "gear 4,-1,52,47"
+    ],
+    "small": [],
+    "cut": [],
+    "stage": [
+     560,
+     120
+    ],
+    "fullBuy": 0,
+    "backing": true,
+    "ground": true,
+    "s": 0.67,
+    "ratio": 2,
+    "overlays": true
+   },
+   "640x360@2": {
+    "page": true,
+    "outside": [
+     "gear 40,-1,88,47"
+    ],
+    "small": [],
+    "cut": [],
+    "stage": [
+     560,
+     120
+    ],
+    "fullBuy": 1,
+    "backing": true,
+    "ground": true,
+    "s": 0.67,
+    "ratio": 2,
+    "overlays": true
+   },
+   "915x412@2": {
+    "page": true,
+    "outside": [
+     "gear 178,-1,226,47"
+    ],
+    "small": [],
+    "cut": [],
+    "stage": [
+     560,
+     120
+    ],
+    "fullBuy": 1,
+    "backing": true,
+    "ground": true,
+    "s": 0.67,
+    "ratio": 2,
+    "overlays": true
+   }
+  },
+  "turns": [
+   {
+    "size": "412x915",
+    "backing": true,
+    "ground": true,
+    "road": 407,
+    "right": 54,
+    "wrong": 5,
+    "s": 2.24
+   },
+   {
+    "size": "915x412",
+    "backing": true,
+    "ground": true,
+    "road": 126,
+    "right": 55.2,
+    "wrong": 5.6,
+    "s": 0.67
+   },
+   {
+    "size": "412x915",
+    "backing": true,
+    "ground": true,
+    "road": 407,
+    "right": 54,
+    "wrong": 5,
+    "s": 2.24
+   },
+   {
+    "size": "360x640",
+    "backing": true,
+    "ground": true,
+    "road": 146,
+    "right": 54.3,
+    "wrong": 5,
+    "s": 1.43
+   }
+  ],
+  "stageChange": {
+   "before": 0,
+   "after": 148,
+   "back": 0,
+   "built": true
+  },
+  "blueprint": {
+   "buttons": 23,
+   "below44at412": 23,
+   "below44at320": 23,
+   "canvasHeightAt320x512": 211
+  }
+ }
+}

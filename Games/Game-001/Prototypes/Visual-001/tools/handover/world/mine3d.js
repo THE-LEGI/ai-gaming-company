@@ -196,9 +196,9 @@
         case 'wraps1': return wraps(0); case 'wraps2': return wraps(1); case 'rope1_span': return ropeSpan(0); case 'rope2_span': return ropeSpan(1); case 'rope1_arc': return ropeArc(0); case 'rope2_arc': return ropeArc(1); case 'rope1_hang': return ropeHang(0); case 'rope2_hang': return ropeHang(1);
         case 'hoses': return hoses();
         case 'ore_in_tub': { const first = !rec.tubDone; rec.tubDone = true; return lumps(S.mine.tub, 'tub', first); }
-        case 'ore_flight': return lumps(S.items.filter(i => i.owner === 'flight' && i.kind === 'ore' && i.dest !== 'F' && i.p[0] < split), 'flight', true);
-        case 'ore_hopper': return lumps(S.items.filter(i => i.owner === 'hopM'), 'hopper', true);
-        case 'ore_spoon': return lumps(S.items.filter(i => i.owner === 'flight' && i.kind === 'ore' && i.dest === 'F' && i.p[0] < split), 'spoon', true);
+        case 'ore_flight': lumps(S.items.filter(i => i.owner === 'flight' && i.kind === 'ore' && i.dest !== 'F' && i.p[0] < split), 'flight', true); if (o.dust) o.dust('flight'); return;
+        case 'ore_hopper': lumps(S.items.filter(i => i.owner === 'hopM'), 'hopper', true); if (o.dust) o.dust('hopM'); return;
+        case 'ore_spoon': lumps(S.items.filter(i => i.owner === 'flight' && i.kind === 'ore' && i.dest === 'F' && i.p[0] < split), 'spoon', true); if (o.dust) o.dust('spoon'); return;
         case 'belt': return belt(o);
         default: throw new Error('mine pack: the recipe calls an unknown drawing: ' + name); } }
 
