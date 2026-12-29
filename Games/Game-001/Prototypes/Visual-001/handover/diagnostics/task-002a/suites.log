@@ -1,0 +1,378 @@
+TASK-002a: existing suites on the final build (headless desktop Chromium, not a phone)
+
+===== node tests/camera.check.js =====
+ok   controller: slow pinch keeps the point under the fingers  [1.8e-13 px]
+ok   controller: rapid pinch (3 events) ends at the same zoom and keeps the point  [3.00]
+ok   controller: hard limit - zoom is within 100-300 % after every single pointer event and frame, reversal at the cap acts at once  [max 3, after 6 px back 2.9693]
+ok   controller: pinching in ends at exactly 100 % with no offset
+ok   controller: panning stops at the edge and follows at once when the finger turns back  [-40.00]
+ok   controller: a third finger is ignored and changes nothing
+ok   controller: when one of two fingers lifts the picture does not jump
+ok   controller: the remaining finger pans on
+ok   controller: a cancelled gesture leaves a valid camera and no finger
+ok   controller: two quick taps at one place are a double tap
+ok   controller: two taps far apart are not a double tap
+ok   controller: a finger that moves less than the slop is still a tap and does not pan  [4]
+ok   controller: finger tremor of ±1.2 % at 150 %, 162 % and 175 % causes no flicker between modes  [0 mode changes in 1200 frames]
+ok   controller: the transition value itself does not oscillate under tremor  [0]
+ok   controller: 100-149 % exterior, 150-175 % gradual, above 175 % interior  [0.00 0.00 0.00 0.35 0.90 1.00 1.00 1.00]
+ok   controller: exterior comes back gradually when zooming out  [1.00 1.00 1.00 0.59 0.00 0.00]
+ok   controller: reduced motion - button zoom is immediate
+ok   controller: reduced motion - one cut instead of a fade, with a dead band (open at 165 %, close at 155 %)
+ok   selection stage 1: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 239 ground points]
+ok   stage 1: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 2: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 239 ground points]
+ok   stage 2: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 3: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 237 ground points]
+ok   selection: where buildings overlap on screen the nearer one is selected  [117 overlapping points]
+ok   selection negative control: a nearest-centre rule would select a building at 329 of 400 sampled points without one; the geometry rule selects none
+ok   double tap on water, open ground and road opens no building and does not move the camera
+ok   selection near the screen edges at 300 %  [12 of 12 edge positions reachable, all correct]
+ok   stage 3: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 4: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 234 ground points]
+ok   stage 4: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   selection stage 5: roofs, wall, apron, headframe, caster, road, water, trees and open ground are classified from geometry  [80 trees, 233 ground points]
+ok   stage 5: focus on each building and return, no page error, no dark frame  [dark share 0.00 %]
+ok   touch: slow pinch over the warehouse zooms in and keeps the world point under the fingers  [250.00 %, error 0.000 px]
+ok   touch: no dark or missing frame during the slow pinch  [0.00 %]
+ok   touch: the pinch over the warehouse opens the warehouse and no other building  [{"mine":0,"furnace":0,"depot":1}]
+ok   sharpness: after the gesture the ground comes from a copy rendered at or above the shown zoom (never enlarged)  [cache scale / zoom = 1.00]
+ok   zoom into open ground while a building is in the middle of the screen: no building is selected or opened  [under fingers: terrain, middle of screen at start: terrain, zoom 191.67 %, 192 % · Übersicht]
+ok   then panning a building into the middle selects it (deliberate choice), matching the geometry under the middle  [middle: depot, selected: depot]
+ok   touch: one finger pans while zoomed, 1:1 with the finger (the first step only arms the pan, so nothing jumps)  [72.00 / 54.00]
+ok   touch: panning at 300 % stops at the site boundary, the picture always fills the screen  [tx 0 ty 0]
+ok   touch: rapid pinch far past the limit - zoom is never above 300 % or below 100 % at any event or frame, no dark frame  [max 3, dark 0.00 %]
+ok   touch: at the cap the rendered world point is still under the fingers; pulling back 8 px zooms out at once  [error at cap 0.000 px, after reversal 293.68 %]
+ok   touch: releasing at the cap changes nothing - same zoom, same rendered position, also 30 frames later  [moved 0.0000 px]
+ok   touch: six zoom cycles with direction changes inside one gesture end at 100 % with no offset  [peak 300.00 %]
+ok   touch: no dark frame in the cycles; exterior fully restored  [0.00 %]
+ok   cache: repeated zoom cycles reuse their canvases (bounded allocation, stale builds dropped)  [0 new canvases, 11 detail builds, 8 dropped]
+ok   rotation in the middle of a pinch: the gesture ends, stale finger moves do nothing, and 450 ms later the buttons and the menu work  [guard left after rotation 153 ms; zoom 266.67 -> 205.13 %; menu open true]
+ok   rotation in the middle of a pan: the gesture ends, stale finger moves do nothing, and 450 ms later the buttons and the menu work  [guard left after rotation 154 ms; zoom 200.00 -> 153.85 %; menu open true]
+ok   a plain button press with no gesture before it works at once  [130.00 %]
+ok   a double tap split across a resize does not focus anything  [100 % · Übersicht]
+ok   menu press during a pinch is refused; a quality switch during the pinch ends it cleanly; the menu opens afterwards  [zoom kept 245.77 %]
+ok   a late lost-capture event between two taps does not break the double tap  [190 % · Lager · Innenansicht]
+ok   touch: when the first of two fingers lifts the rendered picture does not jump; the remaining finger then pans 1:1  [jump 0.0000 px, pan 20.00 / 15.00 px]
+ok   touch: an accidental third finger neither jumps nor stops the pinch  [1.67 1.67 2.00]
+ok   touch: a cancelled gesture (system interruption) leaves a usable camera
+ok   touch: the next gesture after an interruption works normally
+ok   background during a pinch: the gesture ends, the zoom is kept, the page goes on after return  [183.33 %]
+ok   double tap on the warehouse roof focuses the warehouse  [190 % · Lager · Innenansicht]
+ok   double tap again returns to the camera from before  [100 % · Übersicht]
+ok   rapid switching between buildings ends on the last one, all others closed  [{"mine":0,"furnace":0,"depot":1}]
+ok   gestures that end on the menu or zoom buttons press nothing  [bar clicks 0]
+ok   buttons: plus, minus and reset work, stop at 100 % and 300 %  [1.30 3.00 2.31 1.00]
+ok   buttons: real buttons with a spoken name, at least 48 px  [Vergrößern | Verkleinern | Kamera zurücksetzen]
+ok   keyboard: + - 0 zoom and reset
+ok   status line names zoom and mode for screen readers  [status/polite/100 % · Übersicht]
+ok   real-touch block: no page error
+ok   picture: at 145 % the warehouse roof is closed, at 162 % it is part-way, at 190 % the interior shows  [roof colour 100,112,142 / 109,98,112 / 125,82,75]
+ok   picture: zooming out restores exactly the exterior  [100,112,142]
+ok   picture: only the selected building opens - the furnace roof next to the open warehouse is unchanged  [85,96,124 / 85,96,124 target depot]
+ok   negative control: forcing all buildings open changes the engine-house roof probe (the probe can see an opened roof)  [76,87,113 / 161,120,100]
+ok   transition block: no page error, simulation never set up again
+ok   production: 68 s through a complete truck loading with constant camera work is identical, second by second, to a run without it  [states seen: in stand out away]
+ok   production: nothing lost or duplicated - one sale booking, mass balance equal, simulation set up once  [sold 0 -> 8 in 1 booking(s), mass 192]
+ok   zoomed during truck loading, ore discharge and casting  [seconds zoomed: loading 22, discharge 41, casting 52 (owners store table mould flight bucket hopF belt hopM tub)]
+ok   production run: no dark frame, no page error  [0.00 %]
+ok   zoom in rain: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in snow: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in night: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in cloudy night: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   zoom in fog: target opens, picture complete in every frame, sharp copy ready after the gesture  [266.67 %]
+ok   reduced motion: camera moves and the roof change are immediate (no animation, no fade)  [1,0]
+ok   screen 320×568: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 360×520: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 360×640: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 360×740: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 412×700: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   screen 412×915: zoom controls inside the screen, clear of bar and status line; pinch opens the warehouse  [280.00 %]
+ok   rotation portrait → landscape → portrait: zoom, target and the ground point in the middle are kept  [centre moved 0.00 / 0.00 tiles]
+ok   quality change while inspecting keeps zoom, target and place  [quality HIGH]
+ok   frame time STANDARD, no throttle: 100 % view not slower than before the change (median within 1 ms)  [before 16.7/16.7/16.8 ms, after 16.7/16.8/16.8 ms (median/p95/p99)]
+ok   frame time STANDARD, no throttle: continuous pinch and pan stay at display rate in the median, 99 % of frames within 3 display frames (50 ms)  [pinch 16.7/33.3/33.4, pan 16.7/33.3/33.4, interior 16.7/16.7/16.8]
+ok   cache during 4 s of continuous pinch: canvases are reused  [detail builds 1, dropped 1, canvases allocated 5, last detail build 20.3 ms]
+ok   slow device (4x CPU throttle): the sharp copy is still produced during continuous panning (the build is not stalled by movement)  [detail builds in 5.5 s: 3, dropped 3]
+
+camera checks passed (93 checks)
+
+exit code 0
+
+
+===== node --test tests/camera.regression.cjs =====
+TAP version 13
+# Subtest: pinch interrupted by rotation releases click lock after 400ms
+ok 1 - pinch interrupted by rotation releases click lock after 400ms
+  ---
+  duration_ms: 1.444692
+  type: 'test'
+  ...
+# Subtest: pan interrupted by rotation releases click lock after 400ms
+ok 2 - pan interrupted by rotation releases click lock after 400ms
+  ---
+  duration_ms: 0.141971
+  type: 'test'
+  ...
+# Subtest: hard cap during contact
+ok 3 - hard cap during contact
+  ---
+  duration_ms: 0.24904
+  type: 'test'
+  ...
+# Subtest: no change in focal point after release
+ok 4 - no change in focal point after release
+  ---
+  duration_ms: 0.757979
+  type: 'test'
+  ...
+# Subtest: reverse immediately after reaching maximum
+ok 5 - reverse immediately after reaching maximum
+  ---
+  duration_ms: 1.195641
+  type: 'test'
+  ...
+# Subtest: no double tap across resize
+ok 6 - no double tap across resize
+  ---
+  duration_ms: 0.262
+  type: 'test'
+  ...
+# Subtest: fade and return unchanged
+ok 7 - fade and return unchanged
+  ---
+  duration_ms: 0.21494
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.125925
+exit code 0
+
+===== node tests/physics.check.js =====
+pass normal operation, stage 1, slow
+pass normal operation, stage 1, normal
+pass normal operation, stage 1, fast
+pass normal operation, stage 1, extreme
+pass normal operation, stage 3, slow
+pass normal operation, stage 3, normal
+pass normal operation, stage 3, fast
+pass normal operation, stage 3, extreme
+pass normal operation, stage 5, slow
+pass normal operation, stage 5, normal
+pass normal operation, stage 5, fast
+pass normal operation, stage 5, extreme
+pass mixed stages 1/5/3
+pass mixed stages 5/2/4
+pass mixed stages 3/1/5
+pass full storage: stock stops at 64 and production stops upstream
+pass full storage: restart when trucks return
+pass empty production: chain runs dry without loss
+pass empty production: restart when ore returns
+pass sudden shutdown and restart in 45 operating states
+pass variable frame rates and background pauses give the identical result
+pass fault detected: deflector hood removed at the belt head
+pass fault detected: crane aims 0.02 tiles above the ingot
+pass fault detected: one item moved 0.3 tiles in one step
+pass fault detected: cooling switched off while the crane carries
+pass fault detected: sheave turns 3 % too slowly
+pass fault detected: table rollers turn 10 % too slowly
+pass fault detected: crane lets go 0.03 tiles above the support
+pass fault detected: ingots set down 0.09 tiles beside the stack
+pass fault detected: sheave 1 drawn turning the wrong way (wrong sign of the drawn angle)
+pass fault detected: crane bridge wheel angle computed with radius 0.045 but drawn with 0.07
+pass fault detected: carrier leaves without closing the load restraint
+pass fault detected: stacks loaded without waiting for the cooling limit
+pass rope geometry, mine stage 1
+pass rope geometry, mine stage 2
+pass rope geometry, mine stage 3
+pass rope geometry, mine stage 4
+pass rope geometry, mine stage 5
+pass drawing rule: rim velocity formula equals the derivative of wheelPoint
+pass gear train and sheaves: senses of rotation
+belt throw without hood 7.452 7.508 7.566 7.566 | time 220 s
+physics check passed (40 checks)
+exit code 0
+
+===== node tests/world.check.js =====
+ok   site alpine stage 1: no violation  []
+ok   site alpine stage 2: no violation  []
+ok   site alpine stage 3: no violation  []
+ok   site alpine stage 4: no violation  []
+ok   site alpine stage 5: no violation  []
+ok   site lowland stage 1: no violation  []
+ok   site lowland stage 2: no violation  []
+ok   site lowland stage 3: no violation  []
+ok   site lowland stage 4: no violation  []
+ok   site lowland stage 5: no violation  []
+ok   site arid stage 1: no violation  []
+ok   site arid stage 2: no violation  []
+ok   site arid stage 3: no violation  []
+ok   site arid stage 4: no violation  []
+ok   site arid stage 5: no violation  []
+ok   negative control site: waterOverRoad is caught  [water over road]
+ok   negative control site: treeInRoad is caught  [tree in truck path]
+ok   negative control site: lampInSweep is caught  [object in swept area]
+ok   negative control site: pathUnderLoad is caught  [walking route in vehicle lane]
+ok   negative control site: puddleUnderRoof is caught  [puddle under roof | puddle on raised foundation]
+ok   site: same seed gives the same site, another seed another  [2514 trees]
+ok   env: sun height at solar noon on 21 June = 90 - lat + 23.44  [65.99 deg]
+ok   env: summer time offset +120 min, winter +60 min
+ok   env: map rotation day changes at Berlin midnight
+ok   env: weather label says test weather, not live  [Testwetter (aus Startwert berechnet, kein Live-Wetter)]
+ok   env: seeded weather is repeatable
+ok   env: ground gets wet in rain and does not dry at once  [1.00 -> 0.94]
+ok   env: test hazard runs warning/response/event/recovery, holds the plant and ends  [response>event>recovery]
+ok   env: simulation seconds, civil time and solar time are separate values  [civil 13.00 h, solar 11.72]
+ok   workers: planted feet do not slide  [0.0000 tiles]
+ok   workers: nobody in the vehicle lane while the carrier is on site  [0 samples]
+ok   negative control workers: sliding feet are caught  [0.174 tiles]
+ok   page 320x568: runs without script error
+ok   page 320x568: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 320x568: picture is not black or flat  [mean 127 sd 30]
+ok   page 320x568: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":97.328125,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 360x520: runs without script error
+ok   page 360x520: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 360x520: picture is not black or flat  [mean 127 sd 31]
+ok   page 360x520: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 360x640: runs without script error
+ok   page 360x640: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 360x640: picture is not black or flat  [mean 127 sd 30]
+ok   page 360x640: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 360x740: runs without script error
+ok   page 360x740: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 360x740: picture is not black or flat  [mean 128 sd 29]
+ok   page 360x740: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":110.65625,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 412x700: runs without script error
+ok   page 412x700: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 412x700: picture is not black or flat  [mean 127 sd 30]
+ok   page 412x700: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":128,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page 412x915: runs without script error
+ok   page 412x915: the mechanics monitor reports nothing after 380 s  [0 rule(s)]
+ok   page 412x915: picture is not black or flat  [mean 128 sd 29]
+ok   page 412x915: touch targets at least 48 px, no sideways overflow, no clipped label  [{"minH":48,"minW":128,"over":false,"sheetButtons":43,"small":0,"clipped":0,"mon":0}]
+ok   page: German first, English table switches every heading  [Time of day|Weather (test weather, not live)|Landscape|Stage|Speed|Quality|Sound|View (test shots)|Test hazard (drill only, no damage)|More|Measurements]
+ok   page: observation mode hides the controls
+ok   page: reduced motion of the system is honoured
+ok   page: writes nothing to storage
+ok   water: reflections and ripples stay inside the water outline  [0 px outside, 2595 inside]
+ok   negative control: unclipped reflection is caught  [20 px outside]
+ok   warehouse closed: nothing inside shows through roof or east wall  [9 ingots in store, crane inside, 0 px changed]
+ok   negative control: interior drawn over the walls is caught  [36 px changed]
+ok   night: the loading bay is lit and clearly brighter than the dark surroundings  [bay 55.5 surroundings 27.1]
+ok   negative control: unlit night bay is caught  [bay 33.5 surroundings 27.1]
+ok   frame time STANDARD, desktop headless: median draw under 8 ms  [{"median":3.1,"p95":4,"p99":5.6}]
+
+frame times (headless desktop Chromium, software rendering; phones are not measured here):
+  {"quality":"LOW","cpuThrottle":1,"pixels":"412x915","frames":177,"frameMs":{"median":33.3,"p95":33.4,"p99":33.5,"over33":34,"over50":1,"over100":0},"drawMs":{"median":3,"p95":4.1,"p99":5.9},"groundBuildMs":41,"particlesPeak":61}
+  {"quality":"LOW","cpuThrottle":4,"pixels":"412x915","frames":110,"frameMs":{"median":50,"p95":66.6,"p99":66.7,"over33":110,"over50":22,"over100":1},"drawMs":{"median":14.4,"p95":18.9,"p99":23.5},"groundBuildMs":191,"particlesPeak":56}
+  {"quality":"STANDARD","cpuThrottle":1,"pixels":"618x1373","frames":354,"frameMs":{"median":16.7,"p95":16.7,"p99":16.8,"over33":1,"over50":1,"over100":1},"drawMs":{"median":3.1,"p95":4,"p99":5.6},"groundBuildMs":49,"particlesPeak":69}
+  {"quality":"STANDARD","cpuThrottle":4,"pixels":"618x1373","frames":84,"frameMs":{"median":66.7,"p95":83.4,"p99":433.3,"over33":84,"over50":84,"over100":2},"drawMs":{"median":17.3,"p95":23.8,"p99":356.6},"groundBuildMs":181,"particlesPeak":50}
+  {"quality":"HIGH","cpuThrottle":1,"pixels":"824x1830","frames":291,"frameMs":{"median":16.7,"p95":33.4,"p99":33.4,"over33":16,"over50":1,"over100":1},"drawMs":{"median":3.4,"p95":4.2,"p99":6.9},"groundBuildMs":48,"particlesPeak":50}
+  {"quality":"HIGH","cpuThrottle":4,"pixels":"824x1830","frames":57,"frameMs":{"median":100.1,"p95":133.3,"p99":583.4,"over33":57,"over50":57,"over100":30},"drawMs":{"median":19.3,"p95":30.1,"p99":433.7},"groundBuildMs":194,"particlesPeak":50}
+ok   harness: the four game screens load without error on in-memory storage  [{"tabs":[true,true,true,true],"mem":2} ]
+ok   harness: nothing reaches real storage  [0 keys]
+
+world check passed (69 checks)
+
+exit code 0
+
+===== node tests/visual.check.js =====
+packed size 802 KB
+320x568: top 14 %, factory 33 % (187 px), controls 54 %
+360x640: top 13 %, factory 40 % (255 px), controls 49 %
+360x740: top 11 %, factory 47 % (350 px), controls 43 %
+412x915: top 10 %, factory 51 % (469 px), controls 40 %
+412x700: top 12 %, factory 45 % (312 px), controls 45 %
+360x520: top 16 %, factory 27 % (142 px), controls 59 %
+size changes 7, empty pictures shown 0
+visual check passed
+exit code 0
+
+===== node tests/mechanism.check.js =====
+ok   overlays are off by default 
+ok   real time: about 120 steps per second 122
+ok   slow motion 1/10: about 12 steps per second 12
+ok   pause: no step 0
+ok   single step: exactly one step per press 2
+ok   overlays can be switched on 
+ok   7 canvas size changes: picture never empty 0
+ok   5 views render 
+ok   background pause: clock jumps are clamped, material conserved {"steps":98,"drift":3.552713678800501e-15}
+ok   stage 1: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 2: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 3: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 4: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   stage 5: 4 speeds, 100 s, monitors clean, picture drawn {}
+ok   emergency stop: belt and hoist stand still {"belt":0,"hoist":0,"text":"Weiter"}
+ok   restart: belt runs again, monitors clean {}
+ok   no page errors []
+mechanism check passed (17 checks)
+exit code 0
+
+===== node --test tests/sim.test.js =====
+TAP version 13
+# Subtest: the same seed gives the same factory
+ok 1 - the same seed gives the same factory
+  ---
+  duration_ms: 19.470777
+  type: 'test'
+  ...
+# Subtest: goods pass through the whole line and are sold, in every stage
+ok 2 - goods pass through the whole line and are sold, in every stage
+  ---
+  duration_ms: 129.539326
+  type: 'test'
+  ...
+# Subtest: a batch keeps its look for its whole way
+ok 3 - a batch keeps its look for its whole way
+  ---
+  duration_ms: 3.79735
+  type: 'test'
+  ...
+# Subtest: stopped: nothing moves and everything winds down
+ok 4 - stopped: nothing moves and everything winds down
+  ---
+  duration_ms: 1.616693
+  type: 'test'
+  ...
+# Subtest: shortage: the belt runs empty and the furnace waits
+ok 5 - shortage: the belt runs empty and the furnace waits
+  ---
+  duration_ms: 1.341129
+  type: 'test'
+  ...
+# Subtest: bottleneck: the belt stands with ore on it and the mine waits
+ok 6 - bottleneck: the belt stands with ore on it and the mine waits
+  ---
+  duration_ms: 2.660613
+  type: 'test'
+  ...
+# Subtest: full warehouse: the line backs up to the mine
+ok 7 - full warehouse: the line backs up to the mine
+  ---
+  duration_ms: 12.785262
+  type: 'test'
+  ...
+# Subtest: a new stage is built first, and levels never leave their range
+ok 8 - a new stage is built first, and levels never leave their range
+  ---
+  duration_ms: 0.323934
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 227.86275
+exit code 0

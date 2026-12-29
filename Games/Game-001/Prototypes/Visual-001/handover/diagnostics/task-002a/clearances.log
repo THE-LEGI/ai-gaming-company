@@ -1,0 +1,392 @@
+MINIMUM SIGNED CLEARANCES (thousandths of a world unit (1 unit = 2 m, so 1 = 2 mm); negative = penetration)
+
+stage 1, speed 0 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=420.34 s  crane lift, carrier out
+    35  trolley / gable                                                  t=164.81 s  crane toSrc, carrier away
+    40  bridge girder / gable                                            t=164.53 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=150.01 s  crane idle, carrier away
+    45  jaw toe hall-side / stack to lift                                t=404.57 s  crane lowerSrc, carrier stand
+    47  jaw toe road-side / stack to lift                                t=404.19 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=150.01 s  crane idle, carrier away
+    78  carried stack / ingot on table                                   t=420.41 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=544.74 s  crane toDst, carrier in
+   108  wheel / base plate near                                          t=419.74 s  crane grip, carrier out
+  intended contacts and near parts:
+    13  beside own load: jaw arm hall-side / stored stack                t=189.79 s  crane transfer, carrier away
+    14  beside own load: jaw arm road-side / stack on carrier            t=412.12 s  crane open, carrier stand
+    -0  support: carried stack / stored stack                            t=319.44 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=397.77 s  crane transfer, carrier stand
+     0  support: carried stack / roller table                            t=541.52 s  crane lift, carrier in
+     4  toe over support: jaw toe hall-side / stored stack               t=546.97 s  crane transfer, carrier stand
+     4  toe over support: jaw toe road-side / stored stack               t=546.97 s  crane transfer, carrier stand
+   -28  grip: jaw toe hall-side / stack to lift                          t=368.66 s  crane open, carrier away
+   -28  grip: jaw toe road-side / stack on carrier                       t=398.07 s  crane open, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=416.09 s  crane toSrc, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=418.74 s  crane lowerSrc, carrier out
+
+stage 1, speed 1 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=520.11 s  crane lift, carrier out
+    35  trolley / gable                                                  t=156.43 s  crane toSrc, carrier away
+    37  jaw toe road-side / stack to lift                                t=377.01 s  crane lowerSrc, carrier stand
+    40  bridge girder / gable                                            t=156.34 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=156.26 s  crane toSrc, carrier away
+    45  jaw toe hall-side / stack to lift                                t=390.81 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=156.08 s  crane toSrc, carrier away
+    78  carried stack / ingot on table                                   t=520.17 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=364.66 s  crane toSrc, carrier in
+   108  wheel / base plate near                                          t=519.49 s  crane grip, carrier out
+  intended contacts and near parts:
+    13  beside own load: jaw arm hall-side / stored stack                t=164.56 s  crane transfer, carrier away
+    13  beside own load: jaw arm road-side / stack to lift               t=377.12 s  crane lowerSrc, carrier stand
+    -0  support: carried stack / stored stack                            t=546.56 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=384.01 s  crane transfer, carrier stand
+     0  support: carried stack / roller table                            t=339.76 s  crane lift, carrier away
+     4  toe over support: jaw toe hall-side / stored stack               t=358.97 s  crane transfer, carrier in
+     4  toe over support: jaw toe road-side / stored stack               t=358.97 s  crane transfer, carrier in
+   -28  grip: jaw toe road-side / stack to lift                          t=504.66 s  crane grip, carrier stand
+   -28  grip: jaw toe hall-side / stack to lift                          t=275.19 s  crane open, carrier away
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=515.86 s  crane toSrc, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=519.84 s  crane lift, carrier out
+
+stage 1, speed 2 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=491.92 s  crane lift, carrier out
+    35  trolley / gable                                                  t=152.41 s  crane toSrc, carrier away
+    37  jaw toe road-side / stack to lift                                t=359.02 s  crane lowerSrc, carrier stand
+    40  bridge girder / gable                                            t=152.33 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=152.24 s  crane toSrc, carrier away
+    45  jaw toe hall-side / stack to lift                                t=372.82 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=152.06 s  crane toSrc, carrier away
+    78  carried stack / ingot on table                                   t=491.99 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=353.04 s  crane lowerDst, carrier in
+   108  wheel / base plate near                                          t=491.31 s  crane grip, carrier out
+  intended contacts and near parts:
+     9  beside own load: jaw arm road-side / stored stack                t=353.86 s  crane transfer, carrier in
+    13  beside own load: jaw arm road-side / stack to lift               t=359.14 s  crane lowerSrc, carrier stand
+    -0  support: carried stack / stored stack                            t=528.57 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=366.02 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=349.16 s  crane lift, carrier in
+     4  toe over support: jaw toe hall-side / stored stack               t=319.22 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=319.22 s  crane transfer, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=348.84 s  crane grip, carrier in
+   -28  grip: jaw toe hall-side / stack to lift                          t=528.62 s  crane open, carrier away
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=487.67 s  crane toSrc, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=491.66 s  crane lift, carrier out
+
+stage 1, speed 3 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=491.92 s  crane lift, carrier out
+    35  trolley / gable                                                  t=152.41 s  crane toSrc, carrier away
+    37  jaw toe road-side / stack to lift                                t=359.02 s  crane lowerSrc, carrier stand
+    40  bridge girder / gable                                            t=152.33 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=152.24 s  crane toSrc, carrier away
+    45  jaw toe hall-side / stack to lift                                t=372.82 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=152.06 s  crane toSrc, carrier away
+    78  carried stack / ingot on table                                   t=491.99 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=353.04 s  crane lowerDst, carrier in
+   108  wheel / base plate near                                          t=491.31 s  crane grip, carrier out
+  intended contacts and near parts:
+     9  beside own load: jaw arm road-side / stored stack                t=353.86 s  crane transfer, carrier in
+    13  beside own load: jaw arm road-side / stack to lift               t=359.14 s  crane lowerSrc, carrier stand
+    -0  support: carried stack / stored stack                            t=528.57 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=366.02 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=349.16 s  crane lift, carrier in
+     4  toe over support: jaw toe hall-side / stored stack               t=319.22 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=319.22 s  crane transfer, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=348.84 s  crane grip, carrier in
+   -28  grip: jaw toe hall-side / stack to lift                          t=528.62 s  crane open, carrier away
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=487.67 s  crane toSrc, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=491.66 s  crane lift, carrier out
+
+stage 3, speed 0 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=431.89 s  crane lowerSrc, carrier out
+    35  trolley / gable                                                  t=172.93 s  crane toSrc, carrier away
+    40  bridge girder / gable                                            t=172.64 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=150.01 s  crane idle, carrier away
+    46  jaw toe hall-side / stack to lift                                t=414.12 s  crane lowerSrc, carrier stand
+    48  jaw toe road-side / stack to lift                                t=414.52 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=150.01 s  crane idle, carrier away
+    77  carried stack / ingot on table                                   t=433.09 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=389.76 s  crane lowerDst, carrier in
+   108  wheel / base plate near                                          t=431.29 s  crane lowerSrc, carrier out
+  intended contacts and near parts:
+    16  beside own load: jaw arm road-side / stack to lift               t=415.12 s  crane grip, carrier stand
+    16  beside own load: jaw arm hall-side / stored stack                t=475.81 s  crane lowerDst, carrier away
+    -0  support: carried stack / stored stack                            t=528.11 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=405.57 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=522.56 s  crane lift, carrier away
+     4  toe over support: jaw toe hall-side / stored stack               t=528.11 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=528.11 s  crane transfer, carrier away
+   -28  grip: jaw toe hall-side / stack to lift                          t=522.24 s  crane grip, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=415.07 s  crane grip, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=427.64 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=430.29 s  crane settleSrc, carrier out
+
+stage 3, speed 1 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=531.01 s  crane lowerSrc, carrier out
+    35  trolley / gable                                                  t=155.38 s  crane toDst, carrier away
+    40  bridge girder / gable                                            t=155.26 s  crane toDst, carrier away
+    40  end carriage / gable                                             t=155.06 s  crane toDst, carrier away
+    44  jaw toe road-side / stack to lift                                t=513.37 s  crane lowerSrc, carrier stand
+    46  jaw toe hall-side / stack to lift                                t=402.31 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=154.86 s  crane toDst, carrier away
+    77  carried stack / ingot on table                                   t=421.27 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=370.52 s  crane toSrc, carrier in
+    98  jaw arm road-side / cab                                          t=369.87 s  crane toSrc, carrier in
+  intended contacts and near parts:
+    16  beside own load: jaw arm road-side / stack to lift               t=403.31 s  crane tension, carrier stand
+    16  beside own load: jaw arm hall-side / stored stack                t=320.41 s  crane lowerDst, carrier away
+    -0  support: carried stack / stored stack                            t=549.82 s  crane transfer, carrier away
+    -0  support: carried stack / roller table                            t=241.86 s  crane lift, carrier away
+     0  support: carried stack / bed                                     t=522.52 s  crane transfer, carrier stand
+     4  toe over support: jaw toe hall-side / stored stack               t=549.82 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=549.82 s  crane transfer, carrier away
+   -28  grip: jaw toe hall-side / stack to lift                          t=256.16 s  crane grip, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=403.26 s  crane grip, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=415.82 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=419.81 s  crane lowerSrc, carrier out
+
+stage 3, speed 2 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=513.42 s  crane lowerSrc, carrier out
+    35  trolley / gable                                                  t=152.73 s  crane toDst, carrier away
+    40  bridge girder / gable                                            t=152.61 s  crane toDst, carrier away
+    40  end carriage / gable                                             t=152.43 s  crane toDst, carrier away
+    44  jaw toe road-side / stack to lift                                t=495.79 s  crane lowerSrc, carrier stand
+    46  jaw toe hall-side / stack to lift                                t=384.72 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=152.23 s  crane toDst, carrier away
+    77  carried stack / ingot on table                                   t=403.69 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=357.64 s  crane toDst, carrier in
+   108  wheel / base plate near                                          t=401.87 s  crane lowerSrc, carrier out
+  intended contacts and near parts:
+    15  beside own load: jaw arm road-side / stack to lift               t=356.04 s  crane tension, carrier in
+    16  beside own load: jaw arm hall-side / stored stack                t=182.22 s  crane lowerDst, carrier away
+    -0  support: carried stack / stored stack                            t=532.24 s  crane transfer, carrier away
+    -0  support: carried stack / roller table                            t=228.09 s  crane lift, carrier away
+     0  support: carried stack / bed                                     t=504.94 s  crane transfer, carrier stand
+     4  toe over support: jaw toe hall-side / stored stack               t=532.24 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=532.24 s  crane transfer, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=355.97 s  crane grip, carrier in
+   -28  grip: jaw toe hall-side / stack to lift                          t=538.52 s  crane grip, carrier away
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=398.24 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=402.22 s  crane lowerSrc, carrier out
+
+stage 3, speed 3 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=513.42 s  crane lowerSrc, carrier out
+    35  trolley / gable                                                  t=152.73 s  crane toDst, carrier away
+    40  bridge girder / gable                                            t=152.61 s  crane toDst, carrier away
+    40  end carriage / gable                                             t=152.43 s  crane toDst, carrier away
+    44  jaw toe road-side / stack to lift                                t=495.79 s  crane lowerSrc, carrier stand
+    46  jaw toe hall-side / stack to lift                                t=384.72 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=152.23 s  crane toDst, carrier away
+    77  carried stack / ingot on table                                   t=403.69 s  crane lift, carrier out
+    92  wheel / base plate far                                           t=357.64 s  crane toDst, carrier in
+   108  wheel / base plate near                                          t=401.87 s  crane lowerSrc, carrier out
+  intended contacts and near parts:
+    15  beside own load: jaw arm road-side / stack to lift               t=356.04 s  crane tension, carrier in
+    16  beside own load: jaw arm hall-side / stored stack                t=182.22 s  crane lowerDst, carrier away
+    -0  support: carried stack / stored stack                            t=532.24 s  crane transfer, carrier away
+    -0  support: carried stack / roller table                            t=228.09 s  crane lift, carrier away
+     0  support: carried stack / bed                                     t=504.94 s  crane transfer, carrier stand
+     4  toe over support: jaw toe hall-side / stored stack               t=532.24 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=532.24 s  crane transfer, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=355.97 s  crane grip, carrier in
+   -28  grip: jaw toe hall-side / stack to lift                          t=538.52 s  crane grip, carrier away
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=398.24 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=402.22 s  crane lowerSrc, carrier out
+
+stage 5, speed 0 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=448.16 s  crane settleSrc, carrier out
+    35  trolley / gable                                                  t=183.22 s  crane toSrc, carrier away
+    40  bridge girder / gable                                            t=182.94 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=150.01 s  crane idle, carrier away
+    43  jaw toe hall-side / stack to lift                                t=428.34 s  crane lowerSrc, carrier stand
+    47  jaw toe road-side / stack to lift                                t=552.22 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=150.01 s  crane idle, carrier away
+    80  carried stack / ingot on table                                   t=508.91 s  crane lift, carrier away
+    92  wheel / base plate far                                           t=398.36 s  crane lowerDst, carrier in
+   108  wheel / base plate near                                          t=447.56 s  crane toSrc, carrier out
+  intended contacts and near parts:
+     9  beside own load: jaw arm hall-side / stored stack                t=250.57 s  crane lowerDst, carrier away
+    10  beside own load: jaw arm road-side / stack to lift               t=429.36 s  crane tension, carrier stand
+    -0  support: carried stack / stored stack                            t=323.91 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=417.31 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=537.96 s  crane lift, carrier in
+     4  toe over support: jaw toe hall-side / stored stack               t=323.91 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=323.91 s  crane transfer, carrier away
+   -29  grip: jaw toe hall-side / stack to lift                          t=523.21 s  crane grip, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=429.29 s  crane grip, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=443.91 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=446.56 s  crane toSrc, carrier out
+
+stage 5, speed 1 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=439.96 s  crane settleSrc, carrier out
+    24  jaw arm road-side / stanchion hall-side x-1.4                    t=378.97 s  crane toSrc, carrier stand
+    35  trolley / gable                                                  t=156.48 s  crane toSrc, carrier away
+    39  jaw toe road-side / stanchion hall-side x-1.4                    t=378.97 s  crane toSrc, carrier stand
+    40  bridge girder / gable                                            t=156.19 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=150.01 s  crane idle, carrier away
+    44  jaw toe hall-side / stack to lift                                t=420.14 s  crane lowerSrc, carrier stand
+    47  jaw toe road-side / stack to lift                                t=557.66 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=150.01 s  crane idle, carrier away
+    80  carried stack / ingot on table                                   t=458.41 s  crane lift, carrier away
+  intended contacts and near parts:
+     9  beside own load: jaw arm hall-side / stored stack                t=493.24 s  crane lowerDst, carrier away
+    10  beside own load: jaw arm road-side / stack to lift               t=421.14 s  crane tension, carrier stand
+    -0  support: carried stack / stored stack                            t=550.46 s  crane transfer, carrier in
+    -0  support: carried stack / bed                                     t=431.47 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=515.32 s  crane lift, carrier away
+     4  toe over support: jaw toe hall-side / stored stack               t=279.34 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=279.34 s  crane transfer, carrier away
+   -29  grip: jaw toe hall-side / stack to lift                          t=529.42 s  crane grip, carrier away
+   -29  grip: jaw toe road-side / stack to lift                          t=421.07 s  crane grip, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=435.71 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=439.69 s  crane settleSrc, carrier out
+
+stage 5, speed 2 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=527.14 s  crane settleSrc, carrier out
+    35  trolley / gable                                                  t=156.26 s  crane toSrc, carrier away
+    40  bridge girder / gable                                            t=156.18 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=156.09 s  crane toSrc, carrier away
+    43  jaw toe road-side / stack to lift                                t=507.09 s  crane lowerSrc, carrier stand
+    43  jaw toe hall-side / stack to lift                                t=403.77 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=155.91 s  crane toSrc, carrier away
+    80  carried stack / ingot on table                                   t=367.91 s  crane lift, carrier stand
+    90  frame cross arm / tall stanchion hall-side x-0.5                 t=511.29 s  crane toDst, carrier stand
+    92  wheel / base plate far                                           t=475.16 s  crane settleDst, carrier in
+  intended contacts and near parts:
+     9  beside own load: jaw arm hall-side / stored stack                t=196.32 s  crane lowerDst, carrier away
+    10  beside own load: jaw arm road-side / stack to lift               t=404.79 s  crane tension, carrier stand
+    -0  support: carried stack / stored stack                            t=253.54 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=495.42 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=218.41 s  crane lift, carrier away
+     4  toe over support: jaw toe hall-side / stored stack               t=253.54 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=253.54 s  crane transfer, carrier away
+   -29  grip: jaw toe hall-side / stack to lift                          t=545.36 s  crane grip, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=404.72 s  crane grip, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=522.89 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=526.87 s  crane settleSrc, carrier out
+
+stage 5, speed 3 — ten smallest free clearances
+    17  keeper shoe / stack on carrier                                   t=527.14 s  crane settleSrc, carrier out
+    35  trolley / gable                                                  t=156.26 s  crane toSrc, carrier away
+    40  bridge girder / gable                                            t=156.18 s  crane toSrc, carrier away
+    40  end carriage / gable                                             t=156.09 s  crane toSrc, carrier away
+    43  jaw toe road-side / stack to lift                                t=507.09 s  crane lowerSrc, carrier stand
+    43  jaw toe hall-side / stack to lift                                t=403.77 s  crane lowerSrc, carrier stand
+    65  end carriage / portal post east                                  t=155.91 s  crane toSrc, carrier away
+    80  carried stack / ingot on table                                   t=367.91 s  crane lift, carrier stand
+    90  frame cross arm / tall stanchion hall-side x-0.5                 t=511.29 s  crane toDst, carrier stand
+    92  wheel / base plate far                                           t=475.16 s  crane settleDst, carrier in
+  intended contacts and near parts:
+     9  beside own load: jaw arm hall-side / stored stack                t=196.32 s  crane lowerDst, carrier away
+    10  beside own load: jaw arm road-side / stack to lift               t=404.79 s  crane tension, carrier stand
+    -0  support: carried stack / stored stack                            t=253.54 s  crane transfer, carrier away
+    -0  support: carried stack / bed                                     t=495.42 s  crane transfer, carrier stand
+    -0  support: carried stack / roller table                            t=218.41 s  crane lift, carrier away
+     4  toe over support: jaw toe hall-side / stored stack               t=253.54 s  crane transfer, carrier away
+     4  toe over support: jaw toe road-side / stored stack               t=253.54 s  crane transfer, carrier away
+   -29  grip: jaw toe hall-side / stack to lift                          t=545.36 s  crane grip, carrier away
+   -28  grip: jaw toe road-side / stack to lift                          t=404.72 s  crane grip, carrier stand
+   -31  hinge or latch: keeper bar / tall stanchion road-side x-1.4      t=522.89 s  crane idle, carrier stand
+   -30  hinge or latch: keeper bar / tall stanchion road-side x0.68      t=526.87 s  crane settleSrc, carrier out
+
+PREVIOUS BUILD (001a), stage 3, speed 1 — pairs that intersect: 43
+  -359  cab / bracing far bay 3                                          t=369.59 s  crane toSrc, carrier in
+  -358  cab / bracing near bay 3                                         t=407.37 s  crane lowerSrc, carrier out
+  -161  jaw arm road-side / cab                                          t=370.04 s  crane toSrc, carrier in
+  -140  bridge girder / gable                                            t=421.72 s  crane toDst, carrier away
+  -111  jaw toe road-side / cab                                          t=370.04 s  crane toSrc, carrier in
+   -94  wheel / bracing far bay 3                                        t=369.77 s  crane toSrc, carrier in
+   -91  wheel / bracing near bay 3                                       t=409.02 s  crane lift, carrier out
+   -90  bed / column far                                                 t=370.59 s  crane toSrc, carrier in
+   -82  bed / bracing near bay 3                                         t=408.31 s  crane grip, carrier out
+   -80  wheel / column far                                               t=370.59 s  crane toSrc, carrier in
+   -73  bed / bracing far bay 3                                          t=369.81 s  crane toSrc, carrier in
+   -70  wheel / base plate far                                           t=369.61 s  crane toSrc, carrier in
+   -70  wheel / base plate near                                          t=407.46 s  crane lowerSrc, carrier out
+   -57  bed / column near                                                t=408.97 s  crane lift, carrier out
+   -56  stanchion road-side x0.72 / column near                          t=407.82 s  crane lowerSrc, carrier out
+   -54  stanchion road-side x0.72 / column far                           t=369.77 s  crane toSrc, carrier in
+   -53  jaw arm road-side / stack on carrier                             t=393.02 s  crane toSrc, carrier stand
+   -51  stanchion road-side x0 / column near                             t=408.36 s  crane grip, carrier out
+   -50  trolley / gable                                                  t=208.19 s  crane toSrc, carrier away
+   -49  jaw toe road-side / stack on carrier                             t=393.02 s  crane toSrc, carrier stand
+   -47  wheel / column near                                              t=408.97 s  crane lift, carrier out
+   -47  stanchion road-side x-0.84 / column near                         t=408.86 s  crane lift, carrier out
+   -46  stanchion road-side x-1.45 / column near                         t=409.19 s  crane lift, carrier out
+   -46  heat shield / column near                                        t=407.76 s  crane lowerSrc, carrier out
+   -46  heat shield / column far                                         t=369.76 s  crane toSrc, carrier in
+   -46  cab / column far                                                 t=369.72 s  crane toSrc, carrier in
+   -45  cab / column near                                                t=407.69 s  crane lowerSrc, carrier out
+   -44  jaw arm road-side / wheel                                        t=372.99 s  crane lowerSrc, carrier stand
+   -36  heat shield / bracing far bay 3                                  t=369.77 s  crane toSrc, carrier in
+   -35  heat shield / bracing near bay 3                                 t=407.77 s  crane lowerSrc, carrier out
+   -26  stanchion road-side x0 / column far                              t=370.12 s  crane toSrc, carrier in
+   -26  jaw arm road-side / heat shield                                  t=370.21 s  crane toSrc, carrier in
+   -25  jaw toe road-side / heat shield                                  t=370.21 s  crane toSrc, carrier in
+   -23  jaw toe road-side / stanchion hall-side x-1.45                   t=407.06 s  crane settleSrc, carrier out
+   -18  stanchion road-side x-1.45 / column far                          t=370.99 s  crane settleSrc, carrier in
+   -18  jaw toe road-side / stanchion hall-side x0.72                    t=370.22 s  crane toSrc, carrier in
+   -17  jaw toe road-side / stanchion hall-side x-0.84                   t=370.99 s  crane settleSrc, carrier in
+   -17  stanchion road-side x-0.84 / column far                          t=370.54 s  crane toSrc, carrier in
+   -15  jaw arm road-side / stanchion hall-side x-0.84                   t=405.42 s  crane toSrc, carrier stand
+   -13  jaw toe road-side / stanchion hall-side x0                       t=370.49 s  crane toSrc, carrier in
+   -13  jaw arm road-side / stanchion hall-side x0                       t=370.49 s  crane toSrc, carrier in
+   -12  jaw toe road-side / wheel                                        t=372.56 s  crane lowerSrc, carrier stand
+    -9  jaw arm road-side / stanchion hall-side x-1.45                   t=407.04 s  crane settleSrc, carrier out
+
+LOADING CYCLE, stage 3, normal speed
+
+  ingot 25: tong -> store -> tong -> truck -> sold
+  ingot 26: tong -> store -> tong -> truck -> sold
+  ingot 35: tong -> store -> tong -> truck -> sold
+  ingot 44: tong -> store -> tong -> truck -> sold
+  ingot 53: tong -> store -> tong -> truck -> sold
+  ingot 62: tong -> store -> tong -> truck -> sold
+  ingot 71: tong -> store -> tong -> truck -> sold
+  ingot 80: tong -> store -> tong -> truck -> sold
+
+  pickup 1 t=386.05 s: ingots 25,26,35,44; jaw grip 1.00, rope tension 1.00; toes reach 40 and 40 under the lowest ingot (notch depth 50); toe top 26 above its underside (notch height 32); hottest ingot 219 deg C
+  pickup 2 t=403.57 s: ingots 53,62,71,80; jaw grip 1.00, rope tension 1.00; toes reach 40 and 40 under the lowest ingot (notch depth 50); toe top 26 above its underside (notch height 32); hottest ingot 275 deg C
+  contact check 1: claw to notch level horizontally 9, vertically 0 (limits 35 / 8), accepted
+  contact check 2: claw to notch level horizontally 5, vertically 0 (limits 35 / 8), accepted
+  set-down 1 t=393.74 s: support gap at contact 0
+  set-down 2 t=411.57 s: support gap at contact 0
+  release 1 t=394.00 s: rope tension 0.00, gap to the bed 1
+  release 2 t=411.83 s: rope tension 0.00, gap to the bed 1
+
+  count on carrier / sold changes to 0/0 at t=0.008 s
+  count on carrier / sold changes to 4/0 at t=394.008 s
+  count on carrier / sold changes to 8/0 at t=411.842 s
+  count on carrier / sold changes to 0/8 at t=425.067 s
+
+STATIC AXLE ESTIMATE (assumptions: empty carrier 8 with centre of mass 0.20 ahead of the bed reference, ingots 0.5 each at their place, equal axle stiffness; the simulation itself keeps the bed level):
+  empty              front 5.19  rear 2.81  front share 65 %  pitch change 0.00 deg
+  stack at place 1   front 5.28  rear 4.72  front share 53 %  pitch change 1.36 deg
+  stack at place 2   front 6.18  rear 3.82  front share 62 %  pitch change 0.01 deg
+  both stacks        front 6.27  rear 5.73  front share 52 %  pitch change 1.37 deg
+
+MOMENTS OF THE CYCLE (s): {"arrive":369.21,"grip1":385.01,"lift1":386.02,"over1":390.28,"lower1":392.82,"open1":393.62,"leave1":395.4,"grip2":402.52,"lift2":403.53,"over2":408.07,"lower2":410.62,"open2":411.46,"leave2":413.23,"swing":414.83,"locked":416.01,"depart":417.93}
+
+DRAW ORDER: share of sample points where the drawn part is not the part that geometry says is in front (zoom 200 %, every third pixel)
+  arrive   t=369.21  crane toSrc      points 6780  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  grip1    t=385.01  crane grip       points 6964  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  lift1    t=386.02  crane lift       points 7000  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  over1    t=390.28  crane toDst      points 6889  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  lower1   t=392.82  crane lowerDst   points 6705  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  open1    t=393.62  crane open       points 6692  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  leave1   t=395.4  crane leave      points 6960  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  grip2    t=402.52  crane grip       points 6864  differ 3 (0.04 %)  [["drawn none / expected runway",2],["drawn ingot / expected runway",1]]
+  lift2    t=403.53  crane lift       points 6933  differ 3 (0.04 %)  [["drawn none / expected runway",2],["drawn ingot / expected runway",1]]
+  over2    t=408.07  crane toDst      points 6890  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  lower2   t=410.62  crane lowerDst   points 6889  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  open2    t=411.46  crane open       points 6855  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  leave2   t=413.23  crane leave      points 6945  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  swing    t=414.83  crane idle       points 6964  differ 3 (0.04 %)  [["drawn ingot / expected bar",2],["drawn ingot / expected runway",1]]
+  locked   t=416.01  crane toSrc      points 7084  differ 1 (0.01 %)  [["drawn ingot / expected runway",1]]
+  depart   t=417.93  crane settleSrc  points 7066  differ 3 (0.04 %)  [["drawn post / expected bar",1],["drawn none / expected bar",1],["drawn ingot / expected runway",1]]
+  control truckOnTop at lower1: 2.83 % [["drawn bed / expected ingot",87],["drawn shield / expected runway",37],["drawn cab / expected runway",31],["drawn bed / expected jawRoad",17],["drawn wheel / expected runway",16],["drawn bed / expected frame",1]]
+  control oldOrder at over2, previous carrier layout: 1.30 % [["drawn ingot / expected cab",47],["drawn ingot / expected shield",15],["drawn ingot / expected ingot",10],["drawn jawRoad / expected cab",7],["drawn jawRoad / expected shield",4],["drawn frame / expected shield",3]]; current layout: 0.20 %
+
+JAWS (pixels at 300 %): grip1 735/0/1062/0; lift1 779/0/981/0; over1 779/0/981/0; open1 783/2/1180/0; grip2 229/0/351/0; lift2 565/0/745/0; open2 712/1/1118/0
+
+FRAME TIMES during loading, 412 x 915 at 1.5, quality STANDARD (work per frame, timed in the page): 100 %: step + drawing, median: 001a 2.50 ms, ed337bb 3.30 ms, this build 3.00 ms (x1.20 of 001a, x0.91 of ed337bb); drawing alone, median: 2.10 / 2.70 / 2.30 ms; mean 8.3 / 10.3 / 9.0 ms; frames over 50 ms 13 / 17 / 17 of 240; 250 %: step + drawing, median: 001a 2.60 ms, ed337bb 3.40 ms, this build 3.30 ms (x1.27 of 001a, x0.97 of ed337bb); drawing alone, median: 2.20 / 2.80 / 2.90 ms; mean 10.1 / 12.5 / 12.0 ms; frames over 50 ms 9 / 13 / 13 of 240; 300 %: step + drawing, median: 001a 2.80 ms, ed337bb 3.40 ms, this build 3.50 ms (x1.25 of 001a, x1.03 of ed337bb); drawing alone, median: 2.40 / 2.90 / 2.70 ms; mean 10.9 / 12.1 / 12.3 ms; frames over 50 ms 9 / 12 / 12 of 240
+DISPLAY FRAME INTERVALS of the free-running page at 250 % (headless browser without a real display; informative, no limit): ed337bb 241 frames in 4 s, median 16.7 ms, 95th percentile 16.8 ms, longest 17 ms, over 25 ms: 0; this build 241 frames in 4 s, median 16.7 ms, 95th percentile 16.7 ms, longest 17 ms, over 25 ms: 0

@@ -136,7 +136,7 @@
   function drawTruck() {
     const T = D.truck, tr = S.truck; if (tr.state === 'away') return; const z = tr.bedZ(), pz = dx => z + tr.pitch * dx, P_ = tr.pose(), w = T.w / 2 - 0.08, at = (dx, dy, zz) => { const q = tr.toWorld(dx, dy); return [q[0], q[1], zz]; };
     const bed = [at(-1.5, -w, pz(-1.5)), at(0.75, -w, pz(0.75)), at(0.75, w, pz(0.75)), at(-1.5, w, pz(-1.5))]; fill(bed, 'rgba(60,80,100,.55)'); L(bed, '#cfd8e3', 1.2, true);
-    for (const p of T.posts) L([at(p[0], p[1] * T.postY, pz(p[0])), at(p[0], p[1] * T.postY, pz(p[0]) + p[2])], '#cfd8e3', p[2] > 0.5 ? 1.5 : 1);       // stanchions; the tall ones carry the hinges and the latch of the keeper bars
+    for (const p of T.posts) L([at(p[0], LB.postY(p, T), pz(p[0])), at(p[0], LB.postY(p, T), pz(p[0]) + p[2])], '#cfd8e3', p[2] > 0.5 ? 1.5 : 1);       // stanchions; the tall ones carry the hinges and the latch of the keeper bars
     L([at(0.78, -w, pz(0.78)), at(0.78, -w, pz(0.78) + 0.8), at(0.78, w, pz(0.78) + 0.8), at(0.78, w, pz(0.78))], '#cfd8e3', 1.4);            // heat shield behind the cab
     const cab = [[0.8, -w], [1.5, -w], [1.5, w], [0.8, w]]; L(cab.map(c => at(c[0], c[1], pz(1) - 0.15)), '#cfd8e3', 1.1, true); L(cab.map(c => at(c[0], c[1], pz(1) + 0.75)), '#cfd8e3', 1.1, true); for (const c of cab) L([at(c[0], c[1], pz(1) - 0.15), at(c[0], c[1], pz(1) + 0.75)], '#cfd8e3', 1.1);
     // keeper bars: each swings level about its hinge pin and seats in the latch of the tall hall-side stanchion

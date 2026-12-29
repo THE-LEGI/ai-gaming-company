@@ -91,7 +91,7 @@
     // ---------------- warehouse, crane, truck ----------------
     const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2, truckY = PD[1] + 6.45;       // lay-by lane: 0.1 clear of the open tongs at the roller table
     const depot = { hall: { min: [PD[0] + 0.3, PD[1] + 0.3, 0], max: [PD[0] + 4.7, PD[1] + 5.0, dWall] }, wall: dWall, gableZ: dWall, ridge: dWall + st(kd, [0.9, 1.0, 1.2, 1.3, 1.4]), floor: 0.02,
-      grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.7, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.45], y: [PD[1] + 1.0, truckY + 0.8], z: rail,
+      grid: { o: [PD[0] + 1.9, PD[1] + 4.3], nx: 4, ny: 4, dx: 0.63, dy: -0.6, layers: 4 }, runway: { x: [PD[0] + 0.75, PD[0] + 4.45], y: [PD[1] + 1.0, truckY + 0.8], z: rail,
         // columns stand clear of the stock, the roller table and the carrier; the bay over table and carrier is a portal without bracing
         cols: [PD[1] + 1.0, PD[1] + 2.45, PD[1] + 3.9, PD[1] + 5.08, truckY + 0.8], braced: [0, 2], col: 0.045, plate: 0.1 } };
     const crane = { wheelR: 0.07, wheelZ: rail + 0.07, drumR: 0.08, zT: rail + 0.02, tong: 0.56, clawW: 0.1, open: 0.09, travelClaw: depot.floor + 4 * ING.h + 0.2, pick: [table.x1, ty, tz],
@@ -103,14 +103,20 @@
       home: [table.x1, ty] };
     // Hot-ingot carrier on a lay-by: the through lane runs at y = mainY, the loading bay at y = 10.5 under the crane runway.
     // u is the x of the front axle; lane(u) is the path the front axle follows, the rear axle tracks behind it (see sim.js).
-    const truck = { y: truckY, mainY: truckY + 1.6, bay: [PD[0] - 0.9, PD[0] + 5.1], lay: [PD[0] - 2.9, PD[0] + 7.1], blend: 6.5, stopX: PD[0] + 2.6, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.42, 0.42], vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
+    const truck = { y: truckY, mainY: truckY + 1.6, bay: [PD[0] - 0.9, PD[0] + 5.1], lay: [PD[0] - 2.9, PD[0] + 7.1], blend: 6.5, stopX: PD[0] + 3.1, bedZ: 0.55, len: 3.0, w: 1.2, wheelR: 0.22, axles: [-1.0, 0.85], places: [-0.92, -0.08],       // TASK-002a: both places 0.5 towards the tail and the stop 0.5 forward, so the crane targets are where they were and the heat shield no longer stands in front of the second stack
+      vmax: 2.2, acc: 1.1, accLoaded: 0.7, brake: 1.5, mass: 8, ingotMass: 0.5,
       spring: { hz: 1.6, damping: 0.35, perIngot: 0.006 }, pitchPerAcc: 0.012, xIn: -6, xOut: 28, call: 8,
       maxLoadT: 350,            // a stack is loaded only when its hottest ingot is below this; the warehouse is the cooling step
       prepTime: 1.4, secureTime: 1.6,
-      // bed furniture in carrier coordinates (x forward, y to the road side, z above the bed): stanchions leave two lanes for the stacks from the hall side;
-      // two keeper bars swing level about pins on the road-side posts and seat in the latch of the tall hall-side post
-      post: 0.02, posts: [[-1.45, -1, 0.34], [-0.84, -1, 0.34], [0, -1, 0.62], [-1.45, 1, 0.34], [-0.84, 1, 0.58], [0, 1, 0.34], [0.74, 1, 0.62]], postY: 0.57,
-      bars: [{ hinge: [-0.84, 0.57], z: 0.515, stow: 0 }, { hinge: [0.74, 0.57], z: 0.555, stow: Math.PI }], latch: [0, -0.57], barT: 0.03 };
+      // bed furniture in carrier coordinates (x forward, y to the road side, z above the bed): stanchions [x, side, height, y if not on the post line] leave two lanes
+      // for the stacks from the hall side, 0.15 beside each stack end (0.21 at the tail).
+      // Two keeper bars swing level about pins on tall road-side posts and seat in the latch of the tall hall-side post. They run above the height at which a stowed bar
+      // would stand in front of the lowest ingot of a stack that is being set down; each carries a keeper shoe that reaches down to 0.025 above the stack top. The shoe is
+      // placed on the part of the bar that lies over the stack when shut and stands beside the stacks, seen from the road, when stowed.
+      post: 0.02, posts: [[-1.40, -1, 0.34], [-0.5, -1, 0.75], [0.34, -1, 0.34], [-1.40, 1, 0.69, 0.52], [-0.5, 1, 0.34], [0.34, 1, 0.34], [0.68, 1, 0.73]], postY: 0.57,
+      bars: [{ hinge: [-1.40, 0.52], z: 0.655, stow: 0, shoe: [0.365, 0.425] }, { hinge: [0.68, 0.57], z: 0.695, stow: Math.PI, shoe: [0.44, 0.50] }], shoeZ: 0.505, latch: [-0.5, -0.57], barT: 0.03 };
+    // development fixture for layout studies and tests only (never set by the page or the game): replaces values of the carrier before anything is derived from them
+    if (typeof globalThis !== 'undefined' && globalThis.EF_TRUCK_FIX) Object.assign(truck, globalThis.EF_TRUCK_FIX);
     const smooth = q => q <= 0 ? 0 : q >= 1 ? 1 : q * q * q * (q * (6 * q - 15) + 10), dsmooth = q => q <= 0 || q >= 1 ? 0 : 30 * q * q * (q - 1) * (q - 1);
     truck.lane = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
     truck.laneSlope = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };

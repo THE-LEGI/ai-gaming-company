@@ -69,10 +69,11 @@
     if (fr) { const z = tr.bedZ(), w = TK.w / 2;
       add('truck', 'bed', [-1.5, -w, z - 0.1, 0.75, w, z], fr); add('truck', 'heat shield', [0.765, -w, z, 0.795, w, z + 0.9], fr); add('truck', 'cab', [0.82, -w, z - 0.12, 1.5, w, z + 0.82], fr);
       for (const ax of TK.axles) for (const s of [-1, 1]) add('truck', 'wheel', [ax - TK.wheelR, s * (w - 0.08) - 0.07, 0, ax + TK.wheelR, s * (w - 0.08) + 0.07, 2 * TK.wheelR], fr);
-      for (const p of G.posts) add('truck', (p[2] > 0.5 ? 'tall ' : '') + 'stanchion ' + (p[1] < 0 ? 'hall-side' : 'road-side') + ' x' + p[0], [p[0] - G.post, p[1] * G.postY - G.post, z, p[0] + G.post, p[1] * G.postY + G.post, z + p[2]], fr, { post: p });
-      for (const b of bars(S)) for (const q of b.boxes) add('bar', 'keeper bar ' + b.i, q, fr, { bar: b.i }); }
+      for (const p of G.posts) { const y = postY(p, G); add('truck', (p[2] > 0.5 ? 'tall ' : '') + 'stanchion ' + (p[1] < 0 ? 'hall-side' : 'road-side') + ' x' + p[0], [p[0] - G.post, y - G.post, z, p[0] + G.post, y + G.post, z + p[2]], fr, { post: p }); }
+      for (const b of bars(S)) { for (const q of b.boxes) add('bar', 'keeper bar ' + b.i, q, fr, { bar: b.i }); if (b.shoe) add('bar', 'keeper shoe ' + b.i, b.shoe.box, fr, { bar: b.i, shoe: true }); } }
     return out;
   }
+  const postY = (p, G) => p[3] === undefined ? p[1] * G.postY : p[3];
   // ------------------------------------------------------------------ keeper bars: each swings level about a pin on a road-side post
   function bars(S) {
     const TK = S.D.truck, tr = S.truck; if (!TK.bars) return [];
@@ -81,7 +82,10 @@
       const a = b.stow + d * e, tip = [b.hinge[0] + len * Math.cos(a), b.hinge[1] + len * Math.sin(a)], n = 12, boxes = [];
       for (let k = 0; k < n; k++) { const p0 = [b.hinge[0] + (tip[0] - b.hinge[0]) * k / n, b.hinge[1] + (tip[1] - b.hinge[1]) * k / n], p1 = [b.hinge[0] + (tip[0] - b.hinge[0]) * (k + 1) / n, b.hinge[1] + (tip[1] - b.hinge[1]) * (k + 1) / n];
         boxes.push([Math.min(p0[0], p1[0]) - TK.barT / 2 * Math.abs(Math.sin(a)), Math.min(p0[1], p1[1]) - TK.barT / 2 * Math.abs(Math.cos(a)), z + b.z - TK.barT / 2, Math.max(p0[0], p1[0]) + TK.barT / 2 * Math.abs(Math.sin(a)), Math.max(p0[1], p1[1]) + TK.barT / 2 * Math.abs(Math.cos(a)), z + b.z + TK.barT / 2]); }
-      return { i, hinge: b.hinge, tip, len, ang: a, shut, z: z + b.z, boxes, lock, locked: r >= 1 }; });
+      // keeper shoe: a block under the bar between two fractions of its length, down to shoeZ above the bed
+      let shoe = null; if (b.shoe) { const u0 = len * b.shoe[0], u1 = len * b.shoe[1], ca = Math.cos(a), sa = Math.sin(a), h = TK.barT / 2, xs = [], ys = []; for (const u of [u0, u1]) for (const v of [-h, h]) { xs.push(b.hinge[0] + u * ca - v * sa); ys.push(b.hinge[1] + u * sa + v * ca); }
+        shoe = { u: [u0, u1], z: [z + TK.shoeZ, z + b.z - h], box: [Math.min.apply(null, xs), Math.min.apply(null, ys), z + TK.shoeZ, Math.max.apply(null, xs), Math.max.apply(null, ys), z + b.z - h] }; }
+      return { i, hinge: b.hinge, tip, len, ang: a, shut, z: z + b.z, boxes, shoe, low: shoe ? shoe.z[0] : z + b.z - TK.barT / 2, lock, locked: r >= 1 }; });
   }
   // ------------------------------------------------------------------ signed clearance of two solids
   // > 0: free distance (a lower bound when the nearest points are two corners); < 0: depth of penetration
@@ -127,6 +131,6 @@
       let t0 = -Infinity, t1 = Infinity, ok = true; for (const [p, d, lo, hi] of [[px, dx, b[0], b[3]], [py, dy, b[1], b[4]], [0, VZ, b[2], b[5]]]) { if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) { ok = false; break; } continue; } let a = (lo - p) / d, c = (hi - p) / d; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) { ok = false; break; } }
       if (ok && t1 > bt) { bt = t1; best = o; } }
     return best; }
-  const api = { spec, tong, solids, bars, clearance, scan, PAIRS, foot, rayHit, VZ };
+  const api = { spec, tong, solids, bars, clearance, scan, PAIRS, foot, rayHit, VZ, postY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFLoadBay = api;
 })(typeof self !== 'undefined' ? self : this);

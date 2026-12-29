@@ -1,4 +1,4 @@
-// Videos for TASK-002. node tools/handover/task002.video.js [normal250|normal100|slow]   (needs Playwright and ffmpeg; test tool only)
+// Videos for TASK-002 (round 002a). node tools/handover/task002.video.js [normal250|normal100|slow]   (needs Playwright and ffmpeg; test tool only)
 // Every frame is the normal page advanced by a fixed time: 1/25 s per frame at normal speed, 1/100 s per frame in the slow clips (25 fps -> quarter speed).
 'use strict';
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), T = require('./task002.lib.js');
@@ -12,11 +12,11 @@ async function record(b, out, clips) { const dir = fs.mkdtempSync(path.join(os.t
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '25', '-i', path.join(dir, '%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '25', '-preset', 'slow', '-movflags', '+faststart', out]); fs.rmSync(dir, { recursive: true });
   console.log(path.basename(out), (fs.statSync(out).size / 1e6).toFixed(2) + ' MB', n + ' frames'); info.forEach(s => console.log('  ' + s)); }
 (async () => { const b = await chromium.launch(), bay = [14.7, 9.9, 0.5];
-  if (which === 'all' || which === 'normal250') await record(b, path.join(OUT, 'demo-task-002-loading-normal-250.mp4'), [{ t0: M.arrive - 5, t1: M.depart + 5, dt: 1 / 25, z: 2.5, f: bay, label: 'Normal speed, uncut · 250 % · arrival to departure' }]);
-  if (which === 'all' || which === 'normal100') await record(b, path.join(OUT, 'demo-task-002-loading-normal-100.mp4'), [{ t0: M.arrive - 5, t1: M.depart + 5, dt: 1 / 25, z: 1, f: bay, label: 'Normal speed, uncut · 100 % · arrival to departure' }]);
-  if (which === 'all' || which === 'slow') { const st = [[14.0, 8.75, 0.35], [14.7, 8.75, 0.35]], pl = [[14.28, 10.75, 0.75], [15.12, 10.75, 0.75]], clips = [];
+  if (which === 'all' || which === 'normal250') await record(b, path.join(OUT, 'demo-task-002a-loading-normal-250.mp4'), [{ t0: M.arrive - 5, t1: M.depart + 5, dt: 1 / 25, z: 2.5, f: bay, label: 'Normal speed, uncut · 250 % · arrival to departure' }]);
+  if (which === 'all' || which === 'normal100') await record(b, path.join(OUT, 'demo-task-002a-loading-normal-100.mp4'), [{ t0: M.arrive - 5, t1: M.depart + 5, dt: 1 / 25, z: 1, f: bay, label: 'Normal speed, uncut · 100 % · arrival to departure' }]);
+  if (which === 'all' || which === 'slow') { const st = [[14.0, 8.75, 0.35], [14.63, 8.75, 0.35]], pl = [[14.28, 10.75, 0.75], [15.12, 10.75, 0.75]], clips = [];
     for (const k of [1, 2]) { clips.push({ t0: M['down' + k] - 0.3, t1: M['travel' + k] + 1.2, dt: 1 / 100, z: 3, f: st[k - 1], label: `Quarter speed · 300 % · stack ${k}: lower, contact, grip, tension, lift` });
       clips.push({ t0: M['over' + k] - 0.6, t1: M['leave' + k] + 1.6, dt: 1 / 100, z: 3, f: pl[k - 1], label: `Quarter speed · 300 % · stack ${k}: lower to the bed, weight transfer, open, clear` }); }
     clips.push({ t0: M.free - 0.2, t1: M.depart + 1.5, dt: 1 / 100, z: 3, f: [14.7, 10.75, 0.75], label: 'Quarter speed · 300 % · keeper bars swing, seat, lock; departure' });
-    await record(b, path.join(OUT, 'demo-task-002-transfers-slow-300.mp4'), clips); }
+    await record(b, path.join(OUT, 'demo-task-002a-transfers-slow-300.mp4'), clips); }
   await b.close(); })();

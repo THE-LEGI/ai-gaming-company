@@ -11,7 +11,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 | ID | Title | Priority | Depends on | Status | Approval |
 |---|---|---|---|---|---|
 | [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | APPROVED | owner + ChatGPT, 2026-12-28 |
-| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | READY FOR REVIEW | pending |
+| [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | READY FOR REVIEW (round 002a) | pending |
 | [[#TASK-003]] | Mine: real S3 Blender geometry in the runtime picture | P1 | TASK-001 | BACKLOG | — |
 | [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | BACKLOG | — |
 | [[#TASK-005]] | Warehouse: layered interior, full gripping sequence at high zoom | P2 | TASK-001, TASK-002 | BACKLOG | — |
@@ -56,6 +56,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Requirements: package `EndlessFactory-002.zip` `START_HERE.md` (binding) and 006 §3. Review the 005 loading video at 36–42 s: second stack projects across the cab; tong contact hard to read. Reproduce in 3D coordinates before calling it a collision. Check `scene.js` truck, tong load, runway and column order, also when `tr.pose().B[1]` crosses the draw-order threshold. Solid side faces on stacks, contact shadows, visible jaw depth, binder height. Keep the 350 °C threshold; keep economic conversion separate from visible batch counts.
 - Acceptance criteria: Before/after, side and top diagnostics; load ownership and clearance numbers for both stacks; no part of the truck drawn through nearer structure at 100 % and 300 %.
 - Known defects: See [[KNOWN_ISSUES]] section TASK-002 (K-013…).
+- Correction round 002a (2026-12-29): second placement readable; see [[HANDOVER_TASK_002A]]. K-014 closed pending review.
 - Test evidence: `tests/loading.check.js`, `../handover/diagnostics/task-002/` (logs, before/after sheets), videos `demo-task-002-*.mp4`
 - Approval: pending (owner, ChatGPT). TASK-003 is not started.
 
@@ -91,7 +92,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Status: `BACKLOG`
 - Requirements: 006 §5, 005 §09. Truck, rack and the whole gripping sequence readable at high zoom; interior light separate from daylight; driver leaving the cab.
 - Acceptance criteria: Closed/open comparison sheets for every stage; 18 crane phases unchanged. (TASK-002 added the phases "gate" inside travel and "leave"; see [[CURRENT_TASK]] V5.)
-- From TASK-002: visible rope tension cue (K-017), worker-operated securing hardware (K-022), stack 2 visibility (K-014), grip detail at 100 % (K-015).
+- From TASK-002: visible rope tension cue (K-017), worker-operated securing hardware (K-022), grip detail at 100 % (K-015).
 - Known defects: Interior lit like exterior.
 - Test evidence: —
 - Approval: —
@@ -176,7 +177,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 - Status: `BACKLOG`
 - Requirements: 005 §03. Tyre spray and dust, road crown, traffic on the bridge road, trailer articulation, rail option, pedestrian crossing.
 - Acceptance criteria: Vehicle path rule (side slip) stays within limit.
-- Known defects: Carrier is rigid. From TASK-002: carrier layout so that the second stack is not hidden by shield and cab (K-014); loading cycle time (K-016).
+- Known defects: Carrier is rigid. From TASK-002: loading cycle time (K-016); column in front of the cab door (K-025); pitch from load distribution (K-026).
 - Test evidence: physics checks
 - Approval: —
 

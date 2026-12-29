@@ -9,9 +9,17 @@ tags: [endless-factory, task]
 ---
 # TASK 002 — Loading bay: crane, tongs, steel stacks, truck loading
 
-Status: **READY FOR REVIEW** (2026-12-28) · Approval: **pending** (owner, ChatGPT) · Next task: **not started** (see [[MASTER_BACKLOG]]) · Previous task: [[TASK_001_CAMERA]] (approved)
+Status: **READY FOR REVIEW** after correction round **002a** (2026-12-29) · Approval: **pending** (owner, ChatGPT) · Next task: **not started** (see [[MASTER_BACKLOG]]) · Previous task: [[TASK_001_CAMERA]] (approved)
 
 Brief: package `EndlessFactory-002.zip`, `START_HERE.md` (binding). Reference recording 005, seconds 36–42, is historical evidence only; everything below was reproduced on baseline d1add55.
+
+## Correction round 002a (2026-12-29) — second placement readable
+Review result of the first delivery (commit ed337bb): 35/35 simulation checks reproduced by ChatGPT; **not approved** because cab and heat shield hid the second set-down. Decisions: keep the ~11 s, keep camera, cab and full heat shield, solve visibility now, proportions unchanged. Full report: [[HANDOVER_TASK_002A]]; short German findings: [[TASK_002A_FINDINGS_DE]]; checklist: [[TASK_002A_CHECKLIST]].
+
+- Carrier layout: places -0.92 / -0.08 (were ±0.42), stop 0.50 further forward, crane targets unchanged; posts refitted one by one; keeper bars raised, each with a keeper shoe.
+- Rendered visibility check (new): lower steel side ≥ 57 % in the worst sample (previous layout: 2 % at stack 2), near toes 100 % (previous: 3–7 %); limit 50 %; 250 % and 300 %, both stacks.
+- Also corrected: two draw-order loops (wheel/bed/chassis, lifting beam/jaw) and a tong–column collision at stage 5, speeds 2–3 (stock spacing 0.70 → 0.63).
+- `tests/loading.check.js`: 57 checks (was 45), full matrix stages 1/3/5 × speeds 0–3. Where the sections below describe the carrier layout, keeper bars or the six tested pairs, this section replaces them; all other statements below still hold.
 
 > All measurements come from the simulation and from a headless desktop browser. **Nothing here is verified on a phone.** Sound was not part of this task and was not tested.
 

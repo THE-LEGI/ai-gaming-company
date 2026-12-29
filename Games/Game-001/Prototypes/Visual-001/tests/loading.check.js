@@ -1,4 +1,4 @@
-// TASK-002 loading bay: node tests/loading.check.js [--report] [--sim-only]
+// TASK-002 / 002a loading bay: node tests/loading.check.js [--report] [--sim-only]   (--report writes handover/diagnostics/task-002a/)
 // Part A runs the fixed-step simulation and measures on the solid geometry of mech/loadbay.js (no drawing code involved).
 // Part B opens the built world page and compares what is drawn with that geometry.
 'use strict';
@@ -15,7 +15,8 @@ const line = e => mm(e[1].min).padStart(6) + '  ' + e[0].padEnd(64) + ' t=' + e[
 
 // ---------------------------------------------------------------- A1 clearances, every stage and speed
 log.push('MINIMUM SIGNED CLEARANCES (' + U + '; negative = penetration)', '');
-for (const [k, sp] of [[0, 1], [2, 0], [2, 1], [2, 2], [2, 3], [4, 1]]) { const S = Sim.create({ stages: [k, k, k], speed: sp }), acc = {}, W = scanRun(S, 560, acc, 150);
+for (const [k, sp] of [].concat.apply([], [0, 2, 4].map(k => [0, 1, 2, 3].map(sp => [k, sp])))) {       // TASK-002a: the full matrix, stages 1 / 3 / 5 x speed settings 0 - 3
+  const S = Sim.create({ stages: [k, k, k], speed: sp }), acc = {}, W = scanRun(S, 560, acc, 150);
   const free = worst(acc, ['free']), beside = worst(acc, ['beside own load']), sup = worst(acc, ['support']), toe = worst(acc, ['toe over support']);
   ok(`clearances, stage ${k + 1}, speed ${sp}: free parts keep at least ${mm(FREE_MIN)}`, free[0][1].min >= FREE_MIN && beside[0][1].min >= BESIDE_MIN && sup[0][1].min >= -0.001 && toe[0][1].min >= 0 && S.sold >= 8 && !Object.keys(W.count).length,
     `smallest free ${mm(free[0][1].min)} (${free[0][0]}), jaw beside own stack ${mm(beside[0][1].min)}, support ${mm(sup[0][1].min)}, toe over support ${mm(toe[0][1].min)}, sold ${S.sold}, monitors ${JSON.stringify(W.count)}`);
@@ -39,7 +40,7 @@ for (const [k, sp] of [[0, 1], [2, 0], [2, 1], [2, 2], [2, 3], [4, 1]]) { const 
       if (cr.ph === 'leave') { const top = Math.max.apply(null, tr.load[J.place].map(q => q.p[2] + I.h / 2)); leaveLow = Math.min(leaveLow, Math.min.apply(null, LB.tong(S).jaws.map(j => j.toeZ[0])) - top); }
       if (cr.ph === 'open' && tr.load[J.place].length !== 4) openEarly++; }
     if (tr.state === 'stand') szLog.push([S.t, tr.sz]);
-    if (tr.restraint > 0 && tr.state === 'stand') { const bs = LB.bars(S); bs.forEach((b, k) => barLen[k].add(b.len.toFixed(6))); const top = Math.max.apply(null, tr.load[0].concat(tr.load[1]).map(q => q.p[2] + I.h / 2)); barTop = Math.min(barTop, Math.min.apply(null, bs.map(b => b.z - TK.barT / 2)) - top); stackTopAtBar = top - tr.bedZ(); if (tr.restraint >= 1) tipErr = Math.max.apply(null, bs.map(b => Math.hypot(b.tip[0] - TK.latch[0], b.tip[1] - TK.latch[1]) - TK.post)); }
+    if (tr.restraint > 0 && tr.state === 'stand') { const bs = LB.bars(S); bs.forEach((b, k) => barLen[k].add(b.len.toFixed(6))); const top = Math.max.apply(null, tr.load[0].concat(tr.load[1]).map(q => q.p[2] + I.h / 2)); barTop = Math.min(barTop, Math.min.apply(null, bs.map(b => b.low)) - top); stackTopAtBar = top - tr.bedZ(); if (tr.restraint >= 1) tipErr = Math.max.apply(null, bs.map(b => Math.hypot(b.tip[0] - TK.latch[0], b.tip[1] - TK.latch[1]) - TK.post)); }
     if (tr.state === 'out' && prevState === 'stand') lockAtOut = tr.restraint; if (prevState === 'gone' || (prevState === 'out' && tr.state === 'away')) cycleDone = true; prevState = tr.state; }
   const loaded = Object.entries(owners).filter(e => e[1].indexOf('truck') >= 0), path8 = loaded.every(e => e[1].join('>').endsWith('store>tong>truck'));
   log.push('LOADING CYCLE, stage 3, normal speed', ''); for (const [id, o] of loaded) log.push('  ingot ' + id + ': ' + o.join(' -> ') + ' -> sold'); log.push('');
@@ -92,7 +93,25 @@ for (const ph of ['toDst', 'lowerDst', 'transfer', 'leave']) { const S = Sim.cre
   { const r = run({ noRestraint: true }); ok('control: departure without locked bars is detected (monitor "loading sequence")', r.W.count['loading sequence'] > 0, JSON.stringify(r.W.count)); }
   { const r = run({ hotLoad: true }); ok('control: loading above 350 deg C is detected (monitor "loading sequence")', r.W.count['loading sequence'] > 0, JSON.stringify(r.W.count)); } }
 
+// ---------------------------------------------------------------- A6 (TASK-002a) the load on the bed: places, support, axle loads
+{ const S = Sim.create({ speed: 1 }), D = S.D, TK = D.truck, I = D.ING, tr = S.truck, seq = []; let last = '', at = null;
+  for (let i = 0; i < 450 * HZ; i++) { S.step(); const c = S.items.filter(x => x.owner === 'truck').length + '/' + S.sold; if (c !== last) { seq.push(c); log.push('  count on carrier / sold changes to ' + c + ' at t=' + S.t.toFixed(3) + ' s'); last = c; } if (!at && tr.restraint >= 1) at = { bed: tr.bedZ(), st: tr.load.map(l => l.map(q => ({ id: q.id, off: q.off.slice(), z: q.p[2] }))) }; }
+  ok('aggregate sequence of one cycle: 0 on the carrier, 4, 8, then 8 sold (events found by state, not by time)', JSON.stringify(seq) === '["0/0","4/0","8/0","0/8"]', seq.join(' -> '));
+  let gap = 0, off = 0; for (const l of at.st) l.forEach((q, k) => { gap = Math.max(gap, Math.abs(q.z - I.h / 2 - (k ? l[k - 1].z + I.h / 2 : at.bed))); off = Math.max(off, Math.hypot(q.off[0] - l[0].off[0], q.off[1] - l[0].off[1])); });
+  const ends = at.st.map(l => [l[0].off[0] - I.lx / 2, l[0].off[0] + I.lx / 2]), tail = ends[0][0] + 1.5, shield = 0.765 - ends[1][1], between = ends[1][0] - ends[0][1];
+  ok('secured load: every layer rests on the one below and the lowest on the bed; both stacks stand inside the bed', gap <= 0.001 && off <= D.crane.tol.xy && tail >= 0.2 && shield >= 0.5 && between >= 0.2,
+    `largest gap under a layer ${mm(gap)}, largest sideways offset in a stack ${mm(off)} (tolerance ${mm(D.crane.tol.xy)}); steel to tail ${mm(tail)}, between the stacks ${mm(between)}, steel to heat shield ${mm(shield)}`);
+  // static estimate, not simulated: the simulation keeps the bed level and lets it sink 6 per ingot. Assumptions: empty carrier 8 mass units with its centre of mass 0.20 ahead of the bed
+  // reference point (cab and engine at the front), each ingot 0.5 at the centre of its place, both axles equally stiff.
+  const ax = TK.axles, wb = ax[1] - ax[0], cgE = 0.20, cases = [['empty', []], ['stack at place 1', [0]], ['stack at place 2', [1]], ['both stacks', [0, 1]]], est = [], k = TK.ingotMass / TK.spring.perIngot / 2;       // stiffness of one axle: the simulated bed sinks perIngot for each ingot on two equal axles
+  let minFront = 1, maxPitch = 0; for (const [name, pl] of cases) { const m = TK.mass + pl.length * 4 * TK.ingotMass, mom = TK.mass * (cgE - ax[0]) + pl.reduce((a, p) => a + 4 * TK.ingotMass * (TK.places[p] - ax[0]), 0), front = mom / wb, rear = m - front, pitch = Math.atan((rear - front) / k / wb) * 180 / Math.PI;
+    est.push({ name, front, rear, share: front / m, pitch }); minFront = Math.min(minFront, front / m); }
+  const p0 = est[0].pitch; est.forEach(e => { e.dp = e.pitch - p0; maxPitch = Math.max(maxPitch, Math.abs(e.dp)); });
+  ok('static estimate of the axle loads (not simulated): both axles stay loaded, pitch change from the load stays small', minFront >= 0.25 && maxPitch <= 2 && TK.places.every(p => p > ax[0] - 0.05 && p < ax[1]),
+    est.map(e => `${e.name}: front ${e.front.toFixed(2)} / rear ${e.rear.toFixed(2)} mass units (front ${(e.share * 100).toFixed(0)} %), nose-up against empty ${e.dp.toFixed(2)} deg`).join('; ') + `; places ${TK.places.join(' and ')}, axles ${ax.join(' and ')}; limits of this check: front share at least 25 %, pitch change at most 2 deg; with the previous places -0.42 and 0.42 the same estimate gives ${(Math.atan((4 * (ax[1] - 0) / wb - 4 * (0 - ax[0]) / wb) / k / wb) * 180 / Math.PI).toFixed(2)} deg`);
+  log.push('', 'STATIC AXLE ESTIMATE (assumptions: empty carrier 8 with centre of mass 0.20 ahead of the bed reference, ingots 0.5 each at their place, equal axle stiffness; the simulation itself keeps the bed level):'); est.forEach(e => log.push(`  ${e.name.padEnd(18)} front ${e.front.toFixed(2)}  rear ${e.rear.toFixed(2)}  front share ${(e.share * 100).toFixed(0)} %  pitch change ${e.dp.toFixed(2)} deg`)); log.push(''); }
+
 const finish = () => { const fails = rows.filter(r => r[1] !== 'pass').length; console.log(`\nloading check ${fails ? 'FAILED' : 'passed'} (${rows.length} checks, ${fails} failed, ${((Date.now() - t00) / 1000).toFixed(0)} s)`);
-  if (REPORT) { const out = path.join(ROOT, 'handover', 'diagnostics', 'task-002'); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'loading-check.log'), rows.map(r => (r[1] === 'pass' ? 'ok   ' : 'FAIL ') + r[0] + (r[2] ? '  [' + r[2] + ']' : '')).join('\n') + `\n\nloading check ${fails ? 'FAILED' : 'passed'} (${rows.length} checks, ${fails} failed)\n`); fs.writeFileSync(path.join(out, 'clearances.log'), log.join('\n') + '\n'); }
+  if (REPORT) { const out = path.join(ROOT, 'handover', 'diagnostics', 'task-002a'); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'loading-check.log'), rows.map(r => (r[1] === 'pass' ? 'ok   ' : 'FAIL ') + r[0] + (r[2] ? '  [' + r[2] + ']' : '')).join('\n') + `\n\nloading check ${fails ? 'FAILED' : 'passed'} (${rows.length} checks, ${fails} failed)\n`); fs.writeFileSync(path.join(out, 'clearances.log'), log.join('\n') + '\n'); }
   process.exit(fails ? 1 : 0); };
 if (SIM_ONLY) finish(); else require('./loading.browser.js')({ ok, log, rows, ROOT, REPORT }).then(finish, e => { console.error(e); process.exit(2); });

@@ -6,7 +6,14 @@ tags: [endless-factory]
 
 The published game has its own versions (latest 8.1) and is not part of this list.
 
-## 2026-12-28 — TASK-002 Loading bay (READY FOR REVIEW)
+## 2026-12-29 — TASK-002a Second placement readable (READY FOR REVIEW)
+- Review of the first delivery: not approved, second set-down hidden by cab and heat shield.
+- Changed: stack places on the carrier 1 m to the tail, stop 1 m forward (crane targets unchanged); posts refitted; keeper bars raised, with keeper shoes; stock spacing in the hall 0.70 → 0.63.
+- Fixed: two draw-order loops (wheel/bed/chassis, lifting beam/jaw); tong against runway column at stage 5, speeds 2–3.
+- Tests: `loading.check.js` 57 (was 45) with rendered visibility check and control, full 3 × 4 matrix, axle estimate; new `loading.visibility.js`; baseline page `tests/baseline/world-preview-002.html`.
+- Kept: camera, cab, heat shield, motion values, the ~11 s longer cycle, economy, saves, game 8.1.
+
+## 2026-12-28 — TASK-002 Loading bay (first delivery)
 - TASK-001 including 001a approved and closed by owner and ChatGPT; its note moved to [[TASK_001_CAMERA]]. Device models, full checklist and sustained performance remain unverified.
 - Fixed: 43 real part penetrations in the bay (cab through bracing, jaws through cab and placed stack, crane through gable, columns in table, stock and lane); wrong depth order of carrier, crane, bracing and stacks (K-007).
 - New: solid tongs with frame, pivots, jaws and toes; notched ingots with faces and contact shadows; double-girder crane; keeper bars with latch and locking pin; leaf springs; part-level depth order; clearance measurement; flat-colour test view; `#next=load`.

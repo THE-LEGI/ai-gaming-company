@@ -1,0 +1,46 @@
+Events of the set-down pictures, found by state in each build (simulated time differs between the builds; the events are the same):
+
+setdown-before-after-250
+  before stack 1 approach: t=393.3 s, phase lowerDst, gap 60, grip 1.00
+  before stack 1 support: t=393.56 s, phase transfer, gap -0, grip 1.00
+  before stack 1 opening: t=393.94 s, phase open, gap 1, grip 0.58
+  before stack 1 open: t=394.12 s, phase retract, gap 1, grip 0.00
+  before stack 1 rise: t=394.32 s, phase retract, gap 1, grip 0.00
+  before stack 2 approach: t=411.06 s, phase lowerDst, gap 58, grip 1.00
+  before stack 2 support: t=411.31 s, phase transfer, gap 0, grip 1.00
+  before stack 2 opening: t=411.69 s, phase open, gap 1, grip 0.58
+  before stack 2 open: t=411.87 s, phase retract, gap 1, grip 0.00
+  before stack 2 rise: t=412.07 s, phase retract, gap 1, grip 0.00
+  after stack 1 approach: t=392.86 s, phase lowerDst, gap 60, grip 1.00
+  after stack 1 support: t=393.12 s, phase transfer, gap -0, grip 1.00
+  after stack 1 opening: t=393.5 s, phase open, gap 1, grip 0.58
+  after stack 1 open: t=393.67 s, phase retract, gap 1, grip 0.00
+  after stack 1 rise: t=393.88 s, phase retract, gap 1, grip 0.00
+  after stack 2 approach: t=410.7 s, phase lowerDst, gap 58, grip 1.00
+  after stack 2 support: t=410.95 s, phase transfer, gap 0, grip 1.00
+  after stack 2 opening: t=411.33 s, phase open, gap 1, grip 0.58
+  after stack 2 open: t=411.51 s, phase retract, gap 1, grip 0.00
+  after stack 2 rise: t=411.72 s, phase retract, gap 1, grip 0.00
+
+setdown-before-after-300
+  before stack 1 approach: t=393.3 s, phase lowerDst, gap 60, grip 1.00
+  before stack 1 support: t=393.56 s, phase transfer, gap -0, grip 1.00
+  before stack 1 opening: t=393.94 s, phase open, gap 1, grip 0.58
+  before stack 1 open: t=394.12 s, phase retract, gap 1, grip 0.00
+  before stack 1 rise: t=394.32 s, phase retract, gap 1, grip 0.00
+  before stack 2 approach: t=411.06 s, phase lowerDst, gap 58, grip 1.00
+  before stack 2 support: t=411.31 s, phase transfer, gap 0, grip 1.00
+  before stack 2 opening: t=411.69 s, phase open, gap 1, grip 0.58
+  before stack 2 open: t=411.87 s, phase retract, gap 1, grip 0.00
+  before stack 2 rise: t=412.07 s, phase retract, gap 1, grip 0.00
+  after stack 1 approach: t=392.86 s, phase lowerDst, gap 60, grip 1.00
+  after stack 1 support: t=393.12 s, phase transfer, gap -0, grip 1.00
+  after stack 1 opening: t=393.5 s, phase open, gap 1, grip 0.58
+  after stack 1 open: t=393.67 s, phase retract, gap 1, grip 0.00
+  after stack 1 rise: t=393.88 s, phase retract, gap 1, grip 0.00
+  after stack 2 approach: t=410.7 s, phase lowerDst, gap 58, grip 1.00
+  after stack 2 support: t=410.95 s, phase transfer, gap 0, grip 1.00
+  after stack 2 opening: t=411.33 s, phase open, gap 1, grip 0.58
+  after stack 2 open: t=411.51 s, phase retract, gap 1, grip 0.00
+  after stack 2 rise: t=411.72 s, phase retract, gap 1, grip 0.00
+
