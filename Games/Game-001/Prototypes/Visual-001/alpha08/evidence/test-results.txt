@@ -1,0 +1,304 @@
+ALPHA 08A test results, 2026-12-30 (headless Chromium / Node in the build container; no physical device)
+Tested file: EF-Alpha08.html, sha256 3cb163e54837154f59ef4e0206bf8e5a14db6dbd872f776d26baaabcbc7ddc4e
+
+== node progress.check.cjs
+ok five milestones at 1, 20, 40, 60 and 80 machines
+ok every building has a name for each stage in both languages
+ok a building develops on its own
+ok the animation factor: 1.08 to 1.24 by stage, never above 1.28, never falling, led by the least developed building
+ok the next improvement of a building is named with its count, and there is none after the last
+ok what a purchase changes: the reached stage or the added parts, in one message also over several milestones
+ok 94 parts: own identifier, name, purpose, range of counts, box
+ok smaller improvements lie between the milestones
+ok standing parts rest on the ground or on something that is there at the same time
+ok solid parts of the ground floor do not stand in each other
+10 checks passed
+
+== node progress.ui.check.cjs
+PASS 1 — names and lists of parts are in the page
+PASS 2 — icon, stage, next improvement and explanation of every card, 15 different icons
+PASS 3 — messages at milestones, small steps and jumps; none for speed upgrades
+PASS 4 — nothing announced after loading, importing, starting anew
+
+== node same.check.cjs
+PASS 1 — GameCore, saves, model and store are the same text in both pages
+PASS 2 — 40 random games of 400 steps end in the same state (11146 machines and levels bought, up to 81.040.953.494 earned)
+PASS 3 — 260 steps on the whole page (53 purchases, 4 researches, 3 contracts): same figures, same save
+
+== node land.check.cjs
+  site without the country: 43d80e166a431241
+PASS 1 — 3835 x 2505 design pixels: 120 % left, 100 % centre, 120 % right; the site of before is unchanged
+PASS 2 — all rules hold: roads, water, buildings, trees, bridges, slopes, ground to every edge
+PASS 3 — 14 ends of roads and paths lead to something; both bridges stand on dry banks over water
+PASS 4 — landmarks on both sides; 51 % of the country is open, 15 % dense wood
+PASS 5 — 12 planted faults, each found by its rule
+
+== node income.check.cjs
+PASS 1 — 291 factories: lasting income, sales from stock and contract reservation add up to what GameCore pays now
+PASS 2 — the page shows the lasting income first and names the reason when less or more comes in: {"none":142,"contract":68,"stock":81}
+PASS 3 — purchase, message and income line speak of the same lasting figure
+PASS 4 — more is from stock, less is for the contract; a rounding rest shows nothing; the strip changes with the stock
+PASS 5 — amounts in words, no message over the explanation, goals name the lasting income
+
+== node preview.check.cjs
+PASS 1 — 864 offers: count, production before and after, income, price and colour as GameCore books them
+PASS 2 — Bergwerk, 9 Maschinen, 108 → 120 Erz/s, +1 for 52; after the purchase 120 is the production
+PASS 3 — day and night share all token names; lowest contrast of text 5.8:1
+PASS 4 — automatic light with a dead band, own choice, stored apart from the save
+PASS 5 — sections open one at a time, the picture rests behind them, full screen ends with them
+
+== node company.check.cjs
+PASS 1 — all four stages: name, next stage, requirements with GameCore values, reached stages, completed state
+PASS 2 — every single requirement of every stage holds it back, is shown as open and is what the guidance names
+PASS 3 — reservations and spent money do not lower the progress
+PASS 4 — twelve achievements: open, reached, counted per group, kept for good
+PASS 5 — stage message once, stored as seen, never over a dialog; Escape only closes the goal
+PASS 6 — achievements are announced once and grouped; silent after reload, import and reset
+PASS 7 — introduction, then one steady open requirement, then achievements and contracts
+PASS 8 — Alpha 04 save unchanged; progress by production, purchase, research, contract and absence
+
+== node contracts.check.cjs
+PASS 1 — locked before the laboratory, with the way to research
+PASS 2 — six offers with quantity, reward, normal sale and points as GameCore gives them
+PASS 3 — shown terms are booked, one contract at a time, partial delivery
+PASS 4 — reservation none / 50 % / 100 %, stored at once, totals add up, lower income is explained
+PASS 5 — cancelling asks first and returns delivered and reserved goods exactly
+PASS 6 — paid exactly once, no payment or acceptance by a double tap, rank and bonus as in GameCore
+PASS 7 — an open contract survives reload; offline production follows the reservation, nothing is delivered or paid
+PASS 8 — Alpha 03 save goes on unchanged; save code carries the contract; reset clears it
+PASS 9 — all six offers book their own current terms; a double tap presses nothing else
+PASS 10 — ore contracts are counted and explained like steel
+PASS 11 — reset clears rank and points; an open dialog is not replaced by the welcome-back summary
+PASS 12 — five- and six-digit amounts are short above the picture and complete in the contract
+
+== node max.check.cjs
+PASS Max books the shown offer (1 mine for 12), not the bigger one the newer money would allow
+PASS the same for speed upgrades; a used or no longer payable offer books nothing
+
+== node check.cjs
+PASS 1 — costs, first minute, previews, no free purchase
+PASS 2 — sustained rates 4, 4, 6, 8 and goal progression
+PASS 3 — ten research entries, requirements, three upgrade types
+PASS 4 — no duplicate credit for a two-minute return
+PASS 5 — bulk ×10 and Max equal the single core purchases in 60 cases; previews change nothing; no partial ×10
+PASS 6 — research step text matches what completes it
+PASS 7 — packed scripts, UI actions with DOM stand-in, quantity buttons, bridge, return. No browser rendering tested.
+
+== node ui.check.cjs
+PASS 1 — purchase and research stored at once, periodic save, time and state belong together
+PASS 2 — reload restores money, machines, upgrade, research, growth and play time; offline production with summary
+PASS 3 — no double credit after reload, pagehide or repeated switching
+PASS 4 — at most 2 hours without research, 4 with the laboratory
+PASS 5 — a window that is behind takes over the newer game
+PASS 6 — reset needs the confirmation and survives a reload
+PASS 7 — save code export and import; a wrong code changes nothing
+PASS 8 — an unreadable save is not overwritten; without storage the game says it is temporary and runs
+PASS 9 — production keys untouched, only ef-alpha- names used
+PASS 10 — the back gesture leaves the full screen once, answers a question first, leaves no watcher; without CloseWatcher as before
+PASS 11 — an Alpha 07 game goes on: money, machines, levels, research, contract, company, played time, light and framing kept; and back again
+
+== node --test store.check.cjs
+# Subtest: a new phone: nothing stored until the first write, then only Alpha names
+# Subtest: money, resources, machines, upgrades, research and settings come back
+# Subtest: an interrupted or destroyed save is taken from the backup copy, the text is kept
+# Subtest: unreadable and no copy: nothing is overwritten until the player decides
+# Subtest: a save with a broken value is repaired, the original is kept
+# Subtest: reset: nothing from before comes back, not from the copy either
+# Subtest: two open windows: the one that is behind does not overwrite
+# Subtest: no storage at all: the game is told and nothing throws
+# Subtest: storage full: the copy still carries the game
+# Subtest: save code: complete codes are read, anything else is refused
+# Subtest: a page reload with a handover: the later of the two saves wins, without a recovery note
+# tests 11
+# pass 11
+# fail 0
+
+== node progress.ui.browser.cjs
+PASS 320x568
+PASS 360x640
+PASS 360x740 (calm motion: no conversion, the message stays)
+PASS 412x915
+
+== node explore.browser.cjs
+PASS 320x568 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 56.4 MB
+PASS 360x640 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 53.6 MB
+PASS 360x740 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 59.9 MB
+PASS 412x915 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 59.3 MB
+
+== node design.browser.cjs
+PASS 320x568
+PASS 360x640
+PASS 360x740
+PASS 412x915
+
+== node contracts.browser.cjs
+PASS 320x568
+PASS 360x640
+PASS 360x740
+PASS 412x915
+
+== node company.browser.cjs
+PASS 320x568
+PASS 360x640
+PASS 360x740
+PASS 412x915
+
+== node browser.cjs
+PASS 320x568
+PASS 360x640
+PASS 360x740
+PASS 412x915
+
+== node gameplay.cjs
+PASS 320x568 world {"t":369.0499999998287,"count":{},"spilled":0}
+PASS 360x640 world {"t":369.0499999998287,"count":{},"spilled":0}
+PASS 360x740 world {"t":369.0499999998287,"count":{},"spilled":0}
+PASS 412x915 world {"t":369.0499999998287,"count":{},"spilled":0}
+
+== node progress.browser.cjs
+PASS change — one conversion for 1 to 85 machines, machines keep running, none after loading, with reduced motion only the name
+PASS halves — new lamps are dark until they are built, a purchase during a conversion never shows an older look, unreadable pictures end it
+PASS light — at the start of a conversion nothing new shines (15,0,2 pixels), smoke from the old chimney at 4.57, no light without a lamp, none through the warehouse, no streaks on the roof
+PASS mechanic — in front of the headframe in 171 pictures at the winding engine
+{"speed":0,"counts":"1/1/1","factor":1.08,"conveyor":1.08,"hoist":1.08}
+{"speed":0,"counts":"20/20/20","factor":1.12,"conveyor":1.12,"hoist":1.12}
+{"speed":0,"counts":"40/40/40","factor":1.1599,"conveyor":1.16,"hoist":1.16}
+{"speed":0,"counts":"60/60/60","factor":1.2,"conveyor":1.2,"hoist":1.2}
+{"speed":0,"counts":"80/80/80","factor":1.24,"conveyor":1.24,"hoist":1.24}
+{"speed":0,"counts":"120/120/120","factor":1.28,"conveyor":1.28,"hoist":1.28}
+{"speed":0,"counts":"500/500/7","factor":1.08,"conveyor":1.08,"hoist":1.08}
+{"speed":3,"counts":"80/80/80","factor":1.24,"conveyor":1.24,"hoist":1.24}
+{"speed":3,"counts":"120/120/120","factor":1.28,"conveyor":1.28,"hoist":1.28}
+PASS pace — machine clock 1.08 to 1.28 times that of Alpha 07, daylight, wind and people unchanged
+PASS signs — three names and three signs at once, none over another, all inside the picture (3 sizes)
+PASS still — pictures from bitmaps like painted ones at 1,45,85,120 machines: at most 51 values differ by more than 2 (most 10); at most 5.9 MiB
+PASS trace — 20 states over 150 machine seconds equal to Alpha 07 while six purchases changed the buildings
+
+== node mine.browser.cjs
+ok every look has its four pictures, together at most 250 kB  [1: 143910, 20: 171914, 60: 176576, 80: 172554 bytes]
+ok five looks: moving parts, ropes on drum, sheaves, cage and counterweight, hoses (limit 1.5 source px)  [1: 0.59, 20: 0.99, 40: 0.04, 60: 0.76, 80: 0.83 px; 16 instants each, phases ramBack unseat down below up wait ramOut tip tipBack]
+ok five looks: one recipe (93 steps), the same number of parts, occluder layers and drawings at every instant, no layer missing
+ok planted faults are caught: an occluder layer taken out of look 1, the building shifted by 4 px  [1 missing, 4.0 px]
+ok cage window (45 %), hopper mouth (20 %), sheaves (30 %) stay open in every look; a planted board is caught  [1: 44.2 %, 20: 42.9 %, 60: 43.4 %, 80: 43.5 %]
+ok no dark seams where the cover layers are cut (at most 5 of 255 off the still picture); a planted seam is caught  [1: 4.3, 20: 4.1, 60: 3.2, 80: 4.7]
+ok 16 small parts are painted inside their boxes; at least 70 % of each can be seen (50 % of what lies on the ground, later parts cross it); a shifted box is caught  [furthest 2.9 px of 6.5, least seen drain 57 %, lightning 74 %, fan_duct 75 %]
+ok 6 standing parts keep 0.2 tiles from every way and stand in no machine; a part on the way is caught  [fire_buckets 0.73, lube 0.82, fan 0.76, fire_point 0.80, fan_silent 0.70, belt_scale 0.52]
+ok overview: conversions through all looks, decoded pictures of the mine at most 48 MiB, only the shown look is kept  [most 32.0 MiB, after each 14.2 / 18.7 / 14.6 / 16.5 / 13.2 MiB]
+ok close: conversions through all looks, decoded pictures of the mine at most 48 MiB, only the shown look is kept  [most 43.3 MiB, after each 23.4 / 24.8 / 23.5 / 27.4 / 21.7 MiB]
+ok without ui.look only the mine of Alpha 07 exists
+11 checks passed
+
+== node furnace.browser.cjs
+PASS boxes — 38 parts drawn, each inside its box; planted drawing outside caught (1096 pixels). Smallest: warning_light 55, pit_light 277, tool_rack 470, temp_display 482
+PASS change — 19 conversions by day, at night, in snow and in rain
+PASS layers — near walls and roof left out in six looks: floor and far walls seen, every layer alone, closed again without a trace
+PASS time
+PASS visible — chute end, hatch, spout and burning mouth free in 20 looks (1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100, 200); at least 6 of 8 marks at the chute and 6 of 6 at the spout compared; two planted covers caught
+
+== node depot.browser.cjs
+PASS change — still picture in every look, stock complete while the hall opens and in 806 frames of the conversions
+PASS lamps
+PASS night — nothing of the inner north side shines through the closed roof; a planted light cloud is caught
+PASS outline — nothing sticks out of wall, roof and parts; a planted corner over the eave is caught
+PASS parts — each part follows L.has(), is seen and stays in its box; a displaced box is caught
+PASS plan — 40 parts clear of crane, loads, lorry, standing places and routes; five planted faults caught
+PASS stock — ingots, tongs and crane as in Alpha 07 in every look and sub-step, closed and open; a planted wall across the portal is caught
+PASS time
+
+== node land.browser.cjs
+{"out":[],"bad":0,"n":2859,"layers":0,"sheep":5,"mill":true,"rail":true}
+PASS depth — 2859 overlapping pairs painted from back to front; the railing covers the van
+{"blank":0,"frames":380,"most":25.6,"mixed":0,"swaps":1,"gaps":0,"end":{"tiles":19,"canvases":35,"megabytes":25.6},"key":true}
+PASS light — 380 frames while moving, zooming and changing the light: none with an empty place; at most 25.6 MB of kept pictures (one canvas pixel per CSS pixel)
+PASS memory — 44 places along the river, zoom 1 to 3, two canvas pixels per CSS pixel: at most 52.4 MB kept
+{"first":0,"seen":79,"missing":[],"lost":0,"works":false}
+PASS road — the arriving carrier is painted in all 79 looks with the works out of sight
+PASS simulation — 45 s give the same state with the works in and out of sight
+{"blurred":0,"gaps":0}
+{"first":13,"last":54,"most":15}
+{"frames":115,"built":24,"places":59}
+PASS slow — zooming in four steps: 0 blurred frames; exploration opens tile by tile; a new light on 1280 x 800 after 115 slow frames, 24 tiles built
+{"cut":[],"worst":37,"shots":6,"jump":0,"again":10,"village":9}
+PASS tiles — 6 places by day and in the low evening sun: nothing cut at the edge of a tile (at most 37 pixels differ); 10 things painted again per frame in the village
+{"out":[],"T":1050.0000000001405,"taken":6,"given":6,"rounds":12,"yields":6.2,"least":21.256540484291808,"leastVan":0.41293635882842417,"trips":6}
+PASS vehicles — 1050 s, 6 trips: no jump, no meeting, nothing appears or vanishes inside the country
+
+== node river.browser.cjs
+PASS river — no streak, foam or reflection on anything in front of the water, left, middle and right, zoom 1 to 3, day and night
+{"rock":12,"shrub":7,"log":2,"cut":[]}
+PASS shadows — 21 rocks, bushes and logs across tile borders at high zoom, none cut
+PASS signaller — behind the carrier while it drives past his post
+
+== registry
+ok: 667 records, 819 instances, 141 runtime keys, 0 errors (check only)
+42 of 42 checks passed
+
+== older suites, run on the final sources as page WITHOUT ui.look (the kind of page they were written for)
+sim.test.js: pass 8, fail 0
+camera.regression.cjs: pass 7, fail 0
+structure.check.js: 12 of 12 checks passed
+mine.check.js: 21 of 21 checks passed in 623 s  (trace and monitors, 20 runs of 600 s 349 s; continuity 0 s; order of the cycle 11 s; emergency stop, full hopper, restart 140 s; change of stage 95 s; faults 20 s; ropes, hoses, slide gate, tub load, determinism 9 s)
+gates.check.js: 28 of 28 checks passed
+visual.check.js: visual check passed
+audit.world.js: 82 of 82 checks passed in 35 s.
+world.check.js: world check passed (69 checks)
+audit.landscape.js: passed - 87 checks, 398 s
+mine.browser.js: 65/65 checks passed, 0 failed, 186 s (headless desktop browser)
+gates.browser.js: 31 of 32 checks passed in 261 s (headless desktop browser)
+FAIL rope ends, level stage 2 (index 1), zoom 300 %: rope pixels at the cage bridle, the counterweight, both sheaves, the drum and on both spans; the bridle reaches the cage roof; no rope below the bridle  [44 instants (4 while stopped); checked: counter 13, hang2 13, sheave1 44, sheave2 44, span1 44, span2 44, drum1 44, drum2 44, hanger 35, bridle 35, hang1 34; missing: beyond 1]
+audit.legacy.js: 35 of 35 checks passed (planted faults included: each of them must make its check fail)
+camera.check.js: camera checks passed (93 checks)
+
+camera.check.js ran alone on the idle machine. Frame time of that page, the state before Alpha 07 (base) and the final sources (a08) in turns:
+round 1 base  idle   16.7/16.8/16.8 median/p95/p99 ms
+round 1 base  pinch  16.7/33.4/33.4 median/p95/p99 ms
+round 1 base  pan    16.7/33.4/33.4 median/p95/p99 ms
+round 1 a08   idle   16.7/16.8/16.8 median/p95/p99 ms
+round 1 a08   pinch  16.7/33.4/33.4 median/p95/p99 ms
+round 1 a08   pan    16.7/33.3/33.4 median/p95/p99 ms
+round 2 base  idle   16.7/16.7/16.8 median/p95/p99 ms
+round 2 base  pinch  16.7/33.4/33.4 median/p95/p99 ms
+round 2 base  pan    16.7/33.3/33.4 median/p95/p99 ms
+round 2 a08   idle   16.7/16.7/16.8 median/p95/p99 ms
+round 2 a08   pinch  16.7/33.4/33.4 median/p95/p99 ms
+round 2 a08   pan    16.7/33.3/33.4 median/p95/p99 ms
+
+12 views of that page compared pixel by pixel with the page before Alpha 07 (fixed random numbers and clock): 12 of 12 identical
+
+gates.browser.js, rope ends at 300 %: one of 32 checks failed in the final run (one of 44 instants of level stage 2 one unit short). The part "ropes" was then repeated on the final
+sources and on the unchanged sources from before Alpha 07: with other tests running 1 failure in 3 runs on each of them (stage 5 and stage 4), without other load 0 failures in 8 runs on
+each. Together: final sources 2 failures in 12 runs, older sources 1 in 11. Known test fault K-072, not caused by this version as far as these runs can show; the cause is not found.
+
+Failures on the way (all repaired, the check that found them stays):
+- sign of an improvement vanished after 1.8 instead of 3.6 s in the packed page; long names wider than 320 px (progress.browser, signs)
+- lamps of the coming look shone before they were built, 5833 pixels at furnace 1 to 120 at night; now 15 (light, halves)
+- a purchase during a conversion let the mine fall back to the older look in 5 pictures; now 0 (halves)
+- a conversion whose pictures cannot be read never ended; now after 10 s (halves)
+- the mechanic was hidden behind the open headframe in 171 of 171 pictures at the winding engine; now 0. Alpha 07 has the same fault (mechanic)
+- the message of a purchase after a milestone vanished after 0.3 s; now 2.6 s (progress.ui.check)
+- after loading another game the mine showed the previous look for about 0.2 s; now the picture is dark until the look is ready (check 7)
+- furnace.browser, visible: stopped with an error on the packed page, because the outline of the mine was missing when the test took the looks away; now made on demand
+
+Changed expectations of existing checks:
+- company.check, company.browser, design.browser: the notice of a new company stage comes after the message of the improvement (4.5 s), no longer at once (D-060). company.check first asserts that it is hidden.
+- check 7: after another game the bridge answers at once but keeps the picture dark until its looks are ready.
+- New check "still" (ready bitmaps against painted pictures): its limits (fewer than 60 colour values off by more than 2, none by more than 12) were set after the first measurement (51 and 10).
+No limit of an existing check was relaxed.
+
+== node measure.cjs (idle machine, after the other tests)
+Desktop test browser, 4 x Intel(R) Xeon(R) Processor @ 2.10GHz, software drawing, Chromium 159.0.8154.112. Milliseconds per picture. Not a phone.
+                                                         median      p95  longest  MB kept
+Alpha 07 normal B, 412x430, day                             8.2      9.6     59.1     16.4
+Alpha 08 normal B, 1 machine each, day                      7.7     11.2     66.9     16.4
+Alpha 08 normal B, 20 machines each, day                    7.8     11.3     52.7     16.4
+Alpha 08 normal B, 40 machines each, day                    7.7     10.4     54.7     16.4
+Alpha 08 normal B, 60 machines each, day                    8.4     13.1     60.4     16.4
+Alpha 08 normal B, 80 machines each, day                    7.8     11.3     52.7     16.4
+Alpha 08 normal B, conversion running, day                 12.3     28.5     86.5     32.9
+Alpha 07 normal B, 412x430, night                           9.2     10.4     79.1     16.4
+Alpha 08 normal B, 1 machine each, night                    8.6     14.2     63.8     16.4
+Alpha 08 normal B, 80 machines each, night                  7.9      8.8     80.5     16.4
+Alpha 07 exploring, at the works, day                      10.0     11.4     87.8     23.8
+Alpha 08 exploring, at the works, 80 each, day              9.2     13.7    102.8     23.8
+Alpha 07 exploring, moving over the country, day            9.8     21.8    143.4     37.3
+Alpha 08 exploring, moving, 80 each, day                   11.9     22.4    155.0     37.3
