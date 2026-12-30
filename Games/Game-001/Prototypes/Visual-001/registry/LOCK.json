@@ -1301,7 +1301,14 @@
   "mine.s3.tub_door_hinge_lug#01": "instance:tub_back",
   "mine.s3.tub_door_hinge_lug#02": "instance:tub_front",
   "mine.s3.hopper_guide_plate": "component:hopper guide plate",
-  "mine.s3.hopper_guide_plate#01": "instance:back"
+  "mine.s3.hopper_guide_plate#01": "instance:back",
+  "growth": "record",
+  "growth.ore_bay": "record",
+  "growth.kiln": "record",
+  "growth.goods": "record",
+  "growth.beacon": "record",
+  "growth.ring": "record",
+  "growth.badge": "record"
  },
  "retired": {
   "mine.s3.collar_fence#10": {"replacement":"mine.s3.collar_fence#03","why":"duplicate post modelled twice in one place, removed in model 006.1 (TASK-003a)"},
@@ -1524,5 +1531,5 @@
   "mine.s3.tub_wheel_arch": "tub wheel arch",
   "mine.s3.tub_end_door": "tub end door"
  },
- "history": [{"registry_version":1,"minted_ids":1272,"new_instances":807,"moved_instances":0,"note":"first mint: model 006.0 of the level-40 mine and the inventory of all other systems"},{"registry_version":1,"minted_ids":27,"new_instances":18,"moved_instances":19,"note":"model 006.1 (TASK-003a): supports and closing parts added, duplicated railing posts removed, slide-gate guide lengthened"},{"registry_version":1,"minted_ids":2,"new_instances":1,"moved_instances":0,"note":"extension"}]
+ "history": [{"registry_version":1,"minted_ids":1272,"new_instances":807,"moved_instances":0,"note":"first mint: model 006.0 of the level-40 mine and the inventory of all other systems"},{"registry_version":1,"minted_ids":27,"new_instances":18,"moved_instances":19,"note":"model 006.1 (TASK-003a): supports and closing parts added, duplicated railing posts removed, slide-gate guide lengthened"},{"registry_version":1,"minted_ids":2,"new_instances":1,"moved_instances":0,"note":"extension"},{"registry_version":1,"minted_ids":7,"new_instances":0,"moved_instances":0,"note":"extension"}]
 }

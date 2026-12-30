@@ -1,0 +1,56 @@
+ALPHA 02 test results, 2026-12-30 (headless Chromium / Node in the build container; no physical device)
+
+== node alpha02/check.cjs
+PASS 1 — costs, first minute, previews, no free purchase
+PASS 2 — sustained rates 4, 4, 6, 8 and goal progression
+PASS 3 — ten research entries, requirements, three upgrade types
+PASS 4 — no duplicate credit for a two-minute return
+PASS 5 — bulk ×10 and Max equal the single core purchases in 60 cases; previews change nothing; no partial ×10
+PASS 6 — research step text matches what completes it; building milestones at 2, 5, 10, 25
+PASS 7 — packed scripts, UI actions with DOM stand-in, quantity button, bridge, return. No browser rendering tested.
+
+== node alpha02/world.check.cjs
+PASS 24 footprints free in 8 biomes
+
+== node alpha02/route.cjs (seconds, purchase, money/s, money)
+6 mine 4 0
+9.75 mine 4 0
+21.75 smelter 4 0
+39.75 depot 6 0
+42 mine 8 0
+229.5 R00 8 0
+542 R01 8 0
+
+== node alpha02/browser.cjs (W=320, 360, 412)
+PASS 320x568 world {"t":680.0666666662125,"count":{},"spilled":0}
+PASS 360x740 world {"t":678.7166666662138,"count":{},"spilled":0}
+PASS 412x915 world {"t":678.824999999547,"count":{},"spilled":0}
+
+== page inside a sandboxed iframe without allow-same-origin (one-off check)
+PASS purchase booked, message shown, first mine extension drawn, no page errors
+
+== node tools/registry/build.js --check
+ok: 482 records, 819 instances, 141 runtime keys, 0 errors (check only)
+
+== node tests/registry.check.js
+39 of 39 checks passed
+
+== node --test tests/sim.test.js
+# tests 8
+# pass 8
+# fail 0
+
+== node tests/world.check.js
+world check passed (69 checks)
+
+== node tests/camera.check.js
+camera checks passed (93 checks)
+
+== node tests/loading.check.js
+loading check passed (65 checks, 0 failed, 1121 s)
+
+== node tests/structure.check.js
+8 of 9 checks passed, 1 skipped
+
+== world without purchases, old page vs new page
+first frame pixel-identical; later frames are not comparable (they differ between two loads of the old page too)

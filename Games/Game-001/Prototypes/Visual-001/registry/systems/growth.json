@@ -1,0 +1,14 @@
+{
+ "system": "growth",
+ "title": {"de":"Sichtbarer Ausbau","en":"Visible growth"},
+ "version": 1,
+ "records": [
+  {"id":"growth","class":"assembly","de":"Anbauten durch Käufe","en":"extensions bought by the player","function":"Display of bought machines and speed levels beside the three buildings; drawn only when the page around the world sends the counts.","owner":"world","extends":"def.site.ground","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"R.ui.growth; R.growth.state()"},
+  {"id":"growth.ore_bay","class":"part_type","de":"Erzlager am Bergwerk","en":"ore bay beside the mine","function":"One per mine milestone (2, 5, 10, 25 mines).","owner":"growth","extends":"def.site.prop","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"growth.js oreBay; UNITS.mine.spots","tests":["alpha02/world.check.cjs","alpha02/browser.cjs"]},
+  {"id":"growth.kiln","class":"part_type","de":"Nebenofen","en":"auxiliary kiln beside the furnace","function":"One per furnace milestone; mouth and smoke follow the furnace heat.","owner":"growth","extends":"def.site.prop","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"growth.js kiln; UNITS.smelter.spots","tests":["alpha02/world.check.cjs"]},
+  {"id":"growth.goods","class":"part_type","de":"Warenstapel am Lager","en":"goods stack beside the warehouse","function":"One per depot milestone (pallet with container or bars).","owner":"growth","extends":"def.site.prop","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"growth.js goods; UNITS.depot.spots","tests":["alpha02/world.check.cjs","alpha02/browser.cjs"]},
+  {"id":"growth.beacon","class":"part_type","de":"Tempo-Lampe","en":"speed level lamp","function":"One amber lamp per speed level of a building, at most four.","owner":"growth","extends":"def.site.prop","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"growth.js beacon; UNITS.*.beacons","tests":["alpha02/world.check.cjs","alpha02/browser.cjs"]},
+  {"id":"growth.ring","class":"effect","de":"Kaufring am Boden","en":"purchase ring","function":"Expanding ring on the ground for 1.8 s after a purchase.","owner":"growth","extends":"def.env.effect","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"growth.js ring"},
+  {"id":"growth.badge","class":"screen_control","de":"Schild mit Name und Anzahl","en":"building label with count","function":"Name, count and speed factor above each building; shows the rising +n after a purchase. Not clickable.","owner":"growth","extends":"def.ui.control","source":{"paths":["tools/handover/world/growth.js"],"keys":[]},"runtime_key":"growth.js labels"}
+ ]
+}

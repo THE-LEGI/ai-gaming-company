@@ -512,6 +512,18 @@ Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. N
 | U-019 | `ui.blueprint` | Mechanik-Vorschau (Bauplanansicht) | Baugruppe | Spielwelt |  | offen |
 | U-020 | `ui.harness` | Bildschirm-Testseite | Baugruppe | Spielwelt |  | offen |
 
+## G · Sichtbarer Ausbau (`growth`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| G-001 | `growth` | Anbauten durch Käufe | Baugruppe | Spielwelt |  | offen |
+| G-002 | `growth.ore_bay` | Erzlager am Bergwerk | Teiletyp | Anbauten durch Käufe |  | offen |
+| G-003 | `growth.kiln` | Nebenofen | Teiletyp | Anbauten durch Käufe |  | offen |
+| G-004 | `growth.goods` | Warenstapel am Lager | Teiletyp | Anbauten durch Käufe |  | offen |
+| G-005 | `growth.beacon` | Tempo-Lampe | Teiletyp | Anbauten durch Käufe |  | offen |
+| G-006 | `growth.ring` | Kaufring am Boden | Effekt | Anbauten durch Käufe |  | offen |
+| G-007 | `growth.badge` | Schild mit Name und Anzahl | Bedienelement | Anbauten durch Käufe |  | offen |
+
 ## L · Ältere Prototyp-Ansicht (App-Rahmen) (`legacy`)
 
 | Nr. | ID | Name | Art | gehört zu | Anzahl | Status |

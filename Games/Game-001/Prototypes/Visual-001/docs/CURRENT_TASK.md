@@ -1,15 +1,17 @@
 ---
 title: "ALPHA 02 — bulk purchases and a factory that visibly grows"
 id: ALPHA-02
-status: BLOCKED
+status: READY FOR REVIEW
 approval: not yet submitted
 dependencies: ALPHA-01 (accepted; alpha01/, commit 72cb0f0)
 tags: [endless-factory, task, alpha]
 ---
 # ALPHA 02
 
-Status: **BLOCKED** (2026-12-30). The assignment refers to a prepared Alpha 02 implementation and its `START_HERE.md`; neither has arrived yet. Nothing of it is implemented.
+Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Alpha 03 is not started.
 
-Objectives (from the assignment): validate and complete bulk purchases with purchase previews and the research objective correction; purchases visibly affect the corresponding building, with visual steps at machine milestones where feasible; better purchase feedback and mobile use; focused browser and regression tests. Prototype only; do not start Alpha 03.
+Deliverable: `alpha02/EF-Alpha02.html`, described in `alpha02/README.md`; screenshots and test output in `alpha02/evidence/`.
 
-Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied, applies to commit f97fc54).
+The assignment refers to a prepared implementation and its `START_HERE.md`. Neither was in the repository or attached; the owner said to work from the repository. Alpha 02 was therefore written from the stated objectives.
+
+Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied; still applies cleanly).

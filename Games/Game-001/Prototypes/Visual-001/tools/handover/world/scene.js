@@ -254,6 +254,7 @@
       const b = [((x0 + x1) / 2 - c.tx) / c.z, ((y0 + y1) / 2 - c.ty) / c.z], fit = Math.min(K.CW / ((x1 - x0) / c.z), K.CH * 0.8 / ((y1 - y0) / c.z)) * 0.92; return { b, z: clamp(fit, 1.9, 3) }; }
     Object.assign(K, { pick, pieces, focusOf, groundAt, hullOf });
     // ---------------------------------------------------------------- the frame
+    let GROWTH = null;
     K.lampPools = []; K.order = []; const note = name => { K.order.push(name); };       // K.order: the groups of the last frame in painting order (read by the audit checks)
     function draw(dtReal) {
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
@@ -267,6 +268,8 @@
       for (const l of lamps) slots[top ? (l.y < 3 ? 'mine' : 'open') : (l.y < 3 ? 'mine' : slotOf(l.x, l.y, l.h))].push(() => lamp(l));
       if (!OM.people) for (const w of (K.people ? K.people.list : [])) { const sl = top ? 'open' : slotOf(w.pos[0], w.pos[1], 0.9 * (w.build || 1)); w.slot = sl; if (sl !== 'open') slots[sl].push(() => person(w)); }
       if (!OM.people && K.people && K.people.props) for (const k of Object.keys(K.people.props)) { const pr = K.people.props[k]; slots[top ? 'open' : slotOf(pr.p[0], pr.p[1], 0.12)].push(() => handProp(k, pr)); }
+      // ALPHA 02: extensions bought in the page around the world (world/growth.js); dormant without ui.growth
+      const GR = ui.growth && root.EFGrowth ? (GROWTH || (GROWTH = K.growth = root.EFGrowth.create(K))) : null; if (GR) GR.place(slots);
       const paintSlot = k => { note('slot:' + k); for (const f of slots[k]) f(); };
       K.order.length = 0;
       paintSlot('mine');
@@ -289,13 +292,14 @@
       paintSlot('hall'); note('hall'); hallBack(); DR.drawDepot(false); const bay = BAY.build(S); BAY.paint(bay.inside);
       hallFront(); if (RF().interiorThroughWall) BAY.paint(bay.inside);
       paintSlot('caster'); note('caster'); DR.drawCaster(); drawItems(i => i.kind === 'ingot' && (i.owner === 'mould' || i.owner === 'flight' || i.owner === 'table'));
-      if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] < 9.6)) person(w);
+      if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] < 9.6).sort((a, b) => GR ? a.pos[0] + a.pos[1] - b.pos[0] - b.pos[1] : 0)) { if (GR) GR.upTo(w.pos[0] + w.pos[1]); person(w); }
+      if (GR) GR.upTo(Infinity);
       paintSlot('open');
       bayProps();
       BAY.truckUnder(); BAY.paint(bay.outside);
       if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] >= 9.6)) person(w);
       if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } }
-      lampWash(); drawParts(); K.flushGlows(); precipitation(); fogAndGrade();
+      lampWash(); drawParts(); K.flushGlows(); precipitation(); fogAndGrade(); if (GR) GR.labels();
       if (env.hazard.type && env.hazard.phase === 'event' && env.hazard.type !== 'earthquake' && !ui.reduceMotion) { g.strokeStyle = 'rgba(200,190,170,.35)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 40; i++) { const x = ((hash(i, 91) * K.CW + K.tNow * 900) % K.CW), y = hash(i, 92) * K.CH; g.moveTo(x, y); g.lineTo(x + 30, y + 4); } g.stroke(); }
       if (ui.diag) { K.DR.pen.L = K.wire.L; }       // (diagnostic overlays of the blueprint stay in test mode)
       stats.drawMs.push(performance.now() - t0); if (stats.drawMs.length > 600) stats.drawMs.shift();
