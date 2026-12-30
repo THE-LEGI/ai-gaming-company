@@ -25,9 +25,9 @@
       river: { half: [0.5, 0.75], wave: [0.7, 1.2], drift: 6.0, bed: 'seasonal' },
       lake: { chance: 0.4, a: [1.5, 2.2], ratio: [0.65, 0.85], lift: 0, oasis: true }, streams: { kind: 'wadi', half: [0.32, 0.6], north: 2, south: 1, chance: 0.8 },
       rural: { roads: [1, 1], straight: 0.2 }, maxGrade: 0.26,
-      settlements: [{ kind: 'hamlet', n: [1, 2], houses: [3, 5], church: 0.3, well: 1 }, { kind: 'farm', n: [0, 1], noFields: true }], fields: [0, 2], orchard: 0.1,
-      landmarks: ['lookout', 'oak'], forest: 0.045, wood: [0.62, 0.12], clump: 4, trees: { pine: 0.12, spruce: 0, broadleaf: 0.88 }, gallery: 0.42, shrubs: 0.6, reeds: 0.08, rocks: 2.4, boulders: [9, 14], meadows: [0, 1], treeLine: 0.7,
-      ground: { grass: [158, 142, 96], dry: [176, 150, 104], rock: [150, 118, 92], soil: [150, 122, 88], sand: [186, 164, 122], water: [70, 122, 112] } },
+      settlements: [{ kind: 'hamlet', n: [1, 2], houses: [3, 5], church: 0.3, well: 1 }, { kind: 'farm', n: [0, 1], noFields: true }], fields: [1, 4], irrigated: true, orchard: 0.3,       // irrigated: fields and orchards only on the strip beside water
+      landmarks: ['lookout', 'oak'], forest: 0.03, wood: [0.62, 0.12], clump: 4, trees: { pine: 0, spruce: 0, broadleaf: 1 }, oldTree: [1.7, 2.2], gallery: 0.62, shrubs: 0.6, reeds: 0.08, rocks: 2.4, boulders: [9, 14], meadows: [0, 1], treeLine: 0.7,
+      ground: { grass: [155, 142, 94], dry: [176, 150, 104], rock: [150, 118, 92], soil: [150, 122, 88], sand: [186, 164, 122], water: [70, 122, 112] } },
     boreal: { like: 'alpine' }, highland: { like: 'alpine' }, coast: { like: 'lowland' }, delta: { like: 'lowland' }, steppe: { like: 'arid' } };
   // the profile of an identifier, or null. Own values of an entry with `like` win over those of its model.
   const of = id => { const p = Object.prototype.hasOwnProperty.call(PROFILE, id) ? PROFILE[id] : null; if (!p) return null; const base = p.like ? PROFILE[p.like] : p; return Object.assign({}, base, p, { id, profile: p.like || id, placeholder: !!p.like }); };

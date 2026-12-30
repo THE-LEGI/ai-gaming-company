@@ -36,7 +36,7 @@ function source(c) { return `// The protected geometry of the works as the gener
   const ALPHA07 = ${JSON.stringify(c)};
   const copy = () => JSON.parse(JSON.stringify(ALPHA07));
   // a complete configuration for EFProcGen.generate: config({ biome: 'arid', seed: 5 }) or config({ biome: 'arid', latitude: 31, longitude: -110.5 })
-  const config = o => { const c = copy(); return Object.assign({ schema: 1, generator: 1, biome: 'alpine', bounds: c.bounds, factory: Object.assign({ id: c.id + '/' + c.version }, c.factory), connections: c.connections }, o); };
+  const config = o => { const c = copy(); return Object.assign({ schema: 1, generator: 2, biome: 'alpine', bounds: c.bounds, factory: Object.assign({ id: c.id + '/' + c.version }, c.factory), connections: c.connections }, o); };
   const api = { ALPHA07, copy, config };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFProcGenFactory = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

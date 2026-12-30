@@ -1,4 +1,4 @@
-# procgen: generated country for Endless Factory (ALPHA 08B)
+# procgen: generated country for Endless Factory (ALPHA 08B, 08B.1)
 
 One small configuration (biome and seed, or a place on the earth) becomes one complete country around the unchanged works: ground, river, lakes and streams, roads, bridges, paths, settlements, landmarks, fields, woods, rocks and places to discover. The result is plain data. Nothing here draws, reads a page, a clock or the network, or touches the state of the game.
 
@@ -6,13 +6,16 @@ One small configuration (biome and seed, or a place on the earth) becomes one co
 
 ```js
 const E = require('./procgen.js');                                  // in a page: window.EFProcGen
-const plan = E.generate(E.config({ biome: 'alpine', seed: 2 }));     // the same plan, every time, in every engine
+const result = E.tryGenerate(E.config({ biome: 'alpine', seed: 2 }));   // the same result, every time
+if (result.ok) use(result.plan); else keepAlpha07(result.reason, result.request);
 ```
 
 | Document | Content |
 |---|---|
 | [API.md](API.md) | calls, configuration, fields of the plan, coordinates, rules checked |
 | [INTEGRATION.md](INTEGRATION.md) | what the integration owner does, file by file; registry proposals |
+| [SAVE_FORMAT.md](SAVE_FORMAT.md) | what a save has to hold, and what happens to old saves |
+| [FUTURE_LAYOUTS.md](FUTURE_LAYOUTS.md) | how other rivers, roads and works could follow |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | limits, stand-ins, seeds that needed another attempt |
 
 ## Files
@@ -41,7 +44,7 @@ Two differences from the assignment, on purpose: the lines of river and branch r
 |---|---|
 | `alpine` | high rock behind the works, dense pine woods, brooks and mountain lakes, few fields |
 | `lowland` | nearly flat, groves, canals, windmills, many farms and fields |
-| `arid` | dry bed with a narrow stream, dry side valleys, sparse growth, mesas, sometimes an oasis |
+| `arid` | dry bed with a narrow stream, dry side valleys, mesas, sometimes an oasis; no conifers; green fields, orchards and most trees only beside water; low old trees, clay-coloured houses |
 
 The other ids of `world/site.js` work, but only borrow a landscape and say so (`metadata.placeholder: true`): `boreal`, `highland` from alpine; `coast`, `delta` from lowland; `steppe` from arid. A new biome is a new entry in `biomes.js`.
 
@@ -57,7 +60,8 @@ node preview/diagnostic.cjs arid 5 /tmp/arid-5.svg          one diagnostic map
 
 ## Tests
 ```
-node tests/plan.check.cjs                 rules without many seeds, 30 planted faults, frozen sums of version 1
+node tests/plan.check.cjs                 rules without many seeds, 30 planted faults, frozen sums of version 2
+node tests/safe.check.cjs                 cache, forced failures, falling back to Alpha 07
 node tests/seeds.check.cjs 120            120 seeds per biome, one process per biome
 node tests/browser.check.cjs              the real page in Chromium (needs playwright)
 node --expose-gc tests/measure.cjs 40 --browser      time and memory

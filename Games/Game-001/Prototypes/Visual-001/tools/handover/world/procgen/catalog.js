@@ -20,6 +20,7 @@
   const FINDS = {
     abandoned: { alpine: ['mine_adit', 'ore_cart', 'winch_frame'], lowland: ['steam_boiler', 'pump_house', 'field_railway'], arid: ['ore_cart', 'stamp_mill', 'dry_pump'] },
     geology: { alpine: ['erratic_boulder', 'rock_needle', 'folded_strata'], lowland: ['erratic_boulder', 'gravel_terrace', 'fossil_bank'], arid: ['balanced_rock', 'red_strata', 'fossil_bed'] },
+    unusual_tree: { alpine: ['old_oak', 'split_oak', 'lightning_oak'], lowland: ['old_oak', 'split_oak', 'lightning_oak'], arid: ['old_olive', 'umbrella_acacia', 'lightning_tree'] },
     rare_feature: { alpine: ['spring', 'flower_meadow', 'moss_hollow'], lowland: ['flower_meadow', 'old_river_arm', 'orchid_meadow'], arid: ['oasis', 'salt_crust', 'desert_bloom'] } };
   const api = { T, box, FINDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFProcGenCatalog = api;

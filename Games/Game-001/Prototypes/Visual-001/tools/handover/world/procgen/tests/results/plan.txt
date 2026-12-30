@@ -4,9 +4,9 @@ PASS 2 - contract: the frozen contract equals the modules at all five stages
 PASS 3 - 27 object types have a drawing; the footprints cover it
 PASS 4 - 16 wrong configurations refused; the given configuration is not changed
 PASS 5 - places: cells of 0.01 degrees, date line and poles, the same cell gives the same world; id and coordinates agree
-PASS 6 - repeatable: 45a992fbdfd7, a98d337e67ec, 6369cc96f00c
+PASS 6 - repeatable: f470ece27fc5, 0c2df75e8d7b, d8d6279f5653
 PASS 7 - another amount of trees leaves terrain, water, roads, houses and discoveries as they are; remaining trees keep name and place
 PASS 8 - 30 planted faults found; each of the 18 rules has at least one
 PASS 9 - index of 1640 things: same answer as the full list, back to front; at most 82 in the tested views
-PASS 10 - version 1 is frozen: 16 worlds have the recorded sums
+PASS 10 - version 2 is frozen: 16 worlds have the recorded sums
 ALL PASS 10
