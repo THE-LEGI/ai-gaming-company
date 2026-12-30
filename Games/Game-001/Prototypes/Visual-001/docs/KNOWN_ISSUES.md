@@ -97,5 +97,16 @@ Open defects by task. The history up to Prototype 005 is in `../handover/KNOWN_I
 | K-070 | While a sharp ground tile is still being made, the small copy of the country stands in for it: blurred, and streaks of the river can cross trees there for that moment. | Seen briefly when moving or zooming quickly. | — |
 | K-071 | Old test suites run on a page with the wide country: checks that read the single ground copy, the old picture size or fixed counts of the page without the country do not apply to it (sorted in the Alpha 07 test results). On the page without the country they pass as before. | Tests only. | when the wide country becomes the only world |
 | K-072 | `gates.browser` rope end at stage 1, 300 %: fails now and then by one unit, in the unchanged Alpha 06 state as well (1 of 12 runs). | Test only. | — |
-| K-073 | Amounts from 1 quadrillion (1e15) on are shown on purchase buttons as 1.15e+15. | Far beyond the present game. | Alpha 08 (progression) |
+| K-073 | Amounts from 1 quadrillion (1e15) on are shown on purchase buttons as 1.15e+15. | Far beyond the present game. | later balance work (not part of Alpha 08A) |
 | K-074 | The back gesture of Android leaves the exploration through the browser function CloseWatcher. It is tested with the test browser only, not on a phone; where the function is missing, the gesture leaves the page as before. | To be tried once by the owner. | owner check |
+
+## ALPHA 08A
+Limits of Alpha 07 that stay open by decision of the review (Alpha 08A is not a performance rewrite):
+
+| # | Issue | Effect | Planned in |
+|---|---|---|---|
+| K-075 | Single frame stalls of up to about 212 ms (longest frame in the desktop measurement of Alpha 07: ground tiles, change of light, first picture of a new scale). | The picture can stop for a moment. | performance pass on the owner's phones (TASK-014) |
+| K-076 | With an active contract the factory picture is small, because the line of the contract and the cards take their room (worst at 320x568). | Less of the works is seen; full screen shows all of it. | interface pass |
+| K-072 | (repeated, see above) `gates.browser`, rope end at stage 1, 300 %: fails now and then by one unit, also in unchanged older states. | Test only. | — |
+| K-077 | Graphical quality differs: the mine is a rendered 3D model, furnace, warehouse, people and country are drawn as flat shaded solids. Final graphical approval is open. | Visible close up. | artistic pass, Alpha 09 (furnace) |
+| K-078 | Speed, heat and memory on a physical phone are not verified. All numbers come from a desktop browser. | Unknown on the owner's phones. | owner check, TASK-014 |

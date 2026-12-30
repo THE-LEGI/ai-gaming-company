@@ -29,11 +29,12 @@ Every requirement that is not part of the active task lives here. Sources: brief
 
 ## Alpha plan (owner and ChatGPT, 2026-12-30)
 
-Alpha 01 to 06 are accepted; the final graphical approval of Alpha 06 stays open. Alpha 07 is described in [[CURRENT_TASK]]. The tasks below are recorded, not started.
+Alpha 01 to 07 are accepted as development baselines; the final graphical approval and the check on a real phone stay open. The present task is described in [[CURRENT_TASK]]; Alpha 08 is developed in two parallel parts, see [[PARALLEL_DEVELOPMENT]].
 
 | Task | Content |
 |---|---|
-| ALPHA-08 | Meaningful building progression: architectural and mechanical upgrades instead of added decoration, transformations at 20, 40, 60 and 80 machines. Production animation 8 % faster, then further restrained acceleration with the level. |
+| ALPHA-08A | Meaningful building progression: architectural and mechanical upgrades instead of added decoration, milestones at 1, 20, 40, 60 and 80 machines per building with smaller steps between them. Visible production 8 % faster, then restrained further with the least developed building. See [[CURRENT_TASK]]. |
+| ALPHA-08B | Procedural landscape generation as an external module (`tools/handover/world/procgen/`, `EFProcGen.generate(config)`), developed by the other session. Integration by CLAUDE 1 after approval. |
 | ALPHA-09 | Furnace interior: realistic melting, casting, cutaway of roof and suitable front wall, continuity of the material (see [[#TASK-004]]). |
 | ALPHA-10 | Advanced environment: weather, lighting, actual calendar date, location and seasonal behaviour (see decision below, [[#TASK-006]], [[#TASK-008]]). |
 | Later | World map, regions, discoveries, collectibles, long-term progression, graphical refinement. |

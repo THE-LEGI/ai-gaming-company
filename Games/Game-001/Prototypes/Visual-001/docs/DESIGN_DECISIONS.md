@@ -6,6 +6,18 @@ tags: [endless-factory, decisions]
 
 Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.md` and `../handover/ARCHITECTURE.md`.
 
+## ALPHA 08A Building progression (2026-12-30)
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-048 | The look of a building is separate from its mechanics. In the game the machinery keeps the measures of stage index 2 (level 40) in every look; the count of machines chooses only architecture, material, equipment and added parts (`ui.look`). | Rope, cage, hopper, tongs, stock and carrier keep their proven paths. A purchase can never restage the simulation, so no material disappears and nothing starts again. | The capacity of the drawn machinery does not grow; more output is shown by pace, equipment and storage places. |
+| D-049 | Milestones 1, 20, 40, 60, 80 machines per building; single parts with their own count lie between them. The three buildings never read each other's count. | Brief 08A sections 3 to 6. | After 80 only the last parts and the pace go on. |
+| D-050 | Every part is one line of data (identifier, name, purpose, range of counts, box, layer, what it stands on). Drawing, shadows, routes, lamps, texts, checks and registry records read the same line. | A part without purpose, support or record cannot be added unnoticed. | The box is a plain block; slanted parts are measured by their outer block. |
+| D-051 | One shared visual pace for the whole chain, set by the least developed building: 1.08, 1.12, 1.16, 1.20, 1.24, then +0.01 per ten machines up to 1.28. | Separate factors would tear belt, rope, tongs and carrier apart. The ore passes all three buildings, so the slowest one sets the rhythm. | A single far developed building does not speed up the picture. |
+| D-052 | The pace scales the time that is handed to the accumulator in front of the unchanged step of 1/120 s. It is multiplied with the speed tier of Alpha 07 once and never reaches income, contracts, research, offline income, clock, weather, people, camera or interface. | "Strictly visual"; the step and the order of all simulation events stay the same, as the trace of the check shows. | The page plays the same film faster; it is not a new physical design. |
+| D-053 | A milestone is shown as a conversion from the ground upwards (2.6 s, smaller parts 1.3 s): the new look is painted below a rising line, the old one above it, with a scaffold at the line. Machines and goods go on. One purchase over several milestones gives one conversion to the last look. Loading, importing and reduced motion change at once. | Brief 08A section 7. Two complete looks and one clip need no additional art. | During these seconds the building is painted twice. |
+| D-054 | Without `ui.look` everything is as in Alpha 07. The old pages and their tests therefore stay valid. | Regression can be shown pixel by pixel. | A rebuilt `EF-Alpha07.html` contains the new, sleeping files and is no longer the same bytes as the delivered one. |
+| D-055 | Framing B is the provisional default for new players; a stored choice (A or B) is kept. | Review of Alpha 07. | — |
+
 ## TASK-003a Retrospective audit (2026-12-29)
 | ID | Decision | Reason | Limit |
 |---|---|---|---|

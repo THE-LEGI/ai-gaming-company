@@ -5,10 +5,10 @@ tags: [endless-factory, workflow]
 ---
 # Development workflow
 
-Permanent rule set for the prototype development of Endless Factory. Related notes: [[CURRENT_TASK]] · [[MASTER_BACKLOG]] · [[QUALITY_STANDARDS]] · [[DESIGN_DECISIONS]] · [[KNOWN_ISSUES]] · [[CHANGELOG]]
+Permanent rule set for the prototype development of Endless Factory. Related notes: [[CURRENT_TASK]] · [[MASTER_BACKLOG]] · [[QUALITY_STANDARDS]] · [[DESIGN_DECISIONS]] · [[KNOWN_ISSUES]] · [[CHANGELOG]] · [[PARALLEL_DEVELOPMENT]]
 
 ## Repository workflow (permanent, since 2026-12-30, from Alpha 02 on)
-- GitHub is the single source of truth: repository `THE-LEGI/ai-gaming-company`, branch `main`.
+- GitHub is the single source of truth: repository `THE-LEGI/ai-gaming-company`, branch `main`. During a parallel version every session works on its own branch instead and nobody commits to `main`: see [[PARALLEL_DEVELOPMENT]].
 - Each assignment: read the current repository state first, implement directly in the repository, commit and push.
 - Documentation, screenshots, test results and development evidence are stored in the repository.
 - Delivery is a text report only: task name and status; baseline and final commit IDs; implemented changes; modified file paths; test results; known issues and limitations; deviations and independent decisions; open questions for ChatGPT; recommended next step. Concise, technically precise.
@@ -23,7 +23,7 @@ Permanent rule set for the prototype development of Endless Factory. Related not
 - Aim for 30 to 60 minutes per package where realistic. Never compromise essential function, save integrity, stability or maintainability.
 
 ## Rules
-1. One active development task at a time. It is named in [[CURRENT_TASK]].
+1. One active development task at a time and session. It is named in [[CURRENT_TASK]]; tasks that run in parallel are listed in [[PARALLEL_DEVELOPMENT]].
 2. Every other requirement is kept in [[MASTER_BACKLOG]]; nothing is dropped.
 3. No unrelated features. No silent simplification. No permanent placeholders in place of unfinished components.
 4. Working systems outside the task are not rebuilt. Supporting changes are allowed only when the task needs them directly; purpose and scope are reported in the task note.
