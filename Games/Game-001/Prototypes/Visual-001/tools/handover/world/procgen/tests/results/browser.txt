@@ -1,0 +1,4 @@
+PASS arid 33 - same plan in Chromium and Node; works identical to Alpha 07 after 7200 steps; day, night, rain, snow, three window sizes without an error; 152 standing things, kept pictures 13.6 MB
+PASS alpine 31 - same plan in Chromium and Node; works identical to Alpha 07 after 7200 steps; day, night, rain, snow, three window sizes without an error; 1124 standing things, kept pictures 13.6 MB
+PASS lowland 32 - same plan in Chromium and Node; works identical to Alpha 07 after 7200 steps; day, night, rain, snow, three window sizes without an error; 515 standing things, kept pictures 13.1 MB
+ALL PASS

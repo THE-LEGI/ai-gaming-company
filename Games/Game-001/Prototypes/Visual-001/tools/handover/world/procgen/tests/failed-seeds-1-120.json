@@ -1,0 +1,259 @@
+{
+ "generator": 1,
+ "seeds": [
+  1,
+  120
+ ],
+ "note": "retried: the first attempt broke a rule and was rejected, a later attempt of the same seed is the world. unresolved: no attempt passed, validation.ok is false.",
+ "biomes": [
+  {
+   "biome": "alpine",
+   "count": 120,
+   "retried": [
+    {
+     "seed": 17,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.367"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 52,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.367"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 59,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.372"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 61,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.379"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 65,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "water_flow stream.1: ground above the water"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 86,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "floating village.1.house.3: 0.615"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 99,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.405"
+       ]
+      }
+     ]
+    }
+   ],
+   "unresolved": []
+  },
+  {
+   "biome": "lowland",
+   "count": 120,
+   "retried": [
+    {
+     "seed": 8,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "network rural.2: crosses rural.1"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 31,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "network rural.2: crosses rural.1"
+       ]
+      }
+     ]
+    }
+   ],
+   "unresolved": []
+  },
+  {
+   "biome": "arid",
+   "count": 120,
+   "retried": [
+    {
+     "seed": 5,
+     "attempt": 2,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "settlements none: no settlement in the whole country"
+       ]
+      },
+      {
+       "attempt": 1,
+       "problems": [
+        "grade lane.1: 0.328"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 10,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "settlements none: no settlement in the whole country"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 23,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "settlements none: no settlement in the whole country"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 25,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.339"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 53,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade path.5: 0.816"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 72,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "settlements none: no settlement in the whole country"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 84,
+     "attempt": 2,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.2: 0.356"
+       ]
+      },
+      {
+       "attempt": 1,
+       "problems": [
+        "grade lane.1: 0.328"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 88,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "settlements none: no settlement in the whole country"
+       ]
+      }
+     ]
+    },
+    {
+     "seed": 95,
+     "attempt": 1,
+     "rejected": [
+      {
+       "attempt": 0,
+       "problems": [
+        "grade lane.1: 0.37"
+       ]
+      }
+     ]
+    }
+   ],
+   "unresolved": []
+  }
+ ]
+}
