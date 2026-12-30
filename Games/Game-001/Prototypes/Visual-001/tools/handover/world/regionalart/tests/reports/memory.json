@@ -1,0 +1,314 @@
+[
+ {
+  "biome": "alpine",
+  "seed": 2,
+  "art": true,
+  "level": "HIGH",
+  "peak": 6,
+  "trees": 30,
+  "made": 75,
+  "rounds": [
+   {
+    "canvas": 4.2,
+    "engine": 87.6,
+    "heap": 16.4
+   },
+   {
+    "canvas": 4.2,
+    "engine": 61.2,
+    "heap": 17
+   },
+   {
+    "canvas": 4.2,
+    "engine": 61.2,
+    "heap": 17.5
+   },
+   {
+    "canvas": 4.2,
+    "engine": 61.2,
+    "heap": 17.9
+   },
+   {
+    "canvas": 4.2,
+    "engine": 61.2,
+    "heap": 18.3
+   }
+  ],
+  "after_low": 0.8,
+  "after_calm": 0,
+  "held": 6
+ },
+ {
+  "biome": "alpine",
+  "seed": 2,
+  "art": true,
+  "level": "STANDARD",
+  "peak": 3.2,
+  "trees": 24,
+  "made": 75,
+  "rounds": [
+   {
+    "canvas": 1.4,
+    "engine": 79.1,
+    "heap": 16
+   },
+   {
+    "canvas": 1.4,
+    "engine": 60,
+    "heap": 16.9
+   },
+   {
+    "canvas": 1.4,
+    "engine": 61.2,
+    "heap": 17.4
+   },
+   {
+    "canvas": 1.4,
+    "engine": 61.2,
+    "heap": 17.6
+   },
+   {
+    "canvas": 1.4,
+    "engine": 61.2,
+    "heap": 18.2
+   }
+  ],
+  "after_low": 0.5,
+  "after_calm": 0,
+  "held": 3.2
+ },
+ {
+  "biome": "alpine",
+  "seed": 2,
+  "art": false,
+  "level": "STANDARD",
+  "peak": 0,
+  "trees": 0,
+  "made": 0,
+  "rounds": [
+   {
+    "canvas": 0,
+    "engine": 65.6,
+    "heap": 13.7
+   },
+   {
+    "canvas": 0,
+    "engine": 52.2,
+    "heap": 14.4
+   },
+   {
+    "canvas": 0,
+    "engine": 55,
+    "heap": 15
+   },
+   {
+    "canvas": 0,
+    "engine": 60.6,
+    "heap": 15.4
+   },
+   {
+    "canvas": 0,
+    "engine": 60.6,
+    "heap": 15.9
+   }
+  ],
+  "after_low": 0,
+  "after_calm": 0,
+  "held": null
+ },
+ {
+  "biome": "arid",
+  "seed": 1,
+  "art": true,
+  "level": "HIGH",
+  "peak": 1.3,
+  "trees": 27,
+  "made": 37,
+  "rounds": [
+   {
+    "canvas": 0.4,
+    "engine": 86.5,
+    "heap": 13.8
+   },
+   {
+    "canvas": 0.4,
+    "engine": 61.2,
+    "heap": 14.3
+   },
+   {
+    "canvas": 0.4,
+    "engine": 61.2,
+    "heap": 14.7
+   },
+   {
+    "canvas": 0.4,
+    "engine": 61.2,
+    "heap": 15.1
+   },
+   {
+    "canvas": 0.4,
+    "engine": 61.2,
+    "heap": 15
+   }
+  ],
+  "after_low": 0.4,
+  "after_calm": 0,
+  "held": 1.3
+ },
+ {
+  "biome": "lowland",
+  "seed": 2,
+  "art": true,
+  "level": "HIGH",
+  "peak": 6.1,
+  "trees": 30,
+  "made": 71,
+  "rounds": [
+   {
+    "canvas": 1.7,
+    "engine": 87,
+    "heap": 16.1
+   },
+   {
+    "canvas": 1.7,
+    "engine": 61.2,
+    "heap": 16.9
+   },
+   {
+    "canvas": 1.7,
+    "engine": 61.2,
+    "heap": 17.2
+   },
+   {
+    "canvas": 1.7,
+    "engine": 61.2,
+    "heap": 17.9
+   },
+   {
+    "canvas": 1.7,
+    "engine": 61.2,
+    "heap": 18.1
+   }
+  ],
+  "after_low": 0.5,
+  "after_calm": 0,
+  "held": 6.1
+ },
+ {
+  "biome": "lowland",
+  "seed": 2,
+  "art": true,
+  "level": "LOW",
+  "peak": 0.7,
+  "trees": 8,
+  "made": 24,
+  "rounds": [
+   {
+    "canvas": 0.3,
+    "engine": 70.7,
+    "heap": 15.8
+   },
+   {
+    "canvas": 0.3,
+    "engine": 44.3,
+    "heap": 16.5
+   },
+   {
+    "canvas": 0.3,
+    "engine": 44.3,
+    "heap": 16.8
+   },
+   {
+    "canvas": 0.3,
+    "engine": 44.3,
+    "heap": 17.3
+   },
+   {
+    "canvas": 0.3,
+    "engine": 44.3,
+    "heap": 17.6
+   }
+  ],
+  "after_low": 0.3,
+  "after_calm": 0,
+  "held": 0.7
+ },
+ {
+  "biome": "lowland",
+  "seed": 2,
+  "art": true,
+  "level": "STANDARD",
+  "peak": 3.5,
+  "trees": 24,
+  "made": 43,
+  "rounds": [
+   {
+    "canvas": 1,
+    "engine": 86.5,
+    "heap": 15.8
+   },
+   {
+    "canvas": 1,
+    "engine": 60.6,
+    "heap": 16.9
+   },
+   {
+    "canvas": 1,
+    "engine": 61.2,
+    "heap": 17.2
+   },
+   {
+    "canvas": 1,
+    "engine": 61.2,
+    "heap": 17.9
+   },
+   {
+    "canvas": 1,
+    "engine": 61.2,
+    "heap": 18
+   }
+  ],
+  "after_low": 0.3,
+  "after_calm": 0,
+  "held": 3.5
+ },
+ {
+  "biome": "lowland",
+  "seed": 2,
+  "art": false,
+  "level": "STANDARD",
+  "peak": 0,
+  "trees": 0,
+  "made": 0,
+  "rounds": [
+   {
+    "canvas": 0,
+    "engine": 87.6,
+    "heap": 13.6
+   },
+   {
+    "canvas": 0,
+    "engine": 61.2,
+    "heap": 14.5
+   },
+   {
+    "canvas": 0,
+    "engine": 61.2,
+    "heap": 14.6
+   },
+   {
+    "canvas": 0,
+    "engine": 61.2,
+    "heap": 15.3
+   },
+   {
+    "canvas": 0,
+    "engine": 61.2,
+    "heap": 15.5
+   }
+  ],
+  "after_low": 0,
+  "after_calm": 0,
+  "held": null
+ }
+]

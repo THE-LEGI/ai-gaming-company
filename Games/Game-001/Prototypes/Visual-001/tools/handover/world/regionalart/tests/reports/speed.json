@@ -1,152 +1,380 @@
 [
  {
   "biome": "arid",
-  "seed": 1,
-  "art": false,
-  "quality": "STANDARD",
-  "whole": {
-   "ground_ms": 133.5,
-   "frame_ms": 6,
-   "frame_p95_ms": 7.7,
-   "swaying": 0
-  },
-  "near": {
-   "ground_ms": 159.9,
-   "frame_ms": 6.8,
-   "frame_p95_ms": 10.2,
-   "swaying": 0
-  },
-  "close": {
-   "ground_ms": 104.5,
-   "frame_ms": 5.1,
-   "frame_p95_ms": 6.7,
-   "swaying": 0
-  },
-  "heap_mb": 13.6
+  "view": "200",
+  "kind": "08B.1",
+  "ground_ms": 147.8,
+  "frame_ms": 6.6,
+  "zoom_frames": 12,
+  "zoom_longest_ms": 42.8,
+  "tiles": 9,
+  "ground_range": [
+   141,
+   149
+  ]
  },
  {
   "biome": "arid",
-  "seed": 1,
-  "art": true,
-  "quality": "STANDARD",
-  "whole": {
-   "ground_ms": 125.4,
-   "frame_ms": 7.2,
-   "frame_p95_ms": 8.9,
-   "swaying": 0
-  },
-  "near": {
-   "ground_ms": 235,
-   "frame_ms": 6.5,
-   "frame_p95_ms": 7.6,
-   "swaying": 2
-  },
-  "close": {
-   "ground_ms": 131.5,
-   "frame_ms": 5.3,
-   "frame_p95_ms": 7.4,
-   "swaying": 4
-  },
-  "heap_mb": 15
+  "view": "450",
+  "kind": "08B.1",
+  "ground_ms": 105.9,
+  "frame_ms": 4.7,
+  "zoom_frames": 16,
+  "zoom_longest_ms": 42.3,
+  "tiles": 16,
+  "ground_range": [
+   90,
+   129
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "whole",
+  "kind": "08B.1",
+  "ground_ms": 152.9,
+  "frame_ms": 7.9,
+  "zoom_frames": 11,
+  "zoom_longest_ms": 45.1,
+  "tiles": 4,
+  "ground_range": [
+   143,
+   191
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "200",
+  "kind": "08D",
+  "ground_ms": 198.5,
+  "frame_ms": 6.4,
+  "zoom_frames": 18,
+  "zoom_longest_ms": 43.3,
+  "tiles": 9,
+  "ground_range": [
+   186,
+   218
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "450",
+  "kind": "08D",
+  "ground_ms": 139.4,
+  "frame_ms": 4.6,
+  "zoom_frames": 19,
+  "zoom_longest_ms": 41.7,
+  "tiles": 16,
+  "ground_range": [
+   122,
+   145
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "whole",
+  "kind": "08D",
+  "ground_ms": 156.6,
+  "frame_ms": 7.6,
+  "zoom_frames": 13,
+  "zoom_longest_ms": 47.1,
+  "tiles": 4,
+  "ground_range": [
+   135,
+   169
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "200",
+  "kind": "08D.1",
+  "ground_ms": 168.5,
+  "frame_ms": 6.4,
+  "zoom_frames": 14,
+  "zoom_longest_ms": 43.1,
+  "tiles": 9,
+  "ground_range": [
+   153,
+   210
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "450",
+  "kind": "08D.1",
+  "ground_ms": 118.5,
+  "frame_ms": 4.6,
+  "zoom_frames": 16,
+  "zoom_longest_ms": 42.4,
+  "tiles": 16,
+  "ground_range": [
+   116,
+   122
+  ]
+ },
+ {
+  "biome": "arid",
+  "view": "whole",
+  "kind": "08D.1",
+  "ground_ms": 159.1,
+  "frame_ms": 7.7,
+  "zoom_frames": 12,
+  "zoom_longest_ms": 45,
+  "tiles": 4,
+  "ground_range": [
+   153,
+   172
+  ]
  },
  {
   "biome": "alpine",
-  "seed": 2,
-  "art": false,
-  "quality": "STANDARD",
-  "whole": {
-   "ground_ms": 187,
-   "frame_ms": 11.4,
-   "frame_p95_ms": 16.1,
-   "swaying": 0
-  },
-  "near": {
-   "ground_ms": 165,
-   "frame_ms": 8.9,
-   "frame_p95_ms": 10.5,
-   "swaying": 0
-  },
-  "close": {
-   "ground_ms": 137.7,
-   "frame_ms": 7.6,
-   "frame_p95_ms": 10.2,
-   "swaying": 0
-  },
-  "heap_mb": 16
+  "view": "200",
+  "kind": "08B.1",
+  "ground_ms": 149.4,
+  "frame_ms": 9.1,
+  "zoom_frames": 16,
+  "zoom_longest_ms": 60.9,
+  "tiles": 9,
+  "ground_range": [
+   147,
+   188
+  ]
  },
  {
   "biome": "alpine",
-  "seed": 2,
-  "art": true,
-  "quality": "STANDARD",
-  "whole": {
-   "ground_ms": 178.7,
-   "frame_ms": 9.8,
-   "frame_p95_ms": 13.5,
-   "swaying": 0
-  },
-  "near": {
-   "ground_ms": 243.5,
-   "frame_ms": 7.9,
-   "frame_p95_ms": 9,
-   "swaying": 24
-  },
-  "close": {
-   "ground_ms": 158.9,
-   "frame_ms": 6.7,
-   "frame_p95_ms": 9.1,
-   "swaying": 24
-  },
-  "heap_mb": 18
+  "view": "450",
+  "kind": "08B.1",
+  "ground_ms": 138.7,
+  "frame_ms": 7.5,
+  "zoom_frames": 17,
+  "zoom_longest_ms": 55.4,
+  "tiles": 12,
+  "ground_range": [
+   118,
+   162
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "whole",
+  "kind": "08B.1",
+  "ground_ms": 182.5,
+  "frame_ms": 11.5,
+  "zoom_frames": 14,
+  "zoom_longest_ms": 55.8,
+  "tiles": 4,
+  "ground_range": [
+   163,
+   190
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "200",
+  "kind": "08D",
+  "ground_ms": 283.9,
+  "frame_ms": 10.2,
+  "zoom_frames": 26,
+  "zoom_longest_ms": 55.8,
+  "tiles": 9,
+  "ground_range": [
+   242,
+   291
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "450",
+  "kind": "08D",
+  "ground_ms": 230,
+  "frame_ms": 8.2,
+  "zoom_frames": 22,
+  "zoom_longest_ms": 54.7,
+  "tiles": 12,
+  "ground_range": [
+   203,
+   234
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "whole",
+  "kind": "08D",
+  "ground_ms": 184.6,
+  "frame_ms": 11.9,
+  "zoom_frames": 14,
+  "zoom_longest_ms": 57.3,
+  "tiles": 4,
+  "ground_range": [
+   177,
+   189
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "200",
+  "kind": "08D.1",
+  "ground_ms": 197.4,
+  "frame_ms": 9.6,
+  "zoom_frames": 20,
+  "zoom_longest_ms": 58.4,
+  "tiles": 9,
+  "ground_range": [
+   168,
+   203
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "450",
+  "kind": "08D.1",
+  "ground_ms": 153.8,
+  "frame_ms": 8.2,
+  "zoom_frames": 17,
+  "zoom_longest_ms": 58.7,
+  "tiles": 12,
+  "ground_range": [
+   128,
+   155
+  ]
+ },
+ {
+  "biome": "alpine",
+  "view": "whole",
+  "kind": "08D.1",
+  "ground_ms": 201.7,
+  "frame_ms": 11.3,
+  "zoom_frames": 15,
+  "zoom_longest_ms": 60.9,
+  "tiles": 4,
+  "ground_range": [
+   162,
+   204
+  ]
  },
  {
   "biome": "lowland",
-  "seed": 2,
-  "art": false,
-  "quality": "STANDARD",
-  "whole": {
-   "ground_ms": 167.3,
-   "frame_ms": 15.3,
-   "frame_p95_ms": 16.6,
-   "swaying": 0
-  },
-  "near": {
-   "ground_ms": 206.7,
-   "frame_ms": 11.9,
-   "frame_p95_ms": 13.6,
-   "swaying": 0
-  },
-  "close": {
-   "ground_ms": 182.9,
-   "frame_ms": 7.2,
-   "frame_p95_ms": 9.3,
-   "swaying": 0
-  },
-  "heap_mb": 15.5
+  "view": "200",
+  "kind": "08B.1",
+  "ground_ms": 206.1,
+  "frame_ms": 12.4,
+  "zoom_frames": 15,
+  "zoom_longest_ms": 55.4,
+  "tiles": 9,
+  "ground_range": [
+   193,
+   264
+  ]
  },
  {
   "biome": "lowland",
-  "seed": 2,
-  "art": true,
-  "quality": "STANDARD",
-  "whole": {
-   "ground_ms": 175.4,
-   "frame_ms": 14.7,
-   "frame_p95_ms": 17.6,
-   "swaying": 0
-  },
-  "near": {
-   "ground_ms": 424.5,
-   "frame_ms": 12.9,
-   "frame_p95_ms": 13.9,
-   "swaying": 24
-  },
-  "close": {
-   "ground_ms": 327.8,
-   "frame_ms": 10,
-   "frame_p95_ms": 12,
-   "swaying": 24
-  },
-  "heap_mb": 18.1
+  "view": "450",
+  "kind": "08B.1",
+  "ground_ms": 195.7,
+  "frame_ms": 8.9,
+  "zoom_frames": 21,
+  "zoom_longest_ms": 55.5,
+  "tiles": 16,
+  "ground_range": [
+   168,
+   197
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "whole",
+  "kind": "08B.1",
+  "ground_ms": 183.2,
+  "frame_ms": 16.2,
+  "zoom_frames": 13,
+  "zoom_longest_ms": 57.5,
+  "tiles": 4,
+  "ground_range": [
+   169,
+   196
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "200",
+  "kind": "08D",
+  "ground_ms": 530.1,
+  "frame_ms": 13,
+  "zoom_frames": 26,
+  "zoom_longest_ms": 55.5,
+  "tiles": 9,
+  "ground_range": [
+   354,
+   539
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "450",
+  "kind": "08D",
+  "ground_ms": 329.7,
+  "frame_ms": 10.5,
+  "zoom_frames": 31,
+  "zoom_longest_ms": 53,
+  "tiles": 16,
+  "ground_range": [
+   324,
+   334
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "whole",
+  "kind": "08D",
+  "ground_ms": 170.4,
+  "frame_ms": 15,
+  "zoom_frames": 14,
+  "zoom_longest_ms": 55.8,
+  "tiles": 4,
+  "ground_range": [
+   156,
+   174
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "200",
+  "kind": "08D.1",
+  "ground_ms": 279.1,
+  "frame_ms": 14.4,
+  "zoom_frames": 21,
+  "zoom_longest_ms": 56.9,
+  "tiles": 9,
+  "ground_range": [
+   271,
+   284
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "450",
+  "kind": "08D.1",
+  "ground_ms": 244.1,
+  "frame_ms": 10,
+  "zoom_frames": 25,
+  "zoom_longest_ms": 56.9,
+  "tiles": 16,
+  "ground_range": [
+   231,
+   351
+  ]
+ },
+ {
+  "biome": "lowland",
+  "view": "whole",
+  "kind": "08D.1",
+  "ground_ms": 183.3,
+  "frame_ms": 15.1,
+  "zoom_frames": 15,
+  "zoom_longest_ms": 59,
+  "tiles": 4,
+  "ground_range": [
+   149,
+   192
+  ]
  }
 ]

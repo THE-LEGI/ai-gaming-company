@@ -1,0 +1,344 @@
+[
+ {
+  "where": "no plan",
+  "name": "country of Alpha 07: exactly as without the files",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; 0 pixels, at most 0 steps; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "no plan",
+  "name": "generator refuses the request: the fallback, exactly as without the files",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; 0 pixels, at most 0 steps; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, whole country",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 7007 pixels, at most 255 steps"
+ },
+ {
+  "where": "arid",
+  "name": "still picture, second load: not one pixel differs, whole country",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "the art is there, whole country",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, 160 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "still picture, second load: not one pixel differs, 160 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "the art is there, 160 %",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, 300 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "still picture, second load: not one pixel differs, 300 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "the art is there, 300 %",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "plan frozen while everything ran, and unchanged",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "every object keeps a type of landart, no entry added there",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "switched on and off six times: off gives back the very same site, on always the same country",
+  "pass": true,
+  "note": "{\"off\":true,\"on\":1,\"art\":true,\"plan\":true}"
+ },
+ {
+  "where": "lowland",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, whole country",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 7006 pixels, at most 246 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "still picture, second load: not one pixel differs, whole country",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "the art is there, whole country",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, 160 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "still picture, second load: not one pixel differs, 160 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "the art is there, 160 %",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, 300 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "still picture, second load: not one pixel differs, 300 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "the art is there, 300 %",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, whole country",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 7006 pixels, at most 255 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "still picture, second load: not one pixel differs, whole country",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "the art is there, whole country",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, 160 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "still picture, second load: not one pixel differs, 160 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "the art is there, 160 %",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "still picture, painted anew: not one pixel differs that is steady in Alpha 08B.1, 300 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone (strip of 17 lines at the lower edge): 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "still picture, second load: not one pixel differs, 300 %",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; Alpha 08B.1 alone: 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "the art is there, 300 %",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "plan frozen while everything ran, and unchanged",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "every object keeps a type of landart, no entry added there",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "plan frozen while everything ran, and unchanged",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "every object keeps a type of landart, no entry added there",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "switched on and off six times: off gives back the very same site, on always the same country",
+  "pass": true,
+  "note": "{\"off\":true,\"on\":1,\"art\":true,\"plan\":true}"
+ },
+ {
+  "where": "lowland",
+  "name": "switched on and off six times: off gives back the very same site, on always the same country",
+  "pass": true,
+  "note": "{\"off\":true,\"on\":1,\"art\":true,\"plan\":true}"
+ },
+ {
+  "where": "arid",
+  "name": "switched off: exactly Alpha 08B.1",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; 0 pixels, at most 0 steps; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "switched off: exactly Alpha 08B.1",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; 0 pixels, at most 0 steps; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "switched off: exactly Alpha 08B.1",
+  "pass": true,
+  "note": "0 pixels, at most 0 steps; 0 pixels, at most 0 steps; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "arid",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "moving picture: same moment, same picture",
+  "pass": true,
+  "note": "3 plants move; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "drawings missing: originals instead, no error",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "no error, no request",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "moving picture: same moment, same picture",
+  "pass": true,
+  "note": "14 plants move; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "alpine",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "moving picture: same moment, same picture",
+  "pass": true,
+  "note": "27 plants move; 0 pixels, at most 0 steps"
+ },
+ {
+  "where": "lowland",
+  "name": "drawings missing: originals instead, no error",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "no error, no request",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "drawings missing: originals instead, no error",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "no error, no request",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "seeds",
+  "name": "18 countries one after the other, twice: each always the same, all different, plans unchanged",
+  "pass": true,
+  "note": "18 different"
+ }
+]

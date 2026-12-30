@@ -1,42 +1,42 @@
 [
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "same picture after moving and zooming away and back",
   "pass": true,
   "note": null
  },
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "plan is what the generator makes",
   "pass": true,
   "note": null
  },
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "reduced motion: nothing sways",
   "pass": true,
   "note": null
  },
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "a drawing for everything that is supported",
   "pass": true,
   "note": ""
  },
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "same variant for the same object, 8 countries",
   "pass": true,
-  "note": "4252 objects, 15 drawings"
+  "note": "7354 objects, 13 drawings"
  },
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "bounds hold the object",
   "pass": true,
   "note": null
  },
  {
-  "region": "arid",
+  "region": "lowland",
   "name": "the foot of a plant never moves",
   "pass": true,
   "note": null
@@ -84,48 +84,54 @@
   "note": null
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "same picture after moving and zooming away and back",
   "pass": true,
   "note": null
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "plan is what the generator makes",
   "pass": true,
   "note": null
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "reduced motion: nothing sways",
   "pass": true,
   "note": null
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "a drawing for everything that is supported",
   "pass": true,
   "note": ""
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "same variant for the same object, 8 countries",
   "pass": true,
-  "note": "7354 objects, 13 drawings"
+  "note": "4252 objects, 15 drawings"
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "bounds hold the object",
   "pass": true,
   "note": null
  },
  {
-  "region": "lowland",
+  "region": "arid",
   "name": "the foot of a plant never moves",
   "pass": true,
   "note": null
  },
  {
+  "region": "lowland",
+  "name": "same seed, second load: same picture",
+  "pass": true,
+  "note": "0 and 0 pixels differ"
+ },
+ {
   "region": "arid",
   "name": "same seed, second load: same picture",
   "pass": true,
@@ -139,9 +145,21 @@
  },
  {
   "region": "lowland",
-  "name": "same seed, second load: same picture",
+  "name": "switched off: the picture of Alpha 08B.1, unchanged",
   "pass": true,
   "note": "0 and 0 pixels differ"
+ },
+ {
+  "region": "lowland",
+  "name": "type, place, size and identity of every object kept",
+  "pass": true,
+  "note": null
+ },
+ {
+  "region": "lowland",
+  "name": "height, roads and water of the ground kept",
+  "pass": true,
+  "note": null
  },
  {
   "region": "arid",
@@ -151,7 +169,7 @@
  },
  {
   "region": "arid",
-  "name": "place, size and identity of every object kept",
+  "name": "type, place, size and identity of every object kept",
   "pass": true,
   "note": null
  },
@@ -162,32 +180,14 @@
   "note": null
  },
  {
-  "region": "lowland",
-  "name": "switched off: the picture of Alpha 08B.1, unchanged",
-  "pass": true,
-  "note": "0 and 0 pixels differ"
- },
- {
-  "region": "lowland",
-  "name": "place, size and identity of every object kept",
-  "pass": true,
-  "note": null
- },
- {
   "region": "alpine",
   "name": "switched off: the picture of Alpha 08B.1, unchanged",
   "pass": true,
   "note": "0 and 0 pixels differ"
  },
  {
-  "region": "lowland",
-  "name": "height, roads and water of the ground kept",
-  "pass": true,
-  "note": null
- },
- {
   "region": "alpine",
-  "name": "place, size and identity of every object kept",
+  "name": "type, place, size and identity of every object kept",
   "pass": true,
   "note": null
  },
@@ -201,7 +201,7 @@
   "region": "arid",
   "name": "wind moves plants",
   "pass": true,
-  "note": "{\"day\":{\"trees\":3,\"small\":0,\"ms\":0,\"pixels\":21035},\"moves\":true,\"small\":18}"
+  "note": "{\"day\":{\"trees\":3,\"small\":0,\"ms\":0,\"pixels\":10475,\"peak\":10475},\"moves\":true,\"small\":17}"
  },
  {
   "region": "arid",
@@ -210,10 +210,34 @@
   "note": null
  },
  {
+  "region": "lowland",
+  "name": "wind moves plants",
+  "pass": true,
+  "note": "{\"day\":{\"trees\":14,\"small\":0,\"ms\":0.10000000055879354,\"pixels\":72715,\"peak\":72715},\"moves\":true,\"small\":18}"
+ },
+ {
+  "region": "lowland",
+  "name": "number of moving plants is limited",
+  "pass": true,
+  "note": null
+ },
+ {
+  "region": "alpine",
+  "name": "wind moves plants",
+  "pass": true,
+  "note": "{\"day\":{\"trees\":27,\"small\":0,\"ms\":0.09999999962747097,\"pixels\":114853,\"peak\":114853},\"moves\":true,\"small\":8}"
+ },
+ {
+  "region": "alpine",
+  "name": "number of moving plants is limited",
+  "pass": true,
+  "note": null
+ },
+ {
   "region": "arid",
   "name": "night: other picture, windows lit",
   "pass": true,
-  "note": "{\"dark\":1,\"h\":3688303009,\"lit\":5}"
+  "note": "{\"dark\":1,\"h\":2968192017,\"lit\":5}"
  },
  {
   "region": "arid",
@@ -223,33 +247,9 @@
  },
  {
   "region": "lowland",
-  "name": "wind moves plants",
-  "pass": true,
-  "note": "{\"day\":{\"trees\":14,\"small\":0,\"ms\":0.09999999962747097,\"pixels\":149259},\"moves\":true,\"small\":25}"
- },
- {
-  "region": "lowland",
-  "name": "number of moving plants is limited",
-  "pass": true,
-  "note": null
- },
- {
-  "region": "alpine",
-  "name": "wind moves plants",
-  "pass": true,
-  "note": "{\"day\":{\"trees\":27,\"small\":0,\"ms\":0.39999999990686774,\"pixels\":224422},\"moves\":true,\"small\":8}"
- },
- {
-  "region": "alpine",
-  "name": "number of moving plants is limited",
-  "pass": true,
-  "note": null
- },
- {
-  "region": "lowland",
   "name": "night: other picture, windows lit",
   "pass": true,
-  "note": "{\"dark\":1,\"h\":2622736252,\"lit\":10}"
+  "note": "{\"dark\":1,\"h\":1401452054,\"lit\":10}"
  },
  {
   "region": "lowland",
@@ -261,7 +261,7 @@
   "region": "alpine",
   "name": "night: other picture, windows lit",
   "pass": true,
-  "note": "{\"dark\":1,\"h\":2242079981,\"lit\":6}"
+  "note": "{\"dark\":1,\"h\":1579110481,\"lit\":6}"
  },
  {
   "region": "alpine",
