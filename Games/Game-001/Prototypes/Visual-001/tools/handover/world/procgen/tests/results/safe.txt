@@ -1,0 +1,9 @@
+PASS 1 - 11 requests on two seeds, three orders: metadata is that of the request, the country is that of the seed
+PASS 2 - thrown out and built again: the same; writing into a plan spoils nobody else
+PASS 3 - names of places: one spelling, contradictions refused
+PASS 4 - good request: a plan, and a copy of the request with the numbers as given
+PASS 5 - impossible requests: explicit answer with reasons, never an exception
+PASS 6 - forced failures: all six attempts invalid, nothing built, an error inside; the last attempt can still save it; the kept request works later
+PASS 7 - the proposed save record brings the same country back
+PASS 8 - adapter: without a valid plan the site of Alpha 07 itself comes back, unchanged
+ALL PASS 8

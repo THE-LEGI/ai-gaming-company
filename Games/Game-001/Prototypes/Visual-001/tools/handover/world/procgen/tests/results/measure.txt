@@ -1,0 +1,6 @@
+first world after the start: 307 ms
+alpine: whole 137.0 ms median, 206.4 ms p95, 258.0 ms max (of it the last check 21.6 ms); further attempts 1 in 40; stored 205 KB as text, read back in 0.9 ms; view query < 0.1 ms; kept 0.48 MB per plan in memory, heap while working at most 56 MB
+lowland: whole 135.6 ms median, 233.4 ms p95, 351.9 ms max (of it the last check 19.5 ms); further attempts 2 in 40; stored 161 KB as text, read back in 0.7 ms; view query < 0.1 ms; kept 0.37 MB per plan in memory, heap while working at most 39 MB
+arid: whole 116.7 ms median, 229.1 ms p95, 345.9 ms max (of it the last check 15.9 ms); further attempts 5 in 40; stored 137 KB as text, read back in 0.6 ms; view query < 0.1 ms; kept 0.29 MB per plan in memory, heap while working at most 35 MB
+Chromium, processor slowed 1 x: 153 ms median, 385 ms max of 24 worlds
+Chromium, processor slowed 4 x: 546 ms median, 1726 ms max of 24 worlds

@@ -1,0 +1,10 @@
+PASS alpine - seeds 1 to 120: 120 of 120 without a violation; 7 needed another attempt (17, 52, 59, 61, 65, 86, 99); left out by repair: {}; strongest repetition of the woods 0.29; most similar pair 77/40 distance 1.91
+     lowest, mean, highest: open share 0.21 / 0.36 / 0.53; dense share 0.13 / 0.28 / 0.42; trees 831 / 1082.33 / 1427; settlements 1 / 2.35 / 3; buildings 2 / 7.27 / 12; discoveries 8 / 10.82 / 13; paths 3 / 6.32 / 10; bridges 1 / 1.49 / 3; fields 0 / 1.88 / 4; highest ground 8.18 / 12.22 / 16.53
+     settlements by sector: {"north-east":12,"east":47,"south-west":53,"south":61,"west":35,"south-east":38,"north-west":36}
+PASS lowland - seeds 1 to 120: 120 of 120 without a violation; 2 needed another attempt (8, 31); left out by repair: {}; strongest repetition of the woods 0.15; most similar pair 67/30 distance 1.77
+     lowest, mean, highest: open share 0.48 / 0.63 / 0.77; dense share 0 / 0.05 / 0.13; trees 388 / 512.52 / 634; settlements 2 / 3.88 / 5; buildings 4 / 10.22 / 15; discoveries 7 / 10.14 / 12; paths 2 / 6.17 / 10; bridges 1 / 2 / 3; fields 3 / 8.75 / 17; highest ground 1.4 / 2.06 / 2.83
+     settlements by sector: {"south":79,"north-west":67,"south-west":80,"east":78,"west":72,"north-east":61,"south-east":28}
+PASS arid - seeds 1 to 120: 120 of 120 without a violation; 9 needed another attempt (5, 10, 23, 25, 53, 72, 84, 88, 95); left out by repair: {}; strongest repetition of the woods 0; most similar pair 66/43 distance 1.83
+     lowest, mean, highest: open share 0.86 / 0.94 / 1; dense share 0 / 0 / 0; trees 47 / 78.2 / 117; settlements 1 / 1.77 / 3; buildings 2 / 5.42 / 10; discoveries 6 / 9.56 / 12; paths 3 / 5.49 / 10; bridges 1 / 1.38 / 4; fields 0 / 1.51 / 4; highest ground 5.14 / 7.22 / 9.56
+     settlements by sector: {"south":48,"east":36,"south-west":42,"north-east":27,"north-west":15,"south-east":21,"west":23}
+ALL PASS 360 worlds
