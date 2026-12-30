@@ -7,7 +7,7 @@
   const list = [
     // ---- 1 to 19: field stone
     ['shutters', 1, 20, 'near', [[10.5, 4.7, 1.4], [11.7, 4.75, 1.96]], 'furnace house', { cut: 'near' }, 'Fensterläden', 'window shutters', 'Halten nachts Kälte und Regen draußen.', 'Keep cold and rain out at night.'],
-    ['gutter', 5, null, 'roof', [[7.76, 4.7, 0.1], [11.94, 4.94, 2.47]], 'furnace roof', { cut: 'roof' }, 'Regenrinne', 'rain gutter', 'Leitet das Regenwasser vom Dach weg vom heißen Ofenmund.', 'Leads the rain from the roof away from the hot mouth.'],
+    ['gutter', 5, null, 'roof', [[7.76, 4.7, 0.1], [11.94, 4.94, 2.47]], 'furnace roof', { cut: 'roof' }, 'Regenrinne', 'rain gutter', 'Fängt das Regenwasser vom Dach auf, damit es nicht in den heißen Ofenmund läuft.', 'Catches the rain from the roof so that it does not run into the hot mouth.'],
     ['water_barrel', 5, 45, 'outside', [[10.16, 4.92, 0], [10.44, 5.2, 0.98]], null, { solid: true, shadow: true }, 'Wasserfass', 'water barrel', 'Sammelt Regenwasser zum Abkühlen der Zangen.', 'Collects rain water to cool the tongs.'],
     ['hatch_iron', 10, null, 'roof', [[8.1, 3.35, 3], [8.6, 3.85, 3.64]], 'furnace roof', { cut: 'roof' }, 'Eiserne Einfüllluke', 'iron charging hatch', 'Hält Funken und Schläge der Erzbrocken aus.', 'Withstands sparks and the blows of the ore.'],
     ['tool_rack', 10, 60, 'near', [[9.86, 4.7, 0.3], [10.15, 4.8, 1.25]], 'furnace house', { cut: 'near' }, 'Werkzeughalter', 'tool rack', 'Hält Stangen und Zangen für den Abstich griffbereit.', 'Keeps bars and tongs for tapping at hand.'],
@@ -37,7 +37,7 @@
     ['gallery', 60, 80, 'outside', [[10.28, 4.84, 0], [11.84, 5.6, 2.86]], null, { cut: 'near', solid: true }, 'Wartungsbühne mit Treppe', 'service platform with stair', 'Zugang zu Haube, Abgasrohr und Dach.', 'Access to the hood, the exhaust duct and the roof.'],
     ['duct_bridge', 60, 80, 'outside', [[10.44, 3.84, 2.36], [10.74, 4.92, 3.66]], 'furnace.gallery', { cut: 'roof' }, 'Überstieg', 'step-over', 'Führt von der Bühne über das Abgasrohr zum Laufsteg; ersetzt die Dachleiter.', 'Leads from the platform over the exhaust duct to the walkway; replaces the roof ladder.'],
     ['filter_2', 65, null, 'outside', [[12.13, 2.96, 0], [12.64, 3.66, 2.86]], null, { solid: true, shadow: true }, 'Zweite Filterkammer', 'second filter chamber', 'Reinigt mehr Rauch; eine Kammer arbeitet, während die andere entleert wird.', 'Cleans more smoke; one chamber works while the other is emptied.'],
-    ['heat_curtain', 70, null, 'outside', [[8.28, 4.9, 0.62], [9.72, 4.99, 2.16]], 'furnace.hood', { cut: 'near' }, 'Hitzevorhang', 'heat curtain', 'Wird vor den Ofenmund gezogen, wenn niemand am Ofen arbeitet.', 'Is drawn in front of the mouth when nobody works at the furnace.'],
+    ['heat_curtain', 70, null, 'outside', [[8.28, 4.9, 0.62], [9.72, 4.99, 2.16]], 'furnace.hood', { cut: 'near' }, 'Hitzevorhang', 'heat curtain', 'Bleibt offen, solange der Ofen läuft; in Pausen hält er die Hitze zurück.', 'Stays open while the furnace runs; during breaks it holds back the heat.'],
     ['sensor_mast', 75, null, 'top', [[11.48, 2.86, 3.45], [11.8, 3.14, 4.75]], 'furnace roof', { cut: 'roof' }, 'Messmast', 'sensor mast', 'Misst Wind und Abgas über dem Dach.', 'Measures wind and exhaust gas above the roof.'],
     // ---- from 80: modern smelting plant
     ['roof_monitor', 80, null, 'top', [[7.98, 2.52, 3.2], [11.32, 3.48, 4.06]], 'furnace roof', { cut: 'roof' }, 'Lichtband mit Entlüftung', 'roof monitor with glass band', 'Bringt Tageslicht in die Halle und lässt Hitze entweichen; ersetzt den Dachlüfter.', 'Brings daylight into the hall and lets heat escape; replaces the ridge vent.'],
@@ -55,7 +55,7 @@
       { de: 'Ziegelofen', en: 'brick furnace', what: { de: 'Verstärkte Ziegelmauern mit Ankern, höherer Kamin', en: 'reinforced brick walls with ties, higher chimney' } },
       { de: 'Ofenhalle mit Stahlrahmen', en: 'steel framed furnace hall', what: { de: 'Stahlrahmen, Blechdach mit Lüfter, Gasleitung', en: 'steel frame, sheet roof with vent, gas line' } },
       { de: 'Hitzeschutz und Abgasanlage', en: 'heat shields and exhaust plant', what: { de: 'Hitzeschilde am Ofenmund, Abgasrohr mit Filter, Wartungsbühne', en: 'heat shields at the mouth, exhaust duct with filter, service platform' } },
-      { de: 'Modernes Schmelzwerk', en: 'modern smelting plant', what: { de: 'Metallfassade, isolierter Kamin mit Bühnen, Industrietore', en: 'metal facade, insulated chimney with platforms, industrial doors' } }
+      { de: 'Modernes Schmelzwerk', en: 'modern smelting plant', what: { de: 'Metallfassade, isolierter Kamin mit Bühnen, Industrietor', en: 'metal facade, insulated chimney with platforms, industrial door' } }
     ],
     shape: [{ stack: 4.5 }, { stack: 4.9 }, { stack: 5.3 }, { stack: 5.45 }, { stack: 5.6 }],
     parts: list.map(([id, from, until, layer, box, on, more, de, en, ude, uen]) => Object.assign({ id: 'furnace.' + id, de, en, use: { de: ude, en: uen }, from }, until ? { until } : {}, { box, layer }, on ? { on } : {}, more))

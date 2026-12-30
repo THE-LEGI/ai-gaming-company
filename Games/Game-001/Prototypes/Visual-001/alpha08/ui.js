@@ -87,13 +87,15 @@
  // number of machines of a building; speed upgrades do not change it.
  const LOOK=EFProgress,HOUSE={mine:'mine',smelter:'furnace',depot:'depot'},AT=['am Bergwerk','am Ofen','am Lager'];let told=null
  // The second line of a purchase message: the reached stage, or the new parts between two stages. Until the whole message fits between picture and
- // buttons the income gets its short form (`brief`), then names are left out from the end. Buying on quickly at the same building keeps it for as long as it would have stood there.
+ // buttons the income gets its short form (`brief`), then names are left out from the end. Buying on quickly at the same building keeps it for as long as it would have stood there,
+ // and never so short that the new first line cannot be read.
  function news(line,brief,i,from,to){
   const c=LOOK.change(HOUSE[m.ids[i]],from,to),t=performance.now()
   if(c)told={i,until:t+4500,head:c.milestone?'Ausbau: '+c.de+' – ':'Neu '+AT[i]+': ',list:(c.milestone?c.what.de:c.de).split(', '),big:c.milestone}
   if(!told||told.i!==i||t>=told.until||!told.list.length)return say(line)
   const {head,list,big}=told,text=n=>line+'\n'+(n?head:head.replace(' – ',''))+list.slice(0,n).join(', ')+(n===list.length||!n?'':big?' …':' und noch '+(list.length-n)+(list.length-n===1?' Teil':' Teile')),high=()=>{const a=$('message').getBoundingClientRect?.(),b=$('goal').getBoundingClientRect?.();return a&&b&&a.top<b.top-16}
-  let n=list.length>4?4:list.length;const show=()=>say(text(n),told.until-t,'news');show();if(high()){line=brief;show()}while(n>(big?0:1)&&high()){n--;show()}
+  told.end=Math.max(told.until,t+2600)
+  let n=list.length>4?4:list.length;const show=()=>say(text(n),told.end-t,'news');show();if(high()){line=brief;show()}while(n>(big?0:1)&&high()){n--;show()}
  }
  // ---- contracts
  // After a contract changes, other buttons stand where the finger just was: a double tap must not press those too.
@@ -201,15 +203,15 @@
    mine.forEach((a,i)=>{const now=g.measure(s,a.measure),done=has(a);rowsOf[group][i](m.AWARD[a.id],done?'✓ erreicht':'offen · '+big(now)+' / '+big(a.goal),done?1:Math.min(1,now/a.goal),ASK[a.measure](big(a.goal)),done)})
   }
  }
- // Announces what is new. Nothing of it comes while a dialog is open, an achievement waits while the message about a conversion stands there, and a loaded game starts with everything it already has.
+ // Announces what is new. Nothing of it comes while a dialog is open or while the message about a conversion stands there (it would cover the building), and a loaded game starts with everything it already has.
  function feedback(){
   if(!loaded)return
-  const c=s.company,got=newAwards(),t=performance.now(),after=told?told.until:0,risen=c.stage>stage
+  const c=s.company,got=newAwards(),t=performance.now(),after=told?told.end:0,risen=c.stage>stage
   if(!shown){
    if(t>=awardsUntil)awards=[]
    if(got.length){awards.push(...got);known=[...c.achievements];awardsUntil=Math.max(t,after)+5000}
    set($('award'),!awards.length||t<after?'':(awards.length===1?'Erfolg: ':awards.length+' Erfolge: ')+awards.slice(0,3).map(id=>m.AWARD[id]).join(', ')+(awards.length>3?' und '+(awards.length-3)+' weitere':''))
-   const open=c.seen<c.stage
+   const open=c.seen<c.stage&&(t>=after||!$('notice').hidden)
    if(open){if($('notice').hidden)noticeAt=t;set($('noticeTitle'),'Neue Firmenstufe: '+m.STAGE[c.stage])}
    $('notice').hidden=!open
   }

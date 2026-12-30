@@ -93,6 +93,7 @@
       if (!ui.growth || !seen) return;
       const cv = g.canvas, k = cv.width / (cv.getBoundingClientRect().width || cv.width);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; texts = []; const put = (text, x, y, w, h) => texts.push({ text, x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 }), signs = [];
+      if (ui.corner) { const [w, h] = ui.corner.map(v => v * k); put('', cv.width - w / 2, cv.height - h / 2, w, h); }       // buttons of the page around lie there
       for (const id of Object.keys(UNITS)) { const U = UNITS[id], a = seen[id] || { count: 1, level: 0 }, q = P(U.badge), p = pulse[id], u = p ? (now() - p.t) / PULSE : 1, hot = u < 0.55, news = K.shell && K.shell.note(id === 'smelter' ? 'furnace' : id);
         if (news) { signs.push([id, roof(id), U.name + ' ' + a.count + ': ' + title(news), news.u]); if (!ui.extensions) continue; } else delete slot[id];
         const text = U.name + ' ' + a.count + (a.level ? ' · ×' + 2 ** a.level : ''), size = (hot && !ui.reduceMotion ? 13.5 : 11.5) * k;

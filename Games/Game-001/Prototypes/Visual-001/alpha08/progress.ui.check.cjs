@@ -37,6 +37,8 @@ const NONE={mine:[],furnace:[],depot:[]},buy=(p,i,q=1)=>{p.click('qty-'+q);p.clo
  {const p=start(game([1,1,4],cost('depot',4,14)),list);buy(p,2,'max');assert.match(news(p),/^Neu am Lager: Regal am Tor, Hoflampe, Rampe, Zaun und noch 3 Teile$/)}
  // buying on quickly keeps the news readable: the next message of the same building carries it on, a later one does not, another building neither
  {const p=start(game([19,1,1],1e7),NONE);buy(p,0);const first=news(p);buy(p,0);assert.equal(news(p),first);assert.match(p.text('message'),/^\+1 Bergwerk/);buy(p,1);assert.equal(news(p),undefined);p.clock(p.now()+6000);p.loop();buy(p,0);assert.equal(news(p),undefined)}
+ // but a purchase just before its end is not wiped away at once: its own line stays as long as that of any other purchase
+ {const p=start(game([19,1,1],1e7),NONE);buy(p,0);p.clock(p.now()+3200);p.loop();const ms=[];p.ctx.setTimeout=(f,t)=>ms.push(t);buy(p,0);assert.match(news(p),/^Ausbau: /);assert.ok(ms.length&&Math.min(...ms)>=2600,'gone after '+ms+' ms')}
  // an achievement earned by the same purchase waits until the news has been read: together they would cover the building that is being converted
  {const p=start(game([19,40,40],cost('mine',19,1)),NONE);buy(p,0);p.loop();assert.match(news(p),/^Ausbau: /);assert.equal(p.text('award'),'');p.clock(p.now()+4600);p.loop();assert.equal(p.text('award'),'Erfolg: Maschinenpark');p.clock(p.now()+5100);p.loop();assert.equal(p.text('award'),'')}
  console.log('PASS 3 — messages at milestones, small steps and jumps; none for speed upgrades')}

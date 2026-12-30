@@ -26,7 +26,7 @@ const game=(earned,each,level,research)=>{const s=G.newState(T0);s.totalEarned=e
   await layout('achievements');assert(await $('ach-contracts').isVisible());await $('achCount').scrollIntoViewIfNeeded();await $('achCount').evaluate(e=>{const p=document.getElementById('panel');p.scrollTop+=e.getBoundingClientRect().top-p.getBoundingClientRect().top-20});await shot('3-erfolge')
   // --- the stage is reached by a purchase; a double tap does not close the message unread
   const s1=game(60000,10,3,2);s1.machines.mine.count=9;s1.money=1e5;G.updateCompany(s1);await load(s1);assert(await $('notice').isHidden())
-  await top();await tap('buy');await row(0).tap();assert(await $('notice').isVisible());assert.equal(await text('noticeTitle'),'Neue Firmenstufe: Fabrik')
+  await top();await tap('buy');await row(0).tap();assert(await $('notice').isHidden(),'over the building that is being improved');await run(4.8);assert(await $('notice').isVisible());assert.equal(await text('noticeTitle'),'Neue Firmenstufe: Fabrik')
   await $('noticeOk').tap();assert(await $('notice').isVisible(),'closed by a double tap');await layout('notice');await run(1);await shot('4-neue-stufe')
   await open();if(await $('dialog').isVisible())await tap('dlgYes');assert(await $('notice').isVisible(),'still there after a reload');await tap('noticeOk');assert(await $('notice').isHidden());assert.equal((await stored()).company.seen,1)
   await open();await run(1);assert(await $('notice').isHidden());assert(await $('award').isHidden())

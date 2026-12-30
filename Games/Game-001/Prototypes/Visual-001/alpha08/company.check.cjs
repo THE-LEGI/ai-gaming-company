@@ -61,7 +61,8 @@ const needs=p=>p.get('needs').children.map(e=>e.nodes.map(n=>n.textContent===''?
 
 { // ---- stage message: name, dismissal, seen for good; way to the section
  const s=READY[1]();s.machines.mine.count=9;s.machines.mine.level=5;s.money=1e6;const d=put(s),p=start(d);assert.equal(p.get('notice').hidden,true);p.card(0).button.onclick()
- assert.equal(saved(d).company.stage,1);assert.equal(p.get('notice').hidden,false);assert.match(p.text('noticeTitle'),/Fabrik/);p.press('noticeOk');assert.equal(saved(d).company.seen,0,'closed by a double tap')
+ // the tenth machine brings a new part as well: the notice waits until its message has gone, it would lie over the building. The stage is stored at once.
+ assert.match(p.text('message'),/\nNeu am Bergwerk: /);assert.equal(saved(d).company.stage,1);assert.equal(p.get('notice').hidden,true,'over the building that is being improved');later(p,4600);assert.equal(p.get('notice').hidden,false);assert.match(p.text('noticeTitle'),/Fabrik/);p.press('noticeOk');assert.equal(saved(d).company.seen,0,'closed by a double tap')
  let q=start(d,p.now());assert.equal(q.get('notice').hidden,false,'not lost by a reload');press(q,'noticeOk');assert.equal(q.get('notice').hidden,true);assert.equal(saved(d).company.seen,1,'stored at once')
  q=start(d,q.now());assert.equal(q.get('notice').hidden,true);later(q,1000);assert.equal(q.get('notice').hidden,true,'not repeated')
  const e=put(READY[3]()),r=start(e);assert.match(r.text('noticeTitle'),/Industrieimperium/);press(r,'noticeGo');assert.equal(r.get('companyView').hidden,false);assert.equal(saved(e).company.seen,3);assert.equal(r.get('notice').hidden,true)

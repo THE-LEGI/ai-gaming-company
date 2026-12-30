@@ -6,13 +6,13 @@
  window.EFStartLook={mine:1,furnace:1,depot:1}
  if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
  // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
- // picture waits for them, and so does the answer to the page around, which shows its own text meanwhile; at most 2.5 s.
+ // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
  const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1},'*');let waiting=false
  const made=R=>!R.shell||['mine','furnace','depot'].every(id=>{const L=R.shell.look(id),a=L&&R.shell.of(id);return !a||!a.ready||a.ready(L)})
- function light(E){
+ function light(E,first){
   const show=()=>{document.getElementById('cv').classList.remove('dim');if(waiting){waiting=false;tell(E)}}
   if(made(E.R))return show()
-  waiting=true;const until=performance.now()+2500,look=()=>raf(made(E.R)||performance.now()>until?()=>raf(show):look);look()       // one more picture, so that the finished look is really painted
+  document.getElementById('cv').classList.add('dim');waiting=first;const until=performance.now()+2500,look=()=>raf(made(E.R)||performance.now()>until?()=>raf(show):look);look()       // one more picture, so that the finished look is really painted
  }
  // another section covers the picture: its frames wait and go on where they were
  if(raf)window.requestAnimationFrame=f=>paused?(held.push(f),0):raf(f)
@@ -44,12 +44,13 @@
    const g=E.R.ui.growth,other=d.efGame!==game||game===undefined,first=game===undefined;game=d.efGame??null
    // its machines were not bought just now either: the counts before are forgotten, so no "+n" rises
    if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
-   E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(first)light(E)
+   E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(other)light(E,first)
   }
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)
   if(typeof d.efLarge==='boolean')wide(around(d.efLarge))
+  E.R.ui.corner=document.body.classList.contains('large')?null:[document.getElementById('zHome').disabled?56:112,56]       // CSS pixels under the full-screen button and, when zoomed in, the way back beside it: no sign there
   if(typeof d.efPause==='boolean'&&d.efPause!==paused){paused=d.efPause;if(!paused){const list=held;held=[];list.forEach(f=>raf(f))}}
   if(!waiting)tell(E)
  })
