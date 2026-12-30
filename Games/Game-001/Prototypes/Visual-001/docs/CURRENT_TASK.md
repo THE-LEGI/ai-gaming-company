@@ -21,7 +21,7 @@ Deliverable: `alpha08/EF-Alpha08.html`, described in `alpha08/README.md`; screen
 | Game page: icons, messages, settings | `alpha08/` |
 | Records in the object register | system `looks` (letter B), written from the lists of parts by `tools/registry/looks.js` |
 
-Decisions: D-048 to D-055 in [[DESIGN_DECISIONS]]. Known limits: K-075 and following in [[KNOWN_ISSUES]].
+Decisions: D-048 to D-061 in [[DESIGN_DECISIONS]]. Known limits: K-075 and following in [[KNOWN_ISSUES]].
 
 Next: review of 08A and 08B by owner and ChatGPT, then the integration described in [[PARALLEL_DEVELOPMENT]] section 5. Alpha 09 (furnace interior) and Alpha 10 (environment) are not started.
 

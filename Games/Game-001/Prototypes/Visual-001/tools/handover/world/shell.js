@@ -17,7 +17,7 @@
         // one conversion at a time: a further purchase keeps the picture that is being replaced and only changes the goal (as soon as its pictures are ready)
         if (m) { m.next = L; m.long = m.long || ch.milestone; } else move[id] = { from: old, to: L, u: 0, long: ch.milestone, wait: 0 }; } }
     const ready = L => !art[L.id] || !art[L.id].ready || art[L.id].ready(L);       // pictures of a look may need a moment to be decoded; the old look stays until then
-    function step(dt) { if (!on()) return; sync(false); t += dt; for (const id of Object.keys(move)) { const m = move[id]; if (m.next && (m.u === 0 || ready(m.next))) { m.to = m.next; m.next = null; }
+    function step(dt) { if (!on()) return; frames++; for (const [slot, b] of bits) if (frames - b.at > 30) drop(slot); sync(false); t += dt; for (const id of Object.keys(move)) { const m = move[id]; if (m.next && (m.u === 0 || ready(m.next))) { m.to = m.next; m.next = null; }
         if (!ready(m.to)) { m.wait += dt; if (m.wait > WAIT) delete move[id]; continue; } m.u += dt / (m.long ? LONG : SHORT); if (m.u < 1) continue; if (m.next) move[id] = { from: m.to, to: m.next, u: 0, long: m.long, wait: 0 }; else delete move[id]; } for (const id of Object.keys(notes)) if (t - notes[id].t > NOTE) delete notes[id]; }
     const smooth = u => u * u * (3 - 2 * u);
     // height of the building line of a running conversion in tiles, or null
@@ -40,15 +40,31 @@
       g.restore(); }
     // a little dust along the building line, on the clock of the picture
     function dust(dt, spawn) { for (const id of Object.keys(move)) { const m = move[id], b = PR.BOX[id]; if (!m.long || !ready(m.to) || Math.random() > dt * 14) continue; const side = Math.random() < 0.5, p = side ? [b.max[0] + 0.05, b.min[1] + Math.random() * (b.max[1] - b.min[1]), line(id)] : [b.min[0] + Math.random() * (b.max[0] - b.min[0]), b.max[1] + 0.05, line(id)]; spawn(p, [0.1, 0.1, 0.12], 'rgba(196,182,158,', 0.07, 1.1, 0.42 * (1 - 0.65 * K.env.dark)); } }
+    // ---- Still parts as ready bitmaps: speed only, the picture is the same. The painters of a building are lists of steps. What stands still ({ still, by, body }) is painted by
+    // a second set of painters into a bitmap and then only copied, at whole pixels, until something it shows has changed: place and scale of the picture, look, light, weather,
+    // inspection, or what `by` names (heat, crane). A bitmap is made when nothing has changed for a few pictures, at most one per picture, so a moving camera never waits for one.
+    // What moves ({ live }) is painted in every picture. body: the step paints the house itself, not only parts. ui.faults, ui.omit and ui.omitShell (tests) paint everything anew.
+    const REST = 4, MOST = 16 * 1024 * 1024, bits = new Map(), twins = {}, O = [0, 0, 0]; let frames = 0, madeAt = -1, bytes = 0;
+    const drop = slot => { const b = bits.get(slot); if (b && b.img) { b.img.close(); bytes -= b.bytes; } bits.delete(slot); };
+    const twin = id => twins[id] || (twins[id] = (() => { const x = new OffscreenCanvas(1, 1).getContext('2d'), glows = [], K2 = Object.create(K, { g: { value: x }, glow: { value: (...a) => { glows.push(a); } } }), H2 = Object.assign({}, H, { snowTop: (pts, k) => H.snowTop(pts, k, x), windowPane: (a, b, u0, u1, z0, z1, n, on) => H.windowPane(a, b, u0, u1, z0, z1, n, on, x) }); return { x, glows, steps: ART[id].create(K2, H2, api) }; })());
+    function make(b, id, what, i, L, s) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const rim = 30 * K.sc + 4; for (const [a, c] of L.parts.map(p => p.box).concat(s.body ? [[PR.BOX[id].min, PR.BOX[id].max]] : [])) { const l = P([a[0], c[1], 0])[0], r = P([c[0], a[1], 0])[0], u = P([a[0], a[1], c[2]])[1], d = P([c[0], c[1], a[2]])[1]; x0 = Math.min(x0, l); x1 = Math.max(x1, r); y0 = Math.min(y0, u); y1 = Math.max(y1, d); }
+      x0 = clamp(Math.floor(x0 - rim), 0, K.CW); y0 = clamp(Math.floor(y0 - rim), 0, K.CH); const w = Math.max(1, clamp(Math.ceil(x1 + rim), 0, K.CW) - x0), h = Math.max(1, clamp(Math.ceil(y1 + rim), 0, K.CH) - y0), n = w * h * 4; if (bytes + n > MOST) return false;       // only what lies on the canvas
+      const T = twin(id), x = T.x; x.canvas.width = w; x.canvas.height = h; x.lineJoin = x.lineCap = 'round'; x.setTransform(1, 0, 0, 1, -x0, -y0); T.glows.length = 0; T.steps[what][i].still(L); Object.assign(b, { img: x.canvas.transferToImageBitmap(), x: x0, y: y0, bytes: n, glows: T.glows.slice() }); bytes += n; madeAt = frames; return true; }
+    function copy(id, what, i, L, s) { const r = H.rv(id), e = K.env, l = K.lightK; if (ui.faults || ui.omit || ui.omitShell || (r > 0 && r < 1) || typeof OffscreenCanvas === 'undefined') { s.still(L); return; }
+      const key = P(O).concat(K.sc, K.CW, K.CH, r, [l.amb * l.ambC[0], l.amb * l.ambC[1], l.amb * l.ambC[2], l.sunI * l.L[0], l.sunI * l.L[1], l.sunI * l.L[2], l.sunC[1], l.sunC[2], e.dark / 2, e.snowCover / 2, e.wetness / 4].map(v => Math.round(v * 255)), e.dark > 0.3, e.dark > 0.35, e.snowCover > 0.05, s.by ? s.by() : '').join(), slot = id + what + i + (half ? half.upper : '');
+      let b = bits.get(slot); if (!b || b.key !== key || b.has !== L.has) { drop(slot); bits.set(slot, b = { key, has: L.has, n: 0 }); } b.at = frames;
+      if (!b.img && (++b.n < REST || madeAt === frames || !make(b, id, what, i, L, s))) { s.still(L); return; }
+      g.drawImage(b.img, b.x, b.y); for (const q of b.glows) K.glow(...q); }
+    const steps = (id, a) => { for (const what of Object.keys(a)) if (Array.isArray(a[what])) { const list = a[what]; a[what] = L => list.forEach((s, i) => s.still ? copy(id, what, i, L, s) : s.live(L)); } return a; };
     // the picture code of a building; null as long as there is none (the scene then draws the building of Alpha 07)
-    const of = id => art[id] || (ART[id] ? (art[id] = ART[id].create(K, H, api)) : null);
+    const of = id => art[id] || (ART[id] ? (art[id] = steps(id, ART[id].create(K, H, api))) : null);
     const shape = id => (on() && now[id] ? now[id].shape : null),
       // height of the chimney that stands there at this moment: the old one until the building line has passed its top
       stack = () => { const m = move.furnace, old = m && m.from.shape.stack; return old && line('furnace') < old ? old : (shape('furnace') || {}).stack; }, parts = id => on() && now[id] ? now[id].parts : [];
     const note = id => notes[id] ? Object.assign({ u: (t - notes[id].t) / NOTE }, notes[id].ch) : null;
     // the still ground picture holds the shadows of what stands on it, so it must follow the look
     const groundKey = () => on() ? '|' + PR.IDS.map(id => { const L = PR.one(id, ui.look[id]); return L.stage + '.' + L.parts.filter(p => p.shadow).map(p => p.id).join('+'); }).join(',') : '';
-    const api = { on, set, step, pass, line, hides, lit, scaffold, dust, of, shape, stack, parts, note, groundKey, look: id => now[id], state: () => ({ now: Object.fromEntries(Object.keys(now).map(k => [k, { count: now[k].count, stage: now[k].stage, parts: now[k].parts.map(p => p.id) }])), moving: Object.fromEntries(Object.keys(move).map(k => [k, { from: move[k].from.stage, to: (move[k].next || move[k].to).stage, u: move[k].u }])), notes: Object.keys(notes) }) };
+    const api = { on, set, step, stills: () => ({ n: [...bits.values()].filter(b => b.img).length, bytes }), pass, line, hides, lit, scaffold, dust, of, shape, stack, parts, note, groundKey, look: id => now[id], state: () => ({ now: Object.fromEntries(Object.keys(now).map(k => [k, { count: now[k].count, stage: now[k].stage, parts: now[k].parts.map(p => p.id) }])), moving: Object.fromEntries(Object.keys(move).map(k => [k, { from: move[k].from.stage, to: (move[k].next || move[k].to).stage, u: move[k].u }])), notes: Object.keys(notes) }) };
     sync(true); return api;
   }
   const api = { create, LONG, SHORT, NOTE };

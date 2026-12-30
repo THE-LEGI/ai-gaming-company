@@ -115,7 +115,7 @@ New limits of Alpha 08A:
 
 | # | Issue | Effect | Planned in |
 |---|---|---|---|
-| K-079 | <!--DRAW--> | Slower or warmer phones possible. Every part of the look is drawn again in each picture; nothing was measured on a phone. | TASK-014: keep the fixed parts of furnace and warehouse as ready pictures |
+| K-079 | Drawing time. With the still parts kept as ready bitmaps (D-061) the median picture takes as long as in Alpha 07 by day and about 1 ms longer at night; the slowest 5 % of the pictures by day are about 1 to 5 ms longer. The first pictures of a conversion contain one frame of about 55 ms, in which the pictures of the mine and the ground are prepared. Numbers: `alpha08/evidence/test-results.txt`. | Short stop at a milestone possible. Nothing was measured on a phone. | TASK-014: spread this preparation over several frames |
 | K-080 | The page grew from 1.55 to 2.69 MB, almost all of it the four additional picture packs of the mine. The prototype budget of 1 MB (K-030) was exceeded before. | Longer first download; no effect in play. | owner decision, together with K-030 |
 | K-081 | The ropes' window of the headframe is covered to 42.9–44.2 % by timber or steel; the limit is 45 %. | Nothing more may be built in front of the cage. The packer stops when the limit is exceeded. | — |
 | K-082 | The machinery itself keeps the size of stage index 2 in every look (D-048); after 100 machines no new part follows, at 85 and 95 none. | Growth after 100 is shown by the pace only. | later content work |
@@ -127,3 +127,4 @@ New limits of Alpha 08A:
 | K-088 | Three purchases in three buildings within a second while a contract is active, at 320x568: the ordinary name labels cover each other for under 2 s. | Belongs to K-076. | interface pass |
 | K-089 | Players of Alpha 07 who never touched the choice of framing see framing B from now on; a stored choice is kept. | Wanted (D-055), but a visible change. | — |
 | K-090 | Civil light: more lamps per stage make the works brighter at night; the light of a group is capped by hand (D-059), not calculated. | Stylised. | — |
+| K-091 | Decoded pictures of the page in all: about 75 MiB in the normal view after a visit of all looks (ground tiles 55, mine 19, bitmaps 2), about 97 MiB in full screen at 300 % (86 before the bitmaps). The mine keeps its own limit of 48 MiB (43.3 at most). The ground tiles of Alpha 07 are the main part. | May be much for phones with little memory; not measured there. | TASK-014 |
