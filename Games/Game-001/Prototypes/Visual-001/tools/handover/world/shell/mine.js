@@ -13,7 +13,7 @@
     const post = (x, y, z0, z1, w, rgb) => line(g, [[x, y, z0], [x, y, z1]], col(rgb, NY), px(w));
     const drum = (x, y, r, z0, z1, rgb, lid) => { const c = circle(x, y, r, 12); prism(g, c, z0, z1, rgb, lid || rgb); snow(c.map(p => [p[0], p[1], z1]), 0.9); };
     // a lying drum along y: the strips of its round side that the camera sees (a little darker, some of them face the sun squarely)
-    const lying = (x, z, r, y0, y1, rgb0) => { const n = fine() ? 30 : 18, rgb = rgb0.map(v => v * 0.84); for (let i = 0; i < n; i++) { const p = i / n * TAU, q = (i + 1.2) / n * TAU, m = (p + q) / 2; if (0.61 * Math.cos(m) + 0.5 * Math.sin(m) < 0) continue; const u = x + r * Math.cos(p), v = z + r * Math.sin(p), s = x + r * Math.cos(q), w = z + r * Math.sin(q); poly(g, [[u, y0, v], [u, y1, v], [s, y1, w], [s, y0, w]], col(rgb, [Math.cos(m), 0, Math.sin(m)])); }
+    const lying = (x, z, r, y0, y1, rgb0) => { const n = K.sc > 1 ? 30 : 16, rgb = rgb0.map(v => v * 0.84); for (let i = 0; i < n; i++) { const p = i / n * TAU, q = (i + 1.2) / n * TAU, m = (p + q) / 2; if (0.61 * Math.cos(m) + 0.5 * Math.sin(m) < 0) continue; const u = x + r * Math.cos(p), v = z + r * Math.sin(p), s = x + r * Math.cos(q), w = z + r * Math.sin(q); poly(g, [[u, y0, v], [u, y1, v], [s, y1, w], [s, y0, w]], col(rgb, [Math.cos(m), 0, Math.sin(m)])); }
       const c = r * 0.5, h = z + r * 0.87; snow([[x - c, y0, h], [x + c, y0, h], [x + c, y1, h], [x - c, y1, h]], 0.9); };
     // front half of a level circle, from its left end to its right end as the camera sees it
     const rim = (x, y, r, z) => { const a = []; for (let i = 0; i <= 8; i++) { const u = Math.PI * (0.75 - i / 8); a.push([x + r * Math.cos(u), y + r * Math.sin(u), z]); } return a; };

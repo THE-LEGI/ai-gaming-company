@@ -1,6 +1,7 @@
 // The mine by machine count (ALPHA 08A): names of the stages and the parts that come between them. Data only; see world/progress.js.
 // Places are chosen beside the walking routes of world/site.js (to the shaft at 3.8 / 5.95, on to the winding engine at 2.35 / 5.1, along
-// the belt at 6.1 / 5.3) and clear of the view into the cage. The buildings of the stages themselves: tools/blender/mine_looks.py.
+// the belt at 6.1 / 5.3; only the cover plates of the air duct lie across one, 3 cm high) and clear of the view into the cage.
+// The buildings of the stages themselves: tools/blender/mine_looks.py.
 'use strict';
 (function (root) {
   const P = root.EFProgress || (typeof require !== 'undefined' && require('../progress.js'));

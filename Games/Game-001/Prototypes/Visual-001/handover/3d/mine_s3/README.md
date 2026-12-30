@@ -18,6 +18,7 @@ Python with the `bpy` module 5.x (or Blender with `-b -P`), numpy and Pillow. Fr
     python tools/blender/mine_s3.py M/design.json M 64                             # 1024 masters, data passes, motion test, scene    4 min
     python tools/blender/post_mine.py M                                            # crops, masks, parts.json, contact sheets
     python tools/blender/mine_runtime.py M/design.json M <scratch> M/runtime 64    # runtime pack (2x renders stay in scratch)        7 min
+    python tools/blender/mine_lookpack.py M/design.json <1|20|60|80> <scratch> M/looks/<look> 40           # one look of Alpha 08A (--reuse: pack again without rendering)
     python tools/blender/compose_check.py M/runtime M/design.json <scratch> 48     # pack against true renders, 14 poses, 5 faults   10 min
     python tools/blender/export_mine.py M handover/ASSET_MANIFEST.json handover/GEOMETRY.json            # 39 checks, export/
     python tools/blender/export_mine.py M handover/ASSET_MANIFEST.json handover/GEOMETRY.json --selftest # 8 planted faults
@@ -42,6 +43,7 @@ Times: 4 CPU cores, Cycles. `mine_model.py` holds the model class, the kinematic
 | `mine_s3_motion.json`, `motion-check.jpg` | mesh tests over the working cycle; five rendered states |
 | `mine_s3.blend` | the scene |
 | `runtime/` | the runtime pack: see `runtime/README.md` |
+| `looks/<1, 20, 60, 80>/` | Alpha 08A: the same mine in the looks for 1, 20, 60 and 80 machines (fixed building, occluder layers, masks, ground shadow, `look.json`). Look 40 is `runtime/` itself. Made by `tools/blender/mine_lookpack.py` from the changes listed in `mine_looks.py`; it stops when a look collides, misses a layer or exceeds a limit for free sight |
 | `reference/` | four reference sheets (assembled / static / occluders, and every movable part on its own; both looks) |
 | `export/` | parts on the canvases of `ASSET_MANIFEST.json`, placing of all parts, check report, `FILES.json` |
 | `validation/` | output of `handover/tools/validate_assets.py` for model 006: 27 checks, 0 failed, 0 skipped |
