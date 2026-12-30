@@ -1,0 +1,14 @@
+// Short recording of the packed game at normal speed: every picture is one step of the page clock, so a slow computer changes nothing about the speed.
+// node progress.record.cjs <file.mp4>     needs ffmpeg.  Shown: the starting works, single purchases over the first milestone, one large purchase over the rest
+const {chromium}=require('playwright'),{spawn}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),page=require('./page.cjs'),G=require('../../../Development/web/game-core.js')
+const out=path.resolve(process.argv[2]||__dirname+'/evidence/progression.mp4'),html=fs.readFileSync(__dirname+'/EF-Alpha08.html','utf8'),URL_='https://alpha.test/',T0=Date.UTC(2027,0,5,11),FPS=25
+const game=n=>{const s=G.newState(T0);s.totalEarned=9e6;s.research=G.RESEARCH_IDS.slice(0,2);n.forEach((c,i)=>{const m=s.machines[G.MACHINE_IDS[i]];m.count=c;m.level=0});G.updateCompany(s);G.stageSeen(s);s.money=8e13;return s}
+;(async()=>{fs.mkdirSync(path.dirname(out),{recursive:true});const b=await chromium.launch(),c=await b.newContext({viewport:{width:412,height:860},deviceScaleFactor:1.5,hasTouch:true,isMobile:true,locale:'de-DE',timezoneId:'Europe/Berlin'});await c.route(URL_+'**',r=>r.fulfill({body:html,contentType:'text/html; charset=utf-8'}));const p=await c.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>{console.error(e.message);process.exitCode=1})
+ await p.clock.install({time:T0});await p.clock.pauseAt(T0+1000);const {$,tap,row}=page(p)
+ await p.goto(URL_);await p.waitForFunction(()=>document.getElementById('saveStatus')?.textContent!=='Wird geladen …'&&document.getElementById('world').contentWindow?.EFWorldPage,null,{timeout:120000});await p.clock.runFor(1000)
+ await tap('settings');await tap('theme-day');await tap('import');await p.fill('#dlgCode',G.serialize(game([17,18,19])));await p.clock.runFor(700);await $('dlgYes').tap();await p.clock.runFor(1000);await $('factory').tap();await p.clock.runFor(6000)
+ const f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','-','-c:v','libx264','-crf','27','-preset','slow','-pix_fmt','yuv420p','-vf','crop=trunc(iw/2)*2:trunc(ih/2)*2','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']})
+ let n=0;const film=async s=>{for(let i=0;i<s*FPS;i++){await p.clock.runFor(1000/FPS);if(!f.stdin.write(await p.screenshot({type:'jpeg',quality:90})))await new Promise(r=>f.stdin.once('drain',r));n++}}
+ await film(3);await tap('qty-1');for(const i of [2,1,1]){await row(i).tap();await film(i===2?3.6:.4)}await film(3.2);for(let k=0;k<3;k++){await row(0).tap();await film(.4)}await film(3.2)
+ await tap('qty-max');for(const i of [0,1,2]){await row(i).tap();await film(i===2?6:1.2)}
+ f.stdin.end();await new Promise(r=>f.on('close',r));await b.close();console.log(n+' pictures, '+(n/FPS).toFixed(1)+' s, '+(fs.statSync(out).size/1e6).toFixed(2)+' MB')})().catch(e=>{console.error(e);process.exit(1)})
