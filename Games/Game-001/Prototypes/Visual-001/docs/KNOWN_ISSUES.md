@@ -110,3 +110,20 @@ Limits of Alpha 07 that stay open by decision of the review (Alpha 08A is not a 
 | K-072 | (repeated, see above) `gates.browser`, rope end at stage 1, 300 %: fails now and then by one unit, also in unchanged older states. | Test only. | — |
 | K-077 | Graphical quality differs: the mine is a rendered 3D model, furnace, warehouse, people and country are drawn as flat shaded solids. Final graphical approval is open. | Visible close up. | artistic pass, Alpha 09 (furnace) |
 | K-078 | Speed, heat and memory on a physical phone are not verified. All numbers come from a desktop browser. | Unknown on the owner's phones. | owner check, TASK-014 |
+
+New limits of Alpha 08A:
+
+| # | Issue | Effect | Planned in |
+|---|---|---|---|
+| K-079 | <!--DRAW--> | Slower or warmer phones possible. Every part of the look is drawn again in each picture; nothing was measured on a phone. | TASK-014: keep the fixed parts of furnace and warehouse as ready pictures |
+| K-080 | The page grew from 1.55 to 2.69 MB, almost all of it the four additional picture packs of the mine. The prototype budget of 1 MB (K-030) was exceeded before. | Longer first download; no effect in play. | owner decision, together with K-030 |
+| K-081 | The ropes' window of the headframe is covered to 42.9–44.2 % by timber or steel; the limit is 45 %. | Nothing more may be built in front of the cage. The packer stops when the limit is exceeded. | — |
+| K-082 | The machinery itself keeps the size of stage index 2 in every look (D-048); after 100 machines no new part follows, at 85 and 95 none. | Growth after 100 is shown by the pace only. | later content work |
+| K-083 | Mine: the first look stands on the same light concrete slab as the later ones; the smallest step to see on a phone is 1 to 20 (both timber). Small parts are simpler than the rendered model and carry no snow on fan and cabinets. | Visible close up. | artistic pass |
+| K-084 | Furnace: gallery, control room and big door cast no shadow on the ground; the roof of the warehouse hides part of the big door; from 25 to 39 machines the smoke passes in front of the lid of the spark arrester; chimney ends stand at wall height in the open test view; at 60 and 80 the far walls are plain inside. | Small faults of the picture. | Alpha 09 (furnace) |
+| K-085 | Warehouse: roof equipment casts no shadow on the roof; the outer crane columns in the south have no braces; the gatehouse takes the colours of the stage. | Small faults of the picture. | artistic pass |
+| K-086 | Conversion: the building line is a straight cut. In the open view it also cuts the control room and railings; parts higher than about 5.7 tiles appear only at the end. | Lasts 2.6 s at most. | — |
+| K-087 | On screens 320 and 360 pixels wide the message about an improvement covers up to about 14 pixels of the picture for 4.5 s. Below 700 pixels of height or 400 of width the name of the stage stands only in the explanation of the card. At 320 the sign of the mine lies over the head sheaves for 3.6 s. | Small screens. | interface pass |
+| K-088 | Three purchases in three buildings within a second while a contract is active, at 320x568: the ordinary name labels cover each other for under 2 s. | Belongs to K-076. | interface pass |
+| K-089 | Players of Alpha 07 who never touched the choice of framing see framing B from now on; a stored choice is kept. | Wanted (D-055), but a visible change. | — |
+| K-090 | Civil light: more lamps per stage make the works brighter at night; the light of a group is capped by hand (D-059), not calculated. | Stylised. | — |

@@ -21,7 +21,7 @@
     const rv = id => ui.forceReveal != null ? ui.forceReveal : (K.reveal[id] || 0);
     // ALPHA 08A: the look of every building follows its own machine count (world/shell.js); asleep without ui.look
     const SH = root.EFShell && root.EFProgress ? (K.shell = root.EFShell.create(K, { wallFace, windowPane, snowTop, theme, rv })) : null, LK = {}, looks = () => SH && SH.on();
-    const stackZ = () => (looks() && SH.shape('furnace').stack) || K.D.fur.stack, partsOf = id => looks() ? SH.parts(id) : [], thOf = (id, i) => theme()[LK[id] ? LK[id].stage : K.D.stages[i]], stOf = (id, i) => LK[id] ? LK[id].stage : K.D.stages[i];
+    const stackZ = () => (looks() && SH.stack()) || K.D.fur.stack, partsOf = id => looks() ? SH.parts(id) : [], thOf = (id, i) => theme()[LK[id] ? LK[id].stage : K.D.stages[i]], stOf = (id, i) => LK[id] ? LK[id].stage : K.D.stages[i];
     // paints `what` of a building in its look: with the pictures of world/shell/<building>.js, or as before in the colours of its stage
     const shell = (id, what, old) => { if (!looks()) return old(); const A = SH.of(id); SH.pass(id, L => { LK[id] = L; if (A && A[what]) A[what](L); else if (old) old(); LK[id] = null; }); };
     // ---------------------------------------------------------------- furnace house (closed: nothing moves inside except behind the arch)
@@ -67,6 +67,9 @@
       const top = [[x0 - 0.04, y0 - 0.04, zt], [x1 + 0.04, y0 - 0.04, zt], [x1 + 0.04, y1 + 0.04, zt - 0.05], [x0 - 0.04, y1 + 0.04, zt - 0.05]]; poly(g, top, col(th.roof, [0, 0.12, 0.99])); snowTop(top, 1 - 0.8 * S_heat());
       line(g, [[x0, y1, F.roofAt(y1)], [x1, y1, F.roofAt(y1)], [x1, y0, F.roofAt(y0)]], col([70, 72, 76], NZ), Math.max(1, 1.8 * K.sc)); }
     const S_heat = () => K.S.fur.heat;
+    // the streaks of hot air that mech/draw.js draws above the mouth rise in the plane of the wall, so they stand on the roof and on the exhaust hood like wires: the looks
+    // go without them (the pen is set anew for every picture)
+    const noStreaks = () => { const L = DR.pen.L; DR.pen.L = (pts, c, w, close) => { if (!/^rgba\(255,200,150/.test(c)) L(pts, c, w, close); }; };
     // ---------------------------------------------------------------- depth of free-standing things against the buildings (TASK-003a)
     // The scene is painted in a fixed order of buildings. A worker or a lamp is painted in the slot BEFORE the first building (in painting order) that
     // stands between it and the camera, decided by a ray from its foot, middle and top along the viewing direction through the solids below. Before, every worker
@@ -74,7 +77,7 @@
     const VIEW = [1, 1, 60 / ZPX];       // towards the camera: one tile in x and y is 60 px on the screen, as much as 60 / ZPX tiles of height
     function occluders() { const D = K.D, F = D.fur, fb = F.body, hall = D.depot.hall, Cs = D.cast, Tb = D.table, H = D.hoist, hs = H.house, Cg = H.cage, E = D.elev, out = [];
       const add = (slot, name, min, max, top) => out.push({ slot, name, min, max, top });
-      add('mine', 'engine house', [hs.min[0], hs.min[1], 0], [hs.max[0], hs.max[1], hs.max[2] + 0.18]); add('mine', 'headframe', [Cg.x - 0.75, D.YA - 0.5, 0], [Cg.x + 0.75, H.counter.y + 0.5, H.deckZ + 0.08]); add('mine', 'mine hopper', [D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1]);
+      add('mine', 'engine house', [hs.min[0], hs.min[1], 0], [hs.max[0], hs.max[1], hs.max[2] + 0.18]); add('mine', 'headframe', [Cg.x - 0.75, D.YA - 0.5, 0], [Cg.x + 0.75, H.counter.y + (looks() ? 0.2 : 0.5), H.deckZ + 0.08]); add('mine', 'mine hopper', [D.hopM.c[0] - D.hopM.h1, D.YA - D.hopM.h1, 0], [D.hopM.c[0] + D.hopM.h1, D.YA + D.hopM.h1, D.hopM.z1]);
       add('furnace', 'furnace house', [fb.min[0], fb.min[1], 0], [fb.max[0], fb.max[1], F.ridge], (x, y) => F.roofAt(y)); add('furnace', 'chimney', [F.chimney.x - 0.4, F.chimney.y - 0.4, 0], [F.chimney.x + 0.4, F.chimney.y + 0.4, stackZ()]);
       add('hall', 'warehouse', [hall.min[0], hall.min[1], 0], [hall.max[0], hall.max[1], D.depot.ridge], (x, y) => D.depot.wall + (D.depot.ridge - D.depot.wall) * (1 - Math.abs(x - (hall.min[0] + hall.max[0]) / 2) / ((hall.max[0] - hall.min[0]) / 2)));
       add('caster', 'casting machine', [Cs.x - 0.45, Cs.y0 - 0.2, 0], [Cs.x + 0.45, Cs.y1 + 0.2, Cs.z + 0.2]); add('caster', 'roller table', [Tb.x0 - 0.3, Tb.y - 0.2, 0], [Tb.x1 + 0.3, Tb.y + 0.2, Tb.z + 0.14]);
@@ -213,11 +216,11 @@
     // light that falls on the machines at night: yard lamps and the work lights at shaft, casting line and loading bay
     // the fourth value belongs to a lamp inside a building: its light is seen only as far as the roof is open (0 = closed, 1 = open); a lamp on a
     // wall or roof that the cutaway takes away goes with it. The fifth value says: light without a lamp to be seen (the lamps are drawn elsewhere)
-    const workLights = () => { const D = K.D, M3 = mine3(); return (M3 ? M3.lamps() : [[D.hoist.cage.x + 0.3, D.YA + 0.4, 2.4]]).concat([[D.cast.x + 0.5, (D.cast.y0 + D.cast.y1) / 2, 1.6], [D.truck.stopX - 0.6, D.truck.y - 0.3, 1.9], [(D.depot.hall.min[0] + D.depot.hall.max[0]) / 2, (D.depot.hall.min[1] + D.depot.hall.max[1]) / 2, 1.8, rv('depot'), looks()], [D.hopF.c[0], D.YA + 0.4, 1.6]]).concat(...['mine', 'furnace', 'depot'].map(id => partsOf(id).filter(p => p.light && SH.lit(id, p)).map(p => p.inside ? p.light.concat([rv(id)]) : p.cut ? p.light.concat([1 - rv(id)]) : p.light))); };
+    const workLights = () => { const D = K.D, M3 = mine3(); return (M3 ? M3.lamps() : [[D.hoist.cage.x + 0.3, D.YA + 0.4, 2.4]]).concat([[D.cast.x + 0.5, (D.cast.y0 + D.cast.y1) / 2, 1.6, 1, looks()], [D.truck.stopX - 0.6, D.truck.y - 0.3, 1.9, 1, looks()], [(D.depot.hall.min[0] + D.depot.hall.max[0]) / 2, (D.depot.hall.min[1] + D.depot.hall.max[1]) / 2, 1.8, rv('depot'), looks()], [D.hopF.c[0], D.YA + 0.4, 1.6, 1, looks()]]).concat(...['mine', 'furnace', 'depot'].map(id => partsOf(id).filter(p => p.light && SH.lit(id, p)).map(p => p.inside ? p.light.concat([rv(id)]) : p.cut ? p.light.concat([1 - rv(id)]) : p.light))); };
     // ALPHA 08A: more lamps make a place evenly bright, not white: the light of a group of lamps grows only up to that of two. A warning light high up lights nothing below
     const LIGHTS = 2, evenLights = () => { const L = workLights().filter(w => w[3] !== 0 && w[2] < 5), on = w => w[3] === undefined ? 1 : w[3]; return L.map(w => [w[0], w[1], 0.8, 2.6, on(w) * Math.min(1, LIGHTS / L.reduce((s, v) => s + (Math.hypot(v[0] - w[0], v[1] - w[1]) < 1.8 ? on(v) : 0), 0))]); };
-    function lampWash() { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; const pts = site.props.lamps.map(l => [l.x + 0.22, l.y + 0.22, 0.7, 1.9]).concat(looks() ? evenLights() : workLights().filter(w => w[3] !== 0).map(w => [w[0], w[1], 0.8, 2.6, w[3]]));
-      for (const l of pts) { const q = P([l[0], l[1], l[2]]), R = l[3] * 60 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,214,150,' + (0.2 * env.dark * (l[4] === undefined ? 1 : l[4])).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
+    function lampWash(back) { if (env.dark < 0.25 || RF().noLights) return; g.globalCompositeOperation = 'lighter'; const h0 = K.D.depot.hall.min, behind = l => !!looks() && l[0] > h0[0] && l[1] < h0[1], pts = site.props.lamps.map(l => [l.x + 0.22, l.y + 0.22, 0.7, 1.9]).concat(looks() ? evenLights() : workLights().filter(w => w[3] !== 0).map(w => [w[0], w[1], 0.8, 2.6, w[3]])).filter(l => behind(l) === !!back);       // back: the light of the lamp behind the warehouse, painted before the warehouse so that it does not lie on its roof
+      for (const l of pts) { const q = P([l[0], l[1], l[2]]), R = l[3] * 60 * K.sc, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,214,150,' + (0.2 * env.dark * (l[4] === undefined ? 1 : l[4])).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over'; if (back) return;
       for (const w of workLights()) if ((w[3] === undefined || w[3] > 0.5) && !w[4]) DR.pen.disc(w, 0.03, 'rgb(255,236,190)'); }
     // ---------------------------------------------------------------- selection from the projected geometry
     // Every building is a list of convex pieces (roof planes, visible walls, attached machines, footprint). A screen point selects the
@@ -301,10 +304,10 @@
       if (looks()) { shell('mine', 'front', () => {}); SH.scaffold('mine'); }
       if (!M3) DR.drawBelt(); drawItems(i => (!M3 && i.owner === 'belt') || (i.kind === 'ore' && i.owner === 'flight' && i.p[0] >= D.hopM.c[0] + 0.6 && i.plane === 'A'));
       paintSlot('furnace'); shell('furnace', 'house', furnace); if (RF().hopperInsideOut) DR.drawFurnace('hopper'); if (RF().elevatorOnTop) elevGroup();
-      note('roof chute'); DR.drawFurnace('roof'); drawItems(i => i.kind === 'ore' && i.owner === 'flight' && i.plane === 'C'); shell('furnace', 'dormer', dormer); note('furnace front'); DR.drawFurnace('front'); if (looks()) { shell('furnace', 'front', () => {}); SH.scaffold('furnace'); }
+      note('roof chute'); DR.drawFurnace('roof'); drawItems(i => i.kind === 'ore' && i.owner === 'flight' && i.plane === 'C'); shell('furnace', 'dormer', dormer); note('furnace front'); if (looks()) noStreaks(); DR.drawFurnace('front'); if (looks()) { shell('furnace', 'front', () => {}); SH.scaffold('furnace'); }
       if (ui.bayDiag) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, K.CW, K.CH); const bay = BAY.build(S); BAY.paint(bay.inside); BAY.paint(bay.outside); return; }       // test view: the parts of the bay in flat colours, in the order of the normal view
       // warehouse and loading bay: every part of runway, crane, tongs, stock and carrier is ordered on its own (world/bay.js); what stands under the roof is drawn before the roof
-      if (looks()) K.flushGlows(); paintSlot('hall'); note('hall'); shell('depot', 'back', hallBack); DR.drawDepot(false); const bay = BAY.build(S); BAY.paint(bay.inside);
+      if (looks()) { K.flushGlows(); lampWash(true); } paintSlot('hall'); note('hall'); shell('depot', 'back', hallBack); DR.drawDepot(false); const bay = BAY.build(S); BAY.paint(bay.inside);
       shell('depot', 'front', hallFront); if (looks()) SH.scaffold('depot'); if (RF().interiorThroughWall) BAY.paint(bay.inside);
       paintSlot('caster'); note('caster'); DR.drawCaster(); drawItems(i => i.kind === 'ingot' && (i.owner === 'mould' || i.owner === 'flight' || i.owner === 'table'));
       if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] < 9.6).sort((a, b) => GR ? a.pos[0] + a.pos[1] - b.pos[0] - b.pos[1] : 0)) { if (GR) GR.upTo(w.pos[0] + w.pos[1]); person(w); }

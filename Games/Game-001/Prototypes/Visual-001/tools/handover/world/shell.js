@@ -42,11 +42,13 @@
     function dust(dt, spawn) { for (const id of Object.keys(move)) { const m = move[id], b = PR.BOX[id]; if (!m.long || !ready(m.to) || Math.random() > dt * 14) continue; const side = Math.random() < 0.5, p = side ? [b.max[0] + 0.05, b.min[1] + Math.random() * (b.max[1] - b.min[1]), line(id)] : [b.min[0] + Math.random() * (b.max[0] - b.min[0]), b.max[1] + 0.05, line(id)]; spawn(p, [0.1, 0.1, 0.12], 'rgba(196,182,158,', 0.07, 1.1, 0.42 * (1 - 0.65 * K.env.dark)); } }
     // the picture code of a building; null as long as there is none (the scene then draws the building of Alpha 07)
     const of = id => art[id] || (ART[id] ? (art[id] = ART[id].create(K, H, api)) : null);
-    const shape = id => (on() && now[id] ? now[id].shape : null), parts = id => on() && now[id] ? now[id].parts : [];
+    const shape = id => (on() && now[id] ? now[id].shape : null),
+      // height of the chimney that stands there at this moment: the old one until the building line has passed its top
+      stack = () => { const m = move.furnace, old = m && m.from.shape.stack; return old && line('furnace') < old ? old : (shape('furnace') || {}).stack; }, parts = id => on() && now[id] ? now[id].parts : [];
     const note = id => notes[id] ? Object.assign({ u: (t - notes[id].t) / NOTE }, notes[id].ch) : null;
     // the still ground picture holds the shadows of what stands on it, so it must follow the look
     const groundKey = () => on() ? '|' + PR.IDS.map(id => { const L = PR.one(id, ui.look[id]); return L.stage + '.' + L.parts.filter(p => p.shadow).map(p => p.id).join('+'); }).join(',') : '';
-    const api = { on, set, step, pass, line, hides, lit, scaffold, dust, of, shape, parts, note, groundKey, look: id => now[id], state: () => ({ now: Object.fromEntries(Object.keys(now).map(k => [k, { count: now[k].count, stage: now[k].stage, parts: now[k].parts.map(p => p.id) }])), moving: Object.fromEntries(Object.keys(move).map(k => [k, { from: move[k].from.stage, to: (move[k].next || move[k].to).stage, u: move[k].u }])), notes: Object.keys(notes) }) };
+    const api = { on, set, step, pass, line, hides, lit, scaffold, dust, of, shape, stack, parts, note, groundKey, look: id => now[id], state: () => ({ now: Object.fromEntries(Object.keys(now).map(k => [k, { count: now[k].count, stage: now[k].stage, parts: now[k].parts.map(p => p.id) }])), moving: Object.fromEntries(Object.keys(move).map(k => [k, { from: move[k].from.stage, to: (move[k].next || move[k].to).stage, u: move[k].u }])), notes: Object.keys(notes) }) };
     sync(true); return api;
   }
   const api = { create, LONG, SHORT, NOTE };
