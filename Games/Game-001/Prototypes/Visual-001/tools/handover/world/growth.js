@@ -93,7 +93,8 @@
       if (!ui.growth || !seen) return;
       const cv = g.canvas, k = cv.width / (cv.getBoundingClientRect().width || cv.width);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (const id of Object.keys(UNITS)) { const U = UNITS[id], a = seen[id] || { count: 1, level: 0 }, q = P(U.badge), p = pulse[id], u = p ? (now() - p.t) / PULSE : 1, hot = u < 0.55;
+      for (const id of Object.keys(UNITS)) { const U = UNITS[id], a = seen[id] || { count: 1, level: 0 }, q = P(U.badge), p = pulse[id], u = p ? (now() - p.t) / PULSE : 1, hot = u < 0.55, news = K.shell && K.shell.note(id === 'smelter' ? 'furnace' : id);
+        if (news) sign(q, U.name + ': ' + news.de, news.u, k);       // ALPHA 08A: what a conversion brings, above the building
         const text = U.name + ' ' + a.count + (a.level ? ' · ×' + 2 ** a.level : ''), size = (hot && !ui.reduceMotion ? 13.5 : 11.5) * k;
         g.font = '700 ' + size + 'px system-ui,sans-serif'; const w = g.measureText(text).width + 12 * k, h = size + 8 * k;
         g.fillStyle = hot ? '#ffd27b' : 'rgba(6,27,32,.82)'; g.strokeStyle = hot ? '#fff1cf' : 'rgba(150,190,188,.75)'; g.lineWidth = k;
@@ -102,6 +103,8 @@
         if (u < 1) { g.font = '800 ' + 17 * k + 'px system-ui,sans-serif'; const y = q[1] - h / 2 - (8 + (ui.reduceMotion ? 6 : 26 * u)) * k; g.globalAlpha = clamp(2.4 * (1 - u), 0, 1); g.lineWidth = 3.5 * k; g.strokeStyle = 'rgba(20,12,4,.85)'; g.strokeText(p.text, q[0], y); g.fillStyle = '#ffd96b'; g.fillText(p.text, q[0], y); g.globalAlpha = 1; } }
       g.restore();
     }
+    function sign(q, text, u, k) { const size = 12.5 * k; g.save(); g.globalAlpha = clamp(Math.min(u * 12, (1 - u) * 6), 0, 1); g.font = '700 ' + size + 'px system-ui,sans-serif'; const w = g.measureText(text).width + 16 * k, h = size + 11 * k, x = clamp(q[0], w / 2 + 6 * k, g.canvas.width - w / 2 - 6 * k), y = Math.max(h / 2 + 6 * k, q[1] - 30 * k);
+      g.fillStyle = 'rgba(6,27,32,.92)'; g.strokeStyle = '#ffd27b'; g.lineWidth = 1.5 * k; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, 8 * k); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke(); g.fillStyle = '#ffe9b8'; g.fillText(text, x, y + 0.5 * k); g.restore(); }
     return { place, upTo, labels, state: () => ({ seen, units: seen ? Object.keys(UNITS).reduce((o, id) => (o[id] = { extensions: tier((seen[id] || {}).count || 1), beacons: Math.min(4, (seen[id] || {}).level || 0) }, o), {}) : null }) };
   }
   const api = { create, TIERS, tier, UNITS, footprints };

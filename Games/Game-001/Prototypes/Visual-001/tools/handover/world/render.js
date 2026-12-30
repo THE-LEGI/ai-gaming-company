@@ -217,7 +217,8 @@
       poly(c, [at(-0.05, -1, z), at(1.05, -1, z), at(1.05, 1, z), at(-0.05, 1, z)], col([78, 82, 88], NZ)); }
       for (const s of [-1, 1]) { line(c, [at(-0.05, s, z + 0.2), at(1.05, s, z + 0.2)], css(lit([70, 90, 110], null)), Math.max(1, 2.6 * sc)); for (let t = 0; t <= 1.001; t += 0.125) line(c, [at(t, s, z), at(t, s, z + 0.2)], css(lit([70, 90, 110], null)), Math.max(1, 1.6 * sc)); } }
     // boxes that cast static shadows: [min, max, strength]
-    function staticBoxes() { const F = D.fur, hall = D.depot.hall, h = D.hoist, out = [[F.body.min, [F.body.max[0], F.body.max[1], (F.wall + F.ridge) / 2], 1], [[D.plots.furnace[0] + 2.2, D.plots.furnace[1] + 1.2, 0], [D.plots.furnace[0] + 2.9, D.plots.furnace[1] + 1.9, F.stack], 1]];
+    function staticBoxes() { const F = D.fur, hall = D.depot.hall, h = D.hoist, out = [[F.body.min, [F.body.max[0], F.body.max[1], (F.wall + F.ridge) / 2], 1], [[D.plots.furnace[0] + 2.2, D.plots.furnace[1] + 1.2, 0], [D.plots.furnace[0] + 2.9, D.plots.furnace[1] + 1.9, (lookOn() && api.shell.shape('furnace').stack) || F.stack], 1]];
+      if (lookOn()) for (const id of ['mine', 'furnace', 'depot']) for (const p of api.shell.parts(id)) if (p.shadow) out.push([p.box[0], p.box[1], 0.7]);       // ALPHA 08A: what the looks of the buildings add
       out.push([hall.min, [hall.max[0], hall.max[1], (D.depot.wall + D.depot.ridge) / 2], 1]); const pack = D.stages[0] === 2 && root.EFMinePack && !(ui.faults && ui.faults.oldMine);       // the mine of the runtime pack brings its own ground shadow (world/mine3d.js)
       if (!pack) out.push([h.house.min, h.house.max, 1]);
       const tc = [h.cage.x, D.YA + 0.25]; if (!pack) out.push([[tc[0] - 0.75, tc[1] - 0.75, 0], [tc[0] + 0.75, tc[1] + 0.75, h.deckZ + 0.08], 0.45]); out.push([[h.sheave1[0] - h.sheaveR, h.sheave1[1] - 0.05, h.sheave1[2] - h.sheaveR], [h.sheave1[0] + h.sheaveR, h.sheave2[1] + 0.05, h.sheave1[2] + h.sheaveR], 0.5].map((v, i) => i < 2 ? v : v));
@@ -242,7 +243,8 @@
     // (TASK-003a: the cached ground lagged up to a third behind the live light of buildings and machines and then jumped).
     const structKey = () => [ui.faults && ui.faults.staleView ? CW + 'x' + CH : sizeKey, site.seed, site.biome.name, D.stages.join(''), snowNeeded() ? 1 : 0].join('|');
     const elKey = el => { el = clamp(el, -0.3, 1.6); return ui.faults && ui.faults.coarseLight ? Math.round(el * 14) : Math.round(el > 0.5 ? el * 14 + 14 : el * 42); };
-    function contentKey() { const s = env.sun, k = ui.faults && ui.faults.coarseLight ? 1 : 2; return [structKey(), Math.round(s.az * 12 / Math.PI), elKey(s.el), Math.round(env.cloud * 4 * k), Math.round(env.fog * 3 * k), env.moon.el > 0 ? Math.round(env.moon.lit * 3) : -1].join('|'); }
+    function contentKey() { const s = env.sun, k = ui.faults && ui.faults.coarseLight ? 1 : 2; return [structKey(), Math.round(s.az * 12 / Math.PI), elKey(s.el), Math.round(env.cloud * 4 * k), Math.round(env.fog * 3 * k), env.moon.el > 0 ? Math.round(env.moon.lit * 3) : -1].join('|') + (lookOn() ? api.shell.groundKey() : ''); }
+    const lookOn = () => !!(api.shell && api.shell.on());
     function detailCam(c, exact) { const z = exact ? c.z : LEVELS.find(l => l >= c.z - 1e-6) || LEVELS[LEVELS.length - 1], k = z / c.z, W = Math.ceil(CW * LEVELS[0] * (1 + 2 * MARGIN)), H = Math.ceil(CH * LEVELS[0] * (1 + 2 * MARGIN)), sx = base.sc * z;
       // the viewport centre of camera c lands in the middle of the cache
       return { z, sc: sx, ox: Math.round((W - CW * k) / 2) + (base.ox * c.z + c.tx) * k, oy: Math.round((H - CH * k) / 2) + (base.oy * c.z + c.ty) * k, W, H, exact: !!exact }; }

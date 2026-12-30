@@ -198,7 +198,7 @@
       for (const g of ghosts) if (g.fresh) g.fresh = false; else stepGhost(g, dt);       // the simulation has already moved it in this step
       for (let i = ghosts.length - 1; i >= 0; i--) if (ghosts[i].x > 54) ghosts.splice(i, 1); }
     function carriers(BAY) { for (const g of ghosts) { if (!onView([X(g.x - 2, TK().mainY + 1) - 20, Y(g.x - 2, TK().mainY - 1, 1.6), X(g.x + 2, TK().mainY - 1) + 20, Y(g.x + 2, TK().mainY + 1)])) continue; for (const i of g.items) { const w = g.toWorld(i.off[0], i.off[1]); i.p = [w[0], w[1], g.bedZ() + i.off[2] + g.pitch * i.off[0]]; } BAY.carrier(Object.create(K.S, { truck: { value: g }, items: { value: g.items } }), g.roll); view.live++; } }
-    function step(dt) { if (dt > 0) { stepCarriers(dt); if (!still()) stepVan(dt); } }
+    function step(dt) { if (dt > 0) { stepCarriers(dt * (K.ui.pace || 1));       /* the lorry of the works keeps the pace of the works (ALPHA 08A) */ if (!still()) stepVan(dt); } }
     return { FRAMES, RECT: R, canvas: cv, frame, region, floor, vis, onView, worksVisible, terrain, stillWater, paths, standing, ensure, blit, invalidate, memory, lakeLive, paintLive, lights, step, carriers, handedOver, things, live, van, ghosts, view, inFront, ground, get shown() { return shown; }, get target() { return target; }, get job() { return job; }, tiles, out, home, junctionFree }; }
   const api = { create, FRAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFLandView = api;
