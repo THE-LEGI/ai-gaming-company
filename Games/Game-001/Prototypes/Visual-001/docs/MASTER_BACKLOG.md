@@ -29,14 +29,24 @@ Every requirement that is not part of the active task lives here. Sources: brief
 
 ## Later design phase (owner's wishes, 2026-12-30)
 
-Recorded with ALPHA-04, not started. The present Alpha interface is temporary.
+Recorded with ALPHA-04, not started, except the redesign of the interface, which was done in ALPHA-06.
 
-- Complete redesign of the interface.
 - Default view of the factory slightly more zoomed out.
 - Slightly larger buildings.
 - More industrial terrain.
 - Better functional coherence of the machinery.
 - Building transformations at 20, 40, 60 and 80 machines (decided with ALPHA-03).
+
+Approved directions, recorded with ALPHA-06, not started:
+
+- Background world 340 % as wide as the present central viewport, that is 120 % more on each side.
+- Normal mode stays central and focused on the factory; full screen becomes exploration with wider camera movement.
+- Meaningful discoveries beyond the factory.
+- Functional building progression: architectural and mechanical upgrades instead of added decoration (the small furnaces, bays and lamps of ALPHA-02 were taken out in ALPHA-06).
+- Visual production animation 8 % faster to begin with, further restrained acceleration with the level.
+- Realistic furnace interior and melting process (see [[#TASK-004]]).
+- Cutaway of roof and suitable front wall during inspection.
+- Cozy regional environments and living surroundings.
 
 ## Standing constraints for every task
 

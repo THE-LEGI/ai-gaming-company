@@ -1,17 +1,17 @@
 ---
-title: "ALPHA 05 — company progression and achievements"
-id: ALPHA-05
+title: "ALPHA 06 — interface redesign, day and night, purchase preview"
+id: ALPHA-06
 status: READY FOR REVIEW
 approval: not yet submitted
-dependencies: ALPHA-04 (accepted; alpha04/, commit ed9a77d)
+dependencies: ALPHA-05 (approved; alpha05/, commit cb864e7)
 tags: [endless-factory, task, alpha]
 ---
-# ALPHA 05
+# ALPHA 06
 
-Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Alpha 06 (interface redesign, separate brief) is not started.
+Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Alpha 07 is not started.
 
-Deliverable: `alpha05/EF-Alpha05.html`, described in `alpha05/README.md`; screenshots and test output in `alpha05/evidence/`.
+Deliverable: `alpha06/EF-Alpha06.html`, described in `alpha06/README.md`; screenshots of both themes and test output in `alpha06/evidence/`.
 
-Decided with the acceptance of Alpha 04: contracts and the 0.6-second protection against double taps stay, no delivery of a chosen amount for now, K-065 is a later reliability improvement. The owner's wishes for the later design phase are in [[MASTER_BACKLOG]].
+The approved directions for later tasks are recorded in [[MASTER_BACKLOG]] under "Later design phase".
 
 Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied).
