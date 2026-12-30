@@ -1,4 +1,4 @@
-// Company, achievements, guidance and messages in a real browser (Chromium, touch): an Alpha 05 game goes on in Alpha 07.  node company.browser.cjs [page] [screenshot folder]
+// Company, achievements, guidance and messages in a real browser (Chromium, touch): an Alpha 05 game goes on in Alpha 08.  node company.browser.cjs [page] [screenshot folder]
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),page=require('./page.cjs'),G=require('../../../Development/web/game-core.js')
 const file=path.resolve(process.argv[2]||__dirname+'/EF-Alpha08.html'),shots=process.argv[3],now=fs.readFileSync(file,'utf8'),before=fs.readFileSync(__dirname+'/../alpha05/EF-Alpha05.html','utf8')
 const URL_='https://alpha.test/',T0=Date.UTC(2027,0,5,8)

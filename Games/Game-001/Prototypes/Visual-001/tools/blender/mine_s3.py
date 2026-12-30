@@ -26,8 +26,8 @@ def id_colour(k):
     return [(k * 37) % 251 + 2, (k * 91 + 60) % 241 + 7, (k * 151 + 120) % 239 + 9]
 
 
-def build(design, samples, scale=1):
-    M = mine_model.Mine(design, samples=samples, scale=scale); mine_geometry.build(M)
+def build(design, samples, scale=1, variant=None):
+    M = mine_model.Mine(design, samples=samples, scale=scale, variant=variant); mine_geometry.build(M)
     K = M.K; M.P['coupling'] = (K['dx'], (K['coupling']['y0'] + K['coupling']['y1']) / 2, K['dz']); M.P['brake'] = (K['dx'], (K['brake']['y'][0] + K['brake']['y'][1]) / 2, K['dz'])
     return M
 

@@ -636,6 +636,7 @@ def build(M):
     K['sweeps_of'] = dict(coupling=['coupling'], shoe_n=['shoe_n'], shoe_p=['shoe_p'], keps_n=['keps_n'], keps_p=['keps_p'], cage=['cage'], counter=['counter'],
                           ram_tube=['ram', 'cage', 'bank'], ram_head=['ram', 'cage', 'bank'], pawl=['ram', 'cage', 'bank'], tub=['cage', 'bank'], door=['cage', 'bank'], cradle=['cradle'],
                           barrel=['cylinder'], rod=['cylinder'], gate=['gate'], bankgate=['bankgate'], sheave1=['sheave1'], sheave2=['sheave2'])
+    if M.variant != 40: import mine_looks; mine_looks.refit(M)              # ALPHA 08A: another look round the same machine
     # 006.1: one object per place. Adjoining runs of railings and fences each emitted their shared corner post; the second copy is removed.
     M.vl.update(); seen = set(); K['removed_duplicates'] = []
     for r in list(M.OBJ):

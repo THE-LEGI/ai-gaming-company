@@ -94,21 +94,24 @@
       const cv = g.canvas, k = cv.width / (cv.getBoundingClientRect().width || cv.width);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; texts = []; const put = (text, x, y, w, h) => texts.push({ text, x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 }), signs = [];
       for (const id of Object.keys(UNITS)) { const U = UNITS[id], a = seen[id] || { count: 1, level: 0 }, q = P(U.badge), p = pulse[id], u = p ? (now() - p.t) / PULSE : 1, hot = u < 0.55, news = K.shell && K.shell.note(id === 'smelter' ? 'furnace' : id);
+        if (news) { signs.push([id, roof(id), U.name + ' ' + a.count + ': ' + title(news), news.u]); if (!ui.extensions) continue; } else delete slot[id];
         const text = U.name + ' ' + a.count + (a.level ? ' · ×' + 2 ** a.level : ''), size = (hot && !ui.reduceMotion ? 13.5 : 11.5) * k;
-        g.font = '700 ' + size + 'px system-ui,sans-serif'; const w = g.measureText(text).width + 12 * k, h = size + 8 * k; if (news) signs.push([id, q, h, U.name + ': ' + news.de, news.u]); else delete slot[id];
+        g.font = '700 ' + size + 'px system-ui,sans-serif'; const w = g.measureText(text).width + 12 * k, h = size + 8 * k;
         g.fillStyle = hot ? '#ffd27b' : 'rgba(6,27,32,.82)'; g.strokeStyle = hot ? '#fff1cf' : 'rgba(150,190,188,.75)'; g.lineWidth = k;
         g.beginPath(); if (g.roundRect) g.roundRect(q[0] - w / 2, q[1] - h / 2, w, h, 7 * k); else g.rect(q[0] - w / 2, q[1] - h / 2, w, h); g.fill(); g.stroke();
         g.fillStyle = hot ? '#2c200a' : '#fff4d8'; g.fillText(text, q[0], q[1] + 0.5 * k); put(text, q[0], q[1], w, h);
-        if (u < 1 && !news) { g.font = '800 ' + 17 * k + 'px system-ui,sans-serif'; const y = q[1] - h / 2 - (8 + (ui.reduceMotion ? 6 : 26 * u)) * k; g.globalAlpha = clamp(2.4 * (1 - u), 0, 1); g.lineWidth = 3.5 * k; g.strokeStyle = 'rgba(20,12,4,.85)'; g.strokeText(p.text, q[0], y); g.fillStyle = '#ffd96b'; g.fillText(p.text, q[0], y); g.globalAlpha = 1; put(p.text, q[0], y, g.measureText(p.text).width, 17 * k); } }
+        if (u < 1 && !news) { g.font = '800 ' + 17 * k + 'px system-ui,sans-serif'; const y = q[1] - h / 2 - (8 + (ui.reduceMotion ? 6 : 26 * u)) * k; g.globalAlpha = clamp(2.4 * (1 - u), 0, 1); g.lineWidth = 3.5 * k; g.strokeStyle = 'rgba(20,12,4,.85)'; g.strokeText(p.text, q[0], y); g.fillStyle = '#ffd96b'; g.fillText(p.text, q[0], y); g.globalAlpha = 1; put(p.text, q[0], y, g.measureText(p.text).width, 14 * k); } }
       for (const x of signs) sign(...x, k, put);
       g.restore();
     }
-    // ALPHA 08A: the sign of an improvement, at the nearest free place above or below the name of the building; it keeps its place while it is shown.
-    // The rising number of the purchase is left out then: the name of the building shows the new count, the page names the amount.
-    function sign(id, q, low, text, u, k, put) {
-      const size = 12.5 * k; g.save(); g.font = '700 ' + size + 'px system-ui,sans-serif'; const w = g.measureText(text).width + 16 * k, h = size + 11 * k, W = g.canvas.width, H = g.canvas.height, x = clamp(q[0], w / 2 + 6 * k, W - w / 2 - 6 * k);
-      const at = n => q[1] + n * (h + 3 * k) - Math.sign(n) * (h - low) / 2, free = n => { const y = at(n); return y - h / 2 >= 3 * k && y + h / 2 <= H - 3 * k && !texts.some(t => x - w / 2 < t.x1 && t.x0 < x + w / 2 && y - h / 2 < t.y1 && t.y0 < y + h / 2); };
-      const places = [-1, -2, 1, 2, -3, 3], n = slot[id] !== undefined && free(slot[id]) ? slot[id] : places.find(free); if (n === undefined) { g.restore(); return; } slot[id] = n; const y = at(n);
+    // ALPHA 08A: one sign over the roof tells what an improvement brings; no name and no rising number over the building meanwhile. It takes the nearest free
+    // place, keeps it while it is shown, and is never wider than the picture. Of several new parts the first is named; the page around the picture says more.
+    const title = n => { const l = n.milestone ? [n.de] : n.de.split(', '); return l[0] + (l.length > 1 ? ' …' : ''); };
+    const roof = id => { const b = root.EFProgress.BOX[id === 'smelter' ? 'furnace' : id]; return P([(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]]); };
+    function sign(id, q, text, u, k, put) {
+      let size = 12.5 * k; const type = () => { g.font = '700 ' + size + 'px system-ui,sans-serif'; return g.measureText(text).width + 16 * k; }, room = g.canvas.width - 12 * k; g.save(); let w = type(); if (w > room) { size *= (room - 16 * k) / (w - 16 * k); w = type(); } const h = size + 11 * k, W = g.canvas.width, H = g.canvas.height, x = clamp(q[0], w / 2 + 6 * k, W - w / 2 - 6 * k);
+      const at = n => Math.max(h / 2 + 4 * k, q[1]) + n * (h + 3 * k), free = n => { const y = at(n); return y - h / 2 >= 3 * k && y + h / 2 <= H - 3 * k && !texts.some(t => x - w / 2 < t.x1 && t.x0 < x + w / 2 && y - h / 2 < t.y1 && t.y0 < y + h / 2); };
+      const places = [0, -1, 1, -2, 2, -3, 3], n = slot[id] !== undefined && free(slot[id]) ? slot[id] : places.find(free); if (n === undefined) { g.restore(); return; } slot[id] = n; const y = at(n);
       g.globalAlpha = clamp(Math.min(u * 12, (1 - u) * 6), 0, 1); g.fillStyle = 'rgba(6,27,32,.92)'; g.strokeStyle = '#ffd27b'; g.lineWidth = 1.5 * k; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, 8 * k); else g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke();
       g.fillStyle = '#ffe9b8'; g.fillText(text, x, y + 0.5 * k); g.restore(); put(text, x, y, w, h);
     }

@@ -1,0 +1,914 @@
+{
+ "look": 80,
+ "stage": 4,
+ "version": "006.2",
+ "scale": 2,
+ "files": {
+  "static": {
+   "file": "static.webp",
+   "bytes": 87010,
+   "size": [
+    936,
+    1044
+   ],
+   "scale": 2,
+   "offset_px": [
+    282.0,
+    116.0
+   ]
+  },
+  "fronts": {
+   "file": "fronts.webp",
+   "bytes": 56458,
+   "size": [
+    512,
+    1591
+   ],
+   "scale": 2
+  },
+  "masks": {
+   "file": "masks.webp",
+   "bytes": 17930,
+   "size": [
+    468,
+    522
+   ],
+   "scale": 1,
+   "offset_px": [
+    282,
+    116
+   ]
+  },
+  "ground": {
+   "file": "ground.webp",
+   "bytes": 11156,
+   "size": [
+    379,
+    159
+   ],
+   "scale": 0.5,
+   "offset_px": [
+    266,
+    379
+   ]
+  }
+ },
+ "fronts": {
+  "bank": {
+   "rect": [
+    384,
+    1430,
+    73,
+    70
+   ],
+   "offset_px": [
+    508.0,
+    393.0
+   ]
+  },
+  "bankgate": {
+   "rect": [
+    224,
+    1271,
+    123,
+    108
+   ],
+   "offset_px": [
+    501.5,
+    378.5
+   ]
+  },
+  "belt": {
+   "rect": [
+    348,
+    1430,
+    34,
+    71
+   ],
+   "offset_px": [
+    578.5,
+    568.0
+   ]
+  },
+  "brake_disc": {
+   "rect": [
+    255,
+    1430,
+    44,
+    82
+   ],
+   "offset_px": [
+    367.5,
+    480.0
+   ]
+  },
+  "cage": {
+   "rect": [
+    12,
+    2,
+    154,
+    648
+   ],
+   "offset_px": [
+    460.0,
+    314.0
+   ]
+  },
+  "counter": {
+   "rect": [
+    391,
+    2,
+    68,
+    475
+   ],
+   "offset_px": [
+    452.0,
+    400.5
+   ]
+  },
+  "coupling": {
+   "rect": [
+    188,
+    1525,
+    26,
+    28
+   ],
+   "offset_px": [
+    428.5,
+    461.0
+   ]
+  },
+  "cradle": {
+   "rect": [
+    261,
+    1525,
+    21,
+    16
+   ],
+   "offset_px": [
+    544.5,
+    448.5
+   ]
+  },
+  "cylinder": {
+   "rect": [
+    301,
+    1430,
+    45,
+    73
+   ],
+   "offset_px": [
+    535.5,
+    448.5
+   ]
+  },
+  "drum": {
+   "rect": [
+    2,
+    1271,
+    154,
+    157
+   ],
+   "offset_px": [
+    368.0,
+    446.0
+   ]
+  },
+  "gate": {
+   "rect": [
+    2,
+    1430,
+    174,
+    93
+   ],
+   "offset_px": [
+    568.0,
+    511.0
+   ]
+  },
+  "keps_n": {
+   "rect": [
+    132,
+    1525,
+    54,
+    38
+   ],
+   "offset_px": [
+    477.0,
+    389.0
+   ]
+  },
+  "keps_p": {
+   "rect": [
+    216,
+    1525,
+    43,
+    24
+   ],
+   "offset_px": [
+    523.0,
+    417.5
+   ]
+  },
+  "ore_flight": {
+   "rect": [
+    459,
+    1430,
+    31,
+    66
+   ],
+   "offset_px": [
+    554.5,
+    453.5
+   ]
+  },
+  "ore_hopper": {
+   "rect": [
+    2,
+    1087,
+    242,
+    182
+   ],
+   "offset_px": [
+    526.5,
+    463.0
+   ]
+  },
+  "ore_spoon": {
+   "rect": [
+    178,
+    1430,
+    75,
+    84
+   ],
+   "offset_px": [
+    573.5,
+    530.0
+   ]
+  },
+  "ram": {
+   "rect": [
+    2,
+    1525,
+    107,
+    64
+   ],
+   "offset_px": [
+    431.0,
+    361.5
+   ]
+  },
+  "rope1a": {
+   "rect": [
+    235,
+    2,
+    154,
+    571
+   ],
+   "offset_px": [
+    396.5,
+    182.0
+   ]
+  },
+  "rope1v": {
+   "rect": [
+    225,
+    2,
+    8,
+    607
+   ],
+   "offset_px": [
+    498.0,
+    275.5
+   ]
+  },
+  "rope2a": {
+   "rect": [
+    168,
+    2,
+    55,
+    616
+   ],
+   "offset_px": [
+    400.5,
+    198.0
+   ]
+  },
+  "rope2v": {
+   "rect": [
+    2,
+    2,
+    8,
+    745
+   ],
+   "offset_px": [
+    468.0,
+    259.0
+   ]
+  },
+  "sheave1": {
+   "rect": [
+    158,
+    1271,
+    64,
+    114
+   ],
+   "offset_px": [
+    445.0,
+    179.0
+   ]
+  },
+  "sheave2": {
+   "rect": [
+    246,
+    1087,
+    122,
+    162
+   ],
+   "offset_px": [
+    411.5,
+    194.0
+   ]
+  },
+  "shoe_n": {
+   "rect": [
+    284,
+    1525,
+    2,
+    2
+   ],
+   "offset_px": [
+    0.0,
+    0.0
+   ]
+  },
+  "shoe_p": {
+   "rect": [
+    111,
+    1525,
+    19,
+    45
+   ],
+   "offset_px": [
+    383.5,
+    495.5
+   ]
+  }
+ },
+ "open": {
+  "rect": [
+   2,
+   749,
+   367,
+   336
+  ],
+  "offset_px": [
+   281.5,
+   343.5
+  ]
+ },
+ "hulls": [
+  [
+   [
+    283.0,
+    522.0
+   ],
+   [
+    284.0,
+    396.0
+   ],
+   [
+    285.0,
+    394.0
+   ],
+   [
+    391.0,
+    282.0
+   ],
+   [
+    392.0,
+    282.0
+   ],
+   [
+    392.0,
+    568.0
+   ],
+   [
+    390.0,
+    570.0
+   ],
+   [
+    374.0,
+    578.0
+   ],
+   [
+    368.0,
+    578.0
+   ],
+   [
+    348.0,
+    568.0
+   ],
+   [
+    286.0,
+    528.0
+   ],
+   [
+    283.0,
+    526.0
+   ]
+  ],
+  [
+   [
+    392.0,
+    242.0
+   ],
+   [
+    399.0,
+    190.0
+   ],
+   [
+    400.0,
+    188.0
+   ],
+   [
+    501.0,
+    118.0
+   ],
+   [
+    507.0,
+    118.0
+   ],
+   [
+    731.0,
+    302.0
+   ],
+   [
+    749.0,
+    336.0
+   ],
+   [
+    749.0,
+    342.0
+   ],
+   [
+    743.0,
+    428.0
+   ],
+   [
+    392.0,
+    428.0
+   ]
+  ],
+  [
+   [
+    392.0,
+    430.0
+   ],
+   [
+    742.0,
+    430.0
+   ],
+   [
+    744.0,
+    556.0
+   ],
+   [
+    744.0,
+    560.0
+   ],
+   [
+    741.0,
+    562.0
+   ],
+   [
+    690.0,
+    588.0
+   ],
+   [
+    666.0,
+    600.0
+   ],
+   [
+    591.0,
+    634.0
+   ],
+   [
+    486.0,
+    636.0
+   ],
+   [
+    484.0,
+    636.0
+   ],
+   [
+    460.0,
+    624.0
+   ],
+   [
+    392.0,
+    568.0
+   ]
+  ]
+ ],
+ "lamps": [
+  {
+   "name": "deck 1 LED",
+   "tiles": [
+    2.65,
+    3.1,
+    4.725
+   ],
+   "r": 0.6,
+   "a": 0.62,
+   "c": [
+    222,
+    238,
+    255
+   ]
+  },
+  {
+   "name": "deck 2 LED",
+   "tiles": [
+    2.65,
+    1.6,
+    4.725
+   ],
+   "r": 0.6,
+   "a": 0.62,
+   "c": [
+    222,
+    238,
+    255
+   ]
+  },
+  {
+   "name": "tippler LED",
+   "tiles": [
+    2.6,
+    1.8,
+    2.89
+   ],
+   "r": 0.6,
+   "a": 0.62,
+   "c": [
+    222,
+    238,
+    255
+   ]
+  },
+  {
+   "name": "obstruction light",
+   "tiles": [
+    1.45,
+    1.58,
+    5.58
+   ],
+   "r": 0.3,
+   "a": 0.6,
+   "c": [
+    255,
+    70,
+    50
+   ]
+  },
+  {
+   "name": "leg LED",
+   "tiles": [
+    2.7558,
+    3.1158,
+    2.0
+   ],
+   "r": 0.55,
+   "a": 0.16,
+   "c": [
+    214,
+    236,
+    255
+   ]
+  },
+  {
+   "name": "engine house window",
+   "tiles": [
+    0.17,
+    2.1,
+    1.12
+   ],
+   "r": 0.75,
+   "a": 0.28,
+   "c": [
+    240,
+    240,
+    220
+   ]
+  },
+  {
+   "name": "engine house window",
+   "tiles": [
+    0.17,
+    2.7,
+    1.12
+   ],
+   "r": 0.75,
+   "a": 0.28,
+   "c": [
+    240,
+    240,
+    220
+   ]
+  },
+  {
+   "name": "engine house LED",
+   "tiles": [
+    0.22,
+    2.4,
+    1.42
+   ],
+   "r": 0.7,
+   "a": 0.6,
+   "c": [
+    222,
+    238,
+    255
+   ]
+  },
+  {
+   "name": "control room window",
+   "tiles": [
+    3.6418,
+    0.94,
+    2.5
+   ],
+   "r": 0.8,
+   "a": 0.3,
+   "c": [
+    255,
+    226,
+    170
+   ]
+  },
+  {
+   "name": "control room window",
+   "tiles": [
+    3.9418,
+    0.55,
+    2.5
+   ],
+   "r": 0.7,
+   "a": 0.26,
+   "c": [
+    255,
+    226,
+    170
+   ]
+  }
+ ],
+ "tone": {
+  "cradle": [
+   38,
+   120,
+   126
+  ]
+ },
+ "lightColour": "rgb(255,244,214)",
+ "keep_open": {
+  "cage window": {
+   "cover": 0.4324,
+   "limit": 0.45,
+   "ok": true,
+   "occluder_layers": [
+    "cage"
+   ]
+  },
+  "hopper opening": {
+   "cover": 0.1356,
+   "limit": 0.2,
+   "ok": true,
+   "occluder_layers": [
+    "ore_hopper",
+    "ore_flight"
+   ]
+  },
+  "sheaves": {
+   "cover": 0.0523,
+   "limit": 0.3,
+   "ok": true,
+   "occluder_layers": [
+    "sheave1"
+   ]
+  },
+  "sheave 2 (no zone in GEOMETRY.json; same rule as sheave 1)": {
+   "cover": 0.2867,
+   "limit": 0.3,
+   "ok": true,
+   "occluder_layers": [
+    "sheave2"
+   ]
+  }
+ },
+ "components": [
+  "LED field",
+  "LED housing",
+  "LED strip",
+  "aerial",
+  "air conditioner",
+  "backstay tie",
+  "bank beam",
+  "bank bunton",
+  "bank column",
+  "bank cross beam",
+  "bank floor",
+  "bank gate hinge post",
+  "bank gate latch",
+  "bank knee brace",
+  "bank rail",
+  "bank railing",
+  "bank railing post",
+  "bank railing toe board",
+  "bank tie to the tippler post",
+  "bank trimmer",
+  "box brace",
+  "brake spring pot",
+  "brake stand",
+  "brake stand shelf",
+  "cable entry box",
+  "cable gland",
+  "cable junction box",
+  "cable tray",
+  "cage guide rail",
+  "chute strut",
+  "cladding panel",
+  "cladding rail",
+  "collar",
+  "collar fence",
+  "collar fence mesh",
+  "collar fence post",
+  "collar fence toe board",
+  "control room brace",
+  "control room column",
+  "control room floor",
+  "control room footing",
+  "control room mullion",
+  "control room roof",
+  "control room trim",
+  "control room wall",
+  "control room window band",
+  "cooling unit",
+  "cooling unit fan",
+  "counterweight guide rail",
+  "cylinder stand",
+  "cylinder stand boss",
+  "cylinder stand footing",
+  "cylinder stand tie",
+  "deck edge beam",
+  "deck fascia",
+  "deck plate",
+  "deck slot frame",
+  "deck slot trimmer",
+  "drum bearing bolt",
+  "drum bearing cap",
+  "drum bearing pedestal",
+  "drum guard",
+  "drum guard mesh",
+  "drum guard post",
+  "drum guard toe board",
+  "dust duct",
+  "dust duct flange",
+  "dust filter",
+  "dust filter base",
+  "dust filter door",
+  "dust filter trim",
+  "dust hood",
+  "electric hoist",
+  "electrical room",
+  "electrical room door",
+  "electrical room door handle",
+  "electrical room floor",
+  "electrical room joint",
+  "electrical room louvre",
+  "electrical room step",
+  "engine foundation",
+  "engine house roof",
+  "engine house roof trim",
+  "engine house trim",
+  "engine house wall",
+  "engine house window",
+  "footing",
+  "gangway column",
+  "gangway column tie",
+  "gangway floor",
+  "gangway floor frame",
+  "gangway knee brace",
+  "gate cylinder",
+  "gate cylinder post",
+  "gate cylinder saddle",
+  "gate guide",
+  "gate guide beam",
+  "gear bearing cap",
+  "gear casing",
+  "gear casing base",
+  "gear casing bolt",
+  "gear casing breather",
+  "gear casing flange",
+  "gear casing input bearing",
+  "gear casing sight frame",
+  "guide bracket",
+  "headframe backstay",
+  "headframe leg",
+  "hoist portal",
+  "hopper band",
+  "hopper column",
+  "hopper footing",
+  "hopper guide plate",
+  "hopper rim",
+  "hopper support ring",
+  "hopper wear plate",
+  "hydraulic fitting",
+  "hydraulic manifold",
+  "hydraulic manifold bracket",
+  "hydraulic pipe",
+  "hydraulic pump",
+  "hydraulic pump motor",
+  "hydraulic tank",
+  "insulator",
+  "keps actuator",
+  "keps housing",
+  "keps housing seat",
+  "lamp arm",
+  "lamp post",
+  "leg foundation",
+  "loading spoon",
+  "loading spoon back plate",
+  "loading spoon bearer",
+  "loading spoon hanger",
+  "motor base",
+  "motor cooling fin",
+  "motor housing",
+  "motor housing vent",
+  "motor terminal box",
+  "obstruction light glass",
+  "ore hopper",
+  "pit lining",
+  "portal beam",
+  "power conduit",
+  "power feed crossarm",
+  "power feed mast",
+  "railing",
+  "railing mesh",
+  "railing post",
+  "railing toe board",
+  "ring beam",
+  "sheave axle",
+  "sheave bearing block",
+  "sheave bearing cap",
+  "sheave girder",
+  "sheave girder foot",
+  "sheave girder post",
+  "sight glass pane",
+  "signal mast",
+  "stair baluster",
+  "stair column",
+  "stair column brace",
+  "stair footing",
+  "stair handrail",
+  "stair landing",
+  "stair landing frame",
+  "stair rail post",
+  "stair railing",
+  "stair railing mesh",
+  "stair railing post",
+  "stair railing toe board",
+  "stair string",
+  "stair tread",
+  "stair tread edge",
+  "steel strap",
+  "switch cabinet",
+  "tippler chute",
+  "tippler pivot bearing cap",
+  "tippler pivot post",
+  "tippler pivot shaft",
+  "tub ram barrel",
+  "tub ram barrel flange",
+  "tub ram beam",
+  "tub ram knee brace",
+  "tub ram post",
+  "tub ram saddle",
+  "wall cable gland",
+  "wind gauge",
+  "wind gauge arm",
+  "winding motor",
+  "winding motor fan cowl",
+  "window frame"
+ ],
+ "render": {
+  "samples": 40,
+  "seconds": 417.9,
+  "engine": "Cycles, CPU",
+  "quality": {
+   "static": 84,
+   "fronts": 84,
+   "masks": "lossless, 8 steps",
+   "ground": 60
+  }
+ }
+}

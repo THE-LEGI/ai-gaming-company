@@ -35,7 +35,8 @@ class Mine:
     """Scene + registry. Every object is recorded with: component name, target ('back' / 'front' for the fixed building,
     a sprite id for a movable part, 'sweep:<group>' for a swept volume, 'ground'), flags and the rigid body it belongs to."""
 
-    def __init__(self, design_path, samples=64, scale=1):
+    def __init__(self, design_path, samples=64, scale=1, variant=None):
+        self.variant = int(variant or os.environ.get('EF_MINE_LOOK') or 40)       # look by machine count: 40 = this model, 1, 20, 60, 80 see mine_looks.py
         self.D = json.load(open(design_path))
         self.PL = self.D['plots']['mine']
         self.samples, self.scale = samples, scale

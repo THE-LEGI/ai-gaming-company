@@ -64,7 +64,7 @@
   saved=how;if(how==='saved')savedAt=new Date();status()
  }
  let game=0       // counts the games shown here: a loaded or new one is not an upgrade of the one before
- function take(state,e){game++;settle();m.replace(state);known=[...s.company.achievements];awards=[];unread=[];stage=s.company.stage;played=e.played;qty=e.qty;lastTick=Date.now();if(built)make(mode)}
+ function take(state,e){game++;told=null;settle();m.replace(state);known=[...s.company.achievements];awards=[];unread=[];stage=s.company.stage;played=e.played;qty=e.qty;lastTick=Date.now();if(built)make(mode)}
  // a second window of the page is further: go on with its game instead of overwriting it
  function adopt(){
   const got=store.adopt();if(!got)return
@@ -82,7 +82,19 @@
    yes:['Neu anfangen',()=>{store.startNew();blocked=false;save()}],no:['Ohne Speichern']})
   make(mode);save();status()
  }
- function say(v){place();clearTimeout(timer);set($('message'),v);timer=setTimeout(()=>set($('message'),''),2600)}
+ function say(v,ms=2600,cls=''){place();clearTimeout(timer);$('message').className=cls;set($('message'),v);timer=setTimeout(()=>set($('message'),''),ms)}
+ // ---- the building progression (ALPHA 08A): stages and parts come from world/progress.js, the same lists the picture draws. It follows the
+ // number of machines of a building; speed upgrades do not change it.
+ const LOOK=EFProgress,HOUSE={mine:'mine',smelter:'furnace',depot:'depot'},AT=['am Bergwerk','am Ofen','am Lager'];let told=null
+ // The second line of a purchase message: the reached stage, or the new parts between two stages. Until the whole message fits between picture and
+ // buttons the income gets its short form (`brief`), then names are left out from the end. Buying on quickly at the same building keeps it for as long as it would have stood there.
+ function news(line,brief,i,from,to){
+  const c=LOOK.change(HOUSE[m.ids[i]],from,to),t=performance.now()
+  if(c)told={i,until:t+4500,head:c.milestone?'Ausbau: '+c.de+' – ':'Neu '+AT[i]+': ',list:(c.milestone?c.what.de:c.de).split(', '),big:c.milestone}
+  if(!told||told.i!==i||t>=told.until||!told.list.length)return say(line)
+  const {head,list,big}=told,text=n=>line+'\n'+(n?head:head.replace(' – ',''))+list.slice(0,n).join(', ')+(n===list.length||!n?'':big?' …':' und noch '+(list.length-n)+(list.length-n===1?' Teil':' Teile')),high=()=>{const a=$('message').getBoundingClientRect?.(),b=$('goal').getBoundingClientRect?.();return a&&b&&a.top<b.top-16}
+  let n=list.length>4?4:list.length;const show=()=>say(text(n),told.until-t,'news');show();if(high()){line=brief;show()}while(n>(big?0:1)&&high()){n--;show()}
+ }
  // ---- contracts
  // After a contract changes, other buttons stand where the finger just was: a double tap must not press those too.
  let settled=-1e9
@@ -189,14 +201,14 @@
    mine.forEach((a,i)=>{const now=g.measure(s,a.measure),done=has(a);rowsOf[group][i](m.AWARD[a.id],done?'✓ erreicht':'offen · '+big(now)+' / '+big(a.goal),done?1:Math.min(1,now/a.goal),ASK[a.measure](big(a.goal)),done)})
   }
  }
- // Announces what is new. Nothing of it comes while a dialog is open, and a loaded game starts with everything it already has.
+ // Announces what is new. Nothing of it comes while a dialog is open, an achievement waits while the message about a conversion stands there, and a loaded game starts with everything it already has.
  function feedback(){
   if(!loaded)return
-  const c=s.company,got=newAwards(),t=performance.now(),risen=c.stage>stage
+  const c=s.company,got=newAwards(),t=performance.now(),after=told?told.until:0,risen=c.stage>stage
   if(!shown){
    if(t>=awardsUntil)awards=[]
-   if(got.length){awards.push(...got);known=[...c.achievements];awardsUntil=t+5000}
-   set($('award'),!awards.length?'':(awards.length===1?'Erfolg: ':awards.length+' Erfolge: ')+awards.slice(0,3).map(id=>m.AWARD[id]).join(', ')+(awards.length>3?' und '+(awards.length-3)+' weitere':''))
+   if(got.length){awards.push(...got);known=[...c.achievements];awardsUntil=Math.max(t,after)+5000}
+   set($('award'),!awards.length||t<after?'':(awards.length===1?'Erfolg: ':awards.length+' Erfolge: ')+awards.slice(0,3).map(id=>m.AWARD[id]).join(', ')+(awards.length>3?' und '+(awards.length-3)+' weitere':''))
    const open=c.seen<c.stage
    if(open){if($('notice').hidden)noticeAt=t;set($('noticeTitle'),'Neue Firmenstufe: '+m.STAGE[c.stage])}
    $('notice').hidden=!open
@@ -253,8 +265,8 @@
   set($('themeText'),'Jetzt: '+(night?'Nacht':'Tag'))
  }
  for(const k of ['auto','day','night'])$('theme-'+k).onclick=()=>{light=k;try{window.localStorage.setItem(LIGHT,k)}catch(e){}paint();send()}
- // ---- development only: two framings of the factory to compare. Kept beside the theme, never in the save.
- const FRAME='ef-alpha-frame';let framing='B'       // B for new players (provisional, ALPHA 08A); a choice made before stays
+ // ---- two framings of the factory: B, the standard, shows more country, A shows the buildings larger. Kept beside the theme, never in the save.
+ const FRAME='ef-alpha-frame';let framing='B'       // a choice made before stays
  try{const v=window.localStorage.getItem(FRAME);if(['A','B'].includes(v))framing=v}catch(e){}
  const frames=()=>{for(const k of ['A','B'])$('frame-'+k).setAttribute('aria-pressed',String(k===framing))}
  for(const k of ['A','B'])$('frame-'+k).onclick=()=>{framing=k;try{window.localStorage.setItem(FRAME,k)}catch(e){}frames();send()}
@@ -266,10 +278,11 @@
  function press(row,view){
   if(!loaded)return
   const {id,i}=row,q=row.quote;row.held=false
-  tick();const before=m.steady(),n=q&&q.mode===view?m.commit(q):0
+  tick();const before=m.steady(),had=s.machines[id]?.count,n=q&&q.mode===view?m.commit(q):0
   if(n){
    const what=view==='research'?m.tech[i]+(id==='R00'?' · Aufträge geöffnet':''):view==='buy'?'+'+n+' '+short[i]:short[i]+' Tempo ×'+amount(2**s.machines[id].level)
-   say(what+' · '+(m.steady()===before?'Geld/s gleich':fmt(before)+' → '+fmt(m.steady())+' Geld/s dauerhaft'))
+   const line=what+' · '+(m.steady()===before?'Geld/s gleich':fmt(before)+' → '+fmt(m.steady())+' Geld/s dauerhaft')
+   if(view==='buy'){const [flow,unit]=change(before,m.steady());news(line,what+' · '+(m.steady()===before?'Geld/s gleich':flow+' '+unit+'Geld/s'),i,had,had+n)}else say(line)
    flash(row.el,700);save()
   }
   else if(view==='research'&&g.researchStatus(s,id)==='locked')say('Voraussetzung fehlt. '+row.line.textContent)
@@ -285,8 +298,24 @@
   b.onpointerdown=()=>{row.held=true};b.onpointercancel=b.onpointerleave=()=>{row.held=false}
   return row
  }
- const cards=m.ids.map((id,i)=>entry($('cards'),'unit',alphaIcons[id]+'<span class="brake" hidden>Engpass</span><b></b><span class="own"></span><span class="flow"></span><span class="what"></span><span class="gain"></span><button><span class="n"></span><span class="cost"></span></button>',
-  [['brake','.brake'],['title','b'],['own','.own'],['flow','.flow'],['what','.what'],['gain','.gain'],['b','button'],['n','.n'],['cost','.cost']],{id,i},()=>shop))
+ const cards=m.ids.map((id,i)=>entry($('cards'),'unit','<span class="head" aria-hidden="true"><i class="icon"></i><span class="stage"><small class="step"></small><span class="pips"></span><small class="soon"></small></span></span><span class="brake" hidden>Engpass</span><b></b><span class="own"></span><span class="flow"></span><span class="what"></span><span class="gain"></span><button><span class="n"></span><span class="cost"></span></button>',
+  [['icon','.icon'],['step','.step'],['pips','.pips'],['soon','.soon'],['brake','.brake'],['title','b'],['own','.own'],['flow','.flow'],['what','.what'],['gain','.gain'],['b','button'],['n','.n'],['cost','.cost']],{id,i},()=>shop))
+ // The upper part of a card explains the stage of the building; what stands there in short form is its label in full.
+ for(const row of cards){const b=row.look=document.createElement('button');b.className='look';b.onclick=()=>{if(loaded)explain(row)};row.el.append(b)}
+ const later=x=>'ab '+fmt(x.count)+' Maschinen: '+x.de
+ function explain(row){
+  const id=HOUSE[row.id],n=s.machines[row.id].count,k=LOOK.stage(n),x=LOOK.next(id,n),now=LOOK.STAGES[id][k],goal=LOOK.MILESTONES[k+1]
+  dialog(m.names[row.i]+' · Ausbau\u00a0'+(k+1)+'\u00a0von\u00a05',['Jetzt: '+now.de+'\n'+now.what.de+'.',!x?'Dieses Gebäude ist vollständig ausgebaut.':(x.milestone?'Nächste Stufe ':'Als Nächstes neu ')+later(x)+'.'+(x.milestone?'':goal?'\nNächste Stufe '+later({count:goal,de:LOOK.STAGES[id][k+1].de})+'.':''),
+   'Der Ausbau kommt von selbst mit der Zahl der Maschinen. Am Einkommen ändert er nichts.'].join('\n\n'),{yes:['Weiter']})
+ }
+ // written only when the count has changed: the cards are refreshed four times a second
+ function renderLook(row,count){
+  if(row.shown===count)return;row.shown=count
+  const id=HOUSE[row.id],k=LOOK.stage(count),x=LOOK.next(id,count)
+  if(row.k!==k){row.k=k;row.icon.innerHTML=alphaIcons[row.id][k];row.pips.innerHTML='<i class="on"></i>'.repeat(k+1)+'<i></i>'.repeat(4-k);set(row.step,'Ausbau '+(k+1)+'/5')}
+  set(row.soon,x?'neu ab '+fmt(x.count):'ausgebaut')
+  row.look.setAttribute('aria-label',m.names[row.i]+' · Ausbau '+(k+1)+' von 5: '+LOOK.STAGES[id][k].de+(x?' · neu '+later(x):' · vollständig ausgebaut')+' · erklären')
+ }
  const techs=g.RESEARCH_IDS.map((id,i)=>entry($('techs'),'row','<div><b></b><div class="sub"></div><div class="note"></div></div><button></button>',[['title','b'],['sub','.sub'],['line','.note'],['b','button']],{id,i},()=>'research'))
  const rows=[...cards,...techs]
  // two amounts in one unit, small enough for the column, each with two or three true digits and never alike when they differ
@@ -301,6 +330,7 @@
  const spoken=n=>n>=1e15?'über 1.000\u00a0Bio.':price(n)       // in a sentence never as 1.15e+15
  function renderCard(row,base,slow){
   const {id,i,b}=row,q=qty==='max'&&!m.plan(shop,id,'max').n?1:qty,p=m.plan(shop,id,q),count=s.machines[id].count,buy=shop==='buy'
+  renderLook(row,count);row.soon.style.visibility=buy?'':'hidden'       // beside a speed it would read as a speed to reach
   row.quote=m.quote(shop,id,qty)
   const [flow,unit]=change(g.rate(s,id),p.rate),plus=Math.max(0,p.after-base),better=gain(plus),n=row.quote.n
   set(row.title,m.names[i]==='Verkaufslager'?'Lager':m.names[i]);set(row.own,buy?fmt(count)+(count===1?' Maschine':' Maschinen'):'Tempo ×'+amount(2**s.machines[id].level))

@@ -1,4 +1,4 @@
-// Contracts in a real browser (Chromium, touch): an Alpha 03 game goes on in Alpha 07.  node contracts.browser.cjs [page] [screenshot folder]
+// Contracts in a real browser (Chromium, touch): an Alpha 03 game goes on in Alpha 08.  node contracts.browser.cjs [page] [screenshot folder]
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),page=require('./page.cjs')
 const file=path.resolve(process.argv[2]||__dirname+'/EF-Alpha08.html'),shots=process.argv[3],now=fs.readFileSync(file,'utf8'),before=fs.readFileSync(__dirname+'/../alpha03/EF-Alpha03.html','utf8')
 const URL_='https://alpha.test/'

@@ -9,12 +9,13 @@ function open(file,opt={}){
  const ctx=vm.createContext({document:doc,addEventListener:(k,f)=>events[k]=f,performance:{now:()=>time+ahead},Date:class extends Date{constructor(...a){super(...(a.length?a:[time]))}static now(){return time}},
   setInterval:(f,ms)=>loops.push({f,ms}),setTimeout:()=>1,clearTimeout:()=>{},...opt.globals})
  ctx.self=ctx;ctx.window=ctx
- for(const s of scripts(html))vm.runInContext(s,ctx)
+ // opt.parts: other lists of parts than the real ones ({furnace:[...]}), put in place before the interface reads them
+ for(const s of scripts(html)){if(opt.parts&&ctx.EFProgress)Object.assign(ctx.EFProgress.PARTS,opt.parts);vm.runInContext(s,ctx)}
  return {ctx,get,events,html,scripts,sent:()=>sent,doc,
   text:id=>get(id).textContent,press:id=>get(id).onclick(),       // at this very moment, as the second tap of a double tap
   click:id=>{if(id.startsWith('dlg'))ahead+=700;get(id).onclick()},       // a dialog is read before it is answered
   row:i=>get('rows').children[i],       // the list of the pages before ALPHA 06
-  card:i=>get('cards').children[i].q,tech:i=>get('techs').children[i].q,       // the parts of a machine column or a research entry, by selector
+  card:i=>get('cards').children[i].q,look:i=>get('cards').children[i].children[0],tech:i=>get('techs').children[i].q,       // the parts of a machine column or a research entry, by selector
   clock:t=>{time=t},now:()=>time,
   loop:()=>{for(const l of loops)if(l.ms<1000)l.f()},autosave:()=>{for(const l of loops)if(l.ms>=1000)l.f()},
   hide:h=>{doc.hidden=h;events.visibilitychange&&events.visibilitychange()}}

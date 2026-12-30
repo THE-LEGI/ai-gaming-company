@@ -7,7 +7,7 @@ module.exports=p=>{
  const go=async id=>{const to=HOME[id];if(!to)return;const open=await p.evaluate(()=>['researchView','contractView','companyView','settingsView'].find(k=>!document.getElementById(k).hidden)||'factory')
   if(to==='factory'&&open!=='factory')await $('factory').tap();if(to==='settings'&&open!=='settingsView')await $('settings').tap()}
  const tap=async id=>{await go(id);await $(id).tap()}
- const row=i=>p.locator('#factoryView:not([inert]) #cards button, #techs button:visible').nth(i)
+ const row=i=>p.locator('#factoryView:not([inert]) #cards button:not(.look), #techs button:visible').nth(i)
  const own=i=>p.locator('#cards .own').nth(i),count=async i=>{if(!await $('dialog').isVisible())await go('buy');return Number((await own(i).textContent()).match(/^([\d.]+) Maschinen?$/)[1].replace(/\./g,''))}
  const status=async()=>{await tap('settings');const t=await $('status').textContent();await $('factory').tap();return t}
  // no sideways scrolling, 48 px, nothing cut off, nothing on top of each other

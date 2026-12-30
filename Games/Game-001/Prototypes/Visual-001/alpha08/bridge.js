@@ -5,6 +5,15 @@
  // the buildings begin in the look of a new game; until the page around has told the counts of the loaded one, the picture stays dark
  window.EFStartLook={mine:1,furnace:1,depot:1}
  if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
+ // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
+ // picture waits for them, and so does the answer to the page around, which shows its own text meanwhile; at most 2.5 s.
+ const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1},'*');let waiting=false
+ const made=R=>!R.shell||['mine','furnace','depot'].every(id=>{const L=R.shell.look(id),a=L&&R.shell.of(id);return !a||!a.ready||a.ready(L)})
+ function light(E){
+  const show=()=>{document.getElementById('cv').classList.remove('dim');if(waiting){waiting=false;tell(E)}}
+  if(made(E.R))return show()
+  waiting=true;const until=performance.now()+2500,look=()=>raf(made(E.R)||performance.now()>until?()=>raf(show):look);look()       // one more picture, so that the finished look is really painted
+ }
  // another section covers the picture: its frames wait and go on where they were
  if(raf)window.requestAnimationFrame=f=>paused?(held.push(f),0):raf(f)
  function daylight(E,want){
@@ -32,14 +41,16 @@
   if(G){
    E.R.ui.growth=Object.fromEntries(['mine','smelter','depot'].map(k=>[k,{count:int(G[k]&&G[k].count),level:int(G[k]&&G[k].level)}]))
    // looks of the buildings and the pace of the works; another game (loaded, imported, started anew) stands there at once, without a conversion
-   const g=E.R.ui.growth,other=d.efGame!==game||game===undefined;if(game===undefined)document.getElementById('cv').classList.remove('dim');game=d.efGame??null
-   E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other)
+   const g=E.R.ui.growth,other=d.efGame!==game||game===undefined,first=game===undefined;game=d.efGame??null
+   // its machines were not bought just now either: the counts before are forgotten, so no "+n" rises
+   if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
+   E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(first)light(E)
   }
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)
   if(typeof d.efLarge==='boolean')wide(around(d.efLarge))
   if(typeof d.efPause==='boolean'&&d.efPause!==paused){paused=d.efPause;if(!paused){const list=held;held=[];list.forEach(f=>raf(f))}}
-  parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1},'*')
+  if(!waiting)tell(E)
  })
 })()

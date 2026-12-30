@@ -100,10 +100,9 @@ class Pack:
         return self.keep(key, a, kind=kind, state=st, body=body, **info)
 
     # ------------------------------------------------------------ the pictures
-    def build(self):
-        M, K, P, D = self.M, self.K, self.P, self.D; H, TP = D['hoist'], D['tip']; C = H['cage']; rest = self.rest
-        t0 = time.time()
-        M.set_pose(rest)
+    def fixed_layers(self):
+        """The fixed building: one static layer and one occluder layer per moving group (also used for the other looks, mine_lookpack.py)."""
+        M, rest = self.M, self.rest; M.set_pose(rest)
         S0 = self.render('static', self.static, holdout=self.ground, shadow_only=self.turning); self.keep('static', S0, kind='static')
         pre = lambda a: np.dstack([a[:, :, :3].astype(np.float32) * a[:, :, 3:4] / 255, a[:, :, 3:4].astype(np.float32)]) / 255
         # occluder layers: the fixed building in front of the swept volume of each group
@@ -115,6 +114,11 @@ class Pack:
             f = np.clip(pre(a[cut]) - (1 - cov) * pre(S0[cut]), 0, 1); al = f[:, :, 3:4]; f[:, :, :3] = np.where(al > 1e-4, f[:, :, :3] / np.maximum(al, 1e-4), 0)
             f = np.clip(f * 255 + 0.5, 0, 255).astype(np.uint8); f[f[:, :, 3] <= 8] = 0; a = np.zeros_like(a); a[cut] = f
             self.keep('front_' + g, a, kind='front', group=g, footprint_px=[[q / SC for q in p] for p in hull2(self.verts(recs).tolist())], bbox_px=[q / SC for q in b])
+
+    def build(self):
+        M, K, P, D = self.M, self.K, self.P, self.D; H, TP = D['hoist'], D['tip']; C = H['cage']; rest = self.rest
+        t0 = time.time()
+        self.fixed_layers()
         # sprites with baked light, each in the place where it is seen most
         zb = C['zBottom']
         for key in ('shoe_n', 'shoe_p', 'drum_f0', 'drum_b1', 'drum_f1', 'drum_b2', 'drum_f2', 'brake_disc', 'sheave1_far', 'sheave1_near', 'sheave2_far', 'sheave2_near', 'cage_back', 'cage_front'): self.sprite(key, key)

@@ -59,9 +59,9 @@ const only=process.env.W&&process.env.W.split('x').map(Number)
    await tap('contracts');await run(.7);await tap('cancel');await run(.7);await shot('7-rueckfrage-'+de);const box=await $('dlgYes').boundingBox();assert(box.y+box.height<=h&&box.height>=48);await tap('dlgYes');await run(3);await shot('3b-angebote-'+de)
    await load(GAMES.example());await tap('buy');await tap('qty-1');await run(4);await shot('1-fabrik-'+de)
    // a purchase: message in the line of the goal, name and ring in the picture, nothing else added there
-   await $('cards').locator('button').first().tap();await run(.6);assert.match(await text('message'),/^\+1 Bergwerk/);const m=await $('message').boundingBox(),k=await $('choose').boundingBox();assert(m.y+m.height<=k.y,'message over the choice');assert.deepEqual(await world('()=>E.R.growth.state().drawn'),[0,0,0]);await shot('1b-kauf-'+de)
+   await $('cards').locator('button:not(.look)').first().tap();await run(.6);assert.match(await text('message'),/^\+1 Bergwerk/);const m=await $('message').boundingBox(),k=await $('choose').boundingBox();assert(m.y+m.height<=k.y,'message over the choice');assert.deepEqual(await world('()=>E.R.growth.state().drawn'),[0,0,0]);await shot('1b-kauf-'+de)
    // a new stage
-   {const s=game(60000,[9,10,10],3,2);G.updateCompany(s);s.money=1e5;await load(s);await tap('buy');await $('cards').locator('button').first().tap();await run(1);assert(await $('notice').isVisible());await layout('notice');await shot('8-neue-stufe-'+de);await $('noticeOk').tap();await run(4)}
+   {const s=game(60000,[9,10,10],3,2);G.updateCompany(s);s.money=1e5;await load(s);await tap('buy');await $('cards').locator('button:not(.look)').first().tap();await run(1);assert(await $('notice').isVisible());await layout('notice');await shot('8-neue-stufe-'+de);await $('noticeOk').tap();await run(4)}
    // full screen: the picture takes the whole window, the camera and its keys work, everything comes back
    await tap('large');await run(1.5);{const r=await $('world').boundingBox();assert.deepEqual([r.x,r.y,r.width,r.height],[0,0,w,h]);assert.deepEqual(await world('()=>[...D.querySelectorAll("#zoom button")].filter(e=>e.offsetParent).map(e=>[e.offsetWidth,e.offsetHeight,e.id]).slice(0,1)'),[[48,48,'zPlus']]);const x=await $('large').boundingBox();assert(x.y<80&&x.width>=48,'close button on top')}
    await shot('9-vollbild-'+de);const z=()=>world('()=>E.cam.z');await p.frameLocator('#world').locator('#zPlus').tap();await run(1);assert(await z()>1);await p.frameLocator('#world').locator('#zHome').tap();await run(1);assert.equal(await z(),1);await tap('large');await run(1);assert.deepEqual(await frame(),still,'back in place')
@@ -94,8 +94,8 @@ const only=process.env.W&&process.env.W.split('x').map(Number)
   await p.setViewportSize({width:w,height:h});await run(1.5)
   // --- low windows and a phone held sideways: the page scrolls and every price can be pressed
   if(h===640)for(const [a,z] of [[360,560],[360,510],[640,360],[740,360]]){await p.setViewportSize({width:a,height:z});await p.waitForTimeout(150);for(const g of ['example','contract']){await load(GAMES[g]());await p.evaluate(()=>scrollTo(0,1e4));await run(.3)
-   assert.deepEqual(await p.$$eval('.unit button',l=>l.map(e=>{const r=e.getBoundingClientRect();let n=0;for(let y=r.top+1;y<r.bottom;y++)if(e.contains(document.elementFromPoint(r.left+r.width/2,y)))n++;return n>=47})),[true,true,true],a+'x'+z+' '+g)
-   await $('cards').locator('button').first().tap();await run(.3);const m=await $('message').boundingBox(),k=await $('cards').boundingBox();assert(m.y+m.height<=k.y+2,'message over the machines '+a+'x'+z)
+   assert.deepEqual(await p.$$eval('.unit button:not(.look)',l=>l.map(e=>{const r=e.getBoundingClientRect();let n=0;for(let y=r.top+1;y<r.bottom;y++)if(e.contains(document.elementFromPoint(r.left+r.width/2,y)))n++;return n>=47})),[true,true,true],a+'x'+z+' '+g)
+   await $('cards').locator('button:not(.look)').first().tap();await run(.3);const m=await $('message').boundingBox(),k=await $('cards').boundingBox();assert(m.y+m.height<=k.y+2,'message over the machines '+a+'x'+z)
    if(g==='contract'&&a===740)await shot('10-quer');await p.evaluate(()=>scrollTo(0,0))}}
   // --- calm motion: nothing slides or fades
   if(h===740)assert.deepEqual(await p.evaluate(()=>['html','.unit button'].map(q=>getComputedStyle(document.querySelector(q)).transitionProperty)),['none','none'])

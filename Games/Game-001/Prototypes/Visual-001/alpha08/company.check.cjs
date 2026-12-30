@@ -76,7 +76,7 @@ const needs=p=>p.get('needs').children.map(e=>e.nodes.map(n=>n.textContent===''?
 
 { // ---- achievement message: once, grouped, not after reload or import
  const s=at(1e8-100,40,0,0);s.machines.mine.count=19;G.updateCompany(s);s.company.seen=s.company.stage;s.money=1e9;const d=put(s),p=start(d);assert.equal(p.text('award'),'');p.card(0).button.onclick()
- later(p,3000);const list=saved(d).company.achievements;p.autosave();const now=saved(d).company.achievements;assert.ok(now.includes('F2')&&now.includes('P1'),now.join());assert.match(p.text('award'),/Maschinenpark/);assert.match(p.text('award'),/Großverdiener/);assert.match(p.text('award'),/^2 Erfolge/)
+ later(p,3000);const list=saved(d).company.achievements;p.autosave();const now=saved(d).company.achievements;assert.ok(now.includes('F2')&&now.includes('P1'),now.join());later(p,2000) /* ALPHA 08A: the 20th mine is a conversion, its message stands alone for 4.5 s; the achievement follows */;assert.match(p.text('award'),/Maschinenpark/);assert.match(p.text('award'),/Großverdiener/);assert.match(p.text('award'),/^2 Erfolge/)
  const again=start(d,p.now());later(again,1000);assert.equal(again.text('award'),'','repeated after a reload')
  // one purchase that brings two
  const u=at(0,1,0,0);u.machines.mine.count=2000;u.machines.smelter.count=999;u.machines.depot.count=1000;u.company.achievements=['P1'];u.money=1e300;const t=start(put(u));later(t,250);t.card(1).button.onclick();assert.match(t.text('award'),/Volle Kraft/)

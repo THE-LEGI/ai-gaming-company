@@ -67,9 +67,18 @@ P.card(0).button.onclick();assert.equal(get('cash').textContent,'180 Geld');asse
 get('qty-max').onclick();P.card(0).button.onclick();assert(sent.efGrowth.mine.count>2);assert.doesNotMatch(get('message').textContent,/Anbau/)
 get('research').onclick();assert.equal(get('techs').children.length,10);assert.equal(get('factoryView').inert,true);assert.equal(P.sent().efPause,true)
 // the bridge in the picture lets only small whole numbers through and only from the page around it
-{const bridge=scripts(nested).find(t=>t.includes('efGrowth'));let hear;const parent={postMessage(){}},E={S:{opt:{}},ui:{},R:{ui:{}}}
- vm.runInNewContext(bridge,{addEventListener:(k,f)=>hear=f,window:{EFWorldPage:E,requestAnimationFrame(){}},document:{},parent,Number,Object})
+{const bridge=scripts(nested).find(t=>t.includes('efGrowth'));let hear;const parent={postMessage(){}},cv={classList:{remove(){this.dim=false}}},E={S:{opt:{}},ui:{},R:{ui:{}},setProgress:(...a)=>told.push(a)},told=[]
+ vm.runInNewContext(bridge,{addEventListener:(k,f)=>hear=f,window:{EFWorldPage:E,requestAnimationFrame(){}},document:{getElementById:()=>cv},parent,Number,Object})
  hear({source:{},data:{efSpeed:2,efGrowth:{mine:{count:9,level:0}}}});assert.equal(E.R.ui.growth,undefined)
  hear({source:parent,data:{efSpeed:7,efGrowth:{}}});assert.equal(E.R.ui.growth,undefined)
- hear({source:parent,data:{efSpeed:2,efGrowth:{mine:{count:'<b>',level:-1},smelter:{count:3,level:1}}}});assert.deepEqual(JSON.parse(JSON.stringify(E.R.ui.growth)),{mine:{count:0,level:0},smelter:{count:3,level:1},depot:{count:0,level:0}});assert.equal(E.S.opt.speed,2)}
+ hear({source:parent,data:{efSpeed:2,efGrowth:{mine:{count:'<b>',level:-1},smelter:{count:3,level:1}}}});assert.deepEqual(JSON.parse(JSON.stringify(E.R.ui.growth)),{mine:{count:0,level:0},smelter:{count:3,level:1},depot:{count:0,level:0}});assert.equal(E.S.opt.speed,2)
+ // the looks: the first counts and those of another game stand there at once, a purchase in the same game is a conversion
+ for(const [mine,game] of [[3,0],[20,0],[20,1],[41,1]])hear({source:parent,data:{efSpeed:0,efGame:game,efGrowth:{mine:{count:mine,level:0},smelter:{count:2,level:4},depot:{count:1,level:0}}}});assert.equal(cv.classList.dim,false)
+ assert.deepEqual(JSON.parse(JSON.stringify(told)),[[{mine:0,furnace:3,depot:0},true],[{mine:3,furnace:2,depot:1},true],[{mine:20,furnace:2,depot:1},false],[{mine:20,furnace:2,depot:1},true],[{mine:41,furnace:2,depot:1},false]])}
+// a loaded game: dark and silent until the pictures of its looks are made ready, at most 2.5 s; its machines do not rise as "+n" as if they had just been bought
+for(const late of [false,true]){const bridge=scripts(nested).find(t=>t.includes('efGrowth'));let hear,made=false,time=0,frames=[];const posts=[],cleared=[],parent={postMessage:d=>posts.push(d)},cv={dim:true,classList:{remove(){cv.dim=false}}},step=ms=>{time+=ms;const l=frames;frames=[];l.forEach(f=>f(time))}
+ const E={S:{opt:{}},ui:{},R:{ui:{},shell:{look:id=>({id}),of:id=>id==='mine'?{ready:L=>L.id==='mine'&&made}:null},growth:{place(){cleared.push(E.R.ui.growth)}}},setProgress(){}},send=(n,game)=>hear({source:parent,data:{efSpeed:0,efGame:game,efGrowth:{mine:{count:n,level:0},smelter:{count:n,level:0},depot:{count:n,level:0}}}})
+ vm.runInNewContext(bridge,{addEventListener:(k,f)=>hear=f,performance:{now:()=>time},window:{EFWorldPage:E,requestAnimationFrame:f=>{frames.push(f);return 1}},document:{getElementById:()=>cv},parent,Number,Object})
+ send(85,0);for(let i=0;i<10;i++){step(50);send(85,0)}assert.deepEqual([cv.dim,posts.length],[true,0],'the wrong look would be seen');if(late){for(let i=0;i<50;i++)step(50)}else{made=true;for(let i=0;i<3;i++)step(50)}
+ assert.equal(cv.dim,false);assert.equal(posts.length,1);assert.equal(posts[0].efReady,1);assert.deepEqual(cleared,[null]);send(86,0);assert.deepEqual([posts.length,cleared.length],[2,1],'a purchase does rise');send(200,1);assert.deepEqual(cleared,[null,null]);assert.equal(E.R.ui.growth.mine.count,200)}
 console.log('PASS 7 — packed scripts, UI actions with DOM stand-in, quantity buttons, bridge, return. No browser rendering tested.')

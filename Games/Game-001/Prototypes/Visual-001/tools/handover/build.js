@@ -196,12 +196,18 @@ function manifest(geo) {
 
 // The runtime pack of the rebuilt level-40 mine (handover/3d/mine_s3/runtime) goes into the world page itself: the five pictures as data
 // URLs and the manifest without the fields the renderer does not read (texts, statistics, outlines of the swept volumes).
-function minePack() { const dir = path.join(OUT, '3d', 'mine_s3', 'runtime'), man = JSON.parse(fs.readFileSync(path.join(dir, 'mine_s3_runtime.json'), 'utf8')), files = {};
+// ALPHA 08A: with looks (only the page of --world) also the fixed building of the other looks, handover/3d/mine_s3/looks/<machines>/, by stage index.
+function minePack(looks) { const dir = path.join(OUT, '3d', 'mine_s3', 'runtime'), man = JSON.parse(fs.readFileSync(path.join(dir, 'mine_s3_runtime.json'), 'utf8')), files = {};
   for (const k of Object.keys(man.files)) files[k] = 'data:image/webp;base64,' + fs.readFileSync(path.join(dir, man.files[k].file)).toString('base64');
   for (const k of ['units', 'projection', 'state', 'kinematics', 'sizes_bytes', 'render', 'keep_open', 'hose_note', 'frame_step_deg', 'look']) delete man[k];
   const strip = o => { if (Array.isArray(o)) { o.forEach(strip); return; } if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (['footprint_px', 'bbox_px', 'note', 'what', 'size_px', 'insitu_pixels', 'centre_px', 'axle', 'thickness_note', 'end_note', 'anchor_tiles', 'channels', 'bytes'].includes(k) || (k === 'px' && o.tiles) || (k === 'rot' && typeof o[k] === 'string')) delete o[k]; else strip(o[k]); } }; strip(man);
   const round = o => { if (Array.isArray(o)) return o.map(round); if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = round(o[k]); return r; } return typeof o === 'number' ? +o.toFixed(5) : o; };
-  return 'window.EFMinePackSrc = ' + JSON.stringify({ man: round(man), files }) + ';'; }
+  const base = 'window.EFMinePackSrc = ' + JSON.stringify({ man: round(man), files }) + ';'; if (!looks) return base;
+  const out = {}, at = path.join(OUT, '3d', 'mine_s3', 'looks'), place = e => ({ rect: e.rect, offset_px: e.offset_px });
+  for (const n of [1, 20, 60, 80]) { const f = path.join(at, String(n), 'look.json'); if (!fs.existsSync(f)) continue; const m = JSON.parse(fs.readFileSync(f, 'utf8')), pics = {}, fronts = {}, sizes = {};
+    for (const k of Object.keys(m.files)) { pics[k] = 'data:image/webp;base64,' + fs.readFileSync(path.join(at, String(n), m.files[k].file)).toString('base64'); sizes[k] = { size: m.files[k].size, scale: m.files[k].scale, offset_px: m.files[k].offset_px }; } for (const k of Object.keys(m.fronts)) fronts[k] = place(m.fronts[k]);
+    out[m.stage] = { man: round({ files: sizes, fronts, open: m.open && place(m.open), hulls: m.hulls, tone: m.tone, lightColour: m.lightColour, lamps: m.lamps }), files: pics }; }
+  return base + '\nif (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open(' + JSON.stringify(out) + ');'; }
 // TASK-003a registry hook: the test-only object overlay (world/overlay.js) and the compact table of the object registry (deflated, base64).
 // The table is generated here from registry/ so the page can never carry a stale copy.
 function overlayPack() { const reg = require('../registry/build.js').run(path.join(__dirname, '..', '..', 'registry')); if (reg.B.errors.length) console.warn('object registry: ' + reg.B.errors.length + ' validation errors (node tools/registry/build.js --check)');
@@ -212,7 +218,7 @@ function overlayPack() { const reg = require('../registry/build.js').run(path.jo
 function worldPage(file) { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'), world = f => fs.readFileSync(path.join(__dirname, 'world', f), 'utf8'), art = fs.readdirSync(path.join(__dirname, 'world', 'landart')).filter(f => f.endsWith('.js')).sort().map(f => world('landart/' + f)).join('\n');
   // ALPHA 08A: the looks of the buildings by machine count (rules, lists of parts, pictures); they wake up with ui.look
   const looks = [world('progress.js')].concat(fs.readdirSync(path.join(__dirname, 'world', 'shell')).filter(f => f.endsWith('.js')).sort((a, b) => /parts/.test(b) - /parts/.test(a) || (a < b ? -1 : 1)).map(f => world('shell/' + f)), world('shell.js')).join('\n');
-  const fill = { DESIGN: mech('design.js') + '\n' + mech('loadbay.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('land.js') + '\n' + world('site.js'), PEOPLE: world('people.js'), CAMERA: world('camera.js'), RENDER: world('render.js') + '\n' + art + '\n' + world('landview.js') + '\n' + world('bay.js') + '\n' + world('mine3d.js'), SCENE: world('growth.js') + '\n' + looks + '\n' + world('scene.js'), AUDIO: world('audio.js'), MINEPACK: minePack(), OVERLAY: overlayPack() };
+  const fill = { DESIGN: mech('design.js') + '\n' + mech('loadbay.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('land.js') + '\n' + world('site.js'), PEOPLE: world('people.js'), CAMERA: world('camera.js'), RENDER: world('render.js') + '\n' + art + '\n' + world('landview.js') + '\n' + world('bay.js') + '\n' + world('mine3d.js'), SCENE: world('growth.js') + '\n' + looks + '\n' + world('scene.js'), AUDIO: world('audio.js'), MINEPACK: minePack(true), OVERLAY: overlayPack() };
   fs.writeFileSync(file, world('page.src.html').replace(/\/\*([A-Z]+)\*\//g, (m, k) => fill[k] === undefined ? m : fill[k])); }
 
 async function main() {

@@ -92,7 +92,7 @@ const URL_='https://alpha.test/',PRODUCTION={'endless-factory-save-5':'productio
    if(temporary){assert.match(await f.locator('#warn').textContent(),/nur vorübergehend/);assert.match(await f.locator('#saveStatus').textContent(),/Nicht gespeichert/)
     if(shots&&w===360)await q.waitForTimeout(4000);if(shots&&w===360)await q.screenshot({path:shots+'/5-nicht-speicherbar.png'})}
    else assert.equal(await f.locator('#warn').textContent(),'')
-   await q.waitForTimeout(6500);await f.locator('#cards button').nth(0).tap();assert.equal(await f.locator('#cards .own').nth(0).textContent(),'2 Maschinen','playable')
+   await q.waitForTimeout(6500);await f.locator('#cards button:not(.look)').nth(0).tap();assert.equal(await f.locator('#cards .own').nth(0).textContent(),'2 Maschinen','playable')
    await q.reload();await f.locator('#saveStatus').filter({hasNotText:'Wird geladen'}).waitFor({state:'attached',timeout:120000})
    assert.equal(await f.locator('#cards .own').nth(0).textContent(),temporary?'1 Maschine':'2 Maschinen');assert.deepEqual(e2,[]);await c2.close()
   }

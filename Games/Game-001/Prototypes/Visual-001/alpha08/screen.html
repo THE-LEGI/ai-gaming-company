@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Endless Factory · Die erste Schicht</title>
-<meta name="claude:search" content="Spielbare Testversion von Endless Factory, einem Fabrik-Aufbauspiel zum Zusehen: Bergwerke, Schmelzofen und Lager kaufen, das Tempo erhöhen und forschen. Oben eine animierte Fabrik mit Zoom, darunter Ziele und Knöpfe. Ein Idle- oder Clicker-Spiel mit Spielstand und Produktion während der Abwesenheit.">
+<meta name="claude:search" content="Spielbare Testversion von Endless Factory, einem Fabrik-Aufbauspiel zum Zusehen: Bergwerke, Schmelzofen und Lager kaufen, das Tempo erhöhen und forschen. Oben eine animierte Fabrik mit Zoom, die mit jedem Ausbau sichtbar wächst, darunter Ziele und Knöpfe. Ein Idle- oder Clicker-Spiel mit Spielstand und Produktion während der Abwesenheit.">
 <style>
 /*CSS*/
 </style>
@@ -41,9 +41,9 @@
 </section>
 <section id="settingsView" hidden><h1>Einstellungen</h1>
 <div class="card"><h2>Licht</h2><p>Automatisch richtet sich nach dem Sonnenstand an der Fabrik.</p><div class="seg" role="group" aria-label="Licht"><button id="theme-auto">Auto</button><button id="theme-day">Tag</button><button id="theme-night">Nacht</button></div><p id="themeText"></p></div>
-<div class="card"><h2>Bildausschnitt der Fabrik</h2><p>Nur in dieser Testversion, zum Vergleichen.</p><div class="seg" role="group" aria-label="Bildausschnitt"><button id="frame-A">A · Mittel</button><button id="frame-B">B · Weiter</button></div></div>
+<div class="card"><h2>Bildausschnitt der Fabrik</h2><p>Standard zeigt mehr Land um das Werk, Näher zeigt die Gebäude größer.</p><div class="seg" role="group" aria-label="Bildausschnitt"><button id="frame-B">B · Standard</button><button id="frame-A">A · Näher</button></div></div>
 <div class="card save"><h2>Spielstand</h2><p id="saveStatus">Wird geladen …</p><div class="three"><button id="export">Code sichern</button><button id="import">Code laden</button><button id="reset">Neu anfangen</button></div></div>
-<div class="card info"><p id="status"></p><p>Spielzeit: <span id="time"></span></p><p><b>Testversion Alpha 07.</b> Der Spielstand liegt nur in diesem Browser, getrennt von deinem Android-Spiel. Ohne dich arbeitet die Fabrik höchstens 2 Stunden, mit Forschung 4, 6 oder 8.</p><details><summary>Wie wird gerechnet?</summary><p>2 Erz ergeben 1 Stahl. Die grüne Zahl „Geld/s“ oben ist dein dauerhaftes Einkommen aus der Produktion. Darunter steht „jetzt“, wenn gerade zusätzlich Vorrat verkauft oder Ware für einen Auftrag zurückgelegt wird. „+ Geld/s“ auf einer Karte ist der dauerhafte Gewinn durch den Kauf, ohne Vorrat und ohne Reservierung. „Engpass“ zeigt, welche Maschinenart gerade bremst.</p><p>Die Ansicht zeigt die Beispielanlage der Stufe 40. Vier Laststufen steuern ihr Tempo. Die Fahrzeuge zeigen exemplarische Ladungen, die Landschaft ist nur zum Ansehen. Nur die Wirtschaft aus Version 8.1 berechnet das Geld.</p></details></div>
+<div class="card info"><p id="status"></p><p>Spielzeit: <span id="time"></span></p><p><b>Testversion Alpha 08.</b> Der Spielstand liegt nur in diesem Browser, getrennt von deinem Android-Spiel. Ohne dich arbeitet die Fabrik höchstens 2 Stunden, mit Forschung 4, 6 oder 8.</p><details><summary>Wie wird gerechnet?</summary><p>2 Erz ergeben 1 Stahl. Die grüne Zahl „Geld/s“ oben ist dein dauerhaftes Einkommen aus der Produktion. Darunter steht „jetzt“, wenn gerade zusätzlich Vorrat verkauft oder Ware für einen Auftrag zurückgelegt wird. „+ Geld/s“ auf einer Karte ist der dauerhafte Gewinn durch den Kauf, ohne Vorrat und ohne Reservierung. „Engpass“ zeigt, welche Maschinenart gerade bremst.</p><p>Jedes Gebäude wird mit der Zahl seiner Maschinen ausgebaut: große Stufen ab 1, 20, 40, 60 und 80, kleinere Schritte dazwischen. Der Ausbau ist nur zum Ansehen und ändert nichts am Einkommen. Die Ansicht zeigt eine Beispielanlage. Vier Laststufen und der Ausbau aller drei Gebäude steuern, wie flott sie läuft. Die Fahrzeuge zeigen exemplarische Ladungen, die Landschaft ist nur zum Ansehen. Nur die Wirtschaft aus Version 8.1 berechnet das Geld.</p></details></div>
 </section>
 </div>
 </main>
@@ -56,6 +56,7 @@
 <script>/*SAVES*/</script>
 <script>/*MODEL*/</script>
 <script>/*STORE*/</script>
+<script>/*PROGRESS*/</script>
 <script>/*ICONS*/</script>
 <script>/*UI*/</script>
 <script>document.getElementById('world').srcdoc=/*WORLD*/;</script></html>

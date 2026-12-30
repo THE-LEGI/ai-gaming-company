@@ -25,6 +25,11 @@ t=(D/'screen.html').read_text()
 css=(D/'style.css').read_text()
 assert '</style' not in css.lower()
 t=t.replace('/*CSS*/',css)
+# ALPHA 08A: names of the stages and lists of parts (data only, no pictures) also for the page around the picture: icons, cards and messages read the same lists
+W=D/'../tools/handover/world'
+rules='\n'.join(f.read_text() for f in [W/'progress.js',*sorted((W/'shell').glob('*.parts.js'))])
+assert rules.count('P.define(')==3 and 'getContext' not in rules and '</script' not in rules.lower()
+t=t.replace('/*PROGRESS*/',rules)
 for k,f in [('CORE',D/'../../../Development/web/game-core.js'),('SAVES',D/'../../../Development/web/saves.js'),('MODEL',D/'model.js'),('STORE',D/'store.js'),('ICONS',D/'icons.js'),('UI',D/'ui.js')]:
     js=f.read_text()
     assert '</script' not in js.lower()
