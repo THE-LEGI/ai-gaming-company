@@ -1,0 +1,19 @@
+// DOM stand-in: runs the scripts of a packed page in a Node sandbox. No layout, no browser rendering.
+const fs=require('node:fs'),vm=require('node:vm')
+const scripts=t=>Array.from(t.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi),x=>x[1])
+class El{constructor(){this.children=[];this.textContent='';this.value=''}setAttribute(k,v){this[k]=v}append(el){this.children.push(el)}replaceChildren(){this.children=[]}querySelectorAll(){return this.nodes=Array.from({length:4},()=>new El())}}
+function open(file,opt={}){
+ const html=fs.readFileSync(file,'utf8'),els={},get=k=>els[k]??=new El(),events={},loops=[];let time=opt.time||0,sent=null
+ const doc={hidden:false,getElementById:get,createElement:()=>new El(),addEventListener:(k,f)=>events[k]=f}
+ get('world').contentWindow={postMessage:d=>{sent=d}}
+ const ctx=vm.createContext({document:doc,addEventListener:(k,f)=>events[k]=f,performance:{now:()=>time},Date:class extends Date{constructor(...a){super(...(a.length?a:[time]))}static now(){return time}},
+  setInterval:(f,ms)=>loops.push({f,ms}),setTimeout:()=>1,clearTimeout:()=>{},...opt.globals})
+ ctx.self=ctx;ctx.window=ctx
+ for(const s of scripts(html))vm.runInContext(s,ctx)
+ return {ctx,get,events,html,scripts,sent:()=>sent,doc,
+  text:id=>get(id).textContent,click:id=>get(id).onclick(),row:i=>get('rows').children[i],
+  clock:t=>{time=t},now:()=>time,
+  loop:()=>{for(const l of loops)if(l.ms<1000)l.f()},autosave:()=>{for(const l of loops)if(l.ms>=1000)l.f()},
+  hide:h=>{doc.hidden=h;events.visibilitychange&&events.visibilitychange()}}
+}
+module.exports={open,scripts}

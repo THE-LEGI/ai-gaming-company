@@ -1,17 +1,19 @@
 ---
-title: "ALPHA 02 — bulk purchases and a factory that visibly grows"
-id: ALPHA-02
+title: "ALPHA 03 — persistent progress and offline production"
+id: ALPHA-03
 status: READY FOR REVIEW
 approval: not yet submitted
-dependencies: ALPHA-01 (accepted; alpha01/, commit 72cb0f0)
+dependencies: ALPHA-02 (accepted; alpha02/, commit 728ea86)
 tags: [endless-factory, task, alpha]
 ---
-# ALPHA 02
+# ALPHA 03
 
-Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Alpha 03 is not started.
+Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Contracts and company screens are not started.
 
-Deliverable: `alpha02/EF-Alpha02.html`, described in `alpha02/README.md`; screenshots and test output in `alpha02/evidence/`.
+Deliverable: `alpha03/EF-Alpha03.html`, described in `alpha03/README.md`; screenshots and test output in `alpha03/evidence/`.
 
-The assignment refers to a prepared implementation and its `START_HERE.md`. Neither was in the repository or attached; the owner said to work from the repository. Alpha 02 was therefore written from the stated objectives.
+Includes the correction required for Alpha 02: a purchase books exactly the offer last shown, or nothing.
 
-Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied; still applies cleanly).
+Decided: any first technology after the laboratory completes the research step; extensions at 2, 5, 10 and 25; ×10 all or nothing. Building transformations at 20, 40, 60 and 80 are a future graphical task.
+
+Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied).
