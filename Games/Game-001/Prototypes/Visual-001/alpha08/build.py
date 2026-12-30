@@ -30,7 +30,7 @@ W=D/'../tools/handover/world'
 rules='\n'.join(f.read_text() for f in [W/'progress.js',*sorted((W/'shell').glob('*.parts.js'))])
 assert rules.count('P.define(')==3 and 'getContext' not in rules and '</script' not in rules.lower()
 t=t.replace('/*PROGRESS*/',rules)
-for k,f in [('CORE',D/'../../../Development/web/game-core.js'),('SAVES',D/'../../../Development/web/saves.js'),('MODEL',D/'model.js'),('STORE',D/'store.js'),('ICONS',D/'icons.js'),('UI',D/'ui.js')]:
+for k,f in [('CORE',D/'../../../Development/web/game-core.js'),('SAVES',D/'../../../Development/web/saves.js'),('MODEL',D/'model.js'),('STORE',D/'store.js'),('ICONS',D/'icons.js'),('TESTLAND',D/'testland.js'),('UI',D/'ui.js')]:
     js=f.read_text()
     assert '</script' not in js.lower()
     t=t.replace('/*'+k+'*/',js)

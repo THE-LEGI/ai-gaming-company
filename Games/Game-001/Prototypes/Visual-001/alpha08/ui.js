@@ -273,8 +273,10 @@
  const frames=()=>{for(const k of ['A','B'])$('frame-'+k).setAttribute('aria-pressed',String(k===framing))}
  for(const k of ['A','B'])$('frame-'+k).onclick=()=>{framing=k;try{window.localStorage.setItem(FRAME,k)}catch(e){}frames();send()}
  frames()
+ // ---- the landscape for trying out (testland.js)
+ const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(shop)}})
  // never the counts of a game that is not loaded yet
- function send(){if(loaded)$('world').contentWindow?.postMessage({efSpeed:m.speed(),efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!SHOP.includes(mode)},'*')}
+ function send(){if(loaded)$('world').contentWindow?.postMessage({...land.message(),efSpeed:m.speed(),efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!SHOP.includes(mode)},'*')}
  // ---- machines and research
  // The offer of a button is fixed when it is shown; pressing books exactly that or nothing.
  function press(row,view){
@@ -375,7 +377,7 @@
   else if(mode==='company')renderCompany()
   else {
    set($('time'),Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s')
-   set($('status'),'Dauerhaft '+fmt(base)+' Geld/s · '+(ready?'Laststufe '+(m.speed()+1)+'/4':'Anlage wird geladen …'))
+   land.render();set($('status'),'Dauerhaft '+fmt(base)+' Geld/s · '+(ready?'Laststufe '+(m.speed()+1)+'/4':'Anlage wird geladen …'))
   }
   send();feedback()
  }
@@ -423,7 +425,7 @@
   if(!d.efReady)return
   if(!ready)setTimeout(()=>{$('loading').hidden=true},180)       // the first picture seen already has the right light
   if(!ready)try{$('world').contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}catch(e){}       // the picture reports the key itself
-  ready=true
+  ready=true;land.answer(d.efLand)
   if(d.efDay>.55&&dusk||d.efDay<.45&&!dusk){dusk=!dusk;paint()}
  })
  built=true;paint();make('buy');setInterval(()=>{if(!document.hidden){tick();render()}},250)

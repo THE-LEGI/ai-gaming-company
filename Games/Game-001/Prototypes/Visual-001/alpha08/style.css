@@ -39,7 +39,7 @@ nav em{position:absolute;top:4px;right:max(2px,calc(50% - 46px));background:var(
 /* ---- buttons: raised metal. Gold = can be done now; bronze = not enough money yet; flat and dashed = locked; sunk = selected. */
 button{min-height:48px;min-width:48px;border:0;border-radius:var(--r);padding:4px 10px;background:var(--raised);color:var(--text);font:inherit;font-weight:650;font-size:14px;line-height:1.25;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;white-space:pre-line;box-shadow:var(--edge);transition:transform .16s cubic-bezier(.3,1.6,.6,1),box-shadow .12s,filter .12s}
 button:active{transform:translateY(2px) scale(.985);filter:brightness(.94);box-shadow:inset 0 2px 3px #0000004d;transition-duration:.05s}
-button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .can{background:linear-gradient(var(--hi),var(--btn) 34%,var(--btn) 78%,color-mix(in srgb,var(--btn),var(--lo) 38%));color:var(--ink);box-shadow:inset 0 1px 0 #fff6d8b3,inset 0 -2px 0 color-mix(in srgb,var(--lo),transparent 25%),0 2px 0 var(--lo),0 4px 7px #00000047}
 .can:active{box-shadow:inset 0 2px 3px #6a3f0a80,0 0 0 var(--lo)}
 .poor{background:var(--off);color:var(--offtext);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -2px 0 #00000033,0 1px 2px #00000033}
@@ -83,5 +83,8 @@ summary{min-height:48px;display:flex;align-items:center;font-size:14px;font-weig
 .large #toasts,.large #notice{left:10px;right:64px;width:auto;max-width:520px;margin:0 auto;transform:none}.large #toasts{bottom:calc(12px + env(safe-area-inset-bottom))}.large #notice{top:calc(10px + env(safe-area-inset-top))}
 #dialog{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:color-mix(in srgb,var(--bg),transparent 28%)}
 .sheet{width:min(100%,440px);max-height:100%;overflow:auto;background:var(--panel);border-radius:16px;padding:18px 16px 16px;box-shadow:inset 0 1px 0 #ffffff24,0 12px 40px #000a}.sheet h2{font-size:19px;margin-bottom:8px}.sheet p{margin:0 0 16px;white-space:pre-line;color:var(--text)}.sheet .two>:only-child,.sheet button[hidden]+button{grid-column:1/-1}
+/* the landscape for trying out */
+.seg.pairs{grid-auto-flow:row;grid-template-columns:1fr 1fr}#testland h2 small{font-size:12px;font-weight:500;color:var(--muted)}#testland h3{font-size:14px;margin:14px 0 8px}#landSeedRow{margin-top:10px}#landSeedRow label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}#landNote{color:var(--hi);margin:8px 0}#landNote:empty{margin:5px 0}
+#landSeed{min-width:0;min-height:48px;background:color-mix(in srgb,var(--bg),#000 20%);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:17px;font-weight:600}
 textarea{width:100%;margin-bottom:12px;background:color-mix(in srgb,var(--bg),#000 20%);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
 @media(prefers-reduced-motion:reduce){:root,button,summary::before{transition:none!important}button:active{transform:none}}

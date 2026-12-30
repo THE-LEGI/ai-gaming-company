@@ -4,10 +4,20 @@
  const raf=window.requestAnimationFrame?.bind(window),HOURS={day:11,night:22.2};let paused=false,held=[],look='',bright=-1,game
  // the buildings begin in the look of a new game; until the page around has told the counts of the loaded one, the picture stays dark
  window.EFStartLook={mine:1,furnace:1,depot:1}
+ // the landscape of the first picture, put in by the page around (testland.js); null: the country of Alpha 07
+ window.EFStartWorld=/*START*/null
  if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
  // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
  // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
- const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1},'*');let waiting=false
+ const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null},'*');let waiting=false
+ // Another landscape (testland.js): every order is carried out once. The answer goes out when the new country is painted, at most 2.5 s later, so that
+ // the page around can take its text away from a finished picture. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
+ let order=window.EFStartWorld?window.EFStartWorld.n:0
+ function land(E,w){
+  if(!w||typeof w!=='object'||!Number.isInteger(w.n)||w.n===order||!E.setWorld)return
+  order=w.n;E.setWorld(w.record,w.art!==false);if(paused||!raf)return tell(E)
+  waiting=true;const until=performance.now()+2500,look=()=>raf(performance.now()>until||E.R.land.settled()?()=>{waiting=false;tell(E)}:look);look()
+ }
  const made=R=>!R.shell||['mine','furnace','depot'].every(id=>{const L=R.shell.look(id),a=L&&R.shell.of(id);return !a||!a.ready||a.ready(L)})
  function light(E,first){
   const show=()=>{document.getElementById('cv').classList.remove('dim');if(waiting){waiting=false;tell(E)}}
@@ -46,6 +56,7 @@
    if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
    E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(other)light(E,first)
   }
+  land(E,d.efWorld);if(d.efQuality&&E.setQuality)E.setQuality(d.efQuality)
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)
