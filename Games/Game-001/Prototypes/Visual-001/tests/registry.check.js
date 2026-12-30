@@ -47,6 +47,9 @@ fault('object of the model moved away from its minted socket', ['unminted-instan
 fault('object added to the model without minting', ['count-mismatch', 'unminted-instance'], d => edit(path.join(d, 'measured', 'mine_s3_objects.json'), o => { o.objects.push(Object.assign({}, o.objects.find(q => q.comp === 'anchor bolt'))); }));
 fault('required field without value or reason', ['missing-field'], d => edit(sysFile(d, 'mine.s3.json'), o => { o.records.find(x => x.id === 'mine.s3.tub_end_door').function = ''; }));
 fault('anchor that gives no world point', ['bad-anchor'], d => edit(sysFile(d, 'furnace.json'), o => { o.records.find(x => x.id === 'furnace.chimney').anchor = 'D.fur.noSuchKey'; }));
+fault('object type of the wide country without a record', ['unowned-land-object'], d => edit(sysFile(d, 'land.json'), o => { o.records.find(x => x.id === 'land.village.church').runtime_key = 'site.land'; }));
+fault('record of the wide country for a lane that the plan does not have', ['stale-land-object'], d => edit(sysFile(d, 'land.json'), o => { o.records.find(x => x.id === 'land.road.farm').runtime_key += ', site.land.roads id harbour'; }));
+fault('anchors of the wide country read from a site without it', ['bad-anchor'], d => edit(path.join(d, 'registry.json'), o => { delete o.systems.find(s => s.id === 'land').site; }));
 fault('unknown status word', ['bad-status'], d => edit(sysFile(d, 'env.json'), o => { o.records[0].status = 'fine'; }));
 fs.rmSync(tmp, { recursive: true, force: true });
 

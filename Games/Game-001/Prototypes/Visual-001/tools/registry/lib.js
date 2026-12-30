@@ -45,6 +45,9 @@ function runtimeKeys(rt) {
   k.push('coupling', 'sight_glass', 'ropes.rope1', 'ropes.rope2', 'ropes.drum', 'ropes.sheaves', 'ropes.deck_slot', 'keps'); return k;
 }
 
+// a site of a certain kind; it depends only on the sources, so it is made once per stage
+const kindSites = new Map(), siteOfKind = (Site, D, key, o) => { const k = JSON.stringify([key, o]); return kindSites.get(k) || kindSites.set(k, Site.create(D, Object.assign({ biome: 'alpine', seed: 7 }, o))).get(k); };
+
 function build(reg, src, opt) {
   opt = opt || {}; const E = [], Wn = [], err = (code, msg) => E.push({ code, msg }), warn = (code, msg) => Wn.push({ code, msg });
   const all = new Map(), sysOf = new Map();
@@ -158,11 +161,15 @@ function build(reg, src, opt) {
   for (const id of Object.keys(L.retired)) if (all.has(id) || instById.has(id)) err('retired-in-use', 'retired ID ' + id + ' is in use again');
   for (const a of Object.keys(L.owner_index || {})) { const r = all.get(a); if (!r) { if (!L.retired[a]) err('alias-lost', 'owner alias ' + a + ' is gone'); } else if (r.source_key !== L.owner_index[a]) err('alias-reassigned', 'owner alias ' + a + ' named component "' + L.owner_index[a] + '" and now names "' + r.source_key + '"'); }
   // ---- anchors of the code-drawn systems: every expression must give a finite world point at every stage
+  // a system with "site" in registry.json is drawn only on a site of that kind (the wide country): its anchors are read from such a site, and every
+  // object type, lane and path of the plan of that site must be named by a record (runtime_key "objects type x", "roads id x", "paths id x")
   const anchors = []; if (!opt.noAnchors) { const H = path.join(opt.base || ROOT, 'tools', 'handover'), DS = require(path.join(H, 'mech', 'design.js')), Sim = require(path.join(H, 'mech', 'sim.js')), Site = require(path.join(H, 'world', 'site.js')), People = require(path.join(H, 'world', 'people.js'));
     const withA = recs.filter(r => r.anchor);
-    for (let k = 0; k < 5; k++) { const D = DS.design(k, k, k), S = Sim.create({ stages: [k, k, k], seed: 7 }), site = Site.create(D, { biome: 'alpine', seed: 7 }), people = People.create(site, S), top = b => [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]];
-      for (const r of withA) { let p; try { p = new Function('D', 'S', 'site', 'people', 'top', 'return (' + r.anchor + ')')(D, S, site, people, top); } catch (e) { p = null; }
-        if (!Array.isArray(p) || p.length < 2 || !p.slice(0, 3).every(v => v === undefined || Number.isFinite(v))) err('bad-anchor', r.id + ': anchor does not give a world point at stage index ' + k); else if (k === 2) anchors.push({ id: r.id, p: [r4(p[0]), r4(p[1]), r4(p[2] || 0)] }); } } }
+    for (let k = 0; k < 5; k++) { const D = DS.design(k, k, k), S = Sim.create({ stages: [k, k, k], seed: 7 }), site = Site.create(D, { biome: 'alpine', seed: 7 }), people = People.create(site, S), kinds = new Map(reg.systems.filter(s => s.site).map(s => [s.id, siteOfKind(Site, D, [opt.base || ROOT, k, s.id], s.site)])), top = b => [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]];
+      for (const r of withA) { let p; try { p = new Function('D', 'S', 'site', 'people', 'top', 'return (' + r.anchor + ')')(D, S, kinds.get(sysOf.get(r.id)) || site, people, top); } catch (e) { p = null; }
+        if (!Array.isArray(p) || p.length < 2 || !p.slice(0, 3).every(v => v === undefined || Number.isFinite(v))) err('bad-anchor', r.id + ': anchor does not give a world point at stage index ' + k); else if (k === 2) anchors.push({ id: r.id, p: [r4(p[0]), r4(p[1]), r4(p[2] || 0)] }); }
+      if (k === 2) for (const [id, x] of kinds) if (x.land) { const L = x.land, plan = new Set([].concat(L.objects.map(o => 'objects type ' + o.type), L.roads.map(q => 'roads id ' + q.id), L.paths.map(q => 'paths id ' + q.id))), named = new Set([].concat(...recs.filter(r => sysOf.get(r.id) === id).map(r => String(r.runtime_key).match(/(objects type|roads id|paths id) \w+/g) || [])));
+        for (const n of plan) if (!named.has(n)) err('unowned-land-object', 'site.land.' + n + ' has no registry record in system ' + id); for (const n of named) if (!plan.has(n)) err('stale-land-object', 'system ' + id + ' names site.land.' + n + ' which the plan does not have'); } } }
   return { errors: E, warnings: Wn, all, recs, sysOf, resolved, meas, objs, inst, cnt, neighbours, unsupported, bodyContacts, panels, duplicates, stats, keys, owner, anchors, chain, field, passOf };
 }
 module.exports = { ROOT, load, sources, build, runtimeKeys, REQUIRED, ALL_REQUIRED, CLASSES, STATUS, TOL, centre, sizeOf, socketDist, union, r4 };

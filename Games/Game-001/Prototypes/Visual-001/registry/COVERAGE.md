@@ -21,11 +21,12 @@ No validation error.
 | K truck | 9 | 1 | 6 |  |  | 2 |  |  |  |  | 9 |  | 6 | 127 |
 | A people | 4 |  | 1 | 3 |  |  |  |  |  |  | 4 |  | 3 | 64 |
 | E env | 15 | 1 |  |  | 1 | 13 |  |  |  |  | 15 |  | 0 | 60 |
-| U ui | 20 | 4 |  |  |  |  | 3 | 13 |  |  | 20 |  | 0 | 24 |
+| U ui | 27 | 5 |  |  |  |  | 4 | 18 |  |  | 27 |  | 0 | 24 |
 | G growth | 7 | 1 | 4 |  |  | 1 |  | 1 |  |  | 7 |  | 0 | 68 |
 | L legacy | 20 | 1 | 8 |  |  | 1 | 3 | 7 |  |  | 20 |  | 0 | 360 |
+| W land | 60 | 5 | 21 | 26 | 1 | 3 | 4 |  |  |  | 60 |  | 47 | 0 |
 
-Totals: 482 records, 37 shared definitions, 16 material IDs, 819 minted instances of the level-40 mine, 1308 IDs in the ledger (`LOCK.json`), 7 retired.
+Totals: 549 records, 44 shared definitions, 16 material IDs, 819 minted instances of the level-40 mine, 1375 IDs in the ledger (`LOCK.json`), 7 retired.
 
 ## Level-40 mine: reconciliation with the delivered inventory (model 006.2)
 
@@ -270,9 +271,10 @@ A field marked unknown is an honest gap, not an error. Systems mapped from the c
 | K truck | 9 of 9 | 127 | 9 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 | A people | 4 of 4 | 64 | 4 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 | E env | 15 of 15 | 60 | 15 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
-| U ui | 20 of 20 | 24 | 20 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
+| U ui | 20 of 27 | 24 | 27 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 | G growth | 7 of 7 | 68 | 7 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 | L legacy | 20 of 20 | 360 | 20 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
+| W land | 0 of 60 | 0 | 60 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 
 Unresolved IDs: none.
 

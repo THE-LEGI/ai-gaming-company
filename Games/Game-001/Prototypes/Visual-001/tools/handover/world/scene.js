@@ -256,9 +256,13 @@
     // ---------------------------------------------------------------- the frame
     let GROWTH = null;
     K.lampPools = []; K.order = []; const note = name => { K.order.push(name); };       // K.order: the groups of the last frame in painting order (read by the audit checks)
+    // ALPHA 07: a picture without the works in it
+    function outside(LV) { DR.bind(K.S, K.sc); K.solidPen(); if (K.S.truck.state !== 'away' && !LV.handedOver()) BAY.carrier(K.S, DR.WA.truckRear); LV.carriers(BAY); LV.paintLive(g, false); if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } LV.paintLive(g, true); LV.lights(); K.flushGlows(); precipitation(); fogAndGrade(); }
     function draw(dtReal) {
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); const M3 = mine3(); K.water(dtReal); K.surface(); if (M3) M3.ground(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); const M3 = mine3(), LV = K.land; K.water(dtReal); if (LV) LV.lakeLive(g); K.surface();
+      if (LV && !LV.worksVisible() && !ui.groundOnly) { if (!BAY) BAY = root.EFBay.create(K, { spawn }); outside(LV); stats.drawMs.push(performance.now() - t0); if (stats.drawMs.length > 600) stats.drawMs.shift(); return; }       // ALPHA 07: the works are out of sight, nothing of them is drawn
+      if (M3) M3.ground(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
       DR.bind(S, K.sc); K.solidPen();
       if (!BAY) BAY = root.EFBay.create(K, { spawn }); K.bay = BAY; BAY.stats.drawn = {}; BAY.stats.ms = 0; { const old = DR.pen.ingot; DR.pen.ingot = it => { if (!BAY.restIngot(it)) { BAY.stats.drawn[it.id] = (BAY.stats.drawn[it.id] || 0) + 1; old(it); } }; }
       const items = S.items.filter(i => !BAY.inBay(i)).sort((a, b) => (a.p[0] + a.p[1] + a.p[2] * 0.01) - (b.p[0] + b.p[1] + b.p[2] * 0.01)), drawItems = f => { for (const it of items) if (f(it)) { if (it.kind === 'ore') { if (it.p[2] > -0.05 && !(ui.omit && ui.omit.ore)) DR.pen.lump(it); } else if (it.f > 0.02) DR.pen.ingot(it); } };
@@ -296,15 +300,18 @@
       if (GR) GR.upTo(Infinity);
       paintSlot('open');
       bayProps();
-      BAY.truckUnder(); BAY.paint(bay.outside);
-      if (!OM.people) for (const w of (K.people ? K.people.list : []).filter(w => w.slot === 'open' && w.pos[1] >= 9.6)) person(w);
+      // ALPHA 07: who stands between the yard and the lane is behind the carrier that drives past (the signaller at his post, y 9.6, was painted onto its cab)
+      const late = OM.people || !K.people ? [] : K.people.list.filter(w => w.slot === 'open' && w.pos[1] >= 9.6), behindTruck = w => !!LV && w.pos[1] < D.truck.lane(w.pos[0]);
+      BAY.truckUnder(); for (const w of late) if (behindTruck(w)) person(w); BAY.paint(bay.outside); for (const w of late) if (!behindTruck(w)) person(w);
+      if (LV) { LV.carriers(BAY); LV.paintLive(g, false); }
       if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } }
+      if (LV) { LV.paintLive(g, true); LV.lights(); }
       lampWash(); drawParts(); K.flushGlows(); precipitation(); fogAndGrade(); if (GR) GR.labels();
       if (env.hazard.type && env.hazard.phase === 'event' && env.hazard.type !== 'earthquake' && !ui.reduceMotion) { g.strokeStyle = 'rgba(200,190,170,.35)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 40; i++) { const x = ((hash(i, 91) * K.CW + K.tNow * 900) % K.CW), y = hash(i, 92) * K.CH; g.moveTo(x, y); g.lineTo(x + 30, y + 4); } g.stroke(); }
       if (ui.diag) { K.DR.pen.L = K.wire.L; }       // (diagnostic overlays of the blueprint stay in test mode)
       stats.drawMs.push(performance.now() - t0); if (stats.drawMs.length > 600) stats.drawMs.shift();
     }
-    function frame(dtReal) { K.tNow += ui.calm ? 0 : dtReal; effects(dtReal); draw(dtReal); }
+    function frame(dtReal) { K.tNow += ui.calm ? 0 : dtReal; if (K.land) K.land.step(dtReal); effects(dtReal); draw(dtReal); }
     return Object.assign(K, { draw, frame, effects, parts, theme });
   }
   const api = { create };

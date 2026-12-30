@@ -124,7 +124,8 @@
             if (deco() && k % 3 === 1 && sc > 0.5) poly(g, [pt(u0, -h, b.z + h + 0.001), pt(u1, -h, b.z + h + 0.001), pt(u1, h, b.z + h + 0.001), pt(u0, h, b.z + h + 0.001)], col([40, 40, 42], NZ, 0.75)); }, { bar: b.i }); } }       // black bands on the yellow bar
       for (const it of S.items) if (it.kind === 'ingot' && it.owner === 'truck') { const lb = [it.off[0] - I.lx / 2, it.off[1] - I.ly / 2, it.p[2] - I.h / 2, it.off[0] + I.lx / 2, it.off[1] + I.ly / 2, it.p[2] + I.h / 2]; TU('ingot', lb, () => { const keep = diag; if (diag) diag = idc('', it); ingot(it, Pz.h); diag = keep; }, { it }); } }
     // what lies on the road under the carrier: shadow, tyre contact, headlight pool, spray
-    function truckUnder() { const TK = D.truck, tr = S.truck; if (tr.state === 'away' || diag) return; const Pz = tr.pose(), z = tr.bedZ(), w = TK.w / 2, c = Math.cos(Pz.h), s = Math.sin(Pz.h), at = (dx, dy, zz) => { const q = tr.toWorld(dx, dy); return [q[0], q[1], zz]; };
+    const here = tr => tr.state !== 'away' && !(K.land && tr === K.S.truck && K.land.handedOver());       // ALPHA 07: beyond the end of the simulated trip a copy drives on
+    function truckUnder() { const TK = D.truck, tr = S.truck; if (!here(tr) || diag) return; const Pz = tr.pose(), z = tr.bedZ(), w = TK.w / 2, c = Math.cos(Pz.h), s = Math.sin(Pz.h), at = (dx, dy, zz) => { const q = tr.toWorld(dx, dy); return [q[0], q[1], zz]; };
       shadow(g, [at(-1.5, -w, 0), at(1.5, -w, 0), at(1.5, w, 0), at(-1.5, w, 0), at(-1.5, -w, z + 0.2), at(0.78, w, z + 0.2), at(1.5, w, z + 0.85), at(0.8, -w, z + 0.85)], 1);
       for (const hub of [Pz.R, Pz.F]) for (const o_ of [-(w - 0.08), w - 0.08]) contact(g, hub[0] - o_ * s, hub[1] + o_ * c, 0.2, 0.12, 0.5);
       if (env.dark > 0.4) { const a1 = at(4.6, -1.0, 0.02), a2 = at(4.6, 1.0, 0.02); g.globalCompositeOperation = 'lighter'; const q0 = P(at(1.5, 0, 0.02)), q1 = P(at(4.8, 0, 0.02)), gr = g.createLinearGradient(q0[0], q0[1], q1[0], q1[1]); gr.addColorStop(0, 'rgba(255,240,190,' + (0.2 * env.dark).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,240,190,0)'); poly(g, [at(1.5, -0.4, 0.02), a1, a2, at(1.5, 0.4, 0.02)], gr); g.globalCompositeOperation = 'source-over'; }
@@ -147,7 +148,7 @@
       return res; }
     // ---------------------------------------------------------------- frame
     function build(sim) { S = sim; D = S.D; G = LB.spec(D); list = []; stats.cycles = 0; const cut = D.depot.hall.max[1] + 0.12, F = ui.faults || {};
-      runwayUnits(cut); craneUnits(); tongUnits(); ingotUnits(); if (S.truck.state !== 'away') truckUnits();
+      runwayUnits(cut); craneUnits(); tongUnits(); ingotUnits(); if (here(S.truck)) truckUnits();
       const inside = [], outside = []; for (const u of list) ((u.b[1] + u.b[4]) / 2 < cut ? inside : outside).push(u); stats.units = list.length;
       let out = order(outside); const isTruck = u => !!u.fr, isTong = u => /^(jaw|frame|rope)/.test(u.cls);
       if (F.truckOnTop) out = out.filter(u => !isTruck(u)).concat(out.filter(isTruck));       // deliberately wrong orders for the tests
@@ -157,7 +158,9 @@
     function paint(us) { const t0 = performance.now(), only = ui.bayOnly; for (const u of us) { if (only && !(only.it !== undefined ? u.it && u.it.id === only.it : u.jaw && u.jaw.sgn > 0)) continue; diag = ui.bayDiag ? idc(u.cls, u.it) : null; if (ui.bayDiag && u.cls === 'ingot') diag = idc('', u.it); u.draw(); } diag = null; stats.ms += performance.now() - t0; }
     // an ingot at rest anywhere else in the works is drawn by the same routine, so it does not change when the crane takes it
     function restIngot(it) { if (it.f !== undefined && it.f < 1) return false; if (Math.abs(Math.sin(it.ang || 0)) > 0.02) return false; D = K.D; S = K.S; ingot(it, 0); return true; }
-    return { build, paint, truckUnder, restIngot, inBay, stats, CLS, idc, receiver, order };
+    // ALPHA 07: a carrier on its own (outside the works, world/landview.js): ground shadow, then its parts in their order
+    function carrier(sim, roll) { const keep = [S, list], w = [DR.WA.truckRear, DR.WA.truckFront]; S = sim; D = K.D; G = LB.spec(D); list = []; DR.WA.truckRear = DR.WA.truckFront = roll || 0; try { truckUnder(sim); truckUnits(); paint(order(list)); } finally { S = keep[0]; list = keep[1]; DR.WA.truckRear = w[0]; DR.WA.truckFront = w[1]; } }
+    return { build, paint, carrier, truckUnder, restIngot, inBay, stats, CLS, idc, receiver, order };
   }
   root.EFBay = { create };
 })(typeof self !== 'undefined' ? self : this);

@@ -1,0 +1,61 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Endless Factory · Die erste Schicht</title>
+<meta name="claude:search" content="Spielbare Testversion von Endless Factory, einem Fabrik-Aufbauspiel zum Zusehen: Bergwerke, Schmelzofen und Lager kaufen, das Tempo erhöhen und forschen. Oben eine animierte Fabrik mit Zoom, darunter Ziele und Knöpfe. Ein Idle- oder Clicker-Spiel mit Spielstand und Produktion während der Abwesenheit.">
+<style>
+/*CSS*/
+</style>
+<div id="app">
+<header id="top">
+<div class="good"><i id="iOre"></i><b id="ore">0</b><small>Erz</small></div>
+<div class="good"><i id="iSteel"></i><b id="steel">0</b><small>Stahl</small></div>
+<button id="income" class="money" aria-label="Einkommen erklären"><span class="line"><i id="iCoin"></i><strong id="cash">0 Geld</strong></span><span id="rate"></span><span id="rateNow"></span></button>
+<button id="settings" class="plain" aria-label="Einstellungen"></button>
+</header>
+<p id="warn" role="alert"></p>
+<main id="main">
+<section id="factoryView" aria-label="Fabrik">
+<p id="assigned" hidden></p>
+<div id="stage"><p id="loading">Fabrik wird geladen …</p><iframe id="world" title="Fabrikansicht: mit einem Finger verschieben, mit zwei Fingern vergrößern, doppelt tippen öffnet ein Gebäude"></iframe>
+<button id="large" class="plain" aria-label="Umgebung im Vollbild erkunden" aria-pressed="false"></button></div>
+<button id="goal" aria-labelledby="objective step hint"><span class="line"><b id="objective"></b><span id="step"></span><i id="iMore"></i></span><progress id="progress" max="1" value="0" aria-hidden="true"></progress><span id="hint"></span></button>
+<div id="choose"><div class="seg" role="group" aria-label="Was kaufen"><button id="buy">Kaufen</button><button id="upgrade">Tempo</button></div><div class="seg" role="group" aria-label="Menge"><button id="qty-1">×1</button><button id="qty-10">×10</button><button id="qty-max">Max</button></div></div>
+<div id="cards"></div>
+</section>
+<div id="panel" hidden>
+<section id="researchView" hidden><h1>Forschung</h1><p class="lead">Dauerhafte Verbesserungen für deine Fabrik.</p><div id="techs"></div></section>
+<section id="contractView" hidden><h1>Aufträge</h1>
+<div class="card"><div class="line"><b id="rankTitle"></b><span id="rankStep" class="gold"></span></div><progress id="rankBar" max="1" value="0" aria-label="Punkte bis zum nächsten Rang"></progress><p id="rankHint"></p></div>
+<div id="cLocked" class="card" hidden><h2><i id="iLock"></i>Noch gesperrt</h2><p>Liefere Erz oder Stahl und bekomme dafür eine feste Belohnung und Auftragspunkte. Freiwillig, ohne Zeitlimit.</p><p>Öffnet sich mit dem Forschungslabor (1.500 Geld).</p><button id="toResearch" class="wide can">Zur Forschung</button></div>
+<div id="cOffers" hidden><p class="lead">Immer nur ein Auftrag, ohne Zeitlimit. Gelieferte Ware wird nicht mehr verkauft. Die Belohnung kann höher oder niedriger sein als der normale Verkauf.</p><h2>Stahl</h2><div id="offers-steel"></div><h2>Erz</h2><div id="offers-ore"></div></div>
+<div id="cActive" class="card" hidden><div class="line"><b id="cTitle"></b><span id="cState" class="gold"></span></div><progress id="cBar" max="100" value="0" aria-label="Geliefert in Prozent"></progress>
+<dl><div><dt>Gebraucht</dt><dd id="cNeed"></dd></div><div><dt>Geliefert</dt><dd id="cDelivered"></dd></div><div><dt>Noch nötig</dt><dd id="cLeft"></dd></div><div><dt>Reserviert</dt><dd id="cHeld"></dd></div><div><dt>Frei im Lager</dt><dd id="cFree"></dd></div><div><dt>Punkte</dt><dd id="cPoints"></dd></div></dl>
+<p>Belohnung: <b id="cReward" class="gold"></b></p><button id="deliver" class="wide"></button><button id="collect" class="wide can" hidden></button>
+<div id="reserveArea"><p><b>Für den Auftrag reservieren</b></p><div class="seg"><button id="reserve-0">Keine</button><button id="reserve-50">50 %</button><button id="reserve-100">100 %</button></div><p id="cReserveText"></p></div>
+<button id="cancel" class="wide">Auftrag abbrechen</button></div>
+</section>
+<section id="companyView" hidden><h1 id="companyName"></h1><p id="companyAbout" class="lead"></p>
+<div class="card"><div class="line"><b>Firmenstufe</b><span id="stageStep" class="gold"></span></div><ol id="stages"></ol></div>
+<div class="card"><h2 id="nextTitle"></h2><progress id="stageBar" max="1" value="0" aria-label="Erfüllte Bedingungen"></progress><p id="nextText"></p><div id="needs"></div></div>
+<div class="card"><h2 id="achCount"></h2><p>Erfolge bleiben für immer. Sie bringen keinen Bonus.</p>
+<details><summary id="sum-finance"></summary><div id="ach-finance"></div></details><details><summary id="sum-production"></summary><div id="ach-production"></div></details><details><summary id="sum-research"></summary><div id="ach-research"></div></details><details><summary id="sum-contracts"></summary><div id="ach-contracts"></div></details></div>
+</section>
+<section id="settingsView" hidden><h1>Einstellungen</h1>
+<div class="card"><h2>Licht</h2><p>Automatisch richtet sich nach dem Sonnenstand an der Fabrik.</p><div class="seg" role="group" aria-label="Licht"><button id="theme-auto">Auto</button><button id="theme-day">Tag</button><button id="theme-night">Nacht</button></div><p id="themeText"></p></div>
+<div class="card"><h2>Bildausschnitt der Fabrik</h2><p>Nur in dieser Testversion, zum Vergleichen.</p><div class="seg" role="group" aria-label="Bildausschnitt"><button id="frame-A">A · Mittel</button><button id="frame-B">B · Weiter</button></div></div>
+<div class="card save"><h2>Spielstand</h2><p id="saveStatus">Wird geladen …</p><div class="three"><button id="export">Code sichern</button><button id="import">Code laden</button><button id="reset">Neu anfangen</button></div></div>
+<div class="card info"><p id="status"></p><p>Spielzeit: <span id="time"></span></p><p><b>Testversion Alpha 07.</b> Der Spielstand liegt nur in diesem Browser, getrennt von deinem Android-Spiel. Ohne dich arbeitet die Fabrik höchstens 2 Stunden, mit Forschung 4, 6 oder 8.</p><details><summary>Wie wird gerechnet?</summary><p>2 Erz ergeben 1 Stahl. Die grüne Zahl „Geld/s“ oben ist dein dauerhaftes Einkommen aus der Produktion. Darunter steht „jetzt“, wenn gerade zusätzlich Vorrat verkauft oder Ware für einen Auftrag zurückgelegt wird. „+ Geld/s“ auf einer Karte ist der dauerhafte Gewinn durch den Kauf, ohne Vorrat und ohne Reservierung. „Engpass“ zeigt, welche Maschinenart gerade bremst.</p><p>Die Ansicht zeigt die Beispielanlage der Stufe 40. Vier Laststufen steuern ihr Tempo. Die Fahrzeuge zeigen exemplarische Ladungen, die Landschaft ist nur zum Ansehen. Nur die Wirtschaft aus Version 8.1 berechnet das Geld.</p></details></div>
+</section>
+</div>
+</main>
+<nav id="nav" aria-label="Bereiche"><button id="factory"><i></i><span>Fabrik</span></button><button id="research"><i></i><span>Forschung</span></button><button id="contracts"><i></i><span>Aufträge</span><em id="contractsMark"></em></button><button id="company"><i></i><span>Firma</span></button></nav>
+</div>
+<div id="toasts"><div id="award" role="status"></div><div id="message" role="status"></div></div>
+<div id="notice" role="status" hidden><p id="noticeTitle"></p><div class="two"><button id="noticeOk">Schließen</button><button id="noticeGo" class="can">Ansehen</button></div></div>
+<div id="dialog" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><h2 id="dlgTitle"></h2><p id="dlgText"></p><textarea id="dlgCode" rows="4" spellcheck="false" autocomplete="off" hidden></textarea><div class="two"><button id="dlgNo"></button><button id="dlgYes" class="can"></button></div></div></div>
+<script>/*CORE*/</script>
+<script>/*SAVES*/</script>
+<script>/*MODEL*/</script>
+<script>/*STORE*/</script>
+<script>/*ICONS*/</script>
+<script>/*UI*/</script>
+<script>document.getElementById('world').srcdoc=/*WORLD*/;</script></html>

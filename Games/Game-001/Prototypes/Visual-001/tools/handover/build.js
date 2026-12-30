@@ -207,7 +207,14 @@ function minePack() { const dir = path.join(OUT, '3d', 'mine_s3', 'runtime'), ma
 function overlayPack() { const reg = require('../registry/build.js').run(path.join(__dirname, '..', '..', 'registry')); if (reg.B.errors.length) console.warn('object registry: ' + reg.B.errors.length + ' validation errors (node tools/registry/build.js --check)');
   return 'window.EFRegistryPack = "' + require('node:zlib').deflateRawSync(reg.out['overlay.json'], { level: 9 }).toString('base64') + '";\n' + fs.readFileSync(path.join(__dirname, 'world', 'overlay.js'), 'utf8'); }
 
+// ALPHA 07: only the page of the world, from the sources as they are now, with the wide country (world/land.js, landview.js, landart/*.js), into a
+// file of its own. The delivered handover/world-preview.html is not touched by this.   node tools/handover/build.js --world <file>
+function worldPage(file) { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'), world = f => fs.readFileSync(path.join(__dirname, 'world', f), 'utf8'), art = fs.readdirSync(path.join(__dirname, 'world', 'landart')).filter(f => f.endsWith('.js')).sort().map(f => world('landart/' + f)).join('\n');
+  const fill = { DESIGN: mech('design.js') + '\n' + mech('loadbay.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('land.js') + '\n' + world('site.js'), PEOPLE: world('people.js'), CAMERA: world('camera.js'), RENDER: world('render.js') + '\n' + art + '\n' + world('landview.js') + '\n' + world('bay.js') + '\n' + world('mine3d.js'), SCENE: world('growth.js') + '\n' + world('scene.js'), AUDIO: world('audio.js'), MINEPACK: minePack(), OVERLAY: overlayPack() };
+  fs.writeFileSync(file, world('page.src.html').replace(/\/\*([A-Z]+)\*\//g, (m, k) => fill[k] === undefined ? m : fill[k])); }
+
 async function main() {
+  if (process.argv[2] === '--world') return worldPage(process.argv[3]);
   mk(T); { const mech = f => fs.readFileSync(path.join(__dirname, 'mech', f), 'utf8'); fs.writeFileSync(path.join(OUT, 'mechanism-preview.html'), mech('view.src.html').replace('/*DESIGN*/', () => mech('design.js') + '\n' + mech('loadbay.js')).replace('/*DRAW*/', () => mech('draw.js')).replace('/*SIM*/', () => mech('sim.js')).replace('/*MONITOR*/', () => mech('monitor.js')));
     const world = f => fs.readFileSync(path.join(__dirname, 'world', f), 'utf8'), fill = { DESIGN: mech('design.js') + '\n' + mech('loadbay.js'), SIM: mech('sim.js'), MONITOR: mech('monitor.js'), DRAW: mech('draw.js'), ENV: world('env.js'), SITE: world('site.js'), PEOPLE: world('people.js'), CAMERA: world('camera.js'), RENDER: world('render.js') + '\n' + world('bay.js') + '\n' + world('mine3d.js'), SCENE: world('growth.js') + '\n' + world('scene.js'), AUDIO: world('audio.js'), MINEPACK: minePack() };
     fs.writeFileSync(path.join(OUT, 'world-preview.html'), world('page.src.html').replace(/\/\*([A-Z]+)\*\//g, (m, k) => fill[k] === undefined ? m : fill[k]));

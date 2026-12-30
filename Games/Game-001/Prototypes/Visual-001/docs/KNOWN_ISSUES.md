@@ -90,3 +90,12 @@ Open defects by task. The history up to Prototype 005 is in `../handover/KNOWN_I
 | # | Issue | Effect | Planned in |
 |---|---|---|---|
 | K-065 | Two windows of the playable Alpha used at the same time: the window that is behind takes over the newer game, so an action just taken in it is dropped (saves stay valid, nothing is paid twice). | Rare; one purchase or contract action can be lost. | later reliability improvement |
+| K-066 | The plan of the wide country fits one valley only: alpine, seed 1000. Another landscape or seed moves the river under fixed paths and benches. | None in the game, which offers only this valley; visible in the test page of the world with another landscape. | world map and regions |
+| K-067 | Snow in the wide country is incomplete: roofs, single large trees and the lake shore stay partly bare. The game does not show snow yet. | Test page only. | Alpha 10 |
+| K-068 | The controls of the game page from Alpha 01 to 06 have no records in the object register; those of Alpha 07 have. | Register only. | separate small task |
+| K-069 | The first change between day and night paints the visible part anew in one go and holds the page for a moment (desktop about 0.2 s; not measured on a phone). Later changes are quick while the tiles are kept. | Short pause after a tap on the light switch. | performance pass on the owner's phones |
+| K-070 | While a sharp ground tile is still being made, the small copy of the country stands in for it: blurred, and streaks of the river can cross trees there for that moment. | Seen briefly when moving or zooming quickly. | — |
+| K-071 | Old test suites run on a page with the wide country: checks that read the single ground copy, the old picture size or fixed counts of the page without the country do not apply to it (sorted in the Alpha 07 test results). On the page without the country they pass as before. | Tests only. | when the wide country becomes the only world |
+| K-072 | `gates.browser` rope end at stage 1, 300 %: fails now and then by one unit, in the unchanged Alpha 06 state as well (1 of 12 runs). | Test only. | — |
+| K-073 | Amounts from 1 quadrillion (1e15) on are shown on purchase buttons as 1.15e+15. | Far beyond the present game. | Alpha 08 (progression) |
+| K-074 | The back gesture of Android leaves the exploration through the browser function CloseWatcher. It is tested with the test browser only, not on a phone; where the function is missing, the gesture leaves the page as before. | To be tried once by the owner. | owner check |

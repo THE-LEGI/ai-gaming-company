@@ -27,26 +27,31 @@ Every requirement that is not part of the active task lives here. Sources: brief
 | [[#TASK-015]] | Sound | P3 | — | BACKLOG | — |
 | [[#TASK-016]] | Construction and build-out transitions | P3 | TASK-003, TASK-004, TASK-005 | BACKLOG | — |
 
-## Later design phase (owner's wishes, 2026-12-30)
+## Alpha plan (owner and ChatGPT, 2026-12-30)
 
-Recorded with ALPHA-04, not started, except the redesign of the interface, which was done in ALPHA-06.
+Alpha 01 to 06 are accepted; the final graphical approval of Alpha 06 stays open. Alpha 07 is described in [[CURRENT_TASK]]. The tasks below are recorded, not started.
 
-- Default view of the factory slightly more zoomed out.
-- Slightly larger buildings.
-- More industrial terrain.
-- Better functional coherence of the machinery.
-- Building transformations at 20, 40, 60 and 80 machines (decided with ALPHA-03).
+| Task | Content |
+|---|---|
+| ALPHA-08 | Meaningful building progression: architectural and mechanical upgrades instead of added decoration, transformations at 20, 40, 60 and 80 machines. Production animation 8 % faster, then further restrained acceleration with the level. |
+| ALPHA-09 | Furnace interior: realistic melting, casting, cutaway of roof and suitable front wall, continuity of the material (see [[#TASK-004]]). |
+| ALPHA-10 | Advanced environment: weather, lighting, actual calendar date, location and seasonal behaviour (see decision below, [[#TASK-006]], [[#TASK-008]]). |
+| Later | World map, regions, discoveries, collectibles, long-term progression, graphical refinement. |
 
-Approved directions, recorded with ALPHA-06, not started:
+**Decision, date and sky (recorded with ALPHA-07, belongs to ALPHA-10):** the world follows the actual calendar date, the location of the factory, its local time, the seasons, sunrise, sunset and the phases of the moon. Until then the picture keeps 21 June and only the hour is real.
 
-- Background world 340 % as wide as the present central viewport, that is 120 % more on each side.
-- Normal mode stays central and focused on the factory; full screen becomes exploration with wider camera movement.
-- Meaningful discoveries beyond the factory.
-- Functional building progression: architectural and mechanical upgrades instead of added decoration (the small furnaces, bays and lamps of ALPHA-02 were taken out in ALPHA-06).
-- Visual production animation 8 % faster to begin with, further restrained acceleration with the level.
-- Realistic furnace interior and melting process (see [[#TASK-004]]).
-- Cutaway of roof and suitable front wall during inspection.
-- Cozy regional environments and living surroundings.
+**Decision, income (done in ALPHA-07):** the lasting income of the production is the main figure; what differs from it at the moment (sale of stock, reservation of a contract) is named beside it.
+
+Visual issues of ALPHA-06, for a later artistic pass:
+
+- Machine icons need higher-quality artwork.
+- Night lamps can appear over roofs (K-063).
+- Small screens with an active contract leave little space for the factory.
+- Building materials and environmental detail need a later artistic pass.
+
+Wishes of the owner that remain open: more industrial terrain; better functional coherence of the machinery; cozy regional environments. Slightly larger buildings: not done in ALPHA-07, because larger sprites would break their mechanical registration; the framing of the camera is used instead.
+
+Done in ALPHA-07: world of 340 % width, normal mode with two framings, full screen as exploration, first discoveries. Not part of it: collecting, rewards, quests or anything stored about discoveries.
 
 ## Standing constraints for every task
 

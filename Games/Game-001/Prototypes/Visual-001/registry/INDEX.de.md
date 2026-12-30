@@ -511,6 +511,13 @@ Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. N
 | U-018 | `ctl.ids` | Prüf-Overlay Objektnamen (nur Test) | Bedienelement | Weltseite (Bedienoberfläche) |  | offen |
 | U-019 | `ui.blueprint` | Mechanik-Vorschau (Bauplanansicht) | Baugruppe | Spielwelt |  | offen |
 | U-020 | `ui.harness` | Bildschirm-Testseite | Baugruppe | Spielwelt |  | offen |
+| U-021 | `ui.game` | Spielseite der Testversion | Baugruppe | Spielwelt |  | offen |
+| U-022 | `cam.framing` | Bildausschnitte und Kamerabereich | Hilfsgeometrie | Kamera |  | offen |
+| U-023 | `ctl.game.framing` | Einstellung Bildausschnitt (A Mittel, B Weiter) | Bedienelement | Spielseite der Testversion |  | offen |
+| U-024 | `ctl.game.home` | Taste Zurück zur Fabrik | Bedienelement | Spielseite der Testversion |  | offen |
+| U-025 | `ctl.game.explore` | Taste Umgebung erkunden (Vollbild) | Bedienelement | Spielseite der Testversion |  | offen |
+| U-026 | `ctl.game.income` | Einkommens-Knopf | Bedienelement | Spielseite der Testversion |  | offen |
+| U-027 | `ctl.game.income_now` | Zweite Zeile des Einkommens (jetzt) | Bedienelement | Spielseite der Testversion |  | offen |
 
 ## G · Sichtbarer Ausbau (`growth`)
 
@@ -548,4 +555,69 @@ Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. N
 | L-018 | `ctl.legacy.pick` | Gebäudeauswahl durch Antippen | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
 | L-019 | `legacy.embed` | Eingebettete Seiten (Welt, Mechanik) | Hilfsgeometrie | Ältere Prototyp-Ansicht |  | offen |
 | L-020 | `legacy.perf` | Leistungsanzeige | Bedienelement | Ältere Prototyp-Ansicht |  | offen |
+
+## W · Weites Land (Alpha 07) (`land`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| W-001 | `land` | Weites Land um das Werk | Baugruppe | Spielwelt |  | offen |
+| W-002 | `land.plan` | Planregeln der Landschaft | Hilfsgeometrie | Weites Land um das Werk |  | offen |
+| W-003 | `land.tiles` | Kachelspeicher des Landschaftsbilds | Hilfsgeometrie | Weites Land um das Werk |  | offen |
+| W-004 | `land.overview` | Kleine Kopie der ganzen Landschaft | Hilfsgeometrie | Weites Land um das Werk |  | offen |
+| W-005 | `land.order` | Tiefenordnung der Landschaft | Hilfsgeometrie | Weites Land um das Werk |  | offen |
+| W-006 | `land.lake` | Waldsee | Baugruppe | Weites Land um das Werk |  | offen |
+| W-007 | `land.lake.water` | Wasser von See und Bach | Material | Waldsee |  | offen |
+| W-008 | `land.lake.reed` | Schilf und Rohrkolben am See | Teiletyp | Waldsee |  | offen |
+| W-009 | `land.lake.lily` | Seerosen | Teiletyp | Waldsee |  | offen |
+| W-010 | `land.lake.fish` | Ring eines springenden Fisches | Effekt | Waldsee |  | offen |
+| W-011 | `land.brook` | Bach | Exemplar | Weites Land um das Werk |  | offen |
+| W-012 | `land.footbridge` | Holzsteg über den Bach | Exemplar | Weites Land um das Werk |  | offen |
+| W-013 | `land.jetty` | Bootssteg | Exemplar | Weites Land um das Werk |  | offen |
+| W-014 | `land.rowboat` | Ruderboot | Exemplar | Weites Land um das Werk |  | offen |
+| W-015 | `land.fisher` | Angler | Exemplar | Weites Land um das Werk |  | offen |
+| W-016 | `land.cabin` | Blockhütte am See | Exemplar | Weites Land um das Werk |  | offen |
+| W-017 | `land.campfire` | Lagerfeuer mit Sitzstämmen | Exemplar | Weites Land um das Werk |  | offen |
+| W-018 | `land.lookout` | Aussichtsturm | Exemplar | Weites Land um das Werk |  | offen |
+| W-019 | `land.deer` | Reh, Hirsch und Kitz | Teiletyp | Weites Land um das Werk |  | offen |
+| W-020 | `land.fallen_tree` | Umgestürzter Baum | Exemplar | Weites Land um das Werk |  | offen |
+| W-021 | `land.boulder` | Bemooste Felsgruppe | Teiletyp | Weites Land um das Werk |  | offen |
+| W-022 | `land.road.village` | Dorfstraße (Schotter) | Exemplar | Dorf am Fluss |  | offen |
+| W-023 | `land.road.farm` | Hofweg (Schotter) | Exemplar | Bauernhof |  | offen |
+| W-024 | `land.road.holding` | Haltebucht an der Weststraße | Exemplar | Weites Land um das Werk |  | offen |
+| W-025 | `land.path.lake` | Seeweg | Exemplar | Weites Land um das Werk |  | offen |
+| W-026 | `land.path.wood` | Waldweg zur Lichtung | Exemplar | Weites Land um das Werk |  | offen |
+| W-027 | `land.path.river` | Flussweg | Exemplar | Weites Land um das Werk |  | offen |
+| W-028 | `land.path.bank` | Uferweg am Dorf | Exemplar | Dorf am Fluss |  | offen |
+| W-029 | `land.path.church` | Kirchweg | Exemplar | Dorf am Fluss |  | offen |
+| W-030 | `land.village` | Dorf am Fluss | Baugruppe | Weites Land um das Werk |  | offen |
+| W-031 | `land.village.house` | Dorfhaus (vier Bauarten) | Teiletyp | Dorf am Fluss |  | offen |
+| W-032 | `land.village.church` | Dorfkirche | Exemplar | Dorf am Fluss |  | offen |
+| W-033 | `land.village.well` | Dorfbrunnen | Exemplar | Dorf am Fluss |  | offen |
+| W-034 | `land.village.mailbox` | Briefkasten | Exemplar | Dorf am Fluss |  | offen |
+| W-035 | `land.bench` | Ruhebank | Teiletyp | Weites Land um das Werk |  | offen |
+| W-036 | `land.village.street_lamp` | Straßenlaterne im Dorf | Teiletyp | Dorf am Fluss |  | offen |
+| W-037 | `land.signpost` | Wegweiser | Teiletyp | Weites Land um das Werk |  | offen |
+| W-038 | `land.farm` | Bauernhof | Baugruppe | Weites Land um das Werk |  | offen |
+| W-039 | `land.farm.house` | Bauernhaus | Exemplar | Bauernhof |  | offen |
+| W-040 | `land.farm.barn` | Scheune | Exemplar | Bauernhof |  | offen |
+| W-041 | `land.farm.tractor` | Traktor (geparkt) | Exemplar | Bauernhof |  | offen |
+| W-042 | `land.farm.fence` | Weidezaun | Teiletyp | Bauernhof |  | offen |
+| W-043 | `land.farm.sheep` | Schaf | Teiletyp | Bauernhof |  | offen |
+| W-044 | `land.farm.haybale` | Heuballen | Teiletyp | Bauernhof |  | offen |
+| W-045 | `land.farm.scarecrow` | Vogelscheuche | Exemplar | Bauernhof |  | offen |
+| W-046 | `land.farm.orchard` | Obstgarten | Teiletyp | Bauernhof |  | offen |
+| W-047 | `land.farm.field` | Feld am Hof | Teiletyp | Bauernhof |  | offen |
+| W-048 | `land.windmill` | Windmühle | Baugruppe | Weites Land um das Werk |  | offen |
+| W-049 | `land.windmill.sails` | Mühlenflügel | Teiletyp | Windmühle |  | offen |
+| W-050 | `land.oak` | Einzelne Eiche | Teiletyp | Weites Land um das Werk |  | offen |
+| W-051 | `land.birch` | Birke | Teiletyp | Weites Land um das Werk |  | offen |
+| W-052 | `land.bush` | Blühender Strauch | Teiletyp | Weites Land um das Werk |  | offen |
+| W-053 | `land.flower` | Blumenwiese | Teiletyp | Weites Land um das Werk |  | offen |
+| W-054 | `land.duck` | Enten auf dem Fluss | Exemplar | Weites Land um das Werk |  | offen |
+| W-055 | `land.birds` | Vogelschwarm | Teiletyp | Weites Land um das Werk |  | offen |
+| W-056 | `land.van` | Lieferwagen | Exemplar | Weites Land um das Werk |  | offen |
+| W-057 | `land.carrier_copy` | Trägerfahrzeug außerhalb der Simulation (Bildkopie) | Teiletyp | Weites Land um das Werk |  | offen |
+| W-058 | `land.smoke` | Rauch aus Schornsteinen | Effekt | Weites Land um das Werk |  | offen |
+| W-059 | `land.light` | Warmes Licht im Dunkeln | Effekt | Weites Land um das Werk |  | offen |
+| W-060 | `land.powerline` | Leitungsseile der Überlandleitung | Teiletyp | Weites Land um das Werk |  | offen |
 

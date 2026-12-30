@@ -74,7 +74,21 @@ The validator refuses: an ID used twice, a missing owner or definition, an owner
 the root, an inventory group or model object without a record, a model object that matches no minted instance (moved, new, removed),
 counts that differ from the delivered inventory, a runtime key of the mine manifest with no owner or with two, a minted ID that is
 gone without retirement or that names something else than it was minted for, an ID that was never minted, a required field without
-value or reason, an anchor that gives no world point at one of the five stages.
+value or reason, an anchor that gives no world point at one of the five stages, an object type, lane or path of the wide country
+without a record, a record that names one the plan does not have.
+
+### The wide country (system `land`, letter W, ALPHA 07)
+
+- The country exists only on a site made with the option `land` (`tools/handover/world/land.js`). `registry.json` says so for its
+  system (`"site": {"land": true, "seed": 1000}`): the validator reads the anchors of these records from such a site, at all five
+  stages. All other systems are still read from the site without the country, which is unchanged.
+- The runtime key names the plan entry: `site.land.objects type church`, `site.land.roads id farm`, `site.land.paths id lakePath`.
+  A new type, lane or path in `land.js` needs its record in the same commit, otherwise the check fails.
+- Older records stay valid for the site without the country (for example `site.settlement.house`, `site.settlement.field`,
+  `site.wildlife`). Each new record says under `notes` how it relates to them (`build.js --show land.village.house`).
+- What moves by its own route (delivery van, carrier copies) has no overlay marker: its pose is not part of the site plan.
+- Overlay: only a world page with the country shows these names: `node tools/handover/build.js --world <file.html>`, then
+  `<file.html>#ids=W`. The delivered `handover/world-preview.html` has no country and shows none of them.
 
 ### After a change of the level-40 mine model
 
@@ -105,7 +119,7 @@ Names that must not be mixed up in the mine: **Schachtsperre** (bank gate: a lea
 
 ## 6. Test-only overlay
 
-`handover/world-preview.html#ids=1` (also `ids=asm`, `ids=all`, `ids=M,D` by system letter, `idf=<part of an ID or owner ID>`): short
+`handover/world-preview.html#ids=1` (also `ids=asm`, `ids=all`, `ids=M,D` by system letter, W = wide country, `idf=<part of an ID or owner ID>`): short
 German names and numbers at the projected positions of the registered objects; a tap on a marker shows number, names, ID, class,
 status and owner. It is off by default and creates nothing when off; when on it only reads the page (`world/overlay.js`), draws in its
 own animation frame on a layer that takes no pointer input, and observes taps passively. `tests/registry.check.js` proves equal
