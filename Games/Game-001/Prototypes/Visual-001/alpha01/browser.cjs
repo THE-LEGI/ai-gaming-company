@@ -13,7 +13,9 @@ const file=path.resolve(process.argv[2]||__dirname+'/EF-Alpha01.html'),shots=pro
   const r0=await row(0).boundingBox();assert(r0.y+r0.height<=h,'first purchase visible')
   await row(0).tap();assert.match(await text('message'),/Es fehlen/)
   await run(7);await row(0).tap();assert.equal(await text('rate'),'+4 Geld/s');assert.match(await text('chips'),/Bergwerk 2/)
+  await run(1)       // the speed step travels to the picture as a message and its answer shows with the next refresh
   assert.equal(await p.evaluate(()=>document.getElementById('world').contentWindow.EFWorldPage.S.opt.speed),1)
+  assert.match(await text('status'),/Laststufe 2/)
   if(shots&&w===412)await p.screenshot({path:shots+'/1-erster-kauf.png'})
   // zoom buttons and a two-finger pinch on the picture buy nothing
   const money=async()=>Number((await text('cash')).replace(/\D/g,'')),cash=await money(),chips=await text('chips'),f=p.frameLocator('#world')

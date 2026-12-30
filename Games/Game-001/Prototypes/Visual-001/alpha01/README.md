@@ -14,6 +14,7 @@ It does not touch the published game, its saves, keys or release workflow.
 
 ## How the world follows the economy
 The sustained income selects one of four speed steps of the world (below 4 / 8 / 24 money per second and above).
+The step is sent to the embedded world as a message, so it also works where a wrapper refuses direct access.
 A badge on the picture shows the machine counts, speed levels and research, and flashes on every change.
 Only GameCore books money; the picture never does.
 

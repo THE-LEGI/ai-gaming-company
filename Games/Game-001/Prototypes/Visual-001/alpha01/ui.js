@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id),g=GameCore,m=firstShift(g,Date.now()),s=m.s
  const fmt=n=>n>=1e12?n.toExponential(2):n.toLocaleString('de-DE',{maximumFractionDigits:2})
  const set=(el,v)=>{if(el.textContent!==v)el.textContent=v}
- let shown='',start=performance.now(),last=start,mode='buy',rows=[],timer,away=null
+ let ready=false,shown='',start=performance.now(),last=start,mode='buy',rows=[],timer,away=null
  function tick(){if(away!==null)return;const t=performance.now();m.advance(Math.max(0,(t-last)/1000));last=t}
  function say(v){clearTimeout(timer);set($('message'),v);timer=setTimeout(()=>set($('message'),''),3000)}
  function make(view){
@@ -30,9 +30,8 @@
   set($('ore'),fmt(s.ore)+' Erz');set($('steel'),fmt(s.steel)+' Stahl')
   set($('time'),Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s')
   set($('objective'),obj);set($('step'),n<=5?n+' / 5':'✓');$('progress').value=p;set($('hint'),h)
-  const w=$('world').contentWindow?.EFWorldPage
-  if(w){w.S.opt.speed=m.speed();w.ui.speed=m.speed()}
-  set($('status'),'Dauerhaft '+fmt(base)+' Geld/s · '+(w?'Laststufe '+(m.speed()+1)+'/4':'Anlage wird geladen …'))
+  $('world').contentWindow?.postMessage({efSpeed:m.speed()},'*')
+  set($('status'),'Dauerhaft '+fmt(base)+' Geld/s · '+(ready?'Laststufe '+(m.speed()+1)+'/4':'Anlage wird geladen …'))
   const chips=m.ids.map((id,i)=>['Bergwerk','Ofen','Lager'][i]+' '+s.machines[id].count+(s.machines[id].level?' (×'+2**s.machines[id].level+')':'')).join(' · ')+(s.research.length?' · Forschung '+s.research.length:'')
   if(chips!==shown){set($('chips'),chips);if(shown)$('chips').animate?.([{background:'#ffc15a',color:'#2c200a',transform:'scale(1.12)'},{background:'#061b20dd',color:'#fff4d8',transform:'none'}],{duration:900,easing:'ease-out'});shown=chips}
   for(const {id,i,title,sub,line,b} of rows){
@@ -54,5 +53,6 @@
   if(document.hidden&&away===null){tick();away=Date.now();s.lastSeen=away}
   else if(!document.hidden&&away!==null){const r=g.applyOffline(s,Date.now());away=null;last=performance.now();say('Zurück · +'+fmt(r.earned)+' Geld');render()}
  })
+ addEventListener('message',e=>{if(e.source===$('world').contentWindow&&e.data?.efReady)ready=true})
  make('buy');setInterval(()=>{if(!document.hidden){tick();render()}},250)
 })()

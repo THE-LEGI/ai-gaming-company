@@ -28,8 +28,8 @@ class El{constructor(){this.children=[];this.textContent=''}setAttribute(k,v){th
 const els={},get=k=>els[k]??=new El()
 const doc={hidden:false,getElementById:get,createElement:()=>new El(),addEventListener:(k,fn)=>evt=fn}
 const page={S:{opt:{}},ui:{}}
-get('world').contentWindow={EFWorldPage:page}
-const ctx=vm.createContext({document:doc,performance:{now:()=>time},Date:{now:()=>time},setInterval:fn=>loop=fn,setTimeout:()=>1,clearTimeout:()=>{}})
+get('world').contentWindow={postMessage:d=>{page.S.opt.speed=page.ui.speed=d.efSpeed}}
+const ctx=vm.createContext({document:doc,addEventListener:()=>{},performance:{now:()=>time},Date:{now:()=>time},setInterval:fn=>loop=fn,setTimeout:()=>1,clearTimeout:()=>{}})
 ctx.self=ctx
 for(const s of scripts(html))vm.runInContext(s,ctx)
 const nested=get('world').srcdoc
