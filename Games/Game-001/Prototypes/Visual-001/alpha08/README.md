@@ -1,66 +1,210 @@
-# ALPHA 07 - wide country, two framings, exploration in full screen
+# ALPHA 08A - building progression and production animation
 
-Builds on [Alpha 06](../alpha06/README.md), which is left as accepted and can still be built to the same bytes. Same rules (`game-core.js`
-of 8.1, read from `Development/web`), same save names and format, so an Alpha 06 game simply goes on. Published game, its saves, keys and
-release workflow are not touched.
+Builds on [Alpha 07](../alpha07/README.md) (accepted as development baseline). Same rules of the game (`game-core.js` of 8.1, read from
+`Development/web`), same save names and format, so an Alpha 07 game simply goes on. Published game, its saves, keys and release workflow are
+not touched. The procedural landscape of ALPHA 08B is not part of this page ([rules of the parallel work](../docs/PARALLEL_DEVELOPMENT.md)).
 
-    python3 build.py                          # builds the world page from tools/handover/ and writes EF-Alpha07.html
-    node land.check.cjs                       # plan of the country: proportions, connections, landmarks, planted faults
-    node income.check.cjs; node preview.check.cjs; node company.check.cjs; node contracts.check.cjs; node max.check.cjs; node check.cjs; node ui.check.cjs; node --test store.check.cjs
-    NODE_PATH=... node explore.browser.cjs    # real Chromium with touch: framings, exploring, edges, way back, saves (W=360x640 for one size)
-    NODE_PATH=... node land.browser.cjs       # vehicles, order of depth, light, simulation out of sight, tiles, slow phone, road, memory (PART=vehicles|depth|light|simulation|tiles|slow|road|memory)
-    NODE_PATH=... node river.browser.cjs      # river behind the trees, shadows across tiles, signaller behind the carrier (PART=river|shadows|signaller)
-    NODE_PATH=... node design.browser.cjs; node company.browser.cjs; node contracts.browser.cjs; node browser.cjs; node gameplay.cjs
-    NODE_PATH=... node measure.cjs            # drawing times and memory in the test browser (not a phone)
-    NODE_PATH=... node pictures.cjs <folder>  # the pictures a to i in evidence/
+    python3 build.py                          # builds the world page from tools/handover/ and writes EF-Alpha08.html
+    node progress.check.cjs                   # rules: milestones, parts with purpose, support and space, pace, next improvement
+    NODE_PATH=... node progress.browser.cjs   # simulation unchanged, measured pace, conversion, signs (PART=trace|pace|change|halves|light|mechanic|still|signs)
+    NODE_PATH=... node progress.pictures.cjs <folder>; node progress.record.cjs <file.mp4>       # evidence
+    node progress.ui.check.cjs; node same.check.cjs         # cards, icons, messages; same figures and same save as Alpha 07 over the same play
+    NODE_PATH=... node progress.ui.browser.cjs              # the same in the browser, at W=320x568|360x640|360x740|412x915
+    NODE_PATH=... node mine.browser.cjs; node furnace.browser.cjs; node depot.browser.cjs      # the pictures of each building in every look
 
-## The country
-`tools/handover/world/land.js` is the plan (no drawing), `landview.js` draws it, `landart/` holds the drawn objects. The living sources
-ask for it with the option `land`; without it the site of Alpha 06 comes out unchanged, and so does `handover/world-preview.html`.
+The checks taken over from Alpha 07 (`check`, `ui`, `max`, `store`, `preview`, `income`, `company`, `contracts`, `land`, `gameplay`, `browser`, `design`, `explore`,
+`river`) are called the same way. Results of the delivered file: `evidence/test-results.txt`.
 
-Size: the reference is what a 412 x 915 phone shows of the works at 100 %, 1128 x 2505 design pixels (18.8 tiles). The country is
-120 % + 100 % + 120 % of that wide (3835 pixels, 340 %) and as high as before. It is the same on every screen; only the camera differs.
-One continuous ground, one river, one road: nothing is stretched, mirrored or repeated.
+## How a building develops
+Each building follows its own number of machines (not the speed level, not the other buildings, not the company level).
 
-Left: lake with jetty, rowing boat and a fisher, brook with footbridge, cabin with camp fire, lookout tower, clearing with deer.
-Centre: the works, the road, the river. Right: road bridge, village with church, farm, sheep, windmill, fields.
-A van drives between the village and the main road and gives way at the junction. The carriers come from the western edge and leave over the
-eastern one; the part outside the simulation is only drawn, the simulation does not know about it.
+| Machines | Mine | Furnace | Warehouse |
+|---|---|---|---|
+| 1 | **timber headframe**: headframe and engine house of timber on field stones | **field stone furnace**: field stone walls, shingle roof, short chimney | **timber shed**: board walls on a stone base, shingle roof |
+| 20 | **braced headframe**: timber with steel straps and braces, masonry foundations | **brick furnace**: reinforced brick walls with ties, higher chimney | **brick warehouse**: masonry walls, reinforced foundations, solid door |
+| 40 | **steel headframe**: riveted steel headframe on concrete, platforms with railings, steel stairs | **steel framed furnace hall**: steel frame, sheet roof with vent, gas line | **steel hall**: steel beams, sheet roof, loading edge |
+| 60 | **guarded plant**: guards over the drives, cased lines, brighter lamps | **heat shields and exhaust plant**: heat shields at the mouth, exhaust duct with filter, service platform | **skylight hall**: panel walls, roof lights, safety markings, floodlights |
+| 80 | **modern shaft plant**: box girders, sheet facade, control room and LED light | **modern smelting plant**: metal facade, insulated chimney with platforms, industrial door | **modern steel store**: metal facade, sectional door, crane control stand, bright lighting |
 
-## Normal mode
-Two framings of the works, chosen in Einstellungen > Bildausschnitt der Fabrik (only in this test version, stored as `ef-alpha-frame`,
-not in the save): A medium, B about 17 % wider. The camera can be moved a little around the works and zoomed as before. The buildings
-themselves are not enlarged.
+Between these milestones single parts are added (94 in all: 16 for the mine, 38 for the furnace, 40 for the warehouse). Every part has an identifier, a German and an English name, a purpose, a range of
+counts, a box in world tiles and something it stands on: `tools/handover/world/shell/<building>.parts.js`. The picture, shadows, walking
+routes, lamps, texts, checks and the object register (system `looks`) read the same line.
 
-## Exploring
-The full-screen button hides everything of the page except the button to leave. One finger moves the picture (it glides on a little, not with
-reduced motion), two fingers zoom, a double tap opens a building, + and - are buttons. The factory button brings the camera back to the works and
-is hidden while they are in view. Leaving (button or Escape) restores the camera of the normal mode exactly. The camera cannot leave the
-painted country. Production, income, contracts and saving go on; nothing can be bought there. An open building stays open on the way in and out and when the phone
-is turned. The back gesture of Android leaves the exploration like the Escape key (browser function CloseWatcher, not yet tried on a phone).
-Held sideways, the normal picture is only a flat strip; it shows less of the height of the works, never bare ground beside the country.
+<details><summary>Mine parts</summary>
 
-## Income
-The large figure is the lasting income of the production. Only when the income of the moment differs, a second line says so: "jetzt ...
-(Vorrat)" while selling stock brings more, "jetzt ... (Auftrag)" while a contract makes it less. The line of the open contract names only
-what the reservation costs at this moment. A tap on the income explains the parts.
-Purchase cards and messages speak of the lasting income. All values come from GameCore; the economy is unchanged.
+| Part | Machines | Purpose |
+|---|---|---|
+| `mine.drain` drain channel | 5 and more | Carries rain and pit water off the shaft slab. |
+| `mine.fire_buckets` fire buckets | 10 to 44 | Sand and water stand ready to put out a fire quickly. |
+| `mine.sign` warning sign | 15 and more | Warns of the open shaft. |
+| `mine.bell` signal bell | 15 and more | Tells the engine man when the cage may move. |
+| `mine.lube` lubrication point | 25 and more | Grease barrel with hand pump for drum and sheave bearings. |
+| `mine.fan` pit fan | 30 to 74 | Pushes fresh air into the shaft. |
+| `mine.fan_duct` air duct | 30 and more | Leads the air from the fan under the way to the shaft. |
+| `mine.belt_guard` belt guard | 35 and more | Keeps hands off the lower belt rollers. |
+| `mine.fire_point` fire extinguisher | 45 and more | Replaces the buckets: also puts out grease and cable fires. |
+| `mine.lightning` lightning rod | 50 and more | Leads lightning down the outside of the frame into the ground. |
+| `mine.spray` spray bar at the hopper | 55 to 79 | A fine mist binds the dust while tipping. |
+| `mine.belt_walk` walkway at the belt | 65 and more | Safe, dry way for the upkeep of the belt. |
+| `mine.level` level indicator | 70 and more | Shows how much ore lies in the hopper. |
+| `mine.fan_silent` silenced pit fan | 75 and more | More air for the shaft and less noise in the yard. |
+| `mine.belt_scale` belt scale | 90 and more | Measures how much ore runs over the belt. |
+| `mine.camera` camera at the tippler | 100 and more | The control room sees whether the tub is empty. |
 
-## Drawing
-The still parts are kept as tiles around the visible area and thrown away when they are out of sight; a small copy of the whole country always
-exists, so no place is ever empty while a sharp tile is being painted. Moving things are drawn only in sight. The simulation does not depend on the
-camera. Changing light paints the new tiles beside the old ones and swaps them in one step.
+</details>
 
+<details><summary>Furnace parts</summary>
 
-Measured on a desktop computer in the headless test browser with software drawing (`measure.cjs`, 2 canvas pixels per CSS pixel; the full
-table is in `evidence/test-results.txt`), median per picture: normal view 412 x 430 by day 7.2 ms in Alpha 06, 8.2 ms (A) and 6.5 ms (B) now; full
-screen 412 x 915 at the works 8.8 ms in Alpha 06, 10.0 ms now, 11.9 ms while moving over the country. Single pictures in which
-new tiles are painted take up to 0.2 s. Kept pictures: 16 MB in the normal view, up to 37 MB while moving, at most 60 MB in the tests (limit 64 MB).
+| Part | Machines | Purpose |
+|---|---|---|
+| `furnace.shutters` window shutters | 1 to 19 | Keep cold and rain out at night. |
+| `furnace.gutter` rain gutter | 5 and more | Catches the rain from the roof so that it does not run into the hot mouth. |
+| `furnace.water_barrel` water barrel | 5 to 44 | Collects rain water to cool the tongs. |
+| `furnace.hatch_iron` iron charging hatch | 10 and more | Withstands sparks and the blows of the ore. |
+| `furnace.tool_rack` tool rack | 10 to 59 | Keeps bars and tongs for tapping at hand. |
+| `furnace.stone_buttress` buttress | 15 to 19 | Supports the corner of the house beside the hot mouth. |
+| `furnace.corner_buttress` corner buttress | 20 to 39 | Supports the corner below the charging hatch; replaces the field stone pier. |
+| `furnace.buttresses` brick buttresses | 20 to 39 | Take up the thrust of the higher furnace walls. |
+| `furnace.wall_ties` wall ties | 20 to 39 | Iron rods hold opposite walls together. |
+| `furnace.spark_arrester` spark arrester | 25 to 39 | Keeps glowing sparks inside the chimney. |
+| `furnace.gauge_board` furnace thermometer | 30 to 59 | Shows how hot the furnace is. |
+| `furnace.air_fan_2` second air fan | 35 and more | Blows more air into the fire so that the ore melts faster. |
+| `furnace.ridge_vent` ridge vent | 40 to 79 | Lets the hot air out at the top of the hall. |
+| `furnace.gas_line` gas line | 40 and more | Supplies the burners at the mouth with gas. |
+| `furnace.chimney_ladder` chimney ladder with cage | 40 to 79 | Safe way up to inspect the chimney. |
+| `furnace.cooling_pipe` cooling water pipe | 45 to 59 | Cools the frame of the mouth; replaces the water barrel. |
+| `furnace.roof_walkway` roof walkway | 50 and more | Firm way to the charging hatch and the chimney. |
+| `furnace.roof_ladder` roof ladder | 50 to 59 | Leads from the yard up to the roof walkway. |
+| `furnace.pit_light` work light | 55 and more | Lights the mouth and the casting runner at night. |
+| `furnace.heat_shield_left` heat shield, left | 60 and more | Water cooled plate protects wall and workers from the heat; replaces the cooling water pipe. |
+| `furnace.heat_shield_right` heat shield, right | 60 and more | Water cooled plate protects wall and pipes from the heat. |
+| `furnace.hood` exhaust hood | 60 and more | Catches smoke and heat above the mouth. |
+| `furnace.temp_display` temperature display | 60 and more | Shows the furnace temperature from afar; replaces the thermometer. |
+| `furnace.exhaust_duct` exhaust duct | 60 and more | Leads the smoke from the hood to the filter. |
+| `furnace.filter` exhaust filter with fan | 60 and more | Draws in the smoke and holds back the dust. |
+| `furnace.gallery` service platform with stair | 60 to 79 | Access to the hood, the exhaust duct and the roof. |
+| `furnace.duct_bridge` step-over | 60 to 79 | Leads from the platform over the exhaust duct to the walkway; replaces the roof ladder. |
+| `furnace.filter_2` second filter chamber | 65 and more | Cleans more smoke; one chamber works while the other is emptied. |
+| `furnace.heat_curtain` heat curtain | 70 and more | Stays open while the furnace runs; during breaks it holds back the heat. |
+| `furnace.sensor_mast` sensor mast | 75 and more | Measures wind and exhaust gas above the roof. |
+| `furnace.roof_monitor` roof monitor with glass band | 80 and more | Brings daylight into the hall and lets heat escape; replaces the ridge vent. |
+| `furnace.roof_hatch` roof hatch | 80 and more | Leads from the hall to the roof walkway; replaces the step-over. |
+| `furnace.stack_platforms` chimney platforms | 80 and more | Firm places for measuring at the chimney; replace the ladder. |
+| `furnace.warning_light` warning lights | 80 and more | Make the high chimney visible to aircraft at night. |
+| `furnace.big_door` large industrial door | 80 and more | Lets fork lifts with new furnace bricks into the hall; replaces platform and stair. |
+| `furnace.status_lights` status light | 80 and more | Shows: green ready, yellow melting, red tapping. |
+| `furnace.cable_tray` cable tray with switch box | 90 and more | Carries power to the door and collects the readings of the furnace. |
+| `furnace.control_room` control room | 100 and more | The furnace is controlled from here with a view of the casting line. |
+
+</details>
+
+<details><summary>Warehouse parts</summary>
+
+| Part | Machines | Purpose |
+|---|---|---|
+| `depot.door_plank` plank door | 1 to 19 | Entrance for the workers beside the open crane portal. |
+| `depot.gutter` rain gutter | 5 and more | Collects the rain of the roof so that it does not drip in front of the door. |
+| `depot.downpipe` downpipe | 5 and more | Leads the water of the gutter into the ground. |
+| `depot.ridge_vent` timber ridge vent | 10 to 39 | Lets the heat of the cooling ingots out through the roof. |
+| `depot.door_lamp` door lamp | 15 and more | Lights the door and the way to it at night. |
+| `depot.door_solid` reinforced door | 20 to 39 | Solid door with steel straps, withstands knocks and weather. |
+| `depot.loading_edge` small loading edge | 20 and more | Dry step at the door to set down tools and spare parts. |
+| `depot.post_guard_west` impact guard at the portal (west) | 25 and more | Protects the portal post from vehicles and swinging loads. |
+| `depot.post_guard_east` impact guard at the portal (east) | 25 and more | Protects the portal post and the corner of the hall from vehicles. |
+| `depot.canopy` canopy | 30 and more | Keeps door and loading edge dry in rain and snow. |
+| `depot.tool_board` tool board | 30 and more | Spanners, hammer and oil can for the upkeep of the crane hang ready to hand. |
+| `depot.scale_display` display of the crane scale | 35 and more | Shows in large figures how heavy the load on the crane is. |
+| `depot.door_sliding` steel sliding door | 40 to 79 | Opens wide on its rail without standing in the way. |
+| `depot.ridge_vent_steel` continuous ridge vent | 40 to 79 | Lets warm air out along the whole length of the store. |
+| `depot.dock_edge` loading edge at the lane | 40 and more | Low edge along which the lorry always stops at the right distance to the crane. |
+| `depot.dock_buffers` rubber buffers at the loading edge | 45 and more | Catch a tyre before it damages the edge. |
+| `depot.conductor_bar` conductor bar of the crane | 45 and more | Feeds the crane along its whole travel without a trailing cable. |
+| `depot.vent_turbines` two wind-driven vents | 50 to 79 | Turned by the wind, they draw hot air out of the store. |
+| `depot.roof_ladder` roof ladder | 50 and more | Fixed way up to clean the gutter and the vents. |
+| `depot.loading_light` loading light above the portal | 55 and more | Lights the bed of the lorry so that the crane driver sees the places. |
+| `depot.parts_shelf` shelf for spare parts | 55 and more | Ropes, wheels and bolts for the crane are at hand. |
+| `depot.floodlight_west` west floodlight | 60 and more | Lights the roller table and the hand-over to the crane. |
+| `depot.floodlight_east` east floodlight | 60 and more | Lights the place beside the lorry where the signaller stands. |
+| `depot.hazard_marks` safety marking of the crane zone | 60 and more | Yellow and black stripes show where loads hang and nobody may stand. |
+| `depot.runway_braces_west` bracing of the west crane rail | 60 and more | Head braces and wall brackets take the sway when the crane brakes. |
+| `depot.runway_braces_east` bracing of the east crane rail | 60 and more | Head braces at the columns make the rail stiff for heavy loads. |
+| `depot.beam_stop_west` end buffer of the west crane rail | 60 and more | Stops the crane safely at the end of the rail. |
+| `depot.beam_stop_east` end buffer of the east crane rail | 60 and more | Stops the crane safely at the end of the rail. |
+| `depot.fire_point_door` fire extinguisher at the corner of the hall | 65 and more | Within reach from outside at once if something burns at the lorry. |
+| `depot.fire_point_hall` fire extinguisher in the hall | 65 and more | At hand beside the hot ingots at the roller table. |
+| `depot.column_guard` guard of the crane column | 70 and more | Takes a knock before it reaches the column of the crane rail. |
+| `depot.crane_beacon` warning light of the crane | 70 and more | Flashes yellow as long as the crane is working. |
+| `depot.emergency_light` emergency light beside the door | 75 and more | Shows the exit even when the power fails. |
+| `depot.door_sectional` sectional door | 80 and more | Opens upwards and needs no room to swing, neither inside nor outside. |
+| `depot.control_stand` control stand of the crane | 80 and more | Screens show every place of the store and where the crane is. |
+| `depot.led_portal` light strip at the portal | 80 and more | Even light just where the loads pass through the portal. |
+| `depot.led_north` light strip at the north wall | 80 and more | Lights up the control stand, the shelf and the rear places of the store. |
+| `depot.led_west` light strip at the west wall | 80 and more | Lights up the crane rail and the tool board without glare. |
+| `depot.solar` solar panels | 90 and more | Supply power for crane and lighting by day. |
+| `depot.exhaust_fan` exhaust fan | 100 and more | Draws the hot air above the fresh ingots out of the hall. |
+
+</details>
+
+The mechanics are the same in every look: rope, drum, sheaves, cage, counterweight, hopper, conveyor, elevator, hatch, tap hole, casting machine, crane,
+tongs, storage places, gate and carriers keep their measures and their simulation. A purchase never restarts the simulation.
+
+## What happens at a purchase
+- A milestone is built in 2.6 seconds from the ground upwards, a smaller part in 1.3 seconds. Machines and goods go on meanwhile.
+- One purchase over several milestones gives one conversion and one message, naming the last look.
+- Loading, importing and starting a new game change the picture at once. Reduced motion shows the new look without the conversion.
+- A sign over the building, the picture on the purchase card and the texts of the page name the improvement and the next one.
+
+## Pace of the visible production
+One factor for the whole chain, set by the least developed of the three buildings: 1.08 from the start, 1.12 from 20, 1.16 from 40, 1.20 from 60, 1.24 from 80 machines, then
++0.01 per ten machines up to 1.28 at 120. It is multiplied once with the speed tier that Alpha 07 already shows. Only the time handed to the
+simulation of the picture is scaled; its step stays 1/120 s. Income, stock, contracts, research, offline income, clock, weather, people, camera
+and interface keep the true time.
+
+Measured against Alpha 07 over the same 100 seconds (`progress.browser.cjs`, part `pace`):
+
+| Machines (mine/furnace/warehouse) | Speed level | Machine clock | Conveyor | Hoist |
+|---|---|---|---|---|
+| 1/1/1 | 0 | 1.080 | 1.080 | 1.080 |
+| 20/20/20 | 0 | 1.120 | 1.120 | 1.120 |
+| 40/40/40 | 0 | 1.160 | 1.160 | 1.160 |
+| 60/60/60 | 0 | 1.200 | 1.200 | 1.200 |
+| 80/80/80 | 0 | 1.240 | 1.240 | 1.240 |
+| 120/120/120 | 0 | 1.280 | 1.280 | 1.280 |
+| 500/500/7 | 0 | 1.080 | 1.080 | 1.080 |
+| 80/80/80 | 3 | 1.240 | 1.240 | 1.240 |
+| 120/120/120 | 3 | 1.280 | 1.280 | 1.280 |
+
+## Settings
+Framing B is the default for new players. A stored choice of A or B is kept (`ef-alpha-frame`).
+
+## Prepared for Alpha 09 (furnace interior)
+The furnace house is painted in named layers: ground, far, near, roof, top, outside. Every part names the layer that takes it away (`cut: 'near'` or `'roof'`).
+`ui.omitShell = { furnace: ['near', 'roof'] }` already leaves both out, in all five looks: plinth, far walls, mouth and charging hatch stay. Alpha 09 can paint the
+interior between `far` and `near` and drive the switch with the zoom, as the warehouse does; the outside needs no rebuilding. Charging hatch, tap hole and casting
+runner keep the positions of `mech/design.js`.
+
+## Evidence (`evidence/`)
+Pictures of the packed game itself at 412x915, only the small letter in the corner is added:
+
+| Letter | Shown |
+|---|---|
+| a, b, c, d, e | whole works with 1, 20, 40, 60 and 120 machines per building |
+| f, g | mixed: mine 60, furnace 1, warehouse 40, by day and at night |
+| h | highest works at night |
+| i, j | inspection of the mine and of the warehouse |
+| k, l, m | furnace before (19), during and after (20) the milestone |
+| n | one purchase of the warehouse over several milestones |
+| o, p, q | the five looks of mine, furnace and warehouse side by side |
+| a-, c-, e- with a size | 1, 40 and 120 machines at 320x568, 360x640 and 360x740 |
+
+`progression.mp4`: 23 seconds at normal speed, single purchases over the first milestone, then one large purchase per building. `test-results.txt`: results of all runs, failed ones included.
 
 ## Limits
-- All tests and measurements come from a desktop computer with a headless browser. Nothing here has been measured on a Galaxy A52 or A54, or on
-  any other phone; the back gesture and the smoothness of moving have to be tried by the owner.
-- The date in the picture is fixed (21 June); only the hour is real. Weather and snow are not shown in the game (Alpha 10).
-- The furnace has no interior yet, so only mine and warehouse open (Alpha 09).
-- The discoveries can only be looked at: no rewards, nothing about them is stored.
-- Known issues of this step: K-066 to K-074 in `docs/KNOWN_ISSUES.md`.
+All of them are listed in `docs/KNOWN_ISSUES.md` (K-075 to K-091). The most important ones:
+
+- Nothing was measured or looked at on a physical phone. All numbers come from a headless desktop browser.
+- The page is larger, 2.70 instead of 1.55 MB (K-080). A median picture is drawn about as fast as in Alpha 07, but the first pictures of a conversion contain one longer frame (K-079).
+- The machinery keeps its size in every look (D-048). Growth after 100 machines is shown by the pace only.
+- The furnace interior is prepared, not built (Alpha 09).
+- With an active contract at 320x568 the picture of the works is small (K-076).
+

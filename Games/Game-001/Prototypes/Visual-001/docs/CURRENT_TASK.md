@@ -1,14 +1,14 @@
 ---
 title: "ALPHA 08A — building progression and production animation"
 id: ALPHA-08A
-status: IN DEVELOPMENT
-approval: not yet submitted
+status: READY FOR REVIEW
+approval: submitted for review 2026-12-30
 dependencies: ALPHA-07 (accepted as development baseline; alpha07/, commit bf36916)
 tags: [endless-factory, task, alpha]
 ---
 # ALPHA 08A
 
-Status: **IN DEVELOPMENT** (2026-12-30). Prototype only, nothing published. Branch `feature/alpha08a-building-progression`, started from exactly `bf369167a22432a84f653b635ca097a8a4a67123`. Nothing is merged into `main`; the parallel part ALPHA 08B (procedural landscape) is not integrated. Rules of the parallel work: [[PARALLEL_DEVELOPMENT]].
+Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Branch `feature/alpha08a-building-progression`, started from exactly `bf369167a22432a84f653b635ca097a8a4a67123`. Nothing is merged into `main`; the parallel part ALPHA 08B (procedural landscape) is not integrated. Rules of the parallel work: [[PARALLEL_DEVELOPMENT]].
 
 Deliverable: `alpha08/EF-Alpha08.html`, described in `alpha08/README.md`; screenshots and test output in `alpha08/evidence/`.
 
