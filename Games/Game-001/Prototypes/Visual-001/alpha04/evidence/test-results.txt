@@ -1,0 +1,84 @@
+ALPHA 04 test results, 2026-12-30 (headless Chromium / Node in the build container; no physical device)
+
+== node contracts.check.cjs
+PASS 1 — locked before the laboratory, with the way to research
+PASS 2 — six offers with quantity, reward, normal sale and points as GameCore gives them
+PASS 3 — shown terms are booked, one contract at a time, partial delivery
+PASS 4 — reservation none / 50 % / 100 %, stored at once, totals add up, lower income is explained
+PASS 5 — cancelling asks first and returns delivered and reserved goods exactly
+PASS 6 — paid exactly once, no payment or acceptance by a double tap, rank and bonus as in GameCore
+PASS 7 — an open contract survives reload; offline production follows the reservation, nothing is delivered or paid
+PASS 8 — Alpha 03 save goes on unchanged; save code carries the contract; reset clears it
+PASS 9 — all six offers book their own current terms; a double tap presses nothing else
+PASS 10 — ore contracts are counted and explained like steel
+PASS 11 — reset clears rank and points; an open dialog is not replaced by the welcome-back summary
+
+== node max.check.cjs
+PASS Max books the shown offer (1 mine for 12), not the bigger one the newer money would allow
+PASS the same for speed upgrades; a used or no longer payable offer books nothing
+
+== node check.cjs
+PASS 1 — costs, first minute, previews, no free purchase
+PASS 2 — sustained rates 4, 4, 6, 8 and goal progression
+PASS 3 — ten research entries, requirements, three upgrade types
+PASS 4 — no duplicate credit for a two-minute return
+PASS 5 — bulk ×10 and Max equal the single core purchases in 60 cases; previews change nothing; no partial ×10
+PASS 6 — research step text matches what completes it; building milestones at 2, 5, 10, 25
+PASS 7 — packed scripts, UI actions with DOM stand-in, quantity button, bridge, return. No browser rendering tested.
+
+== node ui.check.cjs
+PASS 1 — purchase and research stored at once, periodic save, time and state belong together
+PASS 2 — reload restores money, machines, upgrade, research, growth and play time; offline production with summary
+PASS 3 — no double credit after reload, pagehide or repeated switching
+PASS 4 — at most 2 hours without research, 4 with the laboratory
+PASS 5 — a window that is behind takes over the newer game
+PASS 6 — reset needs the confirmation and survives a reload
+PASS 7 — save code export and import; a wrong code changes nothing
+PASS 8 — an unreadable save is not overwritten; without storage the game says it is temporary and runs
+PASS 9 — production keys untouched, only ef-alpha- names used
+
+== node route.cjs
+6 mine 4 0
+9.75 mine 4 0
+21.75 smelter 4 0
+39.75 depot 6 0
+42 mine 8 0
+229.5 R00 8 0
+542 R01 8 0
+
+== node --test store.check.cjs
+ok 1 - a new phone: nothing stored until the first write, then only Alpha names
+ok 2 - money, resources, machines, upgrades, research and settings come back
+ok 3 - an interrupted or destroyed save is taken from the backup copy, the text is kept
+ok 4 - unreadable and no copy: nothing is overwritten until the player decides
+ok 5 - a save with a broken value is repaired, the original is kept
+ok 6 - reset: nothing from before comes back, not from the copy either
+ok 7 - two open windows: the one that is behind does not overwrite
+ok 8 - no storage at all: the game is told and nothing throws
+ok 9 - storage full: the copy still carries the game
+ok 10 - save code: complete codes are read, anything else is refused
+ok 11 - a page reload with a handover: the later of the two saves wins, without a recovery note
+# pass 11
+# fail 0
+
+== node contracts.browser.cjs (W=320, 360, 412)
+PASS 320x568
+PASS 360x740
+PASS 412x915
+
+== node browser.cjs (W=320, 360, 412)
+PASS 320x568
+PASS 360x740
+PASS 412x915
+
+== node gameplay.cjs (W=320, 360, 412)
+PASS 320x568 world {"t":677.7916666662146,"count":{},"spilled":0}
+PASS 360x740 world {"t":677.724999999548,"count":{},"spilled":0}
+PASS 412x915 world {"t":676.7833333328822,"count":{},"spilled":0}
+
+== 8.1, unchanged: node --test core, contracts, research, saves
+# pass 53
+# fail 0
+
+== 15 faults planted in the page, one at a time, contracts.check.cjs (one-off)
+all 15 caught

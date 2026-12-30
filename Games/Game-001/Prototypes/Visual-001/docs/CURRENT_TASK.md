@@ -1,19 +1,17 @@
 ---
-title: "ALPHA 03 — persistent progress and offline production"
-id: ALPHA-03
+title: "ALPHA 04 — production contracts"
+id: ALPHA-04
 status: READY FOR REVIEW
 approval: not yet submitted
-dependencies: ALPHA-02 (accepted; alpha02/, commit 728ea86)
+dependencies: ALPHA-03 (accepted; alpha03/, commit 3cd10ca)
 tags: [endless-factory, task, alpha]
 ---
-# ALPHA 03
+# ALPHA 04
 
-Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Contracts and company screens are not started.
+Status: **READY FOR REVIEW** (2026-12-30). Prototype only, nothing published. Alpha 05, company screens and the interface redesign are not started.
 
-Deliverable: `alpha03/EF-Alpha03.html`, described in `alpha03/README.md`; screenshots and test output in `alpha03/evidence/`.
+Deliverable: `alpha04/EF-Alpha04.html`, described in `alpha04/README.md`; screenshots and test output in `alpha04/evidence/`.
 
-Includes the correction required for Alpha 02: a purchase books exactly the offer last shown, or nothing.
-
-Decided: any first technology after the laboratory completes the research step; extensions at 2, 5, 10 and 25; ×10 all or nothing. Building transformations at 20, 40, 60 and 80 are a future graphical task.
+Decided with the acceptance of Alpha 03: local saves and the save code stay, no server database; conflicts between two open windows are a later reliability improvement (K-065). The owner's wishes for the later design phase are recorded in [[MASTER_BACKLOG]].
 
 Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied).

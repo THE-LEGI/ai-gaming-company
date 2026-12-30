@@ -27,6 +27,17 @@ Every requirement that is not part of the active task lives here. Sources: brief
 | [[#TASK-015]] | Sound | P3 | — | BACKLOG | — |
 | [[#TASK-016]] | Construction and build-out transitions | P3 | TASK-003, TASK-004, TASK-005 | BACKLOG | — |
 
+## Later design phase (owner's wishes, 2026-12-30)
+
+Recorded with ALPHA-04, not started. The present Alpha interface is temporary.
+
+- Complete redesign of the interface.
+- Default view of the factory slightly more zoomed out.
+- Slightly larger buildings.
+- More industrial terrain.
+- Better functional coherence of the machinery.
+- Building transformations at 20, 40, 60 and 80 machines (decided with ALPHA-03).
+
 ## Standing constraints for every task
 
 - Prototype only; published game 8.1, saves, keys, release path and economy untouched; no publication, no purchases, no paid service, offline.

@@ -37,7 +37,8 @@ The page says at the top that progress is temporary. "Geprüft" appears only aft
 Fallback everywhere: "Code sichern" / "Code laden" (the save as text). A code gives no offline production.
 
 ## Limits
-- Not verified in the owner's preview on a phone; the page shows there whether the save came back.
+- Verified by the owner on their phone in the private preview on 2026-12-30: after a purchase, closing the app and reopening it
+  the save was loaded again. Other devices and longer periods are not tested.
 - Saves stay in one browser on one device and go with its site data.
 - The time comes from the device clock, as in 8.1.
 - Two windows used at the same time: a purchase in the one that is behind is dropped when it takes over the newer game.

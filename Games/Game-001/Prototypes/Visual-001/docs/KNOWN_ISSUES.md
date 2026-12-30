@@ -86,3 +86,7 @@ Open defects by task. The history up to Prototype 005 is in `../handover/KNOWN_I
 | K-028 | Stock stacks in the hall stand 0.13 apart (was 0.20) to keep the swinging empty tongs clear of the runway column (smallest clearance 39). Stages 2 and 4 are not in the clearance matrix. | Tighter stock; untested stages. | TASK-005 |
 | K-029 | Keeper shoe to stack: 17 (34 mm) during departure pitch, the smallest free clearance of the bay. | Above the limit 10, small margin. | — |
 
+## ALPHA prototype
+| # | Issue | Effect | Planned in |
+|---|---|---|---|
+| K-065 | Two windows of the playable Alpha used at the same time: the window that is behind takes over the newer game, so an action just taken in it is dropped (saves stay valid, nothing is paid twice). | Rare; one purchase or contract action can be lost. | later reliability improvement |
