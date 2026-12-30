@@ -21,6 +21,7 @@
   {"id": "ui", "code": "U", "file": "systems/ui.json"},
   {"id": "growth", "code": "G", "file": "systems/growth.json"},
   {"id": "legacy", "code": "L", "file": "systems/legacy.json"},
-  {"id": "land", "code": "W", "file": "systems/land.json", "site": {"land": true, "seed": 1000}}
+  {"id": "land", "code": "W", "file": "systems/land.json", "site": {"land": true, "seed": 1000}},
+  {"id": "looks", "code": "B", "file": "systems/looks.json"}
  ]
 }

@@ -621,3 +621,126 @@ Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. N
 | W-059 | `land.light` | Warmes Licht im Dunkeln | Effekt | Weites Land um das Werk |  | offen |
 | W-060 | `land.powerline` | Leitungsseile der Überlandleitung | Teiletyp | Weites Land um das Werk |  | offen |
 
+## B · Ausbau der Gebäude (Alpha 08A) (`looks`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| B-001 | `look` | Ausbau der Gebäude | Baugruppe | Spielwelt |  | offen |
+| B-002 | `look.rules` | Regeln des Ausbaus | Hilfsgeometrie | Ausbau der Gebäude |  | offen |
+| B-003 | `look.pace` | Gemeinsames Tempo der Anlage | Hilfsgeometrie | Ausbau der Gebäude |  | offen |
+| B-004 | `look.conversion` | Umbau mit steigender Baulinie | Effekt | Ausbau der Gebäude |  | offen |
+| B-005 | `look.scaffold` | Baugerüst mit Staub | Effekt | Ausbau der Gebäude |  | offen |
+| B-006 | `look.sign` | Schild mit dem Namen des Ausbaus | Bedienelement | Ausbau der Gebäude |  | offen |
+| B-007 | `look.mine` | Ausbau: Bergwerk | Baugruppe | Ausbau der Gebäude |  | offen |
+| B-008 | `look.mine.stage1` | Bergwerk, Stufe 1: Holzgerüst | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-009 | `look.mine.stage2` | Bergwerk, Stufe 2: Verstärktes Gerüst | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-010 | `look.mine.stage3` | Bergwerk, Stufe 3: Stahlgerüst | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-011 | `look.mine.stage4` | Bergwerk, Stufe 4: Geschützte Anlage | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-012 | `look.mine.stage5` | Bergwerk, Stufe 5: Moderne Schachtanlage | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-013 | `look.mine.drain` | Abflussrinne | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-014 | `look.mine.fire_buckets` | Löscheimer | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-015 | `look.mine.sign` | Warnschild | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-016 | `look.mine.bell` | Signalglocke | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-017 | `look.mine.lube` | Schmierstelle | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-018 | `look.mine.fan` | Grubenlüfter | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-019 | `look.mine.fan_duct` | Luftkanal | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-020 | `look.mine.belt_guard` | Schutzgitter am Förderband | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-021 | `look.mine.fire_point` | Feuerlöscher | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-022 | `look.mine.lightning` | Blitzableiter | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-023 | `look.mine.spray` | Sprühdüsen am Bunker | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-024 | `look.mine.belt_walk` | Laufroste am Förderband | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-025 | `look.mine.level` | Füllstandsanzeige | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-026 | `look.mine.fan_silent` | Lüfter mit Schalldämpfer | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-027 | `look.mine.belt_scale` | Bandwaage | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-028 | `look.mine.camera` | Kamera am Kipper | Teiletyp | Ausbau: Bergwerk |  | offen |
+| B-029 | `look.furnace` | Ausbau: Ofen | Baugruppe | Ausbau der Gebäude |  | offen |
+| B-030 | `look.furnace.stage1` | Ofen, Stufe 1: Feldsteinofen | Teiletyp | Ausbau: Ofen |  | offen |
+| B-031 | `look.furnace.stage2` | Ofen, Stufe 2: Ziegelofen | Teiletyp | Ausbau: Ofen |  | offen |
+| B-032 | `look.furnace.stage3` | Ofen, Stufe 3: Ofenhalle mit Stahlrahmen | Teiletyp | Ausbau: Ofen |  | offen |
+| B-033 | `look.furnace.stage4` | Ofen, Stufe 4: Hitzeschutz und Abgasanlage | Teiletyp | Ausbau: Ofen |  | offen |
+| B-034 | `look.furnace.stage5` | Ofen, Stufe 5: Modernes Schmelzwerk | Teiletyp | Ausbau: Ofen |  | offen |
+| B-035 | `look.furnace.shutters` | Fensterläden | Teiletyp | Ausbau: Ofen |  | offen |
+| B-036 | `look.furnace.gutter` | Regenrinne | Teiletyp | Ausbau: Ofen |  | offen |
+| B-037 | `look.furnace.water_barrel` | Wasserfass | Teiletyp | Ausbau: Ofen |  | offen |
+| B-038 | `look.furnace.hatch_iron` | Eiserne Einfüllluke | Teiletyp | Ausbau: Ofen |  | offen |
+| B-039 | `look.furnace.tool_rack` | Werkzeughalter | Teiletyp | Ausbau: Ofen |  | offen |
+| B-040 | `look.furnace.stone_buttress` | Stützpfeiler | Teiletyp | Ausbau: Ofen |  | offen |
+| B-041 | `look.furnace.corner_buttress` | Eckpfeiler | Teiletyp | Ausbau: Ofen |  | offen |
+| B-042 | `look.furnace.buttresses` | Gemauerte Strebepfeiler | Teiletyp | Ausbau: Ofen |  | offen |
+| B-043 | `look.furnace.wall_ties` | Maueranker | Teiletyp | Ausbau: Ofen |  | offen |
+| B-044 | `look.furnace.spark_arrester` | Funkenfänger | Teiletyp | Ausbau: Ofen |  | offen |
+| B-045 | `look.furnace.gauge_board` | Ofenthermometer | Teiletyp | Ausbau: Ofen |  | offen |
+| B-046 | `look.furnace.air_fan_2` | Zweites Gebläse | Teiletyp | Ausbau: Ofen |  | offen |
+| B-047 | `look.furnace.ridge_vent` | Dachlüfter | Teiletyp | Ausbau: Ofen |  | offen |
+| B-048 | `look.furnace.gas_line` | Gasleitung | Teiletyp | Ausbau: Ofen |  | offen |
+| B-049 | `look.furnace.chimney_ladder` | Kaminleiter mit Korb | Teiletyp | Ausbau: Ofen |  | offen |
+| B-050 | `look.furnace.cooling_pipe` | Kühlwasserleitung | Teiletyp | Ausbau: Ofen |  | offen |
+| B-051 | `look.furnace.roof_walkway` | Laufsteg auf dem Dach | Teiletyp | Ausbau: Ofen |  | offen |
+| B-052 | `look.furnace.roof_ladder` | Dachleiter | Teiletyp | Ausbau: Ofen |  | offen |
+| B-053 | `look.furnace.pit_light` | Arbeitslampe | Teiletyp | Ausbau: Ofen |  | offen |
+| B-054 | `look.furnace.heat_shield_left` | Hitzeschild links | Teiletyp | Ausbau: Ofen |  | offen |
+| B-055 | `look.furnace.heat_shield_right` | Hitzeschild rechts | Teiletyp | Ausbau: Ofen |  | offen |
+| B-056 | `look.furnace.hood` | Abzugshaube | Teiletyp | Ausbau: Ofen |  | offen |
+| B-057 | `look.furnace.temp_display` | Temperaturanzeige | Teiletyp | Ausbau: Ofen |  | offen |
+| B-058 | `look.furnace.exhaust_duct` | Abgasrohr | Teiletyp | Ausbau: Ofen |  | offen |
+| B-059 | `look.furnace.filter` | Abgasfilter mit Ventilator | Teiletyp | Ausbau: Ofen |  | offen |
+| B-060 | `look.furnace.gallery` | Wartungsbühne mit Treppe | Teiletyp | Ausbau: Ofen |  | offen |
+| B-061 | `look.furnace.duct_bridge` | Überstieg | Teiletyp | Ausbau: Ofen |  | offen |
+| B-062 | `look.furnace.filter_2` | Zweite Filterkammer | Teiletyp | Ausbau: Ofen |  | offen |
+| B-063 | `look.furnace.heat_curtain` | Hitzevorhang | Teiletyp | Ausbau: Ofen |  | offen |
+| B-064 | `look.furnace.sensor_mast` | Messmast | Teiletyp | Ausbau: Ofen |  | offen |
+| B-065 | `look.furnace.roof_monitor` | Lichtband mit Entlüftung | Teiletyp | Ausbau: Ofen |  | offen |
+| B-066 | `look.furnace.roof_hatch` | Dachausstieg | Teiletyp | Ausbau: Ofen |  | offen |
+| B-067 | `look.furnace.stack_platforms` | Kaminbühnen | Teiletyp | Ausbau: Ofen |  | offen |
+| B-068 | `look.furnace.warning_light` | Warnleuchten | Teiletyp | Ausbau: Ofen |  | offen |
+| B-069 | `look.furnace.big_door` | Großes Industrietor | Teiletyp | Ausbau: Ofen |  | offen |
+| B-070 | `look.furnace.status_lights` | Statusleuchte | Teiletyp | Ausbau: Ofen |  | offen |
+| B-071 | `look.furnace.cable_tray` | Kabeltrasse mit Schaltkasten | Teiletyp | Ausbau: Ofen |  | offen |
+| B-072 | `look.furnace.control_room` | Leitstand | Teiletyp | Ausbau: Ofen |  | offen |
+| B-073 | `look.depot` | Ausbau: Lager | Baugruppe | Ausbau der Gebäude |  | offen |
+| B-074 | `look.depot.stage1` | Lager, Stufe 1: Holzschuppen | Teiletyp | Ausbau: Lager |  | offen |
+| B-075 | `look.depot.stage2` | Lager, Stufe 2: Ziegellager | Teiletyp | Ausbau: Lager |  | offen |
+| B-076 | `look.depot.stage3` | Lager, Stufe 3: Stahlhalle | Teiletyp | Ausbau: Lager |  | offen |
+| B-077 | `look.depot.stage4` | Lager, Stufe 4: Lichtdachhalle | Teiletyp | Ausbau: Lager |  | offen |
+| B-078 | `look.depot.stage5` | Lager, Stufe 5: Modernes Stahllager | Teiletyp | Ausbau: Lager |  | offen |
+| B-079 | `look.depot.door_plank` | Brettertür | Teiletyp | Ausbau: Lager |  | offen |
+| B-080 | `look.depot.gutter` | Regenrinne | Teiletyp | Ausbau: Lager |  | offen |
+| B-081 | `look.depot.downpipe` | Fallrohr | Teiletyp | Ausbau: Lager |  | offen |
+| B-082 | `look.depot.ridge_vent` | Firstlüfter aus Holz | Teiletyp | Ausbau: Lager |  | offen |
+| B-083 | `look.depot.door_lamp` | Türlampe | Teiletyp | Ausbau: Lager |  | offen |
+| B-084 | `look.depot.door_solid` | Beschlagene Tür | Teiletyp | Ausbau: Lager |  | offen |
+| B-085 | `look.depot.loading_edge` | Kleine Ladekante | Teiletyp | Ausbau: Lager |  | offen |
+| B-086 | `look.depot.post_guard_west` | Prallschutz am Tor (West) | Teiletyp | Ausbau: Lager |  | offen |
+| B-087 | `look.depot.post_guard_east` | Prallschutz am Tor (Ost) | Teiletyp | Ausbau: Lager |  | offen |
+| B-088 | `look.depot.canopy` | Vordach | Teiletyp | Ausbau: Lager |  | offen |
+| B-089 | `look.depot.tool_board` | Werkzeugtafel | Teiletyp | Ausbau: Lager |  | offen |
+| B-090 | `look.depot.scale_display` | Anzeige der Kranwaage | Teiletyp | Ausbau: Lager |  | offen |
+| B-091 | `look.depot.door_sliding` | Stahlschiebetor | Teiletyp | Ausbau: Lager |  | offen |
+| B-092 | `look.depot.ridge_vent_steel` | Durchgehender Firstlüfter | Teiletyp | Ausbau: Lager |  | offen |
+| B-093 | `look.depot.dock_edge` | Verladekante an der Fahrspur | Teiletyp | Ausbau: Lager |  | offen |
+| B-094 | `look.depot.dock_buffers` | Gummipuffer an der Verladekante | Teiletyp | Ausbau: Lager |  | offen |
+| B-095 | `look.depot.conductor_bar` | Stromschiene des Krans | Teiletyp | Ausbau: Lager |  | offen |
+| B-096 | `look.depot.vent_turbines` | Zwei Windlüfter | Teiletyp | Ausbau: Lager |  | offen |
+| B-097 | `look.depot.roof_ladder` | Dachleiter | Teiletyp | Ausbau: Lager |  | offen |
+| B-098 | `look.depot.loading_light` | Ladeleuchte über dem Krantor | Teiletyp | Ausbau: Lager |  | offen |
+| B-099 | `look.depot.parts_shelf` | Regal für Ersatzteile | Teiletyp | Ausbau: Lager |  | offen |
+| B-100 | `look.depot.floodlight_west` | Westlicher Flutstrahler | Teiletyp | Ausbau: Lager |  | offen |
+| B-101 | `look.depot.floodlight_east` | Östlicher Flutstrahler | Teiletyp | Ausbau: Lager |  | offen |
+| B-102 | `look.depot.hazard_marks` | Sicherheitsmarkierung am Kranbereich | Teiletyp | Ausbau: Lager |  | offen |
+| B-103 | `look.depot.runway_braces_west` | Verstärkung der westlichen Kranbahn | Teiletyp | Ausbau: Lager |  | offen |
+| B-104 | `look.depot.runway_braces_east` | Verstärkung der östlichen Kranbahn | Teiletyp | Ausbau: Lager |  | offen |
+| B-105 | `look.depot.beam_stop_west` | Endpuffer der westlichen Kranbahn | Teiletyp | Ausbau: Lager |  | offen |
+| B-106 | `look.depot.beam_stop_east` | Endpuffer der östlichen Kranbahn | Teiletyp | Ausbau: Lager |  | offen |
+| B-107 | `look.depot.fire_point_door` | Feuerlöscher am Tor | Teiletyp | Ausbau: Lager |  | offen |
+| B-108 | `look.depot.fire_point_hall` | Feuerlöscher in der Halle | Teiletyp | Ausbau: Lager |  | offen |
+| B-109 | `look.depot.column_guard` | Anfahrschutz der Kranstütze | Teiletyp | Ausbau: Lager |  | offen |
+| B-110 | `look.depot.crane_beacon` | Warnleuchte des Krans | Teiletyp | Ausbau: Lager |  | offen |
+| B-111 | `look.depot.emergency_light` | Notleuchte neben der Tür | Teiletyp | Ausbau: Lager |  | offen |
+| B-112 | `look.depot.door_sectional` | Sektionaltor | Teiletyp | Ausbau: Lager |  | offen |
+| B-113 | `look.depot.control_stand` | Leitstand des Krans | Teiletyp | Ausbau: Lager |  | offen |
+| B-114 | `look.depot.led_portal` | Lichtleiste am Krantor | Teiletyp | Ausbau: Lager |  | offen |
+| B-115 | `look.depot.led_north` | Lichtleiste an der Nordwand | Teiletyp | Ausbau: Lager |  | offen |
+| B-116 | `look.depot.led_west` | Lichtleiste an der Westwand | Teiletyp | Ausbau: Lager |  | offen |
+| B-117 | `look.depot.solar` | Solarmodule | Teiletyp | Ausbau: Lager |  | offen |
+| B-118 | `look.depot.exhaust_fan` | Abluftgebläse | Teiletyp | Ausbau: Lager |  | offen |
+
