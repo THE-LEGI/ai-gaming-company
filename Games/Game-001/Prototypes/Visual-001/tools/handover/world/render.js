@@ -10,8 +10,8 @@
   const MAT = { '#7fb2de': [62, 98, 132], '#f2c14e': [198, 152, 60], '#4d7397': [58, 66, 74], '#cfd8e3': [44, 45, 48], '#8ea0b3': [74, 80, 86], '#5d7186': [62, 62, 66], '#e8e2d0': [206, 198, 172], '#ffd98a': [146, 96, 60], '#b8c4d0': [88, 84, 86],
     '#ff7a59': [176, 66, 46], '#7dff9a': [156, 166, 170], '#c8d4e0': [206, 212, 218], '#9aa7b3': [84, 86, 92], '#0a1522': [16, 18, 22], '#2f4f6c': [150, 132, 78], '#1b1b1b': [24, 24, 26], '#3b2c20': [50, 38, 28] };
   function create(cv, o) {
-    const g = cv.getContext('2d'), site = o.site, env = o.env, EFDesign = o.design, Q = { level: o.quality || 'STANDARD' };
-    let S = o.sim, D = S.D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, bridgeCut = null, home = null, detail = null, base = { sc: 1, ox: 0, oy: 0 }, cam = { z: 1, tx: 0, ty: 0 }, want = null, camMovedAt = 0, pool = [], groundKey = '', riverPath = null, pending = null, lightK = null, tNow = 0, people = o.people;
+    const g = cv.getContext('2d'), env = o.env, EFDesign = o.design, Q = { level: o.quality || 'STANDARD' };
+    let site = o.site, S = o.sim, D = S.D, sc = 1, ox = 0, oy = 0, CW = 0, CH = 0, bridgeCut = null, home = null, detail = null, base = { sc: 1, ox: 0, oy: 0 }, cam = { z: 1, tx: 0, ty: 0 }, want = null, camMovedAt = 0, pool = [], groundKey = '', riverPath = null, pending = null, lightK = null, tNow = 0, people = o.people;
     const ui = Object.assign({ cut: true, view: null, diag: false, reduceMotion: false, calm: false }, o.ui || {});
     const stats = { frames: [], particles: 0, peakParticles: 0, groundBuildMs: 0, groundBuilds: 0, detailBuilds: 0, detailBuildMs: 0, buildsDropped: 0, cacheAllocs: 0, homeFrames: 0, coarseFrames: 0, drawMs: [] };
     let shake = [0, 0], LV = null;       // LV: view of the wide country (ALPHA 07, landview.js), only for a site with a land plan
@@ -279,7 +279,7 @@
       c.imageSmoothingEnabled = true; }
     const livePath = path => { if (LV) { const h = home.cam, k = sc / h.sc, q = new Path2D(); q.addPath(path, new DOMMatrix([k, 0, 0, k, ox - h.ox * k, oy - h.oy * k])); return q; } if (cam.z === 1 && !cam.tx && !cam.ty) return path; const q = new Path2D(); q.addPath(path, new DOMMatrix([cam.z, 0, 0, cam.z, cam.tx, cam.ty])); return q; };
     // ------------------------------------------------------------------ water, wetness, snow, cloud shadows
-    const bankGap = site.trees.map(tr => (site.river.c(tr.x) - site.river.half(tr.x)) - tr.y);       // how far each tree stands behind the far bank; trees and river do not move
+    const gaps = () => site.trees.map(tr => (site.river.c(tr.x) - site.river.half(tr.x)) - tr.y); let bankGap = gaps();       // how far each tree stands behind the far bank; trees and river do not move
     function water(dt) {
       const R = site.river, bd = site.bounds, mot = ui.calm || ui.reduceMotion ? 0 : 1, t = tNow * mot, n = Q.level === 'LOW' ? 70 : Q.level === 'HIGH' ? 300 : 170, k = lightK;
       g.save(); if (!(ui.faults && ui.faults.reflectionUnclipped)) g.clip(livePath(riverPath));
@@ -362,10 +362,16 @@
     function flushGlows() { g.globalCompositeOperation = 'lighter'; for (const [p, r, c, a] of glows) { const q = P(p), R = r * 60 * sc; if (q[0] < -R || q[0] > CW + R || q[1] < -R || q[1] > CH + R) continue; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.globalAlpha = a; gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; glows.length = 0; }
     const api = { g, P, DR, ui, Q, stats, lit, col, css, poly, line, sbox, prism, circle, shadow, boxPts, contact, glow, hotRGB, hopperFront, light, fit, ensureGround, water, surface, solidPen, flushGlows, shPt, NX, NY, NZ, hash, clamp, lerp, sm, TAU, ZPX, MAT, wire,
       get S() { return S; }, get D() { return D; }, get sc() { return sc; }, get CW() { return CW; }, get CH() { return CH; }, get lightK() { return lightK; }, get ground() { return home && home.ground; }, get front() { return home && home.front; }, get riverPath() { return riverPath && livePath(riverPath); }, get frontSnow() { return home && home.frontSnow; }, get snowLayer() { return home && home.snow; }, get cam() { return cam; }, get base() { return base; }, get detail() { return detail; }, get pending() { return pending; }, blit, setCam, covers, detailCam, camTune: tune, invalidate() { if (LV) LV.invalidate(); if (home) home.key = ''; if (detail) detail.key = ''; }       /* test equipment: the next ensureGround rebuilds the cached layers */, dim, snowCss, bridgeGeom, contentKey, get roadProfile() { return roadProfile; }, get bridgeCut() { return bridgeCut && bridgeCut.map(livePath); }, get tNow() { return tNow; }, set tNow(v) { tNow = v; }, get people() { return people; }, set people(v) { people = v; },
-      setSim(sim) { S = sim; D = S.D; groundKey = ''; }, setShake(v) { shake = v; }, onScreen, site, env };
+      setSim(sim) { S = sim; D = S.D; groundKey = ''; }, setShake(v) { shake = v; }, onScreen, get site() { return site; }, setSite, env };
     // ALPHA 07: what the view of the wide country needs from here. withView draws with another view (a tile of the ground) and puts the old one back.
     const withView = (v, f) => { const keep = [sc, ox, oy, CW, CH, shake]; sc = v.sc; ox = v.ox; oy = v.oy; CW = v.W; CH = v.H; shake = [0, 0]; try { return f(); } finally { sc = keep[0]; ox = keep[1]; oy = keep[2]; CW = keep[3]; CH = keep[4]; shake = keep[5]; } };
-    if (site.land && root.EFLandView) { LV = root.EFLandView.create(api, { withView, buildGround, tree, rock, tune, hull, shPt, get want() { return want; }, get camMovedAt() { return camMovedAt; }, get zMovedAt() { return zMovedAt; }, get ox() { return ox; }, get oy() { return oy; }, mkCanvas, setHome(rec) { home = rec; groundKey = rec.key; riverPath = rec.river; bridgeCut = rec.cuts || null; roadProfile = rec.profile || []; stats.groundBuilds++; stats.groundBuildMs = rec.ms; } }); api.land = LV; }
+    // The view of the wide country, with the drawings of a generated one laid over it (ALPHA 08C; both pass a country without a plan through untouched).
+    // `I` is made anew for every view, because the regional art puts its trees into it.
+    function openLand() { const I = { withView, buildGround, tree, rock, tune, hull, shPt, get want() { return want; }, get camMovedAt() { return camMovedAt; }, get zMovedAt() { return zMovedAt; }, get ox() { return ox; }, get oy() { return oy; }, mkCanvas, setHome(rec) { home = rec; groundKey = rec.key; riverPath = rec.river; bridgeCut = rec.cuts || null; roadProfile = rec.profile || []; stats.groundBuilds++; stats.groundBuildMs = rec.ms; } }; let v = root.EFLandView.create(api, I); if (root.EFProcGenAdapter) v = root.EFProcGenAdapter.landView(v, api, I); if (root.EFRegionalArt) v = root.EFRegionalArt.landView(v, api, I); return v; }
+    if (site.land && root.EFLandView) api.land = LV = openLand();
+    // ALPHA 08C: another country around the same works. Simulation, looks, signs, camera, light and weather go on; only what was made for the old country is
+    // let go: its kept ground, the places of its river and bridge, the pictures of its moving plants. When the new view cannot be made, nothing has changed.
+    function setSite(next) { const old = LV, was = site; site = next; let v; try { v = openLand(); } catch (e) { site = was; throw e; } LV = null; bankGap = gaps(); nearBank = null; home = null; riverPath = bridgeCut = null; roadProfile = []; groundKey = ''; g.reset && g.reset(); api.land = LV = v; if (old) { v.adopt(old); old.dispose(); } fit(); return v; }
     return api;
   }
   const api = { create };

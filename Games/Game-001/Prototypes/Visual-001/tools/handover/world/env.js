@@ -75,6 +75,8 @@
     E.setPreset = (name, instant) => { if (name && !PRESET[name] && !opt.acceptUnknownPreset) name = null;       /* an unknown name (for instance #weather=rain) means the computed weather; it gave NaN degrees, a white ground and black buildings */
       E.mode = name ? 'preset' : 'seeded'; E.preset = name; if (instant && name) { const T = Object.assign({ type: 'rain' }, PRESET[name]); E.cloud = T.cloud; E.fog = T.fog; E.temperature = T.temp; E.surfaceTemp = T.temp; E.precip = { type: T.type, rate: T.precip }; E.wind.speed = T.windSpeed; E.wetness = T.precip > 0.05 && T.type === 'rain' ? 1 : 0; E.puddle = T.precip > 0.5 && T.type === 'rain' ? 0.8 : 0; E.snowCover = T.type === 'snow' && T.precip > 0 ? 0.9 : 0; } derive(); };
     E.setClock = (h, y, m, d) => { const c = civil(opt.tz, E.utcMs); E.utcMs = utcOf(opt.tz, y || c.y, m || c.m, d || c.d, h); derive(); };
+    // ALPHA 08C: the works stand in another climate. Date, hour and weather go on and change with time as always; only what the new climate does not have now ends at once (no rain left over a dry country)
+    E.setClimate = name => { if (!CLIMATE[name] || opt.climate === name) return false; opt.climate = name; if (E.mode === 'preset') return true; const T = tgt(); E.cloud = Math.min(E.cloud, Math.max(T.cloud, 0.2)); E.fog = Math.min(E.fog, T.fog); if (!T.precip) { E.precip.rate = 0; if (name === 'arid') E.wetness = E.puddle = 0; } if (T.temp > 5 && E.snowCover) { E.snowCover = 0; E.surfaceTemp = Math.max(E.surfaceTemp, T.temp); } derive(); return true; };
     E.startHazard = type => { if (HAZ[type] && !E.hazard.type) E.hazard = { type, phase: 'warning', t: 0, hold: false, shake: [0, 0], strength: 0 }; };
     derive(); E.setPreset(opt.preset, true); return E;
   }

@@ -141,6 +141,8 @@
     const view = { gaps: 0 };
     const memory = () => { const px = alive * TILE * TILE + (over ? [over, over.spare].reduce((n, t) => n + (t ? LAYERS.reduce((m, l) => m + (t[l] ? t[l].width * t[l].height : 0), 0) : 0), 0) : 0); return { tiles: tiles.size, canvases: alive, megabytes: +(px * 4 / 1048576).toFixed(1) }; };
     function invalidate() { stop(); for (const t of tiles.values()) drop(t); tiles.clear(); shown = before = null; if (over) over.key = ''; }
+    // ALPHA 08C: this view is not shown any more. The memory of its pictures is given back at once, not when the browser gets round to it
+    function dispose() { const all = pool.splice(0); for (const t of [job, over, over && over.spare, ...tiles.values()]) if (t) for (const n of LAYERS) if (t[n]) { all.push(t[n]); t[n] = null; } for (const c of all) c.width = c.height = 0; tiles.clear(); job = over = shown = before = target = null; alive = 0; }
 
     // ---------------------------------------------------------------- what moves out there
     const still = () => ui.calm || ui.reduceMotion;
@@ -184,6 +186,8 @@
     // carriers beyond the reach of the simulation: the next one comes in from the west and waits where the simulation will start it; a loaded one
     // drives on to the east. The simulation places its carrier at rest at xIn and ends the trip at xOut; between these it is drawn as before.
     const TK = () => K.D.truck, ghosts = []; let seen = null, lastState = '';
+    // ALPHA 08C: the main road is the same in every country, so carriers out there drive on when the country around them is exchanged (copied, so nothing of the old view is kept)
+    function adopt(old) { const s = old.traffic(); if (s.seen !== K.S) return; seen = K.S; lastState = s.lastState; for (const g of old.ghosts) { const n = ghost(g.kind, g.x, null); for (const k of Object.keys(g)) if (typeof g[k] !== 'function') n[k] = g[k]; ghosts.push(n); } }
     function ghost(kind, x, from) { const T = TK(), t = from || {}, g = Object.assign({}, t, { kind, x, xV: from ? from.xV : 0, xA: 0, h: from ? from.h : 0, steer: 0, state: 'in', restraint: from ? from.restraint : 0, prep: from ? from.prep : 0, sz: from ? from.sz : 0, pitch: from ? from.pitch : 0, brakeLight: false, indicator: 0, speed: 0, roll: 0, load: [[], []] }), WB = T.axles[1] - T.axles[0];
       g.bedZ = () => T.bedZ - g.sz; g.pose = () => { const u = g.x + T.axles[1], c = Math.cos(g.h), s = Math.sin(g.h), F = [u, T.lane(u)], R_ = [F[0] - WB * c, F[1] - WB * s]; return { F, R: R_, B: [R_[0] - T.axles[0] * c, R_[1] - T.axles[0] * s], h: g.h, psi: Math.atan(T.laneSlope(u)), steer: 0 }; };
       g.toWorld = (a, b) => { const P = g.pose(), c = Math.cos(P.h), s = Math.sin(P.h); return [P.B[0] + a * c - b * s, P.B[1] + a * s + b * c]; }; g.toLocal = (x_, y_) => { const P = g.pose(), c = Math.cos(P.h), s = Math.sin(P.h), dx = x_ - P.B[0], dy = y_ - P.B[1]; return [dx * c + dy * s, -dx * s + dy * c]; };
@@ -199,7 +203,7 @@
       for (let i = ghosts.length - 1; i >= 0; i--) if (ghosts[i].x > 54) ghosts.splice(i, 1); }
     function carriers(BAY) { for (const g of ghosts) { if (!onView([X(g.x - 2, TK().mainY + 1) - 20, Y(g.x - 2, TK().mainY - 1, 1.6), X(g.x + 2, TK().mainY - 1) + 20, Y(g.x + 2, TK().mainY + 1)])) continue; for (const i of g.items) { const w = g.toWorld(i.off[0], i.off[1]); i.p = [w[0], w[1], g.bedZ() + i.off[2] + g.pitch * i.off[0]]; } BAY.carrier(Object.create(K.S, { truck: { value: g }, items: { value: g.items } }), g.roll); view.live++; } }
     function step(dt) { if (dt > 0) { stepCarriers(dt * (K.ui.pace || 1));       /* the lorry of the works keeps the pace of the works (ALPHA 08A) */ if (!still()) stepVan(dt); } }
-    return { FRAMES, RECT: R, canvas: cv, frame, region, floor, vis, onView, worksVisible, terrain, stillWater, paths, standing, ensure, blit, invalidate, memory, lakeLive, paintLive, lights, step, carriers, handedOver, things, live, van, ghosts, view, inFront, ground, get shown() { return shown; }, get target() { return target; }, get job() { return job; }, tiles, out, home, junctionFree }; }
+    return { FRAMES, RECT: R, canvas: cv, frame, region, floor, vis, onView, worksVisible, terrain, stillWater, paths, standing, ensure, blit, invalidate, dispose, adopt, traffic: () => ({ seen, lastState }), memory, lakeLive, paintLive, lights, step, carriers, handedOver, things, live, van, ghosts, view, inFront, ground, get shown() { return shown; }, get target() { return target; }, get job() { return job; }, tiles, out, home, junctionFree }; }
   const api = { create, FRAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFLandView = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

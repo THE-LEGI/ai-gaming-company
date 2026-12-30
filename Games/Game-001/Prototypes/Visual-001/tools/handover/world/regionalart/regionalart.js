@@ -110,7 +110,10 @@
     const clear = e => { if (!e.seen) e.seen = view.inFront(e.a.b, 0, e.a.r)[1]; return e.seen.length < 4; };
     const open = e => { if (e.open === undefined) { const o = e.o, z = o.z || 0; e.open = !view.inFront([o.x - 0.05, o.y - 0.05, o.x + 0.05, o.y + 0.05, z, 0.3], 0, e.q.r)[1].length; } return e.open; };
     const lakeLive = view.lakeLive, paintLive = speaking(view.paintLive), lights = view.lights; view.lights = speaking(lights); view.lakeLive = g => { lakeLive(g); wind(g, false); }; view.paintLive = (g, south) => { if (south) wind(g, true); paintLive(g, south); };
-    view.regional = { stats, variants: wood, moving, small, added: G.added, sway, lights: o => looks.has(o) ? record(o).lights : null }; api.last = view.regional; return view; };
+    // ALPHA 08C: the view is not shown any more
+    const dispose = view.dispose; view.dispose = () => { for (const e of moving) { drop(e); e.w = 0; } free.length = 0; stats.pixels = 0; for (const c of capAt) if (c) c.width = c.height = 0; if (api.last === view.regional) api.last = null; if (dispose) dispose(); };
+    const megabytes = () => { let n = 0; for (const e of moving) if (e.pic) for (const c of [e.pic.c, e.pic.over]) if (c) n += c.width * c.height; for (const c of capAt) if (c) n += c.width * c.height; return n * 4 / 1048576; };
+    view.regional = { stats, variants: wood, moving, small, added: G.added, sway, megabytes, lights: o => looks.has(o) ? record(o).lights : null }; api.last = view.regional; return view; };
 
   // For a page of its own only (preview, tests), after EFProcGenAdapter.install
   api.install = () => { const S = root.EFSite, W = root.EFLandView, was = [S.create, W.create]; S.create = (D, o) => api.site(was[0](D, o)); W.create = (K, I) => api.landView(was[1](K, I), K, I); return () => { S.create = was[0]; W.create = was[1]; }; };
