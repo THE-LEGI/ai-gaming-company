@@ -1,20 +1,15 @@
 ---
-title: "TASK 003a — Retrospective world and object audit, mine correction"
-id: TASK-003a
-priority: P1
-status: READY FOR REVIEW
-approval: pending (owner, ChatGPT)
-dependencies: TASK-003 (delivered at cd04b18, sent back with this correction round)
-tags: [endless-factory, task, audit]
+title: "ALPHA 02 — bulk purchases and a factory that visibly grows"
+id: ALPHA-02
+status: BLOCKED
+approval: not yet submitted
+dependencies: ALPHA-01 (accepted; alpha01/, commit 72cb0f0)
+tags: [endless-factory, task, alpha]
 ---
-# TASK-003a — Retrospective audit of everything already built
+# ALPHA 02
 
-Status: **READY FOR REVIEW** (2026-12-29). TASK-004 not started. Nothing published; game 8.1, economy, saves, keys, release path, camera and truck untouched; no new runtime dependency; no cost.
+Status: **BLOCKED** (2026-12-30). The assignment refers to a prepared Alpha 02 implementation and its `START_HERE.md`; neither has arrived yet. Nothing of it is implemented.
 
-Scope: correction of the mine (tub load, ram and cage, hoses, ropes, structure), audit of all earlier systems, permanent object registry. The first delivery of the mine is described in [[TASK_003_MINE]].
+Objectives (from the assignment): validate and complete bulk purchases with purchase previews and the research objective correction; purchases visibly affect the corresponding building, with visual steps at machine milestones where feasible; better purchase feedback and mobile use; focused browser and regression tests. Prototype only; do not start Alpha 03.
 
-- Report: [[AUDIT_REPORT]] · defect records: [[AUDIT_DEFECTS_TASK_003a]] · inventory and gaps: [[AUDIT_INVENTORY_TASK_003a]] · matrix: `AUDIT_MATRIX_TASK_003a.csv`
-- Questions for the review: [[QUESTIONS_FOR_CHATGPT]]
-- Registry rules: [[OBJECT_REGISTRY]]; index: `../registry/INDEX.de.md`, `../registry/INDEX.en.md`
-- Open points: [[KNOWN_ISSUES]] K-046 to K-063; decisions: [[DESIGN_DECISIONS]] D-041 to D-047
-- German summary: [[TASK_003A_FINDINGS_DE]]
+Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied, applies to commit f97fc54).

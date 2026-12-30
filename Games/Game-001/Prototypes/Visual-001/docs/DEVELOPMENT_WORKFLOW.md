@@ -1,11 +1,26 @@
 ---
 title: Development workflow
-status: in force since 2026-12-28 (owner + ChatGPT decision)
+status: in force since 2026-12-28; repository workflow and priority updated 2026-12-30 (owner)
 tags: [endless-factory, workflow]
 ---
 # Development workflow
 
-Permanent rule set for the visual prototype of Endless Factory. Related notes: [[CURRENT_TASK]] · [[MASTER_BACKLOG]] · [[QUALITY_STANDARDS]] · [[DESIGN_DECISIONS]] · [[KNOWN_ISSUES]] · [[CHANGELOG]]
+Permanent rule set for the prototype development of Endless Factory. Related notes: [[CURRENT_TASK]] · [[MASTER_BACKLOG]] · [[QUALITY_STANDARDS]] · [[DESIGN_DECISIONS]] · [[KNOWN_ISSUES]] · [[CHANGELOG]]
+
+## Repository workflow (permanent, since 2026-12-30, from Alpha 02 on)
+- GitHub is the single source of truth: repository `THE-LEGI/ai-gaming-company`, branch `main`.
+- Each assignment: read the current repository state first, implement directly in the repository, commit and push.
+- Documentation, screenshots, test results and development evidence are stored in the repository.
+- Delivery is a text report only: task name and status; baseline and final commit IDs; implemented changes; modified file paths; test results; known issues and limitations; deviations and independent decisions; open questions for ChatGPT; recommended next step. Concise, technically precise.
+- ChatGPT reviews the repository through its GitHub integration. No handover ZIPs, no manual file transfers.
+- The published game and the release workflow are not modified without explicit authorization.
+
+## Priority (permanent, since Alpha 01)
+- About 80 % functional completion before expensive graphical polish or advanced mechanical detail.
+- Good, consistent visual quality; believable animation rather than unnecessary mechanical accuracy.
+- Keep the modular architecture and the object registry. No unnecessary refactoring, repeated audits, excessive documentation or long videos.
+- Targeted tests for the affected systems. Minor imperfections go to the refinement backlog.
+- Aim for 30 to 60 minutes per package where realistic. Never compromise essential function, save integrity, stability or maintainability.
 
 ## Rules
 1. One active development task at a time. It is named in [[CURRENT_TASK]].
@@ -14,7 +29,7 @@ Permanent rule set for the visual prototype of Endless Factory. Related notes: [
 4. Working systems outside the task are not rebuilt. Supporting changes are allowed only when the task needs them directly; purpose and scope are reported in the task note.
 5. Modular, reusable architecture; compatible with later expansion.
 6. Technical decisions and limits are written down ([[DESIGN_DECISIONS]], [[KNOWN_ISSUES]]).
-7. Visual and mechanical correctness come first.
+7. Function and stability come first (see Priority; before 2026-12-30: visual and mechanical correctness first).
 8. Work continues autonomously inside the active task.
 9. The next task does not start before owner and ChatGPT have approved the current one.
 
@@ -38,7 +53,7 @@ Each task has: unique ID, priority, dependencies, requirements, acceptance crite
 Statuses: `BACKLOG` · `IN DEVELOPMENT` · `TESTING` · `NEEDS CORRECTION` · `READY FOR REVIEW` · `APPROVED` · `BLOCKED`
 
 ## Object registry (permanent, since TASK-003a)
-Every object has a stable ID in `../registry/`; the rules are in [[OBJECT_REGISTRY]]. Map the objects of an area before changing it; new or changed objects get their record in the same commit. `node tools/registry/build.js --check` and `node tests/registry.check.js` belong to every suite run; the handover carries `registry/COVERAGE.md` and the numbered sheets.
+Every object has a stable ID in `../registry/`; the rules are in [[OBJECT_REGISTRY]]. Map the objects of an area before changing it; new or changed objects get their record in the same commit. `node tools/registry/build.js --check` and `node tests/registry.check.js` belong to every suite run; the repository carries `registry/COVERAGE.md` and the numbered sheets.
 
 ## Test suites (state TASK-003a)
 Build first: `node tools/handover/build.js && node tools/build.js`. Suites marked T measure frame times and must run alone on a quiet machine.
