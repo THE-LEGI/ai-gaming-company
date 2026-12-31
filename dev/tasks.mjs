@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Task graph from dev/tasks/<owner>.json.  Usage: node dev/tasks.mjs [all|ready|blocked|deps <id>] [--refs]
-// --refs reads each owner's file from the ref named in dev/PROJECT_STATE.json (after `git fetch origin`), so nothing has to be merged.
+// --refs reads each owner's file from the ref named in dev/PROJECT_STATE.json (fetch first, see dev/PARALLEL.md), so nothing has to be merged.
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';

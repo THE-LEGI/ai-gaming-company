@@ -35,7 +35,7 @@ else if (has('--suite')) {
     // committed since the common ancestor, plus what is changed or new in the working tree
     const from = git('merge-base', base, 'HEAD')[0];
     files = [...new Set([...git('diff', '--name-only', from), ...git('ls-files', '--others', '--exclude-standard')])].sort();
-  } catch { console.error(`git cannot compare with "${base}"`); process.exit(2); }
+  } catch { console.error(`git cannot compare with "${base}" (shallow clone? git fetch --unshallow origin)`); process.exit(2); }
   const picked = new Set();
   for (const f of files) {
     if (hit(map.protected, f)) { protectedHits.push(f); continue; }

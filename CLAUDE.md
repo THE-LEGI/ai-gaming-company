@@ -3,7 +3,7 @@
 Android idle game about a factory. This repository is **public**. The published game is in `Games/Game-001/Development`; new work happens in the prototype `Games/Game-001/Prototypes/Visual-001/` (called `V/` below).
 
 ## Start of a session
-1. `git fetch origin` and check the branch and working tree you are on.
+1. `git fetch origin '+refs/heads/feature/*:refs/remotes/origin/feature/*'` (a plain fetch may bring only `main`) and check the branch and working tree you are on.
 2. `node dev/tasks.mjs` shows the tasks, what is ready and what is blocked. Verified commits and ownership: `dev/PROJECT_STATE.json`.
 3. Read only what your task needs. The files named below are **not** loaded automatically.
 
