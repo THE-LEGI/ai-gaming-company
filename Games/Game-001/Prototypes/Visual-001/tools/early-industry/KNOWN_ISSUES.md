@@ -1,0 +1,11 @@
+# Known issues and limits
+- UNVERIFIED: real phones. All measurements are headless desktop Chromium.
+- Cost (see evidence/checks.json): the three buildings add about 4-7 ms in their own drawing and roughly 7-11 ms per frame overall in the headless measurement. Too high to assume 60 fps on mid-range Android; next step would be caching more static parts.
+- SIMPLIFIED: depth order is by hand-set values inside a plot; a world person or vehicle walking through a plot would not be sorted into it.
+- SIMPLIFIED: vehicles only drive along +a and fade in/out at the plot edge; no turning onto the road, no route.
+- SIMPLIFIED: worker hands, tool contact and rope behaviour are approximations; no engineering-grade simulation.
+- SIMPLIFIED: quarry face depth in the preview wraps after five rows (use `extraction`).
+- Night: the plots are dark between lamps (shared light level); lamp glow is drawn over nearby surfaces.
+- EFLOD (09b) is not on this baseline: detail fades by picture scale with own smooth bands.
+- Stage 4/5: PLANNED. Forest consumption interface: marks and `stand` only.
+- Owner-made reference art could improve: rock face, people, horse.

@@ -1,0 +1,1641 @@
+{
+ "system": "early-industry",
+ "title": {
+  "de": "Frühindustrie: Forstbetrieb, Sägewerk, Steinbruch",
+  "en": "early industry: forestry, sawmill, quarry"
+ },
+ "version": 1,
+ "status": "proposal (ALPHA 10A); the central registry is not changed",
+ "coordinates": "local tiles (a, b, z) of the plot, see footprints.json",
+ "generatedBy": "preview/build.cjs from src/registry.js",
+ "records": [
+  {
+   "id": "ei.forestry.plot.ground",
+   "parent": "ei.forestry",
+   "de": "Betriebsfläche",
+   "en": "works ground",
+   "purpose": "worked earth, trail, chips",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    6,
+    5,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.access.lane",
+   "parent": "ei.forestry",
+   "de": "Holzabfuhrweg",
+   "en": "haul lane",
+   "purpose": "entry and exit of the wagon",
+   "pos": [
+    0,
+    4,
+    0
+   ],
+   "size": [
+    6,
+    0.7,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.cabin",
+   "parent": "ei.forestry",
+   "de": "Forsthütte",
+   "en": "forester cabin",
+   "purpose": "shelter; stage 2 workshop, stage 3 depot building",
+   "pos": [
+    3.95,
+    0.15,
+    0
+   ],
+   "size": [
+    1.8,
+    1.2,
+    1.7
+   ],
+   "support": "stone plinth",
+   "movement": "none",
+   "state": "static; windows lit at night",
+   "layer": "rear building",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.cabin.tools",
+   "parent": "ei.forestry",
+   "de": "Werkzeugablage",
+   "en": "tool rack",
+   "purpose": "crosscut saw and axes on the front wall",
+   "pos": [
+    5,
+    1.37,
+    0.4
+   ],
+   "size": [
+    0.7,
+    0.05,
+    0.5
+   ],
+   "support": "cabin wall",
+   "movement": "none",
+   "state": "static",
+   "layer": "rear building",
+   "visibility": "close view"
+  },
+  {
+   "id": "ei.forestry.cabin.firewood",
+   "parent": "ei.forestry",
+   "de": "Brennholz und Hackklotz",
+   "en": "firewood and block",
+   "purpose": "use of offcuts",
+   "pos": [
+    4.6,
+    1.6,
+    0
+   ],
+   "size": [
+    0.9,
+    0.7,
+    0.25
+   ],
+   "support": "ground",
+   "movement": "none",
+   "state": "static",
+   "layer": "rear building",
+   "visibility": "normal and close"
+  },
+  {
+   "id": "ei.forestry.workshop.leanto",
+   "parent": "ei.forestry",
+   "de": "Werkstattvordach",
+   "en": "workshop lean-to",
+   "purpose": "covered work place (stage 2+)",
+   "pos": [
+    3.9,
+    1.33,
+    0
+   ],
+   "size": [
+    0.72,
+    0.72,
+    1.02
+   ],
+   "support": "two posts and cabin wall",
+   "movement": "none",
+   "state": "static",
+   "layer": "rear building",
+   "visibility": "stage >= 2"
+  },
+  {
+   "id": "ei.forestry.stand.tree",
+   "parent": "ei.forestry",
+   "de": "Erntebaum",
+   "en": "harvest tree",
+   "purpose": "timber source; three rotate through felled, sapling, young",
+   "pos": [
+    0.65,
+    0.75,
+    0
+   ],
+   "size": [
+    0.8,
+    1.4,
+    2.25
+   ],
+   "support": "own stump",
+   "movement": "hinge at the cut towards +a",
+   "state": "standing, falling, felled, limbed",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.stand.backdrop",
+   "parent": "ei.forestry",
+   "de": "Bestandsrand",
+   "en": "stand edge",
+   "purpose": "forest behind the works",
+   "pos": [
+    0,
+    -0.6,
+    0
+   ],
+   "size": [
+    3.6,
+    2.5,
+    2.25
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static; size follows host `stand`",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.stand.stump",
+   "parent": "ei.forestry",
+   "de": "Baumstumpf",
+   "en": "stump",
+   "purpose": "remains of felling",
+   "pos": [
+    0.65,
+    0.75,
+    0
+   ],
+   "size": [
+    0.26,
+    0.26,
+    0.13
+   ],
+   "support": "ground",
+   "movement": "none",
+   "state": "appears with the fall, fades while replanted",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.replant.beds",
+   "parent": "ei.forestry",
+   "de": "Pflanzbeete",
+   "en": "seedling beds",
+   "purpose": "replanting stock",
+   "pos": [
+    0,
+    2.55,
+    0
+   ],
+   "size": [
+    0.8,
+    1.1,
+    0.28
+   ],
+   "support": "ground",
+   "movement": "none",
+   "state": "static",
+   "layer": "rear building",
+   "visibility": "normal and close"
+  },
+  {
+   "id": "ei.forestry.skids",
+   "parent": "ei.forestry",
+   "de": "Gleithölzer",
+   "en": "skid poles",
+   "purpose": "logs roll on them to the stacks",
+   "pos": [
+    1.4,
+    1.25,
+    0
+   ],
+   "size": [
+    1.8,
+    1.4,
+    0.08
+   ],
+   "support": "ground",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.log",
+   "parent": "ei.forestry",
+   "de": "Stammabschnitt",
+   "en": "log section",
+   "purpose": "product; two per felled tree",
+   "pos": [
+    1.47,
+    0.75,
+    0.13
+   ],
+   "size": [
+    1.1,
+    0.26,
+    0.26
+   ],
+   "support": "ground, skids, bearers, tongs, wagon bed",
+   "movement": "rolls down the skids, hoisted",
+   "state": "lane, skid, stack, hoist, wagon",
+   "layer": "interior",
+   "visibility": "from cut to departure"
+  },
+  {
+   "id": "ei.forestry.stack",
+   "parent": "ei.forestry",
+   "de": "Stammlager",
+   "en": "log store",
+   "purpose": "two bays with stakes; level follows stock",
+   "pos": [
+    1.1,
+    2.7,
+    0.09
+   ],
+   "size": [
+    2.3,
+    0.9,
+    0.7
+   ],
+   "support": "bearers and stakes",
+   "movement": "none",
+   "state": "level = host stock.output",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.winch",
+   "parent": "ei.forestry",
+   "de": "Zugwinde",
+   "en": "skid winch",
+   "purpose": "draws the logs up the skids (stage 2+)",
+   "pos": [
+    3.55,
+    2.72,
+    0
+   ],
+   "size": [
+    0.4,
+    0.4,
+    0.38
+   ],
+   "support": "ground frame",
+   "movement": "rope to the rolling log",
+   "state": "follows the log",
+   "layer": "interior",
+   "visibility": "stage >= 2"
+  },
+  {
+   "id": "ei.forestry.hoist.frame",
+   "parent": "ei.forestry",
+   "de": "Verladeportal",
+   "en": "loading gantry",
+   "purpose": "two runways on four posts",
+   "pos": [
+    0.92,
+    2.45,
+    0
+   ],
+   "size": [
+    2.76,
+    2.37,
+    1.6
+   ],
+   "support": "four posts on stone pads",
+   "movement": "none",
+   "state": "static",
+   "layer": "foreground support",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.hoist.bridge",
+   "parent": "ei.forestry",
+   "de": "Laufkatze",
+   "en": "bridge and trolley",
+   "purpose": "carries the tongs along a and b",
+   "pos": [
+    1.65,
+    2.45,
+    1.6
+   ],
+   "size": [
+    0.18,
+    2.37,
+    0.2
+   ],
+   "support": "runway beams",
+   "movement": "along a (bridge) and b (trolley)",
+   "state": "idle or carrying",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.hoist.tongs",
+   "parent": "ei.forestry",
+   "de": "Stammzange",
+   "en": "log tongs",
+   "purpose": "grips one log",
+   "pos": [
+    1.65,
+    3.5,
+    1.35
+   ],
+   "size": [
+    0.1,
+    0.4,
+    0.3
+   ],
+   "support": "rope from the trolley",
+   "movement": "vertical and with the trolley",
+   "state": "open or closed",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.wagon",
+   "parent": "ei.forestry",
+   "de": "Holzfuhrwerk",
+   "en": "log wagon",
+   "purpose": "takes two logs away: horse (1), steam tractor (2), lorry (3)",
+   "pos": [
+    1.1,
+    4.08,
+    0
+   ],
+   "size": [
+    3.4,
+    0.6,
+    1
+   ],
+   "support": "wheels on the lane",
+   "movement": "along the lane; wheels turn by distance",
+   "state": "arriving, waiting, leaving, absent",
+   "layer": "moving machinery",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.forestry.worker.feller",
+   "parent": "ei.forestry",
+   "de": "Holzfäller",
+   "en": "feller",
+   "purpose": "fells, limbs, bucks, replants",
+   "pos": [
+    4.55,
+    1.55,
+    0
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.9
+   ],
+   "support": "ground",
+   "movement": "walks its route",
+   "state": "walk, saw, chop, plant, stand",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.worker.helper",
+   "parent": "ei.forestry",
+   "de": "Verlader",
+   "en": "loader",
+   "purpose": "guides logs and signals the hoist",
+   "pos": [
+    3.8,
+    3,
+    0
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.9
+   ],
+   "support": "ground",
+   "movement": "walks its route",
+   "state": "walk, push, signal, stand",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.lamp.cabin",
+   "parent": "ei.forestry",
+   "de": "Hofleuchte",
+   "en": "yard lamp",
+   "purpose": "light at the cabin",
+   "pos": [
+    3.82,
+    1.95,
+    0
+   ],
+   "size": [
+    0.2,
+    0.1,
+    1.25
+   ],
+   "support": "post",
+   "movement": "none",
+   "state": "lit at dusk",
+   "layer": "lighting",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.forestry.lamp.lane",
+   "parent": "ei.forestry",
+   "de": "Verladeleuchte",
+   "en": "loading lamp",
+   "purpose": "light at the loading place",
+   "pos": [
+    0.6,
+    4,
+    0
+   ],
+   "size": [
+    0.2,
+    0.1,
+    1.3
+   ],
+   "support": "post",
+   "movement": "none",
+   "state": "lit at dusk",
+   "layer": "lighting",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.plot.ground",
+   "parent": "ei.sawmill",
+   "de": "Betriebsfläche",
+   "en": "works ground",
+   "purpose": "earth and sawdust",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    6.2,
+    5.2,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.access.lane",
+   "parent": "ei.sawmill",
+   "de": "Abfuhrweg",
+   "en": "collection lane",
+   "purpose": "wagon that takes boards",
+   "pos": [
+    0,
+    4.4,
+    0
+   ],
+   "size": [
+    6.2,
+    0.7,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.access.rear",
+   "parent": "ei.sawmill",
+   "de": "Anlieferweg",
+   "en": "delivery lane",
+   "purpose": "wagon that brings logs",
+   "pos": [
+    0,
+    0.05,
+    0
+   ],
+   "size": [
+    6.2,
+    0.7,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.deck",
+   "parent": "ei.sawmill",
+   "de": "Stammlager",
+   "en": "log deck",
+   "purpose": "logs waiting for the saw",
+   "pos": [
+    0.7,
+    1,
+    0
+   ],
+   "size": [
+    1.3,
+    1.2,
+    0.8
+   ],
+   "support": "bearers and stakes",
+   "movement": "skids towards the roller table",
+   "state": "level = host stock.input",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.hall.floor",
+   "parent": "ei.sawmill",
+   "de": "Hallenboden",
+   "en": "hall floor",
+   "purpose": "plank or stone floor",
+   "pos": [
+    2,
+    1.7,
+    0
+   ],
+   "size": [
+    2.4,
+    1.75,
+    0.02
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.hall.rearwall",
+   "parent": "ei.sawmill",
+   "de": "Rückwand",
+   "en": "back wall",
+   "purpose": "closes the hall on the far side; windows and spare blades",
+   "pos": [
+    2,
+    1.7,
+    0
+   ],
+   "size": [
+    2.4,
+    0.1,
+    1.72
+   ],
+   "support": "floor",
+   "movement": "none",
+   "state": "static; window warm at night",
+   "layer": "rear wall",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.hall.frame",
+   "parent": "ei.sawmill",
+   "de": "Fachwerkgerüst",
+   "en": "timber frame",
+   "purpose": "posts and tie beams",
+   "pos": [
+    2,
+    1.7,
+    0
+   ],
+   "size": [
+    2.4,
+    1.75,
+    1.72
+   ],
+   "support": "stone pads",
+   "movement": "none",
+   "state": "static",
+   "layer": "foreground support",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.hall.roof",
+   "parent": "ei.sawmill",
+   "de": "Dach",
+   "en": "roof",
+   "purpose": "weather protection; opens for inspection",
+   "pos": [
+    1.86,
+    1.55,
+    1.72
+   ],
+   "size": [
+    2.68,
+    2.05,
+    0.64
+   ],
+   "support": "frame",
+   "movement": "none",
+   "state": "fades with host `inspect`",
+   "layer": "roof",
+   "visibility": "closed below zoom 150 percent"
+  },
+  {
+   "id": "ei.sawmill.table",
+   "parent": "ei.sawmill",
+   "de": "Rollengang",
+   "en": "roller table",
+   "purpose": "carries log and boards",
+   "pos": [
+    0.72,
+    2.73,
+    0
+   ],
+   "size": [
+    4.73,
+    0.54,
+    0.34
+   ],
+   "support": "trestles",
+   "movement": "rollers turn with the feed",
+   "state": "feeding or still",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.saw.frame",
+   "parent": "ei.sawmill",
+   "de": "Gatterständer",
+   "en": "saw uprights",
+   "purpose": "guide the sash",
+   "pos": [
+    3.2,
+    2.54,
+    0
+   ],
+   "size": [
+    0.1,
+    0.92,
+    1.36
+   ],
+   "support": "floor",
+   "movement": "none",
+   "state": "static",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.saw.sash",
+   "parent": "ei.sawmill",
+   "de": "Sägerahmen",
+   "en": "saw sash with blades",
+   "purpose": "cuts the log into three boards",
+   "pos": [
+    3.2,
+    2.66,
+    0.17
+   ],
+   "size": [
+    0.05,
+    0.68,
+    0.98
+   ],
+   "support": "uprights",
+   "movement": "vertical, 0.13 tiles, from the crank",
+   "state": "running up to speed, running, running down",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.saw.crank",
+   "parent": "ei.sawmill",
+   "de": "Kurbeltrieb",
+   "en": "crank and rod",
+   "purpose": "turns rotation into the sash stroke",
+   "pos": [
+    3.2,
+    3.32,
+    0.2
+   ],
+   "size": [
+    0.1,
+    0.5,
+    0.95
+   ],
+   "support": "shaft under the table",
+   "movement": "rotates with the small pulley",
+   "state": "follows the engine",
+   "layer": "moving machinery",
+   "visibility": "normal and close"
+  },
+  {
+   "id": "ei.sawmill.drive.belt",
+   "parent": "ei.sawmill",
+   "de": "Treibriemen",
+   "en": "drive belt",
+   "purpose": "flywheel to crank pulley (ratio by radius)",
+   "pos": [
+    1.45,
+    3.78,
+    0.2
+   ],
+   "size": [
+    1.75,
+    0.05,
+    0.6
+   ],
+   "support": "two pulleys",
+   "movement": "runs at rim speed",
+   "state": "follows the engine",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.drive.engine",
+   "parent": "ei.sawmill",
+   "de": "Antrieb",
+   "en": "engine",
+   "purpose": "portable steam engine (1), boiler house (2), electric motor (3)",
+   "pos": [
+    0.35,
+    3.45,
+    0
+   ],
+   "size": [
+    1.5,
+    0.75,
+    2.2
+   ],
+   "support": "stone base or wheels",
+   "movement": "flywheel turns",
+   "state": "starts, runs, stops with mass",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.drive.flywheel",
+   "parent": "ei.sawmill",
+   "de": "Schwungrad",
+   "en": "flywheel",
+   "purpose": "stores motion, drives the belt",
+   "pos": [
+    1.45,
+    3.78,
+    0.52
+   ],
+   "size": [
+    0.8,
+    0.1,
+    0.8
+   ],
+   "support": "engine shaft",
+   "movement": "rotates",
+   "state": "follows the engine",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.log.cut",
+   "parent": "ei.sawmill",
+   "de": "Sägestamm",
+   "en": "log on the table",
+   "purpose": "input of this cycle",
+   "pos": [
+    0.7,
+    2.8,
+    0.34
+   ],
+   "size": [
+    1.3,
+    0.4,
+    0.4
+   ],
+   "support": "deck, skids, rollers",
+   "movement": "rolls onto the table, fed along +a",
+   "state": "deck, feeding, cut",
+   "layer": "interior",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.sawmill.boards.new",
+   "parent": "ei.sawmill",
+   "de": "Bretter",
+   "en": "sawn boards",
+   "purpose": "output of this cycle",
+   "pos": [
+    3.2,
+    2.85,
+    0.34
+   ],
+   "size": [
+    1.3,
+    0.3,
+    0.07
+   ],
+   "support": "rollers, then hands, then stack",
+   "movement": "carried one by one",
+   "state": "outfeed, carried, stacked",
+   "layer": "interior",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.sawmill.slabs",
+   "parent": "ei.sawmill",
+   "de": "Schwarten",
+   "en": "bark slabs",
+   "purpose": "waste of the cut",
+   "pos": [
+    3.7,
+    1.98,
+    0
+   ],
+   "size": [
+    0.8,
+    0.5,
+    0.15
+   ],
+   "support": "ground",
+   "movement": "slide off behind the saw",
+   "state": "growing impression, static pile",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.sawdust",
+   "parent": "ei.sawmill",
+   "de": "Sägemehl",
+   "en": "sawdust pile",
+   "purpose": "waste under the saw",
+   "pos": [
+    3.05,
+    2.45,
+    0
+   ],
+   "size": [
+    0.6,
+    0.4,
+    0.25
+   ],
+   "support": "floor",
+   "movement": "none",
+   "state": "grows while sawing, cleared at cycle end",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.silo",
+   "parent": "ei.sawmill",
+   "de": "Spänesilo",
+   "en": "sawdust silo",
+   "purpose": "collects the dust (stage 3)",
+   "pos": [
+    4.8,
+    1.4,
+    0
+   ],
+   "size": [
+    0.7,
+    0.7,
+    1.86
+   ],
+   "support": "four legs",
+   "movement": "none",
+   "state": "static",
+   "layer": "interior",
+   "visibility": "stage >= 3"
+  },
+  {
+   "id": "ei.sawmill.stack",
+   "parent": "ei.sawmill",
+   "de": "Bretterstapel",
+   "en": "board stack",
+   "purpose": "finished wood waiting for collection",
+   "pos": [
+    4.6,
+    3.53,
+    0
+   ],
+   "size": [
+    1.3,
+    0.57,
+    0.6
+   ],
+   "support": "bearers",
+   "movement": "none",
+   "state": "level = host stock.output",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.wagon.out",
+   "parent": "ei.sawmill",
+   "de": "Abholwagen",
+   "en": "collection wagon",
+   "purpose": "takes three boards",
+   "pos": [
+    4.2,
+    4.48,
+    0
+   ],
+   "size": [
+    3.4,
+    0.6,
+    1
+   ],
+   "support": "wheels on the lane",
+   "movement": "along the lane",
+   "state": "arriving, loading, leaving, absent",
+   "layer": "moving machinery",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.sawmill.wagon.in",
+   "parent": "ei.sawmill",
+   "de": "Langholzwagen",
+   "en": "delivery wagon",
+   "purpose": "brings one log",
+   "pos": [
+    0.7,
+    0.13,
+    0
+   ],
+   "size": [
+    3.4,
+    0.6,
+    1
+   ],
+   "support": "wheels on the rear lane",
+   "movement": "along the rear lane",
+   "state": "arriving, unloading, leaving, absent",
+   "layer": "moving machinery",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.sawmill.worker.sawyer",
+   "parent": "ei.sawmill",
+   "de": "Säger",
+   "en": "sawyer",
+   "purpose": "rolls the log on, watches the cut, stacks boards",
+   "pos": [
+    1.6,
+    2.45,
+    0
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.9
+   ],
+   "support": "ground",
+   "movement": "walks its route",
+   "state": "walk, push, reach, stand",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.worker.loader",
+   "parent": "ei.sawmill",
+   "de": "Verlader",
+   "en": "loader",
+   "purpose": "loads the collection wagon",
+   "pos": [
+    5.95,
+    4.3,
+    0
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.9
+   ],
+   "support": "ground",
+   "movement": "walks its route",
+   "state": "walk, reach, stand",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.lamp.hall",
+   "parent": "ei.sawmill",
+   "de": "Hallenlampe",
+   "en": "hall lamp",
+   "purpose": "work light over the infeed",
+   "pos": [
+    2.62,
+    3.45,
+    1.5
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.22
+   ],
+   "support": "cord from the tie beam",
+   "movement": "none",
+   "state": "lit at dusk",
+   "layer": "lighting",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.lamp.yard",
+   "parent": "ei.sawmill",
+   "de": "Hofleuchte",
+   "en": "yard lamp",
+   "purpose": "light at the engine",
+   "pos": [
+    0.2,
+    4.2,
+    0
+   ],
+   "size": [
+    0.2,
+    0.1,
+    1.35
+   ],
+   "support": "post",
+   "movement": "none",
+   "state": "lit at dusk",
+   "layer": "lighting",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.plot.ground",
+   "parent": "ei.quarry",
+   "de": "Bruchsohle",
+   "en": "quarry floor",
+   "purpose": "crushed stone floor",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    6.2,
+    5.2,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.access.lane",
+   "parent": "ei.quarry",
+   "de": "Abfuhrweg",
+   "en": "haul lane",
+   "purpose": "cart that takes stone",
+   "pos": [
+    0,
+    4.4,
+    0
+   ],
+   "size": [
+    6.2,
+    0.7,
+    0
+   ],
+   "support": "terrain",
+   "movement": "none",
+   "state": "static",
+   "layer": "foundation",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.face.upper",
+   "parent": "ei.quarry",
+   "de": "Obere Abbauwände",
+   "en": "upper benches",
+   "purpose": "two terraces with ledges and turf",
+   "pos": [
+    0,
+    0,
+    0.9
+   ],
+   "size": [
+    6.2,
+    0.95,
+    1.4
+   ],
+   "support": "rock behind",
+   "movement": "none",
+   "state": "static",
+   "layer": "rear wall",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.face.lower",
+   "parent": "ei.quarry",
+   "de": "Abbaustöße",
+   "en": "working face",
+   "purpose": "three working places, each with its own depth",
+   "pos": [
+    1.55,
+    0.9,
+    0
+   ],
+   "size": [
+    2.16,
+    0.6,
+    0.95
+   ],
+   "support": "bench rock",
+   "movement": "recedes by 0.11 tiles per freed block",
+   "state": "depth from cycle or host extraction",
+   "layer": "rear wall",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.ramp",
+   "parent": "ei.quarry",
+   "de": "Zufahrtsrampe",
+   "en": "access ramp",
+   "purpose": "way to the first bench",
+   "pos": [
+    0,
+    1.5,
+    0
+   ],
+   "size": [
+    0.8,
+    1.95,
+    0.95
+   ],
+   "support": "earth fill; stage 2+ retaining wall",
+   "movement": "none",
+   "state": "static",
+   "layer": "rear building",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.block",
+   "parent": "ei.quarry",
+   "de": "Rohblock",
+   "en": "freed block",
+   "purpose": "material of this cycle",
+   "pos": [
+    1.55,
+    1.08,
+    0
+   ],
+   "size": [
+    0.66,
+    0.42,
+    0.42
+   ],
+   "support": "face, floor, chains, trolley, hopper",
+   "movement": "pried, hoisted, rolled, tipped, crushed",
+   "state": "face, pried, hoist, trolley, hopper, gone",
+   "layer": "interior",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.quarry.derrick.mast",
+   "parent": "ei.quarry",
+   "de": "Kranmast",
+   "en": "derrick mast",
+   "purpose": "carries the boom; two stays",
+   "pos": [
+    3.6,
+    2.7,
+    0
+   ],
+   "size": [
+    0.36,
+    0.36,
+    2.6
+   ],
+   "support": "stone footing and stays",
+   "movement": "none",
+   "state": "static",
+   "layer": "foreground support",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.derrick.boom",
+   "parent": "ei.quarry",
+   "de": "Ausleger",
+   "en": "derrick boom",
+   "purpose": "swings the block to the trolley; fixed length 2.35",
+   "pos": [
+    3.6,
+    2.7,
+    0.3
+   ],
+   "size": [
+    1.8,
+    0.1,
+    2.3
+   ],
+   "support": "pivot at the mast foot, topping rope",
+   "movement": "turns and luffs about the foot",
+   "state": "rest, lifting, lowering",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.derrick.winch",
+   "parent": "ei.quarry",
+   "de": "Winde",
+   "en": "winch",
+   "purpose": "moves rope and boom",
+   "pos": [
+    3.72,
+    2.74,
+    0.34
+   ],
+   "size": [
+    0.26,
+    0.26,
+    0.2
+   ],
+   "support": "mast foot",
+   "movement": "turns with the hook height",
+   "state": "follows the lift",
+   "layer": "moving machinery",
+   "visibility": "normal and close"
+  },
+  {
+   "id": "ei.quarry.derrick.chains",
+   "parent": "ei.quarry",
+   "de": "Anschlagketten",
+   "en": "lifting chains",
+   "purpose": "hold the block",
+   "pos": [
+    1.9,
+    2.2,
+    0.4
+   ],
+   "size": [
+    0.66,
+    0.1,
+    0.22
+   ],
+   "support": "hook",
+   "movement": "with the hook",
+   "state": "empty or loaded",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.track",
+   "parent": "ei.quarry",
+   "de": "Lorengleis",
+   "en": "narrow track",
+   "purpose": "way from derrick to crusher, rising to the hopper",
+   "pos": [
+    2.9,
+    3.25,
+    0
+   ],
+   "size": [
+    1.9,
+    0.3,
+    0.67
+   ],
+   "support": "sleepers and two trestle posts",
+   "movement": "none",
+   "state": "static",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.trolley",
+   "parent": "ei.quarry",
+   "de": "Kipplore",
+   "en": "tipping trolley",
+   "purpose": "takes the block up and tips it in",
+   "pos": [
+    3.45,
+    3.23,
+    0.12
+   ],
+   "size": [
+    0.68,
+    0.42,
+    0.3
+   ],
+   "support": "track",
+   "movement": "along the track, tips at the top",
+   "state": "empty, loaded, tipping",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.crusher.body",
+   "parent": "ei.quarry",
+   "de": "Backenbrecher",
+   "en": "jaw crusher",
+   "purpose": "breaks the block",
+   "pos": [
+    4.85,
+    2.45,
+    0
+   ],
+   "size": [
+    0.8,
+    0.7,
+    1.02
+   ],
+   "support": "stone foundation",
+   "movement": "moving jaw swings",
+   "state": "starts, runs, stops with mass",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.crusher.drive",
+   "parent": "ei.quarry",
+   "de": "Brecherantrieb",
+   "en": "crusher drive",
+   "purpose": "engine, belt and flywheel",
+   "pos": [
+    4.9,
+    2.5,
+    0
+   ],
+   "size": [
+    1.25,
+    0.75,
+    1.3
+   ],
+   "support": "base and shafts",
+   "movement": "rotates; belt at rim speed",
+   "state": "follows the engine",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.crusher.roof",
+   "parent": "ei.quarry",
+   "de": "Brecherdach",
+   "en": "crusher cover",
+   "purpose": "dust cover (stage 3)",
+   "pos": [
+    4.83,
+    2.43,
+    1.42
+   ],
+   "size": [
+    0.86,
+    0.76,
+    0.08
+   ],
+   "support": "three posts",
+   "movement": "none",
+   "state": "static",
+   "layer": "roof",
+   "visibility": "stage >= 3"
+  },
+  {
+   "id": "ei.quarry.chute",
+   "parent": "ei.quarry",
+   "de": "Rutsche und Förderband",
+   "en": "chute and conveyor",
+   "purpose": "crushed stone to the bin",
+   "pos": [
+    4.86,
+    3.16,
+    0.18
+   ],
+   "size": [
+    0.28,
+    0.65,
+    0.45
+   ],
+   "support": "crusher and legs",
+   "movement": "stones move while crushing",
+   "state": "running or empty",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.stone.store",
+   "parent": "ei.quarry",
+   "de": "Schotterlager",
+   "en": "stone store",
+   "purpose": "usable stone",
+   "pos": [
+    4.45,
+    3.62,
+    0
+   ],
+   "size": [
+    0.95,
+    0.72,
+    0.5
+   ],
+   "support": "floor and boards",
+   "movement": "none",
+   "state": "level follows stock and cycle",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.spoil",
+   "parent": "ei.quarry",
+   "de": "Abraumhaufen",
+   "en": "spoil heap",
+   "purpose": "waste, darker and finer",
+   "pos": [
+    5.5,
+    3.4,
+    0
+   ],
+   "size": [
+    0.6,
+    0.68,
+    0.18
+   ],
+   "support": "floor",
+   "movement": "none",
+   "state": "static",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.shed",
+   "parent": "ei.quarry",
+   "de": "Gerätehaus",
+   "en": "tool shed",
+   "purpose": "open lean-to (1), shed (2), site office (3)",
+   "pos": [
+    0.2,
+    3.5,
+    0
+   ],
+   "size": [
+    1.15,
+    0.75,
+    1.3
+   ],
+   "support": "posts or plinth",
+   "movement": "none",
+   "state": "static; window lit at night",
+   "layer": "rear building",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.barrier",
+   "parent": "ei.quarry",
+   "de": "Schutzgeländer",
+   "en": "safety barrier",
+   "purpose": "bench edge and yard (stage 3)",
+   "pos": [
+    1.1,
+    0.92,
+    1.62
+   ],
+   "size": [
+    4.8,
+    0.05,
+    0.3
+   ],
+   "support": "posts",
+   "movement": "none",
+   "state": "static",
+   "layer": "foreground support",
+   "visibility": "stage >= 3"
+  },
+  {
+   "id": "ei.quarry.cart",
+   "parent": "ei.quarry",
+   "de": "Steinfuhrwerk",
+   "en": "stone cart",
+   "purpose": "takes stone away",
+   "pos": [
+    4,
+    4.48,
+    0
+   ],
+   "size": [
+    3.4,
+    0.6,
+    1
+   ],
+   "support": "wheels on the lane",
+   "movement": "along the lane",
+   "state": "arriving, loading, leaving, absent",
+   "layer": "moving machinery",
+   "visibility": "part of the cycle"
+  },
+  {
+   "id": "ei.quarry.worker.quarryman",
+   "parent": "ei.quarry",
+   "de": "Steinhauer",
+   "en": "quarryman",
+   "purpose": "drills, wedges, frees the block",
+   "pos": [
+    1.1,
+    2.7,
+    0
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.9
+   ],
+   "support": "ground",
+   "movement": "walks its route",
+   "state": "walk, hammer, push, reach, stand",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.worker.trammer",
+   "parent": "ei.quarry",
+   "de": "Lorenschieber",
+   "en": "trammer",
+   "purpose": "pushes the trolley, loads the cart",
+   "pos": [
+    2.95,
+    3.55,
+    0
+   ],
+   "size": [
+    0.2,
+    0.2,
+    0.9
+   ],
+   "support": "ground",
+   "movement": "walks its route",
+   "state": "walk, push, shovel, stand",
+   "layer": "interior",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.lamp.face",
+   "parent": "ei.quarry",
+   "de": "Wandleuchte",
+   "en": "face lamp",
+   "purpose": "light at the face",
+   "pos": [
+    1,
+    3.05,
+    0
+   ],
+   "size": [
+    0.2,
+    0.1,
+    1.35
+   ],
+   "support": "post",
+   "movement": "none",
+   "state": "lit at dusk",
+   "layer": "lighting",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.quarry.lamp.load",
+   "parent": "ei.quarry",
+   "de": "Verladeleuchte",
+   "en": "loading lamp",
+   "purpose": "light at bin and lane",
+   "pos": [
+    5.9,
+    4.15,
+    0
+   ],
+   "size": [
+    0.2,
+    0.1,
+    1.3
+   ],
+   "support": "post",
+   "movement": "none",
+   "state": "lit at dusk",
+   "layer": "lighting",
+   "visibility": "always"
+  }
+ ]
+}
