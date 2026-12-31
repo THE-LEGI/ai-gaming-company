@@ -3,7 +3,7 @@
 'use strict';
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
-const PAGE = 'file://' + path.join(__dirname, '..', 'handover', 'world-preview.html');
+const PAGE = 'file://' + (process.env.PAGE ? path.resolve(process.env.PAGE) : path.join(__dirname, '..', 'handover', 'world-preview.html'));       // ALPHA 09A: PAGE=<file> audits another build of the world page
 const res = [], ok = (name, pass, detail) => { res.push({ name, pass: !!pass, detail: detail || '' }); console.log((pass ? 'PASS ' : 'FAIL ') + name + (detail ? '  [' + detail + ']' : '')); };
 const open_ = [];       // confirmed defects that are not fixed in this track: listed with their measurement, never counted as passed
 // Contacts that are meant: [a, b, reason]. A pair of solids that overlaps and is neither here nor in KNOWN_OPEN fails the check.
@@ -65,6 +65,9 @@ const pairIn = (list, a, b) => list.find(e => (a.startsWith(e[0]) && b.startsWit
     ok(T + 'negative control: elevator painted over the house is caught', elev.fault.wrongHid >= 5, elev.fault.wrongHid + ' hidden points painted');
     const ord = n => elev.order.indexOf(n);
     ok(T + 'order: elevator, far side of the charging hopper, its near side, the house, the chute on the roof, the dormer', ord('elevator') >= 0 && ord('elevator') < ord('hopperF far') && ord('hopperF far') < ord('hopperF near') && ord('hopperF near') < ord('furnaceHouse') && ord('furnaceHouse') < ord('roof chute') && ord('roof chute') < ord('dormer'), elev.order.join(' > '));
+    // ALPHA 09A: in the looks the furnace opens; the order of the whole chain stays the same then, with the feed gate between the far and the near side of the hopper and the runner after the house. Without a look nothing here has changed (the check above).
+    if (stage === 3) { const op = await p.evaluate(() => { const E = EFWorldPage, R = E.R, D = R.D; if (!R.opens) return null; E.setProgress({ mine: 1, furnace: 1, depot: 1 }, true); const go = faults => { AU.frame(2, [D.elev.x, D.elev.y, D.fur.wall], { faults, cut: 1 }); return R.order.slice(); }, good = go(null), fault = go({ elevatorOnTop: true }); R.ui.look = null; AU.frame(1, null, { cut: null }); return { good, fault }; });
+      if (op) { const chain = ['elevator', 'hopperF far', 'feed gate', 'hopperF near', 'furnaceHouse', 'roof chute', 'dormer', 'furnace front', 'runner', 'hall', 'caster'], right = l => chain.every((n, i) => l.indexOf(n) >= 0 && (!i || l.lastIndexOf(chain[i - 1]) < l.indexOf(n))); ok(T + 'order with the furnace open: ' + chain.join(' < '), right(op.good), op.good.join(' > ')); ok(T + 'negative control: the elevator after the open house is caught', !right(op.fault)); } }
     // ---- 4 ore in the charging hopper is seen inside it
     if (stage === 3) { const hop = await p.evaluate(() => { const E = EFWorldPage, R = E.R, D = R.D, S = E.S, V = [1, 1, 60 / R.ZPX], fb = D.fur.body; const lumps = S.hop.F.list.filter(it => it.p[2] < D.hopF.z1 + 0.05 && !AU.houseHides(it.p));
         const run = faults => { AU.frame(3, [D.hopF.c[0], D.hopF.c[1], 0.7], { faults }); const a = lumps.map(it => AU.px(it.p)); AU.frame(3, [D.hopF.c[0], D.hopF.c[1], 0.7], { faults, omit: { ore: true } }); const b = lumps.map(it => AU.px(it.p)); return a.filter((x, i) => AU.same(x, b[i]) > 0).length; }; return { n: lumps.length, good: run(null), fault: run({ hopperInsideOut: true }) }; });
