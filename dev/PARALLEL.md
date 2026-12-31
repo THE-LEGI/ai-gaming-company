@@ -31,7 +31,7 @@ A change wanted in another one's file is named in the report as an integration r
 
 Only `accepted` satisfies a dependency, and only from REMOTE information. `review` means delivered. Missing information never counts as approval. `PROBLEM:` lines name duplicate ids, unknown dependencies, cycles and foreign owners.
 
-Statuses: `planned`, `ready`, `active`, `blocked`, `review`, `accepted`, `unconfirmed`. A developer sets `accepted` only after the owner said so.
+Statuses: `planned`, `ready`, `active` (or `in_progress`), `blocked`, `review`, `accepted`, `unconfirmed`. A developer sets `accepted` only after the owner said so.
 
 ## After a task
 Set `status`, `result` (commit) and `blockers` in your own file and push your branch. A new branch name goes into your report, so that claude1 updates `taskRef`.

@@ -641,6 +641,16 @@
    "id": "route",
    "cmd": "node route.cjs",
    "cwd": "alpha09"
+  },
+  {
+   "id": "early-industry:variants",
+   "cmd": "node tests/variants.cjs",
+   "cwd": "tools/early-industry"
+  },
+  {
+   "id": "world-logic-audit:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/world-logic-audit"
   }
  ],
  "modules": [
@@ -871,7 +881,8 @@
     "early-industry:regress",
     "early-industry:scale",
     "early-industry:continuity",
-    "early-industry:figure"
+    "early-industry:figure",
+    "early-industry:variants"
    ]
   },
   {
@@ -918,6 +929,15 @@
    "tests": [
     "framework"
    ]
+  },
+  {
+   "id": "world logic audit",
+   "paths": [
+    "tools/world-logic-audit/**"
+   ],
+   "tests": [
+    "world-logic-audit:check"
+   ]
   }
  ],
  "notSuites": {
@@ -951,7 +971,8 @@
    "tools/handover/world/lod/tests/sharp.cjs",
    "tools/handover/world/procgen/tests/measure.cjs",
    "tools/handover/world/regionalart/tests/memory.cjs",
-   "tools/handover/world/regionalart/tests/speed.cjs"
+   "tools/handover/world/regionalart/tests/speed.cjs",
+   "tools/visual-study/tests/evidence2.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"

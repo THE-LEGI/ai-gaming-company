@@ -15,7 +15,7 @@ const args = process.argv.slice(2), flags = args.filter(a => a.startsWith('--'))
 const local = flags.includes('--local'), offline = flags.includes('--offline');
 const usage = () => { console.error('usage: node dev/tasks.mjs [all|ready|blocked|deps <id>] [--offline|--local]'); process.exit(2); };
 if (!['all', 'ready', 'blocked', 'deps'].includes(cmd) || flags.some(f => !['--local', '--offline', '--refs'].includes(f))) usage();
-const STATUSES = ['planned', 'ready', 'active', 'blocked', 'review', 'accepted', 'unconfirmed'];
+const STATUSES = ['planned', 'ready', 'active', 'in_progress', 'blocked', 'review', 'accepted', 'unconfirmed'];
 
 const git = (...a) => { try { return execFileSync('git', a, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], timeout: 90000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).toString(); } catch { return null; } };
 const state = JSON.parse(readFileSync(path.join(dev, 'PROJECT_STATE.json'), 'utf8'));

@@ -7,6 +7,6 @@
     Remaining steps: none until review
     Relevant files:  dev/select-tests.mjs, dev/tasks.mjs, dev/test-map.json, dev/tests/framework.test.mjs, dev/PARALLEL.md, dev/DECISIONS.md
     Open decisions:  owner: merge framework into main; phone test and review of 09A; world clock proposal (GD-P01)
-    Tests completed: framework.test.mjs 28/28; all newly mapped suites passed on trial copies of 09A (16), 10E (3), 10F (2).
+    Tests completed: framework.test.mjs 28/28; all newly mapped suites passed on trial copies of 09A (16), 10E (3), 10F (4).
                      The full regression was not run for framework 1.1 (no game code changed).
     Next action:     wait for review; read `node dev/tasks.mjs`

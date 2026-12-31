@@ -35,7 +35,7 @@ Android idle game about a factory. This repository is **public**. The published 
 | `alpha0*/` | playable review pages and their tests | integration (claude1) |
 | `tests/`, `registry/`, `tools/registry/`, `docs/` | checks, object register, shared documents | integration (claude1) |
 | `tools/economy`, `tools/settlements`, `tools/settlement-world`, `tools/world-expansion`, `tools/trade` | economy, settlements, land | claude2 |
-| `tools/early-industry`, `tools/visual-study` | buildings, figures and visual studies | claude3 |
+| `tools/early-industry`, `tools/visual-study`, `tools/world-logic-audit` | buildings, figures and visual studies | claude3 |
 
 ## Rules by area
 Read the file of the area before you edit there.
