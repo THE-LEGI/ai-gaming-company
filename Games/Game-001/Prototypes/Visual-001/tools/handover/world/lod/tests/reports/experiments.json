@@ -1,0 +1,135 @@
+{
+ "hidden": {
+  "lowland": {
+   "things": 4151,
+   "solid": 10,
+   "hidden": 5,
+   "share": "0.12 %",
+   "askedInMs": 10.3
+  },
+  "alpine": {
+   "things": 4622,
+   "solid": 6,
+   "hidden": 3,
+   "share": "0.06 %",
+   "askedInMs": 7.5
+  },
+  "arid": {
+   "things": 2879,
+   "solid": 5,
+   "hidden": 1,
+   "share": "0.03 %",
+   "askedInMs": 3.6
+  }
+ },
+ "auto": [
+  [
+   {
+    "step": 0,
+    "frame": 7,
+    "groundAnew": 271,
+    "plantsMoving": 30,
+    "megabytes": 34,
+    "shown": 1
+   },
+   {
+    "step": 0,
+    "frame": 6.3,
+    "groundAnew": 185,
+    "plantsMoving": 30,
+    "megabytes": 34,
+    "shown": 1
+   }
+  ],
+  [
+   {
+    "step": 1,
+    "frame": 5.3,
+    "groundAnew": 178,
+    "plantsMoving": 30,
+    "megabytes": 34,
+    "shown": 1
+   },
+   {
+    "step": 1,
+    "frame": 6.2,
+    "groundAnew": 181,
+    "plantsMoving": 30,
+    "megabytes": 34,
+    "shown": 1
+   }
+  ],
+  [
+   {
+    "step": 2,
+    "frame": 5.8,
+    "groundAnew": 187,
+    "plantsMoving": 20,
+    "megabytes": 34,
+    "shown": 1
+   },
+   {
+    "step": 2,
+    "frame": 5.8,
+    "groundAnew": 178,
+    "plantsMoving": 20,
+    "megabytes": 34,
+    "shown": 1
+   }
+  ],
+  [
+   {
+    "step": 3,
+    "frame": 5.7,
+    "groundAnew": 185,
+    "plantsMoving": 13,
+    "megabytes": 34,
+    "shown": 1
+   },
+   {
+    "step": 3,
+    "frame": 5.3,
+    "groundAnew": 181,
+    "plantsMoving": 13,
+    "megabytes": 34,
+    "shown": 1
+   }
+  ],
+  [
+   {
+    "step": 4,
+    "frame": 5.9,
+    "groundAnew": 172,
+    "plantsMoving": 13,
+    "megabytes": 34,
+    "shown": 1
+   },
+   {
+    "step": 4,
+    "frame": 5.6,
+    "groundAnew": 172,
+    "plantsMoving": 13,
+    "megabytes": 34,
+    "shown": 1
+   }
+  ],
+  [
+   {
+    "step": 5,
+    "frame": 10.3,
+    "groundAnew": 148,
+    "plantsMoving": 0,
+    "megabytes": 23.9,
+    "shown": 0.8
+   },
+   {
+    "step": 5,
+    "frame": 10.3,
+    "groundAnew": 176,
+    "plantsMoving": 0,
+    "megabytes": 23.9,
+    "shown": 0.8
+   }
+  ]
+ ]
+}

@@ -1,0 +1,332 @@
+[
+ {
+  "biome": "lowland",
+  "view": "360x640",
+  "slow": 1,
+  "before": {
+   "still": {
+    "median": 10,
+    "p95": 15.1,
+    "p99": 17.3,
+    "longest": 17.3,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 13.4,
+    "p95": 23.5,
+    "p99": 25.5,
+    "longest": 28.6,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 14.3,
+    "p95": 21.9,
+    "p99": 22.7,
+    "longest": 22.7,
+    "tiles": 19
+   },
+   "zoomOut": {
+    "median": 15,
+    "p95": 21.9,
+    "p99": 33.4,
+    "longest": 35.7,
+    "tiles": 1
+   },
+   "afterOut": {
+    "median": 8.4,
+    "p95": 16.9,
+    "p99": 20.3,
+    "longest": 20.3,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 7.9,
+    "p95": 15.3,
+    "p99": 29.8,
+    "longest": 50.9,
+    "tiles": 7
+   },
+   "groundAnew": 113.6,
+   "memory": {
+    "tiles": 8,
+    "canvases": 16,
+    "megabytes": 11.9
+   }
+  },
+  "after": {
+   "still": {
+    "median": 10.3,
+    "p95": 14.1,
+    "p99": 22.1,
+    "longest": 22.1,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 12.2,
+    "p95": 18,
+    "p99": 28.5,
+    "longest": 30.5,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 13.8,
+    "p95": 21.5,
+    "p99": 23.1,
+    "longest": 23.1,
+    "tiles": 20
+   },
+   "zoomOut": {
+    "median": 15,
+    "p95": 22.3,
+    "p99": 34.9,
+    "longest": 35.1,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 16.9,
+    "p95": 35,
+    "p99": 51.9,
+    "longest": 51.9,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 6.9,
+    "p95": 18.9,
+    "p99": 29.7,
+    "longest": 32.5,
+    "tiles": 10
+   },
+   "groundAnew": 153.8,
+   "memory": {
+    "tiles": 8,
+    "canvases": 16,
+    "megabytes": 16
+   },
+   "perTile": {
+    "asked": 78,
+    "of": 2104
+   },
+   "blends": 350
+  }
+ },
+ {
+  "biome": "lowland",
+  "view": "412x915",
+  "slow": 1,
+  "before": {
+   "still": {
+    "median": 10.7,
+    "p95": 14.5,
+    "p99": 19.4,
+    "longest": 19.4,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 16,
+    "p95": 27.3,
+    "p99": 29.7,
+    "longest": 33.7,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 14.7,
+    "p95": 22.5,
+    "p99": 28.8,
+    "longest": 28.8,
+    "tiles": 24
+   },
+   "zoomOut": {
+    "median": 18.2,
+    "p95": 22.2,
+    "p99": 34,
+    "longest": 39.1,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 9.1,
+    "p95": 22.4,
+    "p99": 27,
+    "longest": 27,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 8.9,
+    "p95": 21.5,
+    "p99": 77.7,
+    "longest": 83.1,
+    "tiles": 10
+   },
+   "groundAnew": 162.5,
+   "memory": {
+    "tiles": 15,
+    "canvases": 30,
+    "megabytes": 19.8
+   }
+  },
+  "after": {
+   "still": {
+    "median": 10.6,
+    "p95": 13.7,
+    "p99": 14.1,
+    "longest": 14.1,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 18.1,
+    "p95": 25.1,
+    "p99": 26.8,
+    "longest": 31.9,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 17.1,
+    "p95": 27.2,
+    "p99": 30.1,
+    "longest": 30.1,
+    "tiles": 23
+   },
+   "zoomOut": {
+    "median": 17.5,
+    "p95": 23.1,
+    "p99": 26.5,
+    "longest": 32.2,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 13.6,
+    "p95": 29.6,
+    "p99": 33.3,
+    "longest": 33.3,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 9.3,
+    "p95": 21.8,
+    "p99": 75.2,
+    "longest": 100.7,
+    "tiles": 14
+   },
+   "groundAnew": 178.2,
+   "memory": {
+    "tiles": 15,
+    "canvases": 30,
+    "megabytes": 23.9
+   },
+   "perTile": {
+    "asked": 54,
+    "of": 2104
+   },
+   "blends": 594
+  }
+ },
+ {
+  "biome": "arid",
+  "view": "412x915",
+  "slow": 1,
+  "before": {
+   "still": {
+    "median": 6.3,
+    "p95": 8.7,
+    "p99": 10,
+    "longest": 10,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 10.2,
+    "p95": 16.7,
+    "p99": 19.1,
+    "longest": 19.1,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 12.9,
+    "p95": 23.3,
+    "p99": 27.5,
+    "longest": 27.5,
+    "tiles": 18
+   },
+   "zoomOut": {
+    "median": 9.9,
+    "p95": 13.7,
+    "p99": 17.9,
+    "longest": 21.3,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 5,
+    "p95": 13.5,
+    "p99": 17.2,
+    "longest": 17.2,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 3.5,
+    "p95": 4.5,
+    "p99": 6,
+    "longest": 6.6,
+    "tiles": 0
+   },
+   "groundAnew": 112.4,
+   "memory": {
+    "tiles": 15,
+    "canvases": 23,
+    "megabytes": 15.9
+   }
+  },
+  "after": {
+   "still": {
+    "median": 6,
+    "p95": 8.1,
+    "p99": 9.7,
+    "longest": 9.7,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 9.6,
+    "p95": 12.3,
+    "p99": 13.8,
+    "longest": 16.1,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 16.1,
+    "p95": 24.9,
+    "p99": 28,
+    "longest": 28,
+    "tiles": 19
+   },
+   "zoomOut": {
+    "median": 12.7,
+    "p95": 18.7,
+    "p99": 23.4,
+    "longest": 26.8,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 7.7,
+    "p95": 22.9,
+    "p99": 23.6,
+    "longest": 23.6,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 4.9,
+    "p95": 14,
+    "p99": 17.6,
+    "longest": 18.1,
+    "tiles": 7
+   },
+   "groundAnew": 114.1,
+   "memory": {
+    "tiles": 15,
+    "canvases": 23,
+    "megabytes": 20
+   },
+   "perTile": {
+    "asked": 33,
+    "of": 1468
+   },
+   "blends": 414
+  }
+ }
+]
