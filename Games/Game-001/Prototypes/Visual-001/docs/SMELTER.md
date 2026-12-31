@@ -42,7 +42,7 @@ bathT   temperature of the melt in hearth and forehearth;  bathZ its height;  cr
 bedT    temperature of bed and grate
 runnerT temperature of the lining of the runner
 S.feedGate { g: 0..1, gV }  g = 0: lower blade shut, upper blade out;  g = 1: lower blade open, upper blade in
-S.feedGatePose() -> { lower: { min, max }, upper: { min, max }, rod: [p, p] }   boxes and drive rod in world tiles
+S.feedGatePose() -> { lower, upper, bars: [box, box], carriage, bracket, drive (cylinder): boxes { min, max }; rod: [p, p] }   world tiles
 ```
 
 `S.fur` keeps its fields (`solid`, `melt`, `heat`, `door`, `stopper`, `tapped`, `pipe`, `inPipe`, `qOut`): `solid` = sum of `lump.m`, `melt` = units in the hearth, new `drip` = sum of `drop.m`. `S.mass()` counts all of them.
@@ -51,8 +51,8 @@ Stop (`S.hold`): every drive brakes to a stop, blades, flap and stopper stand st
 
 ## The picture (contract)
 
-`tools/handover/world/smelter/vessel.js` and `hall.js`, loaded before `world/shell/furnace.js`. Everything is painted in world coordinates with the projection of the scene; what stands still is painted by the `still` steps of `world/shell.js` (kept as a bitmap), what moves by `live` steps.
+`tools/handover/world/smelter/vessel.js` and `hall.js`, loaded before `world/shell/furnace.js`. Everything is painted in world coordinates with the projection of the scene; what stands still is painted by the `still` steps of `world/shell.js` (kept as a bitmap), what moves by `live` steps. A painter may export `by()`, a string that names what its still steps depend on besides look, light and heat in ten steps (neither does today).
 
-Inspection takes away the roof and the two walls towards the viewer (sill stays). The shaft is shown as a **section**: above the hearth the sector from -25 to 115 degrees (measured from +x towards +y, the viewer looks from 45 degrees) is cut out, in the hearth zone the sector from -25 to 62 degrees, so that the forehearth stays. The cut faces show the layers of the wall. Nothing is drawn transparent.
+Inspection takes away the roof and the two walls towards the viewer (sill stays). The shaft is shown as a **section**: above the hearth the sector from -25 to 115 degrees (measured from +x towards +y, the viewer looks from 45 degrees) is cut out, in the hearth zone the sector from -25 to 90 degrees; the cut goes on as the plane x = 9 through the forehearth, so that hearth, passage, pool, seat and tap hole lie open in one line. The cut faces show the layers of the wall. Nothing is drawn transparent.
 
 Painting order inside: floor and far walls (with the opening to the elevator) - chimney foot and flue - far part of blast main and ring - far half of the shaft with its inner face - bed, lumps, drops, melt - cut faces and near hearth wall - funnel and flap - inner chute with its ore - forehearth, stopper - near part of ring and main - control equipment in front - sill. Then, outside the house, the runner (through the arch) and the casting machine.
