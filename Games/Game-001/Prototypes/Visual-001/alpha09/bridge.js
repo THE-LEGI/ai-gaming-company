@@ -1,0 +1,82 @@
+// Runs inside the factory picture, before its own scripts. Everything that arrives is checked; only the daylight and the Escape key go out.
+(()=>{
+ addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('zHome');b.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path d="M3 20V10L8 13V10L13 13V6L16 4V20ZM19 20V9M3 20H21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'})
+ const raf=window.requestAnimationFrame?.bind(window),HOURS={day:11,night:22.2};let paused=false,held=[],look='',bright=-1,game
+ // the buildings begin in the look of a new game; until the page around has told the counts of the loaded one, the picture stays dark
+ window.EFStartLook={mine:1,furnace:1,depot:1}
+ // the landscape of the first picture, put in by the page around (testland.js); null: the country of Alpha 07
+ window.EFStartWorld=/*START*/null
+ if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
+ // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
+ // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
+ const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null},'*');let waiting=false
+ // Another landscape (testland.js): every order is carried out once. The answer goes out when the new country is painted, at most 2.5 s later, so that
+ // the page around can take its text away from a finished picture. A picture that rests under another section is painted at once: a new country or quality
+ // empties the canvas, and the player would come back to a bare place. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
+ let order=window.EFStartWorld?window.EFStartWorld.n:0
+ function land(E,w){
+  if(!w||typeof w!=='object'||!Number.isInteger(w.n)||w.n===order||!E.setWorld)return
+  order=w.n;E.setWorld(w.record,w.art!==false);if(paused||!raf){E.still();return tell(E)}
+  waiting=true;const until=performance.now()+2500,look=()=>raf(performance.now()>until||E.R.land.settled()?()=>{waiting=false;tell(E)}:look);look()
+ }
+ const made=R=>!R.shell||['mine','furnace','depot'].every(id=>{const L=R.shell.look(id),a=L&&R.shell.of(id);return !a||!a.ready||a.ready(L)})
+ function light(E,first){
+  const show=()=>{document.getElementById('cv').classList.remove('dim');if(waiting){waiting=false;tell(E)}}
+  if(made(E.R))return show()
+  document.getElementById('cv').classList.add('dim');waiting=first;const until=performance.now()+2500,look=()=>raf(made(E.R)||performance.now()>until?()=>raf(show):look);look()       // one more picture, so that the finished look is really painted
+ }
+ // another section covers the picture: its frames wait and go on where they were
+ if(raf)window.requestAnimationFrame=f=>paused?(held.push(f),0):raf(f)
+ // A new light under another section is painted a little per picture, so that this section answers at once. Who comes back earlier gets the rest
+ // in one longer picture. Until then nothing can be seen: the picture is taken away without fading, and under the settings already, because the
+ // message that the player is back comes one or two pictures late. `turn`: only the last order goes on, at most 10 s.
+ let turn=0,veiled=false
+ const veil=on=>{if(on!==veiled){veiled=on;const cv=document.getElementById('cv');cv.style.transition=on?'none':'';cv.classList.toggle('dim',on)}}
+ const cover=E=>{const mine=++turn,end=performance.now()+1e4;let n=0;veil(true)
+  const go=()=>{
+   if(mine!==turn)return
+   const ready=++n>2&&(E.R.land.settled()||performance.now()>end)
+   if(!paused){if(!ready)E.still();return veil(false)}
+   veil(!ready);E.frame(0);if(ready&&n>45)return
+   raf(go)}
+  raf(go)}
+ function daylight(E,want){
+  const env=E.env,cv=document.getElementById('cv'),goal=want==='auto'?EFEnv.civil(E.S.D.site.tz,Date.now()).h:HOURS[want]
+  const set=()=>{env.setClock(goal);if(paused&&look&&raf)cover(E);else E.still()},off=Math.abs((env.localCivilTime.h-goal+36)%24-12)
+  if(look!==want){
+   const first=!look;if(first)set();look=want
+   if(first);else if(paused||off<.1||E.R.ui.reduceMotion)set()
+   else{cv.classList.add('dim');setTimeout(()=>{set();cv.classList.remove('dim')},360)}
+  }else if(off>.1&&!cv.classList.contains('dim'))set()
+  // a cosy night: the lamps stay warm and the plant stays readable
+  const b=Math.round(env.dark*20)/20
+  if(b!==bright){bright=b;cv.style.filter=b?'contrast('+(1-.05*b)+') brightness('+(1+.5*b)+') sepia('+.28*b+') saturate('+(1+.15*b)+')':'';document.body.classList.toggle('night',b>.5)}
+ }
+ // Full screen on or off: the message comes one or more pictures after the new size, and those would show the works in the wrong framing. So the page around is
+ // asked itself, already when the size changes and before the picture is laid out anew; where it may not be read (a closed frame), the message decides.
+ const around=said=>{try{return parent===window?said:parent.document.body.classList.contains('large')}catch(e){return said}}
+ const wide=on=>{if(typeof on!=='boolean'||!window.EFWorldPage)return;document.body.classList.toggle('large',on);window.EFWorldPage.explore(on)}
+ addEventListener('resize',()=>wide(around()))
+ addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage({efEscape:1},'*')})
+ addEventListener('message',e=>{
+  const E=window.EFWorldPage,d=e.data;if(e.source!==parent||!E||!d||![0,1,2,3].includes(d.efSpeed))return
+  E.S.opt.speed=E.ui.speed=d.efSpeed
+  const G=d.efGrowth,int=v=>Number.isInteger(v)&&v>=0&&v<1e9?v:0
+  if(G){
+   E.R.ui.growth=Object.fromEntries(['mine','smelter','depot'].map(k=>[k,{count:int(G[k]&&G[k].count),level:int(G[k]&&G[k].level)}]))
+   // looks of the buildings and the pace of the works; another game (loaded, imported, started anew) stands there at once, without a conversion
+   const g=E.R.ui.growth,other=d.efGame!==game||game===undefined,first=game===undefined;game=d.efGame??null
+   // its machines were not bought just now either: the counts before are forgotten, so no "+n" rises
+   if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
+   E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(other)light(E,first)
+  }
+  land(E,d.efWorld);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
+  if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
+  // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
+  if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)
+  if(typeof d.efLarge==='boolean')wide(around(d.efLarge))
+  E.R.ui.corner=document.body.classList.contains('large')?null:[document.getElementById('zHome').disabled?56:112,56]       // CSS pixels under the full-screen button and, when zoomed in, the way back beside it: no sign there
+  if(typeof d.efPause==='boolean'&&d.efPause!==paused){paused=d.efPause;if(!paused){const list=held;held=[];list.forEach(f=>raf(f))}}
+  if(!waiting)tell(E)
+ })
+})()

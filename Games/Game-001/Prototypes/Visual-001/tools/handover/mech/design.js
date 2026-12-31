@@ -158,6 +158,26 @@
       capSolid: 8, capMelt: 12, perIngot: 6, meltRate: 0.9, pourRate: 5.0, flowSpeed: 1.5, heatUp: 3.5, heatDown: 45 };
     fur.roofAt = roofAt; fur.ridgeY = PF[1] + 1.7; fur.eave = 0.12; fur.plinth = 0.18; fur.chimney = { x: PF[0] + 2.55, y: PF[1] + 1.55, half: 0.35 };       // TASK-003a: one roof and chimney geometry for every renderer and check
     fur.runnerLen = Math.hypot(fur.spout[1] - fur.tapHole[1], fur.spout[2] - fur.tapHole[2]);
+    // ---------------- ALPHA 09A: inside of the furnace house, one geometry for simulation, picture, registry and checks (see docs/SMELTER.md) ----------------
+    // A shaft furnace with a grate bed over a hearth. The ore falls through the roof hatch down an inner chute into the charging funnel, through a double
+    // flap into the shaft, lies on the bed, softens and drips through the grate into the hearth. The hearth is joined to a small forehearth in front of the
+    // shaft, whose stopper lets the melt out into the runner. Everything is measured from the axis of the arch and the plane of the hatch.
+    const FC = [AX, hatch.y], fTop = Math.max(hatch.z - 0.78, 1.95), perUnit = ING.lx * ING.ly * ING.h * (1 + ING.taper) / 2 / fur.perIngot;       // volume of one unit of melt (six units fill one ingot)
+    const smelt = { c: FC, rOut: 0.5, rShaft: 0.3, rWell: 0.24, zFoot: fur.plinth, zHearth: 1.12, zFloor: 1.32, zGrate: 1.6, zBed: 1.7, zTop: fTop,       // outer radius; clear radius of the shaft and of the hearth; heights: foot, bottom plate, hearth floor, grate, top of the bed, top plate
+      // charging: inner chute as [x0, z0, x1, z1, friction] in the plane y = hatch.y; funnel [radius below, radius at the rim]; double flap: two leaves hinged along x at y = c -+ r
+      chute: { seg: [hatch.x, hatch.z, hatch.x + 0.49, Math.max(hatch.z - 0.30, fTop + 0.36), 0.30], half: 0.15, cheek: 0.12 }, funnel: { r0: 0.17, r1: 0.33, z0: fTop + 0.02, z1: fTop + 0.24 }, flap: { r: 0.17, z: fTop + 0.02, max: 80 * Math.PI / 180, rate: 5 },
+      // forehearth: box with a pool [x0, x1, y0, y1] at the level of the hearth; stopper rod in it, lifted by a lever on a post
+      fore: { min: [AX - 0.18, FC[1] + 0.45, 1.12], max: [AX + 0.18, fur.tapHole[1], 1.58], pool: [AX - 0.09, AX + 0.09, FC[1] + 0.42, fur.tapHole[1] - 0.09] },
+      stopper: { x: AX, y: fur.tapHole[1] - 0.15, seat: 1.32, lift: 0.1, r: 0.022, top: 1.9, pivot: [AX - 0.38, fur.tapHole[1] - 0.15, 1.94], drive: [AX - 0.6, fur.tapHole[1] - 0.15] },
+      runner: { half: 0.075, depth: 0.09, wall: 0.03 },
+      // blast: fan outside the east wall (as built), main on the floor, riser, butterfly damper, ring round the shaft, tuyeres below the grate (angles from +x towards +y)
+      blast: { main: [[fur.body.max[0], PF[1] + 0.725, 0.42], [AX + 1.75, PF[1] + 0.725, 0.42], [AX + 1.75, FC[1] - 0.1, 0.42], [AX + 1.75, FC[1] - 0.1, 1.5], [AX + 0.62, FC[1] - 0.1, 1.5]], r: 0.07, ring: 0.62, zRing: 1.5, rRing: 0.055, tuyeres: [140, 185, 230, 275, 5, 50].map(a => a * Math.PI / 180), damper: [AX + 1.2, FC[1] - 0.1, 1.5] },
+      flue: { from: [AX + 0.4, FC[1] - 0.3, fTop - 0.27], to: [fur.chimney.x - fur.chimney.half, fur.chimney.y + 0.2, fTop - 0.12], r: 0.1 },       // hot gas from the shaft into the foot of the chimney, which stands on the floor
+      bay: { x: fur.body.min[0], y: [FC[1] + 0.26, FC[1] + 1.0], z: [0.45, 2.15] },       // opening in the west wall towards elevator and charging hopper
+      // process: seconds in which a cold lump is heated to melting and in which it then melts away (at full heat), temperatures, mass of one falling drop (units)
+      heatTime: 4, meltTime: 4, tMelt: 1390, tHold: 1000, drop: 0.1, perUnit };
+    smelt.area = Math.PI * smelt.rWell * smelt.rWell + (smelt.fore.pool[1] - smelt.fore.pool[0]) * (smelt.fore.pool[3] - smelt.fore.pool[2] - 0.05);       // surface of hearth and forehearth together
+    smelt.level = units => smelt.zFloor + units * perUnit / smelt.area;       // height of the melt: the volume that leaves the hearth is the volume that fills the mould
     // ---------------- pig casting machine: endless chain of moulds ----------------
     const cr = 1 / (2 * Math.PI), y0 = fur.spout[1], top = 3.5;
     const cast = { x: AX, y0, y1: y0 + top, z: casterZ, r: cr, pitch: 0.5, n: 16, loop: 2 * top + 1, top, ingotOut: 0.06, release: 104 * Math.PI / 180, indexTime: 0.85,
@@ -210,7 +230,7 @@
     truck.laneSlope = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
     // Sense of every drawn wheel: drawn angle = sense x stored travel angle. One drawing rule for all renderers (wheelPoint below).
     const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, gearMid: 1, coupling: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
-    return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, cast, table, planes, depot, crane, truck,
+    return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, smelt, cast, table, planes, depot, crane, truck,
       sense, site: { lat: 47.45, lon: 11.2, tz: 'Europe/Berlin', name: 'Alpental (Beispielstandort)' }, ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
   }
   // The one rule for drawing a wheel: h is the horizontal direction of its plane (0: plane x-z, PI/2: plane y-z), a the drawn angle.
