@@ -1,0 +1,398 @@
+[
+ {
+  "letter": "a",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "A",
+   "veg": "A",
+   "t": "day",
+   "quarry": "old",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": {
+   "quarry": [
+    3,
+    2,
+    2.2
+   ]
+  }
+ },
+ {
+  "letter": "b",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "A",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": {
+   "quarry": [
+    3,
+    1.5,
+    2.2
+   ]
+  }
+ },
+ {
+  "letter": "c",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "A",
+   "veg": "A",
+   "t": "day",
+   "quarry": "pit",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": {
+   "quarry": [
+    2,
+    2,
+    2.2
+   ]
+  }
+ },
+ {
+  "letter": "d",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "e",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "A",
+   "t": "day",
+   "quarry": "pit",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "f",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "E",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "g",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "E",
+   "veg": "A",
+   "t": "day",
+   "quarry": "pit",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "h",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "A",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": {
+   "quarry": [
+    -6,
+    2,
+    2.6
+   ]
+  }
+ },
+ {
+  "letter": "i",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "B",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "j",
+  "biome": "alpine",
+  "viewport": [
+   360,
+   640
+  ],
+  "state": {
+   "cam": "B",
+   "veg": "B",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "k",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "E",
+   "veg": "B",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "l",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "B",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "m",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "B",
+   "t": "night",
+   "quarry": "hill",
+   "night": "old",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "n",
+  "biome": "alpine",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "B",
+   "t": "night",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "o",
+  "biome": "lowland",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "A",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "old",
+   "hud": 0
+  },
+  "look": {
+   "at": [
+    -1.2,
+    -13,
+    2.6
+   ]
+  }
+ },
+ {
+  "letter": "p",
+  "biome": "lowland",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "A",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": {
+   "at": [
+    -1.2,
+    -13,
+    2.6
+   ]
+  }
+ },
+ {
+  "letter": "q",
+  "biome": "lowland",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "old",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "r",
+  "biome": "lowland",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "A",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "s",
+  "biome": "lowland",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "B",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ },
+ {
+  "letter": "t",
+  "biome": "arid",
+  "viewport": [
+   412,
+   915
+  ],
+  "state": {
+   "cam": "C",
+   "veg": "B",
+   "t": "day",
+   "quarry": "hill",
+   "night": "new",
+   "logic": "new",
+   "hud": 0
+  },
+  "look": null
+ }
+]

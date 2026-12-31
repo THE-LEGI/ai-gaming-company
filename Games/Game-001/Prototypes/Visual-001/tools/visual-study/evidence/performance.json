@@ -1,0 +1,89 @@
+{
+ "environment": "headless desktop Chromium, 412x915 CSS at the renderer STANDARD quality; not a phone measurement",
+ "rows": [
+  {
+   "camera": "A",
+   "vegetation": "A",
+   "frameMsMedian": 16.9,
+   "frameMsP95": 19.1,
+   "fullRepaintMs": 340.6,
+   "landscapeMB": 41.7,
+   "landscapeCanvases": 47,
+   "buildingPicturesMB": 2,
+   "trees": 4293,
+   "shrubs": 707
+  },
+  {
+   "camera": "B",
+   "vegetation": "A",
+   "frameMsMedian": 15.7,
+   "frameMsP95": 18.5,
+   "fullRepaintMs": 321.7,
+   "landscapeMB": 36.6,
+   "landscapeCanvases": 38,
+   "buildingPicturesMB": 1.45,
+   "trees": 4293,
+   "shrubs": 707
+  },
+  {
+   "camera": "C",
+   "vegetation": "A",
+   "frameMsMedian": 17.3,
+   "frameMsP95": 24.9,
+   "fullRepaintMs": 413.3,
+   "landscapeMB": 37.2,
+   "landscapeCanvases": 39,
+   "buildingPicturesMB": 1.06,
+   "trees": 4293,
+   "shrubs": 707
+  },
+  {
+   "camera": "D",
+   "vegetation": "A",
+   "frameMsMedian": 17.1,
+   "frameMsP95": 24.4,
+   "fullRepaintMs": 282.3,
+   "landscapeMB": 39.4,
+   "landscapeCanvases": 43,
+   "buildingPicturesMB": 0.68,
+   "trees": 4293,
+   "shrubs": 707
+  },
+  {
+   "camera": "E",
+   "vegetation": "A",
+   "frameMsMedian": 17.8,
+   "frameMsP95": 21.3,
+   "fullRepaintMs": 282.5,
+   "landscapeMB": 30.4,
+   "landscapeCanvases": 27,
+   "buildingPicturesMB": 0.37,
+   "trees": 4293,
+   "shrubs": 707
+  },
+  {
+   "camera": "C",
+   "vegetation": "B",
+   "frameMsMedian": 17,
+   "frameMsP95": 21.8,
+   "fullRepaintMs": 464,
+   "landscapeMB": 37.2,
+   "landscapeCanvases": 39,
+   "buildingPicturesMB": 1.06,
+   "trees": 4293,
+   "shrubs": 2806
+  },
+  {
+   "camera": "C",
+   "vegetation": "C",
+   "frameMsMedian": 16.9,
+   "frameMsP95": 19.3,
+   "fullRepaintMs": 544.6,
+   "landscapeMB": 37.8,
+   "landscapeCanvases": 40,
+   "buildingPicturesMB": 1.06,
+   "trees": 5608,
+   "shrubs": 2910
+  }
+ ]
+}

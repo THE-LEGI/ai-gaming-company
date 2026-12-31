@@ -1,0 +1,357 @@
+{
+ "passed": 39,
+ "failed": 0,
+ "results": [
+  {
+   "name": "forestry: volumes and envelopes lie inside the footprint",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "forestry: solid volumes do not intersect in plan",
+   "ok": true,
+   "detail": {
+    "overlapping": [
+     "stack/gantry"
+    ],
+    "intended": "the roller table runs through the hall; the gantry stands over the log store"
+   }
+  },
+  {
+   "name": "forestry: the access lane is free of solid volumes (the loading gantry spans it)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "forestry: ports and entrances lie inside the footprint",
+   "ok": true
+  },
+  {
+   "name": "sawmill: volumes and envelopes lie inside the footprint",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sawmill: solid volumes do not intersect in plan",
+   "ok": true,
+   "detail": {
+    "overlapping": [
+     "hall/line"
+    ],
+    "intended": "the roller table runs through the hall; the gantry stands over the log store"
+   }
+  },
+  {
+   "name": "sawmill: the access lane is free of solid volumes (the loading gantry spans it)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "sawmill: ports and entrances lie inside the footprint",
+   "ok": true
+  },
+  {
+   "name": "quarry: volumes and envelopes lie inside the footprint",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "quarry: solid volumes do not intersect in plan",
+   "ok": true,
+   "detail": {
+    "overlapping": [],
+    "intended": "the roller table runs through the hall; the gantry stands over the log store"
+   }
+  },
+  {
+   "name": "quarry: the access lane is free of solid volumes (the loading gantry spans it)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "quarry: ports and entrances lie inside the footprint",
+   "ok": true
+  },
+  {
+   "name": "registry: ids are unique",
+   "ok": true,
+   "detail": 78
+  },
+  {
+   "name": "registry: every record is complete",
+   "ok": true
+  },
+  {
+   "name": "registry: positions fit the plot (roofs, backdrop and waiting wagons may stick out)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "process: no moving thing jumps (3 buildings, 3 stages, 3 stock levels, 4 cycles, step 0.05 s)",
+   "ok": true,
+   "detail": {
+    "samples": 70581,
+    "limitTilesPerStep": 0.16,
+    "largestStep": {
+     "forestry.worker0": 0.147,
+     "forestry.worker1": 0.058,
+     "forestry.hook": 0.134,
+     "forestry.log0": 0.116,
+     "forestry.log1": 0.116,
+     "forestry.wagon": 0.117,
+     "sawmill.worker0": 0.149,
+     "sawmill.worker1": 0.14,
+     "sawmill.logfront": 0.043,
+     "sawmill.delivery": 0.146,
+     "sawmill.arriving": 0.078,
+     "sawmill.board0": 0.06,
+     "sawmill.board1": 0.071,
+     "sawmill.board2": 0.085,
+     "sawmill.wagon": 0.145,
+     "sawmill.load0": 0.082,
+     "sawmill.load1": 0.082,
+     "sawmill.load2": 0.091,
+     "quarry.worker0": 0.081,
+     "quarry.worker1": 0.053,
+     "quarry.tip": 0.101,
+     "quarry.trolley": 0.045,
+     "quarry.block": 0.091,
+     "quarry.wagon": 0.137
+    }
+   }
+  },
+  {
+   "name": "forestry: same input, same state",
+   "ok": true
+  },
+  {
+   "name": "forestry: idle finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 28
+   }
+  },
+  {
+   "name": "forestry: shortage finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 28
+   }
+  },
+  {
+   "name": "forestry: blocked finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 5.2
+   }
+  },
+  {
+   "name": "forestry: at rest no engine runs and no vehicle stands in the plot",
+   "ok": true
+  },
+  {
+   "name": "forestry: marks come once per cycle and in order",
+   "ok": true,
+   "detail": [
+    "tree_felled",
+    "seedling_planted",
+    "logs_left",
+    "tree_felled",
+    "seedling_planted",
+    "logs_left"
+   ]
+  },
+  {
+   "name": "sawmill: same input, same state",
+   "ok": true
+  },
+  {
+   "name": "sawmill: idle finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 25.2
+   }
+  },
+  {
+   "name": "sawmill: shortage finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 25.2
+   }
+  },
+  {
+   "name": "sawmill: blocked finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 13.5
+   }
+  },
+  {
+   "name": "sawmill: at rest no engine runs and no vehicle stands in the plot",
+   "ok": true
+  },
+  {
+   "name": "sawmill: marks come once per cycle and in order",
+   "ok": true,
+   "detail": [
+    "boards_collected",
+    "log_delivered",
+    "boards_stacked",
+    "boards_collected",
+    "log_delivered",
+    "boards_stacked"
+   ]
+  },
+  {
+   "name": "quarry: same input, same state",
+   "ok": true
+  },
+  {
+   "name": "quarry: idle finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 28
+   }
+  },
+  {
+   "name": "quarry: shortage finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 28
+   }
+  },
+  {
+   "name": "quarry: blocked finishes the started cycle and then stands",
+   "ok": true,
+   "detail": {
+    "secondsToRest": 0.2
+   }
+  },
+  {
+   "name": "quarry: at rest no engine runs and no vehicle stands in the plot",
+   "ok": true
+  },
+  {
+   "name": "quarry: marks come once per cycle and in order",
+   "ok": true,
+   "detail": [
+    "block_freed",
+    "stone_broken",
+    "stone_loaded",
+    "block_freed",
+    "stone_broken",
+    "stone_loaded"
+   ]
+  },
+  {
+   "name": "preview: every stage, region, time, weather and state draws without error",
+   "ok": true,
+   "detail": {
+    "combinations": 270,
+    "errors": []
+   }
+  },
+  {
+   "name": "preview: works offline (no network request)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "adapter: paused freezes, running advances by the supplied time, a new stage keeps the place in the cycle",
+   "ok": true,
+   "detail": {
+    "paused": true,
+    "runs": true,
+    "kept": true
+   }
+  },
+  {
+   "name": "adapter: kept pictures do not pile up over 12 rebuilds and dispose frees them",
+   "ok": true,
+   "detail": {
+    "seen": [
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
+    "after": {
+     "keptPictures": 0,
+     "keptBytes": 0,
+     "builds": 1704
+    },
+    "heapMB": 45.20416259765625
+   }
+  },
+  {
+   "name": "cost: measured (no pass limit; headless desktop Chromium, not a phone)",
+   "ok": true,
+   "detail": [
+    {
+     "view": "desktop 1280x720, all three",
+     "pixels": "1280x720",
+     "with": {
+      "medianMs": 17.6,
+      "p95Ms": 22.5
+     },
+     "buildingsMsPerFrame": 6.2,
+     "keptPicturesMB": 3.99,
+     "without": {
+      "medianMs": 7.1,
+      "p95Ms": 8.3
+     }
+    },
+    {
+     "view": "desktop 1280x720, sawmill inspected",
+     "pixels": "1280x720",
+     "with": {
+      "medianMs": 13.6,
+      "p95Ms": 15.8
+     },
+     "buildingsMsPerFrame": 7.3,
+     "keptPicturesMB": 16.72,
+     "without": {
+      "medianMs": 3.2,
+      "p95Ms": 4.8
+     }
+    },
+    {
+     "view": "phone size 412x915 @2, one building",
+     "pixels": "618x1373",
+     "with": {
+      "medianMs": 15.4,
+      "p95Ms": 17.1
+     },
+     "buildingsMsPerFrame": 4.9,
+     "keptPicturesMB": 5.45,
+     "without": {
+      "medianMs": 6.3,
+      "p95Ms": 7.5
+     }
+    },
+    {
+     "view": "phone size 412x915 @2, all three",
+     "pixels": "618x1373",
+     "with": {
+      "medianMs": 14.9,
+      "p95Ms": 17.3
+     },
+     "buildingsMsPerFrame": 3.6,
+     "keptPicturesMB": 1.31,
+     "without": {
+      "medianMs": 9.1,
+      "p95Ms": 10.7
+     }
+    }
+   ]
+  }
+ ]
+}

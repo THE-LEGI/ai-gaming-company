@@ -1,6 +1,6 @@
 {
   "owner": "claude3",
-  "note": "Seeded by claude1 from the git history. claude3 keeps this file from now on.",
+  "note": "Kept by claude3.",
   "tasks": [
     {
       "id": "ALPHA-10A",
@@ -20,19 +20,50 @@
     },
     {
       "id": "ALPHA-10F",
-      "title": "Camera distance and nature study",
+      "title": "ALPHA 10F-A: camera distance and nature study, hand contact corrections",
       "owner": "claude3",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
-      "baseline": "ad2a4aa",
+      "baseline": "931eb67",
       "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
         "Games/Game-001/Prototypes/Visual-001/tools/visual-study"
       ],
       "acceptance": [],
       "result": "3ab02df",
-      "blockers": [
-        "camera distance and nature variant: owner decision open"
-      ]
+      "blockers": []
+    },
+    {
+      "id": "ALPHA-10F.1",
+      "title": "Global visual logic audit, terrain-aware quarry, atmosphere demonstrations",
+      "owner": "claude3",
+      "status": "accepted",
+      "dependsOn": [],
+      "baseline": "ab547ab",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+        "Games/Game-001/Prototypes/Visual-001/tools/visual-study",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-logic-audit",
+        "dev/tasks/claude3.json"
+      ],
+      "acceptance": [],
+      "result": "1abc34e",
+      "blockers": []
+    },
+    {
+      "id": "ALPHA-10F.2",
+      "title": "Missing environment assets: wells, irrigated forest, tree stages, harvest, earthworks",
+      "owner": "claude3",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "6a3d2f8",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+        "dev/tasks/claude3.json"
+      ],
+      "acceptance": [],
+      "result": "83a471a",
+      "blockers": []
     }
   ]
 }

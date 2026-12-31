@@ -1,0 +1,91 @@
+{
+ "images": [
+  {
+   "letter": "a",
+   "biome": "alpine",
+   "view": "all",
+   "time": "day"
+  },
+  {
+   "letter": "b",
+   "biome": "alpine",
+   "view": "wells",
+   "time": "day"
+  },
+  {
+   "letter": "c",
+   "biome": "alpine",
+   "view": "stages",
+   "time": "day"
+  },
+  {
+   "letter": "d",
+   "biome": "alpine",
+   "view": "water",
+   "time": "day"
+  },
+  {
+   "letter": "e",
+   "biome": "alpine",
+   "view": "harvest",
+   "time": "day"
+  },
+  {
+   "letter": "f",
+   "biome": "alpine",
+   "view": "works",
+   "time": "day"
+  },
+  {
+   "letter": "g",
+   "biome": "alpine",
+   "view": "wells",
+   "time": "night"
+  },
+  {
+   "letter": "h",
+   "biome": "alpine",
+   "view": "all",
+   "time": "night"
+  },
+  {
+   "letter": "i",
+   "biome": "lowland",
+   "view": "all",
+   "time": "day"
+  },
+  {
+   "letter": "j",
+   "biome": "lowland",
+   "view": "stages",
+   "time": "day"
+  },
+  {
+   "letter": "k",
+   "biome": "arid",
+   "view": "all",
+   "time": "day"
+  },
+  {
+   "letter": "l",
+   "biome": "arid",
+   "view": "stages",
+   "time": "day"
+  }
+ ],
+ "performance": {
+  "environment": "headless desktop Chromium, not a phone",
+  "rows": [
+   {
+    "view": "all",
+    "medianMs": 10,
+    "p95Ms": 18.7
+   },
+   {
+    "view": "works",
+    "medianMs": 6.8,
+    "p95Ms": 10.3
+   }
+  ]
+ }
+}

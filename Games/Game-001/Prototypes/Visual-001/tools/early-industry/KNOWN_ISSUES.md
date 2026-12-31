@@ -1,0 +1,19 @@
+# Known issues and limits
+- UNVERIFIED: real phones. All measurements are headless desktop Chromium.
+- Cost: `evidence/perf-10a2.json` (10A.1 against 10A.2: about equal). Still several ms per frame above the picture without the three buildings; 60 fps on mid-range Android stays doubtful. Part of it is the shared renderer repainting trees and objects in front of every moving area; its `liveBox` is read once, so the module cannot shrink it while no vehicle is there (for Claude 1).
+- Kept pictures are limited to 48 MB and pieces outside the screen are skipped.
+- Figures are a provisional drawing: no knees bending under load, no finger or face animation.
+- Hand contact (10F-A): within 0.10 m in all tested contact phases (`tests/figure.cjs`; `GAPS=1` prints the values). Not covered: the door demonstration of the scale scene and the people of the shared renderer (furnace, warehouse).
+- Carrying as a pose is shown in the scale scene only; in the sawmill the worker handles boards that move on their own track.
+- Door demonstration (scale scene): the hand holds the handle only outside and only while in reach; from inside the leaf moves without a visible hand. Workers of the three buildings do not enter houses.
+- Other modules still use smaller doors and another worker figure: see WORLD_SCALE.md.
+- No driver is drawn in the lorry or the wagon.
+- SIMPLIFIED: depth order by hand-set values inside a plot; a world person walking through a plot is not sorted into it.
+- SIMPLIFIED: vehicles drive along +a and fade at the plot edge; no turning onto the road.
+- The stage-3 guard rail stands partly before the saw drive. The connecting rod runs at b 3.93, outside the hall.
+- Firewood and slabs are decoration or waste, not stock.
+- SIMPLIFIED: quarry face depth in the preview wraps after five rows (use `extraction`).
+- Night: plots are dark between lamps.
+- `evidence/before-after` and `evidence/scale/before-*` record earlier states on purpose.
+- Needs own artwork: rock face, people (close views), horse.
+- Stage 4/5: PLANNED. EFLOD (09B.1) is not on this baseline.

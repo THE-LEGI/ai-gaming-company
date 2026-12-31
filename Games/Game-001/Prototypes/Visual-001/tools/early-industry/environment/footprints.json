@@ -1,0 +1,10 @@
+{
+ "status": "proposal (ALPHA 10F.2)", "tileMetres": 2,
+ "origin": "well and deepwell: the centre (10E water.at); forest and earthwork: the low corner of the parcel",
+ "assets": {
+  "well": { "local": [-0.4, -0.4, 0.4, 0.4], "height": 1.3 },
+  "deepwell": { "local": [-1.0, -0.7, 1.0, 0.7], "height": 1.9 },
+  "forest": { "local": "parcel [0, 0, w, d], w and d supplied", "height": 2.7 },
+  "earthwork": { "local": "ground [0, 0, w, d] supplied; the spoil heap reaches 0.45 beyond +x while unfinished", "height": 1.2 }
+ }
+}
