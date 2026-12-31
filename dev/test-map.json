@@ -15,6 +15,10 @@
   "settlement-world-preview": {
    "cmd": "node preview/build.cjs",
    "cwd": "tools/settlement-world"
+  },
+  "alpha10": {
+   "cmd": "python3 build.py",
+   "cwd": "alpha10"
   }
  },
  "protected": [
@@ -668,6 +672,73 @@
    "id": "world-logic-audit:check",
    "cmd": "node tests/check.cjs",
    "cwd": "tools/world-logic-audit"
+  },
+  {
+   "id": "alpha10:game.check",
+   "cmd": "node tests/game.check.cjs",
+   "cwd": "alpha10"
+  },
+  {
+   "id": "alpha10:save.browser",
+   "cmd": "node tests/save.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09",
+    "alpha10"
+   ]
+  },
+  {
+   "id": "alpha10:play.browser",
+   "cmd": "node tests/play.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
+   "id": "alpha10:play.browser.arid",
+   "cmd": "node tests/play.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ],
+   "env": {
+    "BIOME": "arid"
+   }
+  },
+  {
+   "id": "alpha10:world.browser",
+   "cmd": "node tests/world.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "alone": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
+   "id": "early-industry:environment",
+   "cmd": "node environment/tests/check.cjs",
+   "cwd": "tools/early-industry"
+  },
+  {
+   "id": "settlement-world:resources",
+   "cmd": "node tests/resources.cjs",
+   "cwd": "tools/settlement-world"
+  },
+  {
+   "id": "trade:land",
+   "cmd": "node tests/land.cjs",
+   "cwd": "tools/trade"
+  },
+  {
+   "id": "world-expansion:audit",
+   "cmd": "node tests/audit.cjs",
+   "cwd": "tools/world-expansion"
   }
  ],
  "modules": [
@@ -751,7 +822,8 @@
     "gates.browser",
     "tests:mine.browser",
     "structure.check",
-    "panning.browser"
+    "panning.browser",
+    "alpha10:world.browser"
    ]
   },
   {
@@ -835,7 +907,8 @@
     "economy:all",
     "settlements:all",
     "settlement-world:world",
-    "settlement-world:preview"
+    "settlement-world:preview",
+    "alpha10:game.check"
    ]
   },
   {
@@ -846,7 +919,8 @@
    "tests": [
     "settlements:all",
     "settlement-world:world",
-    "settlement-world:preview"
+    "settlement-world:preview",
+    "alpha10:game.check"
    ]
   },
   {
@@ -861,7 +935,10 @@
     "world-expansion:check",
     "world-expansion:migrate",
     "trade:preview",
-    "settlement-world:preview"
+    "settlement-world:preview",
+    "alpha10:game.check",
+    "alpha10:world.browser",
+    "settlement-world:resources"
    ]
   },
   {
@@ -876,7 +953,9 @@
     "trade:check",
     "world-expansion:migrate",
     "trade:preview",
-    "settlement-world:preview"
+    "settlement-world:preview",
+    "alpha10:world.browser",
+    "world-expansion:audit"
    ]
   },
   {
@@ -889,7 +968,10 @@
     "trade:region",
     "trade:faults",
     "trade:countries",
-    "trade:preview"
+    "trade:preview",
+    "alpha10:game.check",
+    "alpha10:play.browser",
+    "trade:land"
    ]
   },
   {
@@ -903,7 +985,9 @@
     "early-industry:scale",
     "early-industry:continuity",
     "early-industry:figure",
-    "early-industry:variants"
+    "early-industry:variants",
+    "alpha10:world.browser",
+    "early-industry:environment"
    ]
   },
   {
@@ -912,7 +996,8 @@
     "tools/visual-study/**"
    ],
    "tests": [
-    "visual-study:check"
+    "visual-study:check",
+    "alpha10:world.browser"
    ]
   },
   {
@@ -957,7 +1042,21 @@
     "tools/world-logic-audit/**"
    ],
    "tests": [
-    "world-logic-audit:check"
+    "world-logic-audit:check",
+    "alpha10:world.browser"
+   ]
+  },
+  {
+   "id": "alpha10 integration",
+   "paths": [
+    "alpha10/**"
+   ],
+   "tests": [
+    "alpha10:game.check",
+    "alpha10:save.browser",
+    "alpha10:play.browser",
+    "alpha10:play.browser.arid",
+    "alpha10:world.browser"
    ]
   }
  ],
@@ -977,7 +1076,10 @@
    "tools/settlement-world/tests/source.cjs",
    "tools/settlement-world/tests/check.cjs",
    "tools/handover/world/lod/tests/clock.js",
-   "tools/handover/world/lod/tests/open.cjs"
+   "tools/handover/world/lod/tests/open.cjs",
+   "alpha10/tests/kit.cjs",
+   "alpha10/tests/page.cjs",
+   "tools/trade/tests/prove.cjs"
   ],
   "measurements, pictures, one-off looks": [
    "tools/settlement-world/tests/study.cjs",
@@ -993,7 +1095,8 @@
    "tools/handover/world/procgen/tests/measure.cjs",
    "tools/handover/world/regionalart/tests/memory.cjs",
    "tools/handover/world/regionalart/tests/speed.cjs",
-   "tools/visual-study/tests/evidence2.cjs"
+   "tools/visual-study/tests/evidence2.cjs",
+   "tools/early-industry/environment/tests/pictures.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"
@@ -1002,7 +1105,8 @@
  "scan": [
   "tools",
   "tests",
-  "alpha09"
+  "alpha09",
+  "alpha10"
  ],
  "generated": [
   "**/EF-*.html",
