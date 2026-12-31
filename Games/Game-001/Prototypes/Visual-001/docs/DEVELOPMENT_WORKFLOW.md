@@ -1,6 +1,6 @@
 ---
 title: Development workflow
-status: in force since 2026-12-28; repository workflow and priority updated 2026-12-30 (owner)
+status: in force since 2026-12-28; repository workflow and priority updated 2026-12-30, design reference added 2026-12-31 (owner)
 tags: [endless-factory, workflow]
 ---
 # Development workflow
@@ -14,6 +14,9 @@ Permanent rule set for the prototype development of Endless Factory. Related not
 - Delivery is a text report only: task name and status; baseline and final commit IDs; implemented changes; modified file paths; test results; known issues and limitations; deviations and independent decisions; open questions for ChatGPT; recommended next step. Concise, technically precise.
 - ChatGPT reviews the repository through its GitHub integration. No handover ZIPs, no manual file transfers.
 - The published game and the release workflow are not modified without explicit authorization.
+
+## Design reference (permanent, since 2026-12-31)
+- Before designing a feature, read [[GAME_VISION]] (`docs/GAME_VISION.md`, about one page): the approved direction. It is not a list of implemented functions.
 
 ## Priority (permanent, since Alpha 01)
 - About 80 % functional completion before expensive graphical polish or advanced mechanical detail.
