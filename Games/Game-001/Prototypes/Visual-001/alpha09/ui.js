@@ -432,7 +432,7 @@
   if(!d.efReady)return
   if(!ready)setTimeout(()=>{if(!land.busy())$('loading').hidden=true},180)       // the first picture seen already has the right light
   if(!ready)try{$('world').contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}catch(e){}       // the picture reports the key itself
-  ready=true;land.answer(d.efLand)
+  ready=true;land.answer(d.efLand,d.efLod)
   if(d.efDay>.55&&dusk||d.efDay<.45&&!dusk){dusk=!dusk;paint()}
  })
  built=true;paint();make('buy');setInterval(()=>{if(!document.hidden){tick();render()}},250)
