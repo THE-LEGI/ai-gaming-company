@@ -43,6 +43,9 @@ bedT    temperature of bed and grate
 runnerT temperature of the lining of the runner
 S.feedGate { g: 0..1, gV }  g = 0: lower blade shut, upper blade out;  g = 1: lower blade open, upper blade in
 S.feedGatePose() -> { lower, upper, bars: [box, box], carriage, bracket, drive (cylinder): boxes { min, max }; rod: [p, p] }   world tiles
+S.flapPose()     -> { angle, leaves: two plates with 4 corners each }
+also             S.smelt.flowing (liquid enough to be tapped), idle (s), fanOn; S.fur.qT (temperature at the spout), pipeT;
+                 S.wheels() 'blastFan' and 'blastDamper' (a angle, w rad/s; the damper angle is a quarter turn when shut, 0 when open)
 ```
 
 `S.fur` keeps its fields (`solid`, `melt`, `heat`, `door`, `stopper`, `tapped`, `pipe`, `inPipe`, `qOut`): `solid` = sum of `lump.m`, `melt` = units in the hearth, new `drip` = sum of `drop.m`. `S.mass()` counts all of them.

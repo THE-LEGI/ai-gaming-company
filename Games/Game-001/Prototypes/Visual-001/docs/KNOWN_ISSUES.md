@@ -29,8 +29,8 @@ Open defects by task. The history up to Prototype 005 is in `../handover/KNOWN_I
 | K-048 | In the older picture rain, snow and fog fall over the open warehouse. | No shelter. | with K-047 |
 | K-049 | The app shell has no keyboard operation. | Phone prototype. | — |
 | K-050 | Blueprint page: buttons are 48 px high from 560 px page height, 32 px below. Larger ones push the drawing under the 150 px that `mechanism.check` requires. | Small targets on very low screens. | question Q3 |
-| K-051 | The charging hopper at the furnace still draws its lumps to five prescribed places with springs. Since the end of TASK-003a contacts keep them out of each other, out of the lump that leaves and out of the sloping walls (0 now; at `cd04b18` 0.077, 0.134 and 0.029), but there is no friction and no free heap as in the mine hopper. | The heap looks arranged. | question Q5 |
-| K-052 | A casting that lands on the slide plate or passes the knee to the table enters it with one corner by up to 0.029 tiles for a few steps (before: 0.050). | Hidden by the plate edge in most views. | question Q6 |
+| K-051 | Closed in ALPHA 09A: the lumps lie on real plates, blades and each other; feed gate with two blades (`tests/smelter.check.js` gate). The charging hopper at the furnace still draws its lumps to five prescribed places with springs. Since the end of TASK-003a contacts keep them out of each other, out of the lump that leaves and out of the sloping walls (0 now; at `cd04b18` 0.077, 0.134 and 0.029), but there is no friction and no free heap as in the mine hopper. | The heap looks arranged. | question Q5 |
+| K-052 | Closed in ALPHA 09A: the ingot is a turning body with four corners, deepest corner 3e-7 tiles (`tests/smelter.check.js` cast, `tests/audit.flow.js`). A casting that lands on the slide plate or passes the knee to the table enters it with one corner by up to 0.029 tiles for a few steps (before: 0.050). | Hidden by the plate edge in most views. | question Q6 |
 | K-053 | Closed in ALPHA 09A: the gate is drawn from `S.feedGatePose()`. The feed gate between charging hopper and elevator boot exists in the simulation but is not drawn. | A mechanism is missing in the picture. | question Q5 |
 | K-054 | The through road is 3 m wide with a centre line; the 2.4 m wide truck drives on that line. | Looks like driving in the middle. | question Q7 |
 | K-055 | West and east yard have no walking connection; the old one led through the casting machine and is closed. | Workers stay in their part. | question Q8 |
@@ -152,3 +152,14 @@ Limits of the merged modules themselves: `tools/handover/world/procgen/KNOWN_ISS
 | K-106 | Measurements at a quarter of the processor speed keep many pictures over 100 ms. The test browser draws without a graphics chip, on the slowed processor; a phone uses its graphics chip. | These numbers are no forecast for a phone (see K-078). | owner check, TASK-014 |
 | K-107 | The hand-made country is pixel for pixel that of 08A when it is painted on a fresh page (45 of 45 views). After journeys single pixels at the feet of tree trunks differ (8 to 312 pixels per view): 08A left round line ends on tiles that were used again, 08C paints every tile like the first one. | Not visible; the new picture is the right one. | — |
 | K-108 | The mine in evening and night light has two slightly different pictures, depending on how the browser decoded its picture pack (at most 39 levels, 08A included). | Only of interest when pictures of two builds are compared. | — |
+
+## ALPHA 09A
+| ID | Issue | Effect | Planned |
+|---|---|---|---|
+| K-109 | A change of the speed setting while cage, ram or tub is moving makes the mine monitor report a step (tilt, ram, tubX, cage). Same in 08C. | Not seen in the picture. | — |
+| K-110 | The throughput of the works differs slightly from 08C because the furnace feed has its own pace (600 s, stages 2/2/2: charged/cast 196/31 at speed 0 against 191/31; 240/39 against 236/39; 263/43 against 259/42). Test-only stage 2 at speed 0 sells 8 against 16 (one lorry later). The conversion of the game is unchanged. | Figures of the pictured plant only. | — |
+| K-111 | In a mould that held only a splash of metal, frozen for 4 minutes, about 14 K of the mixing heat is not yet applied when the mould is full and is dropped. | Not visible; no mass is lost. | — |
+| K-112 | While a furnace fades open or shut its group is painted twice per picture, with one extra layer of at most about 1.1 MiB. | Cost only during the fade. | — |
+| K-113 | At night the open furnace without fire can be as bright as with fire (cool light of the work lamps). | Picture only. | artistic pass |
+| K-114 | The furnace and the inside of the hall are drawn as flat shaded solids, like the other buildings except the mine (K-077). The process is compressed, see `SMELTER.md`. | Final graphical approval is open. | artistic pass |
+

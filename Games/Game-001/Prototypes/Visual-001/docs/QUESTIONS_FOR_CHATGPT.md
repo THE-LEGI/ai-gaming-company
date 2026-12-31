@@ -14,9 +14,9 @@ Each question gives the facts, the options and a recommendation. Nothing below w
 
 **Q4. Engine house of the level-40 mine.** Facts: two far walls and a roof strip, open to the camera by design; the strip is now carried. Options: A keep the open shelter (now). B a closed house whose near walls and roof are cut away in the inspection view. Recommendation: B, together with the final art of the mine.
 
-**Q5. Charging hopper at the furnace.** Facts: the conveyor head now stands above it. Its lumps no longer enter each other or the walls, but springs still draw them to five prescribed places, and its feed gate is not drawn (K-051, K-053). Options: A leave for TASK-004 (now). B give it the free heap of the mine hopper and draw the gate. Recommendation: B inside TASK-004 (furnace).
+**Q5. Charging hopper at the furnace.** (Answered in ALPHA 09A: option B is built.) Facts: the conveyor head now stands above it. Its lumps no longer enter each other or the walls, but springs still draw them to five prescribed places, and its feed gate is not drawn (K-051, K-053). Options: A leave for TASK-004 (now). B give it the free heap of the mine hopper and draw the gate. Recommendation: B inside TASK-004 (furnace).
 
-**Q6. Casting on the slide plate.** Facts: one corner enters the plate by up to 0.029 tiles for a few steps when it lands and at the knee to the table (K-052). Options: A accept (now). B corner-accurate contact, which changes landing times and needs a new trace. Recommendation: B with the casting line in TASK-004.
+**Q6. Casting on the slide plate.** (Answered in ALPHA 09A: option B is built.) Facts: one corner enters the plate by up to 0.029 tiles for a few steps when it lands and at the knee to the table (K-052). Options: A accept (now). B corner-accurate contact, which changes landing times and needs a new trace. Recommendation: B with the casting line in TASK-004.
 
 **Q7. Through road and truck.** Facts: road 3 m wide with a centre line, truck 2.4 m wide on that line. Options: A remove the centre line (single-track works road). B widen the road to about 3.3 tiles and drive on the right. Recommendation: A now, B only with a new site plan. Not changed yet, because the truck and its lane are approved.
 
