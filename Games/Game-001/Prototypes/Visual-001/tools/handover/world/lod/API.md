@@ -33,6 +33,21 @@ Id of an object: its `id`, otherwise one given to it from outside (WeakMap); obj
 
 `create(view, K, I, { lod, key, background })` -> `ensure, blit, invalidate, memory, canvas, stats, settled(), dispose()`: same meaning as in `landview.js`.
 
+`view.memory()` also gives `buffers` (MB of the sheets for transitions, gone when everything is settled). `EFLODGround.TUNE`:
+
+| Key | Value | Meaning |
+|---|---|---|
+| `quiet` | 34 | ms without a change of size after which the final size is painted (09B and the original: about 84) |
+| `start`, `most`, `room`, `roomLow` | 8, 12, 22, 36 | ms per frame for missing pictures while the camera stands. Less after a frame longer than `room`, more otherwise, never less than the renderer itself would take |
+| `step` | 24 | most ms a change goes on in one frame; after a long frame it does not jump |
+| `slow`, `quick`, `rest` | 0.75, 0.5, 0.7 | share of the fade of the quality while zooming slowly, quickly, standing |
+| `calm` | 90 | longest fade with reduced motion |
+| `ahead`, `focus`, `hold`, `really` | true | painting ahead; order from the point of attention; pictures below held as one sheet; small copy painted in the slices it is made in. For comparisons |
+
 ## EFLODAdapter
+
+`enabled` is false after loading.
+
+`landView(view, K, I)` for a renderer that puts the view together itself (Alpha 08C): gives the view back with EFLOD in it, or untouched when switched off or already there. `view.dispose()` takes it out.
 
 `install({ enabled, auto, parts: { ground, index, detail } })` -> function that takes it out again (for pages set up afterwards). `view.lod`: `lod, ground, auto, stats, limit(q), detach()`.

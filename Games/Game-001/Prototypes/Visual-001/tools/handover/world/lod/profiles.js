@@ -23,8 +23,8 @@
   // quality: bias = factor on every size; border = how far round the view tiles are made ready; slice = milliseconds per frame for new pictures while the zoom changes (0 = none, as in Alpha 08); fade in ms; canvases = most kept pictures
   const QUALITY = {
     LOW: { bias: 0.72, border: 0.4, slice: 0, fade: 120, canvases: 56 },
-    STANDARD: { bias: 1, border: 0.6, slice: 3.5, fade: 160, canvases: 84 },
-    HIGH: { bias: 1.25, border: 0.6, slice: 5, fade: 180, canvases: 84 }
+    STANDARD: { bias: 1, border: 0.6, slice: 3.5, fade: 160, canvases: 72 },
+    HIGH: { bias: 1.25, border: 0.6, slice: 5, fade: 180, canvases: 72 }
   };
   // names of drawings and object types -> kind
   const KIND = {}, put = (k, s) => { for (const n of s.split(' ')) KIND[n] = k; };

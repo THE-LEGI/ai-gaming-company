@@ -26,9 +26,9 @@ Things that carry colour (apple, rowan, alpine rose, blossoming bushes, palm) co
 | Quality | size × | border of tiles | ms per frame for painting ahead | change | most kept pictures |
 |---|---|---|---|---|---|
 | LOW | 0.72 | 0.4 | 0 | 120 ms | 56 |
-| STANDARD | 1 | 0.6 | 3.5 | 160 ms | 84 |
-| HIGH | 1.25 | 0.6 | 5 | 180 ms | 84 |
+| STANDARD | 1 | 0.6 | 3.5 | 160 ms | 72 |
+| HIGH | 1.25 | 0.6 | 5 | 180 ms | 72 |
 
-Reduced motion: at most 90 ms.
+The change is that of a slow, even look. Since 09B.1 it is shortened by what the camera does: while zooming slowly × 0.75 (STANDARD 120 ms), quickly × 0.5 (80 ms), standing × 0.7 (112 ms, because the fingers have left and sharpness counts). New light always 400 ms. Reduced motion: at most 90 ms.
 
 AUTO steps, each including the ones before: 1 particles; 2 growth × 0.8, fewer plants in the wind; 3 growth × 0.72, decoration 30 instead of 60 states; 4 reflections and shadows; 5 background at 0.8 of the size, no plants in the wind. Parts of 1, 3 and 4 need hooks, see INTEGRATION.md.

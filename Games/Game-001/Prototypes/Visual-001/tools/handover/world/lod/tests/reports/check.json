@@ -183,7 +183,7 @@
   "where": "alpine",
   "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 170 %",
   "pass": true,
-  "note": "0 pixels differ"
+  "note": "8 pixels differ"
  },
  {
   "where": "alpine",
@@ -219,13 +219,13 @@
   "where": "alpine",
   "name": "still the same picture: {\"clock\":22.5}",
   "pass": true,
-  "note": "0 pixels differ"
+  "note": "2 pixels differ"
  },
  {
   "where": "alpine",
   "name": "still the same picture: {\"weather\":\"regen\"}",
   "pass": true,
-  "note": "0 pixels differ"
+  "note": "6 pixels differ"
  },
  {
   "where": "arid",
@@ -297,13 +297,19 @@
   "where": "arid",
   "name": "four seconds to and fro over a border: at most two changes of the kept size",
   "pass": true,
-  "note": "{\"ch\":0,\"built\":3,\"sizes\":1,\"stack\":2}"
+  "note": "{\"ch\":0,\"built\":0,\"sizes\":1,\"stack\":1}"
  },
  {
   "where": "arid",
   "name": "after a pause everything has settled: one size left, nothing half shown",
   "pass": true,
   "note": "{\"grassWhole\":1,\"settled\":true,\"stack\":1}"
+ },
+ {
+  "where": "arid",
+  "name": "six broken off and turned round gestures: kept pictures bounded, afterwards no buffer and no size painted on the way is left",
+  "pass": true,
+  "note": "{\"most\":72,\"peak\":80,\"buffers\":0,\"way\":0,\"stack\":1}"
  },
  {
   "where": "arid",
@@ -319,12 +325,6 @@
  },
  {
   "where": "alpine",
-  "name": "four seconds to and fro over a border: at most two changes of the kept size",
-  "pass": true,
-  "note": "{\"ch\":0,\"built\":2,\"sizes\":1,\"stack\":2}"
- },
- {
-  "where": "lowland",
   "name": "four seconds to and fro over a border: at most two changes of the kept size",
   "pass": true,
   "note": "{\"ch\":0,\"built\":1,\"sizes\":1,\"stack\":2}"
@@ -336,16 +336,10 @@
   "note": "{\"grassWhole\":1,\"settled\":true,\"stack\":1}"
  },
  {
-  "where": "alpine",
-  "name": "from 100 % on no tuft of grass is left out",
+  "where": "lowland",
+  "name": "four seconds to and fro over a border: at most two changes of the kept size",
   "pass": true,
-  "note": null
- },
- {
-  "where": "alpine",
-  "name": "no error while moving",
-  "pass": true,
-  "note": null
+  "note": "{\"ch\":0,\"built\":0,\"sizes\":1,\"stack\":2}"
  },
  {
   "where": "lowland",
@@ -355,6 +349,36 @@
  },
  {
   "where": "lowland",
+  "name": "quality changed three times while running: EFLOD follows, no error",
+  "pass": true,
+  "note": "[[\"LOW\",\"LOW\",true],[\"HIGH\",\"HIGH\",true],[\"STANDARD\",\"STANDARD\",true]]"
+ },
+ {
+  "where": "alpine",
+  "name": "six broken off and turned round gestures: kept pictures bounded, afterwards no buffer and no size painted on the way is left",
+  "pass": true,
+  "note": "{\"most\":72,\"peak\":71,\"buffers\":0,\"way\":0,\"stack\":1}"
+ },
+ {
+  "where": "alpine",
+  "name": "from 100 % on no tuft of grass is left out",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "six broken off and turned round gestures: kept pictures bounded, afterwards no buffer and no size painted on the way is left",
+  "pass": true,
+  "note": "{\"most\":72,\"peak\":71,\"buffers\":0,\"way\":0,\"stack\":1}"
+ },
+ {
+  "where": "lowland",
   "name": "from 100 % on no tuft of grass is left out",
   "pass": true,
   "note": null
@@ -364,11 +388,5 @@
   "name": "no error while moving",
   "pass": true,
   "note": null
- },
- {
-  "where": "lowland",
-  "name": "quality changed three times while running: EFLOD follows, no error",
-  "pass": true,
-  "note": "[[\"LOW\",\"LOW\",true],[\"HIGH\",\"HIGH\",true],[\"STANDARD\",\"STANDARD\",true]]"
  }
 ]

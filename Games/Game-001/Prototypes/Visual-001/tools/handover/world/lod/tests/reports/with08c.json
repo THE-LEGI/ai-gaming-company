@@ -1,0 +1,65 @@
+{
+ "commit": "de790be35abcbb692fb9ebc9831f25f288baea84",
+ "results": [
+  {
+   "name": "render.js of de790be has the place for the line exactly once",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "files loaded, switched off: exactly the picture of 08C, no EFLOD at work",
+   "pass": true,
+   "note": "{\"pixels\":0,\"clearly\":0}"
+  },
+  {
+   "name": "switched on: at rest under 1.5 % of the pixels differ clearly",
+   "pass": true,
+   "note": "{\"pixels\":29739,\"clearly\":0.213}"
+  },
+  {
+   "name": "called twice for the same view: nothing happens",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "after zooming everything settles",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "another country in the running game: new view with its own EFLOD",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "the old view has given back every picture",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "country of Alpha 07 through the same call",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "six changes of the country: kept pictures do not grow",
+   "pass": true,
+   "note": "[41.4,39.7,41.4,39.7,41.4,39.7]"
+  },
+  {
+   "name": "a view that cannot be made leaves the old one at work",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "switched off and country set again: back to the ground of 08C",
+   "pass": true,
+   "note": null
+  },
+  {
+   "name": "no error",
+   "pass": true,
+   "note": "[]"
+  }
+ ]
+}
