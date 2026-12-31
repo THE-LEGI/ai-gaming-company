@@ -653,7 +653,8 @@
       const dstSupport = () => J.kind === 'store' ? (J.stack.list.length ? J.stack.list[J.stack.list.length - 1].p[2] + IH / 2 : D.depot.floor) : S.truck.bedZ();
       switch (cr.ph) {
         case 'idle': stay(); hoist(CR.travelClaw); cr.grip = Math.max(0, cr.grip - DT * 3); if (!S.hold && steady()) { cr.job = pickJob(); if (cr.job) { cr.ph = 'toSrc'; cr.tries = 0; } } break;
-        case 'toSrc': { hoist(CR.travelClaw); const p = srcXY(); if (goXY(p[0], p[1])) cr.ph = 'settleSrc'; break; }
+        case 'toSrc': { hoist(CR.travelClaw); const p = srcXY();       // ALPHA 09A: while a truck is there, the empty tongs keep to the hall side of the table until they are past its stanchions (fault for the tests: noLane)
+          const far = J.kind === 'store' && tr.state !== 'away' && Math.abs(cr.x - p[0]) > 0.2 && !F.noLane; if (goXY(p[0], far ? p[1] - 0.06 : p[1]) && !far) cr.ph = 'settleSrc'; break; }
         case 'settleSrc': stay(); holdL(); if (!S.hold && steady()) cr.ph = 'lowerSrc'; break;
         case 'lowerSrc': { const p = srcXY(); goXY(p[0], p[1]); if (hoist(bottomOf(J.ids[0]) + (F.craneZ ? 0.02 : 0), 0.06) && steady()) cr.ph = 'contact'; break; }
         case 'contact': {       // step 5: verified physical contact between the claws and the lifting notches before anything is attached

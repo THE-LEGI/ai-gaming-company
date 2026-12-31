@@ -209,7 +209,7 @@
       ] },
       B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3], [ey + 0.06, 0.10, ey + 0.26, 0.147, 0.12]] },   // feed chute into the elevator boot, boot floor, boot end plate; ALPHA 09A: smooth plate across the knee between chute and floor (a lump that had to wait there behind another one slides on to the buckets)
       C: { axis: 'x', y: ey, segs: [[ex + 0.245, eHead - 0.16, hatch.x, hatch.z, 0.30], [ex + 0.55, eHead + 0.42, hatch.x, hatch.z + 0.3, 0.3]] },                             // discharge chute to the hatch and its cover
-      D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
+      D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.36], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.65], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard; ALPHA 09A: friction 0.36 and 0.65 (0.30 and 0.45 before): the turning ingot keeps more of its fall than the round proxy did; so it still stops at the near side of the table (its rear edge just past the knee) and the tongs that fetch it stay clear of the truck
     };
     // ---------------- warehouse, crane, truck ----------------
     const dWall = st(kd, [1.9, 2.0, 2.2, 2.5, 2.8]), rail = dWall - 0.2, truckY = PD[1] + 6.45;       // lay-by lane: 0.1 clear of the open tongs at the roller table
