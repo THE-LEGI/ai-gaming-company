@@ -310,7 +310,9 @@
       const elevGroup = () => { if (OM.elevator) return; note('elevator'); DR.drawFurnace('elev'); drawItems(i => i.kind === 'ore' && (i.owner === 'boot' || i.owner === 'bucket' || (i.owner === 'flight' && i.plane === 'B'))); };
       if (!RF().elevatorOnTop) elevGroup(); if (!RF().hopperInsideOut) { note('hopperF far'); DR.drawFurnace('hopper'); } if (looks()) { note('feed gate'); DR.drawFurnace('gate'); }       // the blades lie under the ore of the hopper
       // the head of the conveyor with its drive and hood stands above the charging hopper (TASK-003a): hopper with its ore first, conveyor after it
-      drawItems(i => i.owner === 'hopF'); drawParts('hopF'); note('hopperF near'); hopperFront(D.hopF); if (looks()) DR.drawFurnace('drive');
+      // the lump that waits in the tube of the feed gate is seen in the mouth of the tube only, between the two blades; the others lie on the plates over it
+      const tube = looks() && D.hopF.tube, low = i => i.p[2] < tube.mouth; if (tube) { const h = tube.half, [x, y] = tube.c; g.save(); g.beginPath(); [[-h, -h], [h, -h], [h, h], [-h, h]].forEach((o, i) => { const q = P([x + o[0], y + o[1], tube.mouth]); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.clip(); DR.drawFurnace('tube low'); drawItems(i => i.owner === 'hopF' && low(i)); DR.drawFurnace('tube up'); g.restore(); }
+      drawItems(i => i.owner === 'hopF' && !(tube && low(i))); drawParts('hopF'); note('hopperF near'); hopperFront(D.hopF); if (looks()) DR.drawFurnace('drive');
       // far: mine with engine house and shaft
       // (levels 40 to 59: the pack draws the mine, its ore and the conveyor in the order of its recipe; see world/mine3d.js)
       if (looks()) shell('mine', 'back', () => {});
