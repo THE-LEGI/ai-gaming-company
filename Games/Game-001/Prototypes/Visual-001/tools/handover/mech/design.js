@@ -143,7 +143,8 @@
     // slope from its mouth to the hopper walls. Two blades on one slide let one lump out per stroke: the lower one is the floor of the tube, the upper one enters
     // between the lump in the tube and the next one. 'tube': half width, centre (0.05 towards the elevator, as far as the foot of the hopper allows: a falling lump is out of the way of the blade sooner),
     // height of the mouth; 'top': height at which the plates meet the walls. Blades as [x0, x1, z0, z1] against the hopper centre with the slide at home (g = 0);
-    // the slide moves by 'stroke' towards -x. The upper blade holds (hold: its edge is that far past the axis) before the lower one begins to open.
+    // the slide moves by 'stroke' towards -x; the edges are set so that the upper blade is past the axis and holds the next lump before the lower one begins to open.
+    // rate, acc: of the drive (strokes per second); nudge, soft, patience: when lumps bear on each other across the mouth for that many steps, the upper blade makes a part of a stroke at that rate
     hopF.tube = { half: 0.08, c: [hopF.c[0], YA - 0.05], mouth: 0.575, top: 0.7 }; hopF.mu = 0.08; hopF.muLump = 0.08;
     hopF.gate = { stroke: 0.25, rate: 5, acc: 40, nudge: 0.36, soft: 2, patience: 30, y: 0.085, lower: [-0.08, 0.175, hopF.z0 - 0.012, hopF.z0], upper: [0.08, 0.53, 0.571, 0.583],
       // side bars from the lower blade to the carriage, the carriage outside the hopper wall that joins both blades, its bracket, and the cylinder on the frame of the hopper that pushes and pulls it
@@ -188,7 +189,7 @@
       tOre: 25, tBath: 1490, tTap: 1150, tFlow: 1250, lining: 2,       // ore at the hatch; what the hearth is heated towards; below tTap the metal does not run, above tFlow it does again; heat kept in the lining of the hearth (as units of melt)
       // feed: most units in the furnace and on their way to it; units per second at each speed (what the plant melted before ALPHA 09A, by stage of the furnace: a longer elevator is a slower
       // plant), with a stock of 'burst' units for filling up; seconds the blast stays on when there is nothing to do
-      charge: 11.9, pace: [[0.337, 0.417, 0.452, 0.452], [0.349, 0.412, 0.456, 0.456], [0.332, 0.41, 0.445, 0.445], [0.34, 0.386, 0.437, 0.437], [0.321, 0.38, 0.414, 0.414]][kf], burst: 8, linger: 20,
+      charge: 11.9, pace: [[0.337, 0.417, 0.452, 0.452], [0.349, 0.407, 0.456, 0.456], [0.332, 0.405, 0.445, 0.445], [0.34, 0.386, 0.437, 0.437], [0.321, 0.376, 0.414, 0.414]][kf], burst: 8, linger: 20,
       mu: { bed: 0.25, wall: 0.3, flap: 0.25, lump: 0.12 }, fan: { c: [fur.body.max[0] + 0.2, PF[1] + 0.725, 0.42], r: 0.12, speed: 12, up: 1.8, down: 2.2, damper: 1.4 } };
     smelt.area = Math.PI * smelt.rWell * smelt.rWell + (smelt.fore.pool[1] - smelt.fore.pool[0]) * (smelt.fore.pool[3] - smelt.fore.pool[2] - 0.05);       // surface of hearth and forehearth together
     smelt.level = units => smelt.zFloor + units * perUnit / smelt.area;       // height of the melt: the volume that leaves the hearth is the volume that fills the mould
@@ -206,7 +207,7 @@
         [hopM.c[0] - 0.07, 0.75, hopM.c[0] + 0.22, 0.615, 0.30], [hopM.c[0] - 0.07, 0.75, hopM.c[0] - 0.07, 0.80, 0.3],   // 1 loading spoon, 2 its back plate
         [bB[0] + 0.35, bB[1] + 0.5, bB[0] + 0.35, bB[1] + 0.03, 0.3], [bB[0] + 0.35, bB[1] + 0.03, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
       ] },
-      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.42], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor (ALPHA 09A: friction 0.42, was 0.5: a lump leaves the feed gate lower on the chute, is slower and must still reach its bucket), boot end plate
+      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3], [ey + 0.06, 0.10, ey + 0.26, 0.147, 0.12]] },   // feed chute into the elevator boot, boot floor, boot end plate; ALPHA 09A: smooth plate across the knee between chute and floor (a lump that had to wait there behind another one slides on to the buckets)
       C: { axis: 'x', y: ey, segs: [[ex + 0.245, eHead - 0.16, hatch.x, hatch.z, 0.30], [ex + 0.55, eHead + 0.42, hatch.x, hatch.z + 0.3, 0.3]] },                             // discharge chute to the hatch and its cover
       D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
     };

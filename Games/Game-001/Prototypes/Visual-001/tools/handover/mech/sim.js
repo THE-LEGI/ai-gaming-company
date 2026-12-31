@@ -296,7 +296,7 @@
           for (const o of S.items) if (o !== it && o.p[1] < it.p[1] && (o.owner === 'boot' || (o.owner === 'flight' && o.plane === 'B'))) {       // it stops against the lump that still waits for its bucket (elevator held)
             const dx = it.p[0] - o.p[0], dy = it.p[1] - o.p[1], dz = it.p[2] - o.p[2], l = Math.hypot(dy, dz), gap = l - Math.sqrt((it.r + o.r) ** 2 - dx * dx); if (gap >= 0) continue;       // (the cheeks of the chute keep both in the plane)
             const vn = Math.min(0, ((it.v[1] - o.v[1]) * dy + (it.v[2] - o.v[2]) * dz) / l); it.p[1] -= gap * dy / l; it.p[2] -= gap * dz / l; it.v[1] -= vn * dy / l; it.v[2] -= vn * dz / l; }
-          it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.158 ? (it.still || 0) + DT : 0;
+          it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.12 && !by('boot').length ? (it.still || 0) + DT : 0;       // (behind a lump in the boot it waits on the plate and slides on when that one is taken)
           if (it.still > 0.12) { it.v = [0, 0, 0]; it.w = 0; own(it, 'boot'); return; }
         } else if (it.plane === 'C') {
           if (it.p[0] >= D.hatch.x - 0.02) { ev('hatch', { id: it.id, door: fu.door, p: it.p.slice() }); own(it, 'furnace'); S.items.splice(S.items.indexOf(it), 1); fu.solid += 1; S.charged += 1; smelter.take(it); return; }

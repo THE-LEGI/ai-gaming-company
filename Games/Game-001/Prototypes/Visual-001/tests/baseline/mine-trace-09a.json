@@ -1,0 +1,1142 @@
+{
+ "about": "behaviour of ALPHA 09A: per run the hash of the ordered item event stream (step|type|id(s)|kind|from|to), the number of events, a digest of all item positions once a second and the counters at the end; firstDifference: the first event of the stream that differs from the approved build of TASK-002a (mine-trace-002a.json), found by running both builds; firstDifference08c: the same against ALPHA 08C",
+ "seconds": 600,
+ "types": [
+  "own",
+  "load",
+  "impact",
+  "spill",
+  "hatch",
+  "bucketPick",
+  "contact",
+  "gripMiss",
+  "attach",
+  "supportContact",
+  "release",
+  "pourStart",
+  "cast",
+  "sale"
+ ],
+ "runs": [
+  {
+   "stage": 0,
+   "speed": 0,
+   "events": 4808,
+   "own": 2402,
+   "hash": "73b60df34cf6a10b51839e3a",
+   "positions": "c89c143735b7388c65542f33",
+   "created": 216,
+   "charged": 199,
+   "cast": 32,
+   "sold": 16,
+   "spilled": 0,
+   "items": 33,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 1216,
+     "t": 10.133,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1367,
+     "t": 11.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 2382,
+     "t": 19.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 2383,
+     "t": 19.858,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 0,
+   "speed": 1,
+   "events": 5878,
+   "own": 2954,
+   "hash": "b3b4a5d4a59ddb2e88936668",
+   "positions": "2e4e878692c1d6e544c68378",
+   "created": 264,
+   "charged": 247,
+   "cast": 40,
+   "sold": 16,
+   "spilled": 0,
+   "items": 41,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 977,
+     "t": 8.142,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1127,
+     "t": 9.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 64,
+    "approved": {
+     "step": 1949,
+     "t": 16.242,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1950,
+     "t": 16.25,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 0,
+   "speed": 2,
+   "events": 6311,
+   "own": 3126,
+   "hash": "98833df1c3c8b38954f73988",
+   "positions": "985fb4c35f08ca196e8f6a64",
+   "created": 280,
+   "charged": 264,
+   "cast": 43,
+   "sold": 16,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 0,
+   "speed": 3,
+   "events": 6311,
+   "own": 3126,
+   "hash": "98833df1c3c8b38954f73988",
+   "positions": "985fb4c35f08ca196e8f6a64",
+   "created": 280,
+   "charged": 264,
+   "cast": 43,
+   "sold": 16,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 1,
+   "speed": 0,
+   "events": 4818,
+   "own": 2413,
+   "hash": "d70f601eeb907a4e5884df23",
+   "positions": "016c65843b4d67dfb096520a",
+   "created": 216,
+   "charged": 202,
+   "cast": 32,
+   "sold": 8,
+   "spilled": 0,
+   "items": 38,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 1216,
+     "t": 10.133,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1367,
+     "t": 11.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 2382,
+     "t": 19.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 2383,
+     "t": 19.858,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 1,
+   "speed": 1,
+   "events": 5735,
+   "own": 2890,
+   "hash": "54d401bf2b16225480cf5463",
+   "positions": "09dbbe09648bca231b372765",
+   "created": 264,
+   "charged": 241,
+   "cast": 39,
+   "sold": 16,
+   "spilled": 0,
+   "items": 46,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 977,
+     "t": 8.142,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1127,
+     "t": 9.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 64,
+    "approved": {
+     "step": 1949,
+     "t": 16.242,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1950,
+     "t": 16.25,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 1,
+   "speed": 2,
+   "events": 6305,
+   "own": 3124,
+   "hash": "373cfa696960d1f5f705c2cb",
+   "positions": "43301c191eaadc2016ea5f1f",
+   "created": 280,
+   "charged": 264,
+   "cast": 43,
+   "sold": 16,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 1,
+   "speed": 3,
+   "events": 6305,
+   "own": 3124,
+   "hash": "373cfa696960d1f5f705c2cb",
+   "positions": "43301c191eaadc2016ea5f1f",
+   "created": 280,
+   "charged": 264,
+   "cast": 43,
+   "sold": 16,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 2,
+   "speed": 0,
+   "events": 4642,
+   "own": 2351,
+   "hash": "3ac8392dc4246da8163f7da7",
+   "positions": "5b1cf0a73622ba36f6ee3767",
+   "created": 216,
+   "charged": 196,
+   "cast": 31,
+   "sold": 8,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 1216,
+     "t": 10.133,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1367,
+     "t": 11.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 2382,
+     "t": 19.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 2383,
+     "t": 19.858,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 2,
+   "speed": 1,
+   "events": 5681,
+   "own": 2874,
+   "hash": "c03a0ec09306a6643e59e7c0",
+   "positions": "fc42a498c2ad3d9756a88d6e",
+   "created": 264,
+   "charged": 240,
+   "cast": 39,
+   "sold": 16,
+   "spilled": 0,
+   "items": 47,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 977,
+     "t": 8.142,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1127,
+     "t": 9.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 64,
+    "approved": {
+     "step": 1949,
+     "t": 16.242,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1950,
+     "t": 16.25,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 2,
+   "speed": 2,
+   "events": 6292,
+   "own": 3120,
+   "hash": "e7692bb3cbf616a14568b851",
+   "positions": "34b3b3eaaced740f982e2155",
+   "created": 280,
+   "charged": 264,
+   "cast": 43,
+   "sold": 16,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 2,
+   "speed": 3,
+   "events": 6292,
+   "own": 3120,
+   "hash": "e7692bb3cbf616a14568b851",
+   "positions": "34b3b3eaaced740f982e2155",
+   "created": 280,
+   "charged": 264,
+   "cast": 43,
+   "sold": 16,
+   "spilled": 0,
+   "items": 43,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 3,
+   "speed": 0,
+   "events": 4484,
+   "own": 2275,
+   "hash": "bfee81f7a6cc171257078bad",
+   "positions": "6595c8260754e2dead245749",
+   "created": 216,
+   "charged": 190,
+   "cast": 30,
+   "sold": 8,
+   "spilled": 0,
+   "items": 49,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 1216,
+     "t": 10.133,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1367,
+     "t": 11.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 2382,
+     "t": 19.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 2383,
+     "t": 19.858,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 3,
+   "speed": 1,
+   "events": 5404,
+   "own": 2740,
+   "hash": "5d45c892358509174d60dc1e",
+   "positions": "b11b8ac222b349cbeb5f343b",
+   "created": 248,
+   "charged": 229,
+   "cast": 37,
+   "sold": 8,
+   "spilled": 0,
+   "items": 48,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 977,
+     "t": 8.142,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1127,
+     "t": 9.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 64,
+    "approved": {
+     "step": 1949,
+     "t": 16.242,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1950,
+     "t": 16.25,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 3,
+   "speed": 2,
+   "events": 6182,
+   "own": 3080,
+   "hash": "f3ef5e650d5c0219bb234b57",
+   "positions": "fb1d43a218917bd3efadb191",
+   "created": 280,
+   "charged": 259,
+   "cast": 42,
+   "sold": 16,
+   "spilled": 0,
+   "items": 47,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 3,
+   "speed": 3,
+   "events": 6182,
+   "own": 3080,
+   "hash": "f3ef5e650d5c0219bb234b57",
+   "positions": "fb1d43a218917bd3efadb191",
+   "created": 280,
+   "charged": 259,
+   "cast": 42,
+   "sold": 16,
+   "spilled": 0,
+   "items": 47,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 4,
+   "speed": 0,
+   "events": 4270,
+   "own": 2207,
+   "hash": "ac4597abf03b63e4659c5043",
+   "positions": "95c9ef995a70a9c2842c78ef",
+   "created": 208,
+   "charged": 185,
+   "cast": 29,
+   "sold": 8,
+   "spilled": 0,
+   "items": 45,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 1216,
+     "t": 10.133,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1367,
+     "t": 11.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 2382,
+     "t": 19.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 2383,
+     "t": 19.858,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 4,
+   "speed": 1,
+   "events": 5232,
+   "own": 2666,
+   "hash": "00375c52eb67abe43ef5c481",
+   "positions": "18789f9bc05811c6130d8f46",
+   "created": 248,
+   "charged": 223,
+   "cast": 36,
+   "sold": 8,
+   "spilled": 0,
+   "items": 53,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 977,
+     "t": 8.142,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1127,
+     "t": 9.392,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 64,
+    "approved": {
+     "step": 1949,
+     "t": 16.242,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1950,
+     "t": 16.25,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 4,
+   "speed": 2,
+   "events": 5817,
+   "own": 2935,
+   "hash": "8f25b8034a16ef83815c19bf",
+   "positions": "5a152f59ea908b5d228d6f0f",
+   "created": 272,
+   "charged": 245,
+   "cast": 40,
+   "sold": 16,
+   "spilled": 0,
+   "items": 51,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  },
+  {
+   "stage": 4,
+   "speed": 3,
+   "events": 5817,
+   "own": 2935,
+   "hash": "8f25b8034a16ef83815c19bf",
+   "positions": "5a152f59ea908b5d228d6f0f",
+   "created": 272,
+   "charged": 245,
+   "cast": 40,
+   "sold": 16,
+   "spilled": 0,
+   "items": 51,
+   "firstDifference": {
+    "index": 1,
+    "approved": {
+     "step": 933,
+     "t": 7.775,
+     "type": "own",
+     "id": "2",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    },
+    "now": {
+     "step": 1082,
+     "t": 9.017,
+     "type": "own",
+     "id": "5",
+     "kind": "ore",
+     "from": "tub",
+     "to": "flight"
+    }
+   },
+   "firstDifference08c": {
+    "index": 60,
+    "approved": {
+     "step": 1900,
+     "t": 15.833,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    },
+    "now": {
+     "step": 1902,
+     "t": 15.85,
+     "type": "own",
+     "id": "1",
+     "kind": "ore",
+     "from": "flight",
+     "to": "hopF"
+    }
+   }
+  }
+ ]
+}
