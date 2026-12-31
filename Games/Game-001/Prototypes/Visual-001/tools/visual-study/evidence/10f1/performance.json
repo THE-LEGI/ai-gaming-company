@@ -4,32 +4,32 @@
   {
    "quarry": "old",
    "t": "day",
-   "medianMs": 11.2,
-   "p95Ms": 23.5,
+   "medianMs": 10.6,
+   "p95Ms": 19.7,
    "groundMB": 20,
    "buildingsMB": 0.4
   },
   {
    "quarry": "hill",
    "t": "day",
-   "medianMs": 12.5,
-   "p95Ms": 19.9,
+   "medianMs": 10.1,
+   "p95Ms": 18.5,
    "groundMB": 20,
    "buildingsMB": 0.4
   },
   {
    "quarry": "pit",
    "t": "day",
-   "medianMs": 11.7,
-   "p95Ms": 21.1,
+   "medianMs": 12,
+   "p95Ms": 20.4,
    "groundMB": 20,
    "buildingsMB": 0.4
   },
   {
    "quarry": "hill",
    "t": "night",
-   "medianMs": 11.9,
-   "p95Ms": 23.9,
+   "medianMs": 11.4,
+   "p95Ms": 22.1,
    "groundMB": 27.6,
    "buildingsMB": 0.4
   }

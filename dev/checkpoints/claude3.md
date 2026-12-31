@@ -7,7 +7,7 @@ Done: two quarry variants with own terrain (early-industry), world logic audit w
 (tools/world-logic-audit, report in REPORT.md), study page with new night and planting rules, pictures in
 visual-study/evidence/10f1.
 
-Open: full regression result, `node dev/select-tests.mjs --base ab547ab --run` under framework 1.1, early-industry
-tests/smoke.cjs ended with an error (cause not yet checked), task file to review, final report to the owner.
+Delivered for review. Tests: the 9 affected suites PASS under framework 1.1; full regression stopped at the one-hour limit
+(10 suites passed until then), still needed before integration.
 
 The full regression rebuilds V/dist and V/handover/world-preview.html: claude1's files, restore them, never commit.

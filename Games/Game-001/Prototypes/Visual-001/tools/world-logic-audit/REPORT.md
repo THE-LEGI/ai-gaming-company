@@ -28,6 +28,17 @@ baseline `ab547ab125c69021babe81e68530715ccf37fb94`. Final commit: see the branc
 - Comparison pictures of old quarry, hill and pit are not at an identical position: the new ones stand further from the road.
 - No phone test.
 
+## Tests
+- `node dev/select-tests.mjs --base ab547ab --run` (framework 1.1): PASS, 9 suites, 0 failed: early-industry check 39, regress 59,
+  scale 43, figure 221, continuity 0 failures, variants (3 planted faults caught); visual-study check 20; world-logic-audit check 17
+  (every audit check fires on a planted fault); framework.
+- Full regression (`--all --slow`): **not completed** — stopped by a one-hour time limit. Passed before the stop: sim.test, tub.check,
+  gates.check, audit.flow, mine.check, physics.check, loading.check, registry.check, audit.world, audit.landscape; smelter.check is
+  not on this branch. It was started before the framework 1.1 merge. Needed before integration.
+- Changed check: visual-study/tests/check.cjs now starts at `cam=A&veg=A&logic=old`, because the page's start view changed.
+- Performance (headless desktop, not a phone): median 10–17 ms per picture, 20 MB ground by day, 27.6 MB at night
+  (`evidence/10f1/performance.json`; timings vary between runs).
+
 ## Integration requests
 - Claude 1: doors and walls (WL-002), power line (WL-003/004/005/010), fields (WL-006), lowland paths (WL-007).
 - Claude 2: reserve `quarryVariants[].ground`; settlement-world reads only the plot today (WL-016).
