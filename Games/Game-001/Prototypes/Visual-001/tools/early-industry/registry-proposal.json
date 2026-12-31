@@ -738,24 +738,90 @@
   {
    "id": "ei.sawmill.saw.crank",
    "parent": "ei.sawmill",
-   "de": "Kurbeltrieb",
-   "en": "crank and rod",
-   "purpose": "turns rotation into the sash stroke",
+   "de": "Kurbelscheibe",
+   "en": "crank disc",
+   "purpose": "drives the rod; fixed on the pulley shaft",
    "pos": [
-    3.2,
-    3.32,
-    0.2
+    3.07,
+    3.93,
+    0.07
    ],
    "size": [
-    0.1,
-    0.5,
-    0.95
+    0.27,
+    0.05,
+    0.27
    ],
-   "support": "shaft under the table",
+   "support": "shaft in a bearing on a stone block",
    "movement": "rotates with the small pulley",
    "state": "follows the engine",
    "layer": "moving machinery",
-   "visibility": "normal and close"
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.saw.rod",
+   "parent": "ei.sawmill",
+   "de": "Pleuelstange",
+   "en": "connecting rod",
+   "purpose": "turns rotation into the sash stroke; one length (0.62 tiles)",
+   "pos": [
+    3.1,
+    3.93,
+    0.1
+   ],
+   "size": [
+    0.2,
+    0.05,
+    0.82
+   ],
+   "support": "crank pin and crosshead",
+   "movement": "slider-crank",
+   "state": "follows the engine",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.saw.crosshead",
+   "parent": "ei.sawmill",
+   "de": "Kreuzkopf mit Führung",
+   "en": "crosshead and guide post",
+   "purpose": "guides the rod end vertically and carries the sash arm",
+   "pos": [
+    3.12,
+    3.4,
+    0
+   ],
+   "size": [
+    0.16,
+    0.56,
+    1.04
+   ],
+   "support": "own post on a stone pad",
+   "movement": "vertical, 0.2 tiles",
+   "state": "follows the engine",
+   "layer": "moving machinery",
+   "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.drive.bearing",
+   "parent": "ei.sawmill",
+   "de": "Antriebslager",
+   "en": "shaft bearing",
+   "purpose": "engine bed (stage 2) under the flywheel shaft",
+   "pos": [
+    1.3,
+    3.46,
+    0
+   ],
+   "size": [
+    0.3,
+    0.2,
+    0.58
+   ],
+   "support": "stone block",
+   "movement": "none",
+   "state": "static",
+   "layer": "interior",
+   "visibility": "stage = 2"
   },
   {
    "id": "ei.sawmill.drive.belt",

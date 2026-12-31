@@ -6658,7 +6658,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       ports: { materialIn: { at: [1.3, 0.9], what: 'standing timber (forest stand)' }, materialOut: { at: [2.3, 4.35], what: 'logs' }, storage: { at: [2.3, 3.2], what: 'logs' }, loading: { at: [2.3, 4.35] } },
       solids: { cabin: box(3.95, 0.15, 5.75, 1.35, 1.7), stack: box(1.05, 2.65, 3.45, 3.65, 0.7), gantry: box(0.95, 2.45, 3.65, 4.85, 1.65) },
       envelopes: { felling: box(0.4, 0.4, 3.9, 2.2, 2.4), rolling: box(0.6, 0.5, 3.5, 3.7, 0.9), hoist: box(1.05, 2.5, 3.55, 4.75, 1.6), transport: box(0, 3.95, 6, 4.75, 1.3) },
-      cycleSeconds: [40, 34, 28], holds: { idle: 0, shortage: 0, blocked: 0 },
+      cycleSeconds: [40, 34, 28], holds: { idle: 0, shortage: 0, blocked: 0.428 },
     },
     sawmill: {
       id: 'sawmill', economy: { facility: 'sawmill', blueprint: 'sawmill', input: 'logs', output: 'wood' },
@@ -6668,8 +6668,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       entrances: [{ id: 'hall_front', at: [3.8, 3.7], width: 1.0 }],
       ports: { materialIn: { at: [1.3, 0.4], what: 'logs' }, materialOut: { at: [5.2, 4.75], what: 'wood' }, storage: { at: [5.25, 3.85], what: 'wood' }, inputStore: { at: [1.3, 1.55], what: 'logs' }, loading: { at: [5.2, 4.75] } },
       solids: { hall: box(2.0, 1.7, 4.4, 3.45, 2.4), engine: box(0.35, 3.45, 1.85, 4.2, 0.95), logdeck: box(0.6, 1.0, 2.0, 2.2, 0.75), boards: box(4.55, 3.45, 5.95, 4.2, 0.7), line: box(0.6, 2.75, 5.45, 3.25, 0.75) },
-      envelopes: { feed: box(0.6, 2.7, 5.45, 3.3, 0.8), saw: box(3.05, 2.55, 3.35, 3.45, 1.5), belt: box(1.2, 3.72, 3.45, 3.82, 1.0), transport: box(0, 4.4, 6.2, 5.1, 1.2), delivery: box(0, 0.05, 6.2, 0.75, 1.2) },
-      cycleSeconds: [36, 30, 24], holds: { idle: 0, shortage: 0, blocked: 0 },
+      envelopes: { feed: box(0.6, 2.7, 5.45, 3.3, 0.8), saw: box(3.05, 2.55, 3.35, 3.45, 1.5), belt: box(1.2, 3.72, 3.45, 3.82, 1.0), crank: box(3.05, 3.6, 3.35, 4.0, 1.1), transport: box(0, 4.4, 6.2, 5.1, 1.2), delivery: box(0, 0.05, 6.2, 0.75, 1.2) },
+      cycleSeconds: [36, 30, 24], holds: { idle: 0, shortage: 0, blocked: 0.675 },
     },
     quarry: {
       id: 'quarry', economy: { facility: 'quarry', blueprint: 'quarry', input: null, output: 'stone' },
@@ -6680,7 +6680,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       ports: { materialIn: { at: [2.4, 1.6], what: 'rock face' }, materialOut: { at: [4.7, 4.75], what: 'stone' }, storage: { at: [4.9, 4.05], what: 'stone' }, waste: { at: [5.75, 3.6], what: 'spoil' }, loading: { at: [4.7, 4.75] } },
       solids: { face: box(0, 0, 6.2, 1.5, 2.3), ramp: box(0, 1.5, 0.8, 3.4, 0.9), crusher: box(4.85, 2.45, 5.65, 3.15, 1.1), engine: box(5.75, 2.45, 6.15, 3.05, 0.6), derrick: box(3.45, 2.55, 3.75, 2.85, 2.6), shed: box(0.2, 3.5, 1.35, 4.25, 1.15) },
       envelopes: { boom: box(1.2, 1.5, 4.2, 3.7, 2.7), track: box(3.0, 3.2, 4.8, 3.6, 1.2), transport: box(0, 4.4, 6.2, 5.1, 1.2) },
-      cycleSeconds: [40, 34, 28], holds: { idle: 0, shortage: 0, blocked: 0 },
+      cycleSeconds: [40, 34, 28], holds: { idle: 0, shortage: 0, blocked: 0.305 },
     },
   };
   const STAGES = [
@@ -6688,6 +6688,19 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     { stage: 2, de: 'Erweiterte Werkstatt', en: 'expanded workshop' },
     { stage: 3, de: 'Ausgebauter Betrieb', en: 'developed industry' },
   ];
+  // ---- what lies outside the plot: vehicles are visible from 1.6 tiles before to 2.5 tiles after it, on their lane (they fade there)
+  for (const id in BUILDINGS) { const B = BUILDINGS[id], lanes = [['front', B.access.lane.b]].concat(B.access.rear ? [['rear', B.access.rear.b]] : []);
+    B.external = lanes.map(([name, b]) => ({ id: name + '_lane', what: 'vehicle movement', a0: -1.6, a1: B.footprint.w + 2.5, b0: +(b - 0.35).toFixed(2), b1: +(b + 0.35).toFixed(2), h: 1.2, outside: { before: 1.6, after: 2.5 } })); }
+  // ---- local geometry for the host's people, vehicles and depth sorting (no character system here).
+  // occluders stand in front of what has a smaller a+b than their `depth`; background surfaces are always behind a person in the plot.
+  const occ = (id, a0, b0, a1, b1, h) => ({ id, a0, b0, a1, b1, h, depth: +((a0 + a1 + b0 + b1) / 2).toFixed(2) });
+  const way = (a0, b0, a1, b1) => ({ a0, b0, a1, b1 });
+  const LOCAL = {
+    forestry: { walkable: [way(0, 3.95, 6, 4.75), way(3.65, 1.4, 5.9, 3.95), way(0, 4.75, 0.95, 5)], background: ['stand.backdrop', 'plot.ground', 'cabin'], occluders: [occ('cabin', 3.95, 0.15, 5.75, 1.35, 1.7), occ('stack', 1.05, 2.65, 3.45, 3.65, 0.7), occ('gantry_front', 0.95, 4.73, 3.65, 4.85, 1.65)], obstructions: ['felling', 'rolling', 'hoist'] },
+    sawmill: { walkable: [way(0, 4.4, 6.2, 5.1), way(0, 0.05, 6.2, 0.75), way(4.5, 0.75, 6.2, 2.4), way(2.0, 4.08, 4.4, 4.4)], background: ['plot.ground', 'hall.rearwall'], occluders: [occ('hall_front', 2.0, 3.36, 4.4, 3.55, 1.72), occ('engine', 0.35, 3.45, 1.85, 4.2, 0.95), occ('boards', 4.55, 3.45, 5.95, 4.2, 0.7)], obstructions: ['feed', 'saw', 'belt', 'crank'] },
+    quarry: { walkable: [way(0, 4.4, 6.2, 5.1), way(0.8, 1.6, 2.9, 4.4), way(2.9, 3.65, 4.4, 4.4)], background: ['plot.ground', 'face.upper', 'face.lower', 'ramp'], occluders: [occ('derrick_mast', 3.45, 2.55, 3.75, 2.85, 2.6), occ('crusher', 4.85, 2.45, 5.65, 3.15, 1.1), occ('shed', 0.2, 3.5, 1.35, 4.25, 1.15)], obstructions: ['boom', 'track'] },
+  };
+  for (const id in BUILDINGS) { const B = BUILDINGS[id]; B.local = Object.assign({ sorting: 'compare a+b of a person with occluder.depth: smaller = draw behind it', connections: { people: B.entrances.map(e => ({ id: e.id, at: e.at })), vehicles: [{ id: 'lane_in', at: B.access.entry }, { id: 'lane_out', at: B.access.exit }].concat(B.access.rear ? [{ id: 'rear_in', at: B.access.rear.entry }, { id: 'rear_out', at: B.access.rear.exit }] : []) } }, LOCAL[id]); }
   const api = { VERSION: 1, TILE_METRES: 2, IDS: Object.keys(BUILDINGS), BUILDINGS, STAGES, MAX_STAGE: 3, PLANNED_STAGES: 5 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEISpec = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -6711,13 +6724,28 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function spin(u, on, off, ramp) { const full = (off - on) - ramp; const x = clamp(u, on, off) - on, len = off - on; let s; if (x < ramp) s = x * x / (2 * ramp); else if (x <= len - ramp) s = x - ramp / 2; else { const y = len - x; s = full - y * y / (2 * ramp); } return s; }
   const speedOf = (u, on, off, ramp) => u <= on || u >= off ? 0 : Math.min(1, (u - on) / ramp, (off - u) / ramp);
 
+  // ------------------------------------------------------------------ sawmill drive: ONE source for flywheel, belt, pulley, crank, rod and sash
+  // a-z plane, tiles. Open belt: flywheel and pulley turn the same way; the crank is fixed on the pulley shaft.
+  const DRIVE = { shaft: [3.2, 0.2], crankR: 0.1, rodL: 0.62, sashLow: 0.62, sashHigh: 0.2,
+    stages: [{ fly: [1.45, 0.52], flyR: 0.4, pulleyR: 0.17 }, { fly: [1.45, 0.52], flyR: 0.4, pulleyR: 0.17 }, { fly: [1.55, 0.42], flyR: 0.2, pulleyR: 0.1 }] };
+  // flyAngle: how far the flywheel has turned. Angles for drawing: positive = counter-clockwise, so running forward is negative.
+  function drive(stage, flyAngle) { const d = DRIVE.stages[clamp(stage | 0, 1, 3) - 1], ratio = d.flyR / d.pulleyR, R = DRIVE.crankR, L = DRIVE.rodL, flyPhi = -flyAngle, phi = -flyAngle * ratio;
+    const pin = [DRIVE.shaft[0] + R * Math.cos(phi), DRIVE.shaft[1] + R * Math.sin(phi)], wrist = [DRIVE.shaft[0], pin[1] + Math.sqrt(L * L - Math.pow(R * Math.cos(phi), 2))];       // the wrist is guided: it only moves up and down
+    return { fly: d.fly, flyR: d.flyR, pulleyR: d.pulleyR, ratio, flyPhi, shaftPhi: phi, pin, wrist, rodL: L, crankR: R, beltRun: flyAngle * d.flyR, sashLow: wrist[1] - DRIVE.sashLow, sashHigh: wrist[1] + DRIVE.sashHigh }; }
+  // what lies in the stores, from the host's levels alone (work in progress is never counted here)
+  const STORE = { forestry: { input: () => 0, output: l => Math.round(l * 5) }, sawmill: { input: l => Math.round(l * 5), output: l => 3 * Math.round(l * 4) }, quarry: { input: () => 0, output: l => l } };
+  const stored = (type, stock) => ({ input: STORE[type].input(clamp((stock && stock.input) || 0, 0, 1)), output: STORE[type].output(clamp((stock && stock.output) || 0, 0, 1)) });
+  // a full destination or an empty source turns "running" into waiting, so that nothing is delivered into a full store
+  function effectiveMode(type, mode, stock, orders) { if (mode !== 'running' && mode !== undefined) return mode; const s = stock || {}, o = orders || {};
+    if (s.output >= 1 && o.collect === false) return 'blocked'; if (type === 'sawmill' && s.input <= 0 && o.deliver === false) return 'shortage'; return 'running'; }
+
   // ------------------------------------------------------------------ forestry
   const SPOTS = [[1.35, 0.75], [0.65, 1.45], [1.4, 1.95]];       // the three trees that are harvested in turn
   const BAY = [1.65, 2.9], LOG_R = 0.13, LOG_L = 1.1, BED_Z = 0.36, ROAD_B = 4.35;
   // place of the n-th log of a stack bay: rows of 4, 3, 2 lying in the grooves of the row below
   function stackSlot(n) { const rows = [4, 3, 2, 1]; let r = 0; while (r < 3 && n >= rows[r]) { n -= rows[r]; r++; } return { b: 3.5 - n * 2 * LOG_R - r * LOG_R, z: 0.09 + LOG_R + r * LOG_R * 1.74 }; }
-  function forestry(u, n, stage, stock) {
-    const k = ((n % 3) + 3) % 3, spot = SPOTS[k], base = 1 + Math.round(clamp(stock.output, 0, 1) * 5);
+  function forestry(u, n, stage, stock, orders) {
+    const k = ((n % 3) + 3) % 3, spot = SPOTS[k], base = stored('forestry', stock).output, collect = orders.collect !== false;
     const forest = SPOTS.map((p, i) => { const age = (((n - i - 1) % 3) + 3) % 3; let g = age === 0 ? lerp(0.22, 0.62, u) : age === 1 ? lerp(0.62, 1, u) : 1; let stump = age === 0 ? 1 - sm(u) * 0.5 : age === 1 ? 0.5 * (1 - sm(u)) : 0, standing = true;
       if (i === k) { if (u >= 0.22) { standing = false; stump = 1; g = 0.22 * ease(u, 0.58, 0.66); } } return { i, at: p, g, stump, standing }; });
     const fall = seg(u, 0.22, 0.29), tip = fall * fall;       // gravity: slow at first, fast at the end
@@ -6729,25 +6757,25 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       if (q > 0) { const e = sm(q), rise = sm(seg(q, 0.55, 1)); p = [lerp(from[0], to[0], e), lerp(from[1], to[1], e), lerp(from[2], to[2], rise) + 0.1 * Math.sin(Math.PI * rise) * (s.z > 0.3 ? 1 : 0)]; place = q < 1 ? 'skid' : 'stack'; }
       // the hoist takes it from the stack to the wagon; bay A first, then bay B
       const h0 = j ? 0.753 : 0.58, up = [to[0], to[1], 1.22], over = [to[0], ROAD_B, 1.22], bed = [to[0], ROAD_B, BED_Z + LOG_R];
-      if (u >= h0) { p = track(u, [[h0, to], [h0 + 0.028, up], [h0 + 0.062, over], [h0 + 0.092, bed]]); place = u < h0 + 0.092 ? 'hoist' : 'wagon'; }
+      if (collect && u >= h0) { p = track(u, [[h0, to], [h0 + 0.028, up], [h0 + 0.062, over], [h0 + 0.092, bed]]); place = u < h0 + 0.092 ? 'hoist' : 'wagon'; }
       const rolled = Math.hypot(Math.min(p[1], to[1]) - from[1], 0) / LOG_R;
       logs.push({ id: 'log' + j, p, len: LOG_L, r: LOG_R, place, roll: place === 'lane' ? 0 : rolled });
     }
     // wagon: comes in from the west, waits under the hoist, leaves to the east with both logs
     const wagonKeys = [[0.49, [-2.6, ROAD_B, 0]], [0.575, [1.1, ROAD_B, 0]], [0.848, [1.1, ROAD_B, 0]], [1, [7.7, ROAD_B, 0]]];
-    const wagon = u > 0.49 && u < 1 ? { p: track(u, wagonKeys), dist: dist(wagonKeys)(u), moving: moving(u, wagonKeys), fade: fadeAt(track(u, wagonKeys)[0] + 0.4, SPEC.BUILDINGS.forestry) } : null;
+    const wagon = collect && u > 0.49 && u < 1 ? { p: track(u, wagonKeys), dist: dist(wagonKeys)(u), moving: moving(u, wagonKeys), fade: fadeAt(track(u, wagonKeys)[0], SPEC.BUILDINGS.forestry) } : null;
     if (wagon && u > 0.848) for (const l of logs) l.p[0] += wagon.p[0] - 1.1;
     for (const l of logs) l.fade = l.place === 'wagon' && wagon ? wagon.fade : 1;
     // hoist bridge (travels along a) and trolley (along b), hook height
-    const bridge = track(u, [[0.6, [BAY[0]]], [0.692, [BAY[0]]], [0.729, [BAY[1]]], [0.87, [BAY[1]]], [0.95, [BAY[0]]]])[0];
+    const bridge = !collect ? BAY[0] : track(u, [[0.6, [BAY[0]]], [0.692, [BAY[0]]], [0.729, [BAY[1]]], [0.87, [BAY[1]]], [0.95, [BAY[0]]]])[0];
     const top = stackSlot(base), grabZ = top.z + LOG_R;
-    let hook = track(u, [[0.5, [BAY[0], top.b, 1.35]], [0.54, [BAY[0], top.b, 1.35]], [0.58, [BAY[0], top.b, grabZ]], [0.608, [BAY[0], top.b, 1.22 + LOG_R]], [0.642, [BAY[0], ROAD_B, 1.22 + LOG_R]], [0.672, [BAY[0], ROAD_B, BED_Z + 2 * LOG_R]], [0.692, [BAY[0], ROAD_B, 1.35]], [0.729, [BAY[1], top.b, 1.35]], [0.753, [BAY[1], top.b, grabZ]], [0.781, [BAY[1], top.b, 1.22 + LOG_R]], [0.815, [BAY[1], ROAD_B, 1.22 + LOG_R]], [0.845, [BAY[1], ROAD_B, BED_Z + 2 * LOG_R]], [0.87, [BAY[1], ROAD_B, 1.35]], [0.95, [BAY[0], top.b, 1.35]]]);
+    let hook = !collect ? [BAY[0], top.b, 1.35] : track(u, [[0.5, [BAY[0], top.b, 1.35]], [0.54, [BAY[0], top.b, 1.35]], [0.58, [BAY[0], top.b, grabZ]], [0.608, [BAY[0], top.b, 1.22 + LOG_R]], [0.642, [BAY[0], ROAD_B, 1.22 + LOG_R]], [0.672, [BAY[0], ROAD_B, BED_Z + 2 * LOG_R]], [0.692, [BAY[0], ROAD_B, 1.35]], [0.729, [BAY[1], top.b, 1.35]], [0.753, [BAY[1], top.b, grabZ]], [0.781, [BAY[1], top.b, 1.22 + LOG_R]], [0.815, [BAY[1], ROAD_B, 1.22 + LOG_R]], [0.845, [BAY[1], ROAD_B, BED_Z + 2 * LOG_R]], [0.87, [BAY[1], ROAD_B, 1.35]], [0.95, [BAY[0], top.b, 1.35]]]);
     for (const l of logs) if (l.place === 'hoist') hook = [l.p[0] + LOG_L / 2, l.p[1], l.p[2] + LOG_R];
     const carrying = logs.some(l => l.place === 'hoist');
     const mouth = [spot[0] + 0.02, spot[1] + 0.3, 0];
     const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.05, spot[1] + 0.32, 0]], [0.675, [spot[0] + 0.05, spot[1] + 0.32, 0]], [0.765, [4.55, 1.55, 0]]],
       [[0.08, 0.22, 'saw', [spot[0], spot[1], 0.3]], [0.335, 0.375, 'chop', [spot[0] + 1.5, spot[1], 0.2]], [0.375, 0.425, 'saw', [spot[0] + 1.22, spot[1], 0.2]], [0.625, 0.675, 'plant', [spot[0], spot[1], 0.1]]]);
-    const helper = worker(u, [[0, [3.8, 3.0, 0]], [0.4, [3.8, 3.0, 0]], [0.43, [3.7, 2.55, 0]], [0.515, [3.7, 2.9, 0]], [0.55, [3.7, 3.0, 0]], [0.59, [3.85, 3.85, 0]], [0.84, [3.85, 3.85, 0]], [0.9, [3.8, 3.0, 0]]], [[0.43, 0.58, 'push', logs.length ? [3.4, logs[logs.length - 1].p[1], 0.4] : null], [0.58, 0.84, 'signal', [hook[0], hook[1], hook[2]]]]);
+    const helper = worker(u, [[0, [3.8, 3.0, 0]], [0.4, [3.8, 3.0, 0]], [0.43, [3.7, 2.55, 0]], [0.515, [3.7, 2.9, 0]], [0.55, [3.7, 3.0, 0]], [0.59, [3.85, 3.85, 0]], [0.84, [3.85, 3.85, 0]], [0.9, [3.8, 3.0, 0]]], [[0.43, 0.58, 'push', logs.length ? [3.4, logs[logs.length - 1].p[1], 0.4] : null]].concat(collect ? [[0.58, 0.84, 'signal', [hook[0], hook[1], hook[2]]]] : []));
     return { forest, felled, logs, wagon, hoist: { bridge, hook, carrying }, workers: [feller, helper], base,
       chips: u > 0.09 && u < 0.22 ? [spot[0], spot[1], 0.3] : u > 0.375 && u < 0.42 ? [spot[0] + 1.22, spot[1], 0.22] : null, brush: ease(u, 0.31, 0.37), notch: ease(u, 0.09, 0.22), phase: phase(u, [[0.08, 'Weg zum Baum'], [0.22, 'Fällschnitt'], [0.31, 'Baum fällt'], [0.37, 'Entasten'], [0.43, 'Ablängen'], [0.6, 'Stämme rollen'], [0.83, 'Verladen'], [1, 'Abfahrt']]) };
   }
@@ -6760,8 +6788,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const LINE_B = 3.0, TABLE_Z = 0.34, SAW_A = 3.2, SLOG_L = 1.3, SLOG_R = 0.2;
   function deckSlot(i) { const rows = [3, 2, 1]; let r = 0; while (r < 2 && i >= rows[r]) { i -= rows[r]; r++; } return { b: 1.95 - i * 0.4 - r * 0.2, z: 0.1 + SLOG_R + r * 0.35 }; }
   const boardSlot = i => { const layer = Math.floor(i / 3); return { b: 3.62 + (i % 3) * 0.19, z: 0.1 + layer * 0.075 }; };
-  function sawmill(u, n, stage, stock) {
-    const deck = Math.round(clamp(stock.input, 0, 1) * 5), pile = 3 * (1 + Math.round(clamp(stock.output, 0, 1) * 4));
+  function sawmill(u, n, stage, stock, orders) {
+    const have = stored('sawmill', stock), deck = have.input, pile = have.output, collect = orders.collect !== false && pile >= 3, deliver = orders.deliver !== false && deck < 5, base = collect ? pile - 3 : pile;
+    const started = u > 1e-6;       // at rest nothing is in progress: what is not in a store is not there
     // the log that is sawn this cycle lies on top of the deck (place number `deck`); the delivery puts the next one there
     const top = deckSlot(deck), a0 = 1.35 - SLOG_L / 2;
     const roll = ease(u, 0.04, 0.15);
@@ -6770,11 +6799,11 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const feed = track(u, [[0.17, [1.35]], [0.3, [2.55]], [0.6, [3.85]], [0.67, [4.7]]])[0];
     if (u >= 0.17) centre = [feed, LINE_B, TABLE_Z + SLOG_R];
     const front = centre[0] + SLOG_L / 2, tail = centre[0] - SLOG_L / 2;
-    const whole = u < 0.6 || tail < SAW_A ? { from: tail, to: Math.min(front, SAW_A), b: centre[1], z: centre[2], roll: (centre[1] - top.b) / SLOG_R } : null;
+    const whole = started && (u < 0.6 || tail < SAW_A) ? { from: tail, to: Math.min(front, SAW_A), b: centre[1], z: centre[2], roll: (centre[1] - top.b) / SLOG_R } : null;
     const cut = front > SAW_A + 0.001 && u < 0.86 ? { from: Math.max(tail, SAW_A), to: front, z: TABLE_Z } : null;
     // three boards leave the outfeed one after the other, carried to the stack in front of the line
     const boards = [];
-    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.062, slot = boardSlot(pile - 3 + j), from = [4.7 - SLOG_L / 2, LINE_B + (1 - j) * 0.11, TABLE_Z], to = [4.6, slot.b, slot.z];
+    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.062, slot = boardSlot(base + j), from = [4.7 - SLOG_L / 2, LINE_B + (1 - j) * 0.11, TABLE_Z], to = [4.6, slot.b, slot.z];
       if (u < 0.6 || front <= SAW_A) continue; if (u < t0) continue; const p = track(u, [[t0, from], [t0 + 0.012, [from[0], from[1], 0.55]], [t0 + 0.045, [to[0], to[1], 0.62]], [t0 + 0.058, to]]); boards.push({ id: 'board' + j, p, len: SLOG_L, place: u < t0 + 0.058 ? 'carried' : 'pile', j }); }
     // boards still lying on the outfeed
     const waiting = u >= 0.67 ? [0, 1, 2].filter(j => u < 0.68 + j * 0.062) : [];
@@ -6782,37 +6811,37 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const slabs = ease(u, 0.6, 0.68);       // the two bark slabs slide off behind the saw onto the waste pile
     // collection wagon on the front lane takes three boards off the stack while the saw works
     const lane = SPEC.BUILDINGS.sawmill.access.lane.b;
-    const outKeys = [[0.2, [-2.8, lane, 0]], [0.39, [4.6, lane, 0]], [0.62, [4.6, lane, 0]], [0.8, [8.9, lane, 0]]];
-    const wagon = u > 0.2 && u < 0.8 ? { p: track(u, outKeys), dist: dist(outKeys)(u), moving: moving(u, outKeys), fade: fadeAt(track(u, outKeys)[0] - 0.4, SPEC.BUILDINGS.sawmill) } : null;
+    const outKeys = [[0.06, [-2.8, lane, 0]], [0.22, [4.6, lane, 0]], [0.42, [4.6, lane, 0]], [0.56, [8.9, lane, 0]]];       // gone before the boards are stacked
+    const wagon = collect && u > 0.06 && u < 0.56 ? { p: track(u, outKeys), dist: dist(outKeys)(u), moving: moving(u, outKeys), fade: fadeAt(track(u, outKeys)[0] - 0.4, SPEC.BUILDINGS.sawmill) } : null;
     const loaded = [];
-    for (let j = 0; j < 3; j++) { const t0 = 0.4 + j * 0.068, slot = boardSlot(pile - 1 - j), from = [4.6, slot.b, slot.z], to = [4.6, lane + (j - 1) * 0.19, 0.4];
-      if (u < t0 || !wagon && u >= 0.8) continue; const p = track(u, [[t0, from], [t0 + 0.015, [from[0], from[1], 0.82]], [t0 + 0.048, [to[0], to[1], 0.82]], [t0 + 0.063, to]]); if (wagon && u > 0.62) p[0] += wagon.p[0] - 4.6;
+    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.062, slot = boardSlot(pile - 1 - j), from = [4.6, slot.b, slot.z], to = [4.6, lane + (j - 1) * 0.19, 0.4];
+      if (u < t0 || !wagon && u >= 0.56) continue; const p = track(u, [[t0, from], [t0 + 0.015, [from[0], from[1], 0.82]], [t0 + 0.048, [to[0], to[1], 0.82]], [t0 + 0.063, to]]); if (wagon && u > 0.42) p[0] += wagon.p[0] - 4.6;
       loaded.push({ id: 'load' + j, p, len: SLOG_L, place: u < t0 + 0.063 ? 'carried' : 'wagon', fade: wagon ? wagon.fade : 1 }); }
-    const taken = [0, 1, 2].filter(j => u >= 0.4 + j * 0.068).length;
+    
     const loadCarry = loaded.find(x => x.place === 'carried');
     // delivery behind the deck: wagon in, the log rolls off onto the deck, wagon drives on
     const rear = SPEC.BUILDINGS.sawmill.access.rear.b;
-    const inKeys = [[0.4, [-2.8, rear, 0]], [0.56, [0.7, rear, 0]], [0.7, [0.7, rear, 0]], [0.92, [8.9, rear, 0]]];
-    const delivery = u > 0.4 && u < 0.92 ? { p: track(u, inKeys), dist: dist(inKeys)(u), moving: moving(u, inKeys), fade: fadeAt(track(u, inKeys)[0], SPEC.BUILDINGS.sawmill) } : null;
+    const inKeys = [[0.2, [-2.8, rear, 0]], [0.34, [0.7, rear, 0]], [0.48, [0.7, rear, 0]], [0.655, [8.9, rear, 0]]];
+    const delivery = deliver && u > 0.2 && u < 0.655 ? { p: track(u, inKeys), dist: dist(inKeys)(u), moving: moving(u, inKeys), fade: fadeAt(track(u, inKeys)[0], SPEC.BUILDINGS.sawmill) } : null;
     let arriving = null;
-    if (u > 0.4) { const q = ease(u, 0.58, 0.68), from = [1.35, rear, 0.5 + SLOG_R]; const p = delivery && u < 0.58 ? [delivery.p[0] + 0.65, rear, from[2]] : [1.35, lerp(rear, top.b, q), lerp(from[2], top.z, q) + 0.12 * Math.sin(Math.PI * q)];
-      arriving = { id: 'arriving', p, len: SLOG_L, r: SLOG_R, place: u < 0.58 ? 'delivery' : u < 0.68 ? 'skid' : 'deck', roll: (p[1] - rear) / SLOG_R, fade: u < 0.58 ? delivery.fade : 1 }; }
+    if (deliver && u > 0.2) { const q = ease(u, 0.36, 0.46), from = [1.35, rear, 0.5 + SLOG_R]; const p = delivery && u < 0.36 ? [delivery.p[0] + 0.65, rear, from[2]] : [1.35, lerp(rear, top.b, q), lerp(from[2], top.z, q) + 0.12 * Math.sin(Math.PI * q)];
+      arriving = { id: 'arriving', p, len: SLOG_L, r: SLOG_R, place: u < 0.36 ? 'delivery' : u < 0.46 ? 'skid' : 'deck', roll: (p[1] - rear) / SLOG_R, fade: u < 0.36 ? delivery.fade : 1 }; }
     // engine: runs while there is a log to feed and cut
-    const on = 0.12, off = 0.72, ramp = 0.07, T = SPEC.BUILDINGS.sawmill.cycleSeconds[stage - 1];
+    const on = 0.12, off = 0.66, ramp = 0.07, T = SPEC.BUILDINGS.sawmill.cycleSeconds[stage - 1];
     const perCycle = spin(1, on, off, ramp) * T, angle = (n * perCycle + spin(u, on, off, ramp) * T) * 2.6;       // flywheel radians
-    const power = speedOf(u, on, off, ramp);
+    const power = speedOf(u, on, off, ramp), mech = drive(stage, angle);
     const sawyer = worker(u, [[0, [1.6, 2.45, 0]], [0.04, [1.3, 2.45, 0]], [0.16, [1.3, 2.45, 0]], [0.205, [2.6, 2.45, 0]], [0.6, [2.6, 2.45, 0]], [0.675, [5.75, 2.55, 0]], [0.69, [5.75, 3.25, 0]], [0.875, [5.75, 3.25, 0]], [0.895, [5.75, 2.55, 0]], [1, [1.6, 2.45, 0]]],
       [[0.04, 0.16, 'push', [1.3, centre[1], 0.5]], [0.205, 0.6, 'reach', [2.9, 2.75, 0.65]], [0.68, 0.875, 'reach', carrier ? [carrier.p[0] + SLOG_L, carrier.p[1], carrier.p[2]] : [5.4, LINE_B, 0.4]]]);
-    const stacker = worker(u, [[0, [5.95, 4.3, 0]], [0.38, [5.95, 4.3, 0]], [0.4, [5.45, 4.3, 0]], [0.62, [5.45, 4.3, 0]], [0.66, [5.95, 4.3, 0]]], [[0.4, 0.62, 'reach', loadCarry ? [loadCarry.p[0] + 0.6, loadCarry.p[1], loadCarry.p[2]] : [5.1, 4.2, 0.5]]]);
-    return { deck, deckNow: deck + (arriving && arriving.place === 'deck' ? 1 : 0), whole, cut, boards, waiting, slabs, pile, pileBase: pile - 3, pileTop: [0, 1, 2].filter(j => u < 0.4 + j * 0.068).map(j => pile - 1 - j), wagon, loaded, delivery, arriving: arriving, rollIn: u < 0.04,
-      engine: { angle, power }, sash: Math.sin(angle * 1.9), sawing: power > 0.5 && front > SAW_A && tail < SAW_A, dust: ease(u, 0.3, 0.6) * (1 - ease(u, 0.88, 0.97)), workers: [sawyer, stacker],
-      topLog: u < 0.04 ? { p: [1.35, top.b, top.z] } : null, phase: phase(u, [[0.17, 'Stamm auf den Rollgang'], [0.3, 'Vorschub'], [0.6, 'Sägen'], [0.68, 'Schwarten abwerfen'], [0.88, 'Bretter stapeln'], [1, 'Bereit']]) };
+    const stacker = worker(u, collect ? [[0, [5.95, 4.3, 0]], [0.19, [5.95, 4.3, 0]], [0.22, [5.45, 4.3, 0]], [0.42, [5.45, 4.3, 0]], [0.46, [5.95, 4.3, 0]]] : [[0, [5.95, 4.3, 0]]], collect ? [[0.22, 0.42, 'reach', loadCarry ? [loadCarry.p[0] + 0.6, loadCarry.p[1], loadCarry.p[2]] : [5.1, 4.2, 0.5]]] : []);
+    return { deck, deckNow: deck + (arriving && arriving.place === 'deck' ? 1 : 0), whole, cut, boards, waiting, slabs, pile, pileBase: base, pileTop: collect ? [0, 1, 2].filter(j => u < 0.22 + j * 0.062).map(j => pile - 1 - j) : [], wagon, loaded, delivery, arriving: arriving, rollIn: u < 0.04,
+      engine: { angle, power }, drive: mech, sawing: power > 0.5 && front > SAW_A && tail < SAW_A, dust: ease(u, 0.3, 0.6) * (1 - ease(u, 0.88, 0.97)), workers: [sawyer, stacker],
+      topLog: started && u < 0.04 ? { p: [1.35, top.b, top.z] } : null, phase: phase(u, [[0.17, 'Stamm auf den Rollgang'], [0.3, 'Vorschub'], [0.6, 'Sägen'], [0.68, 'Schwarten abwerfen'], [0.88, 'Bretter stapeln'], [1, 'Bereit']]) };
   }
 
   // ------------------------------------------------------------------ quarry
   const SLOTS = [1.55, 2.3, 3.05], BLOCK = [0.66, 0.42, 0.42], MAST = [3.6, 2.7], TROLLEY_A = [3.45, 4.5], TRACK_B = 3.4;
   const trackZ = a => 0.12 + 0.55 * clamp((a - 3.75) / 0.7, 0, 1);
-  function quarry(u, n, stage, stock) {
+  function quarry(u, n, stage, stock, orders) {
     const i = ((n % 3) + 3) % 3, slotA = SLOTS[i];
     // how deep the face has been worked: from the host (0..1) if it knows, else from the cycles of this preview (wraps after five rows)
     const row = stock.extraction >= 0 ? Math.min(4, Math.floor(clamp(stock.extraction, 0, 1) * 4.999)) : Math.floor(n / 3) % 5;
@@ -6832,20 +6861,20 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const block = place === 'gone' ? null : { p, size: BLOCK, place, crushed };
     // the derrick: swings over the block, lifts it, sets it on the trolley. Boom length is fixed; its reach follows from its angle.
     const rest = [3.3, TRACK_B - 0.2], grab = [out[0] + BLOCK[0] / 2, out[1] + BLOCK[1] / 2], drop = [TROLLEY_A[0], TRACK_B];
-    let tip = track(u, [[0.28, rest], [0.34, grab], [0.43, grab], [0.49, drop], [0.55, drop], [0.6, rest]]);
+    let tip = track(u, [[0.305, rest], [0.355, grab], [0.43, grab], [0.49, drop], [0.55, drop], [0.6, rest]]);
     let hookZ = track(u, [[0.3, [1.25]], [0.355, [BLOCK[2] + 0.22]], [0.37, [BLOCK[2] + 0.22]], [0.43, [1.05 + BLOCK[2] + 0.22]], [0.49, [1.05 + BLOCK[2] + 0.22]], [0.525, [onTrolley[2] + BLOCK[2] + 0.22]], [0.55, [onTrolley[2] + BLOCK[2] + 0.22]], [0.58, [1.25]]])[0];
     if (block && place === 'hoist') { tip = [p[0] + BLOCK[0] / 2, p[1] + BLOCK[1] / 2]; hookZ = p[2] + BLOCK[2] + 0.22; }
     // stone made by the crusher and the cart that takes it away
-    const made = ease(u, 0.67, 0.81), taken = ease(u, 0.83, 0.91);
-    const base = 0.15 + 0.85 * clamp(stock.output, 0, 1);
+    const made = ease(u, 0.67, 0.81), taken = orders.collect !== false ? ease(u, 0.83, 0.91) : 0;
+    const base = clamp(stock.output, 0, 1), collect = orders.collect !== false;
     const lane = SPEC.BUILDINGS.quarry.access.lane.b;
     const cartKeys = [[0.63, [-2.8, lane, 0]], [0.815, [4.0, lane, 0]], [0.91, [4.0, lane, 0]], [1, [8.6, lane, 0]]];
-    const wagon = u > 0.63 && u < 1 ? { p: track(u, cartKeys), dist: dist(cartKeys)(u), moving: moving(u, cartKeys), load: taken, fade: fadeAt(track(u, cartKeys)[0], SPEC.BUILDINGS.quarry) } : null;
+    const wagon = collect && u > 0.63 && u < 1 ? { p: track(u, cartKeys), dist: dist(cartKeys)(u), moving: moving(u, cartKeys), load: taken, fade: fadeAt(track(u, cartKeys)[0], SPEC.BUILDINGS.quarry) } : null;
     const T = SPEC.BUILDINGS.quarry.cycleSeconds[stage - 1], on = 0.6, off = 0.84, ramp = 0.04, per = spin(1, on, off, ramp) * T;
     const engine = { angle: (n * per + spin(u, on, off, ramp) * T) * 3, power: speedOf(u, on, off, ramp) };
     const foreman = worker(u, [[0, [1.1, 2.7, 0]], [0.08, [slotA + 0.2, faceB + 0.3, 0]], [0.24, [slotA + 0.2, faceB + 0.3, 0]], [0.265, [slotA - 0.22, faceB + 0.45, 0]], [0.32, [slotA - 0.22, faceB + 0.45, 0]], [0.36, [slotA - 0.12, faceB + 1.05, 0]], [0.38, [slotA - 0.12, faceB + 1.05, 0]], [0.46, [1.1, 2.7, 0]]],
       [[0.08, 0.24, 'hammer', [slotA + 0.34, faceB, 0.45]], [0.24, 0.32, 'push', [slotA, faceB + 0.3, 0.3]], [0.33, 0.38, 'reach', [out[0], out[1] + 0.2, 0.5]]]);
-    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.0, 4.3, 0]], [0.91, [4.0, 4.3, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]], [0.83, 0.91, 'shovel', [4.55, 4.1, 0.25]]]);
+    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.0, 4.3, 0]], [0.91, [4.0, 4.3, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.55, 4.1, 0.25]]] : []));
     return { i, row, recess, faceB, block, slotA, drill: ease(u, 0.09, 0.22), crack: ease(u, 0.14, 0.24), striking: u > 0.085 && u < 0.235, tip, hookZ, hooked: place === 'hoist', trolley, engine, made, taken, pile: clamp(base + 0.22 * made - 0.22 * taken, 0, 1.3), waste: 0.6, wagon, workers: [foreman, pusher],
       dust: u > 0.24 && u < 0.33 ? Math.sin(seg(u, 0.24, 0.33) * Math.PI) : 0, phase: phase(u, [[0.08, 'Weg zur Wand'], [0.24, 'Bohren und Keilen'], [0.32, 'Block lösen'], [0.53, 'Heben'], [0.62, 'Lore zum Brecher'], [0.67, 'Aufgeben'], [0.82, 'Brechen'], [0.92, 'Verladen'], [1, 'Abfahrt']]) };
   }
@@ -6853,21 +6882,28 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const FN = { forestry, sawmill, quarry };
   const cycleOf = (type, stage) => SPEC.BUILDINGS[type].cycleSeconds[clamp(stage | 0, 1, SPEC.MAX_STAGE) - 1];
   // state at `work` seconds of production. stock: { input: 0..1, output: 0..1 } from the host
-  function at(type, stage, work, stock) { const T = cycleOf(type, stage), w = Math.max(0, +work || 0), n = Math.floor(w / T + 1e-9), u = clamp(w / T - n, 0, 1);
-    const s = Object.assign({ input: 0.6, output: 0.4 }, stock); const r = FN[type](u, n, clamp(stage | 0, 1, 3), s); r.u = u; r.n = n; return r; }
-  // how `work` grows in a mode: running goes on; paused freezes; idle, shortage and blocked run the started cycle to its rest point and wait there
+  // orders: { deliver, collect } from the host's economy events (default: both happen); held: waiting, so no engine or tool moves
+  function at(type, stage, work, stock, orders, held) { const T = cycleOf(type, stage), w = Math.max(0, +work || 0), n = Math.floor(w / T + 1e-9), u = clamp(w / T - n, 0, 1);
+    const s = Object.assign({ input: 0.6, output: 0.4 }, stock); const r = FN[type](u, n, clamp(stage | 0, 1, 3), s, orders || {}); r.u = u; r.n = n; r.held = !!held;
+    if (held) { if (r.engine) r.engine.power = 0; r.chips = null; r.striking = false; r.sawing = false; if (type === 'quarry') r.dust = 0; for (const q of r.workers) { q.pose = 'stand'; q.aim = null; q.dir = null; } }
+    return r; }
+  // how `work` grows in a mode. running goes on; paused freezes exactly there. Otherwise no new operation is started:
+  //   idle, shortage: an operation in progress is finished, then it rests empty (position 0)
+  //   blocked: it goes on only to the point where the material is safely supported short of the full store (holds.blocked); past that point it finishes
   function advance(type, stage, work, dt, mode) { if (mode === 'paused' || dt <= 0) return work; if (mode === 'running' || mode === undefined) return work + dt;
-    const T = cycleOf(type, stage), hold = SPEC.BUILDINGS[type].holds[mode] || 0, pos = work / T - Math.floor(work / T + 1e-9); const left = ((hold - pos) % 1 + 1) % 1; if (left < 1e-6 || left > 1 - 1e-6) return work; return work + Math.min(dt, left * T); }
+    const T = cycleOf(type, stage), hold = SPEC.BUILDINGS[type].holds[mode] || 0, pos = work / T - Math.floor(work / T + 1e-9); if (pos < 1e-6 || pos > 1 - 1e-6 || Math.abs(pos - hold) < 1e-6) return work; const left = pos < hold ? hold - pos : 1 - pos; return work + Math.min(dt, left * T); }
+  // what a host or panel can say about a building at this moment
+  function status(type, stage, work, mode) { if (mode === 'paused') return 'paused'; if (mode === 'running' || mode === undefined) return 'running'; if (!atRest(type, stage, work, mode)) return 'finishing'; const T = cycleOf(type, stage), pos = work / T - Math.floor(work / T + 1e-9); return mode === 'idle' ? 'idle' : pos > 1e-6 ? 'waiting_supported' : mode === 'blocked' ? 'waiting_output' : 'waiting_input'; }
   const atRest = (type, stage, work, mode) => mode !== 'running' && mode !== 'paused' && advance(type, stage, work, 1, mode) === work;
 
   // moments a host may want to hear of (look only: the resources are counted by the economy, not here)
-  const MARKS = { forestry: [[0.29, 'tree_felled'], [0.65, 'seedling_planted'], [0.9, 'logs_left']], sawmill: [[0.62, 'boards_collected'], [0.68, 'log_delivered'], [0.86, 'boards_stacked']], quarry: [[0.3, 'block_freed'], [0.81, 'stone_broken'], [0.91, 'stone_loaded']] };
+  const MARKS = { forestry: [[0.29, 'tree_felled'], [0.65, 'seedling_planted'], [0.9, 'logs_left']], sawmill: [[0.42, 'boards_collected'], [0.46, 'log_delivered'], [0.86, 'boards_stacked']], quarry: [[0.3, 'block_freed'], [0.81, 'stone_broken'], [0.91, 'stone_loaded']] };
   function marks(type, stage, w0, w1) { const T = cycleOf(type, stage), out = []; for (let n = Math.max(0, Math.floor(w0 / T)); n <= Math.floor(w1 / T); n++) for (const [u, name] of MARKS[type]) { const w = (n + u) * T; if (w > w0 && w <= w1) out.push({ name, cycle: n, work: w }); } return out; }
   // the pose shown with reduced motion: one telling moment per cycle instead of the movement
   const POSE = { forestry: 0.66, sawmill: 0.45, quarry: 0.44 };
   const posed = (type, stage, work) => { const T = cycleOf(type, stage); return (Math.floor(work / T) + POSE[type]) * T; };
 
-  const api = { at, advance, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
+  const api = { at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIProcess = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -6985,14 +7021,18 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const Kit = root.EFEIKit, { mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ } = Kit;
   // worked earth inside the plot with a soft uneven edge, and the access track towards the road (north, smaller b)
   function ground(G, D, spec, pal, opt) {
-    const c = G.c, { w, d } = spec.footprint, lane = spec.access.lane, sd = D.seed;
+    const c = G.c, { w, d } = spec.footprint, lane = spec.access.lane, sd = D.seed, link = D.link;
     const edge = (m) => { const pts = [], n = 36; for (let i = 0; i < n; i++) { const t = i / n * TAU, ca = Math.cos(t), sa = Math.sin(t), k = 1 / Math.max(Math.abs(ca), Math.abs(sa)), r = 0.9 + 0.1 * hash(sd, i); pts.push([w / 2 + (w / 2 + m) * ca * Math.min(k, 1.22) * r, d / 2 + (d / 2 + m) * sa * Math.min(k, 1.22) * r, 0.004]); } return pts; };
     G.face(edge(0.4), mix(pal.earth, D.grass, 0.55), NZ, 0.85); G.face(edge(0.05), mix(pal.earth, D.grass, 0.18), NZ, 0.95);
     const strip = (a0, b0, a1, b1, rgb) => G.face([[a0, b0, 0.008], [a1, b0, 0.008], [a1, b1, 0.008], [a0, b1, 0.008]], rgb, NZ);
     const paved = D.stage === 3, road = paved ? [128, 126, 122] : mix(pal.earth, [112, 92, 66], 0.35);
-    strip(-0.3, lane.b - lane.halfWidth, w + 0.55, lane.b + lane.halfWidth, road); strip(w - 0.05, -D.toRoad, w + 0.55, lane.b + lane.halfWidth, road);
-    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [w + 0.25, lane.b + o, 0.012], [w + 0.25 + o, -D.toRoad + 0.1, 0.012]], G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } }
+    strip(-0.3, lane.b - lane.halfWidth, w + 0.55, lane.b + lane.halfWidth, road); 
+    // the way to the host's access point: along b beside the plot, then along a
+    const x = w + 0.25, turn = link && Math.abs(link[0] - x) > 0.05;
+    if (link) { strip(x - 0.3, Math.min(link[1], lane.b - lane.halfWidth), x + 0.3, Math.max(link[1], lane.b + lane.halfWidth), road); if (turn) strip(Math.min(link[0], x - 0.3), link[1] - 0.3, Math.max(link[0], x + 0.3), link[1] + 0.3, road); }
+    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [x, lane.b + o, 0.012]].concat(link ? [[x + o, link[1] + (link[1] < lane.b ? 0.1 : -0.1), 0.012]] : []), G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } }
     else { for (let a = 0; a < w; a += 0.6) G.line([[a, lane.b - lane.halfWidth, 0.012], [a, lane.b + lane.halfWidth, 0.012]], 'rgba(40,40,40,.22)', 1); G.line([[-0.3, lane.b - lane.halfWidth, 0.014], [w - 0.05, lane.b - lane.halfWidth, 0.014]], G.col([214, 180, 70], NZ, 0.9), 2.4); }
+    for (const k in spec.solids) { if (k === 'face' || k === 'line' || k === 'gantry') continue; const q = spec.solids[k]; for (const [m, al] of [[0.3, 0.16], [0.17, 0.2], [0.06, 0.26]]) { const x0 = q.a0 - m, x1 = q.a1 + m, y0 = q.b0 - m, y1 = q.b1 + m, r = 0.22; G.face([[x0 + r, y0, 0.01], [x1 - r, y0, 0.01], [x1, y0 + r, 0.01], [x1, y1 - r, 0.01], [x1 - r, y1, 0.01], [x0 + r, y1, 0.01], [x0, y1 - r, 0.01], [x0, y0 + r, 0.01]], mul(pal.earth, 0.74), NZ, al); } }
     G.soft(0.3, () => { for (let i = 0; i < 90; i++) { const a = hash(sd + 1, i) * w, b = hash(sd + 2, i) * d, q = G.px([a, b, 0.012]); c.fillStyle = G.col(hash(sd + 3, i) < 0.5 ? mul(pal.earth, 0.72) : mul(pal.stone, 1.05), NZ, 0.75); c.fillRect(q[0], q[1], G.lw(3), G.lw(1.8)); } });
     snow(G, edge(0.05), 0.8);
     G.soft(0.3, () => { for (let i = 0; i < 70; i++) { const side = i % 4, t = hash(sd + 4, i), a = side === 0 ? -0.15 : side === 1 ? w + 0.75 : t * w, b = side === 2 ? -0.1 : side === 3 ? d + 0.2 : t * d, x = a + (hash(sd + 5, i) - 0.5) * 0.5, y = b + (hash(sd + 6, i) - 0.5) * 0.3; if (Math.abs(y - lane.b) < lane.halfWidth + 0.05) continue; G.line([[x - 0.04, y, 0.07], [x, y, 0.005], [x + 0.03, y - 0.01, 0.09]], G.col(mul(D.grass, 0.82), NZ), 1.6); } });
@@ -7138,14 +7178,14 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // engine-driven help from stage 2: a winch that pulls the logs up the skids
     if (st >= 2) add(5.9, () => { const a = 3.62, b = 2.92; G.box(a - 0.06, b - 0.2, 0, a + 0.24, b + 0.2, 0.14, [66, 62, 58]); G.log([a, b - 0.14, 0.24], 0.28, 0.09, 'b', 0, [96, 100, 108], [140, 146, 154]); G.box(a + 0.1, b - 0.12, 0.14, a + 0.34, b + 0.12, 0.38, st === 3 ? [214, 172, 48] : [70, 98, 78]); const pull = s.logs.find(l => l.place === 'skid'); if (pull) G.line([[a, b, 0.33], [pull.p[0] + L * 0.5, pull.p[1], pull.p[2] + 0.1]], G.col([54, 50, 46], NB), 1.6); });
     // stacks: what was there already, then this cycle's logs on top
-    add(6.2, () => { for (let j = 0; j < 2; j++) { const a = PR.BAY[j] - L / 2; for (const d of [-0.02, L - 0.04]) G.line([[a + d, 2.68, 0.09], [a + d, 2.68, 0.55]], G.col(mul(timber, 0.8), NB), 3.4);
+    add(6.2, () => D.keep('stacks', [0.9, 2.55, 0, 3.7, 3.75, 1.0], s.base + ':' + s.logs.filter(l => l.place === 'stack').map(l => l.id), G => { for (let j = 0; j < 2; j++) { const a = PR.BAY[j] - L / 2; for (const d of [-0.02, L - 0.04]) G.line([[a + d, 2.68, 0.09], [a + d, 2.68, 0.55]], G.col(mul(timber, 0.8), NB), 3.4);
         for (let i = 0; i < s.base; i++) { const q = PR.stackSlot(i); G.log([a, q.b, q.z], L, RB, 'a', i * 1.7); }
         for (const l of s.logs) if (l.place === 'stack' && l.id === 'log' + j) G.log(l.p, l.len, l.r, 'a', l.roll);
-        for (const d of [-0.02, L - 0.04]) G.line([[a + d, 3.64, 0], [a + d, 3.64, 0.45]], G.col(timber, NB), 3.6); } });
+        for (const d of [-0.02, L - 0.04]) G.line([[a + d, 3.64, 0], [a + d, 3.64, 0.45]], G.col(timber, NB), 3.6); } }));
     items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1]();
     // hoist frame: posts, runway beams, then the bridge with trolley and rope
-    const post = (a, b) => { G.foot(a, b, 0.09, 0.09, 0.3); G.box(a - 0.09, b - 0.09, 0, a + 0.09, b + 0.09, 0.06, pal.stone); G.beam([a, b, 0], [a, b, GZ], timber, 6); G.beam([a, b, GZ - 0.34], [a + (a < 2 ? 0.3 : -0.3), b, GZ], timber, 3.2); };
-    for (const a of POSTS) post(a, RAIL[0]); G.beam([POSTS[0] - 0.12, RAIL[0], GZ], [POSTS[1] + 0.12, RAIL[0], GZ], timber, 6);
+    const post = (G, a, b) => { G.foot(a, b, 0.09, 0.09, 0.3); G.box(a - 0.09, b - 0.09, 0, a + 0.09, b + 0.09, 0.06, pal.stone); G.beam([a, b, 0], [a, b, GZ], timber, 6); G.beam([a, b, GZ - 0.34], [a + (a < 2 ? 0.3 : -0.3), b, GZ], timber, 3.2); };
+    D.keep('gantry.rear', [0.7, 2.3, 0, 3.9, 2.65, GZ + 0.2], '', G => { for (const a of POSTS) post(G, a, RAIL[0]); G.beam([POSTS[0] - 0.12, RAIL[0], GZ], [POSTS[1] + 0.12, RAIL[0], GZ], timber, 6); });
     const hk = s.hoist.hook, br = s.hoist.bridge;
     // the wagon passes under the frame, between the two runways
     if (s.wagon) Common.vehicle(G, D, [s.wagon.p[0], s.wagon.p[1]], s.wagon.dist, s.wagon.moving, s.wagon.fade, H => { for (const l of s.logs) if (l.place === 'wagon') H.log([l.p[0], l.p[1], l.p[2]], l.len, l.r, 'a', 0); });
@@ -7156,8 +7196,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     for (const d of [-1, 1]) G.line([top, [br, hk[1] + spread * d, hk[2] + 0.04], [br, hk[1] + spread * 0.7 * d, hk[2] - 0.1]], G.col([70, 74, 80], NB), 3);
     G.beam([br, RAIL[0], GZ + 0.07], [br, RAIL[1], GZ + 0.07], st === 3 ? [214, 172, 48] : mul(timber, 1.14), 5.4);
     G.box(br - 0.09, hk[1] - 0.11, GZ + 0.02, br + 0.09, hk[1] + 0.11, GZ + 0.2, [72, 76, 82]); G.line(G.ring([br, hk[1] + 0.12, GZ + 0.11], 0.06, 'b', 8), G.col([168, 172, 178], NB), 1.6, true);
-    for (const a of POSTS) post(a, RAIL[1]); G.beam([POSTS[0] - 0.12, RAIL[1], GZ], [POSTS[1] + 0.12, RAIL[1], GZ], timber, 6);
-    Common.snow(G, [[POSTS[0] - 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] + 0.05, GZ + 0.07], [POSTS[0] - 0.12, RAIL[1] + 0.05, GZ + 0.07]]);
+    D.keep('gantry.front', [0.7, 4.65, 0, 3.9, 5.0, GZ + 0.2], '', G => { for (const a of POSTS) post(G, a, RAIL[1]); G.beam([POSTS[0] - 0.12, RAIL[1], GZ], [POSTS[1] + 0.12, RAIL[1], GZ], timber, 6);
+      Common.snow(G, [[POSTS[0] - 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] + 0.05, GZ + 0.07], [POSTS[0] - 0.12, RAIL[1] + 0.05, GZ + 0.07]]); });
     Common.lamp(G, D, [3.82, 1.95], st === 1 ? 0.95 : 1.25); Common.lamp(G, D, [0.6, 4.0], st === 1 ? 0.9 : 1.3);
     if (st === 3) { for (let a = 4.15; a < 5.95; a += 0.45) { G.line([[a, 3.82, 0], [a, 3.82, 0.3]], G.col([226, 180, 56], NB), 2.6); G.line([[a, 3.82, 0.28], [Math.min(a + 0.45, 5.95), 3.82, 0.28]], G.col([226, 180, 56], NB), 2); } }
     if (s.chips && !D.still) Common.spray(G, s.chips, D.work, [226, 190, 134], 16, 0.34, 1);
@@ -7171,8 +7211,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 'use strict';
 (function (root) {
   const Kit = root.EFEIKit, Common = root.EFEICommon, PR = root.EFEIProcess, { mul, mix, hash, lerp, TAU, NA, NB, NZ } = Kit;
-  const LB = PR.LINE_B, TZ = PR.TABLE_Z, SA = PR.SAW_A, A0 = 2.0, A1 = 4.4, B0 = 1.7, B1 = 3.45, ZE = 1.72, ZR = 2.36, BELT_B = 3.78;
-  const FLY = [1.45, 0.52], PUL = [SA, 0.2];
+  const LB = PR.LINE_B, TZ = PR.TABLE_Z, SA = PR.SAW_A, A0 = 2.0, A1 = 4.4, B0 = 1.7, B1 = 3.45, ZE = 1.72, ZR = 2.36, BELT_B = 3.78, ROD_B = 3.93, GUIDE_B = 3.88;
   const board = (G, p, len, wide, rgb) => { G.box(p[0], p[1] - wide / 2, p[2], p[0] + len, p[1] + wide / 2, p[2] + 0.065, rgb || [176, 132, 80], [190, 148, 94]); G.soft(0.4, () => { G.line([[p[0], p[1] + wide / 2, p[2] + 0.066], [p[0] + len, p[1] + wide / 2, p[2] + 0.066]], 'rgba(84,52,26,.6)', 1); }); G.soft(0.5, () => { G.line([[p[0] + 0.08, p[1], p[2] + 0.067], [p[0] + len - 0.12, p[1] + 0.01, p[2] + 0.067]], 'rgba(150,100,54,.5)', 1); }); };
   const wallOf = D => D.stage === 1 ? { rgb: D.pal.plank, brick: false } : D.stage === 2 ? { rgb: D.pal.brick, brick: true } : { rgb: [178, 184, 186], brick: false };
   const frameOf = D => D.stage === 3 ? [70, 100, 124] : D.pal.timber;
@@ -7211,17 +7250,20 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       G.line([[SA + 0.2, 2.5, 0.12], [4.6, 2.3, 0.12], [4.9, 1.95, 0.9], [5.0, 1.85, 1.66]], G.col([120, 132, 142], NB), 6); }
     // power: portable engine (1), brick boiler house (2), electric motor under a small roof (3)
     if (st === 1) { G.cast(0.6, 3.55, 1.55, 4.0, 0.7, 0.6); for (const a of [0.7, 1.15]) G.box(a, 3.5, 0, a + 0.1, 3.72, 0.22, [62, 56, 52]); G.log([0.55, 3.55, 0.45], 0.95, 0.23, 'a', 0, [66, 70, 76], [96, 100, 108]); for (const a of [0.72, 1.02, 1.32]) G.line(G.ring([a, 3.55, 0.45], 0.235, 'a', 10).slice(0, 6), G.col([186, 148, 70], NB), 2); G.line([[0.72, 3.55, 0.62], [0.72, 3.55, 1.5]], G.col([48, 48, 52], NB), 7); G.line([[0.66, 3.55, 1.5], [0.78, 3.55, 1.5]], G.col([70, 70, 76], NB), 4); }
-    if (st === 2) { Common.house(G, D, { a0: 0.35, b0: 3.42, a1: 1.15, b1: 4.15, ze: 0.78, zr: 1.14, wall: pal.brick, kind: 'brick', door: -0.06, winA: [] }, pal); G.box(0.42, 3.5, 0, 0.66, 3.74, 2.2, pal.brick); G.box(0.39, 3.47, 2.16, 0.69, 3.77, 2.26, pal.stone); for (let z = 0.3; z < 2.1; z += 0.2) G.line([[0.42, 3.74, z], [0.66, 3.74, z], [0.66, 3.5, z]], G.hi(.2, '240,220,200'), 1); }
-    if (st === 3) { G.box(0.62, 3.45, 0, 1.55, 4.12, 0.12, pal.stone); G.box(0.78, 3.5, 0.12, 1.38, 3.72, 0.62, [66, 106, 130]); for (let a = 0.86; a < 1.34; a += 0.09) G.line([[a, 3.721, 0.18], [a, 3.721, 0.56]], 'rgba(10,24,34,.45)', 1.6); G.box(0.82, 3.52, 0.62, 1.0, 3.68, 0.74, [70, 74, 80]); G.line([[0.55, 3.55, 0], [0.55, 3.55, 1.5], [0.8, 3.58, 0.74]], G.col([44, 44, 48], NB), 2.4); }
+    if (st === 2) { Common.house(G, D, { a0: 0.35, b0: 3.42, a1: 1.15, b1: 4.15, ze: 0.78, zr: 1.14, wall: pal.brick, kind: 'brick', door: -0.06, winA: [] }, pal); G.box(0.42, 3.5, 0, 0.66, 3.74, 2.2, pal.brick); G.box(0.39, 3.47, 2.16, 0.69, 3.77, 2.26, pal.stone); for (let z = 0.3; z < 2.1; z += 0.2) G.line([[0.42, 3.74, z], [0.66, 3.74, z], [0.66, 3.5, z]], G.hi(.2, '240,220,200'), 1);
+      G.box(1.3, 3.46, 0, 1.6, 3.66, 0.46, pal.stone); G.box(1.36, 3.5, 0.46, 1.54, 3.64, 0.58, [66, 70, 76]); G.line([[1.0, 3.56, 0.72], [1.0, 3.56, 0.9], [1.45, 3.56, 0.9], [1.45, 3.56, 0.58]], G.col([96, 100, 108], NB), 3); }       // engine bed with the shaft bearing, steam pipe from the boiler
+    if (st === 3) { G.box(0.62, 3.45, 0, 1.92, 4.12, 0.12, pal.stone); G.box(1.24, 3.5, 0.12, 1.84, 3.72, 0.6, [66, 106, 130]); for (let a = 1.32; a < 1.8; a += 0.09) G.line([[a, 3.721, 0.18], [a, 3.721, 0.54]], 'rgba(10,24,34,.45)', 1.6); G.box(1.28, 3.52, 0.6, 1.46, 3.68, 0.72, [70, 74, 80]); G.line([[0.75, 3.55, 0], [0.75, 3.55, 1.5], [1.3, 3.58, 0.72]], G.col([44, 44, 48], NB), 2.4); }
   }
   // who and what is west of the infeed wall and behind its front corner: painted before the walls, so that the wall covers it
   const west = w => w.p[0] < A0 && w.p[1] < B1;
   function outside(G, D, s) {
     const fr = frameOf(D), pal = D.pal;
+    D.keep('deck', [0.5, 0.9, 0, 2.15, 2.95, 1.2], String(s.deck), G => {
     // log deck outside the infeed end
     for (const a of [0.85, 1.85]) G.box(a - 0.07, 0.98, 0, a + 0.07, 2.2, 0.1, mul(pal.timber, 0.85));
     for (const a of [0.95, 1.75]) G.beam([a, 2.15, 0.1], [a, LB - 0.16, TZ - 0.04], pal.timber, 3.2);
     for (let i = s.deck - 1; i >= 0; i--) { const q = PR.deckSlot(i); G.log([0.7, q.b, q.z], PR.SLOG_L, PR.SLOG_R, 'a', i * 2.1); }
+    });
     if (s.arriving && (s.arriving.place === 'deck' || s.arriving.place === 'skid')) G.log([s.arriving.p[0] - PR.SLOG_L / 2, s.arriving.p[1], s.arriving.p[2]], PR.SLOG_L, PR.SLOG_R, 'a', s.arriving.roll);
     for (const a of [0.66, 1.9]) G.line([[a, 1.0, 0], [a, 1.0, 0.55]], G.col(fr, NB), 3.4);
     // the part of the log still outside the wall
@@ -7234,17 +7276,21 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     s.workers.forEach((w, i) => { if (w.p[1] < LB - 0.2) person(w, i); });
     // roller table: cross bearers, rollers turning with the feed, side rails
     const run = s.whole ? s.whole.to : s.cut ? s.cut.from : 0;
-    for (let a = 0.8, i = 0; a < 5.45; a += 0.36, i++) { if (Math.abs(a - SA) < 0.18) continue; if (i % 3 === 0) for (const b of [LB - 0.24, LB + 0.24]) G.beam([a, b, 0], [a, b, TZ - 0.07], fr, 3.4);
-      G.line([[a, LB - 0.24, TZ - 0.05], [a, LB + 0.24, TZ - 0.05]], G.col([120, 126, 134], NB), 6); G.soft(0.5, () => { const phi = run * 14; G.line([[a + 0.03 * Math.cos(phi), LB + 0.245, TZ - 0.05 + 0.03 * Math.sin(phi)], [a, LB + 0.245, TZ - 0.05]], G.col([220, 224, 228], NB), 1.2); }); }
-    for (const b of [LB - 0.27, LB + 0.27]) G.beam([0.72, b, TZ - 0.1], [5.45, b, TZ - 0.1], fr, 3.2);
+    const rollers = f => { for (let a = 0.8, i = 0; a < 5.45; a += 0.36, i++) if (Math.abs(a - SA) >= 0.18) f(a, i); };
+    D.keep('table', [0.6, 2.65, 0, 5.6, 3.35, 0.45], '', G => {
+      rollers((a, i) => { if (i % 3 === 0) for (const b of [LB - 0.24, LB + 0.24]) G.beam([a, b, 0], [a, b, TZ - 0.07], fr, 3.4); G.line([[a, LB - 0.24, TZ - 0.05], [a, LB + 0.24, TZ - 0.05]], G.col([120, 126, 134], NB), 6); });
+      for (const b of [LB - 0.27, LB + 0.27]) G.beam([0.72, b, TZ - 0.1], [5.45, b, TZ - 0.1], fr, 3.2); });
+    G.soft(0.5, () => { const phi = run * 14; rollers(a => G.line([[a + 0.03 * Math.cos(phi), LB + 0.275, TZ - 0.05 + 0.03 * Math.sin(phi)], [a, LB + 0.275, TZ - 0.05]], G.col([220, 224, 228], NB), 1.2)); });
     // sawdust under the saw and the waste heap of the bark slabs behind the line
     G.heap([SA + 0.12, 2.62, 0.02], 0.3, 0.2, 0.05 + 0.2 * s.dust, [176, 138, 88], 5, 26);
     for (let i = 0; i < 5; i++) G.log([3.7 + 0.08 * hash(51, i), 1.98 + i * 0.09, 0.05 + 0.05 * (i % 2)], 0.6 + 0.2 * hash(52, i), 0.04, 'a', i, [108, 76, 50], [182, 142, 92]);
     // the log before the saw
     if (s.whole && s.whole.to - Math.max(s.whole.from, A0) > 0.02) { const from = Math.max(s.whole.from, A0); G.log([from, s.whole.b, s.whole.z], s.whole.to - from, PR.SLOG_R, 'a', s.whole.roll, bark); }
     // frame saw: fixed uprights, sash with three blades moving with the crank
-    const dz = 0.13 * s.sash, sLo = 0.17 + dz, sHi = 1.02 + dz;
+    const m = s.drive, sLo = m.sashLow, sHi = m.sashHigh - 0.02, dz = sLo - 0.2;
     G.beam([SA, 2.6, 0], [SA, 2.6, 1.36], fr, 6.4);
+    for (const b of [LB - 0.32, LB + 0.32]) G.line([[SA, b, sLo], [SA, b, sHi]], G.col([96, 102, 112], NB), 3.2);
+    G.beam([SA, 2.66, sLo], [SA, 3.34, sLo], [104, 110, 118], 4);
     for (const b of [LB - 0.11, LB, LB + 0.11]) { G.line([[SA, b, sLo], [SA, b, sHi]], G.col([196, 204, 212], NA), 2.2); G.soft(0.6, () => { for (let z = 0.36 + dz; z < 0.8 + dz; z += 0.08) G.line([[SA, b, z], [SA + 0.035, b, z - 0.03]], G.col([226, 232, 238], NA), 1); }); }
     G.beam([SA, 2.66, sHi], [SA, 3.34, sHi], [104, 110, 118], 5);
     // cut side: the slabs fall away, three boards go on
@@ -7254,25 +7300,34 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     else for (const j of s.waiting) board(G, [4.05, LB + (1 - j) * 0.11, TZ], PR.SLOG_L, 0.092);
     G.beam([SA, 3.4, 0], [SA, 3.4, 1.36], fr, 6.4); G.beam([SA, 2.54, 1.36], [SA, 3.46, 1.36], fr, 6);
     if (s.sawing && !D.still) Common.spray(G, [SA + 0.02, LB + 0.2, TZ + 0.26], D.work, [240, 208, 146], 20, 0.3, -0.6);
-    // crank shaft under the table, connecting rod up to the sash
-    const phi = s.engine.angle * 1.9, pin = [SA, 3.32, PUL[1] + 0.085 * Math.sin(phi)];
-    G.line([[SA, BELT_B, PUL[1]], [SA, 3.3, PUL[1]]], G.col([96, 100, 108], NB), 4); G.line([[SA + 0.085 * Math.cos(phi), 3.32, pin[2]], [SA, 3.34, sLo]], G.col([150, 156, 164], NB), 3.4); G.line([[SA, 3.34, sLo], [SA, 3.34, sHi]], G.col([88, 94, 102], NB), 2);
+    D.keep('posts', [1.8, 3.25, 0, 4.6, 3.65, ZE + 0.2], '', G => {
     // front posts of the hall
     for (const a of [A0, A1]) { G.box(a - 0.09, B1 - 0.09, 0, a + 0.09, B1 + 0.09, 0.08, pal.stone); G.beam([a, B1, 0], [a, B1, ZE], fr, 6); }
     G.beam([A0, B1, ZE], [A1, B1, ZE], fr, 6); G.beam([A0, B1, ZE - 0.34], [A0 + 0.34, B1, ZE], fr, 3); G.beam([A1, B1, ZE - 0.34], [A1 - 0.34, B1, ZE], fr, 3);
+    });
     G.line([[2.62, B1, ZE], [2.62, B1, ZE - 0.17]], G.col([50, 50, 54], NB), 1.4); const lq = G.px([2.62, B1, ZE - 0.22]); G.c.fillStyle = D.lampK > 0.05 ? '#ffd490' : G.col([180, 190, 192], NB); G.c.beginPath(); G.c.arc(lq[0], lq[1], G.lw(4.2), 0, TAU); G.c.fill();
     // belt drive: flywheel of the engine, belt, pulley on the crank shaft
-    const rf = st === 3 ? 0.2 : 0.4, rp = 0.17, aF = s.engine.angle, cf = [st === 3 ? 1.55 : FLY[0], BELT_B, st === 3 ? 0.42 : FLY[1]], cp = [PUL[0], BELT_B, PUL[1]];
+    const O = PR.DRIVE.shaft, rf = m.flyR, rp = m.pulleyR, cf = [m.fly[0], BELT_B, m.fly[1]], cp = [O[0], BELT_B, O[1]];
     G.line([[cf[0], 3.55, cf[2]], [cf[0], BELT_B, cf[2]]], G.col([96, 100, 108], NB), 4);
-    G.wheel(cf, rf, -aF, st === 3 ? [70, 110, 136] : [150, 60, 46], [52, 48, 46], st === 3 ? 4 : 6); G.wheel(cp, rp, -aF * rf / rp, [120, 124, 132], [62, 64, 70], 4); G.belt(cf, rf + 0.008, cp, rp + 0.008, -aF * rf);
-    if (st === 3) { G.line([[1.3, 3.86, 0.68], [2.6, 3.86, 0.54], [3.42, 3.86, 0.42]], G.col([226, 180, 56], NB), 2.6); for (const a of [1.3, 2.3, 3.42]) G.line([[a, 3.86, 0], [a, 3.86, a < 2 ? 0.68 : a < 3 ? 0.56 : 0.42]], G.col([226, 180, 56], NB), 2.6); }
+    G.wheel(cf, rf, m.flyPhi, st === 3 ? [70, 110, 136] : [150, 60, 46], [52, 48, 46], st === 3 ? 4 : 6); G.wheel(cp, rp, m.shaftPhi, [120, 124, 132], [62, 64, 70], 4); G.belt(cf, rf + 0.008, cp, rp + 0.008, m.beltRun);
+    // slider-crank in front of the frame: shaft in its bearing, crank disc, rod of fixed length, lug on the sash guided by the upright
+    const P3 = (q, b) => [q[0], b, q[1]];
+    G.box(SA - 0.09, 3.6, 0, SA + 0.09, 3.72, O[1] - 0.04, pal.stone);
+    // the crank sits at the outer end of the shaft, in front of the pulley; its crosshead runs on a post of its own
+    G.box(SA - 0.08, GUIDE_B - 0.05, 0, SA + 0.08, GUIDE_B + 0.03, 0.05, pal.stone); G.beam([SA, GUIDE_B, 0], [SA, GUIDE_B, 1.04], fr, 4.4); G.beam([SA, 3.4, 1.04], [SA, GUIDE_B, 1.04], fr, 3);
+    G.line([[SA, BELT_B, O[1]], [SA, ROD_B, O[1]]], G.col([96, 100, 108], NB), 5);
+    G.wheel([SA, ROD_B, O[1]], m.crankR + 0.035, m.shaftPhi, [130, 64, 50], [52, 48, 46], 3);
+    G.line([[SA, 3.34, m.wrist[1]], P3(m.wrist, ROD_B)], G.col([104, 110, 118], NB), 5); G.box(SA - 0.05, GUIDE_B - 0.01, m.wrist[1] - 0.07, SA + 0.05, ROD_B - 0.01, m.wrist[1] + 0.07, [72, 76, 84]);
+    G.line([P3(m.pin, ROD_B), P3(m.wrist, ROD_B)], G.col([60, 64, 72], NB), 5.6); G.line([P3(m.pin, ROD_B), P3(m.wrist, ROD_B)], G.col([196, 202, 210], NB), 2.6);
+    for (const q of [m.pin, m.wrist]) G.face(G.ring(P3(q, ROD_B), 0.035, 'b', 8), [214, 176, 80], NB);
+    if (st === 3) { G.line([[1.3, 4.06, 0.68], [2.85, 4.06, 0.5]], G.col([226, 180, 56], NB), 2.6); for (const [a, h] of [[1.3, 0.68], [2.1, 0.59], [2.85, 0.5]]) G.line([[a, 4.06, 0], [a, 4.06, h]], G.col([226, 180, 56], NB), 2.6); }
     if (s.engine.power > 0.05 && st < 3 && !D.still) Common.smoke(G, st === 1 ? [0.72, 3.55, 1.55] : [0.54, 3.62, 2.3], s.engine.power, D.work, 9);
     else if (st < 3) Common.smoke(G, st === 1 ? [0.72, 3.55, 1.55] : [0.54, 3.62, 2.3], 0.22, D.still ? 0 : D.work, 9);
     s.workers.forEach((w, i) => { if (w.p[1] >= LB - 0.2) person(w, i); });
     // boards in the hands and on the stack in front
     for (const k of [0, 1]) for (const a of [4.75, 5.75]) G.box(a - 0.05, 3.5, 0, a + 0.05, 4.2, 0.1, mul(pal.timber, 0.8));
     const slots = []; for (let i = 0; i < s.pileBase; i++) slots.push(i); for (const i of s.pileTop) if (i >= 0) slots.push(i);
-    slots.sort((p, q) => p - q); for (const i of slots) { const q = PR.boardSlot(i); board(G, [4.6, q.b, q.z], PR.SLOG_L, 0.16, i % 2 ? [164, 122, 74] : [184, 140, 84]); }
+    slots.sort((p, q) => p - q); D.keep('stock', [4.45, 3.4, 0, 6.1, 4.3, 0.75], slots.join(','), G => { for (const i of slots) { const q = PR.boardSlot(i); board(G, [4.6, q.b, q.z], PR.SLOG_L, 0.16, i % 2 ? [164, 122, 74] : [184, 140, 84]); } });
     for (const b of s.boards.slice().sort((p, q) => p.p[2] - q.p[2])) board(G, b.p, b.len, 0.12);
     // collection wagon on the front lane
     for (const l of s.loaded) if (l.place === 'carried') board(G, l.p, l.len, 0.15);
@@ -7350,7 +7405,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const RZ = 0.95, ramp = [[0, FB, RZ], [0.8, FB, RZ], [0.8, 3.45, 0], [0, 3.45, 0]];
     G.face([[0.8, FB - 0.6, 0], [0.8, 3.45, 0], [0.8, FB, RZ], [0.8, FB - 0.6, RZ]], mul(pal.rock, 0.84), NA); G.face(ramp, mul(pal.earth, 1.02), [0, 0.45, 0.89]);
     for (let i = 1; i < 8; i++) { const b = lerp(FB, 3.45, i / 8), z = lerp(RZ, 0, i / 8); G.line([[0.05, b, z + 0.01], [0.75, b, z + 0.01]], G.col(mul(pal.timber, 0.8), NZ), 2.6); }
-    for (let i = 0; i < 6; i++) G.stone([0.72 + 0.1 * hash(75, i), 1.9 + i * 0.26, 0], 0.13, 0.15, 0.08 + 0.2 * hash(76, i) * (1 - i / 7), mul(pal.rock, 0.98), 340 + i);
+    for (let i = 0; i < 6; i++) G.stone([0.76 + 0.2 * hash(75, i), 1.9 + i * 0.24 + 0.1 * hash(77, i), 0], 0.07 + 0.09 * hash(78, i), 0.1, 0.03 + 0.05 * hash(76, i), mul(pal.rock, 0.9), 340 + i);       // rubble, not stored blocks
+    // talus and half-buried boulders: the rock runs into the floor instead of standing on it
+    for (let i = 0; i < 46; i++) { const a = 0.85 + 5.15 * hash(85, i), big = hash(86, i) > 0.82, r = big ? 0.2 : 0.06 + 0.07 * hash(87, i); G.stone([a, FB - 0.04 + (big ? 0 : 0.2 * hash(88, i)), 0], r, r * 0.8, r * (big ? 0.75 : 0.45), mul(pal.rock, 0.86 + 0.18 * hash(89, i)), 400 + i); }
     if (st >= 2) for (let j = 0; j < 4; j++) { const b0 = FB + j * 0.44; for (let h = 0; h < RZ * (1 - (b0 - FB) / 1.95) - 0.1; h += 0.16) G.box(0.8, b0 + (h * 6 % 2 ? 0.1 : 0), h, 0.9, Math.min(3.3, b0 + 0.42), h + 0.14, mul(mix(pal.stone, [180, 150, 120], 0.35), 0.95 + 0.1 * hash(j, h * 100 | 0))); }
     if (st === 3) { for (let a = 1.1; a < 5.9; a += 0.55) G.line([[a, 0.92, 1.62 - Math.max(0, (a - 5.2) * 0.55)], [a, 0.92, 1.92 - Math.max(0, (a - 5.2) * 0.55)]], G.col([226, 180, 56], NB), 2.2); G.line([[1.1, 0.92, 1.92], [5.2, 0.92, 1.92], [5.9, 0.92, 1.54]], G.col([226, 180, 56], NB), 2.2); }
   }
@@ -7367,6 +7424,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   }
   function live(G, D, s) {
     const pal = D.pal, st = D.stage, timber = st === 3 ? [214, 172, 48] : pal.timber, items = [], add = (d, f) => items.push([d, f]);
+    // lower face with the three working places; each keeps its own depth. Repainted only while a face is being worked back
+    D.keep('face', [0.7, 0.3, 0, 6.3, 1.6, 1.3], s.recess.map(r => r.toFixed(3)).join(','), G => {
     // lower face with the three working places; each keeps its own depth
     cliff(G, D, 0.8, 1.55, FB, 0, 0.95, 500, { ledge: 0.55 }); cliff(G, D, 3.71, 6.2, FB, 0, 0.95, 520, { ledge: 0.55 });
     cliff(G, D, 2.21, 2.3, FB, 0, 0.95, 530, { ledge: 0.55 }); cliff(G, D, 2.96, 3.05, FB, 0, 0.95, 540, { ledge: 0.55 });
@@ -7376,6 +7435,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       cutFace(G, D, a0, a1, b, 0, BLK[2] + 0.02, 400 + j);
       cliff(G, D, a0, a1, FB - 0.02, BLK[2] + 0.06, 0.95, 410 + j, { ledge: 0.55 });
       if (b < FB - 0.05) G.face([[a0, b, BLK[2] + 0.02], [a1, b, BLK[2] + 0.02], [a1, FB - 0.02, BLK[2] + 0.08], [a0, FB - 0.02, BLK[2] + 0.08]], mul(pal.rock, 0.5), NB); }
+    });
     // the block of this cycle
     const bl = s.block;
     const drawBlock = () => { const p = bl.p, z = p[2], k = 1 - bl.crushed; if (bl.place === 'face') { const b = p[1] + BLK[1] + 0.012;
@@ -7388,8 +7448,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     for (const [i, w] of s.workers.entries()) add(w.p[0] + w.p[1] + 0.2, () => G.person(w.p, Object.assign({ work: D.beat }, w), D.looks[i]));
     // narrow track with the tipping trolley, rising to the crusher
     const rail = b => [[2.9, b, 0.04], [3.75, b, 0.04], [4.45, b, 0.6], [4.82, b, 0.6]];
-    add(5.6, () => { for (let a = 2.95; a < 4.8; a += 0.17) { const z = PR.trackZ(a) - 0.09; G.line([[a, TB - 0.19, z], [a, TB + 0.19, z]], G.col(mul(pal.timber, 0.7), NZ), 3.2); } for (const b of [TB - 0.13, TB + 0.13]) G.line(rail(b), G.col([150, 156, 164], NB), 2.6);
-      for (const a of [4.45, 4.75]) G.beam([a, TB + 0.14, 0], [a, TB + 0.14, 0.52], pal.timber, 3.6); });
+    add(5.6, () => D.keep('track', [2.8, 3.1, 0, 4.95, 3.7, 0.8], '', G => { for (let a = 2.95; a < 4.8; a += 0.17) { const z = PR.trackZ(a) - 0.09; G.line([[a, TB - 0.19, z], [a, TB + 0.19, z]], G.col(mul(pal.timber, 0.7), NZ), 3.2); } for (const b of [TB - 0.13, TB + 0.13]) G.line(rail(b), G.col([150, 156, 164], NB), 2.6);
+      for (const a of [4.45, 4.75]) G.beam([a, TB + 0.14, 0], [a, TB + 0.14, 0.52], pal.timber, 3.6); }));
     const t = s.trolley;
     const trolleyDraw = () => { const a = t.a, z = t.z - 0.06, lift = 0.16 * t.tilt; for (const d of [-0.2, 0.2]) G.wheel([a + d, TB + 0.15, z + 0.03], 0.075, -t.dist / 0.075, [96, 100, 108], [44, 44, 48], 4);
       G.box(a - 0.3, TB - 0.17, z + 0.08, a + 0.3, TB + 0.17, z + 0.13, [80, 70, 60]); G.face([[a - 0.34, TB - 0.21, z + 0.15], [a + 0.34, TB - 0.21, z + 0.15], [a + 0.34, TB + 0.21, z + 0.15 + lift], [a - 0.34, TB + 0.21, z + 0.15 + lift]], [122, 90, 62], NZ); G.line([[a - 0.34, TB + 0.21, z + 0.15 + lift], [a + 0.34, TB + 0.21, z + 0.15 + lift]], G.col([70, 72, 78], NB), 3); };
@@ -7420,10 +7480,10 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       if (s.made > 0.01 && s.made < 0.99) for (let i = 0; i < 6; i++) { const q = (run * 0.09 + i / 6) % 1; G.stone([lerp(from[0], to[0], q) - 0.05, lerp(from[1], to[1], q) - 0.04, lerp(from[2], to[2], q) + 0.02], 0.09, 0.08, 0.06, mul(pal.rock, 1.18), 600 + i); } });
     // usable stone in a bin of planks, spoil beside it (darker, finer)
     add(9.2, () => { const c = [4.95, 3.98, 0.0]; G.box(4.45, 3.62, 0, 4.52, 4.34, st === 1 ? 0.2 : 0.36, st >= 2 ? pal.stone : pal.timber);
-      G.heap(c, 0.42, 0.34, 0.08 + 0.4 * s.pile, mul(pal.rock, 1.03), 91, 30);
+      if (s.pile > 0.01) G.heap(c, 0.2 + 0.22 * Math.min(1, s.pile * 3), 0.16 + 0.18 * Math.min(1, s.pile * 3), 0.4 * s.pile + 0.03, mul(pal.rock, 1.03), 91, 30);
       for (let i = 0; i < Math.round(11 * s.pile); i++) G.stone([c[0] - 0.34 + 0.6 * hash(92, i), c[1] - 0.02 + 0.3 * hash(93, i), 0.02 + 0.06 * hash(94, i)], 0.13, 0.11, 0.09, mul(pal.rock, 1.06), 700 + i); });
     add(9.4, () => { G.heap([5.82, 3.72, 0], 0.3, 0.34, 0.3 * s.waste, mul(mix(pal.rock, [96, 74, 54], 0.6), 0.85), 95, 30); });
-    add(5.3, () => shed(G, D));
+    add(5.3, () => D.keep('shed', [0, 3.3, 0, 1.6, 4.45, 1.75], '', H => shed(H, D)));
     // derrick: mast with stays, boom pivoting at its foot, rope and chain to the load
     add(s.tip[0] + s.tip[1] + 0.7, () => { const tip = s.tip, dx = tip[0] - MAST[0], dy = tip[1] - MAST[1], r = Math.hypot(dx, dy), tz = PIVOT + Math.sqrt(Math.max(0.04, BOOM * BOOM - r * r)), top = [MAST[0], MAST[1], 2.6], end = [tip[0], tip[1], tz], steel = st === 3;
       for (const g of [[2.55, 1.0, 1.55], [5.3, 1.0, 1.55]]) G.line([top, g], G.col([58, 54, 50], NB), 1.2);
@@ -7458,7 +7518,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 'use strict';
 (function (root) {
   const SPEC = root.EFEISpec, PR = root.EFEIProcess, Kit = root.EFEIKit, Common = root.EFEICommon, B = root.EFEIBuildings;
-  const ROAD_EDGE = 12.65;       // world y of the south edge of the main road of the Alpha-07 country
+  const PREVIEW_ROAD_Y = 12.65;       // fallback only: south edge of the main road of the preview country, used when the host gives no access point
+  // o.ei.access: { x, y } world point where the plot joins a road or path; false: draw no path; not set: the preview fallback
+  const accessOf = o => { const a = o.ei.access, w = SPEC.BUILDINGS[o.ei.type].footprint.w; return a === false ? null : a && isFinite(a.x) && isFinite(a.y) ? [a.x - o.x, a.y - o.y] : [w + 0.25, Math.min(-0.4, PREVIEW_ROAD_Y - o.y)]; };
   const GRASS = { alpine: [104, 130, 76], lowland: [112, 140, 72], arid: [172, 150, 104] };
   const cache = new Map(); let bytes = 0, builds = 0, cacheOn = true;
   const seedOf = id => { let h = 7; for (const ch of String(id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; return h % 9973; };
@@ -7466,33 +7528,36 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function object(type, opt) {
     const spec = SPEC.BUILDINGS[type]; if (!spec) throw new Error('unknown building ' + type);
     return { type: 'ei_' + type, x: opt.x, y: opt.y, z: opt.z || 0, id: opt.id || 'ei.' + type + '.1',
-      ei: { type, stage: opt.stage || 1, work: opt.work || 0, mode: 'running', stock: { input: 0.6, output: 0.4 }, stand: 1, inspect: 0, reducedMotion: false, region: opt.region || 'alpine' } };
+      ei: { type, access: opt.access, orders: {}, stage: opt.stage || 1, work: opt.work || 0, mode: 'running', stock: { input: 0.6, output: 0.4 }, stand: 1, inspect: 0, reducedMotion: false, region: opt.region || 'alpine' } };
   }
   // production seconds for this frame; mode as in the settlement/economy: running, idle, shortage, blocked, paused
-  function step(o, dt) { const e = o.ei; e.work = PR.advance(e.type, e.stage, e.work, dt, e.mode); return e.work; }
+  const modeOf = o => PR.effectiveMode(o.ei.type, o.ei.mode, o.ei.stock, o.ei.orders);
+  function step(o, dt) { const e = o.ei; e.work = PR.advance(e.type, e.stage, e.work, dt, modeOf(o)); return e.work; }
+  const status = o => PR.status(o.ei.type, o.ei.stage, o.ei.work, modeOf(o));
   // stage changes keep the cycle number and the position inside the cycle
   function setStage(o, stage) { const e = o.ei, T0 = PR.cycleOf(e.type, e.stage); e.stage = Math.max(1, Math.min(SPEC.MAX_STAGE, stage | 0)); e.work = e.work / T0 * PR.cycleOf(e.type, e.stage); }
-  const staticKey = o => o.ei.stage + '|' + o.ei.region;       // when this changes the host must call view.invalidate(): that part is kept in the ground tiles
+  const staticKey = o => o.ei.stage + '|' + o.ei.region + '|' + JSON.stringify(accessOf(o));       // when this changes the host must call view.invalidate(): that part is kept in the ground tiles
 
   function details(o, K) {
     const e = o.ei, stage = e.stage, still = e.reducedMotion || (K.ui && (K.ui.reduceMotion || K.ui.calm));
-    return { seed: seedOf(o.id), stage, region: e.region, pal: Kit.REGION[e.region] || Kit.REGION.alpine, grass: GRASS[e.region] || GRASS.alpine, toRoad: Math.max(0.4, o.y - ROAD_EDGE), lampK: K.dusk || 0, stand: e.stand === undefined ? 1 : e.stand, still,
+    return { seed: seedOf(o.id), stage, region: e.region, pal: Kit.REGION[e.region] || Kit.REGION.alpine, grass: GRASS[e.region] || GRASS.alpine, link: accessOf(o), lampK: K.dusk || 0, stand: e.stand === undefined ? 1 : e.stand, still,
       work: e.work, beat: e.work * 9,
       looks: [{ shirt: stage === 3 ? [222, 120, 46] : [168, 64, 50], legs: [70, 60, 58], hat: stage === 3 ? [232, 190, 60] : [98, 70, 46] }, { shirt: [62, 96, 132], legs: [94, 76, 58], hat: stage === 3 ? [232, 232, 226] : [168, 128, 72] }] };
   }
   function state(o, K) {
     const e = o.ei, still = e.reducedMotion || (K && K.ui && (K.ui.reduceMotion || K.ui.calm));
-    return PR.at(e.type, e.stage, still && e.mode === 'running' ? PR.posed(e.type, e.stage, e.work) : e.work, e.stock);
+    const m = modeOf(o), held = m !== 'running' && m !== 'paused' && PR.atRest(e.type, e.stage, e.work, m);
+    return PR.at(e.type, e.stage, still && m === 'running' ? PR.posed(e.type, e.stage, e.work) : e.work, e.stock, e.orders, held);
   }
   // a part that does not move is painted once into its own small canvas and copied from there while nothing about it changes
-  function kept(g, K, o, part, paint, alpha) {
+  function kept(g, K, o, part, paint, alpha, bounds, extra) {       // bounds [a0, b0, z0, a1, b1, z1]: a smaller piece of the plot; extra: what it shows
     if (alpha < 0.02) return; const spec = SPEC.BUILDINGS[o.ei.type], at = [o.x, o.y, o.z || 0];
     const direct = () => { g.save(); g.globalAlpha *= alpha; paint(Kit.pen(K, g, at), details(o, K)); g.restore(); };
     if (!cacheOn || !root.OffscreenCanvas) return direct();
-    const P0 = K.P(at), xs = [], ys = []; for (const a of [-0.3, spec.footprint.w + 0.3]) for (const b of [-0.1, spec.footprint.d + 0.3]) for (const z of [0, spec.height + 0.2]) { const q = K.P([o.x + a, o.y + b, (o.z || 0) + z]); xs.push(q[0]); ys.push(q[1]); }
+    const P0 = K.P(at), xs = [], ys = []; const bx = bounds || [-0.3, -0.1, 0, spec.footprint.w + 0.3, spec.footprint.d + 0.3, spec.height + 0.2]; for (const a of [bx[0], bx[3]]) for (const b of [bx[1], bx[4]]) for (const z of [bx[2], bx[5]]) { const q = K.P([o.x + a, o.y + b, (o.z || 0) + z]); xs.push(q[0]); ys.push(q[1]); }
     const x0 = Math.floor(Math.min(...xs)) - 2, y0 = Math.floor(Math.min(...ys)) - 2, w = Math.ceil(Math.max(...xs)) - x0 + 2, h = Math.ceil(Math.max(...ys)) - y0 + 2;
     if (w * h > 3.2e6) return direct();       // very close up: paint it, rather than keep a large picture
-    const L = K.lightK, key = [o.ei.stage, o.ei.region, K.sc.toFixed(4), (K.dusk || 0).toFixed(2), L.amb.toFixed(2), L.sunI.toFixed(2), L.L[0].toFixed(2), L.ambC[2].toFixed(2), (K.env.snowCover || 0).toFixed(2), w, h].join('|'), id = o.id + '.' + part;
+    const L = K.lightK, key = [o.ei.stage, o.ei.region, K.sc.toFixed(4), (K.dusk || 0).toFixed(2), L.amb.toFixed(2), L.sunI.toFixed(2), L.L[0].toFixed(2), L.ambC[2].toFixed(2), (K.env.snowCover || 0).toFixed(2), w, h, extra || ''].join('|'), id = o.id + '.' + part;
     let c = cache.get(id);
     if (!c || c.key !== key) { if (c) { bytes -= c.cv.width * c.cv.height * 4; } const cv = c ? c.cv : new root.OffscreenCanvas(1, 1); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, -x0, -y0); x.lineJoin = x.lineCap = 'round'; paint(Kit.pen(K, x, at), details(o, K)); c = { cv, key, dx: x0 - P0[0], dy: y0 - P0[1] }; cache.set(id, c); bytes += w * h * 4; builds++; }
     g.save(); g.globalAlpha *= alpha; g.drawImage(c.cv, Math.round(P0[0] + c.dx), Math.round(P0[1] + c.dy)); g.restore();
@@ -7505,6 +7570,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function live(g, o, K) {
     const type = o.ei.type, D = details(o, K), s = state(o, K), at = [o.x, o.y, o.z || 0], G = Kit.pen(K, g, at), M = B[type];
     g.save(); g.lineJoin = g.lineCap = 'round';
+    D.keep = (name, bounds, extra, paint) => kept(g, K, o, name, paint, 1, bounds, extra);       // pieces that rarely change are painted once
     if (type === 'sawmill') { M.behind(G, D, s); M.outside(G, D, s); kept(g, K, o, 'walls', (H, E) => M.walls(H, E), 1); M.live(G, D, s); kept(g, K, o, 'roof', (H, E) => M.roof(H, E), 1 - (o.ei.inspect || 0)); }
     else M.live(G, D, s, M.house && (() => kept(g, K, o, 'house', (H, E) => M.house(H, E), 1)));
     g.restore();
@@ -7513,15 +7579,15 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function register() {
     const A = root.EFLandArt = root.EFLandArt || {};
     for (const type of SPEC.IDS) { const spec = SPEC.BUILDINGS[type], w = spec.footprint.w, d = spec.footprint.d;
-      A['ei_' + type] = { box: o => [o.x - 0.4, o.y - Math.max(0.4, o.y - ROAD_EDGE), o.x + w + 0.9, o.y + d + 0.35, spec.height], draw, live,
-        liveBox: o => [o.x - 2.8, o.y, o.x + w + 2.8, o.y + d + 0.1, (o.z || 0) + 0.02, (o.z || 0) + spec.height],
+      A['ei_' + type] = { box: o => { const l = accessOf(o) || [0, 0]; return [o.x + Math.min(-0.4, l[0] - 0.4), o.y + Math.min(-0.4, l[1]), o.x + Math.max(w + 0.9, l[0] + 0.4), o.y + Math.max(d + 0.35, l[1]), spec.height]; }, draw, live,
+        liveBox: o => [o.x - 1.6, o.y, o.x + w + 2.5, o.y + d + 0.1, (o.z || 0) + 0.02, (o.z || 0) + spec.height],
         lights: o => B[type].lights({ stage: o.ei.stage, inspect: o.ei.inspect }).map(l => [local(o, l[0]), l[1], l[2], l[3] * (o.ei.mode === 'paused' ? 0.7 : 1)]) }; }
     return Object.keys(A).filter(k => k.startsWith('ei_'));
   }
   function dispose() { for (const c of cache.values()) c.cv.width = c.cv.height = 0; cache.clear(); bytes = 0; }
   const stats = () => ({ keptPictures: cache.size, keptBytes: bytes, builds });
 
-  root.EFEI = { register, object, step, setStage, staticKey, state, dispose, stats, set cacheOn(v) { cacheOn = v; if (!v) dispose(); }, get cacheOn() { return cacheOn; } };
+  root.EFEI = { register, object, step, status, setStage, staticKey, state, dispose, stats, set cacheOn(v) { cacheOn = v; if (!v) dispose(); }, get cacheOn() { return cacheOn; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.EFEI;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -7570,7 +7636,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 
   function supply(dt) {
     for (const o of objs) { const e = o.ei;
-      e.mode = ui.m; e.reducedMotion = ui.rm; e.stock = ui.m === 'blocked' ? { input: 0.6, output: 1 } : ui.m === 'shortage' ? { input: 0, output: 0.3 } : { input: 0.6, output: 0.4 }; e.stand = ui.m === 'shortage' && e.type === 'forestry' ? 0.45 : 1;
+      e.mode = ui.m; e.reducedMotion = ui.rm; e.stock = ui.m === 'blocked' ? { input: 0.6, output: 1 } : ui.m === 'shortage' ? { input: 0, output: 0.3 } : { input: 0.6, output: 0.4 }; if (hash.in !== undefined) e.stock.input = +hash.in; if (hash.out !== undefined) e.stock.output = +hash.out; e.stand = ui.m === 'shortage' && e.type === 'forestry' ? 0.45 : 1;
       e.inspect = ui.roof === 'auf' ? 1 : ui.roof === 'zu' ? 0 : EFEIProcess.sm((cam.z - 1.48) / 0.25);
       EFEI.step(o, dt * ui.speed); }
     const k = objs.map(EFEI.staticKey).join() + '|' + Math.round((env.snowCover || 0) * 4); if (k !== keys) { if (keys) R.land.invalidate(); keys = k; }
@@ -7583,7 +7649,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function picture(dt) { R.frame(dt); if (ui.diag) diagnostics(); hud(); }
   let hudN = 0;
   function hud() { if (!manual && hudN++ % 12) return; const list = ui.b === 'all' ? objs : objs.filter(o => o.ei.type === ui.b);
-    $('status').textContent = list.map(o => { const s = EFEI.state(o, null); return NAMES[o.ei.type] + ': ' + (ui.m === 'running' ? s.phase : EFEIProcess.atRest(o.ei.type, o.ei.stage, o.ei.work, ui.m) || ui.m === 'paused' ? MODES[ui.m] + ' (steht)' : MODES[ui.m] + ' – läuft aus'); }).join('  ·  ') + '  ·  Zoom ' + Math.round(cam.z * 100) + ' %';
+    $('status').textContent = list.map(o => { const s = EFEI.state(o, null), q = EFEI.status(o); const WAIT = { paused: 'Pause (steht)', finishing: MODES[ui.m] + ' – Arbeitsgang läuft zu Ende', idle: 'Leerlauf (steht)', waiting_input: 'Wartet auf Material', waiting_output: 'Lager voll – wartet', waiting_supported: 'Lager voll – Material liegt sicher, wartet' }; return NAMES[o.ei.type] + ': ' + (q === 'running' ? s.phase : WAIT[q]); }).join('  ·  ') + '  ·  Zoom ' + Math.round(cam.z * 100) + ' %';
     if (ui.diag) { const st = EFEI.stats(); $('numbers').textContent = 'Zeichnen Median ' + pct(R.stats.drawMs, 0.5).toFixed(1) + ' ms, p95 ' + pct(R.stats.drawMs, 0.95).toFixed(1) + ' ms · ' + cv.width + '×' + cv.height + ' px · gehaltene Bildteile ' + st.keptPictures + ' (' + (st.keptBytes / 1048576).toFixed(1) + ' MB)'; } else $('numbers').textContent = ''; }
   const pct = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 

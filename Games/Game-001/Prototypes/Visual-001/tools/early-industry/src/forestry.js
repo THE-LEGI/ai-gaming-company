@@ -72,14 +72,14 @@
     // engine-driven help from stage 2: a winch that pulls the logs up the skids
     if (st >= 2) add(5.9, () => { const a = 3.62, b = 2.92; G.box(a - 0.06, b - 0.2, 0, a + 0.24, b + 0.2, 0.14, [66, 62, 58]); G.log([a, b - 0.14, 0.24], 0.28, 0.09, 'b', 0, [96, 100, 108], [140, 146, 154]); G.box(a + 0.1, b - 0.12, 0.14, a + 0.34, b + 0.12, 0.38, st === 3 ? [214, 172, 48] : [70, 98, 78]); const pull = s.logs.find(l => l.place === 'skid'); if (pull) G.line([[a, b, 0.33], [pull.p[0] + L * 0.5, pull.p[1], pull.p[2] + 0.1]], G.col([54, 50, 46], NB), 1.6); });
     // stacks: what was there already, then this cycle's logs on top
-    add(6.2, () => { for (let j = 0; j < 2; j++) { const a = PR.BAY[j] - L / 2; for (const d of [-0.02, L - 0.04]) G.line([[a + d, 2.68, 0.09], [a + d, 2.68, 0.55]], G.col(mul(timber, 0.8), NB), 3.4);
+    add(6.2, () => D.keep('stacks', [0.9, 2.55, 0, 3.7, 3.75, 1.0], s.base + ':' + s.logs.filter(l => l.place === 'stack').map(l => l.id), G => { for (let j = 0; j < 2; j++) { const a = PR.BAY[j] - L / 2; for (const d of [-0.02, L - 0.04]) G.line([[a + d, 2.68, 0.09], [a + d, 2.68, 0.55]], G.col(mul(timber, 0.8), NB), 3.4);
         for (let i = 0; i < s.base; i++) { const q = PR.stackSlot(i); G.log([a, q.b, q.z], L, RB, 'a', i * 1.7); }
         for (const l of s.logs) if (l.place === 'stack' && l.id === 'log' + j) G.log(l.p, l.len, l.r, 'a', l.roll);
-        for (const d of [-0.02, L - 0.04]) G.line([[a + d, 3.64, 0], [a + d, 3.64, 0.45]], G.col(timber, NB), 3.6); } });
+        for (const d of [-0.02, L - 0.04]) G.line([[a + d, 3.64, 0], [a + d, 3.64, 0.45]], G.col(timber, NB), 3.6); } }));
     items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1]();
     // hoist frame: posts, runway beams, then the bridge with trolley and rope
-    const post = (a, b) => { G.foot(a, b, 0.09, 0.09, 0.3); G.box(a - 0.09, b - 0.09, 0, a + 0.09, b + 0.09, 0.06, pal.stone); G.beam([a, b, 0], [a, b, GZ], timber, 6); G.beam([a, b, GZ - 0.34], [a + (a < 2 ? 0.3 : -0.3), b, GZ], timber, 3.2); };
-    for (const a of POSTS) post(a, RAIL[0]); G.beam([POSTS[0] - 0.12, RAIL[0], GZ], [POSTS[1] + 0.12, RAIL[0], GZ], timber, 6);
+    const post = (G, a, b) => { G.foot(a, b, 0.09, 0.09, 0.3); G.box(a - 0.09, b - 0.09, 0, a + 0.09, b + 0.09, 0.06, pal.stone); G.beam([a, b, 0], [a, b, GZ], timber, 6); G.beam([a, b, GZ - 0.34], [a + (a < 2 ? 0.3 : -0.3), b, GZ], timber, 3.2); };
+    D.keep('gantry.rear', [0.7, 2.3, 0, 3.9, 2.65, GZ + 0.2], '', G => { for (const a of POSTS) post(G, a, RAIL[0]); G.beam([POSTS[0] - 0.12, RAIL[0], GZ], [POSTS[1] + 0.12, RAIL[0], GZ], timber, 6); });
     const hk = s.hoist.hook, br = s.hoist.bridge;
     // the wagon passes under the frame, between the two runways
     if (s.wagon) Common.vehicle(G, D, [s.wagon.p[0], s.wagon.p[1]], s.wagon.dist, s.wagon.moving, s.wagon.fade, H => { for (const l of s.logs) if (l.place === 'wagon') H.log([l.p[0], l.p[1], l.p[2]], l.len, l.r, 'a', 0); });
@@ -90,8 +90,8 @@
     for (const d of [-1, 1]) G.line([top, [br, hk[1] + spread * d, hk[2] + 0.04], [br, hk[1] + spread * 0.7 * d, hk[2] - 0.1]], G.col([70, 74, 80], NB), 3);
     G.beam([br, RAIL[0], GZ + 0.07], [br, RAIL[1], GZ + 0.07], st === 3 ? [214, 172, 48] : mul(timber, 1.14), 5.4);
     G.box(br - 0.09, hk[1] - 0.11, GZ + 0.02, br + 0.09, hk[1] + 0.11, GZ + 0.2, [72, 76, 82]); G.line(G.ring([br, hk[1] + 0.12, GZ + 0.11], 0.06, 'b', 8), G.col([168, 172, 178], NB), 1.6, true);
-    for (const a of POSTS) post(a, RAIL[1]); G.beam([POSTS[0] - 0.12, RAIL[1], GZ], [POSTS[1] + 0.12, RAIL[1], GZ], timber, 6);
-    Common.snow(G, [[POSTS[0] - 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] + 0.05, GZ + 0.07], [POSTS[0] - 0.12, RAIL[1] + 0.05, GZ + 0.07]]);
+    D.keep('gantry.front', [0.7, 4.65, 0, 3.9, 5.0, GZ + 0.2], '', G => { for (const a of POSTS) post(G, a, RAIL[1]); G.beam([POSTS[0] - 0.12, RAIL[1], GZ], [POSTS[1] + 0.12, RAIL[1], GZ], timber, 6);
+      Common.snow(G, [[POSTS[0] - 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] + 0.05, GZ + 0.07], [POSTS[0] - 0.12, RAIL[1] + 0.05, GZ + 0.07]]); });
     Common.lamp(G, D, [3.82, 1.95], st === 1 ? 0.95 : 1.25); Common.lamp(G, D, [0.6, 4.0], st === 1 ? 0.9 : 1.3);
     if (st === 3) { for (let a = 4.15; a < 5.95; a += 0.45) { G.line([[a, 3.82, 0], [a, 3.82, 0.3]], G.col([226, 180, 56], NB), 2.6); G.line([[a, 3.82, 0.28], [Math.min(a + 0.45, 5.95), 3.82, 0.28]], G.col([226, 180, 56], NB), 2); } }
     if (s.chips && !D.still) Common.spray(G, s.chips, D.work, [226, 190, 134], 16, 0.34, 1);

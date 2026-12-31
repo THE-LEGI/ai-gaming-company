@@ -1,0 +1,120 @@
+{
+ "frames": 900,
+ "note": "headless desktop Chromium; renderer RSS sampled at the end of a run",
+ "rows": [
+  {
+   "view": "all three 1280x720",
+   "10A": {
+    "medianMs": 19.2,
+    "p95Ms": 31.8,
+    "longestMs": 70.1,
+    "keptPicturesPeakMB": 2.83,
+    "jsHeapPeakMB": 37.9,
+    "rendererRssMB": 291
+   },
+   "10A.1": {
+    "medianMs": 16.6,
+    "p95Ms": 29.2,
+    "longestMs": 101.1,
+    "keptPicturesPeakMB": 3.98,
+    "jsHeapPeakMB": 36.3,
+    "rendererRssMB": 289
+   }
+  },
+  {
+   "view": "forestry 1280x720",
+   "10A": {
+    "medianMs": 14,
+    "p95Ms": 24.5,
+    "longestMs": 94.8,
+    "keptPicturesPeakMB": 9.39,
+    "jsHeapPeakMB": 36.2,
+    "rendererRssMB": 287
+   },
+   "10A.1": {
+    "medianMs": 10.9,
+    "p95Ms": 22.1,
+    "longestMs": 63.9,
+    "keptPicturesPeakMB": 13.12,
+    "jsHeapPeakMB": 38.2,
+    "rendererRssMB": 286
+   }
+  },
+  {
+   "view": "sawmill 1280x720",
+   "10A": {
+    "medianMs": 16.8,
+    "p95Ms": 29.6,
+    "longestMs": 162.1,
+    "keptPicturesPeakMB": 8.2,
+    "jsHeapPeakMB": 36.7,
+    "rendererRssMB": 289
+   },
+   "10A.1": {
+    "medianMs": 13.9,
+    "p95Ms": 26.3,
+    "longestMs": 108.6,
+    "keptPicturesPeakMB": 11.47,
+    "jsHeapPeakMB": 37.2,
+    "rendererRssMB": 280
+   }
+  },
+  {
+   "view": "quarry 1280x720",
+   "10A": {
+    "medianMs": 14,
+    "p95Ms": 22.3,
+    "longestMs": 43.1,
+    "keptPicturesPeakMB": 8.39,
+    "jsHeapPeakMB": 37,
+    "rendererRssMB": 288
+   },
+   "10A.1": {
+    "medianMs": 11.6,
+    "p95Ms": 22.5,
+    "longestMs": 120.7,
+    "keptPicturesPeakMB": 11.73,
+    "jsHeapPeakMB": 37.2,
+    "rendererRssMB": 286
+   }
+  },
+  {
+   "view": "all three 412x915 @2",
+   "10A": {
+    "medianMs": 18.5,
+    "p95Ms": 29.3,
+    "longestMs": 62.3,
+    "keptPicturesPeakMB": 0.93,
+    "jsHeapPeakMB": 41.1,
+    "rendererRssMB": 293
+   },
+   "10A.1": {
+    "medianMs": 16,
+    "p95Ms": 29.3,
+    "longestMs": 84.9,
+    "keptPicturesPeakMB": 1.31,
+    "jsHeapPeakMB": 38.2,
+    "rendererRssMB": 294
+   }
+  },
+  {
+   "view": "no buildings 1280x720",
+   "10A": {
+    "medianMs": 7.4,
+    "p95Ms": 13.3,
+    "longestMs": 46.1,
+    "keptPicturesPeakMB": 0,
+    "jsHeapPeakMB": 34.2,
+    "rendererRssMB": 260
+   },
+   "10A.1": {
+    "medianMs": 6.9,
+    "p95Ms": 13.1,
+    "longestMs": 51.3,
+    "keptPicturesPeakMB": 0,
+    "jsHeapPeakMB": 34.5,
+    "rendererRssMB": 261
+   }
+  }
+ ]
+}

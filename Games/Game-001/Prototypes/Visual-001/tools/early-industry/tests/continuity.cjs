@@ -18,7 +18,8 @@ for (const type of SPEC.IDS) for (const stage of [1, 2, 3]) for (const stock of 
 }
 // determinism, holds, pause
 for (const type of SPEC.IDS) { const a = JSON.stringify(P.at(type, 2, 123.4)), b = JSON.stringify(P.at(type, 2, 123.4)); if (a !== b) fails.push({ type, k: 'not deterministic' });
-  let w = 17; for (let i = 0; i < 2000; i++) w = P.advance(type, 1, w, 0.05, 'blocked'); if (!P.atRest(type, 1, w, 'blocked') || Math.abs(w - P.cycleOf(type, 1)) > 1e-3) fails.push({ type, k: 'hold not reached', w });
+  const T1 = P.cycleOf(type, 1), h = SPEC.BUILDINGS[type].holds.blocked, p0 = (17 / T1) % 1, want = p0 < h ? (Math.floor(17 / T1) + h) * T1 : Math.ceil(17 / T1) * T1;       // 10A.1: blocked rests at a supported point, not only at the end of the cycle
+  let w = 17; for (let i = 0; i < 2000; i++) w = P.advance(type, 1, w, 0.05, 'blocked'); if (!P.atRest(type, 1, w, 'blocked') || Math.abs(w - want) > 1e-3) fails.push({ type, k: 'hold not reached', w, want });
   if (P.advance(type, 1, 17, 1, 'paused') !== 17) fails.push({ type, k: 'pause moved' }); }
 const first = {}; for (const f of fails) { const k = f.type + '.' + f.k + '.' + (f.u !== undefined ? f.u.toFixed(2) : ''); if (!first[k]) first[k] = f; }
 const out = { samples, limit: LIMIT, failures: fails.length, examples: Object.values(first).slice(0, 25), largestStep: Object.fromEntries(Object.entries(max).map(([k, v]) => [k, +v.toFixed(3)])) };

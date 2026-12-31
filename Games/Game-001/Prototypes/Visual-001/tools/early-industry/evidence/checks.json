@@ -75,7 +75,7 @@
   {
    "name": "registry: ids are unique",
    "ok": true,
-   "detail": 74
+   "detail": 77
   },
   {
    "name": "registry: every record is complete",
@@ -95,25 +95,25 @@
     "largestStep": {
      "forestry.worker0": 0.147,
      "forestry.worker1": 0.058,
-     "forestry.hook": 0.148,
-     "forestry.log0": 0.128,
-     "forestry.log1": 0.128,
+     "forestry.hook": 0.134,
+     "forestry.log0": 0.116,
+     "forestry.log1": 0.116,
      "forestry.wagon": 0.117,
      "sawmill.worker0": 0.145,
-     "sawmill.worker1": 0.078,
+     "sawmill.worker1": 0.052,
      "sawmill.logfront": 0.043,
-     "sawmill.wagon": 0.122,
-     "sawmill.delivery": 0.116,
-     "sawmill.load0": 0.149,
-     "sawmill.arriving": 0.068,
-     "sawmill.load1": 0.148,
-     "sawmill.load2": 0.147,
+     "sawmill.delivery": 0.146,
+     "sawmill.arriving": 0.078,
      "sawmill.board0": 0.122,
      "sawmill.board1": 0.122,
      "sawmill.board2": 0.124,
+     "sawmill.wagon": 0.145,
+     "sawmill.load0": 0.133,
+     "sawmill.load1": 0.131,
+     "sawmill.load2": 0.133,
      "quarry.worker0": 0.078,
      "quarry.worker1": 0.043,
-     "quarry.tip": 0.091,
+     "quarry.tip": 0.101,
      "quarry.trolley": 0.045,
      "quarry.block": 0.091,
      "quarry.wagon": 0.137
@@ -142,7 +142,7 @@
    "name": "forestry: blocked finishes the started cycle and then stands",
    "ok": true,
    "detail": {
-    "secondsToRest": 28
+    "secondsToRest": 5.2
    }
   },
   {
@@ -183,7 +183,7 @@
    "name": "sawmill: blocked finishes the started cycle and then stands",
    "ok": true,
    "detail": {
-    "secondsToRest": 25.2
+    "secondsToRest": 13.5
    }
   },
   {
@@ -224,7 +224,7 @@
    "name": "quarry: blocked finishes the started cycle and then stands",
    "ok": true,
    "detail": {
-    "secondsToRest": 28
+    "secondsToRest": 0.2
    }
   },
   {
@@ -270,25 +270,25 @@
    "ok": true,
    "detail": {
     "seen": [
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3,
-     3
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13,
+     13
     ],
     "after": {
      "keptPictures": 0,
      "keptBytes": 0,
-     "builds": 297
+     "builds": 1709
     },
-    "heapMB": 48.065185546875
+    "heapMB": 54.168701171875
    }
   },
   {
@@ -299,56 +299,56 @@
      "view": "desktop 1280x720, all three",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 17.4,
-      "p95Ms": 28.4
+      "medianMs": 15,
+      "p95Ms": 17.4
      },
-     "buildingsMsPerFrame": 6.5,
-     "keptPicturesMB": 2.83,
+     "buildingsMsPerFrame": 4.6,
+     "keptPicturesMB": 3.98,
      "without": {
-      "medianMs": 6.8,
-      "p95Ms": 8.4
+      "medianMs": 5.5,
+      "p95Ms": 7.8
      }
     },
     {
      "view": "desktop 1280x720, sawmill inspected",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 11.2,
-      "p95Ms": 13.4
+      "medianMs": 11.9,
+      "p95Ms": 17.1
      },
-     "buildingsMsPerFrame": 5.8,
-     "keptPicturesMB": 8.2,
+     "buildingsMsPerFrame": 6.4,
+     "keptPicturesMB": 23.75,
      "without": {
-      "medianMs": 3.1,
-      "p95Ms": 4.6
+      "medianMs": 2.8,
+      "p95Ms": 4
      }
     },
     {
      "view": "phone size 412x915 @2, one building",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 14.2,
-      "p95Ms": 17.5
+      "medianMs": 13.5,
+      "p95Ms": 18.1
      },
-     "buildingsMsPerFrame": 4.3,
-     "keptPicturesMB": 4.5,
+     "buildingsMsPerFrame": 3.8,
+     "keptPicturesMB": 6.31,
      "without": {
-      "medianMs": 6.9,
-      "p95Ms": 8.4
+      "medianMs": 6.5,
+      "p95Ms": 8
      }
     },
     {
      "view": "phone size 412x915 @2, all three",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 15.9,
-      "p95Ms": 17.7
+      "medianMs": 14.2,
+      "p95Ms": 16.1
      },
-     "buildingsMsPerFrame": 4.5,
-     "keptPicturesMB": 0.93,
+     "buildingsMsPerFrame": 3.3,
+     "keptPicturesMB": 1.31,
      "without": {
-      "medianMs": 7.3,
-      "p95Ms": 10.1
+      "medianMs": 8.9,
+      "p95Ms": 10.6
      }
     }
    ]

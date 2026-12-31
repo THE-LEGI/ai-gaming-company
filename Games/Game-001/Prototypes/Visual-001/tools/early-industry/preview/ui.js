@@ -43,7 +43,7 @@
 
   function supply(dt) {
     for (const o of objs) { const e = o.ei;
-      e.mode = ui.m; e.reducedMotion = ui.rm; e.stock = ui.m === 'blocked' ? { input: 0.6, output: 1 } : ui.m === 'shortage' ? { input: 0, output: 0.3 } : { input: 0.6, output: 0.4 }; e.stand = ui.m === 'shortage' && e.type === 'forestry' ? 0.45 : 1;
+      e.mode = ui.m; e.reducedMotion = ui.rm; e.stock = ui.m === 'blocked' ? { input: 0.6, output: 1 } : ui.m === 'shortage' ? { input: 0, output: 0.3 } : { input: 0.6, output: 0.4 }; if (hash.in !== undefined) e.stock.input = +hash.in; if (hash.out !== undefined) e.stock.output = +hash.out; e.stand = ui.m === 'shortage' && e.type === 'forestry' ? 0.45 : 1;
       e.inspect = ui.roof === 'auf' ? 1 : ui.roof === 'zu' ? 0 : EFEIProcess.sm((cam.z - 1.48) / 0.25);
       EFEI.step(o, dt * ui.speed); }
     const k = objs.map(EFEI.staticKey).join() + '|' + Math.round((env.snowCover || 0) * 4); if (k !== keys) { if (keys) R.land.invalidate(); keys = k; }
@@ -56,7 +56,7 @@
   function picture(dt) { R.frame(dt); if (ui.diag) diagnostics(); hud(); }
   let hudN = 0;
   function hud() { if (!manual && hudN++ % 12) return; const list = ui.b === 'all' ? objs : objs.filter(o => o.ei.type === ui.b);
-    $('status').textContent = list.map(o => { const s = EFEI.state(o, null); return NAMES[o.ei.type] + ': ' + (ui.m === 'running' ? s.phase : EFEIProcess.atRest(o.ei.type, o.ei.stage, o.ei.work, ui.m) || ui.m === 'paused' ? MODES[ui.m] + ' (steht)' : MODES[ui.m] + ' – läuft aus'); }).join('  ·  ') + '  ·  Zoom ' + Math.round(cam.z * 100) + ' %';
+    $('status').textContent = list.map(o => { const s = EFEI.state(o, null), q = EFEI.status(o); const WAIT = { paused: 'Pause (steht)', finishing: MODES[ui.m] + ' – Arbeitsgang läuft zu Ende', idle: 'Leerlauf (steht)', waiting_input: 'Wartet auf Material', waiting_output: 'Lager voll – wartet', waiting_supported: 'Lager voll – Material liegt sicher, wartet' }; return NAMES[o.ei.type] + ': ' + (q === 'running' ? s.phase : WAIT[q]); }).join('  ·  ') + '  ·  Zoom ' + Math.round(cam.z * 100) + ' %';
     if (ui.diag) { const st = EFEI.stats(); $('numbers').textContent = 'Zeichnen Median ' + pct(R.stats.drawMs, 0.5).toFixed(1) + ' ms, p95 ' + pct(R.stats.drawMs, 0.95).toFixed(1) + ' ms · ' + cv.width + '×' + cv.height + ' px · gehaltene Bildteile ' + st.keptPictures + ' (' + (st.keptBytes / 1048576).toFixed(1) + ' MB)'; } else $('numbers').textContent = ''; }
   const pct = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 

@@ -152,7 +152,111 @@
    "holds": {
     "idle": 0,
     "shortage": 0,
-    "blocked": 0
+    "blocked": 0.428
+   },
+   "external": [
+    {
+     "id": "front_lane",
+     "what": "vehicle movement",
+     "a0": -1.6,
+     "a1": 8.5,
+     "b0": 4,
+     "b1": 4.7,
+     "h": 1.2,
+     "outside": {
+      "before": 1.6,
+      "after": 2.5
+     }
+    }
+   ],
+   "local": {
+    "sorting": "compare a+b of a person with occluder.depth: smaller = draw behind it",
+    "connections": {
+     "people": [
+      {
+       "id": "cabin_door",
+       "at": [
+        4.55,
+        1.35
+       ]
+      }
+     ],
+     "vehicles": [
+      {
+       "id": "lane_in",
+       "at": [
+        0,
+        4.35
+       ]
+      },
+      {
+       "id": "lane_out",
+       "at": [
+        6,
+        4.35
+       ]
+      }
+     ]
+    },
+    "walkable": [
+     {
+      "a0": 0,
+      "b0": 3.95,
+      "a1": 6,
+      "b1": 4.75
+     },
+     {
+      "a0": 3.65,
+      "b0": 1.4,
+      "a1": 5.9,
+      "b1": 3.95
+     },
+     {
+      "a0": 0,
+      "b0": 4.75,
+      "a1": 0.95,
+      "b1": 5
+     }
+    ],
+    "background": [
+     "stand.backdrop",
+     "plot.ground",
+     "cabin"
+    ],
+    "occluders": [
+     {
+      "id": "cabin",
+      "a0": 3.95,
+      "b0": 0.15,
+      "a1": 5.75,
+      "b1": 1.35,
+      "h": 1.7,
+      "depth": 5.6
+     },
+     {
+      "id": "stack",
+      "a0": 1.05,
+      "b0": 2.65,
+      "a1": 3.45,
+      "b1": 3.65,
+      "h": 0.7,
+      "depth": 5.4
+     },
+     {
+      "id": "gantry_front",
+      "a0": 0.95,
+      "b0": 4.73,
+      "a1": 3.65,
+      "b1": 4.85,
+      "h": 1.65,
+      "depth": 7.09
+     }
+    ],
+    "obstructions": [
+     "felling",
+     "rolling",
+     "hoist"
+    ]
    }
   },
   "sawmill": {
@@ -301,6 +405,13 @@
      "b1": 3.82,
      "h": 1
     },
+    "crank": {
+     "a0": 3.05,
+     "b0": 3.6,
+     "a1": 3.35,
+     "b1": 4,
+     "h": 1.1
+    },
     "transport": {
      "a0": 0,
      "b0": 4.4,
@@ -324,7 +435,144 @@
    "holds": {
     "idle": 0,
     "shortage": 0,
-    "blocked": 0
+    "blocked": 0.675
+   },
+   "external": [
+    {
+     "id": "front_lane",
+     "what": "vehicle movement",
+     "a0": -1.6,
+     "a1": 8.7,
+     "b0": 4.4,
+     "b1": 5.1,
+     "h": 1.2,
+     "outside": {
+      "before": 1.6,
+      "after": 2.5
+     }
+    },
+    {
+     "id": "rear_lane",
+     "what": "vehicle movement",
+     "a0": -1.6,
+     "a1": 8.7,
+     "b0": 0.05,
+     "b1": 0.75,
+     "h": 1.2,
+     "outside": {
+      "before": 1.6,
+      "after": 2.5
+     }
+    }
+   ],
+   "local": {
+    "sorting": "compare a+b of a person with occluder.depth: smaller = draw behind it",
+    "connections": {
+     "people": [
+      {
+       "id": "hall_front",
+       "at": [
+        3.8,
+        3.7
+       ]
+      }
+     ],
+     "vehicles": [
+      {
+       "id": "lane_in",
+       "at": [
+        0,
+        4.75
+       ]
+      },
+      {
+       "id": "lane_out",
+       "at": [
+        6.2,
+        4.75
+       ]
+      },
+      {
+       "id": "rear_in",
+       "at": [
+        0,
+        0.4
+       ]
+      },
+      {
+       "id": "rear_out",
+       "at": [
+        6.2,
+        0.4
+       ]
+      }
+     ]
+    },
+    "walkable": [
+     {
+      "a0": 0,
+      "b0": 4.4,
+      "a1": 6.2,
+      "b1": 5.1
+     },
+     {
+      "a0": 0,
+      "b0": 0.05,
+      "a1": 6.2,
+      "b1": 0.75
+     },
+     {
+      "a0": 4.5,
+      "b0": 0.75,
+      "a1": 6.2,
+      "b1": 2.4
+     },
+     {
+      "a0": 2,
+      "b0": 4.08,
+      "a1": 4.4,
+      "b1": 4.4
+     }
+    ],
+    "background": [
+     "plot.ground",
+     "hall.rearwall"
+    ],
+    "occluders": [
+     {
+      "id": "hall_front",
+      "a0": 2,
+      "b0": 3.36,
+      "a1": 4.4,
+      "b1": 3.55,
+      "h": 1.72,
+      "depth": 6.65
+     },
+     {
+      "id": "engine",
+      "a0": 0.35,
+      "b0": 3.45,
+      "a1": 1.85,
+      "b1": 4.2,
+      "h": 0.95,
+      "depth": 4.93
+     },
+     {
+      "id": "boards",
+      "a0": 4.55,
+      "b0": 3.45,
+      "a1": 5.95,
+      "b1": 4.2,
+      "h": 0.7,
+      "depth": 9.07
+     }
+    ],
+    "obstructions": [
+     "feed",
+     "saw",
+     "belt",
+     "crank"
+    ]
    }
   },
   "quarry": {
@@ -478,7 +726,111 @@
    "holds": {
     "idle": 0,
     "shortage": 0,
-    "blocked": 0
+    "blocked": 0.305
+   },
+   "external": [
+    {
+     "id": "front_lane",
+     "what": "vehicle movement",
+     "a0": -1.6,
+     "a1": 8.7,
+     "b0": 4.4,
+     "b1": 5.1,
+     "h": 1.2,
+     "outside": {
+      "before": 1.6,
+      "after": 2.5
+     }
+    }
+   ],
+   "local": {
+    "sorting": "compare a+b of a person with occluder.depth: smaller = draw behind it",
+    "connections": {
+     "people": [
+      {
+       "id": "yard",
+       "at": [
+        1.2,
+        4.4
+       ]
+      }
+     ],
+     "vehicles": [
+      {
+       "id": "lane_in",
+       "at": [
+        0,
+        4.75
+       ]
+      },
+      {
+       "id": "lane_out",
+       "at": [
+        6.2,
+        4.75
+       ]
+      }
+     ]
+    },
+    "walkable": [
+     {
+      "a0": 0,
+      "b0": 4.4,
+      "a1": 6.2,
+      "b1": 5.1
+     },
+     {
+      "a0": 0.8,
+      "b0": 1.6,
+      "a1": 2.9,
+      "b1": 4.4
+     },
+     {
+      "a0": 2.9,
+      "b0": 3.65,
+      "a1": 4.4,
+      "b1": 4.4
+     }
+    ],
+    "background": [
+     "plot.ground",
+     "face.upper",
+     "face.lower",
+     "ramp"
+    ],
+    "occluders": [
+     {
+      "id": "derrick_mast",
+      "a0": 3.45,
+      "b0": 2.55,
+      "a1": 3.75,
+      "b1": 2.85,
+      "h": 2.6,
+      "depth": 6.3
+     },
+     {
+      "id": "crusher",
+      "a0": 4.85,
+      "b0": 2.45,
+      "a1": 5.65,
+      "b1": 3.15,
+      "h": 1.1,
+      "depth": 8.05
+     },
+     {
+      "id": "shed",
+      "a0": 0.2,
+      "b0": 3.5,
+      "a1": 1.35,
+      "b1": 4.25,
+      "h": 1.15,
+      "depth": 4.65
+     }
+    ],
+    "obstructions": [
+     "boom",
+     "track"
+    ]
    }
   }
  }

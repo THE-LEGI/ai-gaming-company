@@ -41,7 +41,7 @@ for (const type of SPEC.IDS) { const T = PR.cycleOf(type, 1);
     check('adapter: paused freezes, running advances by the supplied time, a new stage keeps the place in the cycle', b.paused && b.runs && b.kept, b);
     // create and dispose again and again
     const m = await pg.evaluate(async () => { const P = EFEIPreview; const seen = []; P.apply({ s: 1 }); for (let i = 0; i < 12; i++) { P.apply({ r: i % 2 ? 'alpine' : 'arid' }); P.step(1 / 20, 2); seen.push(EFEI.stats().keptPictures); } EFEI.dispose(); const after = EFEI.stats(); return { seen, after, heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null }; });
-    check('adapter: kept pictures do not pile up over 12 rebuilds and dispose frees them', Math.max(...m.seen) <= 4 && m.after.keptBytes === 0 && m.after.keptPictures === 0, m);
+    check('adapter: kept pictures do not pile up over 12 rebuilds and dispose frees them', Math.max(...m.seen) <= 16 && Math.max(...m.seen) === m.seen[0] && m.after.keptBytes === 0 && m.after.keptPictures === 0, m);
     await ctx.close(); }
 
   // ---- cost: a frame with and without the three buildings, on the same machine, same view, frames flushed by reading one pixel

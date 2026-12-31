@@ -4,14 +4,18 @@
   const Kit = root.EFEIKit, { mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ } = Kit;
   // worked earth inside the plot with a soft uneven edge, and the access track towards the road (north, smaller b)
   function ground(G, D, spec, pal, opt) {
-    const c = G.c, { w, d } = spec.footprint, lane = spec.access.lane, sd = D.seed;
+    const c = G.c, { w, d } = spec.footprint, lane = spec.access.lane, sd = D.seed, link = D.link;
     const edge = (m) => { const pts = [], n = 36; for (let i = 0; i < n; i++) { const t = i / n * TAU, ca = Math.cos(t), sa = Math.sin(t), k = 1 / Math.max(Math.abs(ca), Math.abs(sa)), r = 0.9 + 0.1 * hash(sd, i); pts.push([w / 2 + (w / 2 + m) * ca * Math.min(k, 1.22) * r, d / 2 + (d / 2 + m) * sa * Math.min(k, 1.22) * r, 0.004]); } return pts; };
     G.face(edge(0.4), mix(pal.earth, D.grass, 0.55), NZ, 0.85); G.face(edge(0.05), mix(pal.earth, D.grass, 0.18), NZ, 0.95);
     const strip = (a0, b0, a1, b1, rgb) => G.face([[a0, b0, 0.008], [a1, b0, 0.008], [a1, b1, 0.008], [a0, b1, 0.008]], rgb, NZ);
     const paved = D.stage === 3, road = paved ? [128, 126, 122] : mix(pal.earth, [112, 92, 66], 0.35);
-    strip(-0.3, lane.b - lane.halfWidth, w + 0.55, lane.b + lane.halfWidth, road); strip(w - 0.05, -D.toRoad, w + 0.55, lane.b + lane.halfWidth, road);
-    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [w + 0.25, lane.b + o, 0.012], [w + 0.25 + o, -D.toRoad + 0.1, 0.012]], G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } }
+    strip(-0.3, lane.b - lane.halfWidth, w + 0.55, lane.b + lane.halfWidth, road); 
+    // the way to the host's access point: along b beside the plot, then along a
+    const x = w + 0.25, turn = link && Math.abs(link[0] - x) > 0.05;
+    if (link) { strip(x - 0.3, Math.min(link[1], lane.b - lane.halfWidth), x + 0.3, Math.max(link[1], lane.b + lane.halfWidth), road); if (turn) strip(Math.min(link[0], x - 0.3), link[1] - 0.3, Math.max(link[0], x + 0.3), link[1] + 0.3, road); }
+    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [x, lane.b + o, 0.012]].concat(link ? [[x + o, link[1] + (link[1] < lane.b ? 0.1 : -0.1), 0.012]] : []), G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } }
     else { for (let a = 0; a < w; a += 0.6) G.line([[a, lane.b - lane.halfWidth, 0.012], [a, lane.b + lane.halfWidth, 0.012]], 'rgba(40,40,40,.22)', 1); G.line([[-0.3, lane.b - lane.halfWidth, 0.014], [w - 0.05, lane.b - lane.halfWidth, 0.014]], G.col([214, 180, 70], NZ, 0.9), 2.4); }
+    for (const k in spec.solids) { if (k === 'face' || k === 'line' || k === 'gantry') continue; const q = spec.solids[k]; for (const [m, al] of [[0.3, 0.16], [0.17, 0.2], [0.06, 0.26]]) { const x0 = q.a0 - m, x1 = q.a1 + m, y0 = q.b0 - m, y1 = q.b1 + m, r = 0.22; G.face([[x0 + r, y0, 0.01], [x1 - r, y0, 0.01], [x1, y0 + r, 0.01], [x1, y1 - r, 0.01], [x1 - r, y1, 0.01], [x0 + r, y1, 0.01], [x0, y1 - r, 0.01], [x0, y0 + r, 0.01]], mul(pal.earth, 0.74), NZ, al); } }
     G.soft(0.3, () => { for (let i = 0; i < 90; i++) { const a = hash(sd + 1, i) * w, b = hash(sd + 2, i) * d, q = G.px([a, b, 0.012]); c.fillStyle = G.col(hash(sd + 3, i) < 0.5 ? mul(pal.earth, 0.72) : mul(pal.stone, 1.05), NZ, 0.75); c.fillRect(q[0], q[1], G.lw(3), G.lw(1.8)); } });
     snow(G, edge(0.05), 0.8);
     G.soft(0.3, () => { for (let i = 0; i < 70; i++) { const side = i % 4, t = hash(sd + 4, i), a = side === 0 ? -0.15 : side === 1 ? w + 0.75 : t * w, b = side === 2 ? -0.1 : side === 3 ? d + 0.2 : t * d, x = a + (hash(sd + 5, i) - 0.5) * 0.5, y = b + (hash(sd + 6, i) - 0.5) * 0.3; if (Math.abs(y - lane.b) < lane.halfWidth + 0.05) continue; G.line([[x - 0.04, y, 0.07], [x, y, 0.005], [x + 0.03, y - 0.01, 0.09]], G.col(mul(D.grass, 0.82), NZ), 1.6); } });

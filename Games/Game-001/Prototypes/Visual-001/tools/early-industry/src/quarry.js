@@ -48,7 +48,9 @@
     const RZ = 0.95, ramp = [[0, FB, RZ], [0.8, FB, RZ], [0.8, 3.45, 0], [0, 3.45, 0]];
     G.face([[0.8, FB - 0.6, 0], [0.8, 3.45, 0], [0.8, FB, RZ], [0.8, FB - 0.6, RZ]], mul(pal.rock, 0.84), NA); G.face(ramp, mul(pal.earth, 1.02), [0, 0.45, 0.89]);
     for (let i = 1; i < 8; i++) { const b = lerp(FB, 3.45, i / 8), z = lerp(RZ, 0, i / 8); G.line([[0.05, b, z + 0.01], [0.75, b, z + 0.01]], G.col(mul(pal.timber, 0.8), NZ), 2.6); }
-    for (let i = 0; i < 6; i++) G.stone([0.72 + 0.1 * hash(75, i), 1.9 + i * 0.26, 0], 0.13, 0.15, 0.08 + 0.2 * hash(76, i) * (1 - i / 7), mul(pal.rock, 0.98), 340 + i);
+    for (let i = 0; i < 6; i++) G.stone([0.76 + 0.2 * hash(75, i), 1.9 + i * 0.24 + 0.1 * hash(77, i), 0], 0.07 + 0.09 * hash(78, i), 0.1, 0.03 + 0.05 * hash(76, i), mul(pal.rock, 0.9), 340 + i);       // rubble, not stored blocks
+    // talus and half-buried boulders: the rock runs into the floor instead of standing on it
+    for (let i = 0; i < 46; i++) { const a = 0.85 + 5.15 * hash(85, i), big = hash(86, i) > 0.82, r = big ? 0.2 : 0.06 + 0.07 * hash(87, i); G.stone([a, FB - 0.04 + (big ? 0 : 0.2 * hash(88, i)), 0], r, r * 0.8, r * (big ? 0.75 : 0.45), mul(pal.rock, 0.86 + 0.18 * hash(89, i)), 400 + i); }
     if (st >= 2) for (let j = 0; j < 4; j++) { const b0 = FB + j * 0.44; for (let h = 0; h < RZ * (1 - (b0 - FB) / 1.95) - 0.1; h += 0.16) G.box(0.8, b0 + (h * 6 % 2 ? 0.1 : 0), h, 0.9, Math.min(3.3, b0 + 0.42), h + 0.14, mul(mix(pal.stone, [180, 150, 120], 0.35), 0.95 + 0.1 * hash(j, h * 100 | 0))); }
     if (st === 3) { for (let a = 1.1; a < 5.9; a += 0.55) G.line([[a, 0.92, 1.62 - Math.max(0, (a - 5.2) * 0.55)], [a, 0.92, 1.92 - Math.max(0, (a - 5.2) * 0.55)]], G.col([226, 180, 56], NB), 2.2); G.line([[1.1, 0.92, 1.92], [5.2, 0.92, 1.92], [5.9, 0.92, 1.54]], G.col([226, 180, 56], NB), 2.2); }
   }
@@ -65,6 +67,8 @@
   }
   function live(G, D, s) {
     const pal = D.pal, st = D.stage, timber = st === 3 ? [214, 172, 48] : pal.timber, items = [], add = (d, f) => items.push([d, f]);
+    // lower face with the three working places; each keeps its own depth. Repainted only while a face is being worked back
+    D.keep('face', [0.7, 0.3, 0, 6.3, 1.6, 1.3], s.recess.map(r => r.toFixed(3)).join(','), G => {
     // lower face with the three working places; each keeps its own depth
     cliff(G, D, 0.8, 1.55, FB, 0, 0.95, 500, { ledge: 0.55 }); cliff(G, D, 3.71, 6.2, FB, 0, 0.95, 520, { ledge: 0.55 });
     cliff(G, D, 2.21, 2.3, FB, 0, 0.95, 530, { ledge: 0.55 }); cliff(G, D, 2.96, 3.05, FB, 0, 0.95, 540, { ledge: 0.55 });
@@ -74,6 +78,7 @@
       cutFace(G, D, a0, a1, b, 0, BLK[2] + 0.02, 400 + j);
       cliff(G, D, a0, a1, FB - 0.02, BLK[2] + 0.06, 0.95, 410 + j, { ledge: 0.55 });
       if (b < FB - 0.05) G.face([[a0, b, BLK[2] + 0.02], [a1, b, BLK[2] + 0.02], [a1, FB - 0.02, BLK[2] + 0.08], [a0, FB - 0.02, BLK[2] + 0.08]], mul(pal.rock, 0.5), NB); }
+    });
     // the block of this cycle
     const bl = s.block;
     const drawBlock = () => { const p = bl.p, z = p[2], k = 1 - bl.crushed; if (bl.place === 'face') { const b = p[1] + BLK[1] + 0.012;
@@ -86,8 +91,8 @@
     for (const [i, w] of s.workers.entries()) add(w.p[0] + w.p[1] + 0.2, () => G.person(w.p, Object.assign({ work: D.beat }, w), D.looks[i]));
     // narrow track with the tipping trolley, rising to the crusher
     const rail = b => [[2.9, b, 0.04], [3.75, b, 0.04], [4.45, b, 0.6], [4.82, b, 0.6]];
-    add(5.6, () => { for (let a = 2.95; a < 4.8; a += 0.17) { const z = PR.trackZ(a) - 0.09; G.line([[a, TB - 0.19, z], [a, TB + 0.19, z]], G.col(mul(pal.timber, 0.7), NZ), 3.2); } for (const b of [TB - 0.13, TB + 0.13]) G.line(rail(b), G.col([150, 156, 164], NB), 2.6);
-      for (const a of [4.45, 4.75]) G.beam([a, TB + 0.14, 0], [a, TB + 0.14, 0.52], pal.timber, 3.6); });
+    add(5.6, () => D.keep('track', [2.8, 3.1, 0, 4.95, 3.7, 0.8], '', G => { for (let a = 2.95; a < 4.8; a += 0.17) { const z = PR.trackZ(a) - 0.09; G.line([[a, TB - 0.19, z], [a, TB + 0.19, z]], G.col(mul(pal.timber, 0.7), NZ), 3.2); } for (const b of [TB - 0.13, TB + 0.13]) G.line(rail(b), G.col([150, 156, 164], NB), 2.6);
+      for (const a of [4.45, 4.75]) G.beam([a, TB + 0.14, 0], [a, TB + 0.14, 0.52], pal.timber, 3.6); }));
     const t = s.trolley;
     const trolleyDraw = () => { const a = t.a, z = t.z - 0.06, lift = 0.16 * t.tilt; for (const d of [-0.2, 0.2]) G.wheel([a + d, TB + 0.15, z + 0.03], 0.075, -t.dist / 0.075, [96, 100, 108], [44, 44, 48], 4);
       G.box(a - 0.3, TB - 0.17, z + 0.08, a + 0.3, TB + 0.17, z + 0.13, [80, 70, 60]); G.face([[a - 0.34, TB - 0.21, z + 0.15], [a + 0.34, TB - 0.21, z + 0.15], [a + 0.34, TB + 0.21, z + 0.15 + lift], [a - 0.34, TB + 0.21, z + 0.15 + lift]], [122, 90, 62], NZ); G.line([[a - 0.34, TB + 0.21, z + 0.15 + lift], [a + 0.34, TB + 0.21, z + 0.15 + lift]], G.col([70, 72, 78], NB), 3); };
@@ -118,10 +123,10 @@
       if (s.made > 0.01 && s.made < 0.99) for (let i = 0; i < 6; i++) { const q = (run * 0.09 + i / 6) % 1; G.stone([lerp(from[0], to[0], q) - 0.05, lerp(from[1], to[1], q) - 0.04, lerp(from[2], to[2], q) + 0.02], 0.09, 0.08, 0.06, mul(pal.rock, 1.18), 600 + i); } });
     // usable stone in a bin of planks, spoil beside it (darker, finer)
     add(9.2, () => { const c = [4.95, 3.98, 0.0]; G.box(4.45, 3.62, 0, 4.52, 4.34, st === 1 ? 0.2 : 0.36, st >= 2 ? pal.stone : pal.timber);
-      G.heap(c, 0.42, 0.34, 0.08 + 0.4 * s.pile, mul(pal.rock, 1.03), 91, 30);
+      if (s.pile > 0.01) G.heap(c, 0.2 + 0.22 * Math.min(1, s.pile * 3), 0.16 + 0.18 * Math.min(1, s.pile * 3), 0.4 * s.pile + 0.03, mul(pal.rock, 1.03), 91, 30);
       for (let i = 0; i < Math.round(11 * s.pile); i++) G.stone([c[0] - 0.34 + 0.6 * hash(92, i), c[1] - 0.02 + 0.3 * hash(93, i), 0.02 + 0.06 * hash(94, i)], 0.13, 0.11, 0.09, mul(pal.rock, 1.06), 700 + i); });
     add(9.4, () => { G.heap([5.82, 3.72, 0], 0.3, 0.34, 0.3 * s.waste, mul(mix(pal.rock, [96, 74, 54], 0.6), 0.85), 95, 30); });
-    add(5.3, () => shed(G, D));
+    add(5.3, () => D.keep('shed', [0, 3.3, 0, 1.6, 4.45, 1.75], '', H => shed(H, D)));
     // derrick: mast with stays, boom pivoting at its foot, rope and chain to the load
     add(s.tip[0] + s.tip[1] + 0.7, () => { const tip = s.tip, dx = tip[0] - MAST[0], dy = tip[1] - MAST[1], r = Math.hypot(dx, dy), tz = PIVOT + Math.sqrt(Math.max(0.04, BOOM * BOOM - r * r)), top = [MAST[0], MAST[1], 2.6], end = [tip[0], tip[1], tz], steel = st === 3;
       for (const g of [[2.55, 1.0, 1.55], [5.3, 1.0, 1.55]]) G.line([top, g], G.col([58, 54, 50], NB), 1.2);
