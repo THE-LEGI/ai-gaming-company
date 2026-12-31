@@ -1,6 +1,6 @@
 // Shared by the tests. Loads the sources of both modules the way a page does; a fault can be planted in one file.
 const fs = require('fs'), path = require('path'), base = require('../../economy/tests/kit.cjs'), SET = path.join(__dirname, '../src/'), ECO = path.join(__dirname, '../../economy/src/');
-const FILES = [...base.FILES.map(f => [ECO, f]), ...['content', 'land', 'people', 'auto', 'advice', 'settlements', 'text'].map(f => [SET, f])];
+const FILES = [...base.FILES.map(f => [ECO, f]), ...['content', 'parcels', 'land', 'people', 'auto', 'advice', 'settlements', 'text'].map(f => [SET, f])];
 // EF_FAULT: faults.cjs runs the other tests with a planted fault; they stop at the first thing they notice
 const PLANTED = process.env.EF_FAULT ? JSON.parse(process.env.EF_FAULT) : null;
 function runner(title) { const t = base.runner(title); if (!PLANTED) return t; const ok = t.ok; t.ok = function (...a) { if (!ok.apply(t, a)) process.exit(1); return true; }; return t; }

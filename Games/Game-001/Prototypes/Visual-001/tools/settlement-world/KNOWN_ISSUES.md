@@ -11,3 +11,9 @@
 * The page offers four country kinds with three example seeds each, not every seed.
 * The village states offered in the page come from the scripted reference player, not from a real game.
 * The iron plot is the existing works.
+
+## Alpha 10E.3
+
+- See `../world-expansion/AUDIT.md`.
+- Finding the region takes a median of about 0.3 s and at most 1.3 s per country (before: 0.07 / 0.37 s).
+- A pit is offered only where no natural quarry has a site, an irrigated forest only where no natural forestry has one.

@@ -1,6 +1,6 @@
 {
- "noticed": 20,
- "total": 20,
+ "noticed": 26,
+ "total": 26,
  "faults": [
   {
    "name": "buying is free",
@@ -80,6 +80,30 @@
   },
   {
    "name": "an old game is joined whatever stands",
+   "noticed": true
+  },
+  {
+   "name": "the lucky roll is not kept apart from the first world",
+   "noticed": true
+  },
+  {
+   "name": "an unready pit counts",
+   "noticed": true
+  },
+  {
+   "name": "developing is free",
+   "noticed": true
+  },
+  {
+   "name": "a waiting time that is over at once",
+   "noticed": true
+  },
+  {
+   "name": "the delivery of an old save is lost",
+   "noticed": true
+  },
+  {
+   "name": "a legacy plot gets a location",
    "noticed": true
   }
  ]

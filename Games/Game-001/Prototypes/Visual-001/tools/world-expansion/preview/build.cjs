@@ -5,7 +5,7 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), S = require('../../settlement-world/tests/source.cjs'), OUT = path.join(__dirname, 'EF-Expandable-World.html');
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), ART = '931eb67eda82bdf48c74403e2d321cb349f20aaf', EI = 'Games/Game-001/Prototypes/Visual-001/tools/early-industry/';
 const show = f => execFileSync('git', ['show', ART + ':' + EI + f], { cwd: __dirname, maxBuffer: 1 << 26 }).toString();
-const ECO = ['catalog', 'ledger', 'stores', 'production', 'transport', 'projects', 'distribution', 'world', 'insight', 'economy', 'progression', 'save'].map(f => '../../economy/src/' + f + '.js'), SET = ['content', 'land', 'people', 'auto', 'advice', 'settlements', 'text'].map(f => '../../settlements/src/' + f + '.js'),
+const ECO = ['catalog', 'ledger', 'stores', 'production', 'transport', 'projects', 'distribution', 'world', 'insight', 'economy', 'progression', 'save'].map(f => '../../economy/src/' + f + '.js'), SET = ['content', 'parcels', 'land', 'people', 'auto', 'advice', 'settlements', 'text'].map(f => '../../settlements/src/' + f + '.js'),
   OWN = ['ground', 'route', 'footprints', 'plots', 'place', 'capacity', 'text'].map(f => '../../settlement-world/src/' + f + '.js').concat('../../settlement-world/index.js', '../src/expand.js', '../src/supply.js', '../index.js');
 const DRAW = ['scale-spec', 'figure', 'spec', 'process', 'kit', 'common', 'forestry', 'sawmill', 'quarry', 'adapter'];
 const EXAMPLES = { alpine: [6, 8, 19], lowland: [2, 5, 18], arid: [2, 5, 9] };

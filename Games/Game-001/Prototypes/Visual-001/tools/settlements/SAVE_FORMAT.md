@@ -44,3 +44,7 @@ Checked in a real browser (`tests/browser.cjs`): storage full, storage refused a
 
 ## Time
 One clock: `advance` for playing, `absence(now)` for the time away (2 hours, with GameCore its own limit), both of the economy. The village has none. While away hunger does not grow, nobody leaves, building goes on. The same moment is never counted twice.
+
+## Parcels (10E.3)
+
+`ext.settlements.region.parcels` is optional: `[{ id, kind, method, discovered, accessible, owned, access, price, develop, seconds, readyAt, at, works, legacy? }]`. Trade schema 3 no longer stores sites. A schema 2 save moves them into the register when loaded; a village plot bought there without a site stays owned as `legacy` (no location, nothing can be worked on it). Loading changes nothing on disk. `migrate(storage, key, region, approved)` writes the new form only with `approved === true` and first keeps the unchanged original under `<key>.before-10E3`; if the move is not possible the save is refused and nothing is written.

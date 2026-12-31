@@ -1,0 +1,9870 @@
+{
+ "countries": 91,
+ "rules": {
+  "quarry_without_rock": [
+   "Quarry with no rock under its footprint or within 2 tiles of it (a dug pit is exempt)",
+   "claude2"
+  ],
+  "forestry_without_wood": [
+   "Forestry with fewer than 6 tree squares under or within 3 tiles of it (a planted forest is exempt)",
+   "claude2"
+  ],
+  "farm_without_soil": [
+   "Farm plot in a dry country with neither drawn fields nor water within 10 tiles (grass is taken as soil elsewhere)",
+   "claude2 / claude1 (generator)"
+  ],
+  "fishing_without_water": [
+   "Fishing plot with no water within 3 tiles",
+   "claude2"
+  ],
+  "building_on_water_or_outside": [
+   "Building footprint on water or past the edge of the country",
+   "claude2"
+  ],
+  "buildings_overlap": [
+   "Two buildings, or two extraction sites, share ground",
+   "claude2"
+  ],
+  "lane_blocked": [
+   "Vehicle area of one building runs into another building",
+   "claude2 / claude3"
+  ],
+  "road_ends_nowhere": [
+   "The way of a building ends neither on a road or path of the country nor on the way of an earlier building",
+   "claude2 / claude1"
+  ],
+  "no_drawn_track": [
+   "No free 0.6 tile track from the gate of the drawing (the way of the building exists)",
+   "claude3 (gate) / claude2"
+  ],
+  "no_drawing": [
+   "Building type without a drawing, so without a physical entrance",
+   "claude3"
+  ],
+  "plot_unavailable": [
+   "A plot of the village that the country cannot give",
+   "claude2 (documented fallback)"
+  ],
+  "deposit_without_space": [
+   "Kind of deposit present, but no site on it has room and a road",
+   "claude2 / claude1"
+  ]
+ },
+ "checked": {
+  "forestry_without_wood": 119,
+  "building_on_water_or_outside": 1606,
+  "quarry_without_rock": 136,
+  "buildings_overlap": 9586,
+  "deposit_without_space": 152,
+  "plot_unavailable": 829,
+  "fishing_without_water": 61,
+  "farm_without_soil": 144,
+  "no_drawing": 1334,
+  "no_drawn_track": 365,
+  "lane_blocked": 15056,
+  "road_ends_nowhere": 1334
+ },
+ "findings": [
+  {
+   "rule": "no_drawn_track",
+   "country": "original 0",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -0.5,
+    -11.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -1.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.field.6 farm",
+   "at": [
+    26.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -16.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.residential.8 house",
+   "at": [
+    13.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -32.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -35.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    6.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    12.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -17.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -14.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r1.residential.15 house",
+   "at": [
+    16.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "original 0",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -29.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    6.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -3.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -27.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r2.residential.7 house",
+   "at": [
+    -33.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -15.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -12.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    42.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    45.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -24.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 1",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -34.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 2",
+   "thing": "r1.home (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 2",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    -11.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 2",
+   "thing": "r1.residential.5 house",
+   "at": [
+    18.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 2",
+   "thing": "r2.residential.6 house",
+   "at": [
+    40.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 2",
+   "thing": "r1.residential.7 house",
+   "at": [
+    21.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 2",
+   "thing": "r2.residential.8 house",
+   "at": [
+    43.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 3",
+   "thing": "r1.forest.1 forestry (no_free_way)",
+   "at": [
+    -0.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    27.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.residential.6 house",
+   "at": [
+    21.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.field.7 farm",
+   "at": [
+    -22.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -54.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r2.residential.9 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -13.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -9.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    39.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    42.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r1.residential.14 house",
+   "at": [
+    24.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 3",
+   "thing": "r2.residential.15 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 4",
+   "thing": "r1.forest (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    32.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -2.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -29.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -14.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    39.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    53.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -20.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -20.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -5.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 4",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -12.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    -8.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.rail.4 station",
+   "at": [
+    -13.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.residential.5 house",
+   "at": [
+    31.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -26.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r2.residential.7 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -30.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -19.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r1.residential.10 house",
+   "at": [
+    34.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 5",
+   "thing": "r2.residential.11 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 6",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    -21.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r1.residential.5 house",
+   "at": [
+    28.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -25.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r2.residential.7 house",
+   "at": [
+    35.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -18.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -15.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    45.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    42.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r1.residential.12 house",
+   "at": [
+    35.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 6",
+   "thing": "r2.residential.13 house",
+   "at": [
+    51.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 7",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    -6.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r1.residential.4 house",
+   "at": [
+    29.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -28.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -15.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    51.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    45.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -20.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -26.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r1.residential.11 house",
+   "at": [
+    27.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 7",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -13.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r1.residential.6 house",
+   "at": [
+    6.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r1.field.7 farm",
+   "at": [
+    -25.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -36.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    4.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    1.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -28.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -25.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r1.residential.13 house",
+   "at": [
+    5.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 8",
+   "thing": "r2.residential.14 house",
+   "at": [
+    -33.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 9",
+   "thing": "r2.home (no_room_beside)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    2.5,
+    -7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.residential.4 house",
+   "at": [
+    3.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -29.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.rail.6 station",
+   "at": [
+    48.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r2.residential.7 house",
+   "at": [
+    46.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    39.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    42.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r1.residential.10 house",
+   "at": [
+    6.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 9",
+   "thing": "r2.residential.11 house",
+   "at": [
+    49.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 10",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -13.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 10",
+   "thing": "r2.home.4 sawmill (no_free_way)",
+   "at": [
+    48.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    26.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -0.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r1.field.7 farm",
+   "at": [
+    -25.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r2.residential.8 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    48.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    36.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    35.5,
+    -6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    32.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r1.residential.13 house",
+   "at": [
+    2.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 10",
+   "thing": "r2.residential.14 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 1",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    -5.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -11.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.residential.6 house",
+   "at": [
+    8.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.rail.7 station",
+   "at": [
+    50.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r2.residential.8 house",
+   "at": [
+    28.5,
+    -28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r2.field.9 farm",
+   "at": [
+    14.5,
+    -29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -10.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -11.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    33.5,
+    -17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    36.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r1.residential.14 house",
+   "at": [
+    10.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 1",
+   "thing": "r2.residential.15 house",
+   "at": [
+    31.5,
+    -28.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 2",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    8.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -5.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.residential.6 house",
+   "at": [
+    6.5,
+    -24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -9.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r2.residential.8 house",
+   "at": [
+    17.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r2.field.9 farm",
+   "at": [
+    13.5,
+    -40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    2.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    1.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    36.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    29.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r1.residential.14 house",
+   "at": [
+    -1.5,
+    -17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 2",
+   "thing": "r2.residential.15 house",
+   "at": [
+    20.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 3",
+   "thing": "quarry",
+   "at": [
+    10,
+    -21
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 3",
+   "thing": "r1.quarry (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    32.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -6.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.rail.6 station",
+   "at": [
+    -20.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.residential.7 house",
+   "at": [
+    18.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -2.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r2.field.9 farm",
+   "at": [
+    8.5,
+    51.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    28.5,
+    -18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    31.5,
+    -17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -6.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -14.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r1.residential.14 house",
+   "at": [
+    21.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 3",
+   "thing": "r2.residential.15 house",
+   "at": [
+    0.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 4",
+   "thing": "r1.lake (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -2.5,
+    -10.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -17.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -11.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r2.residential.8 house",
+   "at": [
+    32.5,
+    -30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r2.field.9 farm",
+   "at": [
+    45.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -6.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    27.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    30.5,
+    -18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r1.residential.14 house",
+   "at": [
+    -14.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 4",
+   "thing": "r2.residential.15 house",
+   "at": [
+    35.5,
+    -28.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 5",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.field.5 farm",
+   "at": [
+    20.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -6.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.rail.7 station",
+   "at": [
+    27.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r2.field.9 farm",
+   "at": [
+    -10.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    8.5,
+    -22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    12.5,
+    -17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -13.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -21.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r1.residential.14 house",
+   "at": [
+    -9.5,
+    -11.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 5",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -28.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 6",
+   "thing": "quarry",
+   "at": [
+    18,
+    -57
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    28.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -11.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -10.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.residential.8 house",
+   "at": [
+    38.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r2.residential.9 house",
+   "at": [
+    1.5,
+    42.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -20.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    31.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    24.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -2.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -5.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r1.residential.15 house",
+   "at": [
+    41.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 6",
+   "thing": "r2.residential.16 house",
+   "at": [
+    4.5,
+    42.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 7",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    30.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.residential.5 house",
+   "at": [
+    5.5,
+    -21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -11.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -44.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -17.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r2.field.9 farm",
+   "at": [
+    -28.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    34.5,
+    -14.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    26.5,
+    -10.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -17.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -12.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r1.residential.14 house",
+   "at": [
+    8.5,
+    -21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 7",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -11.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -9.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -2.5,
+    -7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.rail.7 station",
+   "at": [
+    30.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.residential.8 house",
+   "at": [
+    7.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -24.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -4.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    20.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    23.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -9.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -17.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r1.residential.15 house",
+   "at": [
+    10.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 8",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -21.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 9",
+   "thing": "quarry",
+   "at": [
+    18,
+    -73
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 9",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    -0.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -5.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.residential.6 house",
+   "at": [
+    5.5,
+    -24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.rail.7 station",
+   "at": [
+    53.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -24.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r2.field.9 farm",
+   "at": [
+    1.5,
+    38.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    25.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    26.5,
+    -11.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -9.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -17.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r1.residential.14 house",
+   "at": [
+    3.5,
+    -21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 9",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -21.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    4.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.field.6 farm",
+   "at": [
+    0.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.residential.7 house",
+   "at": [
+    3.5,
+    -22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -30.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r2.residential.9 house",
+   "at": [
+    1.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -19.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    32.5,
+    -14.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    25.5,
+    -10.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -2.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -10.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r1.residential.15 house",
+   "at": [
+    0.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 10",
+   "thing": "r2.residential.16 house",
+   "at": [
+    4.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 1",
+   "thing": "r1.field",
+   "at": [
+    -13,
+    38.6
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 1",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 1",
+   "thing": "r2.field",
+   "at": [
+    -23.3,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -9.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    37.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.rail.5 station",
+   "at": [
+    66.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -1.5,
+    43.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -23.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -0.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    8.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    6.5,
+    41.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    5.5,
+    45.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -6.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -3.5,
+    46.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 1",
+   "thing": "r1.field.14 farm",
+   "at": [
+    -14,
+    40.5
+   ]
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 2",
+   "thing": "r1.field",
+   "at": [
+    19.5,
+    34
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 2",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 2",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -34.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.field.3 farm",
+   "at": [
+    18.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.residential.4 house",
+   "at": [
+    1.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -4.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.rail.6 station",
+   "at": [
+    -46.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r2.residential.7 house",
+   "at": [
+    35.5,
+    39.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r2.field.8 farm",
+   "at": [
+    48.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -11.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -23.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    31.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    33.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r1.residential.13 house",
+   "at": [
+    4.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 2",
+   "thing": "r2.residential.14 house",
+   "at": [
+    32.5,
+    41.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 3",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 3",
+   "thing": "r1.field",
+   "at": [
+    -13.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 3",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r1.residential.3 house",
+   "at": [
+    26.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -18.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r2.residential.5 house",
+   "at": [
+    50.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r2.field.6 farm",
+   "at": [
+    -42.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -33.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -25.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    43.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    46.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r1.residential.11 house",
+   "at": [
+    24.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 3",
+   "thing": "r2.residential.12 house",
+   "at": [
+    53.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 4",
+   "thing": "r1.field",
+   "at": [
+    0.2,
+    18.3
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 4",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 4",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 4",
+   "thing": "r2.field",
+   "at": [
+    7.2,
+    46.3
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r1.field.3 farm",
+   "at": [
+    1.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r1.residential.4 house",
+   "at": [
+    23.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r1.rail.5 station",
+   "at": [
+    48.5,
+    42.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -25.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r2.field.7 farm",
+   "at": [
+    7.5,
+    46.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    26.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    29.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -35.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -20.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r1.residential.12 house",
+   "at": [
+    26.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 4",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -22.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 5",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 5",
+   "thing": "r1.field",
+   "at": [
+    -32.6,
+    17.2
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 5",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    35.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 5",
+   "thing": "r1.forest.1 forestry (no_free_way)",
+   "at": [
+    -27.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -4.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -36.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r2.residential.6 house",
+   "at": [
+    4.5,
+    43.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -10.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -13.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -24.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -34.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 5",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -4.5,
+    46.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 6",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 6",
+   "thing": "r1.forest (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 6",
+   "thing": "r1.home.1 sawmill (no_free_way)",
+   "at": [
+    31.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r1.field.3 farm",
+   "at": [
+    28.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -6.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r1.rail.5 station",
+   "at": [
+    55.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -29.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -36.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    23.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    26.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -17.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -14.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -1.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 6",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -31.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 7",
+   "thing": "r1.lake (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 7",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 7",
+   "thing": "r2.field",
+   "at": [
+    -32.5,
+    18.8
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 7",
+   "thing": "r1.home.1 sawmill (no_free_way)",
+   "at": [
+    -12.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -3.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r1.residential.4 house",
+   "at": [
+    33.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r1.rail.5 station",
+   "at": [
+    69.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -6.5,
+    40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -36.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -21.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -17.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    0.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -3.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r1.residential.12 house",
+   "at": [
+    24.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 7",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -5.5,
+    44.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 8",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 8",
+   "thing": "r1.field (no_building)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 8",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 8",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -13.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r2.residential.4 house",
+   "at": [
+    -32.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r1.home.5 timber_house",
+   "at": [
+    4.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    1.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r2.home.7 timber_house",
+   "at": [
+    -34.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    -18.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r1.residential.9 house",
+   "at": [
+    -5.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 8",
+   "thing": "r2.residential.10 house",
+   "at": [
+    -34.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 9",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 9",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -5.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -28.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r2.residential.5 house",
+   "at": [
+    -14.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r2.field.6 farm",
+   "at": [
+    54.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    39.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    36.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -28.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -2.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 9",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -7.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 10",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 10",
+   "thing": "r1.field",
+   "at": [
+    -22.6,
+    17.8
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 10",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 10",
+   "thing": "r2.field",
+   "at": [
+    -36.2,
+    5.2
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -15.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -24.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r1.rail.5 station",
+   "at": [
+    -45.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r2.residential.6 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -37.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -11.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -8.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    45.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    41.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -15.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 10",
+   "thing": "r2.residential.13 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 11",
+   "thing": "r1.lake (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r1.residential.5 house",
+   "at": [
+    33.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r1.field.6 farm",
+   "at": [
+    48.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r1.rail.7 station",
+   "at": [
+    60.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r2.residential.8 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -20.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -17.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    40.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    40.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r1.residential.13 house",
+   "at": [
+    30.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 11",
+   "thing": "r2.residential.14 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    25.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.residential.6 house",
+   "at": [
+    13.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.field.7 farm",
+   "at": [
+    48.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.rail.8 station",
+   "at": [
+    66.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -32.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    34.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    37.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -25.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -22.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r1.residential.14 house",
+   "at": [
+    16.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 12",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -29.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 13",
+   "thing": "r1.field (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    -6.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r1.residential.4 house",
+   "at": [
+    25.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r1.rail.5 station",
+   "at": [
+    67.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -35.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -21.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -21.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r1.residential.9 house",
+   "at": [
+    28.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 13",
+   "thing": "r2.residential.10 house",
+   "at": [
+    -32.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 14",
+   "thing": "r1.lake (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -32.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r2.residential.6 house",
+   "at": [
+    51.5,
+    36.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    40.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    42.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r1.residential.9 house",
+   "at": [
+    -4.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 14",
+   "thing": "r2.residential.10 house",
+   "at": [
+    50.5,
+    40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -16.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -9.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.field.7 farm",
+   "at": [
+    47.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.rail.8 station",
+   "at": [
+    58.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r2.residential.9 house",
+   "at": [
+    62.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -21.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -18.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    53.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    44.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r1.residential.14 house",
+   "at": [
+    -3.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 15",
+   "thing": "r2.residential.15 house",
+   "at": [
+    65.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -17.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r1.field.6 farm",
+   "at": [
+    22.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r1.residential.7 house",
+   "at": [
+    32.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r2.field.9 farm",
+   "at": [
+    51.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -1.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    6.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -34.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -23.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r1.residential.14 house",
+   "at": [
+    28.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 16",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -28.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -1.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -19.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r1.field.7 farm",
+   "at": [
+    -34.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r2.residential.8 house",
+   "at": [
+    41.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -25.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -19.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    50.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    53.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r1.residential.13 house",
+   "at": [
+    -17.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 17",
+   "thing": "r2.residential.14 house",
+   "at": [
+    44.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 18",
+   "thing": "r2.forest.2 forestry (no_free_way)",
+   "at": [
+    -0.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    24.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r1.residential.6 house",
+   "at": [
+    4.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r1.field.7 farm",
+   "at": [
+    -30.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -36.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -12.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -9.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -17.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -17.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r1.residential.13 house",
+   "at": [
+    0.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 18",
+   "thing": "r2.residential.14 house",
+   "at": [
+    -33.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 19",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -33.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    -11.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r1.residential.5 house",
+   "at": [
+    -9.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -22.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r2.residential.7 house",
+   "at": [
+    -29.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -16.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -22.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r1.residential.10 house",
+   "at": [
+    -6.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 19",
+   "thing": "r2.residential.11 house",
+   "at": [
+    -32.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    20.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r1.residential.6 house",
+   "at": [
+    0.5,
+    -10.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r1.field.7 farm",
+   "at": [
+    47.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r2.residential.8 house",
+   "at": [
+    50.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -15.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -12.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    39.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    42.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r1.residential.13 house",
+   "at": [
+    -4.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 20",
+   "thing": "r2.residential.14 house",
+   "at": [
+    53.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -5.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -14.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r1.residential.7 house",
+   "at": [
+    5.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r2.field.9 farm",
+   "at": [
+    -27.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -13.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -8.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -16.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -19.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r1.residential.14 house",
+   "at": [
+    12.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 21",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -34.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 22",
+   "thing": "r1.forest.1 forestry (no_free_way)",
+   "at": [
+    -13.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -10.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.field.7 farm",
+   "at": [
+    46.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.rail.8 station",
+   "at": [
+    69.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r2.residential.9 house",
+   "at": [
+    58.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -24.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -27.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    54.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    51.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r1.residential.14 house",
+   "at": [
+    -3.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 22",
+   "thing": "r2.residential.15 house",
+   "at": [
+    61.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 23",
+   "thing": "r1.lake (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 23",
+   "thing": "r1.forest (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -28.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r1.residential.4 house",
+   "at": [
+    47.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r2.residential.5 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    40.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    43.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    57.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    60.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r1.residential.10 house",
+   "at": [
+    51.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 23",
+   "thing": "r2.residential.11 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 24",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    -8.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.field.4 farm",
+   "at": [
+    26.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.residential.5 house",
+   "at": [
+    -15.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.rail.6 station",
+   "at": [
+    -54.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r2.residential.7 house",
+   "at": [
+    44.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -22.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -19.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    41.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    45.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -12.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 24",
+   "thing": "r2.residential.13 house",
+   "at": [
+    34.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 25",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    1.5,
+    -10.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -19.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -1.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r1.field.7 farm",
+   "at": [
+    -16.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -35.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    32.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    35.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -26.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -32.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r1.residential.13 house",
+   "at": [
+    -6.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 25",
+   "thing": "r2.residential.14 house",
+   "at": [
+    -39.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 26",
+   "thing": "r1.lake (too_small)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 26",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -0.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -10.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r1.residential.6 house",
+   "at": [
+    12.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r2.residential.7 house",
+   "at": [
+    45.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r2.field.8 farm",
+   "at": [
+    -33.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -12.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -15.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    42.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    45.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r1.residential.13 house",
+   "at": [
+    5.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 26",
+   "thing": "r2.residential.14 house",
+   "at": [
+    48.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 27",
+   "thing": "r1.lake (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -3.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r1.residential.5 house",
+   "at": [
+    -19.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -35.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    49.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    46.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -25.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -28.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -16.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 27",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -32.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 28",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -21.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -25.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -51.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    39.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    36.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -26.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -23.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -14.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 28",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -48.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "alpine 29",
+   "thing": "r2.home.4 sawmill (no_free_way)",
+   "at": [
+    -32.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -6.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r1.residential.6 house",
+   "at": [
+    25.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r1.field.7 farm",
+   "at": [
+    44.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -29.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -15.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -22.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -27.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -35.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r1.residential.13 house",
+   "at": [
+    14.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 29",
+   "thing": "r2.residential.14 house",
+   "at": [
+    -34.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "alpine 30",
+   "thing": "quarry",
+   "at": [
+    -70,
+    -73
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "alpine 30",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -15.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r1.residential.5 house",
+   "at": [
+    29.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r1.lake.6 fishing_hut",
+   "at": [
+    39.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r2.residential.7 house",
+   "at": [
+    49.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -7.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -4.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    39.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    42.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r1.residential.12 house",
+   "at": [
+    22.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "alpine 30",
+   "thing": "r2.residential.13 house",
+   "at": [
+    52.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    34.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -5.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -6.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.residential.8 house",
+   "at": [
+    -2.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -30.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -8.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -0.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    2.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -12.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -20.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r1.residential.15 house",
+   "at": [
+    2.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 11",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -27.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    10.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -2.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -1.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -31.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -1.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -22.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    23.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    26.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -5.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -13.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r1.residential.15 house",
+   "at": [
+    1.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 12",
+   "thing": "r2.residential.16 house",
+   "at": [
+    1.5,
+    32.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -6.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -6.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.residential.7 house",
+   "at": [
+    5.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.rail.8 station",
+   "at": [
+    57.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -25.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -1.5,
+    37.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    33.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    26.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -10.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -18.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r1.residential.15 house",
+   "at": [
+    8.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 13",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -22.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    7.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -3.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -12.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.rail.8 station",
+   "at": [
+    27.5,
+    46.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -7.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -28.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    23.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    33.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -11.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -19.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -15.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 14",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -4.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 15",
+   "thing": "quarry",
+   "at": [
+    22,
+    -61
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "lowland 15",
+   "thing": "r2.forest.2 forestry (no_free_way)",
+   "at": [
+    -46.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.rail.5 station",
+   "at": [
+    -10.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.residential.6 house",
+   "at": [
+    23.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.lake.7 fishing_hut",
+   "at": [
+    -18.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.field.8 farm",
+   "at": [
+    -3.5,
+    -24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -13.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -30.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    32.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    25.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -16.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -24.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r1.residential.15 house",
+   "at": [
+    11.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 15",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -16.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    32.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -4.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -18.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.residential.8 house",
+   "at": [
+    1.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -25.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -13.5,
+    37.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    11.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    14.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -10.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -18.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -1.5,
+    -18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 16",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -22.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    9.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -2.5,
+    -11.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.rail.7 station",
+   "at": [
+    32.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.residential.8 house",
+   "at": [
+    28.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -18.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -33.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    28.5,
+    -18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    31.5,
+    -17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -14.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -11.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r1.residential.15 house",
+   "at": [
+    24.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 17",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -15.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 18",
+   "thing": "quarry",
+   "at": [
+    22,
+    -73
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    0.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.field.6 farm",
+   "at": [
+    1.5,
+    -14.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -8.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -34.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r2.residential.9 house",
+   "at": [
+    27.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r2.field.10 farm",
+   "at": [
+    12.5,
+    -42.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -4.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    32.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    28.5,
+    -19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -11.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 18",
+   "thing": "r2.residential.16 house",
+   "at": [
+    30.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.field.5 farm",
+   "at": [
+    15.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.residential.6 house",
+   "at": [
+    18.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.lake.7 fishing_hut",
+   "at": [
+    -24.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.rail.8 station",
+   "at": [
+    55.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r2.residential.9 house",
+   "at": [
+    32.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r2.field.10 farm",
+   "at": [
+    12.5,
+    -40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -9.5,
+    -23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    -8.5,
+    -19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    24.5,
+    -22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    27.5,
+    -22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r1.residential.15 house",
+   "at": [
+    21.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 19",
+   "thing": "r2.residential.16 house",
+   "at": [
+    29.5,
+    -29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    7.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.field.6 farm",
+   "at": [
+    1.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.residential.7 house",
+   "at": [
+    16.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -36.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -8.5,
+    40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -19.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    33.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    24.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -4.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    0.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r1.residential.15 house",
+   "at": [
+    19.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 20",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -5.5,
+    41.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -7.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -2.5,
+    -11.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -4.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.residential.8 house",
+   "at": [
+    18.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -10.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -29.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    33.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    26.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -13.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -21.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r1.residential.15 house",
+   "at": [
+    8.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 21",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -7.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 22",
+   "thing": "quarry",
+   "at": [
+    -46,
+    -73
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 22",
+   "thing": "r1.quarry (no_building)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    3.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.residential.5 house",
+   "at": [
+    20.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.field.6 farm",
+   "at": [
+    36.5,
+    -10.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.rail.7 station",
+   "at": [
+    -37.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -6.5,
+    40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r2.field.9 farm",
+   "at": [
+    1.5,
+    54.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -5.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -2.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -20.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -17.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r1.residential.14 house",
+   "at": [
+    23.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 22",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -3.5,
+    40.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -1.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.field.6 farm",
+   "at": [
+    15.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -9.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.rail.8 station",
+   "at": [
+    51.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -12.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -29.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    4.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    7.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -12.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -21.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -6.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 23",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -15.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    31.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.field.6 farm",
+   "at": [
+    7.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.residential.7 house",
+   "at": [
+    21.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.rail.8 station",
+   "at": [
+    52.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -3.5,
+    32.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -5.5,
+    48.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    -1.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -6.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -14.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r1.residential.15 house",
+   "at": [
+    24.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 24",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -0.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    6.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -4.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -11.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -22.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r2.residential.9 house",
+   "at": [
+    27.5,
+    -35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r2.field.10 farm",
+   "at": [
+    11.5,
+    -44.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -0.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    0.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    33.5,
+    -21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    25.5,
+    -17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -16.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 25",
+   "thing": "r2.residential.16 house",
+   "at": [
+    30.5,
+    -33.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 26",
+   "thing": "quarry",
+   "at": [
+    18,
+    -57
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "lowland 26",
+   "thing": "r1.quarry (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.lake.4 fishing_hut",
+   "at": [
+    1.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.field.5 farm",
+   "at": [
+    17.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.rail.6 station",
+   "at": [
+    -9.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r2.residential.8 house",
+   "at": [
+    -21.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r2.field.9 farm",
+   "at": [
+    0.5,
+    41.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    33.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    25.5,
+    -11.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    -5.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -13.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r1.residential.14 house",
+   "at": [
+    -2.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 26",
+   "thing": "r2.residential.15 house",
+   "at": [
+    -18.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "deposit_without_space",
+   "country": "lowland 27",
+   "thing": "quarry",
+   "at": [
+    18,
+    -73
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -5.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.field.6 farm",
+   "at": [
+    28.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.rail.7 station",
+   "at": [
+    19.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.residential.8 house",
+   "at": [
+    -16.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r2.residential.9 house",
+   "at": [
+    29.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r2.field.10 farm",
+   "at": [
+    53.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    0.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    -7.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    26.5,
+    -18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    31.5,
+    -18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -13.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 27",
+   "thing": "r2.residential.16 house",
+   "at": [
+    32.5,
+    -29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    27.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -0.5,
+    -13.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.residential.7 house",
+   "at": [
+    -9.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.rail.8 station",
+   "at": [
+    -41.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r2.residential.9 house",
+   "at": [
+    32.5,
+    -31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r2.field.10 farm",
+   "at": [
+    38.5,
+    -15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -12.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    -15.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    26.5,
+    -22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    23.5,
+    -21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -6.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 28",
+   "thing": "r2.residential.16 house",
+   "at": [
+    29.5,
+    -29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    -0.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.field.6 farm",
+   "at": [
+    21.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.rail.7 station",
+   "at": [
+    18.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.residential.8 house",
+   "at": [
+    -3.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r2.residential.9 house",
+   "at": [
+    25.5,
+    -33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r2.field.10 farm",
+   "at": [
+    41.5,
+    -14.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    -10.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    -18.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    33.5,
+    -16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    25.5,
+    -12.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r1.residential.15 house",
+   "at": [
+    -6.5,
+    -14.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 29",
+   "thing": "r2.residential.16 house",
+   "at": [
+    28.5,
+    -33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.lake.5 fishing_hut",
+   "at": [
+    1.5,
+    26.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.field.6 farm",
+   "at": [
+    -7.5,
+    -7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.rail.7 station",
+   "at": [
+    30.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.residential.8 house",
+   "at": [
+    4.5,
+    -19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r2.residential.9 house",
+   "at": [
+    -29.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r2.field.10 farm",
+   "at": [
+    -6.5,
+    31.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.home.11 timber_house",
+   "at": [
+    25.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.home.12 timber_house",
+   "at": [
+    30.5,
+    -20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r2.home.13 timber_house",
+   "at": [
+    -11.5,
+    21.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r2.home.14 timber_house",
+   "at": [
+    -19.5,
+    25.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r1.residential.15 house",
+   "at": [
+    7.5,
+    -19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "lowland 30",
+   "thing": "r2.residential.16 house",
+   "at": [
+    -26.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 11",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 11",
+   "thing": "r1.field",
+   "at": [
+    -24.9,
+    17.7
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 11",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 11",
+   "thing": "r2.home.2 sawmill (no_free_way)",
+   "at": [
+    49.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r1.residential.3 house",
+   "at": [
+    25.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -29.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r2.residential.5 house",
+   "at": [
+    40.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r2.field.6 farm",
+   "at": [
+    -45.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    37.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    40.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    45.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    47.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r1.residential.11 house",
+   "at": [
+    23.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 11",
+   "thing": "r2.residential.12 house",
+   "at": [
+    30.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 12",
+   "thing": "r1.field (no_building)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 12",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    29.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -5.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r2.residential.5 house",
+   "at": [
+    -34.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    37.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    40.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    -28.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -33.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r1.residential.10 house",
+   "at": [
+    -1.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 12",
+   "thing": "r2.residential.11 house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 13",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 13",
+   "thing": "r1.field",
+   "at": [
+    48.8,
+    5.2
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 13",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r1.residential.3 house",
+   "at": [
+    36.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r1.field.4 farm",
+   "at": [
+    49.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r2.residential.5 house",
+   "at": [
+    -31.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    5.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    8.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    -18.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -17.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r1.residential.10 house",
+   "at": [
+    38.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 13",
+   "thing": "r2.residential.11 house",
+   "at": [
+    -28.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 14",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 14",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r1.residential.2 house",
+   "at": [
+    -1.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -29.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r1.rail.4 station",
+   "at": [
+    -39.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r2.residential.5 house",
+   "at": [
+    41.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    41.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    46.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r1.residential.8 house",
+   "at": [
+    -3.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 14",
+   "thing": "r2.residential.9 house",
+   "at": [
+    46.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 15",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 15",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 15",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    7.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 15",
+   "thing": "r2.home.2 sawmill (no_free_way)",
+   "at": [
+    -33.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -4.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r1.residential.4 house",
+   "at": [
+    15.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r2.residential.5 house",
+   "at": [
+    -27.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    30.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    46.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    -28.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -25.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r1.residential.10 house",
+   "at": [
+    18.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 15",
+   "thing": "r2.residential.11 house",
+   "at": [
+    -24.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 16",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 16",
+   "thing": "r1.field",
+   "at": [
+    47.3,
+    16.8
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 16",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 16",
+   "thing": "r1.home.1 sawmill (no_free_way)",
+   "at": [
+    -1.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -4.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r1.field.4 farm",
+   "at": [
+    55.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r1.rail.5 station",
+   "at": [
+    65.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -32.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -40.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    7.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    6.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -18.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -15.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -1.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 16",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -29.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 17",
+   "thing": "r1.lake (too_small)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 17",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -4.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r1.field.4 farm",
+   "at": [
+    43.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r2.residential.5 house",
+   "at": [
+    54.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    -22.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -18.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    54.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    51.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r1.residential.10 house",
+   "at": [
+    -1.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 17",
+   "thing": "r2.residential.11 house",
+   "at": [
+    57.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 18",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 18",
+   "thing": "r2.field",
+   "at": [
+    -11.6,
+    35
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    15.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r1.residential.4 house",
+   "at": [
+    11.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r1.field.5 farm",
+   "at": [
+    40.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -9.5,
+    37.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    25.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    24.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -17.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -14.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r1.residential.12 house",
+   "at": [
+    7.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 18",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -28.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 19",
+   "thing": "r1.lake (too_small)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 19",
+   "thing": "r1.field",
+   "at": [
+    45.4,
+    17.6
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 19",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 19",
+   "thing": "r2.field",
+   "at": [
+    39.2,
+    54.7
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -6.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r1.field.4 farm",
+   "at": [
+    40.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r2.residential.5 house",
+   "at": [
+    23.5,
+    36.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r2.field.6 farm",
+   "at": [
+    42.5,
+    53.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -11.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -12.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    31.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    34.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -3.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 19",
+   "thing": "r2.residential.12 house",
+   "at": [
+    26.5,
+    37.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 20",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 20",
+   "thing": "r2.field",
+   "at": [
+    48.1,
+    17.6
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 20",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    -24.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    28.5,
+    6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -1.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r1.field.5 farm",
+   "at": [
+    44.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -16.5,
+    23.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r2.field.7 farm",
+   "at": [
+    48.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -20.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -17.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -27.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -37.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -1.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 20",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -13.5,
+    24.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 21",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 21",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 21",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    4.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -16.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -7.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r1.rail.5 station",
+   "at": [
+    -44.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -29.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r2.field.7 farm",
+   "at": [
+    -40.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    40.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    48.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -31.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -17.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -1.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 21",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -32.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 22",
+   "thing": "r1.lake (no_building)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 22",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 22",
+   "thing": "r2.field",
+   "at": [
+    61.3,
+    30.8
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -8.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r1.residential.4 house",
+   "at": [
+    -8.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r2.residential.5 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r2.field.6 farm",
+   "at": [
+    61.5,
+    33.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -17.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -20.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    44.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    41.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r1.residential.11 house",
+   "at": [
+    -5.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 22",
+   "thing": "r2.residential.12 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 23",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 23",
+   "thing": "r1.field",
+   "at": [
+    -14.3,
+    18.1
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 23",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 23",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    40.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 23",
+   "thing": "r1.home.1 sawmill (no_free_way)",
+   "at": [
+    42.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -15.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -13.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r2.residential.5 house",
+   "at": [
+    -35.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r1.home.6 timber_house",
+   "at": [
+    35.5,
+    -6.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    30.5,
+    -5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r2.home.8 timber_house",
+   "at": [
+    -26.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -29.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r1.residential.10 house",
+   "at": [
+    -19.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 23",
+   "thing": "r2.residential.11 house",
+   "at": [
+    -32.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 24",
+   "thing": "r1.lake (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 24",
+   "thing": "r2.field",
+   "at": [
+    4.7,
+    -53.1
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 24",
+   "thing": "r1.forest.1 forestry (no_free_way)",
+   "at": [
+    -25.5,
+    -9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r1.field.4 farm",
+   "at": [
+    28.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r1.rail.5 station",
+   "at": [
+    63.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r1.residential.6 house",
+   "at": [
+    -26.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r2.residential.7 house",
+   "at": [
+    44.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r2.field.8 farm",
+   "at": [
+    5.5,
+    -51.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -12.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r1.home.10 timber_house",
+   "at": [
+    -15.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    46.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r2.home.12 timber_house",
+   "at": [
+    41.5,
+    1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r1.residential.13 house",
+   "at": [
+    -23.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 24",
+   "thing": "r2.residential.14 house",
+   "at": [
+    47.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 25",
+   "thing": "r1.lake (no_building)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 25",
+   "thing": "r1.field",
+   "at": [
+    43.6,
+    7.2
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 25",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 25",
+   "thing": "r2.field",
+   "at": [
+    46.5,
+    19.6
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 25",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    17.5,
+    20.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -15.5,
+    -3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r1.field.4 farm",
+   "at": [
+    44.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r1.rail.5 station",
+   "at": [
+    67.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -29.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r2.field.7 farm",
+   "at": [
+    46.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    8.5,
+    32.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    11.5,
+    32.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -20.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -17.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -8.5,
+    -0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 25",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -26.5,
+    4.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 26",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 26",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 26",
+   "thing": "r2.field",
+   "at": [
+    -30.4,
+    7.2
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r1.field.3 farm",
+   "at": [
+    -7.5,
+    9.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r1.residential.4 house",
+   "at": [
+    32.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r2.residential.5 house",
+   "at": [
+    -32.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r2.field.6 farm",
+   "at": [
+    -29.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -8.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -5.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -7.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    0.5,
+    32.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r1.residential.11 house",
+   "at": [
+    34.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 26",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -29.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 27",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 27",
+   "thing": "r1.field",
+   "at": [
+    -10.8,
+    17.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 27",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 27",
+   "thing": "r1.quarry.0 quarry (no_free_way)",
+   "at": [
+    12.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 27",
+   "thing": "r2.home.2 sawmill (no_free_way)",
+   "at": [
+    -6.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -16.5,
+    -4.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r1.field.4 farm",
+   "at": [
+    -11.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r1.rail.5 station",
+   "at": [
+    -39.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r2.residential.6 house",
+   "at": [
+    3.5,
+    36.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r2.field.7 farm",
+   "at": [
+    51.5,
+    2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -9.5,
+    5.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -6.5,
+    8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -3.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -6.5,
+    28.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r1.residential.12 house",
+   "at": [
+    -13.5,
+    -2.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 27",
+   "thing": "r2.residential.13 house",
+   "at": [
+    6.5,
+    37.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 28",
+   "thing": "r1.lake (no_water)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 28",
+   "thing": "r1.field",
+   "at": [
+    47.7,
+    6.7
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 28",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 28",
+   "thing": "r2.field",
+   "at": [
+    55.8,
+    37.1
+   ]
+  },
+  {
+   "rule": "no_drawn_track",
+   "country": "arid 28",
+   "thing": "r2.home.2 sawmill (no_free_way)",
+   "at": [
+    21.5,
+    44.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r1.residential.3 house",
+   "at": [
+    10.5,
+    29.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r1.field.4 farm",
+   "at": [
+    48.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r1.rail.5 station",
+   "at": [
+    -45.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r2.residential.6 house",
+   "at": [
+    29.5,
+    46.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r2.field.7 farm",
+   "at": [
+    55.5,
+    37.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -8.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    -11.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    24.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    22.5,
+    38.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r1.residential.12 house",
+   "at": [
+    13.5,
+    30.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 28",
+   "thing": "r2.residential.13 house",
+   "at": [
+    19.5,
+    49.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 29",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 29",
+   "thing": "r2.field",
+   "at": [
+    44.5,
+    3
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r1.lake.3 fishing_hut",
+   "at": [
+    -8.5,
+    3.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r1.residential.4 house",
+   "at": [
+    28.5,
+    -1.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r1.field.5 farm",
+   "at": [
+    -30.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r2.residential.6 house",
+   "at": [
+    -16.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r2.field.7 farm",
+   "at": [
+    46.5,
+    7.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    5.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r1.home.9 timber_house",
+   "at": [
+    8.5,
+    17.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -21.5,
+    18.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r2.home.11 timber_house",
+   "at": [
+    -14.5,
+    22.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r1.residential.12 house",
+   "at": [
+    25.5,
+    0.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 29",
+   "thing": "r2.residential.13 house",
+   "at": [
+    -13.5,
+    27.5
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 30",
+   "thing": "r1.lake (no_ground)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 30",
+   "thing": "r1.field",
+   "at": [
+    45.5,
+    17.9
+   ]
+  },
+  {
+   "rule": "plot_unavailable",
+   "country": "arid 30",
+   "thing": "r1.forest (no_trees)",
+   "at": null
+  },
+  {
+   "rule": "farm_without_soil",
+   "country": "arid 30",
+   "thing": "r2.field",
+   "at": [
+    -30.6,
+    17.4
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r1.residential.3 house",
+   "at": [
+    -5.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r1.field.4 farm",
+   "at": [
+    41.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r2.residential.5 house",
+   "at": [
+    0.5,
+    34.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r2.field.6 farm",
+   "at": [
+    -32.5,
+    19.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r1.home.7 timber_house",
+   "at": [
+    -12.5,
+    15.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r1.home.8 timber_house",
+   "at": [
+    -9.5,
+    16.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r2.home.9 timber_house",
+   "at": [
+    -19.5,
+    32.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r2.home.10 timber_house",
+   "at": [
+    -19.5,
+    35.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r1.residential.11 house",
+   "at": [
+    2.5,
+    -8.5
+   ]
+  },
+  {
+   "rule": "no_drawing",
+   "country": "arid 30",
+   "thing": "r2.residential.12 house",
+   "at": [
+    -3.5,
+    35.5
+   ]
+  }
+ ]
+}

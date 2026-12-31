@@ -38,6 +38,15 @@ const t = kit.runner('trade page'), page0 = 'file://' + path.join(__dirname, '..
   else t.ok('the first country has a stone site to open', false);
   await p.evaluate(() => document.getElementById('map').scrollIntoView()); await shot(p, 'area-360.png', 'b');
   for (const c of await p.$$eval('#country option', o => o.map(x => x.value))) { await p.selectOption('#country', c); await q(() => EF_TRADE_PAGE.step(1200)); t.ok('country ' + c + ' runs and its books are right', await q(() => EF_TRADE_PAGE.game().audit().length === 0 && EF_TRADE_PAGE.game().state().t >= 1200) === true); }
+  // a forest that has to be made: see, way, land, water and plant, 72 hours, forestry
+  await p.selectOption('#country', 'arid-2'); await click('new'); await click('speed', 0);
+  const wet = await q(() => EF_TRADE_PAGE.game().trade().region.sites.find(s => s.method === 'irrigated_forest'));
+  if (wet) { await q(() => { for (let i = 0; i < 400 && EF_TRADE_PAGE.game().view().money < 260; i++) EF_TRADE_PAGE.step(60); }); if (!wet.discovered) await click('see', wet.id); await click('way', wet.id); await click('land', wet.id); await click('develop', wet.id);
+    const waiting = await p.textContent('#main'); await q(() => EF_TRADE_PAGE.step(72 * 3600 + 5)); const ready = await p.evaluate(id => EF_TRADE_PAGE.game().trade().region.sites.find(s => s.id === id).ready, wet.id);
+    t.ok('by taps a forest is planted and is ready after 72 hours', /bereit in 72 Std\./.test(waiting) && ready === true && await p.$('button[data-act="build"][data-v="forestry"]') !== null, waiting.slice(0, 80)); }
+  else t.ok('arid 2 has ground for an irrigated forest', false);
+  await p.selectOption('#country', 'arid-3'); await click('new');
+  t.ok('a country without a wood route says so', /Holz: In diesem Land gibt es noch keinen eigenen Weg/.test(await p.textContent('#main')));
   await ctx.close();
   for (const [w, h, letter] of [[320, 568, 'c'], [412, 915, 'd']]) { const s = await open(w, h); t.ok('no sideways scrolling at ' + w, await s.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) === true); await s.p.evaluate(l => { const d = document.createElement('div'); d.textContent = l; d.style.cssText = 'position:fixed;left:4px;bottom:2px;font-size:12px;z-index:9'; document.body.appendChild(d); }, letter); await s.p.screenshot({ path: shots + '/trade-' + w + '.png' }); await s.ctx.close(); }
   t.ok('no page errors and no request to the net', errors.length === 0, errors.slice(0, 4).join(' | '));

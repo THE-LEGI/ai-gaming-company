@@ -1,0 +1,70 @@
+{
+ "title": "resources",
+ "passed": 13,
+ "total": 13,
+ "checks": [
+  {
+   "name": "the same country gives the same deposits, with ids that are unique",
+   "ok": true,
+   "detail": "[[true,true],[true,true],[true,true]] / [[true,true],[true,true],[true,true]]"
+  },
+  {
+   "name": "no building, no plot, no catalogue is asked: the ground alone",
+   "ok": true,
+   "detail": "1 / 1"
+  },
+  {
+   "name": "woodland only where trees stand, rock only where the ground is stony",
+   "ok": true
+  },
+  {
+   "name": "dry country without standing water has nothing to irrigate from",
+   "ok": true,
+   "detail": "0 / 0"
+  },
+  {
+   "name": "stone below ground is in every country, unseen, and has to be dug",
+   "ok": true,
+   "detail": "[[true,true],[true,true],[true,true]] / [[true,true],[true,true],[true,true]]"
+  },
+  {
+   "name": "below-ground stone lies on dry flat ground",
+   "ok": true
+  },
+  {
+   "name": "preparing is never free, and irrigating takes the 72 hours of a forest",
+   "ok": true,
+   "detail": "[true,true,72] / [true,true,72]"
+  },
+  {
+   "name": "planted today: young for 72 hours, then timber",
+   "ok": true,
+   "detail": "[{\"mature\":0,\"young\":100,\"cut\":0,\"density\":1},100] / [{\"mature\":0,\"young\":100,\"cut\":0,\"density\":1},100]"
+  },
+  {
+   "name": "poorer ground takes longer",
+   "ok": true,
+   "detail": "[0,10] / [0,10]"
+  },
+  {
+   "name": "a managed stand is planted again as it is cut",
+   "ok": true,
+   "detail": "[30,{\"mature\":20,\"young\":30,\"cut\":0,\"density\":1},50] / [30,{\"mature\":20,\"young\":30,\"cut\":0,\"density\":1},50]"
+  },
+  {
+   "name": "an unmanaged patch lies bare first and then seeds itself",
+   "ok": true,
+   "detail": "[50,50,0,50] / [50,50,0,50]"
+  },
+  {
+   "name": "a protected stand is never cut, and nobody cuts more than is mature",
+   "ok": true,
+   "detail": "[0,4] / [0,4]"
+  },
+  {
+   "name": "looking often or once gives the same, and a saved stand is the same stand",
+   "ok": true,
+   "detail": "[{\"mature\":80,\"young\":0,\"cut\":0,\"density\":1},2] / [{\"mature\":80,\"young\":0,\"cut\":0,\"density\":1},2]"
+  }
+ ]
+}

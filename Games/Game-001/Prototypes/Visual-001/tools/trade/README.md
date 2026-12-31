@@ -22,6 +22,14 @@ All 61 reach the first steel (simulated village, 19.9 to 25.3 min). Afterwards 3
 the other material anywhere** and buy for good. Fallbacks: `alpine 4` starts with stone instead of wood, `arid 8` has neither farm nor fish,
 `arid 14` has no further site in view. Numbers: `tests/countries-report.json`.
 
+## Land register and resources (10E.3)
+
+- One register of land: `settlements/src/parcels.js`. The sites of a region are parcels there (`E.region.parcels`); trade and village plots use the same ones. A forestry, quarry, farm or fishing hut needs its own owned, ready parcel; one of each type per parcel. A village plot of such a kind is bought as a parcel. Games without a region behave as before.
+- Deposits come from the ground alone (`settlement-world/src/resources.js`), before any building; where a works can stand with a road is found by `sites.js`.
+- Two prepared sites: a pit (stone below ground, 150 money, 30 minutes) and an irrigated forest (only with standing water nearby, 120 money, 72 hours). `region_develop` starts them; time away counts.
+- World start: every world begins in spring. `first: true` demands the wood and farm start and gives nothing by chance. `first: false`: 7 % a sawmill already, 2 % a quarry (only on a real stone parcel), rolled once from the world's name. No `first` given: nothing by chance, recorded as unknown. `Tr.profile(storage, key)` keeps "has made a world" beside the saves.
+- `settlement-world/src/forest.js`: forest model (72 hours to timber, natural seeding, replanting, protected). Not yet connected to the economy or the picture.
+
 ## What counts
 - A works that lives off the land (`forestry, quarry, farm, grain_field, fishing_hut`) needs a free **owned** site of its kind (`no_site`).
 - The automatic mode buys what a building site lacks and no **running** works of yours makes. A stopped, unstaffed or demolished works does not count.
@@ -64,6 +72,9 @@ reasons for waiting, a map of the region, way/land/works buttons, save and time 
 "Erkunden" button is a test stand-in; neither is game design.
 
 ## Limits
+
+- 22 of 91 countries (all dry, no standing water) have no playable own route to wood yet. Import stays possible; it is not a solution of the owner's rule. Ideas, none built: world expansion, outside settlements, deep wells.
+- Pits, irrigated forests and parcels are not drawn.
 - Only logs, wood and stone are traded. Food is not. No international trade or price changes.
 - Sites are whole plots; the price of way and land is a first guess. The economy's own plots (`claim`) are still separate from the sites of the region.
 - The map is a plain grid, no fog graphics. Automatic buying does not step in when an own works runs but is too slow (buy by hand).

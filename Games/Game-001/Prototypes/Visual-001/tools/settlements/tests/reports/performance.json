@@ -10,10 +10,10 @@
     "secondMs": 0.06,
     "secondWithoutSettlementMs": 0.01,
     "people": 384,
-    "second400PeopleMs": 0.34,
-    "viewMs": 2.53,
-    "absence2hMs": 221.58,
-    "saveAndCheckMs": 2.16,
+    "second400PeopleMs": 0.38,
+    "viewMs": 2.39,
+    "absence2hMs": 219.33,
+    "saveAndCheckMs": 2.28,
     "saveBytes": 13586
    }
   },
@@ -30,10 +30,10 @@
   "secondMs": 0.06,
   "secondWithoutSettlementMs": 0.01,
   "people": 384,
-  "second400PeopleMs": 0.34,
-  "viewMs": 2.53,
-  "absence2hMs": 221.58,
-  "saveAndCheckMs": 2.16,
+  "second400PeopleMs": 0.38,
+  "viewMs": 2.39,
+  "absence2hMs": 219.33,
+  "saveAndCheckMs": 2.28,
   "saveBytes": 13586
  }
 }

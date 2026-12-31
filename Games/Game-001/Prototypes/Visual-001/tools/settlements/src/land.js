@@ -2,7 +2,7 @@
 // A plot is named by region and key ("r1.lake"). Position and shape on the schematic map are only for the preview; nothing here uses them.
 (function (root) {
   'use strict';
-  const req = (n, f) => root[n] || require(f), Co = req('EFSetContent', './content.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js');
+  const req = (n, f) => root[n] || require(f), Co = req('EFSetContent', './content.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js'), Pa = req('EFSetParcels', './parcels.js');
   // core (optional, everywhere below): the adapter of a connected GameCore, which then owns steel
   // needs: { all: [] } / { any: [] } / { pay: money } / { people: n } / { built: blueprint } / { done: task } / { milestone: name }
   // links: neighbours. by: what must be built before one can get across. Being a neighbour of owned land over an open link is always needed.
@@ -42,7 +42,13 @@
   //   heavy: carts with heavy goods can get there   works: the industrial works of this plot: none, planned, building, built
   function levels(S, C, E, k, w) { const mine = owned(E, k), h = HEAVY[k] || null, p = h && Object.values(S.projects).filter(p => p.type === h.works && !Pj.ENDED.includes(p.status))[0], all = Object.keys(C.BLUEPRINTS).filter(t => fits(t, k));
     return { known: mine || w.near, foot: mine || w.ok, owned: mine, build: { ok: mine, now: mine ? all.filter(t => Pj.unlocked(S, C, t)) : [] }, heavy: { needed: !!h, ok: !h || Pj.finished(S, h.by), by: h ? h.by : null, goods: h ? h.goods : null }, works: h ? { type: h.works, name: C.BLUEPRINTS[h.works].name, state: Pj.finished(S, h.works) ? 'built' : !p ? 'none' : p.status === 'blueprint' ? 'planned' : 'building' } : null }; }
-  function facts(S, C, E, k, money, people, core) { const p = PLOTS[k], t = test(S, C, E, p.needs, money, people, core), w = way(S, E, k), mine = owned(E, k); return { id: E.region.id + '.' + k, key: k, name: p.name, owned: mine, since: mine ? E.region.owned[k] : null, area: p.area, used: used(S, E, k), resources: p.resources, natural: p.natural, use: p.use, protected: E.region.protected.includes(k), access: w, levels: levels(S, C, E, k, w), needs: t, price: t.ok ? t.cost : null, free: !mine && w.ok && t.ok, buildings: Object.keys(E.place).filter(id => E.place[id] === k && S.projects[id] && !Pj.ENDED.includes(S.projects[id].status)) }; }
-  const api = { PLOTS, LINKS, TASKS, MILESTONES, HEAVY, POLICIES, steelMade, levels, homes, owned, across, way, test, used, room, fits, choose, facts };
+  // with a region, a village plot of a kind that lives in the country is bought as one of its parcels: what it costs is that parcel's way and land,
+  // and what else the plot asks for stays. undefined: this plot has no parcels (no region, the home plot, the ironworks hill, the rail valley).
+  function offer(E, k) { const kind = Pa.kindOf(k); if (!Pa.has(E) || !kind || kind === 'home') return undefined; const cost = q => (q.accessible ? 0 : q.access) + q.price, q = Pa.list(E).filter(q => q.kind === kind && !q.owned && q.discovered).sort((a, b) => !!a.develop - !!b.develop || cost(a) - cost(b) || (a.id < b.id ? -1 : 1))[0]; return { parcel: q || null, cost: q ? cost(q) : 0, there: Pa.list(E).some(q => q.kind === kind) }; }
+  const unpaid = q => q.all ? { all: q.all.filter(p => !p.pay).map(unpaid) } : q;
+  function needs(S, C, E, k, money, people, core) { const o = offer(E, k); if (!o) return test(S, C, E, PLOTS[k].needs, money, people, core);
+    const t = test(S, C, E, unpaid(PLOTS[k].needs), money, people, core); return { type: 'all', ok: t.ok && !!o.parcel, cost: o.parcel ? o.cost : 0, parts: (t.parts || [t]).concat({ type: 'parcel', ok: !!o.parcel, have: o.parcel ? 1 : 0, need: 1, cost: 0 }) }; }
+  function facts(S, C, E, k, money, people, core) { const p = PLOTS[k], t = needs(S, C, E, k, money, people, core), w = offer(E, k) ? { ok: true, from: 'home', missing: [], near: true, around: [] } : way(S, E, k), mine = owned(E, k); return { id: E.region.id + '.' + k, key: k, name: p.name, owned: mine, since: mine ? E.region.owned[k] : null, area: p.area, used: used(S, E, k), resources: p.resources, natural: p.natural, use: p.use, protected: E.region.protected.includes(k), access: w, levels: levels(S, C, E, k, w), needs: t, price: t.ok ? t.cost : null, free: !mine && w.ok && t.ok, buildings: Object.keys(E.place).filter(id => E.place[id] === k && S.projects[id] && !Pj.ENDED.includes(S.projects[id].status)) }; }
+  const api = { offer, PLOTS, LINKS, TASKS, MILESTONES, HEAVY, POLICIES, steelMade, levels, homes, owned, across, way, test, used, room, fits, choose, facts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSetLand = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -20,7 +20,13 @@ const T = 'src/trade.js', FAULTS = [
   ['own production does not end the import', T, "if (!local(S, 'stone')) {", "if (true) {", 'region'],
   ['land without a way', T, "if (!s.accessible) return no('not_accessible');", "", 'region'],
   ['the way is free', T, "if (!X.pay(s.access)) return", "if (!X.pay(0)) return", 'region'],
-  ['an old game is joined whatever stands', T, "if (n > free.length) return no('ambiguous'", "if (false) return no('ambiguous'", 'region']
+  ['an old game is joined whatever stands', T, "if (n > free.length) return no('ambiguous'", "if (false) return no('ambiguous'", 'region'],
+  ['the lucky roll is not kept apart from the first world', T, "if (first !== false) return origin;", "if (first === null) return origin;", 'land'],
+  ['an unready pit counts', T, "Pa.usable(p, S.t)).length; const T = of(S);", "p.owned).length; const T = of(S);", 'land'],
+  ['developing is free', T, "if (!X.pay(p.develop)) return", "if (!X.pay(0)) return", 'land'],
+  ['a waiting time that is over at once', T, "p.readyAt = S.t + p.seconds;", "p.readyAt = S.t;", 'land'],
+  ['the delivery of an old save is lost', T, "Pa.sync(s, E); delete T.region.sites;", "Pa.sync(s, E); T.orders.length = 0; delete T.region.sites;", 'land'],
+  ['a legacy plot gets a location', T, "works: {}, legacy: true });", "works: {} });", 'land']
 ];
 const out = FAULTS.map(([name, file, from, to, suite]) => { const r = spawnSync(process.execPath, [path.join(__dirname, (suite || 'check') + '.cjs')], { env: Object.assign({}, process.env, { EF_FAULT: JSON.stringify({ file, from, to }) }), encoding: 'utf8', timeout: 600000 }); const noticed = r.status !== 0 && !/fault text not found/.test(r.stderr); if (!noticed) console.log('NOT NOTICED: ' + name); return { name, noticed }; });
 const n = out.filter(o => o.noticed).length; console.log('trade faults: ' + n + '/' + out.length); if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ noticed: n, total: out.length, faults: out }, null, 1)); process.exit(n === out.length ? 0 : 1);
