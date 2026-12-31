@@ -28,7 +28,7 @@
       "id": "ALPHA-09A.1",
       "title": "Final corrections before integration",
       "owner": "claude1",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [
         "ALPHA-09A"
       ],
@@ -91,6 +91,27 @@
       "result": "c773d66",
       "blockers": [
         "accepted by the owner 2026-12-31; not in main"
+      ]
+    },
+    {
+      "id": "ALPHA-10G",
+      "title": "First complete playable integration",
+      "owner": "claude1",
+      "status": "in_progress",
+      "dependsOn": [
+        "ALPHA-09A.1",
+        "ALPHA-10E4",
+        "ALPHA-10F.2"
+      ],
+      "baseline": "837b3ef",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10",
+        "Games/Game-001/Prototypes/Visual-001/docs",
+        "dev"
+      ],
+      "acceptance": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10/README.md",
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g/regression.md"
       ]
     }
   ]

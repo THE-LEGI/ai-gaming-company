@@ -3,10 +3,10 @@
   "maintainer": "claude1",
   "updated": "2026-12-31",
   "approvedBaseline": {
-    "commit": "ad2a4aa37a1927d02f3f897ddedc8103f8f6ed98",
-    "name": "ALPHA 08C",
-    "branch": "feature/alpha08c-integration",
-    "approval": "accepted as development baseline; phone test and final visual approval pending"
+    "commit": "837b3ef49357267ea1bff102d799999849a36f2d",
+    "name": "ALPHA 09A.1",
+    "branch": "feature/alpha09a-smelting",
+    "approval": "accepted as integration baseline (ALPHA 10G brief); phone test and final visual approval pending"
   },
   "main": {
     "commit": "bf36916",
@@ -20,7 +20,7 @@
   "owners": {
     "claude1": {
       "role": "integration, game page, simulation, renderer",
-      "taskRef": "origin/feature/dev-framework-1.0"
+      "taskRef": "origin/integration/alpha10g-playable"
     },
     "claude2": {
       "role": "economy, settlements, land",

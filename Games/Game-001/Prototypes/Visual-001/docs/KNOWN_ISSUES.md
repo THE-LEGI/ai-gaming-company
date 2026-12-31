@@ -168,3 +168,15 @@ Limits of the merged modules themselves: `tools/handover/world/procgen/KNOWN_ISS
 | K-118 | **Changed in 09A.1** (D-082): nothing opens or shuts while one finger pans or the picture glides. Swiping at 200 % in the lowland: 594 to 656 pictures in the 12 s path (09A 574 to 595, 08C 633 to 647, same machine and run), 1 to 3 over 50 ms (09A 4 to 9, 08C 0 to 2). Not fully back to 08C. Figures: `alpha09/evidence09a1/measurements.md`. | Desktop with software drawing; no phone measurement. | phone test |
 | K-119 | Where the two near walls of a hopper meet there is a joint of one picture point. At some picture sizes dust behind it shows through faintly (16 to 32 of 255). The same in 08C. | Hardly visible; cosmetic. | artistic pass |
 
+## ALPHA 10G (joined playable page)
+
+| no | what | effect | later |
+|---|---|---|---|
+| K-120 | Before the iron mine is built the old works stands still, but its lamps still light at night. | A locked works looks staffed at night. | Alpha 11 or art pass |
+| K-121 | Many village buildings are drawn by stand-ins at the stand-in's size (list: `alpha10/README.md`). | Placeholder. | art |
+| K-122 | For about a second while loading, the factory tab with its buy cards shows before the village. | Cosmetic. | polish |
+| K-123 | Whether walking people cross a newly placed building was not checked. The finished shallow well and the simple tower were not looked at on screen. | UNVERIFIED. | next check |
+| K-124 | A well lying under a building of the same ground is drawn 0.7 tile beside that ground. Parcel and water are unchanged. | Picture only. | farm art with its own yard |
+| K-125 | Camera, night, nature, doors and April start are text patches in `alpha10/build.py` (the build stops if a source line changes). | Fragile to shared changes. | move into the sources behind flags |
+| K-126 | No real phone test of Alpha 10G; speed and memory are desktop figures. | UNVERIFIED. | owner |
+
