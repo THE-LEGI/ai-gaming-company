@@ -132,6 +132,8 @@
   // 'elev'   bucket elevator with its frame, boot and feed chute (west of the house, behind its south-west corner),
   // 'hopper' far faces and legs of the charging hopper (its ore and its near faces follow), 'roof' discharge chute and hatch flap above the roof,
   // 'front'  arch, tap hole and runner on the south wall, 'house' outline of the house (blueprint only). No argument: everything, in this order.
+  // ALPHA 09A, only when named, for a view with solid buildings and an inside: 'arch' the arch without tap hole and runner (these are parts of the inside there,
+  // world/smelter/vessel.js), 'gate' the feed gate as far as it lies behind the near faces of the charging hopper (before its ore), 'drive' what reaches out in front of them.
   function drawFurnace(part) {
     const F = D.fur, fu = S.fur, E = D.elev, el = S.elev, PF = D.plots.furnace, all = !part;
     if (all || part === 'house') {
@@ -139,13 +141,14 @@
     box([PF[0] + 2.2, PF[1] + 1.2, F.wall + 0.4], [PF[0] + 2.9, PF[1] + 1.9, F.stack], C3, 0.8);
     { const dm = D.hatch.dormer, zt = D.hatch.z + dm.top; box([dm.x[0], dm.y[0], F.roofAt(dm.y[1])], [dm.x[1], dm.y[1], zt], C3, 0.6); }       // dormer of the charging hatch on the roof
     }
-    if (all || part === 'front') {
+    if (all || part === 'front' || part === 'arch') {
     // arch with glow that follows the furnace heat
     const ar = [], a = F.arch; ar.push([a.x - a.w / 2, a.y, 0], [a.x - a.w / 2, a.y, a.h - a.w / 2]); for (let i = 0; i <= 10; i++) { const t = Math.PI - i * Math.PI / 10; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, a.h - a.w / 2 + Math.sin(t) * a.w / 2]); } ar.push([a.x + a.w / 2, a.y, 0]);
     if (fu.heat > 0.02) fill(ar, 'rgba(255,' + Math.round(90 + 90 * fu.heat) + ',40,' + (0.12 + 0.5 * fu.heat) + ')'); L(ar, C1, 1.2);
     if (fu.heat > 0.3) for (let i = 0; i < 4; i++) { const hx = a.x - 0.5 + i * 0.33, ph = S.t * 3 + i; L([[hx + 0.03 * Math.sin(ph), a.y, a.h + 0.1], [hx + 0.03 * Math.sin(ph + 1.5), a.y, a.h + 0.35], [hx + 0.03 * Math.sin(ph + 3), a.y, a.h + 0.6]], 'rgba(255,200,150,' + 0.25 * fu.heat + ')', 0.7); }
     }
     if (all || part === 'hopper') hopper(D.hopF, C1);
+    if (part === 'gate' || part === 'drive') feedGate(part === 'drive');
     if (all || part === 'elev') {
     trough('B', D.planes.B.segs[0], 0.15); seg('B', D.planes.B.segs[1], C1, 1); seg('B', D.planes.B.segs[2], C1, 1);
     // bucket elevator: frame (far side), both strands, sprockets, drive, buckets, frame (near side)
@@ -176,6 +179,13 @@
     for (const o of [-0.07, 0.07]) L([[t1[0] + o, t1[1], t1[2]], [t1[0] + o, t1[1], 0]], C3, 0.6);
     }
   }
+  // Feed gate of the charging hopper (S.feedGatePose): two blades on one slide with its rod, the cylinder that pushes it, on a bracket of the hopper frame. A blade is cut where it
+  // comes out through the near face of the hopper: the part behind the face (`out` false) is painted before the ore, the rest after the face. The upper blade lies on the lower one.
+  function feedGate(out) { const H = D.hopF, G = S.feedGatePose(), hw = z => H.h0 + (H.h1 - H.h0) * Math.max(0, Math.min(1, (z - H.z0) / (H.z1 - H.z0))), steel = '#c8d4e0', piece = (a, b, c, f) => { if (b[0] - a[0] > 0.002) box(a, b, c, 0.6, f); };
+    for (const b of [G.lower, G.upper].sort((a, c) => a.min[2] - c.min[2])) { const x = H.c[0] + hw(b.max[2]); if (out) piece([Math.max(b.min[0], x), b.min[1], b.min[2]], b.max, steel); else piece(b.min, [Math.min(b.max[0], x), b.max[1], b.max[2]], steel); }
+    if (!out) return; const [p, q] = G.rod, d = Math.sign(q[0] - p[0]) || 1, c = G.cylinder || [q, [q[0] + d * 0.22, q[1], q[2]]], xm = (c[0][0] + c[1][0]) / 2, zb = c[0][2] - 0.045, y = c[0][1];
+    for (const o of [-0.12, 0.12]) { const from = [H.c[0] + hw(zb), y + o, Math.max(zb, H.z0)]; L([from, [c[1][0], y + o, zb]], C1, 1); L([[H.c[0] + H.h0 + 0.1, y + o, Math.min(zb, H.z0) - 0.2], [xm, y + o, zb]], C1, 0.8); } L([[xm, y - 0.12, zb], [xm, y + 0.12, zb]], C1, 1.2);       // bracket: two arms from the frame of the hopper, a strut under each, the saddle
+    L([p, q], steel, 1.2); L([c[0], c[1]], C2, 2.6); disc(c[1], 0.02, C2); }
   function drawCaster() {
     const C = D.cast, cs = S.cast_, zc = C.z - C.r, M = C.mould;
     for (const o of [-0.34, 0.34]) { L([[C.x + o, C.y0, C.z - 0.02], [C.x + o, C.y1, C.z - 0.02]], '#8ea0b3', 0.8); L([[C.x + o, C.y0, zc - C.r], [C.x + o, C.y1, zc - C.r]], '#8ea0b3', 0.8); wheel([C.x + o, C.y0, zc], C.r, WA.castHead, 'x', C2, 5, 1.2); wheel([C.x + o, C.y1, zc], C.r, WA.castHead, 'x', C2, 5, 1.2); for (const yy of [C.y0, C.y0 + 1.75, C.y1]) L([[C.x + o, yy, zc], [C.x + o, yy, 0]], C3, 0.7); }
