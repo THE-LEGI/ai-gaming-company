@@ -3,6 +3,7 @@
 // from mech/design.js and those of the added parts from their boxes in furnace.parts.js.
 // Inside, everything is painted by the layers of EFProgress.LAYERS: ground, far, near, roof, top, outside. A cutaway leaves out 'near' and 'roof'
 // (test switch: ui.omitShell = { furnace: ['near', 'roof'] }), and with them every part whose `cut` names that layer.
+// ALPHA 09A: inspected, the house is open (opened()): what stands inside comes from world/smelter/. Halfway the scene paints both states and lays one over the other (fade() in shell.js).
 'use strict';
 (function (root) {
   // colours of the stages: wall, joints, roof, trim (wood or steel), plinth, frame of the mouth, chimney
@@ -60,11 +61,31 @@
     // ================================================================ layer: ground
     function ground() { const e = 0.08; sbox(g, [X0 - e, Y0 - e, 0], [X1 + e, Y1 + e, F.plinth], damp(T.plinth)); for (const id of ['filter', 'filter_2']) { const b = part(id); if (b) sbox(g, [b[0][0] - 0.05, b[0][1] - 0.04, 0], [b[1][0] + 0.03, b[1][1] + 0.04, 0.06], [150, 148, 142]); } }
     // ================================================================ layer: far (floor and inner faces of the two far walls; only when a cutaway looks inside)
-    function far() { if (!gone('near') && !gone('roof')) return; const z = F.plinth, fy = onY(Y0), fx = onX(X0);
-      quad((u, v) => [u, v, z], X0, X1, Y0, Y1, [122, 116, 108], NZ); poly(g, [fx(Y0, z), fx(Y1, z), fx(Y1, W), fx(RY, R), fx(Y0, W)], col(mul(T.inner, 0.92), NX)); quad(fy, X0, X1, z, W, T.inner, NY);
-      if (A.stage === 0) { stoneFill(lay('farY', () => stones(X1 - X0, z, W, 61), (u, v) => fy(X0 + u, v)), T.inner, NY); stoneFill(lay('farX', () => stones(Y1 - Y0, z, W, 67), (u, v) => fx(Y0 + u, v)), mul(T.inner, 0.92), NX); } else if (A.stage < 3) { bricks(fy, X0, X1, z, W, NY, 61); bricks(fx, Y0, Y1, z, W, NX, 67); } }
-    // the sill that stays where a cutaway takes the near walls away
-    function sill() { const z = F.plinth, top = [226, 214, 196]; sbox(g, [X1 - 0.12, Y0, z], [X1, Y1, z + 0.2], T.wall, { top }); for (const [a, b] of [[X0, F.arch.x - F.arch.w / 2], [F.arch.x + F.arch.w / 2, X1]]) sbox(g, [a, Y1 - 0.12, z], [b, Y1, z + 0.2], T.wall, { top }); }
+    // The west wall has the opening D.smelt.bay towards elevator and charging hopper. Both are painted before the house, so the wall simply leaves the opening out; frame() gives it lintel and jambs.
+    const CUT = [226, 214, 196], THICK = 0.1;       // colour of a cut face (as at mine and warehouse), thickness of a wall
+    // Where a cap, a post or the frame of the opening covers an edge of a wall, the wall ends a little behind it (t): a line where many translucent edges fall together is not the same from a bitmap and painted
+    function far() { if (!gone('near') && !gone('roof')) return; const z = F.plinth, s = A.stage, o = opened(), t = o ? 0.02 : 0, B = K.D.smelt.bay, fy = onY(Y0), fx = onX(X0), side = mul(T.inner, 0.92), top = y => F.roofAt(y) - t, holed = [[fx(Y0, z), fx(Y1, z), fx(Y1, W - t), fx(RY, R - t), fx(Y0, W - t)]], trace = () => { g.beginPath(); for (const p of holed) { run(p); g.closePath(); } }; if (o) holed.push(rect(fx, B.y[0] - t, B.y[1], B.z[0], B.z[1] + t));
+      quad((u, v) => [u, v, z], X0, X1, Y0, Y1, [122, 116, 108], NZ); trace(); g.fillStyle = col(side, NX); g.fill('evenodd'); quad(fy, X0, X1, z, W - t, T.inner, NY); g.save(); trace(); g.clip('evenodd');
+      if (s === 0) stoneFill(lay('farX' + t, () => stones(Y1 - Y0, z, R, 67, (u, v, c) => c > F.roofAt(Y0 + (u + v) / 2)), (u, v) => fx(Y0 + u, Math.min(v, top(Y0 + u)))), side, NX); else if (s < 3) bricks(fx, Y0, Y1, z, R, NX, 67, 0.115, true); else if (fine()) ink([sheets()[1], 'rgba(20,28,36,.16)', 1]); g.restore();
+      if (s === 0) stoneFill(lay('farY' + t, () => stones(X1 - X0, z, W, 61), (u, v) => fy(X0 + u, Math.min(v, W - t))), T.inner, NY); else if (s < 3) bricks(fy, X0, X1, z, W - t, NY, 61); else if (fine()) ink([sheets()[0], 'rgba(20,28,36,.18)', 1]);
+      if (o) { bay(B, fx); heads(); } }
+    const sheets = () => once('inner' + A.stage, () => { const a = [], b = [], w = A.stage === 3 ? 0.26 : 0.62; for (let x = X0 + w; x < X1; x += w) a.push([[x, Y0, F.plinth], [x, Y0, W]]); for (let y = Y0 + w; y < Y1; y += w) b.push([[X0, y, F.plinth], [X0, y, F.roofAt(y)]]); return [path(a, true), path(b, true)]; });       // joints of the sheets and panels, seen from inside
+    // the opening in the west wall: sill and far jamb in the thickness of the wall, lintel and jamb in the material of the look (its near jamb is the corner post)
+    function bay(B, fx) { const [a, b] = B.y, [c, d] = B.z, s = A.stage, o = X0 - THICK - 0.04, rgb = s === 0 ? T.trim : s === 1 ? T.arch : s === 4 ? [70, 80, 90] : T.trim, w = s < 2 ? 0.14 : 0.08; poly(g, [[o, a, c], [X0, a, c], [X0, a, d], [o, a, d]], col(mul(T.inner, 1.05), NY)); poly(g, [[o, a, c], [X0, a, c], [X0, b, c], [o, b, c]], col(CUT, NZ));
+      bar(fx, a - w, a, c, d, s === 0 ? T.arch : rgb, NX); bar(fx, a - w - (s === 0 ? 0.08 : 0), b, d, d + w, rgb, NX); if (s === 1 && fine()) strokes(Array.from({ length: 9 }, (_, i) => { const y = lerp(a - w, b, (i + 1) / 10); return [fx(y, d), fx(y, d + w)]; }), 'rgba(60,24,14,.4)', 1); if (s > 1) bar(fx, a - w, b, c - 0.05, c, rgb, NX); }
+    // the cut heads of the far walls, where the roof lay on them
+    function heads() { const sl = Math.atan2(R - W, RY - Y0), i = X0 + THICK, n = [0, Math.sin(sl), Math.cos(sl)]; poly(g, [[X0, Y0, W], [X1, Y0, W], [X1, Y0 + THICK, W], [i, Y0 + THICK, W]], col(CUT, NZ)); poly(g, [[X0, Y0, W], [i, Y0, W], [i, RY, R], [X0, RY, R]], col(CUT, [0, -n[1], n[2]])); poly(g, [[X0, RY, R], [i, RY, R], [i, Y1, W], [X0, Y1, W]], col(CUT, n)); }
+    // the sill that stays where a cutaway takes the near walls away; it leaves the service door free
+    function sill() { const z = F.plinth, u = [lerp(Y0, Y1, 0.82), lerp(Y0, Y1, 0.93)]; for (const [a, b] of [[Y0, u[0]], [u[1], Y1]]) sbox(g, [X1 - 0.12, a, z], [X1, b, z + 0.2], T.wall, { top: CUT }); for (const [a, b] of [[X0, F.arch.x - F.arch.w / 2], [F.arch.x + F.arch.w / 2, X1]]) sbox(g, [a, Y1 - 0.12, z], [b, Y1, z + 0.2], T.wall, { top: CUT }); }
+    // what stands on this side of the inside when the house is open: sill, the corner posts at the ends of the far walls, the near one cut off, the frame of the mouth, the step of the
+    // service door, and the air fan, which is outside the east wall and feeds the blast main (on a block of its own, its wall is gone)
+    function frame() { const z = F.plinth, w = 0.12, rgb = A.stage < 2 ? mul(T.wall, 0.96) : T.trim, post = (x, y, h, cut) => { sbox(g, [x, y, z], [x + w, y + w, h], rgb, { edge: 1, top: cut ? CUT : rgb }); }; post(X1 - w, Y0, W, true); post(X0, Y1 - w, W, true); sill(); post(X1 - w, Y1 - w, z + 0.5, true); mouth(true);
+      const u0 = lerp(Y0, Y1, 0.82), u1 = lerp(Y0, Y1, 0.93); sbox(g, [X1, Y0 + 0.54, 0], [X1 + 0.28, Y0 + 0.91, 0.18], [130, 126, 118]); sbox(g, [X1, Y0 + 0.5, 0.18], [X1 + 0.32, Y0 + 0.95, 0.62], [86, 104, 112], { edge: 1 }); sbox(g, [X1, u0 - 0.05, 0], [X1 + 0.2, u1 + 0.05, z], [130, 126, 118]); }
+    // The roof that carried the hatch is gone: two brackets from the west wall carry its frame and the inner chute, a saddle on the wall carries the chute from the elevator.
+    // The far bracket is painted before the inner chute, the near one after it.
+    function carrier(near) { const h = K.D.hatch, y = h.y + (near ? 0.2 : -0.2), z = h.z - 0.2, x = h.x + 0.3, rgb = A.stage === 0 ? T.trim : A.stage === 1 ? IRON : T.trim, c = col(rgb, null); line(g, [[x - 0.05, y, z - 0.05], [X0, y, z - 0.55]], c, px(4, 1.5)); sbox(g, [X0, y - 0.03, z - 0.07], [x, y + 0.03, z], rgb, { edge: 1 });
+      if (!near) { sbox(g, [x - 0.06, h.y - 0.2, z - 0.05], [x, h.y + 0.2, z], rgb); const a = X0 + 0.03; sbox(g, [a, h.y - 0.12, F.roofAt(h.y) - 0.03], [a + 0.07, h.y + 0.12, lerp(h.z, h.z + 0.44, (h.x - a) / 0.685) - 0.02], rgb); }
+      strokes([[[h.x, y, z], [h.x, y, h.z + 0.32], [h.x, h.y, h.z + 0.32]]], c, px(3.4, 1.4)); }
     // ================================================================ layer: near (the two walls towards the viewer with all that hangs on them, and the mouth)
     function near() { const s = A.stage, z = F.plinth, fy = onY(Y1), fx = onX(X1), wall = damp(T.wall), gable = [fx(Y0, z), fx(Y1, z), fx(Y1, W), fx(RY, R), fx(Y0, W)], front = rect(fy, X0, X1, z, W), warm = heat() > 0.1;
       poly(g, gable, col(s ? wall : damp(T.joint), NX)); poly(g, front, col(s ? wall : damp(T.joint), NY));
@@ -120,8 +141,11 @@
     // the mouth: frame by stage; behind it (fire) the brickwork, flames and melt of the simulation, the same in all looks
     const N = 12, arcs = () => { const a = F.arch, e = 0.14, ar = [], ai = [], spring = a.h - a.w / 2, z = F.plinth; for (let i = 0; i <= N; i++) { const t = Math.PI - i * Math.PI / N; ar.push([a.x + Math.cos(t) * a.w / 2, a.y, spring + Math.sin(t) * a.w / 2]); ai.push([a.x + Math.cos(t) * (a.w / 2 - e), a.y, spring + Math.sin(t) * (a.w / 2 - e)]); }
       return { a, e, ar, ai, spring, z, outer: [[a.x - a.w / 2, a.y, z]].concat(ar, [[a.x + a.w / 2, a.y, z]]), inner: [[a.x - a.w / 2 + e, a.y, z]].concat(ai, [[a.x + a.w / 2 - e, a.y, z]]), fy: onY(a.y) }; };
-    function mouth() { const { a, e, ar, ai, spring, z, outer, fy } = arcs(), s = A.stage;
-      poly(g, outer, col(T.arch, NY));
+    // open: the frame stands alone, with its thickness, and one looks through it
+    function mouth(open) { const { a, e, ar, ai, spring, z, outer, inner, fy } = arcs(), s = A.stage;
+      if (!open) poly(g, outer, col(T.arch, NY));
+      else { const y = a.y - 0.12, slab = (p, q, n) => poly(g, [p, q, [q[0], y, q[2]], [p[0], y, p[2]]], col(mul(T.arch, 0.94), n)), r = a.x + a.w / 2, l = a.x - a.w / 2 + e; for (let i = 0; i < N; i++) { const t = Math.PI - (i + 0.5) * Math.PI / N, c = Math.cos(t), v = Math.sin(t); if (c + 0.816 * v > 0) slab(ar[i], ar[i + 1], [c, 0, v]); else slab(ai[i], ai[i + 1], [-c, 0, -v]); }
+        slab([r, a.y, z], [r, a.y, spring], NX); slab([l, a.y, z], [l, a.y, spring], NX); g.beginPath(); for (const p of [outer, inner]) { run(p); g.closePath(); } g.fillStyle = col(T.arch, NY); g.fill('evenodd'); }
       if (s < 2) { const odd = [], key = s ? 0.07 : 0.05, h = s ? 0.12 : 0.24; for (let i = 0; i < N; i += 2) odd.push([ar[i], ar[i + 1], ai[i + 1], ai[i]]); for (let v = z; v < spring - 0.05; v += 2 * h) for (const u of [a.x - a.w / 2, a.x + a.w / 2 - e]) odd.push(rect(fy, u, u + e, v, Math.min(spring, v + h))); fills(odd, s ? 'rgba(110,44,26,.34)' : 'rgba(60,50,38,.24)'); poly(g, [fy(a.x - 0.07 - key * 0.4, a.h + key), fy(a.x + 0.07 + key * 0.4, a.h + key), fy(a.x + 0.05, a.h - e - 0.02), fy(a.x - 0.05, a.h - e - 0.02)], col(s ? [206, 196, 176] : [176, 168, 150], NY)); }       // voussoirs and key stone
       else { const bolts = []; for (let i = 1; i < N; i += 2) bolts.push(ar[i]); g.fillStyle = col([190, 198, 202], NY); if (fine()) { g.beginPath(); for (const p of bolts.concat([0.4, 0.8, 1.2].flatMap(v => [fy(a.x - a.w / 2, v), fy(a.x + a.w / 2, v)]))) { const u = p[0] < a.x ? 1 : -1, q = P([p[0] + u * 0.05, p[1], p[2] - (p[2] > spring ? 0.05 : 0)]), r = px(1.7); g.moveTo(q[0] + r, q[1]); g.arc(q[0], q[1], r, 0, TAU); } g.fill(); } } }
     function fire() { const { a, inner, fy } = arcs(), fu = K.S.fur, D = K.D, hk = fu.heat, wallHeat = fu.wallHeat === undefined ? hk : fu.wallHeat; poly(g, inner, css([24 + 150 * wallHeat, 14 + 46 * wallHeat, 10 + 12 * wallHeat]));
@@ -160,7 +184,7 @@
     // a square shaft that starts on the roof (it stands across the ridge), up to z1; with the roof cut away it goes down to the level of the walls
     function shaft(h, z1, rgb, tex, seed) { const c = F.chimney, cut = gone('roof'), x0 = c.x - h, x1 = c.x + h, y0 = c.y - h, y1 = c.y + h, at = y => cut ? W - 0.7 : F.roofAt(y), jx = [[x1, y0, at(y0)]].concat(cut ? [] : [[x1, RY, R]], [[x1, y1, at(y1)]]), jy = [[x0, y1, at(y1)], [x1, y1, at(y1)]], px_ = jx.concat([[x1, y1, z1], [x1, y0, z1]]), py = jy.concat([[x1, y1, z1], [x0, y1, z1]]), zb = Math.min(at(y1), at(y0));
       poly(g, px_, col(tex === 'stone' ? mul(rgb, 0.72) : rgb, NX)); poly(g, py, col(tex === 'stone' ? mul(rgb, 0.72) : rgb, NY));
-      if (tex === 'stone') { inside(px_, () => stoneFill(lay('sx' + seed + zb, () => stones(2 * h, zb, z1, seed), (u, z) => [x1, y0 + u, z]), rgb, NX)); inside(py, () => stoneFill(lay('sy' + seed + zb, () => stones(2 * h, zb, z1, seed + 3), (u, z) => [x0 + u, y1, z]), rgb, NY)); } else if (tex === 'brick') { inside(px_, () => bricks(onX(x1), y0, y1, zb, z1, NX, seed)); inside(py, () => bricks(onY(y1), x0, x1, zb, z1, NY, seed + 3)); }
+      if (tex === 'stone') { inside(px_, () => stoneFill(lay('sx' + seed + zb, () => stones(2 * h, zb, z1, seed), (u, z) => [x1, y0 + u, z]), rgb, NX)); inside(py, () => stoneFill(lay('sy' + seed + zb, () => stones(2 * h, zb, z1, seed + 3), (u, z) => [x0 + u, y1, z]), rgb, NY)); } else if (tex === 'brick') { const t = cut ? Math.min(0.05, 0.025 / K.sc) : 0; inside(px_, () => bricks(onX(x1), y0 + t, y1, zb, z1, NX, seed)); inside(py, () => bricks(onY(y1), x0 + t, x1, zb, z1, NY, seed + 3)); }       // (t: as in far(), the joints end a point before the outline)
       if (!cut) line(g, [jy[0], jy[1]].concat(jx.slice(0, 2).reverse()), col(A.stage < 2 ? [98, 92, 84] : [70, 76, 82], NZ), px(2.6)); }
     const soot = (z, h, r) => { const c = F.chimney, p = P([c.x, c.y, z]), q = P([c.x, c.y, z - h]), gr = g.createLinearGradient(0, p[1], 0, q[1]); gr.addColorStop(0, 'rgba(14,12,10,.5)'); gr.addColorStop(1, 'rgba(14,12,10,0)'); poly(g, [[c.x + r, c.y - r, z - h], [c.x + r, c.y + r, z - h], [c.x - r, c.y + r, z - h], [c.x - r, c.y + r, z], [c.x + r, c.y + r, z], [c.x + r, c.y - r, z]], gr); };
     const collar = (r, z0, z1, rgb) => { const c = F.chimney; sbox(g, [c.x - r, c.y - r, z0], [c.x + r, c.y + r, z1], rgb); };
@@ -231,14 +255,18 @@
       const top_ = [[x0 - 0.04, y0 - 0.04, zt], [x1 + 0.04, y0 - 0.04, zt], [x1 + 0.04, y1 + 0.04, zt - 0.05], [x0 - 0.04, y1 + 0.04, zt - 0.05]]; poly(g, top_, col(iron ? mul(body, 1.15) : T.roof, [0, 0.12, 0.99])); snowOn(top_, 1 - 0.8 * heat()); line(g, [[x0, y1, F.roofAt(y1)], [x1, y1, F.roofAt(y1)], [x1, y0, F.roofAt(y0)]], col([70, 72, 76], NZ), px(1.8)); }
     // ================================================================ ALPHA 09A: the inside, painted by world/smelter/hall.js and vessel.js when the building is inspected (docs/SMELTER.md)
     const SA = root.EFSmelterArt, tools = { path, ink, strokes, fills, quad, fine, sharp, px, mul, damp, part, onX, onY }, HALL = SA.hall(K, H, tools), VES = SA.vessel(K, H, tools);
-    function opened() { return !ui.omitShell && H.rv('furnace') >= 0.5; }
-    const paint = { ground, far, near, roof, top, outside }, layers = (...ks) => { for (const k of ks) if (!gone(k)) paint[k](); else if (k === 'near') sill(); }, hot = () => Math.floor(heat() * 64);       // hot: the still parts take a gleam from the fire
+    function opened() { return !ui.omitShell && H.rv('furnace') >= 0.5; }       // the two states are never mixed in here: halfway the scene asks for each of them once
+    // hot: the still parts take a gleam from the fire. Open, in ten steps: every step is three new bitmaps, and flicker must not make one. A painter that needs more says so with a function by() of its own
+    const paint = { ground, far, near, roof, top, outside }, layers = (...ks) => { for (const k of ks) if (!gone(k)) paint[k](); else if (k === 'near') sill(); }, by = () => opened() ? 'o' + Math.round(heat() * 10) + [HALL, VES].map(p => p.by ? p.by() : '').join() : Math.floor(heat() * 64);
+    // The chimney goes on inside down to the floor (HALL.back); from 0.7 below the eaves (shaft, stack) it is painted here, after its foot and before the furnace, which stands in front of it
+    const tower = () => { if (!(ui.omit && ui.omit.chimney)) { if (A.stage < 4) chimney(); else stack(); } };
     return {
-      house: [{ still: L => { bind(L); if (!opened()) { layers('ground', 'far', 'near'); return; } layers('ground', 'far'); HALL.back(L, T); VES.far(L, T); }, by: hot, body: true }, { live: L => { bind(L); if (opened()) { HALL.moving(L, T); VES.inner(L, T); } } },
-        { still: L => { bind(L); if (opened()) VES.near(L, T); }, by: hot, body: true }, { live: L => { bind(L); if (opened()) { VES.charge(L, T); VES.tap(L, T); } } }, { still: L => { bind(L); if (opened()) { HALL.front(L, T); sill(); } }, by: hot, body: true }, { live: L => { bind(L); K.order.push('furnaceHouse'); if (!gone('near')) fire(); } },
-        { still: L => { bind(L); if (!gone('near')) beside(); layers('roof', 'top', 'outside'); }, by: hot, body: true }, { live: L => { bind(L); if (!gone('top')) turning(); } }],
-      dormer(L) { bind(L); K.order.push('dormer'); if (!gone('roof')) hatch(); const b = part('roof_hatch'); if (b) exit(b); },
-      front: [{ still: L => { bind(L); if (!gone('outside')) front(); }, by: hot }, { live: L => { bind(L); if (!gone('outside')) status(); } }]
+      house: [{ still: L => { bind(L); if (!opened()) { layers('ground', 'far', 'near'); return; } layers('ground', 'far'); HALL.back(L, T); tower(); VES.far(L, T); }, by, body: true, crop: opened }, { live: L => { bind(L); HALL.moving(L, T); VES.inner(L, T); }, when: opened },
+        { still: L => { bind(L); VES.near(L, T); carrier(false); }, by, body: true, crop: opened, when: opened }, { live: L => { bind(L); K.order.push('furnaceHouse'); if (opened()) { VES.charge(L, T); VES.tap(L, T); } else if (!gone('near')) fire(); } },
+        { still: L => { bind(L); if (opened()) { HALL.front(L, T); frame(); layers('outside'); return; } if (!gone('near')) beside(); layers('roof', 'top', 'outside'); }, by, body: true, crop: opened }, { live: L => { bind(L); if (!gone('top')) turning(); } }],
+      dormer(L) { bind(L); K.order.push('dormer'); if (opened()) carrier(true); if (!gone('roof')) hatch(); const b = part('roof_hatch'); if (b) exit(b); },
+      runner(L) { bind(L); VES.runner(L, T); },       // through the mouth to the moulds, closed and open
+      front: [{ still: L => { bind(L); if (!gone('outside')) front(); }, by, crop: opened }, { live: L => { bind(L); if (!gone('outside')) status(); } }]
     };
   }
   (root.EFShellArt = root.EFShellArt || {}).furnace = { create };
