@@ -18,7 +18,7 @@ const pairIn = (list, a, b) => list.find(e => (a.startsWith(e[0]) && b.startsWit
   const load = async (hash, w, h) => { const p = await br.newPage({ viewport: { width: w || 1280, height: h || 800 }, deviceScaleFactor: 1 }); p.on('pageerror', e => { console.log('PAGE ERROR', e.message); }); await p.goto(PAGE + '#manual=1&calm=1&' + hash); await p.waitForFunction(() => window.EFWorldPage, null, { timeout: 180000 }); await p.evaluate(() => { document.getElementById('bar').style.display = 'none'; }); return p; };
   // helpers that run in the page
   const lib = () => { window.AU = {
-    frame(z, f, set) { const E = EFWorldPage, R = E.R; R.ui.omit = (set && set.omit) || null; R.ui.faults = (set && set.faults) || null; if (set && 'cut' in set) R.ui.forceReveal = set.cut; E.still(); if (z > 1) { const q = R.P(f), c = R.cam || { z: 1, tx: 0, ty: 0 }; E.cam.place([(q[0] - c.tx) / c.z, (q[1] - c.ty) / c.z], z); } for (let k = 0; k < 6; k++) E.frame(1e-7); for (let k = 0; k < 60; k++) R.ensureGround(true); R.draw(0); },
+    frame(z, f, set) { const E = EFWorldPage, R = E.R; R.ui.omit = (set && set.omit) || null; R.ui.faults = (set && set.faults) || null; if (set && 'cut' in set) R.ui.forceReveal = set.cut; E.still(); if (z > 1) { const b = R.base; E.cam.place([b.ox + (f[0] - f[1]) * 60 * b.sc, b.oy + ((f[0] + f[1]) * 30 - (f[2] || 0) * R.ZPX) * b.sc], z); } for (let k = 0; k < 6; k++) E.frame(1e-7); for (let k = 0; k < 60; k++) R.ensureGround(true); R.draw(0); },
     px(p) { const R = EFWorldPage.R, q = R.P(p), cv = document.querySelector('canvas'), d = cv.getContext('2d').getImageData(Math.round(q[0]) - 1, Math.round(q[1]) - 1, 3, 3).data; return Array.from(d); },
     same(a, b) { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; },
     // independent reference: does the straight line from a point towards the camera pass through the furnace house (walls up to the roof surface, eaves included)?
@@ -77,7 +77,10 @@ const pairIn = (list, a, b) => list.find(e => (a.startsWith(e[0]) && b.startsWit
             hi = [h.c[0], h.c[1], h.z1 + 0.12], keep = R.parts.splice(0);
           const puff = q => ({ p: q.slice(), v: [0, 0, 0], c: 'rgba(255,0,255,', r: 0.07, life: 1e6, max: 1e6, a: 0.9, kind: 'dust' });
           const run = (q, faults) => { R.parts.length = 0; AU.frame(3, q, { faults }); const a = AU.px(q); R.parts.push(puff(q)); AU.frame(3, q, { faults }); const b = AU.px(q); R.parts.length = 0; return AU.same(a, b); };
-          out[n] = { inside: run(lo, null), above: run(hi, null), fault: run(lo, { dustOnTop: true }) }; R.parts.push(...keep); } AU.frame(1, null, {}); return out; });
+          // The line of sight of lo runs exactly into the edge where the two near walls meet. There the smoothed edges of the two walls can leave a joint of one point
+          // (K-119), so the dust is looked for just beside it, on both sides: nothing may come through on either, and the planted fault must show on both.
+          const side = [0.012, -0.012].map(o => [lo[0] + o, lo[1] - o, lo[2]]);
+          out[n] = { inside: Math.max(...side.map(q => run(q, null))), above: run(hi, null), fault: Math.min(...side.map(q => run(q, { dustOnTop: true }))) }; R.parts.push(...keep); } AU.frame(1, null, {}); return out; });
       ok(T + 'depth: dust inside the mine hopper and inside the charging hopper is covered by their near walls, dust above the rim is seen', du.mine.inside === 0 && du.furnace.inside === 0 && du.mine.above > 20 && du.furnace.above > 20, JSON.stringify(du)); ok(T + 'negative control: dust painted over everything is caught', du.mine.fault > 20 && du.furnace.fault > 20, 'mine ' + du.mine.fault + ', furnace ' + du.furnace.fault); }
     // ---- 5 a worker behind the warehouse is covered by it, a worker in the open is seen
     { const ppl = await p.evaluate(() => { const E = EFWorldPage, R = E.R, D = R.D, h = D.depot.hall, w = E.people.list[2], w2 = E.people.list[1], keep = [w.pos.slice(), w.pose, w2.pos.slice(), w2.pose], step0 = E.people.step; E.people.step = () => {};

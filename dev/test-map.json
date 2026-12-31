@@ -92,6 +92,13 @@
    ]
   },
   {
+   "id": "audit.world.play",
+   "cmd": "node tools/handover/build.js --world ../../../../dev/logs/world-play.html && node tests/audit.world.js",
+   "env": {
+    "PAGE": "../../../../dev/logs/world-play.html"
+   }
+  },
+  {
    "id": "audit.landscape",
    "cmd": "node tests/audit.landscape.js",
    "build": [
@@ -140,6 +147,16 @@
   {
    "id": "inside.browser",
    "cmd": "node inside.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "panning.browser",
+   "cmd": "node panning.browser.cjs EF-Alpha09.html",
    "cwd": "alpha09",
    "slow": true,
    "build": [
@@ -683,7 +700,8 @@
     "hall.browser",
     "furnace.browser",
     "inside.browser",
-    "registry.check"
+    "registry.check",
+    "panning.browser"
    ]
   },
   {
@@ -702,6 +720,7 @@
     "progress.browser",
     "upgrade.browser",
     "audit.world",
+    "audit.world.play",
     "mechanism.check",
     "structure.check",
     "upgrade.browser@320x568",
@@ -718,6 +737,7 @@
    ],
    "tests": [
     "audit.world",
+    "audit.world.play",
     "audit.landscape",
     "camera.check",
     "landscape.browser",
@@ -730,7 +750,8 @@
     "visual.check",
     "gates.browser",
     "tests:mine.browser",
-    "structure.check"
+    "structure.check",
+    "panning.browser"
    ]
   },
   {

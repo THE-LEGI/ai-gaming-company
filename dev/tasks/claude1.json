@@ -5,7 +5,7 @@
       "id": "ALPHA-09A",
       "title": "Functional smelting, industrial interiors, dynamic detail (test)",
       "owner": "claude1",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
       "baseline": "ad2a4aa",
       "writable": [
@@ -21,9 +21,31 @@
       ],
       "result": "b87901a",
       "blockers": [
-        "final review by owner and ChatGPT",
-        "phone test by the owner"
+        "accepted in principle by the owner; corrections in ALPHA-09A.1"
       ]
+    },
+    {
+      "id": "ALPHA-09A.1",
+      "title": "Final corrections before integration",
+      "owner": "claude1",
+      "status": "active",
+      "dependsOn": [
+        "ALPHA-09A"
+      ],
+      "baseline": "b87901a",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/handover",
+        "Games/Game-001/Prototypes/Visual-001/alpha09",
+        "Games/Game-001/Prototypes/Visual-001/tests",
+        "Games/Game-001/Prototypes/Visual-001/docs",
+        "dev"
+      ],
+      "acceptance": [
+        "Games/Game-001/Prototypes/Visual-001/alpha09/evidence09a1/measurements.md",
+        "Games/Game-001/Prototypes/Visual-001/docs/INTEGRATION_10G.md"
+      ],
+      "result": null,
+      "blockers": []
     },
     {
       "id": "FRAMEWORK-1.0",

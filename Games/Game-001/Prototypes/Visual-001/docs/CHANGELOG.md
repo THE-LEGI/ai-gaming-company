@@ -6,6 +6,11 @@ tags: [endless-factory]
 
 The published game has its own versions (latest 8.1) and is not part of this list.
 
+## 2026-12-31 — ALPHA 09A.1 Final corrections before integration (READY FOR REVIEW)
+- While one finger pans or the picture glides, the inspected building no longer changes.
+- Test corrections: pace (K-116), world audit (K-117), machine-time trace, thin parts of the open furnace, lights and furnace mouth.
+- `INTEGRATION_10G.md`: what has to be settled before the branches are joined. Entries for 08C and 09A are in `CURRENT_TASK.md`.
+
 ## 2026-12-29 — TASK-003a Retrospective audit and mine correction (READY FOR REVIEW)
 - Mine: eight equal lumps that fit the tub as built, contact model from tub to belt, ram and cage interlocks, hose routing, slide gate that waits for the ore, model 006.2 with a guide plate in the hopper and bearings for every part, hinge of the tub door; other stages with open cage and correct order.
 - Charging hopper at the furnace: lumps no longer enter each other, the leaving lump or the walls. Dust of the ore is covered by the hopper walls.

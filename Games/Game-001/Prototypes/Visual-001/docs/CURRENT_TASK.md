@@ -1,12 +1,26 @@
 ---
-title: "ALPHA 09A — functional smelting, industrial interiors, dynamic level of detail"
-id: ALPHA-09A
+title: "ALPHA 09A.1 — final corrections before integration"
+id: ALPHA-09A.1
 status: READY FOR REVIEW
 approval: assigned 2026-12-31
-dependencies: ALPHA-08C (ad2a4aa), ALPHA-09B.1 (c27bc3c)
+dependencies: ALPHA-09A (b87901a)
 tags: [endless-factory, task, alpha]
 ---
-# ALPHA 09A
+# ALPHA 09A.1
+
+Status: **READY FOR REVIEW** (2026-12-31). Branch `feature/alpha09a-smelting`, started from `b87901a786ac304def5c0b3bfe8a5dce02bf9656`, development framework 1.1 merged. Prototype only, nothing published, not merged into `main`. **Integration has not been started.**
+
+| Item | Result |
+|---|---|
+| K-118 camera and inspection | nothing opens or shuts while one finger pans or the picture glides (D-082); `alpha09/panning.browser.cjs`, `alpha09/evidence09a1/measurements.md` |
+| K-116 pace test | cause in the test (ground pieces built in slices were kept); fixed, limit unchanged, planted fault |
+| K-117 world audit | all 15 were test assumptions; suite `audit.world.play` covers the playable page; new cosmetic K-119 |
+| Test review | trace needs both runs complete; thin-part check, light and mouth checks with planted faults |
+| For 10G | `INTEGRATION_10G.md` (list only) |
+
+Full regression of the final sources: `alpha09/evidence09a1/regression.md`.
+
+## Before: ALPHA 09A
 
 Status: **READY FOR REVIEW** (2026-12-31). Branch `feature/alpha09a-smelting`, started from `ad2a4aa37a1927d02f3f897ddedc8103f8f6ed98`. Prototype only, nothing published, not merged into `main`.
 

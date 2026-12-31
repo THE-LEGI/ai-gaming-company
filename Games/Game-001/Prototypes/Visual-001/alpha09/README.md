@@ -23,7 +23,10 @@ The audits `tests/audit.landscape.js`, `audit.world.js` and `tests/camera.check.
 
 Evidence (`evidence09a/`): `measurements.md` with raw lines; pictures of the real page (desktop browser, one small letter each): `a` start, `b` to `f` the open furnace in the five looks, `g` night, `h` rain, `i` lowland with dynamic detail, `j` the setting, `k` 320x568, `l` 360x740; `inspection.mp4` (closed, opening, charging, melting, tapping, casting, transfer) and `production.mp4` (the works at normal speed). Nothing was tried on a phone.
 
-Known limits of 09A: K-109 to K-118 in `../docs/KNOWN_ISSUES.md`.
+Alpha 09A.1: while one finger pans or the picture glides, the inspected building does not change (`panning.browser.cjs`).
+Measurements: `evidence09a1/`.
+
+Known limits: K-109 to K-119 in `../docs/KNOWN_ISSUES.md`.
 
 # ALPHA 08 - the playable page
 
