@@ -54,7 +54,7 @@
       "id": "ALPHA-10E4",
       "title": "Water, resource independence and final land logic",
       "owner": "claude2",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [
         "ALPHA-10E3"
       ],
@@ -73,11 +73,12 @@
         "ground classes",
         "safe first world"
       ],
-      "result": "water, wells, ground classes, independence proof, quarry variants of 10F.1; 91/91 independent",
+      "result": "b4e900b (reviewed code reference), accepted for integration preparation; requirements in settlement-world/INTEGRATION.md",
       "blockers": [
-        "renderer must draw quarry variants and levelled ground",
-        "quarry bonus finds no room in 55 of 91 countries",
-        "4 test scripts not in dev/test-map.json"
+        "waiting for Alpha 10G integration",
+        "renderer: wells, quarry variants, pit clipping, levelled ground",
+        "quarry bonus unavailable in 55 of 91 countries",
+        "test scripts not in dev/test-map.json: resources, land, audit (prove is a helper)"
       ]
     }
   ]

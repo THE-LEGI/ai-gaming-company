@@ -22,7 +22,7 @@ Run: `node tests/audit.cjs` (writes `tests/audit-report.json`: every finding wit
 | Village plot the country cannot give | 153 / 836 (78 / 829 before the quarry variants) | example village | original 0, r1.quarry | Claude 2 (documented fallback) |
 | Rock deposit with no room and road for a quarry | 79 / 152 (9 / 152 before) | extraction sites | original 0 | stone comes from a pit there |
 
-**Effect of the quarry variants (10F.1).** Their ground (hill 10 x 8.8, pit 8.6 x 5.5 tiles, flat within 0.2) takes far more room than the old plot of 6.2 x 5.2. The sites reserve the whole ground; almost every chosen quarry is a pit. In 13 of 91 countries no level place exists for either variant: there the ground is levelled first (150 money and 4 hours, EXPERIMENTAL; parcel `levelled: true`). The old free-standing wall is never used.
+**Effect of the quarry variants (10F.1).** Their ground (hill 10 x 8.8, pit 8.6 x 5.5 tiles, flat within 0.2) takes far more room than the old plot of 6.2 x 5.2. The sites reserve the whole ground; almost every chosen quarry is a pit. In 22 of 91 countries (22 sites, one each; an earlier figure of 13 counted only the first 61) no level place was found for either variant: there the ground is levelled first (parcel `levelled: true`; 150 money and 4 hours, EXPERIMENTAL, waived where the pit is a free starting pit). The old free-standing wall is never used.
 
 Rules changed while the audit was built, because they measured wrongly (all kept in the script): a way may end on an earlier building's way or on the road with a bridge; grass is soil outside dry country. One real defect was found and fixed: works of a deposit could stand several tiles away from its rock or trees; a site now has to touch it (`settlement-world/src/sites.js`).
 

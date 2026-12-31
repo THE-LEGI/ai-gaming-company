@@ -50,3 +50,51 @@ Not drawn by the shared renderer: parcels, wells, pits, planted forests, growth.
 - Parcels carry `variant` ('hill' | 'pit') and, where needed, `levelled: true`.
 - Needed from the renderer (10G): draw the variant at its site; give levelled parcels flat ground; clip the pit to its opening (snow, shadows, people).
 - Open: example-village quarry plots and the bonus "existing quarry" often have no room for a variant.
+
+## Alpha 10G integration requirements (code reference b4e900b)
+
+Figures are EXPERIMENTAL balancing; the rules are what 10G has to keep.
+
+### Groundwater and wells
+- Water classes per region cell: `surface`, `seasonal`, `groundwater` (to 20 m), `deep` (to 60 m), `none`. Derived from world seed and ground; no building needed; not saved.
+- Parcel `water`: `{ source: 'surface' }` or `{ source: 'well', depth, at: [x, y], cost, seconds, readyAt }` (`readyAt`: `null` not begun, game second when usable).
+- Command `region_well { site }` (shallow 80 money / 1 h, deep 160 / 4 h). Errors `unknown_site`, `needs_no_well`, `not_owned`, `no_money`. Planting without water: `no_water`.
+- Well forest: way, land, well, `region_develop` (120 money), 72 h. Farms in dry country need surface water or a well.
+- Renderer: draw the well at `water.at`; no drawing exists (art needed).
+
+### Quarry variants
+- Parcel `variant`: `'hill'` | `'pit'`. Ground: `quarryVariants[].ground` relative to the plot's low corner; reserve all of it.
+- Draw with `EFEI.object('quarry', { x, y, variant })`. Never without `variant`.
+- Pit: excavation and walking ramp take no vehicle track and no other way; clip the pit to its opening (snow, shadows, people).
+- All 61 quarry and pit sites of the 61-country run chose `pit`; `hill` needs level ground that the country seldom has.
+
+### Terrain levelling
+- Parcel `levelled: true`: the renderer (or generator) must give the whole variant ground one height; measured spans before levelling are up to 1.2 tiles. Nothing outside the ground changes.
+- Required in 22 of 91 countries. Not drawn today.
+
+### Free pre-developed starting pits
+- A dry village with neither a ready stone nor a ready wood site brings its pit already dug: `develop 0`, `seconds 0`, owned.
+- 24 of 91 countries, all dry: arid 1-6, 8, 9, 12-20, 22, 23, 25, 26, 28-30.
+- Four of them (arid 3, 17, 18, 29) are also levelled; there levelling is free too and the ground is level from the start.
+
+### Forest growth
+- `forest.stage(hours)`: planted 0, sapling 8, young 36, mature 72 (first timber), full 144. Model for the picture; hours count from planting. The economy's stand stays the source of truth.
+
+### Quarry bonus (forced-success test, 91 countries)
+- 6 granted, 30 already present, 55 unavailable (`no_place`). The effective chance is therefore far below the 2 % roll. Sawmill: 91 granted.
+
+### Village plots and mandatory places
+- Mandatory (home with sawmill, a first stone or wood works, food): present in 91 of 91 countries.
+- The 153 of 836 `plot_unavailable` findings belong to the example village of the world page, not to the game's required places: quarry 89, lake 30, forest 29, field 3, home 2.
+
+### Save compatibility
+- Trade schema stays 3. New optional parcel fields `water`, `variant`, `levelled`; new method values `well_forest`, `well_farm`; bonus result `already`. Older saves load.
+- Saves written by this code are not expected to load in earlier code.
+- Saved parcels are kept as written. A quarry parcel from an earlier save has no `variant`: 10G must decide how to show it (not as the old wall without a decision).
+- First-world record: damaged or unreadable counts as first world (no random bonus); the damaged text is kept under `<key>.damaged`.
+
+### Unmapped test scripts (for `dev/test-map.json`, Claude 1)
+- `tools/settlement-world/tests/resources.cjs`
+- `tools/trade/tests/land.cjs`
+- `tools/world-expansion/tests/audit.cjs`
+- `tools/trade/tests/prove.cjs` (helper of `countries.cjs`, not run on its own)
