@@ -203,17 +203,17 @@
  },
  "savedBuildings": 136,
  "ms": {
-  "median": 855,
-  "max": 1674
+  "median": 818,
+  "max": 1620
  },
  "heapMB": {
-  "median": 5.9,
-  "max": 30.6
+  "median": 9.8,
+  "max": 33.5
  },
  "perCountry": [
   {
    "country": "original 0",
-   "ms": 1544,
+   "ms": 1513,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -228,7 +228,7 @@
   },
   {
    "country": "alpine 1",
-   "ms": 915,
+   "ms": 920,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -245,7 +245,7 @@
   },
   {
    "country": "alpine 2",
-   "ms": 727,
+   "ms": 700,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -263,7 +263,7 @@
   },
   {
    "country": "alpine 3",
-   "ms": 848,
+   "ms": 805,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -278,7 +278,7 @@
   },
   {
    "country": "alpine 4",
-   "ms": 840,
+   "ms": 796,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -296,7 +296,7 @@
   },
   {
    "country": "alpine 5",
-   "ms": 770,
+   "ms": 740,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -311,7 +311,7 @@
   },
   {
    "country": "alpine 6",
-   "ms": 735,
+   "ms": 655,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -329,7 +329,7 @@
   },
   {
    "country": "alpine 7",
-   "ms": 840,
+   "ms": 966,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -347,7 +347,7 @@
   },
   {
    "country": "alpine 8",
-   "ms": 875,
+   "ms": 775,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -364,7 +364,7 @@
   },
   {
    "country": "alpine 9",
-   "ms": 753,
+   "ms": 767,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -381,7 +381,7 @@
   },
   {
    "country": "alpine 10",
-   "ms": 855,
+   "ms": 823,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -398,7 +398,7 @@
   },
   {
    "country": "lowland 1",
-   "ms": 1350,
+   "ms": 1313,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -415,7 +415,7 @@
   },
   {
    "country": "lowland 2",
-   "ms": 1620,
+   "ms": 1277,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -432,7 +432,7 @@
   },
   {
    "country": "lowland 3",
-   "ms": 1523,
+   "ms": 1307,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -449,7 +449,7 @@
   },
   {
    "country": "lowland 4",
-   "ms": 743,
+   "ms": 747,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -466,7 +466,7 @@
   },
   {
    "country": "lowland 5",
-   "ms": 1359,
+   "ms": 1232,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -483,7 +483,7 @@
   },
   {
    "country": "lowland 6",
-   "ms": 897,
+   "ms": 886,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -498,7 +498,7 @@
   },
   {
    "country": "lowland 7",
-   "ms": 1466,
+   "ms": 1620,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -515,7 +515,7 @@
   },
   {
    "country": "lowland 8",
-   "ms": 701,
+   "ms": 720,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -530,7 +530,7 @@
   },
   {
    "country": "lowland 9",
-   "ms": 1674,
+   "ms": 1496,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -547,7 +547,7 @@
   },
   {
    "country": "lowland 10",
-   "ms": 1152,
+   "ms": 781,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -562,7 +562,7 @@
   },
   {
    "country": "arid 1",
-   "ms": 1668,
+   "ms": 1297,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -579,7 +579,7 @@
   },
   {
    "country": "arid 2",
-   "ms": 871,
+   "ms": 704,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -596,7 +596,7 @@
   },
   {
    "country": "arid 3",
-   "ms": 730,
+   "ms": 694,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -615,7 +615,7 @@
   },
   {
    "country": "arid 4",
-   "ms": 721,
+   "ms": 813,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -633,7 +633,7 @@
   },
   {
    "country": "arid 5",
-   "ms": 821,
+   "ms": 666,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -651,7 +651,7 @@
   },
   {
    "country": "arid 6",
-   "ms": 902,
+   "ms": 818,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -669,7 +669,7 @@
   },
   {
    "country": "arid 7",
-   "ms": 854,
+   "ms": 1017,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -687,7 +687,7 @@
   },
   {
    "country": "arid 8",
-   "ms": 865,
+   "ms": 824,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -707,7 +707,7 @@
   },
   {
    "country": "arid 9",
-   "ms": 702,
+   "ms": 688,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -726,7 +726,7 @@
   },
   {
    "country": "arid 10",
-   "ms": 819,
+   "ms": 820,
    "level": "trade",
    "goods": {
     "iron": "works",

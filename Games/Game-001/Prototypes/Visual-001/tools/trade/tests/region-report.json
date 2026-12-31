@@ -1,0 +1,96 @@
+{
+ "title": "region",
+ "passed": 18,
+ "total": 18,
+ "checks": [
+  {
+   "name": "seen is not owned: a seen quarry site cannot be used",
+   "ok": true,
+   "detail": ": \"no_site\" / \"no_site\""
+  },
+  {
+   "name": "a wood village starts with its forestry and no quarry, a stone village the other way round",
+   "ok": true,
+   "detail": ": [1,0,0,1] / [1,0,0,1]"
+  },
+  {
+   "name": "one forest site carries one forestry",
+   "ok": true,
+   "detail": ": \"no_site\" / \"no_site\""
+  },
+  {
+   "name": "a village without farm land starts with a fishing hut",
+   "ok": true,
+   "detail": ": [0,1,\"no_site\"] / [0,1,\"no_site\"]"
+  },
+  {
+   "name": "a hidden site can neither be opened nor bought; the steps go in order",
+   "ok": true,
+   "detail": ": [\"not_discovered\",\"not_accessible\",\"not_accessible\"] / [\"not_discovered\",\"not_accessible\",\"not_accessible\"]"
+  },
+  {
+   "name": "the way and the land are paid once, and not without money",
+   "ok": true,
+   "detail": ": [\"no_money\",30,60,[]] / [\"no_money\",30,60,[]]"
+  },
+  {
+   "name": "missing stone was imported; with an own quarry the import stops",
+   "ok": true,
+   "detail": "80 / 80 / 80 {\"exists\":1,\"discovered\":1,\"accessible\":1,\"owned\":1,\"works\":1,\"perMinute\":8.6,\"stock\":15,\"coming\":0}"
+  },
+  {
+   "name": "a load bought before the expansion still arrives, once",
+   "ok": true,
+   "detail": ": [0,7,0,[]] / [0,7,0,[]]"
+  },
+  {
+   "name": "a load that finds the store full waits outside, and that is said",
+   "ok": true,
+   "detail": "[[{\"id\":\"o18\",\"res\":\"stone\",\"n\":10,\"paid\":90,\"left\":0,\"total\":45}],[{\"res\":\"stone\",\"code\":\"store_full\"}],{\"exists\":1,\"discovered\":1,\"accessible\":1,\"owned\":1,\"works\":1,\"perMinute\":8.6,\"stock\":34,\"coming\":10}]"
+  },
+  {
+   "name": "a quarry that is stopped does not count: what a site lacks is imported again",
+   "ok": true,
+   "detail": ": [0,0,false] / [0,0,false]"
+  },
+  {
+   "name": "an owned forest without a forestry satisfies nothing",
+   "ok": true,
+   "detail": ": [1,0,false] / [1,0,false]"
+  },
+  {
+   "name": "no money at all is not the end: the village earns and then buys what it lacks",
+   "ok": true,
+   "detail": "0 no_money 96"
+  },
+  {
+   "name": "saving and loading in the middle changes nothing",
+   "ok": true
+  },
+  {
+   "name": "offline time gives what the same time online gives",
+   "ok": true,
+   "detail": ": [2867,{\"in:start\":{\"timber\":400,\"vegetables\":20,\"logs\":24},\"in:growth\":{\"timber\":568},\"out:used\":{\"timber\":770,\"logs\":397,\"ore\":928},\"in:made\":{\"logs\":770,\"vegetables\":400,\"wood\":794,\"ore\":1026,\"steel\":464},\"out:eaten\":{\"vegetables\":186},\"out:sold\":{\"vegetables\":165,\"logs\":263,\"wood\":587,\"steel\":352},\"in:sale\":{\"money\":3860},\"out:spent\":{\"money\":993},\"in:import\":{\"stone\":80}}] / [2867,{\"in:start\":{\"timber\":400,\"vegetables\":20,\"logs\":24},\"in:growth\":{\"timber\":568},\"out:used\":{\"timber\":770,\"logs\":397,\"ore\":928},\"in:made\":{\"logs\":770,\"vegetables\":400,\"wood\":794,\"ore\":1026,\"steel\":464},\"out:eaten\":{\"vegetables\":186},\"out:sold\":{\"vegetables\":165,\"logs\":263,\"wood\":587,\"steel\":352},\"in:sale\":{\"money\":3860},\"out:spent\":{\"money\":993},\"in:import\":{\"stone\":80}}]"
+  },
+  {
+   "name": "a region cannot be laid under a running game",
+   "ok": true,
+   "detail": ": \"land_fixed\" / \"land_fixed\""
+  },
+  {
+   "name": "a 10E.1 save loads as it was: same land, same stock, same money",
+   "ok": true,
+   "detail": ": [{\"wood\":true,\"stone\":false},{\"yard\":{\"name\":\"Lagerplatz\",\"kind\":\"central\",\"def\":\"yard\",\"at\":\"yard\",\"capacity\":120,\"limits\":null,\"each\":40,\"accepts\":[\"logs\",\"ore\",\"wood\",\"stone\",\"steel\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"logs\":11,\"wood\":8},\"since\":{\"logs\":53,\"wood\":194,\"stone\":528},\"id\":\"yard\"},\"at.forestry\":{\"name\":\"Forstbetrieb\",\"kind\":\"local\",\"def\":null,\"at\":\"forest\",\"capacity\":30,\"limits\":{\"logs\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"logs\":6},\"since\":{\"logs\":1192},\"id\":\"at.forestry\"},\"pantry\":{\"name\":\"Vorratshaus\",\"kind\":\"central\",\"def\":\"pantry\",\"at\":\"pantry\",\"capacity\":150,\"limits\":null,\"each\":40,\"accepts\":[\"vegetables\",\"fish\",\"grain\",\"flour\",\"bread\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"vegetables\":39},\"since\":{\"vegetables\":34},\"id\":\"pantry\"},\"at.farm\":{\"name\":\"Bauernhof\",\"kind\":\"local\",\"def\":null,\"at\":\"farm\",\"capacity\":40,\"limits\":{\"vegetables\":40},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"vegetables\":2},\"since\":{\"vegetables\":1191},\"id\":\"at.farm\"},\"at.p4.0\":{\"name\":\"Sägewerk\",\"kind\":\"local\",\"def\":null,\"at\":\"sawmill\",\"capacity\":50,\"limits\":{\"logs\":20,\"wood\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":\"p4\",\"qty\":{\"logs\":20},\"since\":{\"logs\":130},\"id\":\"at.p4.0\"},\"site.p57\":{\"name\":\"Altes Eisenbergwerk\",\"kind\":\"site\",\"def\":null,\"at\":\"mine\",\"capacity\":100,\"limits\":{\"wood\":60,\"stone\":40},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":\"p57\",\"qty\":{\"wood\":14,\"stone\":4},\"since\":{\"wood\":910,\"stone\":1002},\"id\":\"site.p57\"}},{\"money\":8}] / [{\"wood\":true,\"stone\":false},{\"yard\":{\"name\":\"Lagerplatz\",\"kind\":\"central\",\"def\":\"yard\",\"at\":\"yard\",\"capacity\":120,\"limits\":null,\"each\":40,\"accepts\":[\"logs\",\"ore\",\"wood\",\"stone\",\"steel\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"logs\":11,\"wood\":8},\"since\":{\"logs\":53,\"wood\":194,\"stone\":528},\"id\":\"yard\"},\"at.forestry\":{\"name\":\"Forstbetrieb\",\"kind\":\"local\",\"def\":null,\"at\":\"forest\",\"capacity\":30,\"limits\":{\"logs\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"logs\":6},\"since\":{\"logs\":1192},\"id\":\"at.forestry\"},\"pantry\":{\"name\":\"Vorratshaus\",\"kind\":\"central\",\"def\":\"pantry\",\"at\":\"pantry\",\"capacity\":150,\"limits\":null,\"each\":40,\"accepts\":[\"vegetables\",\"fish\",\"grain\",\"flour\",\"bread\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"vegetables\":39},\"since\":{\"vegetables\":34},\"id\":\"pantry\"},\"at.farm\":{\"name\":\"Bauernhof\",\"kind\":\"local\",\"def\":null,\"at\":\"farm\",\"capacity\":40,\"limits\":{\"vegetables\":40},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"vegetables\":2},\"since\":{\"vegetables\":1191},\"id\":\"at.farm\"},\"at.p4.0\":{\"name\":\"Sägewerk\",\"kind\":\"local\",\"def\":null,\"at\":\"sawmill\",\"capacity\":50,\"limits\":{\"logs\":20,\"wood\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":\"p4\",\"qty\":{\"logs\":20},\"since\":{\"logs\":130},\"id\":\"at.p4.0\"},\"site.p57\":{\"name\":\"Altes Eisenbergwerk\",\"kind\":\"site\",\"def\":null,\"at\":\"mine\",\"capacity\":100,\"limits\":{\"wood\":60,\"stone\":40},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":\"p57\",\"qty\":{\"wood\":14,\"stone\":4},\"since\":{\"wood\":910,\"stone\":1002},\"id\":\"site.p57\"}},{\"money\":8}]"
+  },
+  {
+   "name": "joining a region is only written when approved, and the original stays",
+   "ok": true,
+   "detail": ": [\"not_approved\",true,true,true,true] / [\"not_approved\",true,true,true,true]"
+  },
+  {
+   "name": "a game whose buildings have no site in the region is not migrated",
+   "ok": true,
+   "detail": ": [false,\"ambiguous\",true,1] / [false,\"ambiguous\",true,1]"
+  }
+ ]
+}

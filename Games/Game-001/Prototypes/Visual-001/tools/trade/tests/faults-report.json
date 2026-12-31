@@ -1,6 +1,6 @@
 {
- "noticed": 12,
- "total": 12,
+ "noticed": 20,
+ "total": 20,
  "faults": [
   {
    "name": "buying is free",
@@ -48,6 +48,38 @@
   },
   {
    "name": "a double order passes the check",
+   "noticed": true
+  },
+  {
+   "name": "seen counts as owned",
+   "noticed": true
+  },
+  {
+   "name": "a site carries any number of works",
+   "noticed": true
+  },
+  {
+   "name": "a stopped quarry still counts",
+   "noticed": true
+  },
+  {
+   "name": "an owned site counts as production",
+   "noticed": true
+  },
+  {
+   "name": "own production does not end the import",
+   "noticed": true
+  },
+  {
+   "name": "land without a way",
+   "noticed": true
+  },
+  {
+   "name": "the way is free",
+   "noticed": true
+  },
+  {
+   "name": "an old game is joined whatever stands",
    "noticed": true
   }
  ]

@@ -2,1106 +2,2180 @@
  "total": 61,
  "steel": 61,
  "unplayable": [],
+ "explored": {
+  "least": 0.25,
+  "median": 0.25,
+  "most": 0.25
+ },
+ "owned": {
+  "least": 0.009,
+  "median": 0.014,
+  "most": 0.015
+ },
+ "outsideOldPicture": {
+  "least": 0.097,
+  "median": 0.136,
+  "most": 0.182
+ },
  "routes": {
-  "local": {
-   "countries": 33,
-   "fastest": 17.4,
-   "slowest": 17.4
-  },
-  "import wood": {
-   "countries": 20,
-   "fastest": 20.3,
-   "slowest": 20.3
-  },
-  "import stone": {
-   "countries": 8,
+  "wood / farm / buys stone": {
+   "countries": 38,
    "fastest": 20.9,
    "slowest": 20.9
+  },
+  "wood / fish / buys stone": {
+   "countries": 2,
+   "fastest": 20.8,
+   "slowest": 20.8
+  },
+  "stone / farm / buys logs": {
+   "countries": 19,
+   "fastest": 19.9,
+   "slowest": 19.9
+  },
+  "stone / gardens / buys logs": {
+   "countries": 1,
+   "fastest": 25.3,
+   "slowest": 25.3
+  },
+  "stone / fish / buys logs": {
+   "countries": 1,
+   "fastest": 21.9,
+   "slowest": 21.9
   }
  },
- "onNewLand": [
-  "alpine 1",
-  "alpine 2",
-  "alpine 3",
-  "alpine 4",
-  "alpine 5",
-  "alpine 8",
-  "alpine 9",
-  "alpine 10",
-  "lowland 1",
-  "lowland 2",
-  "lowland 4",
-  "lowland 6",
-  "lowland 7",
-  "lowland 8",
-  "lowland 9",
-  "lowland 10",
-  "arid 2",
-  "arid 5",
-  "arid 6",
-  "arid 7",
-  "arid 8",
-  "arid 9",
-  "arid 10",
-  "alpine 11",
-  "alpine 12",
-  "alpine 13",
-  "alpine 14",
-  "alpine 15",
-  "alpine 16",
-  "alpine 17",
-  "alpine 18",
-  "alpine 19",
-  "alpine 20",
-  "lowland 11",
-  "lowland 12",
-  "lowland 13",
-  "lowland 14",
-  "lowland 15",
-  "lowland 16",
-  "lowland 17",
-  "lowland 18",
-  "lowland 19",
-  "lowland 20",
-  "arid 14",
-  "arid 17",
-  "arid 19",
-  "arid 20"
+ "fallback": [
+  {
+   "country": "alpine 4",
+   "why": [
+    "starts_with_stone_instead_of_wood"
+   ]
+  },
+  {
+   "country": "arid 8",
+   "why": [
+    "no_farm_or_fishing_water_gardens_only"
+   ]
+  },
+  {
+   "country": "arid 14",
+   "why": [
+    "no_further_site_in_view"
+   ]
+  }
  ],
+ "expansion": {
+  "import_replaced": 33,
+  "no_site_in_the_country": 28
+ },
  "plotMs": {
-  "median": 1168,
-  "max": 2976
+  "least": 720,
+  "median": 1230,
+  "most": 2761
+ },
+ "regionMs": {
+  "least": 38,
+  "median": 86,
+  "most": 424
  },
  "countries": [
   {
    "n": 0,
    "country": "original 0",
-   "ms": 2976,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 2761,
+   "regionMs": 374,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.121,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r1.forest:wood owned",
+    "r2.home:home seen",
+    "r1.quarry:stone seen",
+    "r2.forest:wood seen",
+    "r2.field:farm seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 1,
    "country": "alpine 1",
-   "ms": 1665,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1607,
+   "regionMs": 80,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.forest:wood owned",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.4
+   }
   },
   {
    "n": 2,
    "country": "alpine 2",
-   "ms": 1500,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 1352,
+   "regionMs": 215,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "wood",
+   "food": "fish",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r2.forest:wood owned",
+    "r1.lake:fish owned",
+    "r1.forest:wood seen",
+    "r1.field:home owned",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.8,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.6
+   }
   },
   {
    "n": 3,
    "country": "alpine 3",
-   "ms": 1364,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1230,
+   "regionMs": 72,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.012,
+   "outsideOldPicture": 0.138,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.forest:wood owned",
+    "r1.quarry:stone seen",
+    "r2.forest:wood seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 4,
    "country": "alpine 4",
-   "ms": 1203,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1058,
+   "regionMs": 69,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.114,
+   "fallback": [
+    "starts_with_stone_instead_of_wood"
+   ],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.quarry:stone owned",
+    "r1.field:farm owned",
+    "r2.home:home owned",
+    "r1.home:home seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 5,
    "country": "alpine 5",
-   "ms": 1567,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1344,
+   "regionMs": 82,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.145,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r1.forest:wood owned",
+    "r1.field:farm owned",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.4
+   }
   },
   {
    "n": 6,
    "country": "alpine 6",
-   "ms": 1019,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1363,
+   "regionMs": 86,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.133,
+   "fallback": [],
+   "sites": [
+    "r1.forest:wood owned",
+    "r1.field:farm owned",
+    "r2.forest:wood seen",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.lake:fish seen"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 7,
    "country": "alpine 7",
-   "ms": 1111,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1269,
+   "regionMs": 72,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.097,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.forest:wood owned",
+    "r1.home:home owned",
+    "r1.field:farm owned",
+    "r2.home:home seen"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 8,
    "country": "alpine 8",
-   "ms": 1055,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 1011,
+   "regionMs": 62,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.015,
+   "outsideOldPicture": 0.111,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.lake:fish seen",
+    "r1.quarry:stone seen",
+    "r2.forest:wood owned",
+    "r1.forest:wood seen",
+    "r2.home:home seen",
+    "r1.field:farm owned"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 9,
    "country": "alpine 9",
-   "ms": 1036,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1567,
+   "regionMs": 91,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 10,
    "country": "alpine 10",
-   "ms": 870,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1190,
+   "regionMs": 102,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.forest:wood owned",
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r2.forest:wood seen",
+    "r1.quarry:stone seen",
+    "r2.home:home seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 3
+   }
   },
   {
    "n": 11,
    "country": "lowland 1",
-   "ms": 1699,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 2179,
+   "regionMs": 78,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.119,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r2.forest:wood owned",
+    "r1.forest:wood seen",
+    "r2.home:home seen",
+    "r2.field:farm seen"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 12,
    "country": "lowland 2",
-   "ms": 1573,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 1739,
+   "regionMs": 96,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.119,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r2.forest:wood owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.field:farm owned",
+    "r1.forest:wood hidden",
+    "r2.field:farm hidden"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 13,
    "country": "lowland 3",
-   "ms": 1597,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1685,
+   "regionMs": 72,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.138,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r1.home:home seen",
+    "r2.forest:wood seen",
+    "r2.field:farm seen"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 14,
    "country": "lowland 4",
-   "ms": 728,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 971,
+   "regionMs": 42,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.15,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.field:farm owned",
+    "r2.home:home seen",
+    "r1.quarry:stone seen",
+    "r2.forest:wood owned",
+    "r2.field:farm hidden",
+    "r1.forest:wood hidden"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 15,
    "country": "lowland 5",
-   "ms": 1347,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1434,
+   "regionMs": 73,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.136,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r1.field:farm owned",
+    "r2.field:farm seen",
+    "r1.forest:wood owned",
+    "r1.home:home seen",
+    "r2.forest:wood seen"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 16,
    "country": "lowland 6",
-   "ms": 1884,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 2029,
+   "regionMs": 177,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.138,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r1.home:home seen",
+    "r2.forest:wood seen",
+    "r2.field:farm seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 17,
    "country": "lowland 7",
-   "ms": 2945,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 2614,
+   "regionMs": 86,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r2.home:home owned",
+    "r1.lake:fish seen",
+    "r2.field:farm owned",
+    "r1.home:home seen",
+    "r1.forest:wood owned",
+    "r1.field:farm hidden",
+    "r2.forest:wood seen"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 18,
    "country": "lowland 8",
-   "ms": 1433,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1717,
+   "regionMs": 105,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.123,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r1.home:home seen",
+    "r1.field:farm owned",
+    "r2.field:farm seen",
+    "r1.quarry:stone seen",
+    "r2.forest:wood owned",
+    "r1.forest:wood seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 19,
    "country": "lowland 9",
-   "ms": 2087,
-   "land": {
-    "wood": true,
-    "stone": false
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 2130,
+   "regionMs": 107,
    "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r2.home:home owned",
+    "r2.field:farm owned",
+    "r1.lake:fish seen",
+    "r1.field:farm seen",
+    "r1.forest:wood owned",
+    "r1.home:home seen",
+    "r2.forest:wood hidden"
+   ],
    "minutes": 20.9,
    "bought": 80,
-   "spent": 720
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 20,
    "country": "lowland 10",
-   "ms": 1002,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1030,
+   "regionMs": 138,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r2.home:home owned",
+    "r1.home:home seen",
+    "r2.forest:wood owned",
+    "r2.field:farm seen",
+    "r1.quarry:stone seen",
+    "r1.forest:wood hidden"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 21,
    "country": "arid 1",
-   "ms": 1889,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1613,
+   "regionMs": 424,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.lake:fish seen",
+    "r2.field:farm owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 22,
    "country": "arid 2",
-   "ms": 1287,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1475,
+   "regionMs": 164,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.145,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r2.field:farm owned",
+    "r1.field:farm seen",
+    "r2.home:home seen",
+    "r1.quarry:stone owned"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 23,
    "country": "arid 3",
-   "ms": 1336,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1005,
+   "regionMs": 115,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.162,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.field:farm owned",
+    "r2.home:home owned",
+    "r1.home:home seen",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 24,
    "country": "arid 4",
-   "ms": 1034,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1249,
+   "regionMs": 44,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.107,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.field:farm owned",
+    "r1.quarry:stone owned",
+    "r2.home:home seen",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 25,
    "country": "arid 5",
-   "ms": 1298,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [
-    "wood",
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1120,
+   "regionMs": 81,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.148,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.forest:wood seen",
+    "r1.field:farm owned"
+   ],
+   "minutes": 19.9,
+   "bought": 104,
+   "spent": 520,
+   "imported": {
+    "logs": 118
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 4.8
+   }
   },
   {
    "n": 26,
    "country": "arid 6",
-   "ms": 920,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1598,
+   "regionMs": 109,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.quarry:stone owned",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 27,
    "country": "arid 7",
-   "ms": 1047,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1145,
+   "regionMs": 154,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.143,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r1.quarry:stone owned",
+    "r2.home:home seen",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 28,
    "country": "arid 8",
-   "ms": 768,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 771,
+   "regionMs": 39,
    "steel": true,
-   "minutes": 20.3,
-   "bought": 104,
-   "spent": 520
+   "industry": "stone",
+   "food": null,
+   "explored": 0.25,
+   "owned": 0.009,
+   "outsideOldPicture": 0.14,
+   "fallback": [
+    "no_farm_or_fishing_water_gardens_only"
+   ],
+   "sites": [
+    "r1.home:home owned",
+    "r1.quarry:stone owned",
+    "r2.home:home seen"
+   ],
+   "minutes": 25.3,
+   "bought": 101,
+   "spent": 505,
+   "imported": {
+    "logs": 101
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 29,
    "country": "arid 9",
-   "ms": 763,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 847,
+   "regionMs": 38,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.126,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.field:farm owned",
+    "r2.home:home seen",
+    "r2.field:farm seen",
+    "r1.quarry:stone owned"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 30,
    "country": "arid 10",
-   "ms": 1084,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 886,
+   "regionMs": 50,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.123,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.quarry:stone owned",
+    "r1.field:farm owned",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 31,
    "country": "alpine 11",
-   "ms": 2511,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 2469,
+   "regionMs": 100,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "r1.forest:wood owned",
+    "r1.home:home owned",
+    "r2.forest:wood seen",
+    "r2.home:home seen",
+    "r1.field:farm owned",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 32,
    "country": "alpine 12",
-   "ms": 1735,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1651,
+   "regionMs": 64,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.179,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r1.forest:wood owned",
+    "r2.home:home seen",
+    "r1.field:farm owned",
+    "r2.forest:wood seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.9
+   }
   },
   {
    "n": 33,
    "country": "alpine 13",
-   "ms": 1526,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1730,
+   "regionMs": 68,
+   "steel": true,
+   "industry": "wood",
+   "food": "fish",
+   "explored": 0.25,
+   "owned": 0.012,
+   "outsideOldPicture": 0.162,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish owned",
+    "r1.quarry:stone seen",
+    "r1.forest:wood owned",
+    "r1.home:home owned"
+   ],
+   "minutes": 20.8,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.6
+   }
   },
   {
    "n": 34,
    "country": "alpine 14",
-   "ms": 1151,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1671,
+   "regionMs": 81,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.143,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.forest:wood owned",
+    "r1.field:farm owned",
+    "r1.quarry:stone seen",
+    "r2.forest:wood seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 35,
    "country": "alpine 15",
-   "ms": 1027,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 984,
+   "regionMs": 97,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.179,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone seen",
+    "r1.forest:wood owned",
+    "r1.home:home owned",
+    "r1.field:farm owned",
+    "r2.home:home seen",
+    "r1.lake:fish seen",
+    "r2.forest:wood seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 36,
    "country": "alpine 16",
-   "ms": 1162,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1192,
+   "regionMs": 147,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.107,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.quarry:stone seen",
+    "r1.home:home owned",
+    "r2.forest:wood owned",
+    "r1.forest:wood seen",
+    "r1.lake:fish seen",
+    "r2.field:farm seen",
+    "r2.home:home seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 37,
    "country": "alpine 17",
-   "ms": 1168,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 867,
+   "regionMs": 116,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.012,
+   "outsideOldPicture": 0.114,
+   "fallback": [],
+   "sites": [
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.field:farm owned",
+    "r2.forest:wood seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.9
+   }
   },
   {
    "n": 38,
    "country": "alpine 18",
-   "ms": 1433,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1326,
+   "regionMs": 149,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.143,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r1.forest:wood owned",
+    "r1.field:farm owned",
+    "r1.quarry:stone seen",
+    "r2.forest:wood seen",
+    "r2.home:home seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.9
+   }
   },
   {
    "n": 39,
    "country": "alpine 19",
-   "ms": 1007,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1021,
+   "regionMs": 40,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.109,
+   "fallback": [],
+   "sites": [
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r2.forest:wood seen",
+    "r1.quarry:stone seen",
+    "r1.home:home owned"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 40,
    "country": "alpine 20",
-   "ms": 974,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1135,
+   "regionMs": 63,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.155,
+   "fallback": [],
+   "sites": [
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r2.forest:wood seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.9
+   }
   },
   {
    "n": 41,
    "country": "lowland 11",
-   "ms": 1037,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1053,
+   "regionMs": 116,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.145,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.lake:fish seen",
+    "r1.home:home owned",
+    "r1.quarry:stone seen",
+    "r2.home:home seen",
+    "r1.forest:wood owned",
+    "r2.field:farm seen",
+    "r2.forest:wood seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 42,
    "country": "lowland 12",
-   "ms": 1556,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1638,
+   "regionMs": 98,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r2.forest:wood owned",
+    "r1.home:home seen",
+    "r1.field:farm owned",
+    "r2.field:farm seen",
+    "r1.forest:wood hidden",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 43,
    "country": "lowland 13",
-   "ms": 894,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 1138,
+   "regionMs": 173,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.quarry:stone seen",
+    "r2.home:home owned",
+    "r2.field:farm owned",
+    "r1.field:farm seen",
+    "r1.home:home seen",
+    "r1.forest:wood owned",
+    "r2.forest:wood hidden"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 44,
    "country": "lowland 14",
-   "ms": 948,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1104,
+   "regionMs": 85,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.136,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r1.forest:wood owned",
+    "r2.field:farm seen",
+    "r2.forest:wood seen",
+    "r1.home:home seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.4
+   }
   },
   {
    "n": 45,
    "country": "lowland 15",
-   "ms": 1015,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1034,
+   "regionMs": 72,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.162,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r1.home:home seen",
+    "r2.field:farm owned",
+    "r2.forest:wood owned",
+    "r1.field:farm hidden",
+    "r1.forest:wood seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 46,
    "country": "lowland 16",
-   "ms": 1950,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1874,
+   "regionMs": 191,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r2.field:farm seen",
+    "r1.home:home seen",
+    "r1.quarry:stone seen",
+    "r1.forest:wood owned",
+    "r2.forest:wood hidden"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.4
+   }
   },
   {
    "n": 47,
    "country": "lowland 17",
-   "ms": 1876,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1460,
+   "regionMs": 101,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.143,
+   "fallback": [],
+   "sites": [
+    "r2.home:home owned",
+    "r1.lake:fish seen",
+    "r2.forest:wood owned",
+    "r1.home:home seen",
+    "r2.field:farm owned",
+    "r1.field:farm seen",
+    "r1.forest:wood hidden",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 48,
    "country": "lowland 18",
-   "ms": 1607,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1230,
+   "regionMs": 137,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.15,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.quarry:stone seen",
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r2.home:home seen",
+    "r2.forest:wood owned",
+    "r1.forest:wood hidden",
+    "r2.field:farm hidden"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 49,
    "country": "lowland 19",
-   "ms": 1349,
-   "land": {
-    "wood": true,
-    "stone": true
-   },
-   "newLand": [
-    "wood"
-   ],
-   "sawmill": true,
+   "ms": 1232,
+   "regionMs": 105,
    "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.143,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.quarry:stone seen",
+    "r1.lake:fish seen",
+    "r2.forest:wood owned",
+    "r2.home:home owned",
+    "r1.forest:wood hidden",
+    "r1.home:home hidden",
+    "r2.field:farm hidden"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.2
+   }
   },
   {
    "n": 50,
    "country": "lowland 20",
-   "ms": 1295,
-   "land": {
-    "wood": true,
-    "stone": true
+   "ms": 1550,
+   "regionMs": 132,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "r1.forest:wood owned",
+    "r1.lake:fish seen",
+    "r2.home:home owned",
+    "r2.field:farm owned",
+    "r2.forest:wood seen",
+    "r1.home:home seen",
+    "r1.field:farm seen",
+    "r1.quarry:stone seen"
+   ],
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
    },
-   "newLand": [
-    "wood",
+   "imports": [
     "stone"
    ],
-   "sawmill": true,
-   "steel": true,
-   "minutes": 17.4,
-   "bought": 0,
-   "spent": 0
+   "expansion": {
+    "result": "import_replaced",
+    "bought_after": 0,
+    "minutes": 2.9
+   }
   },
   {
    "n": 51,
    "country": "arid 11",
-   "ms": 940,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1077,
+   "regionMs": 70,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.143,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.home:home owned",
+    "r1.field:farm owned",
+    "r2.home:home seen",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 52,
    "country": "arid 12",
-   "ms": 1195,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 981,
+   "regionMs": 66,
    "steel": true,
-   "minutes": 20.3,
-   "bought": 104,
-   "spent": 520
+   "industry": "stone",
+   "food": "fish",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.136,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.lake:fish owned",
+    "r1.home:home owned",
+    "r2.home:home seen"
+   ],
+   "minutes": 21.9,
+   "bought": 95,
+   "spent": 475,
+   "imported": {
+    "logs": 95
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 53,
    "country": "arid 13",
-   "ms": 826,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 720,
+   "regionMs": 44,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "r1.home:home owned",
+    "r1.quarry:stone owned",
+    "r1.field:farm owned",
+    "r2.home:home seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 54,
    "country": "arid 14",
-   "ms": 1193,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1102,
+   "regionMs": 43,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.119,
+   "fallback": [
+    "no_further_site_in_view"
+   ],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.home:home owned",
+    "r1.field:farm owned"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 55,
    "country": "arid 15",
-   "ms": 954,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 911,
+   "regionMs": 40,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.quarry:stone owned",
+    "r1.home:home owned",
+    "r2.home:home seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 56,
    "country": "arid 16",
-   "ms": 1135,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 1041,
+   "regionMs": 81,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.013,
+   "outsideOldPicture": 0.182,
+   "fallback": [],
+   "sites": [
+    "r1.quarry:stone owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.field:farm owned",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 57,
    "country": "arid 17",
-   "ms": 928,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 907,
+   "regionMs": 92,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.15,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r1.quarry:stone owned",
+    "r2.home:home seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 58,
    "country": "arid 18",
-   "ms": 921,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [],
-   "sawmill": true,
+   "ms": 971,
+   "regionMs": 54,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.123,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.quarry:stone owned",
+    "r1.home:home owned",
+    "r2.home:home seen",
+    "r1.field:farm owned",
+    "r2.field:farm seen"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 59,
    "country": "arid 19",
-   "ms": 892,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 889,
+   "regionMs": 46,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm owned",
+    "r1.home:home owned",
+    "r1.quarry:stone owned",
+    "r2.home:home seen",
+    "r2.field:farm hidden"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   },
   {
    "n": 60,
    "country": "arid 20",
-   "ms": 849,
-   "land": {
-    "wood": false,
-    "stone": true
-   },
-   "newLand": [
-    "stone"
-   ],
-   "sawmill": true,
+   "ms": 1041,
+   "regionMs": 104,
    "steel": true,
-   "minutes": 20.3,
+   "industry": "stone",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.014,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish seen",
+    "r1.field:farm owned",
+    "r2.home:home owned",
+    "r2.field:farm seen",
+    "r1.home:home seen",
+    "r1.quarry:stone owned"
+   ],
+   "minutes": 19.9,
    "bought": 104,
-   "spent": 520
+   "spent": 520,
+   "imported": {
+    "logs": 96
+   },
+   "imports": [
+    "logs"
+   ],
+   "expansion": {
+    "result": "no_site_in_the_country"
+   }
   }
  ]
 }

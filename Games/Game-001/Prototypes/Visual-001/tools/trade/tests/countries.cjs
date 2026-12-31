@@ -1,27 +1,36 @@
-// Every country, one by one: what its plots give, whether the buildings of the way really fit, and a village player to the first steel with that land.
+// Every country, one by one: the region a game starts in (only its owned sites count), and a village player to the first steel inside it.
 // node countries.cjs report.json [from:to]   (several parts may run beside each other; merge: node countries.cjs report.json --merge a.json b.json ...)
 // The 31 countries of Alpha 10E (the original and ten per biome) come first, then ten further seeds per biome.
 const fs = require('fs'), path = require('path'), WE = path.join(__dirname, '../../world-expansion/'), K = require('../../settlement-world/tests/kit.cjs');
 const Tr = require('..'), SP = require('../../settlements/tests/player.cjs'), api = { progression: require('../../economy/src/progression.js'), insight: require('../../economy/src/insight.js'), land: require('../../settlements/src/land.js'), content: require('../../settlements/src/content.js') };
 const out = process.argv[2];
-function summary(rows) { const sum = { total: rows.length, steel: rows.filter(r => r.steel).length, unplayable: rows.filter(r => !r.steel).map(r => ({ country: r.country, why: r.why })), routes: {}, onNewLand: rows.filter(r => r.steel && r.newLand.length).map(r => r.country) };
-  for (const r of rows.filter(r => r.steel)) { const k = r.land.wood && r.land.stone ? 'local' : r.land.stone ? 'import wood' : 'import stone'; const q = sum.routes[k] = sum.routes[k] || { countries: 0, fastest: 1e9, slowest: 0 }; q.countries++; q.fastest = Math.min(q.fastest, r.minutes); q.slowest = Math.max(q.slowest, r.minutes); }
-  const ms = rows.map(r => r.ms).sort((a, b) => a - b); sum.plotMs = { median: ms[Math.floor(ms.length / 2)], max: ms[ms.length - 1] }; return sum; }
-const save = rows => { const s = summary(rows); fs.writeFileSync(out, JSON.stringify(Object.assign(s, { countries: rows }), null, 1)); console.log(JSON.stringify(Object.assign({}, s, { onNewLand: s.onNewLand.length }))); };
+// after the first steel: open the way to the missing material, buy the land, build the works and see that buying it stops
+function grow(e) { const have = e.trade().region, other = have.industry === 'wood' ? 'stone' : 'wood', s = have.sites.find(s => s.kind === other && !s.owned), type = other === 'stone' ? 'quarry' : 'forestry', res = other === 'stone' ? 'stone' : 'logs', t0 = e.state().t; if (!s) return { result: 'no_site_in_the_country' };
+  let step = 'discover', why = null, id = null; for (let i = 0; i < 7200; i++) {
+    if (step === 'discover') { const r = e.run('region_discover', { site: s.id }); if (r.ok) step = 'access'; else why = r.error; }
+    if (step === 'access') { const r = e.run('region_access', { site: s.id }); if (r.ok) step = 'acquire'; else why = r.error; }
+    if (step === 'acquire') { const r = e.run('region_acquire', { site: s.id }); if (r.ok) step = 'build'; else why = r.error; }
+    if (step === 'build') { const p = e.run('plan', { type }); if (p.ok) { const b = e.run('begin', { project: p.project }); if (b.ok) { id = p.project; step = 'wait'; } else { why = b.error; if (b.error === 'no_land') e.run('claim', { plot: b.plot }); e.run('cancel', { project: p.project }); } } else why = p.error; }
+    if (step === 'wait' && e.state().projects[id].status === 'done') break; e.advance(1); }
+  if (step !== 'wait' || e.state().projects[id].status !== 'done') return { result: 'stuck', step, why };
+  e.advance(600); const n = (e.state().flow['in:import'] || {})[res] || 0; e.advance(600); const more = ((e.state().flow['in:import'] || {})[res] || 0) - n, a = e.audit();
+  return { result: a.length ? 'books_wrong' : more === 0 ? 'import_replaced' : 'still_imports', bought_after: more, minutes: Math.round((e.state().t - t0 - 1200) / 6) / 10 }; }
+function summary(rows) { const ok = rows.filter(r => r.steel), span = k => { const v = rows.filter(r => r[k] !== undefined).map(r => r[k]).sort((a, b) => a - b); return { least: v[0], median: v[v.length >> 1], most: v[v.length - 1] }; };
+  const sum = { total: rows.length, steel: ok.length, unplayable: rows.filter(r => !r.steel).map(r => ({ country: r.country, why: r.why })), explored: span('explored'), owned: span('owned'), outsideOldPicture: span('outsideOldPicture'), routes: {}, fallback: rows.filter(r => r.fallback && r.fallback.length).map(r => ({ country: r.country, why: r.fallback })) };
+  for (const r of ok) { const k = r.industry + ' / ' + (r.food || 'gardens') + ' / buys ' + (r.imports.join('+') || 'nothing'); const q = sum.routes[k] = sum.routes[k] || { countries: 0, fastest: 1e9, slowest: 0 }; q.countries++; q.fastest = Math.min(q.fastest, r.minutes); q.slowest = Math.max(q.slowest, r.minutes); }
+  sum.expansion = {}; for (const r of ok) if (r.expansion) sum.expansion[r.expansion.result] = (sum.expansion[r.expansion.result] || 0) + 1; sum.plotMs = span('ms'); sum.regionMs = span('regionMs'); return sum; }
+const save = rows => { const s = summary(rows); fs.writeFileSync(out, JSON.stringify(Object.assign(s, { countries: rows }), null, 1)); console.log(JSON.stringify(Object.assign({}, s, { fallback: s.fallback.length }))); };
 if (process.argv[3] === '--merge') { const all = process.argv.slice(4).flatMap(f => JSON.parse(fs.readFileSync(f)).countries); all.sort((a, b) => a.n - b.n); save(all); }
 else {
-  const X = K.load().X, root = { EFSettlementWorld: X }; for (const f of ['src/expand', 'src/supply', 'index']) new Function('globalThis', 'module', 'require', fs.readFileSync(WE + f + '.js', 'utf8'))(root, undefined);
+  const X = K.load().X, root = { EFSettlementWorld: X }; root.EFWorldRegion = require('../../settlement-world/src/region.js'); for (const f of ['src/expand', 'src/supply', 'index']) new Function('globalThis', 'module', 'require', fs.readFileSync(WE + f + '.js', 'utf8'))(root, undefined);
   const catalog = K.game().Catalog, FP = require(WE + 'preview/build.cjs').footprints();
   const first = [['original', 0]], more = []; for (const b of ['alpine', 'lowland', 'arid']) { let n = 0; for (let s = 1; n < 20 && s < 200; s++) if (K.country(b, s).ok) { (n < 10 ? first : more).push([b, s]); n++; } }
   const list = first.concat(more), [from, to] = (process.argv[3] || '0:' + list.length).split(':').map(Number), rows = [];
   list.slice(from, to).forEach(([biome, seed], i) => { const c = K.country(biome, seed), t = Date.now(), W = root.EFWidened.widen({ site: c.site, record: c.record, areas: K.areas(), catalog, footprints: FP }), ms = Date.now() - t;
-    const supply = W.supply(), built = W.showcase(W.wide), types = new Set(built.map(b => b.type)), land = Tr.landOf(supply);
-    // only what really stands counts: without its building a resource is bought
-    land.wood = land.wood && types.has('forestry'); land.stone = land.stone && types.has('quarry');
-    const row = { n: from + i, country: biome + ' ' + seed, ms, land, newLand: ['wood', 'stone'].filter(g => land[g] && supply.goods[g].source === 'expansion'), sawmill: types.has('sawmill'), steel: false };
-    if (!types.has('sawmill')) row.why = 'no place for a sawmill';
-    else if (!land.wood && !land.stone) row.why = 'no place for a forestry and none for a quarry';
-    else { const e = Tr.make({ start: 'fresh', now: 0, land }), r = SP.play(api, e, SP.PLAYERS.geschickt, 3 * 3600), a = e.audit(); row.steel = r.steel !== null && !a.length; row.minutes = Math.round(e.state().t / 6) / 10; row.bought = e.trade().bought; row.spent = e.trade().spent; if (!row.steel) row.why = a[0] || 'stuck at ' + api.progression.now(e).step; }
+    const t2 = Date.now(), g = W.region(biome), row = { n: from + i, country: biome + ' ' + seed, ms, regionMs: Date.now() - t2, steel: false };
+    if (g.failed) row.why = g.failed;
+    else { Object.assign(row, { industry: g.industry, food: g.food, explored: g.explored, owned: g.owned, outsideOldPicture: g.outsideOldPicture, fallback: g.fallback, sites: g.sites.map(s => s.id + (s.owned ? ' owned' : s.discovered ? ' seen' : ' hidden')) });
+      const e = Tr.make({ start: 'fresh', now: 0, region: g }), r = SP.play(api, e, SP.PLAYERS.geschickt, 3 * 3600), a = e.audit(), v = e.trade(); row.steel = r.steel !== null && !a.length; row.minutes = Math.round(e.state().t / 6) / 10; row.bought = v.bought; row.spent = v.spent; row.imported = e.state().flow['in:import'] || {}; row.imports = Object.keys(row.imported).sort(); if (!row.steel) row.why = a[0] || 'stuck at ' + api.progression.now(e).step; else row.expansion = grow(e); }
     rows.push(row); });
   save(rows);
 }

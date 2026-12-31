@@ -10,7 +10,8 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
    Load `scale-spec.js, figure.js` before `spec.js` (10A.2). `access` is `{ path }` from `q.access` (`X.showcase`, or `place.access(id)`), or `false`: the
    path is checked over its 0.6 tiles against water, walls, other buildings, their vehicle areas, landmarks and the works; `{ path: null, why }` when
    there is no free one, and then none is drawn. Clear trees, shrubs and stones from the box, the vehicle areas and along the path.
-5. New game: `EFTrade.make({ land: EFTrade.landOf(X.supply()) })` (`../trade/README.md`). Count a resource only if its building really fits (`X.showcase`).
+5. New game: `EFTrade.make({ region: X.region(biome) })` (`../trade/README.md`). Only owned sites of the region count; the rest is explored, reached and
+   bought first. In a page load `settlement-world/src/region.js` before calling `X.region`.
 6. Old placement saves: `../settlement-world/src/migrate.js`: `propose(place, data)` changes nothing and names every building (keeps, move, unresolved);
    `apply(storage, key, place, proposal, true)` writes only a complete proposal after the original is kept at `key.before-migration`.
 7. `areas().parcels[].land`: exists, discovered, accessible, owned, permitted stay apart for Alpha 11; `null` = not decided yet. Ids do not change.

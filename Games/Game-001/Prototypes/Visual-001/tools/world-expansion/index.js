@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, req = (n, f) => root[n] || require(f);
-  const Expand = req('EFWorldExpansion', './src/expand.js'), Supply = req('EFWorldSupply', './src/supply.js'), Settle = req('EFSettlementWorld', '../settlement-world/index.js');
+  const Expand = req('EFWorldExpansion', './src/expand.js'), Supply = req('EFWorldSupply', './src/supply.js'),  Settle = req('EFSettlementWorld', '../settlement-world/index.js');
   function widen(o) {
     const core = Settle.open(o), land = Expand.expand(o.site, { world: core.world, factor: o.factor }), R = land.core.rect;
     const outer = (x, y) => { const X = (x - y) * 60, Y = (x + y) * 30; return X < R.x0 || X > R.x1 || Y < R.y0 || Y > R.y1; };
@@ -22,7 +22,9 @@
       const has = p => P.list().some(b => b.type === Settle.MAIN[p.role][0] && W.found.owner[W.ground.idx(b.at[0], b.at[1])] === p.number);
       for (const p of list) if (!has(p) && scan(Settle.MAIN[p.role][0], p.id + '.' + n, o => o === p.number)) n++;
       const out = P.list(); out.bridged = bridged; for (const q of out) if (q.art) q.access = P.access(q.id); out.missing = list.filter(p => !has(p)).map(p => p.id); return out; }
-    return { core, wide, land, showcase, supply: () => Supply.measure(core, wide), areas: () => Supply.areas(land, wide) };
+    // where a new game starts: see settlement-world/src/region.js
+    const region = biome => { const b = showcase(wide); return req('EFWorldRegion', '../settlement-world/src/region.js').find({ ground: wide.ground, found: wide.found, buildings: b, bridged: b.bridged, biome, old: land.inCore }); };
+    return { core, wide, land, showcase, region, supply: () => Supply.measure(core, wide), areas: () => Supply.areas(land, wide) };
   }
   const api = { VERSION: 1, widen, Expand, Supply }; if (node) module.exports = api; else root.EFWidened = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,77 @@
+{
+ "title": "trade page",
+ "passed": 17,
+ "total": 17,
+ "checks": [
+  {
+   "name": "all panels are there",
+   "ok": true
+  },
+  {
+   "name": "without money the purchase is closed and nothing is ordered",
+   "ok": true
+  },
+  {
+   "name": "a tap buys: paid once, one delivery with its time",
+   "ok": true,
+   "detail": "[{\"m\":67,\"n\":0},{\"m\":22,\"o\":[{\"id\":\"o4\",\"res\":\"stone\",\"n\":5,\"paid\":45,\"left\":45,\"total\":45}]}]"
+  },
+  {
+   "name": "the delivery and its remaining time are shown",
+   "ok": true
+  },
+  {
+   "name": "after reloading the game is there, with the delivery",
+   "ok": true
+  },
+  {
+   "name": "an hour away is calculated on",
+   "ok": true
+  },
+  {
+   "name": "with the helper the page reaches the first steel",
+   "ok": true
+  },
+  {
+   "name": "by taps: way, land, quarry; then no more stone is bought",
+   "ok": true
+  },
+  {
+   "name": "country original-0 runs and its books are right",
+   "ok": true
+  },
+  {
+   "name": "country alpine-1 runs and its books are right",
+   "ok": true
+  },
+  {
+   "name": "country alpine-4 runs and its books are right",
+   "ok": true
+  },
+  {
+   "name": "country lowland-1 runs and its books are right",
+   "ok": true
+  },
+  {
+   "name": "country arid-8 runs and its books are right",
+   "ok": true
+  },
+  {
+   "name": "country arid-2 runs and its books are right",
+   "ok": true
+  },
+  {
+   "name": "no sideways scrolling at 320",
+   "ok": true
+  },
+  {
+   "name": "no sideways scrolling at 412",
+   "ok": true
+  },
+  {
+   "name": "no page errors and no request to the net",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
