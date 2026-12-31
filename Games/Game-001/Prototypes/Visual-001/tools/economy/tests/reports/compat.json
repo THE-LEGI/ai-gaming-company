@@ -1,0 +1,181 @@
+{
+ "title": "compat",
+ "passed": 22,
+ "total": 22,
+ "checks": [
+  {
+   "name": "version of GameCore is the one this was written for",
+   "ok": true
+  },
+  {
+   "name": "the recipe data agree with GameCore",
+   "ok": true
+  },
+  {
+   "name": "an existing player, economy present but idle: GameCore is the same to the last byte after an hour",
+   "ok": true
+  },
+  {
+   "name": "the same with purchases, research and a contract on the way",
+   "ok": true,
+   "detail": [
+    [
+     "R00",
+     "R01",
+     "R02",
+     "R03"
+    ],
+    {
+     "active": {
+      "good": "steel",
+      "size": "small",
+      "need": 570,
+      "reward": 2394,
+      "delivered": 0
+     },
+     "reserve": 0.5,
+     "held": 570,
+     "points": 0,
+     "completed": 0
+    }
+   ]
+  },
+  {
+   "name": "wood and stone sold: only money and total earned differ, by exactly that amount",
+   "ok": true,
+   "detail": [
+    915,
+    915
+   ]
+  },
+  {
+   "name": "steel for a building: taken from GameCore once, paid with the sale that did not happen",
+   "ok": true,
+   "detail": {
+    "status": "done",
+    "taken": 80,
+    "diff": 320
+   }
+  },
+  {
+   "name": "never more than half of the steel goes into buildings without being asked",
+   "ok": true
+  },
+  {
+   "name": "manual share for construction holds for the steel of GameCore",
+   "ok": true,
+   "detail": [
+    24,
+    240
+   ]
+  },
+  {
+   "name": "research R03 (dearer steel) is respected when a sale is taken back",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "name": "goods held back for a contract are never used for building",
+   "ok": true,
+   "detail": [
+    43.199999999999996,
+    false,
+    null
+   ]
+  },
+  {
+   "name": "steel comes back to GameCore when a project is paused, before it has left the works",
+   "ok": true,
+   "detail": 40
+  },
+  {
+   "name": "a new player: the steelworks stand still until the mine is reopened, then they run",
+   "ok": true,
+   "detail": {
+    "steel": 1258,
+    "at": {
+     "sawmill": 121,
+     "bridge_wood": 393,
+     "quarry": 718,
+     "road_stone": 986,
+     "iron_mine": 1257
+    },
+    "waits": {
+     "plan": 93,
+     "work": 430,
+     "material": 635,
+     "money": 100
+    }
+   }
+  },
+  {
+   "name": "absence, economy idle: the same as applyOffline of GameCore, to the last byte",
+   "ok": true
+  },
+  {
+   "name": "absence is granted once, whichever of the two asks again",
+   "ok": true
+  },
+  {
+   "name": "the limit follows the research of GameCore",
+   "ok": true,
+   "detail": 28800
+  },
+  {
+   "name": "projects are finished during absence, with the goods they need and no others",
+   "ok": true,
+   "detail": {
+    "away": 7200,
+    "counted": 7200,
+    "cap": 7200,
+    "capped": false,
+    "money": 118565,
+    "change": {
+     "timber": 1,
+     "logs": 71,
+     "wood": 77,
+     "stone": 78
+    },
+    "completed": [
+     "p1"
+    ],
+    "stopped": [
+     {
+      "id": "sawmill",
+      "name": "Sägewerk",
+      "status": "no_room"
+     },
+     {
+      "id": "quarry",
+      "name": "Steinbruch",
+      "status": "no_room"
+     }
+    ]
+   }
+  },
+  {
+   "name": "one text for both; a GameCore without the economy still reads it and loses nothing of its own",
+   "ok": true
+  },
+  {
+   "name": "the revision stamp and the backup of saves.js keep the economy",
+   "ok": true
+  },
+  {
+   "name": "loading both parts goes on exactly like the game that was not interrupted",
+   "ok": true
+  },
+  {
+   "name": "a steel-only save: reason \"none\", the player keeps everything and starts with a works",
+   "ok": true
+  },
+  {
+   "name": "a damaged economy part: refused, the steel factory is still there",
+   "ok": true
+  },
+  {
+   "name": "a state of one kind is not opened as the other",
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "title": "reference",
+ "passed": 6,
+ "total": 6,
+ "checks": [
+  {
+   "name": "steel within 15 to 25 minutes: ruhig",
+   "ok": true,
+   "detail": 20.9
+  },
+  {
+   "name": "steel within 15 to 25 minutes: normal",
+   "ok": true,
+   "detail": 21.3
+  },
+  {
+   "name": "no player needs more than 35 minutes, the slowest one included",
+   "ok": true,
+   "detail": [
+    20.9,
+    21.3,
+    20.7,
+    21.5,
+    21.6
+   ]
+  },
+  {
+   "name": "no step takes longer than 7 minutes for the normal player",
+   "ok": true,
+   "detail": {
+    "sawmill": 2,
+    "bridge_wood": 6.6,
+    "quarry": 12,
+    "road_stone": 16.4,
+    "iron_mine": 21
+   }
+  },
+  {
+   "name": "nobody who never touches the shares is left without money for a step for more than 3 minutes",
+   "ok": true,
+   "detail": [
+    1.5,
+    1.7,
+    1.9,
+    3,
+    0
+   ]
+  },
+  {
+   "name": "after steel the money grows without any action",
+   "ok": true,
+   "detail": 2064
+  }
+ ],
+ "players": {
+  "ruhig": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 2.4,
+    "bridge_wood": 6.7,
+    "quarry": 12.2,
+    "road_stone": 16.5,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 3.7,
+    "work": 7.2,
+    "material": 8.6,
+    "money": 1.5
+   }
+  },
+  "normal": {
+   "steel": 21.3,
+   "steps": {
+    "sawmill": 2,
+    "bridge_wood": 6.6,
+    "quarry": 12,
+    "road_stone": 16.4,
+    "iron_mine": 21
+   },
+   "waits": {
+    "plan": 1.9,
+    "work": 7.2,
+    "material": 10.6,
+    "money": 1.7
+   }
+  },
+  "schnell": {
+   "steel": 20.7,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.4
+   },
+   "waits": {
+    "plan": 0.6,
+    "work": 7.2,
+    "material": 11,
+    "money": 1.9
+   }
+  },
+  "verschwender": {
+   "steel": 21.5,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.2,
+    "iron_mine": 21.3
+   },
+   "waits": {
+    "plan": 0.5,
+    "work": 7.2,
+    "material": 10.8,
+    "money": 3
+   }
+  },
+  "zuschauer": {
+   "steel": 21.6,
+   "steps": {
+    "sawmill": 3.8,
+    "bridge_wood": 8.4,
+    "quarry": 12.8,
+    "road_stone": 17.2,
+    "iron_mine": 21.4
+   },
+   "waits": {
+    "plan": 6.1,
+    "work": 7.2,
+    "material": 8.3
+   }
+  }
+ }
+}

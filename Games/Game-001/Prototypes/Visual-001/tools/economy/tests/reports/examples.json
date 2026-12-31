@@ -1,0 +1,319 @@
+{
+ "title": "examples",
+ "passed": 6,
+ "total": 6,
+ "checks": [
+  {
+   "name": "A Kleine Holzbrücke",
+   "ok": true,
+   "detail": {
+    "type": "bridge_wood",
+    "needs": {
+     "wood": 50
+    },
+    "work": 90,
+    "minutes": 5.1,
+    "effect": {
+     "road": [
+      11,
+      9
+     ],
+     "load": [
+      5,
+      5
+     ],
+     "lines": [
+      "1,1,1,1,1",
+      "1,1,1,1,1"
+     ],
+     "stores": 1
+    }
+   }
+  },
+  {
+   "name": "B Straße mit Steinbelag",
+   "ok": true,
+   "detail": {
+    "type": "road_stone",
+    "needs": {
+     "stone": 40
+    },
+    "work": 90,
+    "minutes": 4.6,
+    "effect": {
+     "road": [
+      11,
+      8
+     ],
+     "load": [
+      5,
+      5
+     ],
+     "lines": [
+      "1,1,1,1,1",
+      "1,1,1,1,1"
+     ],
+     "stores": 1
+    }
+   }
+  },
+  {
+   "name": "C Alte Windmühle",
+   "ok": true,
+   "detail": {
+    "type": "windmill",
+    "needs": {
+     "wood": 40,
+     "stone": 20
+    },
+    "work": 120,
+    "minutes": 5,
+    "effect": {
+     "road": [
+      11,
+      11
+     ],
+     "load": [
+      5,
+      5
+     ],
+     "lines": [
+      "1,1,1,1,1",
+      "1,2,1,1,1"
+     ],
+     "stores": 1
+    }
+   }
+  },
+  {
+   "name": "D Kleine Lagerhalle",
+   "ok": true,
+   "detail": {
+    "type": "warehouse",
+    "needs": {
+     "wood": 50,
+     "stone": 30
+    },
+    "work": 100,
+    "minutes": 5.3,
+    "effect": {
+     "road": [
+      11,
+      11
+     ],
+     "load": [
+      5,
+      5
+     ],
+     "lines": [
+      "1,1,1,1,1",
+      "1,1,1,1,1"
+     ],
+     "stores": 2
+    }
+   }
+  },
+  {
+   "name": "E Gleisabschnitt",
+   "ok": true,
+   "detail": {
+    "type": "rail",
+    "needs": {
+     "wood": 30,
+     "stone": 40,
+     "steel": 40
+    },
+    "work": 120,
+    "minutes": 8.1,
+    "effect": {
+     "road": [
+      15,
+      15
+     ],
+     "load": [
+      5,
+      25
+     ],
+     "lines": [
+      "1,1,1,1,1",
+      "1,1,1,1,1"
+     ],
+     "stores": 1
+    }
+   }
+  },
+  {
+   "name": "F Eisenbahnbrücke",
+   "ok": true,
+   "detail": {
+    "type": "rail_bridge",
+    "needs": {
+     "stone": 50,
+     "steel": 80
+    },
+    "work": 180,
+    "minutes": 12.8,
+    "effect": {
+     "road": [
+      45,
+      23
+     ],
+     "load": [
+      5,
+      25
+     ],
+     "lines": [
+      "1,1,1,1,1",
+      "1,1,1,1,1"
+     ],
+     "stores": 1
+    }
+   }
+  }
+ ],
+ "examples": {
+  "A": {
+   "type": "bridge_wood",
+   "needs": {
+    "wood": 50
+   },
+   "work": 90,
+   "minutes": 5.1,
+   "effect": {
+    "road": [
+     11,
+     9
+    ],
+    "load": [
+     5,
+     5
+    ],
+    "lines": [
+     "1,1,1,1,1",
+     "1,1,1,1,1"
+    ],
+    "stores": 1
+   }
+  },
+  "B": {
+   "type": "road_stone",
+   "needs": {
+    "stone": 40
+   },
+   "work": 90,
+   "minutes": 4.6,
+   "effect": {
+    "road": [
+     11,
+     8
+    ],
+    "load": [
+     5,
+     5
+    ],
+    "lines": [
+     "1,1,1,1,1",
+     "1,1,1,1,1"
+    ],
+    "stores": 1
+   }
+  },
+  "C": {
+   "type": "windmill",
+   "needs": {
+    "wood": 40,
+    "stone": 20
+   },
+   "work": 120,
+   "minutes": 5,
+   "effect": {
+    "road": [
+     11,
+     11
+    ],
+    "load": [
+     5,
+     5
+    ],
+    "lines": [
+     "1,1,1,1,1",
+     "1,2,1,1,1"
+    ],
+    "stores": 1
+   }
+  },
+  "D": {
+   "type": "warehouse",
+   "needs": {
+    "wood": 50,
+    "stone": 30
+   },
+   "work": 100,
+   "minutes": 5.3,
+   "effect": {
+    "road": [
+     11,
+     11
+    ],
+    "load": [
+     5,
+     5
+    ],
+    "lines": [
+     "1,1,1,1,1",
+     "1,1,1,1,1"
+    ],
+    "stores": 2
+   }
+  },
+  "E": {
+   "type": "rail",
+   "needs": {
+    "wood": 30,
+    "stone": 40,
+    "steel": 40
+   },
+   "work": 120,
+   "minutes": 8.1,
+   "effect": {
+    "road": [
+     15,
+     15
+    ],
+    "load": [
+     5,
+     25
+    ],
+    "lines": [
+     "1,1,1,1,1",
+     "1,1,1,1,1"
+    ],
+    "stores": 1
+   }
+  },
+  "F": {
+   "type": "rail_bridge",
+   "needs": {
+    "stone": 50,
+    "steel": 80
+   },
+   "work": 180,
+   "minutes": 12.8,
+   "effect": {
+    "road": [
+     45,
+     23
+    ],
+    "load": [
+     5,
+     25
+    ],
+    "lines": [
+     "1,1,1,1,1",
+     "1,1,1,1,1"
+    ],
+    "stores": 1
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+// Shared by the tests: a runner, a loader that can plant faults in the sources, and a player who does nothing clever.
+const fs = require('fs'), path = require('path'), SRC = path.join(__dirname, '../src/');
+const FILES = ['catalog', 'ledger', 'stores', 'production', 'transport', 'projects', 'distribution', 'economy', 'progression', 'save', 'core-adapter'];
+const NAMES = { catalog: 'EFEcoCatalog', ledger: 'EFEcoLedger', stores: 'EFEcoStores', production: 'EFEcoProduction', transport: 'EFEcoTransport', projects: 'EFEcoProjects', distribution: 'EFEcoDistribution', economy: 'EFEconomy', progression: 'EFEcoProgression', save: 'EFEcoSave', 'core-adapter': 'EFEcoCoreAdapter' };
+// Loads the sources the way a page does. fault: { file, from, to }: the text must occur exactly once.
+function load(fault) { const root = {}; for (const f of FILES) { let t = fs.readFileSync(SRC + f + '.js', 'utf8'); if (fault && fault.file === f) { if (t.split(fault.from).length !== 2) throw new Error('fault does not fit: ' + fault.name); t = t.replace(fault.from, () => fault.to); } new Function('globalThis', 'module', 'require', t)(root, undefined, () => { throw new Error('require in a page: ' + f); }); }
+  const o = { make: root.EFEconomy.make }; for (const f in NAMES) if (f !== 'economy') o[f === 'core-adapter' ? 'coreAdapter' : f] = root[NAMES[f]]; return o; }
+function runner(title) { const list = []; return { ok(name, value, detail) { const good = value === true; list.push({ name, ok: good, detail: detail === undefined ? undefined : detail }); if (!good) console.log('  FAILED ' + name + (detail === undefined ? '' : ' ' + JSON.stringify(detail).slice(0, 600))); return good; },
+  test(name, f) { try { const r = f(); this.ok(name, r === undefined ? true : r === true || r.ok === true, r && r !== true ? r.detail : undefined); } catch (e) { this.ok(name, false, String(e.stack).slice(0, 400)); } },
+  end(extra) { const bad = list.filter(x => !x.ok).length; console.log(title + ': ' + (list.length - bad) + '/' + list.length); if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(Object.assign({ title, passed: list.length - bad, total: list.length, checks: list }, extra), null, 1) + '\n'); process.exitCode = bad ? 1 : 0; } }; }
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// seconds one by one, the books checked after every one
+function run(e, seconds, every) { for (let i = 0; i < seconds; i++) { e.advance(1); const a = e.audit(); if (a.length) throw new Error('second ' + e.state().t + ': ' + a.join('; ')); if (every) every(e, i); } }
+function plan(e, type, o) { const r = e.run('plan', Object.assign({ type }, o)); if (!r.ok) throw new Error(type + ': ' + r.error); const b = e.run('begin', { project: r.project }); if (!b.ok) throw new Error(type + ': ' + b.error); return r.project; }
+function build(e, type, o) { const id = plan(e, type, o); for (let i = 0; i < 7200 && e.state().projects[id].status !== 'done'; i++) run(e, 1); if (e.state().projects[id].status !== 'done') throw new Error(type + ' was never finished'); return id; }
+module.exports = { load, runner, rng, run, plan, build, FILES, SRC };

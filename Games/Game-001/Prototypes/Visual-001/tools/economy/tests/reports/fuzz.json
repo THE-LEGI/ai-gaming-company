@@ -1,0 +1,75 @@
+{
+ "title": "fuzz",
+ "passed": 4,
+ "total": 4,
+ "checks": [
+  {
+   "name": "the books are right after every second, saves are read back, repeated commands do nothing, runs repeat exactly",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "steel can be reached from every state the chance players left behind",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "the way back to steel never takes longer than 60 minutes",
+   "ok": true,
+   "detail": 1214
+  },
+  {
+   "name": "every kind of command was accepted at least once",
+   "ok": true,
+   "detail": {
+    "plan": 1017,
+    "auto": 597,
+    "region": 1467,
+    "reserve": 605,
+    "begin": 166,
+    "roads": 1554,
+    "rename": 1369,
+    "release": 538,
+    "contract": 100,
+    "priority": 448,
+    "facility": 1097,
+    "pause": 50,
+    "resume": 18,
+    "cancel": 586,
+    "allocate": 826,
+    "upgrade": 245,
+    "contribute": 66,
+    "discard": 87,
+    "relocate": 9,
+    "demolish": 8
+   }
+  }
+ ],
+ "games": 60,
+ "commands": 30649,
+ "accepted": 10853,
+ "seconds": 89015,
+ "kinds": {
+  "plan": 1017,
+  "auto": 597,
+  "region": 1467,
+  "reserve": 605,
+  "begin": 166,
+  "roads": 1554,
+  "rename": 1369,
+  "release": 538,
+  "contract": 100,
+  "priority": 448,
+  "facility": 1097,
+  "pause": 50,
+  "resume": 18,
+  "cancel": 586,
+  "allocate": 826,
+  "upgrade": 245,
+  "contribute": 66,
+  "discard": 87,
+  "relocate": 9,
+  "demolish": 8
+ },
+ "longestWayBackMinutes": 20
+}

@@ -1,0 +1,3 @@
+// All tests side by side, reports into reports/. node all.cjs
+const { spawn } = require('child_process'), path = require('path'), fs = require('fs'); const dir = path.join(__dirname, 'reports'); fs.mkdirSync(dir, { recursive: true });
+Promise.all(['unit', 'compat', 'examples', 'reference', 'fuzz', 'faults', 'preview'].map(n => new Promise(done => { let o = ''; const p = spawn(process.execPath, [path.join(__dirname, n + '.cjs'), path.join(dir, n + '.json')]); p.stdout.on('data', d => { o += d; }); p.stderr.on('data', d => { o += d; }); p.on('close', c => { console.log(o.trim()); done(c); }); }))).then(r => { const bad = r.filter(Boolean).length; console.log(bad ? bad + ' FAILED' : 'all passed'); process.exitCode = bad ? 1 : 0; });

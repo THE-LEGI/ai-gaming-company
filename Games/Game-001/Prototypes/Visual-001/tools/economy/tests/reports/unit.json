@@ -1,0 +1,836 @@
+{
+ "title": "unit",
+ "passed": 92,
+ "total": 92,
+ "checks": [
+  {
+   "name": "definitions are complete and fit together",
+   "ok": true,
+   "detail": {
+    "is": [],
+    "should": []
+   }
+  },
+  {
+   "name": "a new resource, recipe and facility need data only",
+   "ok": true
+  },
+  {
+   "name": "every resource describes itself; a heavy one fills a vehicle sooner",
+   "ok": true
+  },
+  {
+   "name": "wrong definitions are named",
+   "ok": true
+  },
+  {
+   "name": "forestry chain: trees, logs, construction wood, store",
+   "ok": true
+  },
+  {
+   "name": "quarry chain: stone reaches the store",
+   "ok": true
+  },
+  {
+   "name": "steel chain: 2 ore for 1 steel, exactly",
+   "ok": true,
+   "detail": 98
+  },
+  {
+   "name": "no input: the facility waits and starts again",
+   "ok": true
+  },
+  {
+   "name": "full store: production stops, nothing is lost, and goes on when there is room",
+   "ok": true,
+   "detail": [
+    "no_room",
+    "no_input",
+    "no_room",
+    "no_room",
+    "no_input"
+   ]
+  },
+  {
+   "name": "pause keeps the batch and the goods",
+   "ok": true,
+   "detail": {
+    "is": [
+     {
+      "timber": 1
+     },
+     {
+      "k": 1,
+      "left": 4
+     }
+    ],
+    "should": [
+     {
+      "timber": 1
+     },
+     {
+      "k": 1,
+      "left": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "several facilities of one kind each have their own stock",
+   "ok": true
+  },
+  {
+   "name": "an upgrade costs money once and adds a line",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: above 100",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: negative",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: fraction",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: text",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: not a number",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: unknown destination",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: a list",
+   "ok": true
+  },
+  {
+   "name": "invalid shares are refused and change nothing: nothing",
+   "ok": true
+  },
+  {
+   "name": "invalid overflow, mode and resource are refused",
+   "ok": true
+  },
+  {
+   "name": "example 30/15/25/20/10: every destination gets its share",
+   "ok": true,
+   "detail": {
+    "got": {
+     "sell": 29.9,
+     "store": 15,
+     "build": 24.8,
+     "process": 20.1,
+     "export": 10.2
+    },
+    "real": {
+     "store": 190,
+     "sold": 380
+    },
+    "all": 1270
+   }
+  },
+  {
+   "name": "shares below 100: the rest stays where it was made",
+   "ok": true,
+   "detail": [
+    {
+     "stone": 26
+    },
+    {
+     "steel": 145,
+     "logs": 58,
+     "wood": 169,
+     "stone": 175
+    }
+   ]
+  },
+  {
+   "name": "a destination without demand passes its share on as set (overflow to sale)",
+   "ok": true
+  },
+  {
+   "name": "a destination without demand and no overflow: goods wait, none is destroyed",
+   "ok": true
+  },
+  {
+   "name": "export to a closed region goes to the overflow, to an open one it arrives",
+   "ok": true
+  },
+  {
+   "name": "changing shares and mode every few seconds loses and doubles nothing",
+   "ok": true
+  },
+  {
+   "name": "a contract takes goods until it is full, pays once, and ends",
+   "ok": true
+  },
+  {
+   "name": "a blueprint costs, reserves and moves nothing",
+   "ok": true,
+   "detail": {
+    "is": [
+     {
+      "yard": {
+       "name": "Lagerplatz",
+       "kind": "central",
+       "def": "yard",
+       "at": "yard",
+       "capacity": 120,
+       "limits": null,
+       "each": 40,
+       "accepts": [
+        "logs",
+        "ore",
+        "wood",
+        "stone",
+        "steel"
+       ],
+       "open": true,
+       "closing": false,
+       "owner": null,
+       "qty": {
+        "wood": 36
+       },
+       "since": {},
+       "id": "yard"
+      }
+     },
+     {
+      "money": 1000
+     }
+    ],
+    "should": [
+     {
+      "yard": {
+       "name": "Lagerplatz",
+       "kind": "central",
+       "def": "yard",
+       "at": "yard",
+       "capacity": 120,
+       "limits": null,
+       "each": 40,
+       "accepts": [
+        "logs",
+        "ore",
+        "wood",
+        "stone",
+        "steel"
+       ],
+       "open": true,
+       "closing": false,
+       "owner": null,
+       "qty": {
+        "wood": 36
+       },
+       "since": {},
+       "id": "yard"
+      }
+     },
+     {
+      "money": 1000
+     }
+    ]
+   }
+  },
+  {
+   "name": "two projects never hold the same goods",
+   "ok": true,
+   "detail": [
+    [
+     {
+      "store": "yard",
+      "res": "wood",
+      "n": 40,
+      "t": 0
+     }
+    ],
+    [
+     {
+      "store": "yard",
+      "res": "stone",
+      "n": 20,
+      "t": 0
+     }
+    ]
+   ]
+  },
+  {
+   "name": "reserved goods are neither sold nor processed",
+   "ok": true
+  },
+  {
+   "name": "partial deliveries: work goes on with what is there and stops exactly there",
+   "ok": true,
+   "detail": {
+    "id": "p1",
+    "type": "bridge_wood",
+    "name": "Kleine Holzbrücke",
+    "origin": "discovered",
+    "at": "bridge",
+    "status": "active",
+    "waits": "material",
+    "priority": 3,
+    "auto": true,
+    "cost": 0,
+    "work": 90,
+    "done": 40,
+    "percent": 44,
+    "phase": "structure",
+    "phaseName": "Träger",
+    "requires": [
+     "sawmill"
+    ],
+    "effects": [
+     {
+      "type": "transport",
+      "key": "bridge_wood",
+      "on": "quarry",
+      "speed": 25
+     }
+    ],
+    "res": {
+     "wood": {
+      "needed": 50,
+      "reserved": 0,
+      "transit": 0,
+      "site": 0,
+      "consumed": 20,
+      "delivered": 20,
+      "missing": 30
+     }
+    }
+   }
+  },
+  {
+   "name": "goods reach the site only by a journey",
+   "ok": true,
+   "detail": {
+    "site": 0,
+    "ship": 15
+   }
+  },
+  {
+   "name": "higher priority is served first",
+   "ok": true,
+   "detail": [
+    9,
+    120
+   ]
+  },
+  {
+   "name": "a project that waits for material does not hold up the crew",
+   "ok": true
+  },
+  {
+   "name": "manual contribution gives what is there, not more",
+   "ok": true,
+   "detail": [
+    {
+     "ok": true,
+     "got": 15
+    },
+    {
+     "ok": true,
+     "got": 21
+    }
+   ]
+  },
+  {
+   "name": "pause and resume: no progress while paused, nothing lost, reservations freed",
+   "ok": true
+  },
+  {
+   "name": "phases end in order and at their share of the work",
+   "ok": true,
+   "detail": {
+    "is": [
+     "survey",
+     "prepare",
+     "foundation",
+     "structure",
+     "walls",
+     "equipment",
+     "finish"
+    ],
+    "should": [
+     "survey",
+     "prepare",
+     "foundation",
+     "structure",
+     "walls",
+     "equipment",
+     "finish"
+    ]
+   }
+  },
+  {
+   "name": "events: started, delivery, foundation, paused, crew, completed",
+   "ok": true,
+   "detail": [
+    [],
+    [
+     "planned",
+     "construction_started",
+     "facility",
+     "crew",
+     "departed_site",
+     "arrived_site",
+     "phase_donesurvey",
+     "returned",
+     "departed",
+     "phase_doneprepare",
+     "arrived",
+     "construction_paused",
+     "construction_resumed",
+     "phase_donefoundation",
+     "phase_donestructure",
+     "phase_donewalls",
+     "phase_doneequipment",
+     "phase_donefinish",
+     "completed"
+    ]
+   ]
+  },
+  {
+   "name": "a locked project cannot begin, and says what it needs",
+   "ok": true
+  },
+  {
+   "name": "money is taken when the work begins, once",
+   "ok": true
+  },
+  {
+   "name": "without money nothing begins",
+   "ok": true
+  },
+  {
+   "name": "a second project of a place that exists once is refused",
+   "ok": true
+  },
+  {
+   "name": "cancelling: unused material comes back whole, built-in material in part, by journeys",
+   "ok": true,
+   "detail": {
+    "built": 40,
+    "lost": 8,
+    "yard": {
+     "wood": 32
+    }
+   }
+  },
+  {
+   "name": "cancelling a blueprint frees its reservation",
+   "ok": true
+  },
+  {
+   "name": "cancelling returns the money for work not done, never more than was paid",
+   "ok": true
+  },
+  {
+   "name": "demolition: at most half comes back, the bonus ends, the facility is emptied first",
+   "ok": true,
+   "detail": [
+    2,
+    1,
+    "gone",
+    {
+     "wood": 20,
+     "stone": 10
+    }
+   ]
+  },
+  {
+   "name": "building and demolishing in a circle never gains material",
+   "ok": true,
+   "detail": [
+    40,
+    20,
+    16,
+    12,
+    9
+   ]
+  },
+  {
+   "name": "demolition with full stores waits, loses nothing, and ends when there is room",
+   "ok": true,
+   "detail": [
+    "clearing",
+    {
+     "wood": 20,
+     "stone": 10
+    },
+    "gone"
+   ]
+  },
+  {
+   "name": "moving gives 80 percent back and a blueprint with the same name at the new place",
+   "ok": true
+  },
+  {
+   "name": "a demolished warehouse is emptied into another store first",
+   "ok": true,
+   "detail": [
+    4,
+    "gone"
+   ]
+  },
+  {
+   "name": "goods are in the vehicle between departure and arrival, counted once",
+   "ok": true,
+   "detail": 15
+  },
+  {
+   "name": "a facility that makes more than can be driven away does not starve the others",
+   "ok": true,
+   "detail": {
+    "wood": {
+     "needed": 30,
+     "reserved": 0,
+     "transit": 0,
+     "site": 0,
+     "consumed": 30,
+     "delivered": 30,
+     "missing": 0
+    },
+    "stone": {
+     "needed": 25,
+     "reserved": 0,
+     "transit": 0,
+     "site": 0,
+     "consumed": 25,
+     "delivered": 25,
+     "missing": 0
+    }
+   }
+  },
+  {
+   "name": "interrupted transport: loads stand still and arrive later, once",
+   "ok": true
+  },
+  {
+   "name": "a load that finds no room is brought elsewhere or waits; it is never dropped",
+   "ok": true,
+   "detail": {
+    "id": "s5",
+    "res": "stone",
+    "n": 4,
+    "from": "at.quarry",
+    "to": "yard",
+    "kind": "store",
+    "cargo": {
+     "stone": 4
+    },
+    "state": "waits",
+    "left": 0,
+    "total": 11,
+    "back": 11,
+    "held": false
+   }
+  },
+  {
+   "name": "improvements shorten journeys; the same one never counts twice; without it the old time is back",
+   "ok": true,
+   "detail": [
+    11,
+    8,
+    8,
+    11
+   ]
+  },
+  {
+   "name": "station and watermill: one more vehicle, one more line in the quarry",
+   "ok": true
+  },
+  {
+   "name": "another transport provider can be used",
+   "ok": true
+  },
+  {
+   "name": "a repeated command has no second effect, also after loading",
+   "ok": true
+  },
+  {
+   "name": "nonsense is refused, whatever the command",
+   "ok": true
+  },
+  {
+   "name": "names: every building and facility can have one; markup and length are cut",
+   "ok": true
+  },
+  {
+   "name": "the history keeps what was built and taken down",
+   "ok": true,
+   "detail": {
+    "is": [
+     "built",
+     "demolished"
+    ],
+    "should": [
+     "built",
+     "demolished"
+    ]
+   }
+  },
+  {
+   "name": "same commands, same state; steps of any length give the same",
+   "ok": true
+  },
+  {
+   "name": "absence counts the same as presence, up to the limit, once",
+   "ok": true,
+   "detail": {
+    "away": 18000,
+    "counted": 7200,
+    "cap": 7200,
+    "capped": true,
+    "money": 5803,
+    "change": {
+     "timber": 1,
+     "logs": 63,
+     "ore": 64,
+     "wood": 65,
+     "stone": 60,
+     "steel": 80
+    },
+    "completed": [
+     "p1"
+    ],
+    "stopped": [
+     {
+      "id": "sawmill",
+      "name": "Sägewerk",
+      "status": "no_room"
+     },
+     {
+      "id": "quarry",
+      "name": "Steinbruch",
+      "status": "no_room"
+     },
+     {
+      "id": "smelter",
+      "name": "Schmelzofen",
+      "status": "no_room"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a clock set back gives nothing, and nothing twice after that within the same time",
+   "ok": true
+  },
+  {
+   "name": "absence with full stores: says what stopped, destroys nothing",
+   "ok": true,
+   "detail": {
+    "away": 7200,
+    "counted": 7200,
+    "cap": 7200,
+    "capped": false,
+    "money": 5475,
+    "change": {
+     "logs": 56,
+     "ore": 81,
+     "wood": 56,
+     "stone": 74,
+     "steel": 45
+    },
+    "completed": [],
+    "stopped": [
+     {
+      "id": "forestry",
+      "name": "Forstbetrieb",
+      "status": "no_room"
+     },
+     {
+      "id": "quarry",
+      "name": "Steinbruch",
+      "status": "no_room"
+     },
+     {
+      "id": "mine",
+      "name": "Bergwerk",
+      "status": "no_room"
+     },
+     {
+      "id": "smelter",
+      "name": "Schmelzofen",
+      "status": "no_input"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a save taken in any second goes on exactly like the game that was not interrupted",
+   "ok": true
+  },
+  {
+   "name": "a text cut off anywhere is refused",
+   "ok": true
+  },
+  {
+   "name": "a changed digit anywhere is refused by the checksum",
+   "ok": true
+  },
+  {
+   "name": "forged with a valid checksum, refused: more goods than the books",
+   "ok": true,
+   "detail": [
+    "wood: there are 9, the books say 8"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: negative goods",
+   "ok": true,
+   "detail": [
+    "stores has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a fraction",
+   "ok": true,
+   "detail": [
+    "purse has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: money as text",
+   "ok": true,
+   "detail": [
+    "purse has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a missing field",
+   "ok": true,
+   "detail": [
+    "ships is missing"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: an unknown field",
+   "ok": true,
+   "detail": [
+    "unknown field extra"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: an unknown resource",
+   "ok": true,
+   "detail": [
+    "stores has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: an unknown building",
+   "ok": true,
+   "detail": [
+    "projects has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a claim on goods that are not there",
+   "ok": true,
+   "detail": [
+    "yard: 500 steel reserved, 5 there",
+    "p1: 500 steel for a need of 0"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a project finished by hand",
+   "ok": true,
+   "detail": [
+    "p1: building site and status do not fit",
+    "p1: finished without wood",
+    "p1: finished without stone"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: progress without material",
+   "ok": true,
+   "detail": [
+    "p1: work and built-in wood do not fit",
+    "p1: work and built-in stone do not fit"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a level that does not exist",
+   "ok": true,
+   "detail": [
+    "quarry has a level that does not exist"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a batch from nowhere",
+   "ok": true,
+   "detail": [
+    "quarry: batch takes too long"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a facility without a store",
+   "ok": true,
+   "detail": [
+    "quarry has no store"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: shares above 100",
+   "ok": true,
+   "detail": [
+    "alloc has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: an identifier that would come twice",
+   "ok": true,
+   "detail": [
+    "identifiers would be given twice"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: null instead of a map",
+   "ok": true,
+   "detail": [
+    "projects has a wrong value"
+   ]
+  },
+  {
+   "name": "forged with a valid checksum, refused: a full store beyond its capacity",
+   "ok": true,
+   "detail": [
+    "yard holds too much steel",
+    "yard holds too much wood",
+    "yard is over its capacity"
+   ]
+  },
+  {
+   "name": "the unforged one is accepted (the forger itself is not the reason)",
+   "ok": true
+  },
+  {
+   "name": "a save of a newer version is left alone",
+   "ok": true
+  },
+  {
+   "name": "other texts are refused, not repaired",
+   "ok": true
+  },
+  {
+   "name": "a write that breaks off never costs more than the last save",
+   "ok": true
+  },
+  {
+   "name": "the journal explains every change since it began",
+   "ok": true,
+   "detail": 53
+  }
+ ]
+}
