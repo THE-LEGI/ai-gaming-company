@@ -2,8 +2,8 @@
 // (Development/web/game-core.js and saves.js, read at build time); only the names are Alpha's own, so a production save is
 // never read, changed or migrated. No screen access here.
 //   env: { local(): a Storage, idb(): an IDBFactory, now(): milliseconds }. Each may throw or return nothing.
-function alphaStore(G,Saves,env){
- const SAVE='ef-alpha-save',ASIDE='ef-alpha-save-unreadable',RESET='ef-alpha-reset',DATABASE='ef-alpha-backup',MAX_TEXT=200000
+function alphaStore(G,Saves,env,NAME='ef-alpha10'){
+ const SAVE=NAME+'-save',ASIDE=NAME+'-save-unreadable',RESET=NAME+'-reset',DATABASE=NAME+'-backup',MAX_TEXT=200000
  // saves.js names the production database itself; the factory handed to it opens Alpha's database instead
  const backup=Saves.store(()=>{const idb=env.idb();return {open:(_,version)=>idb.open(DATABASE,version)}})
  const CHECK={usable:t=>!!G.deserialize(t,env.now()),damaged:t=>G.isDamaged(t),progress:t=>{const s=G.deserialize(t,env.now());return s?s.totalEarned:-1}}
@@ -11,7 +11,7 @@ function alphaStore(G,Saves,env){
  const local=fn=>{try{return {ok:true,v:fn(env.local())}}catch(e){return {ok:false,v:null}}}
  const get=key=>local(l=>l.getItem(key)).v||null
  const lastReset=()=>{const at=Number(get(RESET));return at>0&&isFinite(at)?at:0}
- const persistent=()=>local(l=>{l.setItem('ef-alpha-probe','1');l.removeItem('ef-alpha-probe')}).ok
+ const persistent=()=>local(l=>{l.setItem(NAME+'-probe','1');l.removeItem(NAME+'-probe')}).ok
  // keeps a text the game cannot use (completely); earlier ones stay
  function aside(text){local(l=>{let key=ASIDE;while(l.getItem(key)!==null){if(l.getItem(key)===text)return;key+='+'}l.setItem(key,text)})}
  // what the game keeps beside the core state: play time and the chosen quantity
@@ -19,8 +19,10 @@ function alphaStore(G,Saves,env){
   let a;try{a=JSON.parse(text).alpha}catch(e){}
   return {played:a&&a.played>0&&isFinite(a.played)?a.played:0,qty:a&&(a.qty===10||a.qty==='max')?a.qty:1}
  }
- const open=text=>({state:G.deserialize(text,env.now()),extra:extraOf(text)})
- function textOf(state,extra){const raw=JSON.parse(G.serialize(state));raw.alpha=extra;return Saves.stamp(JSON.stringify(raw),revision)}
+ // ALPHA 10G: the economy and the places of the buildings lie in the same text as the game: one save, always of one moment
+ const open=text=>({state:G.deserialize(text,env.now()),extra:{...extraOf(text),raw:rawOf(text)}})
+ function rawOf(text){try{const a=JSON.parse(text);return a.economy?{economy:a.economy,g10:a.g10}:null}catch(e){return null}}
+ function textOf(state,extra){const raw=JSON.parse(G.serialize(state)),{raw:keep,...alpha}=extra;raw.alpha=alpha;if(keep){raw.economy=keep.economy;raw.g10=keep.g10}return Saves.stamp(JSON.stringify(raw),revision)}
 
  // kind: 'new', 'loaded', 'repaired' (a broken value was replaced), 'recovered' (from the backup copy), 'blocked' (a save is
  // there but cannot be read: nothing is written until startNew() or reset())

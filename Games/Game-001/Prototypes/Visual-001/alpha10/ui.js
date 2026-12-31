@@ -4,7 +4,13 @@
  const set=(el,v)=>{if(el.textContent!==v)el.textContent=v}
  let ready=false,loaded=false,played=0,lastTick=Date.now(),mode='buy',qty=1,timer,away=null
  let built=false,verified=false,blocked=false,savedAt=null,saved='',copied=''
- const store=alphaStore(g,Saves,{local:()=>window.localStorage,idb:()=>window.indexedDB,now:()=>Date.now()}),extra=()=>({played:Math.round(played),qty})
+ const env={local:()=>window.localStorage,idb:()=>window.indexedDB,now:()=>Date.now()}
+ const store=alphaStore(g,Saves,env),extra=()=>({played:Math.round(played),qty,raw:one.ready()?one.save():unread10})
+ // ALPHA 10G: one game. `one` is the economy joined to GameCore; `unread10` keeps a village part that could not be read, untouched
+ const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld})
+ let unread10=null,pictured=false,waiting10=null,starting=false
+ const world10=()=>$('world').contentWindow.EF10World
+ const spot=(type,standing)=>{try{return world10().spot(type,standing||[])}catch(e){return null}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
  const calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,flash=(el,ms)=>{if(!calm)el.animate?.([{filter:'brightness(1.45)'},{filter:'none'}],{duration:ms,easing:'ease-out'})}
  const short=['Bergwerk','Ofen','Lager']
@@ -12,8 +18,8 @@
  function tick(){
   if(!loaded||away!==null)return
   const now=Date.now(),dt=(now-lastTick)/1000;lastTick=now
-  if(dt>5)offline();else if(dt>0){m.advance(dt);played+=dt}
-  s.lastSeen=now
+  if(dt>5)offline();else if(dt>0){if(one.ready()){one.advance(dt);one.seen(now)}else m.advance(dt);played+=dt}
+  if(!one.ready())s.lastSeen=now
  }
  const span=sec=>{const h=Math.floor(sec/3600),min=Math.floor(sec%3600/60);return h?h+' h '+min+' min':min?min+' min '+Math.floor(sec%60)+' s':Math.floor(sec)+' s'}
  const signed=n=>(n<0?'−':'+')+fmt(Math.abs(Math.floor(n)))
@@ -23,16 +29,18 @@
  }
  // the time away, counted by the rules of 8.1 (with their limit of 2 to 8 hours), without any machine frames
  function offline(note){
-  const have=good=>g.owned(s,good).total,before={ore:have('ore'),steel:have('steel'),held:s.contracts.held},r=g.applyOffline(s,Date.now());lastTick=Date.now()
+  const have=good=>g.owned(s,good).total,before={ore:have('ore'),steel:have('steel'),held:s.contracts.held},v=one.ready()?one.absence(Date.now()):null,
+   r=v?{awaySeconds:v.away,countedSeconds:v.counted,capped:v.capped,earned:v.money,village:v}:g.applyOffline(s,Date.now());lastTick=Date.now()
   if(r.awaySeconds<60&&!note){if(r.earned>=1)say('Zurück · +'+fmt(Math.floor(r.earned))+' Geld');return}
   const away=r.awaySeconds<60?'':'Du warst '+span(r.awaySeconds)+' weg.\n'+(r.capped?'Gewertet: '+span(r.countedSeconds)+' (mehr zählt nicht).\n':'')+
-   'Geld: '+signed(r.earned)+'\nErz: '+signed(have('ore')-before.ore)+' · Stahl: '+signed(have('steel')-before.steel)+reserved(before.held)+earnedAway()
+   'Geld: '+signed(r.earned)+(r.village?villageAway(r.village):'')+(!r.village||one.steelworks()?'\nErz: '+signed(have('ore')-before.ore)+' · Stahl: '+signed(have('steel')-before.steel):'')+reserved(before.held)+earnedAway()
   const show=()=>{welcome=true;dialog('Willkommen zurück',[note,away].filter(Boolean).join('\n'),{yes:['Weiter',()=>{unread=[]}]})}
   if(shown&&!welcome)next=show;else show()       // a question or a code field that is open stays; the summary follows
  }
  // achievements of the time away stand in the summary and are not announced a second time
  // they stay in it until it was closed, also when a second absence writes it anew
  let unread=[]
+ function villageAway(v){const de={logs:'Rundholz',wood:'Bauholz',stone:'Baustein',vegetables:'Gemüse'},l=Object.entries(v.change).filter(([k,q])=>de[k]&&q).map(([k,q])=>de[k]+': '+signed(q));return (l.length?'\n'+l.join(' · '):'')+(v.completed.length?'\nFertig gebaut: '+v.completed.length:'')}
  function earnedAway(){unread.push(...newAwards());known=[...s.company.achievements];return unread.length?'\n'+(unread.length===1?'Neuer Erfolg: ':'Neue Erfolge: ')+unread.map(id=>m.AWARD[id]).join(', '):''}
  // ---- the dialog (a page in a preview has no confirm() of its own)
  let shown=false,welcome=false,next=null,quiet='dlgYes'       // quiet: the button that only closes the dialog; it gets the focus, and Escape presses it
@@ -64,23 +72,68 @@
   saved=how;if(how==='saved')savedAt=new Date();status()
  }
  let game=0       // counts the games shown here: a loaded or new one is not an upgrade of the one before
- function take(state,e){game++;told=null;settle();m.replace(state);known=[...s.company.achievements];awards=[];unread=[];stage=s.company.stage;played=e.played;qty=e.qty;lastTick=Date.now();if(built)make(mode)}
+ function take(state,e){game++;told=null;settle();m.replace(state);one.drop();unread10=null;village.reset()
+  if(e.raw){const got=one.load(e.raw);if(got.ok){if(land)land.show(one.country())}else unread10=e.raw}
+  known=[...s.company.achievements];awards=[];unread=[];stage=s.company.stage;played=e.played;qty=e.qty;lastTick=Date.now();if(built)make(mode)}
  // a second window of the page is further: go on with its game instead of overwriting it
  function adopt(){
   const got=store.adopt();if(!got)return
   take(got.state,got.extra);offline();s.lastSeen=Date.now();say('Der Stand aus dem anderen Fenster wurde übernommen.');render()
  }
- function fresh(state,e){next=null;take(state,e);s.lastSeen=Date.now();blocked=false;verified=false;saved=store.reset(s,extra());if(saved==='saved')savedAt=new Date();status();render()}
+ function fresh(state,e,record){next=null;take(state,e);s.lastSeen=Date.now();blocked=false;verified=false
+  const finish=()=>{saved=store.reset(s,extra());if(saved==='saved')savedAt=new Date();status();render()}
+  if(one.ready()){finish();return}
+  // a new game, or a code of an older version: its country first, then the village
+  need(e.older?'adopt':'new',record===undefined?land.record():record,finish)
+ }
+ // the village part needs the country worked out by the picture (a few seconds, once): until then nothing runs and nothing is written
+ function need(kind,record,then){
+  loaded=false;waiting10={kind,record,then};land.show(record);set($('loading'),'Deine Welt wird vorbereitet …');$('loading').hidden=false;tryStart()
+ }
+ function tryStart(){
+  if(!waiting10||!pictured||starting)return
+  const shownNow=JSON.stringify(shownRecord())===JSON.stringify(waiting10.record||null)
+  if(!shownNow||land.busy())return
+  starting=true
+  setTimeout(()=>{
+   const {kind,record,then}=waiting10
+   try{
+    const region=world10().regionOf(record?record.biome:'original')
+    if(region.failed)throw new Error(region.failed)
+    if(kind==='adopt'){const got=one.adopt({record,region,now:Date.now()});if(!got.ok)say('Dein altes Werk bleibt, wie es ist. Grundstücke ließen sich hier nicht zuordnen.',5200)}
+    else{const p=EFTrade.profile(window.localStorage,'ef-alpha10-profile');one.start({record,region,first:p.options(region).first,now:Date.now()});p.created()}
+    waiting10=null;loaded=true;lastTick=Date.now();$('loading').hidden=true;if(one.steelworks())make(mode==='village'?'buy':mode);else{make('village');send();setTimeout(()=>{try{world10().goto('forestry')||world10().goto('farm')}catch(e){}},400)}then()
+   }catch(e){waiting10=null;set($('loading'),'Die Welt ließ sich nicht vorbereiten: '+e.message)}
+   starting=false
+  },60)
+ }
+ let shownCountry=null
+ const shownRecord=()=>shownCountry
  function start(r){
   if(r.state)take(r.state,r.extra)
-  loaded=true;lastTick=Date.now();verified=!!r.fromStorage;blocked=r.kind==='blocked'
-  if(r.state){
-   offline(r.kind==='recovered'?'Dein Spielstand wurde aus der Sicherungskopie geladen.':r.kind==='repaired'?'Ein beschädigter Wert im Spielstand wurde ersetzt. Das Original wurde aufbewahrt.':'')
+  lastTick=Date.now();verified=!!r.fromStorage;blocked=r.kind==='blocked'
+  if(blocked){
+   dialog('Spielstand nicht lesbar','Dein alter Spielstand ist nicht lesbar. Er wurde nicht überschrieben. Hier ist sein Text.',{code:r.raw,readOnly:true,
+    yes:['Neu anfangen',()=>{store.startNew();blocked=false;need('new',land.record(),()=>{save();render()})}],no:['Ohne Speichern']})
+   status();return
   }
-  s.lastSeen=Date.now()
-  if(blocked)dialog('Spielstand nicht lesbar','Dein alter Spielstand ist nicht lesbar. Er wurde nicht überschrieben. Hier ist sein Text.',{code:r.raw,readOnly:true,
-   yes:['Neu anfangen',()=>{store.startNew();blocked=false;save()}],no:['Ohne Speichern']})
-  make(mode);save();status()
+  if(!r.state)return olderGame()
+  loaded=true
+  if(unread10){
+   blocked=true
+   dialog('Dorf-Teil nicht lesbar','Geld, Stahl und Maschinen sind da. Dorf, Gebäude und Handel ließen sich nicht lesen. Der Spielstand wird nicht überschrieben, bis du „Neu anfangen“ wählst.',{yes:['Weiter']})
+  }else if(!one.ready())return need('adopt',land.record(),()=>{save();status();render()})
+  offline(r.kind==='recovered'?'Dein Spielstand wurde aus der Sicherungskopie geladen.':r.kind==='repaired'?'Ein beschädigter Wert im Spielstand wurde ersetzt. Das Original wurde aufbewahrt.':'')
+  make(one.ready()&&!one.steelworks()?'village':mode);save();status()
+ }
+ // no save of this version yet: a game of Alpha 09 is taken along (its own save stays as it is), otherwise a new game begins
+ function olderGame(){
+  alphaStore(g,Saves,env,'ef-alpha').load(null,r=>{
+   if(!r.state)return need('new',land.record(),()=>{save();status();render()})
+   m.replace(r.state);known=[...s.company.achievements];stage=s.company.stage;played=r.extra.played;qty=r.extra.qty
+   const before={money:s.money},got=g.applyOffline(s,Date.now())
+   need('adopt',land.record(),()=>{save();status();render();dialog('Willkommen bei Alpha 10G','Dein Werk ist da, mit Geld, Stahl, Maschinen und Forschung. Neu dabei: dein Dorf mit Forst, Sägewerk und Steinbruch.'+(got.earned>=1?'\nIn der Zeit ohne dich: +'+fmt(Math.floor(got.earned))+' Geld.':''),{yes:['Weiter']})})
+  })
  }
  // A message over the factory stays within the line of the goal (place): one that would reach into the picture is set in the small type of `news`.
  const high=()=>{const a=$('message').getBoundingClientRect?.(),b=$('goal').getBoundingClientRect?.();return !!(a&&b)&&a.top<b.top-.1}
@@ -229,21 +282,22 @@
  document.addEventListener('click',e=>{if(performance.now()-closedAt<600){e.stopPropagation();e.preventDefault()}},true)
  $('noticeOk').onclick=seen(false);$('noticeGo').onclick=seen(true)
  // ---- the frame: which section is open. The factory stays where it is; the other sections lie over it and its picture rests meanwhile.
- const SHOP=['buy','upgrade'],SECTION={research:'researchView',contracts:'contractView',company:'companyView',settings:'settingsView'}
+ const SHOP=['buy','upgrade'],WORLD=['buy','upgrade','village'],SECTION={research:'researchView',contracts:'contractView',company:'companyView',settings:'settingsView'}
  let shop='buy',large=false
  function make(view){
   if(large)setLarge(false)
   if(view!==mode)$('panel').scrollTop=0
   mode=view;const inShop=SHOP.includes(view);if(inShop)shop=view
-  $('panel').hidden=inShop;$('factoryView').inert=!inShop;for(const k in SECTION)$(SECTION[k]).hidden=k!==view
+  $('panel').hidden=WORLD.includes(view);$('factoryView').inert=!WORLD.includes(view);$('choose').hidden=$('cards').hidden=view==='village';$('village').hidden=view!=='village';$('villageTab').setAttribute('aria-pressed',String(view==='village'));for(const k in SECTION)$(SECTION[k]).hidden=k!==view
   if(view==='contracts')settle()
   for(const key of SHOP)$(key).setAttribute('aria-pressed',String(key===shop))
   for(const key of ['factory','research','contracts','company','settings'])$(key).setAttribute('aria-pressed',String(key==='factory'?inShop:key===view))
+  if(view==='village')village.reset()
   for(const r of rows)r.held=false
   place();render()
  }
  // messages stand in the line of the goal, never over prices and never over the picture (say, news); in the other sections above the navigation
- function place(){const r=$('goal').getBoundingClientRect?.();document.documentElement.style.setProperty('--toast',(r&&SHOP.includes(mode)&&!large?Math.min(innerHeight-60,Math.max(8,Math.floor(innerHeight-r.bottom)+3)):66)+'px')}       // in full screen style.css keeps them beside the buttons of the picture
+ function place(){const r=$('goal').getBoundingClientRect?.();document.documentElement.style.setProperty('--toast',(r&&WORLD.includes(mode)&&!large?Math.min(innerHeight-60,Math.max(8,Math.floor(innerHeight-r.bottom)+3)):66)+'px')}       // in full screen style.css keeps them beside the buttons of the picture
  let explored=false,watchers=[]
  // The back gesture of the phone does what Escape does instead of leaving the game. The browser asks the window that has the focus, so the page
  // and the picture in it each hold one watcher while exploring. Where there is no CloseWatcher everything stays as it was.
@@ -252,7 +306,7 @@
   if(on)for(const win of [()=>window,()=>$('world').contentWindow])try{const C=win().CloseWatcher;if(C){const w=new C();watchers.push(w);w.onclose=()=>{watch(false);escape();if(large)watch(true)}}}catch(e){}
  }
  function setLarge(on){
-  large=on;document.body.classList.toggle('large',on);for(const id of ['top','goal','choose','cards','nav'])$(id).inert=on
+  large=on;document.body.classList.toggle('large',on);for(const id of ['top','goal','choose','cards','village','nav'])$(id).inert=on
   $('large').setAttribute('aria-pressed',String(on))
   $('large').setAttribute('aria-label',on?'Vollbild schließen':'Umgebung im Vollbild erkunden');$('large').innerHTML=on?alphaIcons.close:alphaIcons.full;place();send()
   watch(on);focus($(on?'world':'large'))       // the arrow keys move the picture at once
@@ -280,9 +334,16 @@
  for(const k of ['A','B'])$('frame-'+k).onclick=()=>{framing=k;try{window.localStorage.setItem(FRAME,k)}catch(e){}frames();send()}
  frames()
  // ---- the landscape for trying out (testland.js)
- const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(shop);focus($('factory'))}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
+ const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(one.ready()&&!one.steelworks()?'village':shop)},
+  world:record=>dialog('Neue Welt beginnen?','Dein jetziger Spielstand in dieser Testversion wird ersetzt. Sichere ihn vorher als Code, wenn du ihn behalten willst.',{no:['Abbrechen'],yes:['Neu beginnen',()=>{fresh(g.newState(Date.now()),{played:0,qty:1},record);say('Neue Welt.')}]})})
+ const village=alphaVillage({$,game:one,say:v=>say(v),dialog,save:()=>save(),spot:type=>spot(type,one.items(spot)),refresh:()=>render(),
+  show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
  // never the counts of a game that is not loaded yet
- function send(){if(loaded)$('world').contentWindow?.postMessage({...land.message(),efSpeed:m.speed(),efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!SHOP.includes(mode)},'*')}
+ function send(){
+  if(!loaded&&!waiting10)return
+  const open=!one.ready()||one.steelworks(),items=one.ready()?one.items(spot):[]
+  $('world').contentWindow?.postMessage({...land.message(),efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode),efLocked:!open,efItems:items},'*')
+ }
  // ---- machines and research
  // The offer of a button is fixed when it is shown; pressing books exactly that or nothing.
  function press(row,view){
@@ -378,7 +439,11 @@
   set($('contractsMark'),!c?'':c.done?'fertig':Math.min(99,Math.floor(100*c.delivered/c.need))+' %')
   set($('objective'),obj);stepNow=stepText||'';set($('step'),(stepText||n+' / 5').replace(' erfüllt',''));$('progress').value=p;set($('hint'),h);guided=n>5
   for(const k of [1,10,'max'])$('qty-'+k).setAttribute('aria-pressed',String(k===qty))
-  if(SHOP.includes(mode)){const slow=g.bottleneck(s);for(const row of cards)if(!row.held)renderCard(row,base,slow)}
+  const early=one.ready()&&!one.steelworks();document.body.classList.toggle('early',early)
+  if(early&&(SHOP.includes(mode)||['research','contracts','company'].includes(mode)))return make('village')
+  if(one.ready()&&(mode==='village'||early)){const next=village.goal();set($('objective'),next.title);set($('hint'),next.text);set($('step'),'');stepNow='';$('progress').value=next.p;guided=false}
+  if(mode==='village')village.render()
+  else if(SHOP.includes(mode)){const slow=g.bottleneck(s);for(const row of cards)if(!row.held)renderCard(row,base,slow)}
   else if(mode==='research'){for(const row of techs)if(!row.held)renderTech(row,base)}
   else if(mode==='contracts')renderContracts()
   else if(mode==='company')renderCompany()
@@ -393,6 +458,7 @@
  for(const k of ['factory','research','contracts','company']){const i=$(k).querySelector?.('i');if(i)i.innerHTML=alphaIcons[k]}
  for(const v of ['buy','upgrade','research','contracts','company'])$(v).onclick=()=>{tick();make(v)}
  $('factory').onclick=()=>{tick();make(shop)}
+ $('villageTab').onclick=()=>{tick();make('village')}
  $('settings').onclick=()=>{if(performance.now()-gearAt<400)return;gearAt=performance.now();tick();make(mode==='settings'?shop:'settings')}
  $('income').onclick=()=>{if(!loaded)return;const i=m.income(),line=(t,v,sign='+')=>t+': '+sign+amount(v)+'\u00a0Geld/s'
   dialog('Dein Einkommen',[line('Dauerhaft aus der Produktion',i.steady),some(i.stock)?line('Dazu gerade aus dem Vorrat',i.stock)+' – nur bis er verkauft ist':'',some(i.held)?line('Für den Auftrag zurückgelegt',i.held,'−')+' – nur bis genug reserviert ist':'',some(i.stock)||some(i.held)?line('Jetzt zusammen',i.now):'Mehr kommt gerade nicht dazu.','','Die grünen Zahlen auf den Karten zeigen immer den dauerhaften Gewinn: ohne Vorrat und ohne Auftrag.'].filter((t,k)=>t||k===4).join('\n'),{yes:['Verstanden']})}
@@ -408,13 +474,13 @@
   dialog('Code laden','Füge deinen Code ein. Er ersetzt den jetzigen Stand.',{code:'',no:['Abbrechen'],yes:['Laden',()=>{
    const got=store.read($('dlgCode').value)
    if(!got){say('Dieser Code ist nicht gültig.');return false}
-   fresh(got.state,got.extra);say('Stand geladen.')       // a code gives no offline production: it counts from now
+   fresh(got.state,{...got.extra,older:!got.extra.raw});say('Stand geladen.')       // a code gives no offline production: it counts from now
   }]})
  }
  $('reset').onclick=()=>{
   if(!loaded)return
   dialog('Wirklich neu anfangen?','Dein ganzer Fortschritt in dieser Testversion wird gelöscht. Das lässt sich nicht rückgängig machen. Dein Android-Spiel bleibt unberührt.',
-   {no:['Abbrechen'],yes:['Alles löschen',()=>{mode='buy';fresh(g.newState(Date.now()),{played:0,qty:1});make('buy');say('Neue Fabrik.')}]})
+   {no:['Abbrechen'],yes:['Alles löschen',()=>{mode='village';fresh(g.newState(Date.now()),{played:0,qty:1});say('Neues Spiel.')}]})
  }
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&away===null){save();away=Date.now()}
@@ -429,12 +495,14 @@
  addEventListener('message',e=>{
   const d=e.data;if(e.source!==$('world').contentWindow||!d)return
   if(d.efEscape)return escape()
+  if(d.efPick){if(one.ready()){make('village');village.pick(d.efPick)}return}
   if(!d.efReady)return
   if(!ready)setTimeout(()=>{if(!land.busy())$('loading').hidden=true},180)       // the first picture seen already has the right light
   if(!ready)try{$('world').contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}catch(e){}       // the picture reports the key itself
-  ready=true;land.answer(d.efLand,d.efLod)
+  ready=true;pictured=true;if(d.efShown!==undefined)shownCountry=d.efShown;land.answer(d.efLand,d.efLod);tryStart()
   if(d.efDay>.55&&dusk||d.efDay<.45&&!dusk){dusk=!dusk;paint()}
  })
+ $('villageTab').querySelector('i').innerHTML=alphaIcons.company
  built=true;paint();make('buy');setInterval(()=>{if(!document.hidden){tick();render()}},250)
  setInterval(()=>{if(!document.hidden)save()},5000)
  // inside a Claude page a new version reloads it: hand the running game over (the same way 8.1 does)

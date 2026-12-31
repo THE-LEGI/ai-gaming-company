@@ -11,7 +11,7 @@
  if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
  // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
  // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
- const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null,efLod:lod()},'*');let waiting=false
+ const tell=E=>parent.postMessage({efReady:1,efShown:E.landscape&&E.landscape.record||null,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null,efLod:lod()},'*');let waiting=false
  // Another landscape (testland.js): every order is carried out once. The answer goes out when the new country is painted, at most 2.5 s later, so that
  // the page around can take its text away from a finished picture. A picture that rests under another section is painted at once: a new country or quality
  // empties the canvas, and the player would come back to a bare place. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
@@ -43,7 +43,7 @@
  // A new light under another section is painted a little per picture, so that this section answers at once. Who comes back earlier gets the rest
  // in one longer picture. Until then nothing can be seen: the picture is taken away without fading, and under the settings already, because the
  // message that the player is back comes one or two pictures late. `turn`: only the last order goes on, at most 10 s.
- let turn=0,veiled=false
+ let turn=0,veiled=false,tapped=false
  const veil=on=>{if(on!==veiled){veiled=on;const cv=document.getElementById('cv');cv.style.transition=on?'none':'';cv.classList.toggle('dim',on)}}
  const cover=E=>{const mine=++turn,end=performance.now()+1e4;let n=0;veil(true)
   const go=()=>{
@@ -83,7 +83,10 @@
    if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
    E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(other)light(E,first)
   }
-  dynamic(E,d.efLod);land(E,d.efWorld);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
+  // ALPHA 10G: what the player has, where it stands; the old works stands still until it is opened
+  if(!tapped){tapped=true;const was=E.cam.onTap;E.cam.onTap=(x,y)=>{const k=EF10World.pick(x,y);if(k)parent.postMessage({efPick:k},'*');else was&&was(x,y)}}
+  if(typeof d.efLocked==='boolean'){E.S.opt.stop=d.efLocked;E.S.opt.trucks=E.S.opt.ore=!d.efLocked}
+  dynamic(E,d.efLod);land(E,d.efWorld);if(d.efItems)EF10World.set(d.efItems,d.efSpeed===undefined?1:1+d.efSpeed*0.1);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)

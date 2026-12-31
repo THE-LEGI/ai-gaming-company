@@ -9,16 +9,16 @@
 //                     efLod { want, on, failed }  want: the last efLod it has acted on; failed: why the picture went on without it
 // Kept in the browser: { record, art, quality, problem?, lod? }. lod: true, or not there at all; anything else means off. A record that cannot be read or shown stays as it is until the player chooses anew.
 const alphaLand=(()=>{
- const KEY='ef-alpha-landscape',MAX=4294967295,FORM={schema:1,generator:2,layout:'alpha07/1'},QUALITY=['LOW','STANDARD','HIGH']
+ const KEY='ef-alpha10-landscape',OLDER='ef-alpha-landscape',MAX=4294967295,FORM={schema:1,generator:2,layout:'alpha07/1'},QUALITY=['LOW','STANDARD','HIGH']
  const NAME={original:'Originalwelt',alpine:'Alpen',lowland:'Flachland',arid:'Trockengebiet'},EXAMPLE={alpine:6,lowland:2,arid:5}       // seeds with a varied country, see procgen/README.md
  const store=f=>{try{return f(window.localStorage)}catch(e){return null}}
  // a record is a few short plain values; anything else (foreign or damaged storage) is only kept as text and never goes to the picture
  const small=v=>v===null||typeof v!=='object'&&String(v).length<=2000,flat=r=>small(r)||!Array.isArray(r)&&Object.keys(r).length<=12&&Object.values(r).every(small)
  const now={n:0,record:null,art:true,quality:null,problem:undefined,lod:false}
- {const text=store(l=>l.getItem(KEY));if(text)try{const v=JSON.parse(text);if(v&&typeof v==='object'&&!Array.isArray(v)){if(v.record!==undefined)now.record=flat(v.record)?v.record:{unreadable:text.slice(0,2000)};if(typeof v.art==='boolean')now.art=v.art;now.lod=v.lod===true;if(QUALITY.includes(v.quality))now.quality=v.quality;now.problem=v.problem}}catch(e){now.record={unreadable:text.slice(0,2000)}}}
+ {const text=store(l=>l.getItem(KEY)||l.getItem(OLDER));if(text)try{const v=JSON.parse(text);if(v&&typeof v==='object'&&!Array.isArray(v)){if(v.record!==undefined)now.record=flat(v.record)?v.record:{unreadable:text.slice(0,2000)};if(typeof v.art==='boolean')now.art=v.art;now.lod=v.lod===true;if(QUALITY.includes(v.quality))now.quality=v.quality;now.problem=v.problem}}catch(e){now.record={unreadable:text.slice(0,2000)}}}
  const keep=()=>store(l=>l.setItem(KEY,JSON.stringify({record:now.record,art:now.art,quality:now.quality,problem:now.problem,lod:now.lod||undefined})))
  const start=()=>JSON.stringify({n:now.n,record:now.record,art:now.art,quality:now.quality,lod:now.lod||undefined}).replace(/</g,'\\u003c')
- function connect({$,set,say,send,open}){
+ function connect({$,set,say,send,open,world}){
   const own=now.record&&Object.keys(EXAMPLE).includes(now.record.biome)?now.record:null,draft={...EXAMPLE};let pick=own?own.biome:'original',state=null,wait=0,begin,limit,note='',lost=false;if(own&&Number.isInteger(own.seed)&&own.seed>=0&&own.seed<=MAX)draft[pick]=own.seed
   const press=(id,on)=>$(id).setAttribute('aria-pressed',String(on)),name=(biome,seed)=>NAME[biome]+(biome==='original'?'':' · Nummer '+seed)
   // the number as the player typed it, or null
@@ -31,10 +31,10 @@ const alphaLand=(()=>{
    wait=now.n+1;clearTimeout(begin);clearTimeout(limit);open();set($('loading'),'Landschaft wird gebaut …');$('loading').hidden=false;begin=setTimeout(()=>{now.n++;send()},80);limit=setTimeout(ready,12000)}
   function ready(){if(wait){wait=0;clearTimeout(limit);$('loading').hidden=true}}
   $('landApply').onclick=()=>{
-   if(pick==='original')return order({record:null},true)
+   if(pick==='original')return world(null)
    const seed=typed();if(seed===null){note='Bitte eine ganze Zahl von 0 bis 4.294.967.295 eingeben.';return render()}
-   draft[pick]=seed;note='';order({record:{...FORM,biome:pick,seed}},true)}
-  $('landBack').onclick=()=>{choose('original');order({record:null},true)}
+   draft[pick]=seed;note='';world({...FORM,biome:pick,seed})}
+  $('landBack').onclick=()=>{choose('original');world(null)}
   $('landOther').onclick=()=>{let seed;do seed=1+Math.floor(Math.random()*99999);while(seed===typed());$('landSeed').value=String(seed);note='';render()}
   $('landSeed').oninput=()=>{if(note){note='';render()}}
   $('landSeed').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('landApply').onclick()}}
@@ -60,7 +60,7 @@ const alphaLand=(()=>{
    $('landSeed').setAttribute('aria-invalid',String(!!note));press('art-on',now.art);press('art-off',!now.art);press('lod-on',now.lod);press('lod-off',!now.lod);set($('lodNote'),lost?'Ging nicht und ist wieder aus.':'Weichere Übergänge beim Zoomen.');for(const q of QUALITY)press('quality-'+q,q===(now.quality||'STANDARD'))
    const shown=state?name(state.shown,state.seed):'wird geladen …';set($('landNow'),'Zu sehen: '+shown)
    set($('landNote'),note||(state&&state.reason?(state.ok?'Ohne regionale Zeichnungen: ':'Die gewählte Landschaft ging nicht: ')+(WHY[state.reason]||'Beim Zeichnen ist ein Fehler aufgetreten.'):''))}
-  return {answer,render,busy:()=>!!wait,message:()=>({efWorld:{n:now.n,record:now.record,art:now.art},efLod:now.lod,...(now.quality?{efQuality:now.quality}:{})})}
+  return {answer,render,busy:()=>!!wait,record:()=>now.record,show:record=>{if(JSON.stringify(record)!==JSON.stringify(now.record)){choose(record?record.biome:'original');order({record},true)}},message:()=>({efWorld:{n:now.n,record:now.record,art:now.art},efLod:now.lod,...(now.quality?{efQuality:now.quality}:{})})}
  }
  return {start,connect}
 })()

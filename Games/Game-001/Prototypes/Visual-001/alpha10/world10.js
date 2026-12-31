@@ -103,19 +103,20 @@
 
   // ---- a finger on a building: the drawn outline of its box on the screen
   function pick(px, py) {
-    const E = W.EFWorldPage, c = E.cam.get()
-    let best = null, depth = -1e9
+    const E = W.EFWorldPage
+    let best = null, depth = -1e9                                    // R.P gives the canvas pixel of the camera as it is now, the same as a tap
     for (const it of items) {
       const r = rect(it), z = groundAt(land || E.site, r), h = Math.max(1, size(it.type)[2]), pts = []
-      for (const x of [r[0], r[2]]) for (const y of [r[1], r[3]]) for (const q of [z, z + h]) { const p = E.R.P([x, y, q]); pts.push([p[0] * c.z + c.tx, p[1] * c.z + c.ty]) }
+      for (const x of [r[0], r[2]]) for (const y of [r[1], r[3]]) for (const q of [z, z + h]) { const p = E.R.P([x, y, q]); pts.push(p) }
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), d = r[0] + r[1] + r[2] + r[3]
       if (px >= Math.min(...xs) && px <= Math.max(...xs) && py >= Math.min(...ys) && py <= Math.max(...ys) && d > depth) { best = it.key; depth = d }
     }
     return best
   }
   // where a thing is on the screen, for tests and for "show me"
-  function screenOf(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return null; const c = E.cam.get(), p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it))]); return [p[0] * c.z + c.tx, p[1] * c.z + c.ty] }
-  function goto(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return false; const p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it)) + 0.8]); E.cam.animateTo({ z: 1, tx: E.cam.w / 2 - p[0], ty: E.cam.h / 2 - p[1] }, 0.6); if (document.hidden) E.still(); return true }
+  function screenOf(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); return it ? E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it))]) : null }
+  function goto(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return false; const c = E.cam.get(), p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it)) + 0.8])
+    E.cam.animateTo({ z: 1, tx: E.cam.w / 2 - (p[0] - c.tx) / c.z, ty: E.cam.h / 2 - (p[1] - c.ty) / c.z }, 0.6); if (document.hidden) E.still(); return true }
 
   // ---- the drawn works run on the pace of the picture, not on the quantities of the game
   let last = 0

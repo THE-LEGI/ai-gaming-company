@@ -32,7 +32,7 @@ h1{font-size:21px;margin:0 0 10px;line-height:1.2}h1+.lead{margin-top:-6px}h2{fo
 #main{flex:1 0 auto;position:relative;display:flex;flex-direction:column}
 #factoryView{flex:1;min-width:0;display:flex;flex-direction:column}
 #panel{position:absolute;inset:0;z-index:2;overflow:auto;background:var(--bg);overscroll-behavior:contain}#panel>section{padding:14px 12px 20px}.lead{margin:4px 0 12px;font-size:13px}
-nav{flex:none;height:56px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);box-shadow:0 -1px 0 var(--line)}
+nav{flex:none;height:56px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);box-shadow:0 -1px 0 var(--line)}
 nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;border-radius:0;box-shadow:none;font-size:12px;color:var(--muted)}nav .ico{width:23px;height:23px}
 nav button:active{transform:scale(.95);box-shadow:none}nav button[aria-pressed=true]{color:var(--hi)}nav button[aria-pressed=true]::before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--btn)}
 nav em{position:absolute;top:4px;right:max(2px,calc(50% - 46px));background:var(--btn);color:var(--ink);font:700 10.5px/15px inherit;font-size:10.5px;line-height:15px;font-style:normal;font-weight:700;padding:0 5px;border-radius:8px;white-space:nowrap}nav em:empty{display:none}
@@ -89,3 +89,12 @@ summary{min-height:48px;display:flex;align-items:center;font-size:14px;font-weig
 #landSeed{min-width:0;min-height:48px;background:color-mix(in srgb,var(--bg),#000 20%);color:var(--text);border:1px solid color-mix(in srgb,var(--muted),var(--panel) 45%);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;font-weight:600;scroll-margin:36px 0 112px}
 textarea{width:100%;margin-bottom:12px;background:color-mix(in srgb,var(--bg),#000 20%);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
 @media(prefers-reduced-motion:reduce){:root,button,summary::before{transition:none!important}button:active{transform:none}}
+/* ALPHA 10G: the village part below the picture; it scrolls by itself, the picture keeps more than half of the screen */
+#app:not(.large){height:100dvh}#main,#factoryView{min-height:0}#main{flex:1 1 0}#village{flex:0 1 42dvh;min-height:150px;overflow:auto;padding:8px;overscroll-behavior:contain}#village[hidden]{display:none}.large #village{display:none}
+#village .card{margin:0 0 8px;padding:10px 12px}#village h2{font-size:14px;margin:0 0 4px}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.vrow>div:first-child{min-width:0}.vrow .sub{font-size:12px;color:var(--muted)}
+.vact{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none;max-width:62%}.vact button{min-height:44px;padding:4px 10px;font-size:13px}.vrow.picked{outline:2px solid var(--btn);outline-offset:4px;border-radius:6px}
+.vstock{display:flex;justify-content:space-between;gap:6px;margin:0 2px 8px}.vstock span{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:0}.vstock small{font-size:11px;color:var(--muted)}
+#village progress{width:100%;height:6px}#village details{border-top:1px solid var(--line);padding:2px 0}#village summary{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}#village .note,#village p.sub{font-size:12px;color:var(--muted);margin:4px 0}
+/* before the old works is open there is no ore, no steel and no steady income to show */
+.early .good,.early #rate,.early #rateNow{visibility:hidden}
