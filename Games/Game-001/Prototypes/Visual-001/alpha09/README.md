@@ -1,3 +1,23 @@
+# ALPHA 09A - working furnace, open for inspection, dynamic detail (test)
+
+`EF-Alpha09.html` is one self-contained page that runs offline (`python3 build.py`). It holds everything of ALPHA 08C (below) plus:
+
+| Part | Where |
+|---|---|
+| Smelting process: charge, melt, tap, cast; what is realistic and what is compressed | `../docs/SMELTER.md`, `tools/handover/mech/smelter.js`, `sim.js`, `design.js` (`D.smelt`) |
+| Inside of the furnace, five looks, opens at the zoom of the warehouse | `tools/handover/world/smelter/vessel.js`, `hall.js`, `shell/furnace.js` |
+| Dynamic ground detail from ALPHA 09B.1: review setting "Dynamische Details (Test)", default off, no AUTO | `tools/handover/world/render.js` `soft()`, `testland.js`, `screen.html`, `bridge.js` (`efLod`) |
+| Object records of the new parts | `registry/systems/smelter.json` (written by `tools/registry/smelter.js`) |
+
+    node lod.check.cjs; node landscape.ui.check.cjs            # setting, messages (Node)
+    NODE_PATH=... node lod.browser.cjs                         # PART=same|works|land|time|light|fail|art|switch|place|ui; LIGHT=day|night|snow
+    NODE_PATH=... node vessel.browser.cjs; node hall.browser.cjs      # painters of the furnace and the hall
+    NODE_PATH=... node inside.browser.cjs                      # PART=opens|fade|closed|wet|closedRun|looks|looksWet|hung|change|changeDark|changeSnow|opening|rain|light|people|cost|costTall
+    NODE_PATH=... LOD=1 node measure09a.cjs                    # times and memory (idle machine); without LOD=1: detail off
+    node ../tests/smelter.check.js                             # process and material conservation (Node)
+
+The audits `tests/audit.landscape.js`, `audit.world.js` and `tests/camera.check.js` accept `PAGE=<world page file>`.
+
 # ALPHA 08 - the playable page
 
 `EF-Alpha08.html` is one self-contained page that runs offline. Since ALPHA 08C it holds three parts: the building progression of 08A (below), the
