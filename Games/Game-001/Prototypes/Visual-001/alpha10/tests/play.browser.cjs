@@ -25,7 +25,10 @@ const step = () => {
 }
 
 ;(async () => {
-  const t = await open(); await t.ready()
+  // BIOME=arid plays the same way through a country that starts with a quarry instead of a forest
+  const biome = process.env.BIOME, context = await (await require('playwright').chromium.launch()).newContext({ viewport: { width: 412, height: 915 } })
+  if (biome) await context.addInitScript(r => { if (!localStorage.getItem('ef-alpha10-landscape')) localStorage.setItem('ef-alpha10-landscape', JSON.stringify({ record: r, art: true, quality: null })) }, { schema: 1, generator: 2, layout: 'alpha07/1', biome, seed: { alpine: 6, lowland: 2, arid: 5 }[biome] })
+  const t = await open({ browser: context.browser(), context }); await t.ready()
   const core = async () => { const j = await t.saved(); return j && (j.save || j) }
   const made = () => t.page.evaluate(() => { const j = JSON.parse(localStorage.getItem('ef-alpha10-save') || '{}'), find = o => !o || typeof o !== 'object' ? undefined : 'steelMade' in o ? o.steelMade : Object.values(o).map(find).find(x => x !== undefined); return find(j) || 0 })
   const pressed = []; let last = null, steps = 0
@@ -35,6 +38,7 @@ const step = () => {
   }
   ok(await made() > 0, 'a new game reaches the first steel by its own buttons', { steps, minutes: steps * 5, last, pressed })
   ok(await t.world(`w=>w.EFWorldPage.S.opt.stop===false`), 'the works operates once it has its mine')
+  if (biome) { ok(!t.errors.length, 'no page errors', t.errors.slice(0, 5)); await t.browser.close(); console.log(failed ? failed + ' failed' : 'all passed'); process.exitCode = failed ? 1 : 0; return }
   await t.close()
 
   // ---- purchases, contracts, research, achievements

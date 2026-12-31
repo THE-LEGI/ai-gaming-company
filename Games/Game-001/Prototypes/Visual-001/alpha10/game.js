@@ -68,7 +68,12 @@ function alphaGame(G, s, libs) {
       }
       return places[key] || null
     }
-    const push = (key, type, parcel, at, extra) => {
+    // what has its place already (kept, or given by the land) comes first, so that a building that still needs one is never set onto it
+    const later = [], push = (key, type, parcel, at, extra) => {
+      if (!places[key] && !(parcel && parcel.at) && !(at && typeof at === 'object')) later.push([key, type, parcel, at, extra])
+      else put(key, type, parcel, at, extra)
+    }
+    const put = (key, type, parcel, at, extra) => {
       const where = place(key, type, parcel, at); if (!where) return
       // a quarry is always one of the two real ones: what its ground was found to be, what its spot was checked for, else dug into level ground
       const ground = type === 'quarry' ? parcel && parcel.variant || where[2] || (parcel && parcel.method === 'quarry' ? 'hill' : 'pit') : undefined
@@ -100,6 +105,7 @@ function alphaGame(G, s, libs) {
       if (p.kind === 'wood' && !Object.keys(p.works).length) out.push({ key: 'forest:' + p.id, type: 'forestry', view: 'forest', at: p.at.slice(), hours: Math.floor((S.t - (p.readyAt - p.seconds)) / 3600), irrigated: true, harvested: 0 })
       else if (p.kind === 'stone' && done < 1) out.push({ key: 'earth:' + p.id, type: 'quarry', view: 'earth', at: p.at.slice(), variant: p.levelled ? 'hill' : 'pit', progress: done })
     }
+    for (const q of later.splice(0)) put(...q)
     return out
   }
   const finished = type => !!eco && view().blueprints.some(b => b.type === type && b.finished)

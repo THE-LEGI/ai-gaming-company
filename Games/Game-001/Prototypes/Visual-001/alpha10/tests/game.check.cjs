@@ -23,6 +23,10 @@ for (const [biome, seed] of [['original', 0], ['lowland', 1], ['alpine', 1], ['a
   ok(name + ': the save loads', r.ok, r)
   ok(name + ': the same buildings at the same places', r.ok && JSON.stringify(again.game.items(() => null).map(i => [i.key, i.at])) === JSON.stringify(game.items(() => null).map(i => [i.key, i.at])))
   ok(name + ': the same economy', r.ok && JSON.stringify(again.game.state()) === JSON.stringify(game.state()))
+  // land without a way, not bought or not owned: nothing happens and nothing is paid
+  const far = game.parcels().find(p => !p.owned && !p.legacy), cash = s.money
+  const no = far ? [game.run('region_develop', { site: far.id }), !far.accessible ? game.run('region_acquire', { site: far.id }) : { ok: false, why: 'skip' }, game.run('region_well', { site: far.id })] : []
+  ok(name + ': work on land without access or ownership is refused and costs nothing', !far || no.every(r => !r.ok) && s.money === cash, [far && far.id, no.map(r => r.why || r.ok)])
   // time away is counted once: the second look at the same moment adds nothing
   const t = game.state().t, a = game.absence(T0 + 3600000), t1 = game.state().t, b = game.absence(T0 + 3600000)
   ok(name + ': time away is counted once', a.counted === 3600 && t1 - t === 3600 && b.counted === 0 && game.state().t === t1, [a.counted, b.counted])

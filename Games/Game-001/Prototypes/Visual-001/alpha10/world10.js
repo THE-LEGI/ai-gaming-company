@@ -18,7 +18,7 @@
   const size = type => { const TY = W.EFWorldFootprints.table(footprints()), f = TY[type]
     if (f && f.real) return [f.box[0], f.box[1], f.box[2]]
     const s = W.EFWorldFootprints.size(type, W.EF10_CATALOG, 'x', TY); return s ? [s.box[2] - s.box[0], s.box[3] - s.box[1], s.h] : [2.4, 2, 2] }
-  const rect = it => { const [w, d] = size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
+  const rect = it => { const [w, d] = it.view === 'well' ? [1.2, 1.2] : size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
   // the ground a thing needs free: a quarry its whole variant ground, the drawn works their lanes before and behind
   const cleared = it => { const r = rect(it)
     if (it.type === 'quarry' && it.variant) { const v = footprints().quarryVariants.find(q => q.variant === it.variant); if (v) return [r[0] + v.ground[0] - 1.6, r[1] + v.ground[1], r[0] + v.ground[2] + 2.5, r[1] + v.ground[3]] }
@@ -85,8 +85,10 @@
   function set(list, pace) {
     speed = pace === undefined ? speed : pace
     if (!Array.isArray(list)) return
-    items = list
-    const next = shapeOf(list)
+    // a well that lies under a building of the same ground is drawn just beside that ground; the parcel and its water stay where they are
+    const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+    items = list.map(it => { if (it.view !== 'well') return it; const hit = list.find(o => o.view !== 'well' && over(rect(it), rect(o))); return hit ? Object.assign({}, it, { at: [rect(hit)[0] - 0.7, it.at[1]] }) : it })
+    const next = shapeOf(items)
     if (next !== shape) { shape = next; rebuild(); return }
     const by = new Map(list.map(i => [i.key, i]))
     for (const o of mine) { const it = by.get(o.efKey); if (it) update(o, it) }
@@ -172,5 +174,6 @@
     W.EFEI.register(); W.EFEnvAssets.register()
     W.requestAnimationFrame(frame)
   }
-  W.EF10World = { start, set, site, regionOf, spot, pick, screenOf, goto, rect, size, state: () => ({ items: items.length, objects: mine.map(o => o.type), shape }) }
+  W.EF10World = { start, set, site, regionOf, spot, pick, screenOf, goto, rect, size, items: () => items, land: () => land || W.EFWorldPage.site,
+    state: () => ({ items: items.length, objects: mine.map(o => o.type), shape }) }
 })()

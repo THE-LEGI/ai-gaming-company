@@ -1,0 +1,93 @@
+// ALPHA 10G: the built page in the original world and the three biomes: buildings on free, dry ground; framing, zoom range, inspection
+// thresholds, day and night; four phone sizes; time per picture and retained memory. Needs: python3 build.py
+//   node tests/world.browser.cjs [folder for pictures]
+'use strict'
+const path = require('path'), { chromium } = require('playwright'), { open, START } = require('./page.cjs')
+const SHOTS = process.argv[2] || null
+let failed = 0
+const ok = (cond, what, more) => { if (!cond) failed++; console.log((cond ? 'PASS ' : 'FAIL ') + what + (more === undefined ? '' : ' ' + JSON.stringify(more))) }
+const NIGHT = Date.parse('2027-05-21T23:30:00Z')
+const record = b => b === 'original' ? null : { schema: 1, generator: 2, layout: 'alpha07/1', biome: b, seed: { alpine: 6, lowland: 2, arid: 5 }[b] }
+
+async function start(browser, biome, o = {}) {
+  const context = await browser.newContext({ viewport: o.viewport || { width: 412, height: 915 } })
+  if (record(biome)) await context.addInitScript(r => { if (!localStorage.getItem('ef-alpha10-landscape')) localStorage.setItem('ef-alpha10-landscape', JSON.stringify({ record: r, art: true, quality: null })) }, record(biome))
+  const t = await open({ browser, context, now: o.now }); await t.ready(); await t.pass(1, 2000)
+  t.shot = async name => { if (SHOTS) await t.page.screenshot({ path: path.join(SHOTS, name + '.png') }) }
+  return t
+}
+// every drawn building: inside the country, not in the water, not on a road, not inside another building
+const ground = w => {
+  const E = w.EFWorldPage, W = w.EF10World, list = [], L = E.R.land, site = W.land()
+  for (const it of W.items()) list.push({ key: it.key, type: it.type, r: W.rect(it) })
+  const bad = []
+  for (const a of list) {
+    for (const [x, y] of [[a.r[0], a.r[1]], [a.r[2], a.r[1]], [a.r[0], a.r[3]], [a.r[2], a.r[3]], [(a.r[0] + a.r[2]) / 2, (a.r[1] + a.r[3]) / 2]]) {
+      if (a.type !== 'watermill' && a.type !== 'fishing_hut' && site.land.inWater && site.land.inWater(x, y, 0)) bad.push([a.key, 'water'])
+      if (site.roadDist(x, y) <= 0) bad.push([a.key, 'road'])
+    }
+    for (const b of list) if (a.key < b.key && a.r[0] < b.r[2] && b.r[0] < a.r[2] && a.r[1] < b.r[3] && b.r[1] < a.r[3]) bad.push([a.key, b.key])
+  }
+  return { n: list.length, bad, biome: E.landscape && E.landscape.record && E.landscape.record.biome || 'original', L: !!L }
+}
+const view = w => { const E = w.EFWorldPage; return { z: Math.round(E.cam.z * 100), label: w.document.getElementById('zoomInfo').textContent, dark: E.env.dark, snow: E.env.snowCover, season: new Date(E.env.utcMs).getUTCMonth() + 1 } }
+const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`w=>w.document.getElementById('${id}').click()`); await t.page.waitForTimeout(260) } await t.pass(1, 1200) }
+
+;(async () => {
+  const browser = await chromium.launch()
+  for (const biome of ['original', 'alpine', 'lowland', 'arid']) {
+    const t = await start(browser, biome)
+    const g = await t.world(ground)
+    ok(g.biome === biome && g.n >= 5 && !g.bad.length, biome + ': the player buildings stand on free, dry ground', { n: g.n, biome: g.biome, bad: g.bad.slice(0, 5) })
+    await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
+    const home = await t.world(view); await t.shot('world-' + biome)
+    ok(home.z === 70 && home.dark === 0 && home.season === 4 && home.snow === 0, biome + ': starts at 70 % by day, in spring without snow', home)
+    await zoom(t, 'zMinus', 5); const far = await t.world(view); await t.shot('far-' + biome)
+    await zoom(t, 'zPlus', 10); const near = await t.world(view)
+    ok(far.z === 40 && near.z === 300, biome + ': the zoom runs from 40 to 300 %', [far.z, near.z])
+    ok(!t.errors.length, biome + ': no page errors', t.errors.slice(0, 3))
+    await t.context.close()
+  }
+  {
+    const t = await start(browser, 'original', { now: NIGHT }); await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
+    const n = await t.world(view); await t.shot('night')
+    ok(n.dark > 0.9, 'at night the country is dark', n)
+    // the works is looked at: closed below the former 148 %, opened above 173 %
+    const look = z => t.world(`w=>{const E=w.EFWorldPage;E.cam.place(E.R.focusOf('furnace').b,${z});return 1}`)
+    await look(1.4); await t.pass(1, 2500); const shut = await t.world(view)
+    await look(1.9); await t.pass(1, 2500); const inside = await t.world(view); await t.shot('inside')
+    ok(/Außenansicht/.test(shut.label) && /Innenansicht/.test(inside.label), 'inspection opens at the same zoom as before', [shut.label, inside.label])
+    await t.context.close()
+  }
+  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [412, 915]]) {
+    const t = await start(browser, 'original', { viewport: { width, height } }), name = width + 'x' + height
+    const m = await t.page.evaluate(() => { const box = id => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } }
+      const small = [...document.querySelectorAll('#village button, #nav button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.textContent)
+      return { over: document.documentElement.scrollWidth - innerWidth, world: box('world'), village: box('village'), nav: box('nav'), small, H: innerHeight } })
+    await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
+    const z = (await t.world(view)).z
+    ok(m.over <= 0 && m.nav.y + m.nav.h <= m.H + 1 && m.world.h >= 170 && m.village.h >= 120 && !m.small.length, name + ': picture, village and bar fit, buttons large enough', m)
+    ok(z === (width < 380 ? 85 : 70), name + ': start framing', z)
+    await t.shot('size-' + name)
+    ok(!t.errors.length, name + ': no page errors', t.errors.slice(0, 3))
+    await t.context.close()
+  }
+  {
+    const t = await start(browser, 'alpine'), cdp = await t.context.newCDPSession(t.page)
+    const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576) }
+    const frames = () => t.page.evaluate(() => new Promise(done => { const w = document.getElementById('world').contentWindow, times = []; let last = 0, i = 0
+      const tick = now => { if (last) times.push(now - last); last = now; const E = w.EFWorldPage, c = E.cam.get(); E.cam.place(E.cam.toBase(E.cam.w / 2 + 6 * Math.sin(i / 20), E.cam.h / 2 + 3), c.z); if (++i < 180) w.requestAnimationFrame(tick); else { times.sort((a, b) => a - b); done({ median: +times[times.length >> 1].toFixed(1), p95: +times[Math.floor(times.length * 0.95)].toFixed(1), worst: +times[times.length - 1].toFixed(0) }) } }
+      w.requestAnimationFrame(tick) }))
+    const round = async () => { await t.world(`w=>w.document.getElementById('zHome').click()`); await zoom(t, 'zMinus', 3); await zoom(t, 'zPlus', 8); await zoom(t, 'zMinus', 6) }
+    await round(); const first = await heap()
+    const pace = {}; for (const [name, z] of [['far', 0.4], ['home', 0.7], ['near', 2]]) { await t.world(`w=>{const C=w.EFWorldPage.cam;C.place(C.toBase(C.w/2,C.h/2),${z})}`); await t.pass(1, 2500); pace[name] = await frames() }
+    for (let i = 0; i < 6; i++) await round()
+    const last = await heap(), cache = await t.world(`w=>w.EFWorldPage.R.land.memory?w.EFWorldPage.R.land.memory():null`)
+    console.log('MEASURE ' + JSON.stringify({ heapMB: [first, last], frameMs: pace, tiles: cache }))
+    ok(last - first <= 30, 'memory is not retained over repeated zooming', [first, last])
+    ok(!t.errors.length, 'measurement: no page errors', t.errors.slice(0, 3))
+    await t.context.close()
+  }
+  await browser.close()
+  console.log(failed ? failed + ' failed' : 'all passed'); process.exitCode = failed ? 1 : 0
+})()
