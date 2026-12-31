@@ -8,13 +8,13 @@
    "ok": true,
    "detail": {
     "secondMs": 0.02,
-    "second100BuildingsMs": 0.54,
+    "second100BuildingsMs": 0.57,
     "facilities": 55,
-    "frameWithoutSecondUs": 0.06,
-    "absence8hMs": 346.92,
+    "frameWithoutSecondUs": 0.07,
+    "absence8hMs": 422.7,
     "viewMs": 0.04,
-    "forecast300sMs": 6.86,
-    "saveAndCheckMs": 0.37,
+    "forecast300sMs": 6.66,
+    "saveAndCheckMs": 0.38,
     "saveBytes": 8359,
     "save100BuildingsBytes": 72608
    }
@@ -30,13 +30,13 @@
  ],
  "figures": {
   "secondMs": 0.02,
-  "second100BuildingsMs": 0.54,
+  "second100BuildingsMs": 0.57,
   "facilities": 55,
-  "frameWithoutSecondUs": 0.06,
-  "absence8hMs": 346.92,
+  "frameWithoutSecondUs": 0.07,
+  "absence8hMs": 422.7,
   "viewMs": 0.04,
-  "forecast300sMs": 6.86,
-  "saveAndCheckMs": 0.37,
+  "forecast300sMs": 6.66,
+  "saveAndCheckMs": 0.38,
   "saveBytes": 8359,
   "save100BuildingsBytes": 72608
  }

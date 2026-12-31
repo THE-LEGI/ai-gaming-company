@@ -7,14 +7,14 @@
    "name": "a second below 1 ms, with 400 people and 90 more homes below 5 ms",
    "ok": true,
    "detail": {
-    "secondMs": 0.05,
+    "secondMs": 0.06,
     "secondWithoutSettlementMs": 0.01,
     "people": 384,
-    "second400PeopleMs": 0.33,
-    "viewMs": 1.09,
-    "absence2hMs": 235.57,
-    "saveAndCheckMs": 2.22,
-    "saveBytes": 13575
+    "second400PeopleMs": 0.34,
+    "viewMs": 2.53,
+    "absence2hMs": 221.58,
+    "saveAndCheckMs": 2.16,
+    "saveBytes": 13586
    }
   },
   {
@@ -27,13 +27,13 @@
   }
  ],
  "figures": {
-  "secondMs": 0.05,
+  "secondMs": 0.06,
   "secondWithoutSettlementMs": 0.01,
   "people": 384,
-  "second400PeopleMs": 0.33,
-  "viewMs": 1.09,
-  "absence2hMs": 235.57,
-  "saveAndCheckMs": 2.22,
-  "saveBytes": 13575
+  "second400PeopleMs": 0.34,
+  "viewMs": 2.53,
+  "absence2hMs": 221.58,
+  "saveAndCheckMs": 2.16,
+  "saveBytes": 13586
  }
 }

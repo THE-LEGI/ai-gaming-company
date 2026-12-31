@@ -45,8 +45,10 @@ Commands of the economy that behave differently:
 | `satisfaction, mood.parts[]` | 0–100, and each part with `points` and `most` |
 | `growth` | `ok, stops[], next` (seconds), `size, speed, open` |
 | `emergency, loss, speed` | empty stores; percent lost by hunger (at most 15); speed of everybody |
-| `coming` | whether homes or food are being built |
-| `plots[]` | `id, key, name, owned, area, used, resources, use, natural, access, needs, price, free, protected, buildings` |
+| `coming` | homes and food being built: `homes, places, food, portions` |
+| `remedy`, `blocked`, `lift` | what would end a food shortage; the one thing that has stopped (no road, missing material); a better works |
+| `plots[]` | `id, key, name, owned, area, used, resources, use, natural, access, levels, needs, price, free, protected, buildings` |
+| `plots[].levels` | `known, foot, owned, build, heavy, works`: each stage of access by itself |
 | `assistant` | settings, current projects, `log[]` of decisions with reasons |
 | `topics` | subjects the player has met, with the second: what a screen may show |
 
@@ -59,7 +61,7 @@ Commands of the economy that behave differently:
 `arrived_people {household, size}`, `food_short`, `food_back`, `claimed {plot, cost}`, and all of the economy.
 
 ## Text
-`E.text.hint(view, step)`: the one most useful hint, or `null`; `arrival, why, mood, needs, plot, log`: German sentences for codes.
+`E.text.hint(view, step)`: the one most useful hint, or `null` (the first of `EFSetAdvice.list(view, step)`; order: 1 food and recovery, 2 stopped production, 3 workers, 4 homes, 5 better works, 6 new land, 7 remark); `access(plot)`: the six access lines; `arrival, why, mood, needs, plot, log`: German sentences for codes.
 
 ## Workforce for the production game
 `E.effect(state, machines, research)` → `{ need, have, percent }`. A proposal, not applied anywhere: see INTEGRATION.md.

@@ -22,6 +22,8 @@ Proposal, `EFSettlements.effect(state, machines, research)`:
 
 To use it, GameCore would need one public factor that `step` multiplies into production, set from outside before `simulate`. **Consequences to decide first:** it changes income and offline time of all players; the tested figures of 8.1 no longer hold; the factor must be part of the save or be worked out before `applyOffline`. Recommended: only for games that begin with a settlement, and only as a bonus (100 to 105) for older ones.
 
+Real plots in the generated country are now found by `../settlement-world` (its INTEGRATION.md). The description below was written before and remains for the shape of the data.
+
 ## Landscape and plots (Alpha 08C, read at `ad2a4aa`)
 The map in the preview is a drawing. The module knows a plot only by name, kind, area and neighbours. A generated country has to deliver, for each region:
 

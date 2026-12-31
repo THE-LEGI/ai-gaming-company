@@ -206,7 +206,7 @@
   {
    "name": "empty stores: one recommendation, the farm; not a word about building a house beside it",
    "ok": true,
-   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.\n\nBauernhof wieder einschalten\nNeuhausen\nBewohner\n24\n24 Plätze\nStimmung\n50\nvon 100\n\nDer Vorrat ist leer\n\nZurzeit wird keine Nahrung produziert\n\n24 leben hier. Der Vorrat hält so lange auch ganz ohne neue Ernte.\n\nDer Vorrat an Nahrung ist zu klein.\n\nB"
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.\n\nBauernhof wieder einschalten\nNeuhausen\nBewohner\n24\n24 Plätze\nStimmung\n50\nvon 100\n\nDer Vorrat ist leer\n\nZurzeit wird keine Nahrung produziert\n\n24 leben hier.\n\nZurzeit zieht niemand zu, weil der Vorrat zu klein ist.\n\nDas schadet dem Dorf nicht.\n\nDein"
   },
   {
    "name": "empty stores: one press on the recommendation and food grows again; the notice says so",

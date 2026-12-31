@@ -42,7 +42,7 @@
     const shore = (b, kind) => [0.6, 1.2, 1.8].some(d => around(b, d, (x, y) => still(x, y) || (kind === 'any' || !lakes) && river(x, y))), rockNear = b => around(b, 0.8, (x, y) => { const k = g.idx(x, y); return k >= 0 && g.stone[k]; }), woodNear = p => { let n = 0; g.each(p[0] - 5, p[1] - 5, p[0] + 5, p[1] + 5, k => { n += g.wood[k]; }); return n >= 5; };
 
     // ground of a plot on which a house can still stand, and about how many: a third is lost to gaps, doors and paths (WORLD_CAPACITY.md)
-    const PACK = 0.6; function remaining(p, extra) { let n = 0; for (let k = 0; k < g.N; k++) if (plots.owner[k] === p.number && g.code[k] === IS.FREE && !g.high[k] && g.lie[k] <= Gr.LAY.house && !taken.has(k) && !(extra && extra.has(k))) n++; const tiles = n * STEP * STEP; return { tiles, houses: Math.floor(tiles * PACK / Pl.UNIT) }; }
+    const PACK = 0.45; function remaining(p, extra) { let n = 0; for (let k = 0; k < g.N; k++) if (plots.owner[k] === p.number && g.code[k] === IS.FREE && !g.high[k] && g.lie[k] <= Gr.LAY.house && !taken.has(k) && !(extra && extra.has(k))) n++; const tiles = n * STEP * STEP; return { tiles, houses: Math.floor(tiles * PACK / Pl.UNIT) }; }
 
     function put(id, q) { const s = shape(q.type, q.at[0], q.at[1], q.axis); squares(s.box, k => taken.set(k, id)); if (s.yard) squares(s.yard, k => taken.set(k, id)); stands.set(id, { type: q.type, at: q.at, axis: q.axis, plot: q.plot, shape: s, connection: q.connection }); }
     // a way of somebody may have to be drawn anew when something new stands on its line

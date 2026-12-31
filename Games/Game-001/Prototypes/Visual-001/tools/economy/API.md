@@ -92,5 +92,8 @@ Four for the whole works, each with levels, a rising price and one figure it cha
 ## Transport provider
 `{ quote(S, C, from, to, res) → { capacity, seconds, back } }`. The simple one uses straight distances. A later one with real roads and vehicles answers the same question, and must give the same answer for the same state. Improvements are worked out from the projects that stand; one `key` counts once, and a demolished one stops at once.
 
+## GameCore adapter
+`made(resource)`: read only, how much of a resource GameCore has really produced (steel). Used by the steel milestone of the settlements.
+
 ## New definitions
 A resource, recipe, facility or blueprint is an entry in `catalog.js`; `catalog.problems(c)` names mistakes, `catalog.describe(c, 'wood')` lists everything about one. Cement, glass, copper, aluminium, fuel and machinery fit this way. **Electricity does not**: it cannot be stored and driven, and needs its own small balance per second.

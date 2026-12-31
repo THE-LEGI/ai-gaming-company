@@ -62,6 +62,9 @@ One shortage after the other: workers when the second building starts, homes wit
 
 Land needed for the way to steel costs nothing extra to a village that grows, so it adds a decision and not a wait.
 
+## Decisions of the owner (10D.1)
+Kept: 12 residents and 8 workers, the present pace (about 17.4 min to steel), no new balancing of the economy, the hill land costs no money (the bridge is the price), existing players keep industrial production, basic automation is free, limits and pause of growth stay, steel stays reachable with 12 residents. The workforce influence on machines is approved as an idea only; GameCore is unchanged.
+
 ## Changed criteria
 Set after a first measurement, and therefore named here:
 - *Early pace:* first "both of the first buildings at most 1 minute later". It failed (up to 3.3 minutes). The rules were changed (see "Too few workers" and "Small house"), which brought it to at most about 1.5. The criterion now is half a minute for the first building and 1.5 minutes for the second.

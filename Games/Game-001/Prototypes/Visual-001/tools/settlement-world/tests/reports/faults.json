@@ -1,0 +1,92 @@
+{
+ "title": "faults",
+ "passed": 17,
+ "total": 17,
+ "checks": [
+  {
+   "name": "src/ground: river forgotten",
+   "ok": true,
+   "detail": "nothing in the river [\"field\",\"no_plot\"]"
+  },
+  {
+   "name": "src/ground: works not protected",
+   "ok": true,
+   "detail": "every plot is free ground: no water, road, wall, works, carrier or crane, asked of the country itself [[\"alpine:1\",[\"agricultural: 14 of 119"
+  },
+  {
+   "name": "src/ground: lane of the carriers not protected",
+   "ok": true,
+   "detail": "every square a carrier or the crane sweeps over belongs to the works [292,93]"
+  },
+  {
+   "name": "src/ground: roads not protected",
+   "ok": true,
+   "detail": "nothing on the main road [\"works\",\"hides_works\",\"no_plot\"]"
+  },
+  {
+   "name": "src/ground: walls can be walked through",
+   "ok": true,
+   "detail": "every plot is free ground: no water, road, wall, works, carrier or crane, asked of the country itself [[\"original:0\",[\"forestry: the way run"
+  },
+  {
+   "name": "src/route: carts drive through walls",
+   "ok": true,
+   "detail": "every plot is free ground: no water, road, wall, works, carrier or crane, asked of the country itself [[\"original:0\",[\"forestry: the way run"
+  },
+  {
+   "name": "src/route: water costs nothing and no bridge",
+   "ok": true,
+   "detail": "where a new bridge shortens the road for carts the plot names it; without it the road is longer or missing {\"water\":3.04,\"without\":[true,19."
+  },
+  {
+   "name": "src/route: carts cross the yard on foot paths",
+   "ok": true,
+   "detail": "every plot is free ground: no water, road, wall, works, carrier or crane, asked of the country itself [[\"original:0\",[\"forestry: the way run"
+  },
+  {
+   "name": "src/place: floor not measured",
+   "ok": true,
+   "detail": "every place offered for a building is free, level enough and hides no machine [[\"alpine:1\",[\"fishing sawmill: floor 0.57\"]],[\"lowland:3\",[\"s"
+  },
+  {
+   "name": "src/place: buildings in one another",
+   "ok": true,
+   "detail": "two houses keep 40 cm between their walls, wherever the raster lies [[[2.5,0],[\"occupied\",\"across_border\"]],[[-2.5,0],[\"occupied\"]],[[0,2],["
+  },
+  {
+   "name": "src/place: save of another country taken",
+   "ok": true,
+   "detail": "a save of another country is refused and nothing changes"
+  },
+  {
+   "name": "src/place: owner not asked",
+   "ok": true,
+   "detail": "building on land of somebody else is refused, on the own land not"
+  },
+  {
+   "name": "src/place: no snapping",
+   "ok": true,
+   "detail": "positions snap to half tiles and say so [18.63,17.29]"
+  },
+  {
+   "name": "src/place: machines may be hidden",
+   "ok": true,
+   "detail": "every place offered for a building is free, level enough and hides no machine [[\"original:0\",[\"agricultural windmill: hides the works\"]]]"
+  },
+  {
+   "name": "src/plots: missing land without a reason",
+   "ok": true,
+   "detail": "TypeError: Cannot read properties of null (reading 'kind')"
+  },
+  {
+   "name": "index: owner of another country joined",
+   "ok": true,
+   "detail": "a village of another country is not joined"
+  },
+  {
+   "name": "index: main works left out",
+   "ok": true,
+   "detail": "what a plot is there for has a place on it [[\"alpine:2\",[[\"settlement\",[\"sawmill\",\"warehouse\",\"granary\"]]]],[\"alpine:3\",[[\"residential\",[\"ga"
+  }
+ ]
+}

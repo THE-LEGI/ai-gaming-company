@@ -21,6 +21,8 @@ There is no save of its own. The village is the part `ext.settlements` in the st
 
 Food is in the stores and journeys of the economy, not here. Capacity, workforce, supply and prices are **not** saved but worked out, so they cannot disagree.
 
+The steel milestone is kept as `topics.steel` once steel was really produced; selling or using it does not take it away. A save from 10D that had produced steel keeps the milestone; one that only finished the mine loses it until the first unit is made. In a GameCore game the counter `steelMade` of the company is read; saves older than GameCore 0.7 without it count from the first unit produced after loading.
+
 ## Reading
 All checks of the economy, then: every field with type and nothing unknown; nobody lives where nobody can live; no home too full; not more people at work than there are; no household twice; the country of the village is the country of the economy. One wrong value refuses the whole save; nothing is repaired silently and nothing is overwritten.
 

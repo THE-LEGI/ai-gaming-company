@@ -1,9 +1,11 @@
 # Known issues and simplifications
 
+**Fixed in 10D.1:** the steel milestone counted a finished iron mine as steel.
+
 **Decisions for the owner**
 1. *Workers and the machines of GameCore.* Not connected. Options and consequences in INTEGRATION.md.
-2. *Pace.* The village makes the way to steel somewhat longer (BALANCING.md). If it must not be longer at all, the simplest lever is a beginning with 9 workers.
-3. *Quarry land costs no money.* The bridge is the price. A small amount would be possible.
+(Pace and the free hill land are accepted: BALANCING.md.)
+- A GameCore save older than v0.7 has no steel counter; the milestone then needs a first unit produced after loading.
 
 **Simplified**
 - One settlement, one region, seven fixed plots. The state is prepared for more.

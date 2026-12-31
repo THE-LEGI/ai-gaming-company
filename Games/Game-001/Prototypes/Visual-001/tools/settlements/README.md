@@ -23,6 +23,7 @@ The settlements are an **extension** of `tools/economy`. They live in the same s
 | `people.js` | households, homes, work, meals, satisfaction, newcomers |
 | `auto.js` | the assistant of the play style "Gemütlich" |
 | `settlements.js` | the extension: hooks, commands, taking over older games, checks, view |
+| `advice.js` | what helps most right now (one order of priorities), used by the view and the text |
 | `text.js` | German sentences and the one hint of the moment |
 
 ## Tests
@@ -30,19 +31,22 @@ The settlements are an **extension** of `tools/economy`. They live in the same s
 
 | Test | What it shows |
 |---|---|
+| `corrections` | the four corrections of 10D.1 (steel milestone, access, recommendations, wording), with before/after |
 | `village` | people, homes, work, food, shortage, land, assistant, dead ends, time steps, comparison with 10B.1, GameCore |
 | `saves` | saving in every second, saves written by 10B.1 itself, 17 forged saves, country, the common save, Alpha 08 in between |
 | `browser` | the common save in a real browser: full storage, refused storage, half a write, damage, two tabs, Alpha 08, 10B.1 |
 | `preview` | the page at three phone sizes, by touch and keyboard, without network |
 | `balance` | the reference players and seven ways to play, with and without a settlement |
 | `fuzz` | 40 chance players; books, people and homes checked after every second; then a sensible player or the assistant must reach steel, food and homes |
-| `faults` | 35 faults planted one at a time; each must be noticed |
+| `faults` | 47 faults planted one at a time; each must be noticed |
 | `performance` | alone, after the others |
 
 `node preview/build.cjs` builds the page, with `--check` it only compares. The tests of the economy, with the four corrections of 10B.1 (`defects`), are run with `node ../economy/tests/all.cjs`.
 
+The geographic side (real plots in the generated country) is a separate module, `../settlement-world`.
+
 ## Faults the tests found in this work, corrected
-- **A save was refused as damaged** after a small house had been demolished: demolishing counts to 30, the house needs only 20 seconds of work, and the check of the economy compared the two. In 10B.1 no building is that quick, so it could not happen there. Corrected in `economy/src/save.js`.
+- **The steel milestone counted a finished mine** (10D): it now needs steel really produced. **A save was refused as damaged** after a small house had been demolished: demolishing counts to 30, the house needs only 20 seconds of work, and the check of the economy compared the two. In 10B.1 no building is that quick, so it could not happen there. Corrected in `economy/src/save.js`.
 - **The assistant waited for ever** for wood when the yard was full, while people had no home. It now orders when no site of the player needs the same material.
 - The assistant kept a house that costs no money waiting for the money reserve, and gave "no room" as the reason when the sawmill was missing.
 - The second building of a new game came up to 3 minutes later than in 10B.1. See BALANCING.md.
