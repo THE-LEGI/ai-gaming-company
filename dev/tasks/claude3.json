@@ -6,7 +6,7 @@
       "id": "ALPHA-10A",
       "title": "Early industry buildings and figures (10A to 10A.2)",
       "owner": "claude3",
-      "status": "unconfirmed",
+      "status": "review",
       "dependsOn": [],
       "baseline": "ad2a4aa",
       "writable": [
@@ -14,13 +14,15 @@
       ],
       "acceptance": [],
       "result": "931eb67",
-      "blockers": []
+      "blockers": [
+        "delivered, waiting for review"
+      ]
     },
     {
       "id": "ALPHA-10F",
       "title": "Camera distance and nature study",
       "owner": "claude3",
-      "status": "unconfirmed",
+      "status": "review",
       "dependsOn": [],
       "baseline": "ad2a4aa",
       "writable": [
@@ -28,7 +30,9 @@
       ],
       "acceptance": [],
       "result": "3ab02df",
-      "blockers": []
+      "blockers": [
+        "camera distance and nature variant: owner decision open"
+      ]
     }
   ]
 }

@@ -25,7 +25,7 @@ Android idle game about a factory. This repository is **public**. The published 
 - Focused tests while developing (`node dev/select-tests.mjs`), the full regression once the work is stable.
 - No subagents or repeated polling without a clear need.
 - Before stopping or when the context gets long, write a checkpoint (`dev/CHECKPOINT.md`).
-- The owner reads German and follows on a phone: short plain German, ending with the owner's next step. Reports for review are one complete English text block.
+- Messages to the owner: short plain German, ending with their next step. Reports for review: one complete English text block.
 
 ## Project map (`V/`)
 | Path | Content | Owner |

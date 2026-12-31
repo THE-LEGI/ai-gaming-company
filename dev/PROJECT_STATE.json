@@ -87,7 +87,7 @@
   "integrationDependencies": [
     "ALPHA-09A is not part of any claude2 or claude3 branch (they start at 641bcc3 or ad2a4aa)",
     "economy and settlement modules are not integrated into the playable page; integration needs its own assignment",
-    "early-industry art is not integrated; its footprints are used by the land work"
+    "settlement land uses early-industry building footprints (copy in tools/settlement-world/src/footprints.js); a footprint change needs both developers"
   ],
   "blockers": [
     "no phone test of 08C or 09A yet",

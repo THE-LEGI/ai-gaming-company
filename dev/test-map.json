@@ -24,7 +24,11 @@
   ".claude/**",
   "dev/**",
   "**/EF-*.html",
-  "handover/*.html"
+  "handover/*.html",
+  "**/*pictures*.cjs",
+  "**/*record*.cjs",
+  "**/measure*.cjs",
+  "**/dist/**"
  ],
  "suites": [
   {
@@ -391,6 +395,86 @@
    "id": "visual-study:check",
    "cmd": "node tests/check.cjs",
    "cwd": "tools/visual-study"
+  },
+  {
+   "id": "check",
+   "cmd": "node check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "progress.ui.check",
+   "cmd": "node progress.ui.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "browser",
+   "cmd": "node browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "company.browser",
+   "cmd": "node company.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "contracts.browser",
+   "cmd": "node contracts.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "design.browser",
+   "cmd": "node design.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "explore.browser",
+   "cmd": "node explore.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "gameplay",
+   "cmd": "node gameplay.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "river.browser",
+   "cmd": "node river.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
   }
  ],
  "modules": [
@@ -454,7 +538,9 @@
     "audit.landscape",
     "camera.check",
     "landscape.browser",
-    "same.check"
+    "same.check",
+    "explore.browser",
+    "river.browser"
    ]
   },
   {
@@ -490,7 +576,8 @@
     "alpha0*/*.js",
     "alpha0*/*.html",
     "alpha0*/*.css",
-    "alpha0*/build.py"
+    "alpha0*/build.py",
+    "alpha0*/page.cjs"
    ],
    "tests": [
     "ui.check",
@@ -503,7 +590,14 @@
     "income.check",
     "max.check",
     "landscape.ui.check",
-    "progress.ui.browser"
+    "progress.ui.browser",
+    "check",
+    "progress.ui.check",
+    "browser",
+    "company.browser",
+    "contracts.browser",
+    "design.browser",
+    "gameplay"
    ]
   },
   {
@@ -591,6 +685,18 @@
    ],
    "tests": [
     "visual-study:check"
+   ]
+  },
+  {
+   "id": "shared test files",
+   "paths": [
+    "tests/loading*.js",
+    "tests/baseline/**"
+   ],
+   "tests": [
+    "sim.test",
+    "mine.check",
+    "loading.check"
    ]
   }
  ]

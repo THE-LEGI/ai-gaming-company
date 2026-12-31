@@ -74,11 +74,12 @@ const sh = (cmd, cwd, log) => {
 };
 const lastLine = log => (readFileSync(log, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('at ') && !/^[{}\]\[)]+$/.test(l)).filter((l, i, a) => /FAIL|Error|failed/.test(l) || i === a.length - 1)[0] || '').slice(0, 200);
 const prefix = path.join(root, map.root), built = new Map();
-let failed = 0, ran = 0, skipped = [];
+let failed = 0, ran = 0, skipped = [], absent = [];
 for (const id of chosen) {
   const s = suites.get(id), cwd = path.join(prefix, s.cwd || '');
   if (s.slow && !has('--slow') && !has('--suite')) { skipped.push(id); continue; }
   const script = s.cmd.split(' ')[1];
+  if (has('--all') && s.cwd && !existsSync(cwd)) { absent.push(id); continue; }
   if (!existsSync(path.join(cwd, script))) { console.log(`MISSING ${id}: ${script} is not on this branch`); failed++; continue; }
   let broken = null;
   for (const b of s.build || []) {
@@ -95,5 +96,6 @@ for (const id of chosen) {
   console.log(`${r.code ? 'FAIL' : 'PASS'} ${id} ${r.seconds}s${r.code ? `  ${lastLine(log)}  [${path.relative(root, log)}]` : ''}`);
 }
 if (skipped.length) console.log(`not run, slow (add --slow): ${skipped.join(', ')}`);
+if (absent.length) console.log(`module not on this branch: ${absent.join(', ')}`);
 console.log(`${ran} run, ${failed} failed, ${skipped.length} not run. Integration still needs the full regression.`);
 process.exit(failed || protectedHits.length ? 1 : 0);

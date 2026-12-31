@@ -6,7 +6,7 @@
       "id": "ALPHA-10E",
       "title": "Expandable world, building capacity, regions and trade (10E to 10E.2)",
       "owner": "claude2",
-      "status": "unconfirmed",
+      "status": "review",
       "dependsOn": [],
       "baseline": "8c3479a",
       "writable": [
@@ -18,7 +18,9 @@
       ],
       "acceptance": [],
       "result": "11ee466",
-      "blockers": []
+      "blockers": [
+        "delivered; no acceptance recorded in the repository"
+      ]
     }
   ]
 }
