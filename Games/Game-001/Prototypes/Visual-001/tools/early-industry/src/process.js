@@ -144,6 +144,8 @@
   }
 
   // ------------------------------------------------------------------ quarry
+  // ALPHA 10F.1: the terrain that belongs to a quarry, local tiles. hill: how far it reaches behind, to the sides and forward; pit: opening, depth, ramp cut
+  const VARIANTS = { hill: { back: 3.6, side: 1.9, front: 2.4 }, pit: { a0: 0.2, a1: 4.8, b0: -0.05, b1: 3.14, depth: 0.95, ramp: -2.4, r0: 0.75, r1: 1.65, back: 0.9 } };
   const SLOTS = [1.55, 2.3, 3.05], BLOCK = [0.66, 0.42, 0.42], MAST = [3.6, 2.7], TROLLEY_A = [3.45, 4.5], TRACK_B = 3.4;
   const trackZ = a => 0.12 + 0.55 * clamp((a - 3.75) / 0.7, 0, 1);
   function quarry(u, n, stage, stock, orders) {
@@ -151,7 +153,7 @@
     // how deep the face has been worked: from the host (0..1) if it knows, else from the cycles of this preview (wraps after five rows)
     const row = stock.extraction >= 0 ? Math.min(4, Math.floor(clamp(stock.extraction, 0, 1) * 4.999)) : Math.floor(n / 3) % 5;
     const recess = SLOTS.map((a, j) => (row + (j < i ? 1 : j === i && u >= 0.24 ? ease(u, 0.24, 0.3) : 0)) * 0.11);
-    const faceB = 1.5 - row * 0.11;
+    const faceB = 1.5 - row * 0.11 - (orders.back || 0);       // back: in a pit the face stands further from the loading side
     const out = [slotA, faceB + 0.5, 0];       // where the pried block comes to rest (a = left edge)
     const onTrolley = [TROLLEY_A[0] - BLOCK[0] / 2, TRACK_B - BLOCK[1] / 2, trackZ(TROLLEY_A[0]) + 0.1];
     const hopper = [4.92, 2.6, 0.82];
@@ -208,6 +210,6 @@
   const POSE = { forestry: 0.66, sawmill: 0.45, quarry: 0.44 };
   const posed = (type, stage, work) => { const T = cycleOf(type, stage); return (Math.floor(work / T) + POSE[type]) * T; };
 
-  const api = { at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
+  const api = { VARIANTS, at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIProcess = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

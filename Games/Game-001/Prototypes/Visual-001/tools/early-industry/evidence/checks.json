@@ -288,7 +288,7 @@
      "keptBytes": 0,
      "builds": 1704
     },
-    "heapMB": 54.168701171875
+    "heapMB": 57.506561279296875
    }
   },
   {
@@ -299,56 +299,56 @@
      "view": "desktop 1280x720, all three",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 17.3,
-      "p95Ms": 21.9
+      "medianMs": 18,
+      "p95Ms": 22.5
      },
-     "buildingsMsPerFrame": 6.1,
+     "buildingsMsPerFrame": 6.4,
      "keptPicturesMB": 3.99,
      "without": {
       "medianMs": 7.1,
-      "p95Ms": 10.3
+      "p95Ms": 9.1
      }
     },
     {
      "view": "desktop 1280x720, sawmill inspected",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 13.3,
-      "p95Ms": 15.8
+      "medianMs": 16.5,
+      "p95Ms": 23.2
      },
-     "buildingsMsPerFrame": 7.1,
+     "buildingsMsPerFrame": 9.4,
      "keptPicturesMB": 16.72,
      "without": {
-      "medianMs": 3,
-      "p95Ms": 4.5
+      "medianMs": 3.4,
+      "p95Ms": 5.2
      }
     },
     {
      "view": "phone size 412x915 @2, one building",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 14.8,
-      "p95Ms": 22.6
+      "medianMs": 16.7,
+      "p95Ms": 21.1
      },
-     "buildingsMsPerFrame": 4.8,
+     "buildingsMsPerFrame": 5.3,
      "keptPicturesMB": 5.45,
      "without": {
-      "medianMs": 6.5,
-      "p95Ms": 8.1
+      "medianMs": 10.6,
+      "p95Ms": 13.5
      }
     },
     {
      "view": "phone size 412x915 @2, all three",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 15.5,
-      "p95Ms": 19
+      "medianMs": 19.3,
+      "p95Ms": 26
      },
-     "buildingsMsPerFrame": 3.8,
+     "buildingsMsPerFrame": 4.7,
      "keptPicturesMB": 1.31,
      "without": {
-      "medianMs": 9.3,
-      "p95Ms": 11.2
+      "medianMs": 10.1,
+      "p95Ms": 14.7
      }
     }
    ]

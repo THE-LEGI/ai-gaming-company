@@ -15,7 +15,9 @@
   // o: world place of the plot corner; z0: height of the ground there
   function pen(K, c, o) {
     const s = K.sc, W = p => [o[0] + p[0], o[1] + p[1], (o[2] || 0) + (p[2] || 0)], px = p => K.P(W(p)), col = (rgb, n, a) => K.css(K.lit(rgb, n), a), lw = w => Math.max(0.8, w * s);
-    const G = { K, c, s, o, W, px, col, lw,
+    // the same pen a step higher or lower (for what stands below the surrounding ground)
+    const shift = (dz, db) => pen(K, c, [o[0], o[1] + (db || 0), (o[2] || 0) + dz]);
+    const G = { shift, K, c, s, o, W, px, col, lw,
       // fine detail comes in softly as the picture grows (no popping); lo: the size (canvas px per design px) at which it is half there
       soft(lo, fn) { const w = clamp((s - lo * 0.8) / (lo * 0.4), 0, 1); if (w <= 0) return; if (w >= 1) return fn(); c.save(); c.globalAlpha *= w; fn(); c.restore(); },
       // a bright painted edge: it has no light of its own, so it fades with the dark

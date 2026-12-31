@@ -22,7 +22,7 @@
       "id": "ALPHA-10F",
       "title": "ALPHA 10F-A: camera distance and nature study, hand contact corrections",
       "owner": "claude3",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
       "baseline": "931eb67",
       "writable": [
@@ -31,10 +31,24 @@
       ],
       "acceptance": [],
       "result": "3ab02df",
-      "blockers": [
-        "delivered, waiting for review",
-        "camera distance and nature variant: owner decision open"
-      ]
+      "blockers": []
+    },
+    {
+      "id": "ALPHA-10F.1",
+      "title": "Global visual logic audit, terrain-aware quarry, atmosphere demonstrations",
+      "owner": "claude3",
+      "status": "in_progress",
+      "dependsOn": [],
+      "baseline": "ab547ab",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+        "Games/Game-001/Prototypes/Visual-001/tools/visual-study",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-logic-audit",
+        "dev/tasks/claude3.json"
+      ],
+      "acceptance": [],
+      "result": null,
+      "blockers": []
     }
   ]
 }
