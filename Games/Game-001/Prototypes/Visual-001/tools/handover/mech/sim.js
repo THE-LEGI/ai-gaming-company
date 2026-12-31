@@ -512,8 +512,8 @@
         }
         if (it.h === 0) { const dv = clamp(bl.v - it.sv, -B.mu * G * B.t[0] * DT, B.mu * G * B.t[0] * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += dv; } else it.sv -= G * B.t[1] * DT;
         it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.p[1] += it.by || 0;
-        // a lump that bounces on the belt under the spoon and meets a falling one stops where they touch (TASK-003a)
-        if (it.h > 0 && it.s < 0.7) { const free = S.items.filter(o => o.dyn && o !== it), at = f => { const q = beltPoint(s0 + (it.s - s0) * f, it.r + h0 + (it.h - h0) * f + sag(s0 + (it.s - s0) * f)); q[1] += it.by || 0; return q; }, hits = q => free.some(o => Math.hypot(q[0] - o.p[0], q[1] - o.p[1], q[2] - o.p[2]) < it.r + o.r - 5e-8);
+        // a lump that bounces on the belt under the spoon and meets a falling one stops where they touch (TASK-003a); the same for one that has landed and still rolls back for a moment (ALPHA 09A)
+        if ((it.h > 0 || (it.sv < 0 && !F.beltBack)) && it.s < 0.7) { const free = S.items.filter(o => o.dyn && o !== it), at = f => { const q = beltPoint(s0 + (it.s - s0) * f, it.r + h0 + (it.h - h0) * f + sag(s0 + (it.s - s0) * f)); q[1] += it.by || 0; return q; }, hits = q => free.some(o => Math.hypot(q[0] - o.p[0], q[1] - o.p[1], q[2] - o.p[2]) < it.r + o.r - 5e-8);
           if (hits(it.p)) { let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const f = (lo + hi) / 2; if (hits(at(f))) hi = f; else lo = f; } it.p = at(lo); it.s = s0 + (it.s - s0) * lo; it.h = h0 + (it.h - h0) * lo; it.hv = Math.min(it.hv, 0); S.ore.beltMet = (S.ore.beltMet || 0) + 1; } }
         it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
         if (it.s >= B.len && it.h > 0) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
@@ -547,7 +547,8 @@
     // ------------------------------------------------------------------ furnace, tapping, runner
     // The ore inside (S.smelt), its drops, the blast and the bath are advanced by smelter.js. solid: units still in lumps, drip: units in drops on their way, melt: units in the bath,
     // tapped: units of the ingot being poured that have left the stopper, pipe / pipeT: what each piece of the runner carries and the temperature at which it entered, qT: temperature at the spout.
-    const PIPE = Math.max(2, Math.round(D.fur.runnerLen / D.fur.flowSpeed / DT));
+    // MIX: most by which the metal in a mould changes its temperature in one step while new metal comes in (K). Faults for the tests: mixJump (no such limit), beltBack (a lump rolling back on the belt does not stop at a falling one).
+    const MIX = 5, PIPE = Math.max(2, Math.round(D.fur.runnerLen / D.fur.flowSpeed / DT));
     const fu = S.fur = { d: D.fur, solid: 0, drip: 0, melt: 0, heat: 0, door: 0, stopper: 0, tapped: 0, pipe: new Array(PIPE).fill(0), pipeT: new Array(PIPE).fill(0), pi: 0, inPipe: 0, qOut: 0, qT: 0, spark: 0 };
     const smelter = SM.create(S, D, { DT, G, opt, ev, own, glide, relax, poly, hop, el, fu });
     function stepFurnace() {
@@ -565,7 +566,7 @@
       if (fu.qOut > 0 && spoutMould !== null) {
         let it = cs.ing[spoutMould];
         if (!it) { it = { id: S.nextId++, kind: 'ingot', f: 0, T: fu.qT, p: [0, 0, 0], v: [0, 0, 0], ang: 0, angV: 0, cr: 0.06, r: 0.06, owner: 'mould', since: S.t, mi: spoutMould, units: d.perIngot * batch(), w: 0, rot: 0 }; S.items.push(it); cs.ing[spoutMould] = it; ev('pourStart', { id: it.id }); }
-        const f = Math.min(1, it.f + fu.qOut * DT / d.perIngot); it.T += (fu.qT - it.T) * (f - it.f) / f; it.f = f;       // the metal that arrives mixes with what is in the mould
+        const f = Math.min(1, it.f + fu.qOut * DT / d.perIngot), late = (it.late || 0) + (fu.qT - it.T - (it.late || 0)) * (f - it.f) / f, dT = F.mixJump ? late : clamp(late, -MIX, MIX); it.T += dT; it.late = late - dT; it.f = f;       // the metal that arrives mixes with what is in the mould; on a little metal that has cooled during a stop its heat spreads at a limited rate (late: what is still to come)
       }
       if (fu.tapped >= d.perIngot - 1e-9 && fu.inPipe === 0 && fu.stopper === 0 && ing && ing.f < 1) ing.f = 1;
       if (ing && ing.f >= 1 && fu.tapped > 0 && fu.inPipe === 0) { fu.tapped = 0; S.cast++; ev('cast', { id: ing.id }); }
@@ -720,8 +721,9 @@
       for (const it of by('truck')) { const prev = it.p, w = tr.toWorld(it.off[0], it.off[1]); it.p = [w[0], w[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }
     }
     // ------------------------------------------------------------------ cooling: every ingot, whoever holds it
+    // Every whole ingot cools; a half filled mould does so while no metal can come (plant stopped, or the bath is frozen).
     function stepCooling() {
-      for (const it of S.items) { if (it.kind !== 'ingot' || it.f < 1) continue; if (F.noCoolCrane && it.owner === 'tong') continue;
+      for (const it of S.items) { if (it.kind !== 'ingot' || (it.f < 1 && !S.hold && S.smelt.flowing)) continue; if (F.noCoolCrane && it.owner === 'tong') continue;
         const k = it.owner === 'mould' ? (cs.spray > 0.5 && it.p[1] > C.spray[0] && it.p[1] < C.spray[1] ? D.cool.spray : D.cool.mould) : D.cool.air; it.T += -k * (it.T - D.ambient) * DT; }
     }
     // ------------------------------------------------------------------ shared environment (interface; see ENVIRONMENT.md)
