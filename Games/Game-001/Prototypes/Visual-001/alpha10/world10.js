@@ -54,13 +54,26 @@
     if (!cache || cache.plan !== plan || cache.world !== world) cache = { plan, world, land: W.EFWorldExpansion.expand(plan, { world, factor: 2 }) }
     return cache.land
   }
+  // ---- the nature of the 10F studies: mixed ages with larger mature trees (vegetation B), undergrowth, no growth in fields or in the wire (audit
+  // rules), more flower meadows by the works. A grown tree is held back where it would cover a building or the water.
+  const MEADOWS = [[0.5, 15.5, 2.6, 1.6], [27.5, 20.5, 2.8, 1.7], [1.5, 21.5, 2.2, 1.4]]
+  function grown(base, boxes) {
+    const L = base.land || {}, keep = [[-1, -1.5, 19.5, 11.8], ...boxes]
+    for (const q of L.objects || []) if (['house', 'church', 'barn', 'cabin', 'windmill'].includes(q.type)) keep.push([q.x - 1.2, q.y - 1.2, q.x + 1.2, q.y + 1.2])
+    const water = (x, y) => !!(L.inWater && L.inWater(x, y, 0))
+    const open = (x, y) => !(L.blocked && L.blocked(x, y)) && base.roadDist(x, y) > 0.5 && !water(x, y) && !W.VSVegetation.hidden(keep, x, y, 0.6) && !keep.some(k => x > k[0] && x < k[2] && y > k[1] && y < k[3])
+    const v = W.VSVegetation.vary('B', { trees: base.trees, shrubs: base.shrubs || [], keep, free: open, height: base.height, water })
+    const poles = (base.props && base.props.powerPoles) || [], allowed = list => W.VSRules.keepGreen(list, base.fields || [], poles, base.height)
+    return { trees: allowed(v.trees), shrubs: allowed(v.shrubs) }
+  }
   function site(plan, record) {
     look = ({ alpine: 'alpine', arid: 'arid', lowland: 'lowland' })[record && record.biome] || 'alpine'
     const X = widen(plan, record), base = X.site, boxes = items.map(cleared), free = (x, y, m) => !boxes.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m)
     mine = items.map(it => { const o = object(base, it); o.efKey = it.key; update(o, it); return o })
-    const out = Object.assign({}, base, { trees: base.trees.filter(t => free(t.x, t.y, 0.6)) })
-    for (const k of ['shrubs', 'rocks', 'tufts', 'flowers']) if (Array.isArray(base[k])) out[k] = base[k].filter(t => free(t.x === undefined ? t[0] : t.x, t.y === undefined ? t[1] : t.y, 0.2))
+    const green = grown(base, boxes), out = Object.assign({}, base, { trees: green.trees.filter(t => free(t.x, t.y, 0.6)) }), all = Object.assign({}, base, { shrubs: green.shrubs })
+    for (const k of ['shrubs', 'rocks', 'tufts', 'flowers']) if (Array.isArray(base[k])) out[k] = all[k].filter(t => free(t.x === undefined ? t[0] : t.x, t.y === undefined ? t[1] : t.y, 0.2))
     if (base.land) out.land = Object.assign({}, base.land, { objects: base.land.objects.filter(o => o.x === undefined || o.y === undefined || free(o.x, o.y, 0.1)).concat(mine) })
+    if (base.land && base.land.meadows) out.land.meadows = base.land.meadows.concat(MEADOWS.filter(m => free(m[0], m[1], 1.5)))
     land = out
     return out
   }
@@ -116,7 +129,7 @@
   // where a thing is on the screen, for tests and for "show me"
   function screenOf(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); return it ? E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it))]) : null }
   function goto(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return false; const c = E.cam.get(), p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it)) + 0.8])
-    E.cam.animateTo({ z: 1, tx: E.cam.w / 2 - (p[0] - c.tx) / c.z, ty: E.cam.h / 2 - (p[1] - c.ty) / c.z }, 0.6); if (document.hidden) E.still(); return true }
+    E.cam.animateTo({ z: E.cam.home, tx: E.cam.w / 2 - (p[0] - c.tx) / c.z * E.cam.home, ty: E.cam.h / 2 - (p[1] - c.ty) / c.z * E.cam.home }, 0.6); if (document.hidden) E.still(); return true }
 
   // ---- the drawn works run on the pace of the picture, not on the quantities of the game
   let last = 0

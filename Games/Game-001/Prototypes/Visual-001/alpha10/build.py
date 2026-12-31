@@ -33,10 +33,45 @@ patch("const text = U.name + ' ' + a.count","if (u >= 1 && !ui.extensions) conti
 patch('R = EFWorld.create(cv, { sim: S, site: plan,','R = EFWorld.create(cv, { sim: S, site: window.EF10World ? EF10World.site(plan, record) : plan,')
 assert world.count('s => R.setSite(s)')==2
 world=world.replace('s => R.setSite(s)','s => R.setSite(window.EF10World ? EF10World.site(s, record) : s)')
+# ALPHA 10G camera (10F.1 direction): start at 70 % of the former start framing (85 % on small displays), range 40 to 300 %. All percent and inspection
+# thresholds stay relative to the former 100 %. The whole expanded country can be moved across.
+patch("px: o.px, region: null,","px: o.px, home: 1, region: null,")
+patch("C.reset = () => { C.ret = null; C.focused = null; C.animateTo({ z: C.min, tx: 0, ty: 0 }, 0.35); };",
+    "C.atHome = () => ({ z: C.home, tx: C.w * (1 - C.home) / 2, ty: C.h * (1 - C.home) / 2 });\n    C.reset = () => { C.ret = null; C.focused = null; C.animateTo(C.atHome(), 0.35); };")
+patch("const r = C.ret || { z: C.min, tx: 0, ty: 0 };","const r = C.ret || C.atHome();")
+patch("reduceMotion: ui.reduceMotion, px }); cam.onTap = onTap; cam.onDoubleTap = onDoubleTap; }",
+    "reduceMotion: ui.reduceMotion, px, min: 0.4 }); cam.onTap = onTap; cam.onDoubleTap = onDoubleTap; cam.home = innerWidth < 380 ? 0.85 : 0.7; cam.place([cam.w / 2, cam.h / 2], cam.home); }")
+patch("home: !exploring && cam.z <= 1.001 && Math.hypot(cam.tx, cam.ty) < 1 }","home: !exploring && Math.abs(cam.z - cam.home) < 0.001 && Math.hypot(cam.tx - cam.atHome().tx, cam.ty - cam.atHome().ty) < 1 }")
+patch("if (st.home && !exploring) cam.animateTo({ z: 1, tx: 0, ty: 0 }, 0);","if (st.home && !exploring) cam.animateTo(cam.atHome(), 0);")
+patch("if (!exploring && !back && st.z <= 1.001) st.z = 1; ","")
+assert world.count('z: 1 }; return true; }')==1 and world.count('relayout({ X: F[0], Y: F[1], z: 1 })')==1
+patch('z: 1 }; return true; }','z: cam.home }; return true; }')
+patch('relayout({ X: F[0], Y: F[1], z: 1 })','relayout({ X: F[0], Y: F[1], z: cam.home })')
+patch("cam.z <= 1.001 && !cam.anim && (!cam.region || Math.hypot(cam.tx, cam.ty) < 0.06 * cam.w)","Math.abs(cam.z - cam.home) < 0.001 && !cam.anim && Math.hypot(cam.tx - cam.atHome().tx, cam.ty - cam.atHome().ty) < 0.06 * cam.w")
+patch("$('zMinus').disabled = cam.z <= 1.001;","$('zMinus').disabled = cam.z <= cam.min + 0.001;")
+patch("return to(Math.max(R.x0, f[0] - w), Math.max(R.y0, f[1] - h), Math.min(R.x1, f[0] + w), Math.min(R.y1, f[1] + h)); }","return to(R.x0, R.y0, R.x1, R.y1); }")
+# ALPHA 10G night (10F.1): a little more and cooler sky light, calmer halos
+patch("shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };\n",
+    "shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };\n      { const n = env.dark, k = lightK; if (n > 0) { k.amb += 0.2 * n; k.ambC = [k.ambC[0] * (1 + 0.04 * n), k.ambC[1] * (1 + 0.2 * n), k.ambC[2] * (1 + 0.3 * n)]; } }\n")
+patch("g.globalAlpha = a; gr","g.globalAlpha = a * (1 - 0.28 * env.dark); gr")
+# ALPHA 10G doors and ground floors together (WL-002): in houses and cabins the lower 0.8 tile is drawn 1.5 times as high and everything above moves up with it,
+# so doors (>= 1.0 tile), wall, window sills, porches and roofs stay connected. Figures, footprints and barns keep their size.
+UP="(o.type === 'house' || o.type === 'cabin' ? z => z <= 0 ? z : z <= 0.8 ? z * 1.5 : z + 0.4 : z => z)"
+W_OLD="const W = p => X ? [o.x + p[0], o.y + p[1], z0 + (p[2] || 0)] : [o.x + p[1], o.y + p[0], z0 + (p[2] || 0)], "
+assert world.count(W_OLD)==2
+world=world.replace(W_OLD,"const up = "+UP+", W = p => X ? [o.x + p[0], o.y + p[1], z0 + up(p[2] || 0)] : [o.x + p[1], o.y + p[0], z0 + up(p[2] || 0)], ")
+patch("h = d.h || 0.7, z = d.z || 0, f = d.deep","h = Math.max(d.h || 0.7, 0.7), z = d.z || 0, f = d.deep")
+patch("p.r.zr + 0.4); },\n    draw(c, o, K) { const p = housePlan(o)","p.r.zr + 0.8); },\n    draw(c, o, K) { const p = housePlan(o)")
+assert world.count("p.chim.top + 0.06]")==2
+world=world.replace("p.chim.top + 0.06]","p.chim.top + 0.46]")
+patch("[p.l + 0.02, w.u, w.z + w.h / 2] : [w.u, p.d + 0.02, w.z + w.h / 2]","[p.l + 0.02, w.u, (w.z + w.h / 2) * 1.5] : [w.u, p.d + 0.02, (w.z + w.h / 2) * 1.5]")
+# every new world begins in spring (10E.4: origin.season 'spring'); the picture's calendar starts in April. No seasonal simulation yet.
+patch("month: +(hash.month || 6),","month: +(hash.month || 4),")
 FP=json.loads((T/'early-industry/footprints.json').read_text())
 modules=[*ECONOMY,*VILLAGE,*names('settlement-world/src/','ground route footprints plots place capacity text'),'settlement-world/index.js',
     *names('settlement-world/src/','region resources sites forest'),*names('world-expansion/src/','expand supply'),'world-expansion/index.js',
-    *names('early-industry/src/','scale-spec figure spec process kit common forestry sawmill quarry adapter'),'early-industry/environment/assets.js']
+    *names('early-industry/src/','scale-spec figure spec process kit common forestry sawmill quarry adapter'),'early-industry/environment/assets.js',
+    'visual-study/src/vegetation.js','world-logic-audit/rules.js']
 own=(D/'world10.js').read_text()
 assert '</script' not in own.lower()
 added=('<script>'+'\n'.join(src(f) for f in modules)+'</script>\n<script>window.EF10_FOOTPRINTS='+json.dumps(FP,ensure_ascii=False).replace('<',r'\u003c')+
