@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "maintainer": "claude1",
+  "updated": "2026-12-31",
+  "approvedBaseline": {
+    "commit": "ad2a4aa37a1927d02f3f897ddedc8103f8f6ed98",
+    "name": "ALPHA 08C",
+    "branch": "feature/alpha08c-integration",
+    "approval": "accepted as development baseline; phone test and final visual approval pending"
+  },
+  "main": {
+    "commit": "bf36916",
+    "content": "ALPHA 07",
+    "note": "changes only with the owner's approval"
+  },
+  "publishedGame": {
+    "path": "Games/Game-001/Development",
+    "rule": "do not change"
+  },
+  "owners": {
+    "claude1": {
+      "role": "integration, game page, simulation, renderer",
+      "taskRef": "origin/feature/dev-framework-1.0"
+    },
+    "claude2": {
+      "role": "economy, settlements, land",
+      "taskRef": "origin/feature/alpha10e-expandable-world"
+    },
+    "claude3": {
+      "role": "buildings, figures, visual studies",
+      "taskRef": "origin/feature/alpha10f-visual-study"
+    }
+  },
+  "verified": {
+    "how": "git ls-remote on 2026-12-31: these heads existed; this says nothing about approval",
+    "branches": [
+      {
+        "branch": "feature/alpha08c-integration",
+        "head": "ad2a4aa",
+        "owner": "claude1",
+        "state": "approved baseline"
+      },
+      {
+        "branch": "feature/alpha09a-smelting",
+        "head": "b87901a",
+        "owner": "claude1",
+        "state": "delivered, in final review"
+      },
+      {
+        "branch": "feature/alpha09b-dynamic-lod",
+        "head": "c27bc3c",
+        "owner": "claude2",
+        "state": "integrated by 09A"
+      },
+      {
+        "branch": "feature/alpha10a-early-industry-art",
+        "head": "931eb67",
+        "owner": "claude3",
+        "state": "not integrated"
+      },
+      {
+        "branch": "feature/alpha10b-resource-construction",
+        "head": "d90982b",
+        "owner": "claude2",
+        "state": "not integrated"
+      },
+      {
+        "branch": "feature/alpha10d-population-expansion",
+        "head": "8c3479a",
+        "owner": "claude2",
+        "state": "not integrated"
+      },
+      {
+        "branch": "feature/alpha10e-expandable-world",
+        "head": "52fba26",
+        "owner": "claude2",
+        "state": "not integrated"
+      },
+      {
+        "branch": "feature/alpha10f-visual-study",
+        "head": "c42655c",
+        "owner": "claude3",
+        "state": "not integrated"
+      }
+    ]
+  },
+  "integrationDependencies": [
+    "ALPHA-09A is not part of any claude2 or claude3 branch (they start at 641bcc3 or ad2a4aa)",
+    "economy and settlement modules are not integrated into the playable page; integration needs its own assignment",
+    "settlement land uses early-industry building footprints (copy in tools/settlement-world/src/footprints.js); a footprint change needs both developers"
+  ],
+  "blockers": [
+    "no phone test of 08C or 09A yet",
+    "main is older than the approved baseline until the owner approves a merge"
+  ],
+  "planned": [
+    "ALPHA 10 environment and ALPHA 11: not assigned to claude1, not started"
+  ]
+}

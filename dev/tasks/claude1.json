@@ -1,0 +1,72 @@
+{
+  "owner": "claude1",
+  "tasks": [
+    {
+      "id": "ALPHA-09A",
+      "title": "Functional smelting, industrial interiors, dynamic detail (test)",
+      "owner": "claude1",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "ad2a4aa",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/handover",
+        "Games/Game-001/Prototypes/Visual-001/alpha09",
+        "Games/Game-001/Prototypes/Visual-001/tests",
+        "Games/Game-001/Prototypes/Visual-001/registry",
+        "Games/Game-001/Prototypes/Visual-001/docs"
+      ],
+      "acceptance": [
+        "V/docs/CURRENT_TASK.md",
+        "V/alpha09/README.md"
+      ],
+      "result": "b87901a",
+      "blockers": [
+        "final review by owner and ChatGPT",
+        "phone test by the owner"
+      ]
+    },
+    {
+      "id": "FRAMEWORK-1.0",
+      "title": "Lightweight shared development framework",
+      "owner": "claude1",
+      "status": "accepted",
+      "dependsOn": [],
+      "baseline": "bf36916",
+      "writable": [
+        "CLAUDE.md",
+        ".claude/rules",
+        "dev"
+      ],
+      "acceptance": [
+        "dev/PARALLEL.md"
+      ],
+      "result": "9e25ff3",
+      "blockers": [
+        "accepted in principle (owner); not in main"
+      ]
+    },
+    {
+      "id": "FRAMEWORK-1.1",
+      "title": "Test outcomes, protected paths, parallel task state, decision index",
+      "owner": "claude1",
+      "status": "accepted",
+      "dependsOn": [
+        "FRAMEWORK-1.0"
+      ],
+      "baseline": "9e25ff3",
+      "writable": [
+        "CLAUDE.md",
+        ".claude/rules",
+        "dev"
+      ],
+      "acceptance": [
+        "dev/PARALLEL.md",
+        "dev/tests/framework.test.mjs"
+      ],
+      "result": "c773d66",
+      "blockers": [
+        "accepted by the owner 2026-12-31; not in main"
+      ]
+    }
+  ]
+}
