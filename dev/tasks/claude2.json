@@ -45,7 +45,7 @@
         "61+ countries rerun",
         "generator audit"
       ],
-      "result": "pushed on feature/alpha10e-expandable-world, see the delivery report",
+      "result": "c1348bb",
       "blockers": [
         "22 of 91 countries (dry, no water) have no playable own route to wood: owner decision needed",
         "29 farm plots in dry country without field or water: owner decision needed"
