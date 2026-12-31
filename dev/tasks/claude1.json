@@ -29,7 +29,7 @@
       "id": "FRAMEWORK-1.0",
       "title": "Lightweight shared development framework",
       "owner": "claude1",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
       "baseline": "bf36916",
       "writable": [
@@ -40,9 +40,32 @@
       "acceptance": [
         "dev/PARALLEL.md"
       ],
-      "result": "bd61177",
+      "result": "9e25ff3",
       "blockers": [
-        "approval into main by the owner"
+        "accepted in principle (owner); not in main"
+      ]
+    },
+    {
+      "id": "FRAMEWORK-1.1",
+      "title": "Test outcomes, protected paths, parallel task state, decision index",
+      "owner": "claude1",
+      "status": "review",
+      "dependsOn": [
+        "FRAMEWORK-1.0"
+      ],
+      "baseline": "9e25ff3",
+      "writable": [
+        "CLAUDE.md",
+        ".claude/rules",
+        "dev"
+      ],
+      "acceptance": [
+        "dev/PARALLEL.md",
+        "dev/tests/framework.test.mjs"
+      ],
+      "result": "c773d66",
+      "blockers": [
+        "review by owner and ChatGPT"
       ]
     }
   ]
