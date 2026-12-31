@@ -40,7 +40,7 @@
       "acceptance": [
         "dev/PARALLEL.md"
       ],
-      "result": "661067a",
+      "result": "bd61177",
       "blockers": [
         "approval into main by the owner"
       ]
