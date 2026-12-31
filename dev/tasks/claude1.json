@@ -1,0 +1,49 @@
+{
+  "owner": "claude1",
+  "tasks": [
+    {
+      "id": "ALPHA-09A",
+      "title": "Functional smelting, industrial interiors, dynamic detail (test)",
+      "owner": "claude1",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "ad2a4aa",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/handover",
+        "Games/Game-001/Prototypes/Visual-001/alpha09",
+        "Games/Game-001/Prototypes/Visual-001/tests",
+        "Games/Game-001/Prototypes/Visual-001/registry",
+        "Games/Game-001/Prototypes/Visual-001/docs"
+      ],
+      "acceptance": [
+        "V/docs/CURRENT_TASK.md",
+        "V/alpha09/README.md"
+      ],
+      "result": "b87901a",
+      "blockers": [
+        "phone test by the owner",
+        "review by owner and ChatGPT"
+      ]
+    },
+    {
+      "id": "FRAMEWORK-1.0",
+      "title": "Lightweight shared development framework",
+      "owner": "claude1",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "bf36916",
+      "writable": [
+        "CLAUDE.md",
+        ".claude/rules",
+        "dev"
+      ],
+      "acceptance": [
+        "dev/PARALLEL.md"
+      ],
+      "result": "bd61177",
+      "blockers": [
+        "approval into main by the owner"
+      ]
+    }
+  ]
+}

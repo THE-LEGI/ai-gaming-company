@@ -1,0 +1,26 @@
+{
+  "owner": "claude2",
+  "note": "Seeded by claude1 from the git history. claude2 keeps this file from now on.",
+  "tasks": [
+    {
+      "id": "ALPHA-10E",
+      "title": "Expandable world, building capacity, regions and trade (10E to 10E.2)",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "8c3479a",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/settlements",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion",
+        "Games/Game-001/Prototypes/Visual-001/tools/trade",
+        "Games/Game-001/Prototypes/Visual-001/tools/economy"
+      ],
+      "acceptance": [],
+      "result": "11ee466",
+      "blockers": [
+        "delivered; no acceptance recorded in the repository"
+      ]
+    }
+  ]
+}
