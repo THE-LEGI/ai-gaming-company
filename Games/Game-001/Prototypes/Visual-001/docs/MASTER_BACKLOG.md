@@ -29,12 +29,14 @@ Every requirement that is not part of the active task lives here. Sources: brief
 
 ## Alpha plan (owner and ChatGPT, 2026-12-30)
 
-Alpha 01 to 07 are accepted as development baselines; the final graphical approval and the check on a real phone stay open. The present task is described in [[CURRENT_TASK]]; Alpha 08 is developed in two parallel parts, see [[PARALLEL_DEVELOPMENT]].
+Alpha 01 to 07 are accepted as development baselines; the final graphical approval and the check on a real phone stay open. The present task is described in [[CURRENT_TASK]]; Alpha 08 was developed in parallel parts and put together in 08C, see [[PARALLEL_DEVELOPMENT]].
 
 | Task | Content |
 |---|---|
-| ALPHA-08A | Meaningful building progression: architectural and mechanical upgrades instead of added decoration, milestones at 1, 20, 40, 60 and 80 machines per building with smaller steps between them. Visible production 8 % faster, then restrained further with the least developed building. See [[CURRENT_TASK]]. |
-| ALPHA-08B | Procedural landscape generation as an external module (`tools/handover/world/procgen/`, `EFProcGen.generate(config)`), developed by the other session. Integration by CLAUDE 1 after approval. |
+| ALPHA-08A | Meaningful building progression: architectural and mechanical upgrades instead of added decoration, milestones at 1, 20, 40, 60 and 80 machines per building with smaller steps between them. Visible production 8 % faster, then restrained further with the least developed building. Accepted. |
+| ALPHA-08B.1 | Procedural countries (alpine, lowland, arid) from a number, `tools/handover/world/procgen/`. Accepted. |
+| ALPHA-08D.1 | Regional art for these countries, `tools/handover/world/regionalart/`. Accepted. |
+| ALPHA-08C | Integration of 08A, 08B.1 and 08D.1 into one playable page with the test facility "Testlandschaft". See [[CURRENT_TASK]]. |
 | ALPHA-09 | Furnace interior: realistic melting, casting, cutaway of roof and suitable front wall, continuity of the material (see [[#TASK-004]]). |
 | ALPHA-10 | Advanced environment: weather, lighting, actual calendar date, location and seasonal behaviour (see decision below, [[#TASK-006]], [[#TASK-008]]). |
 | Later | World map, regions, discoveries, collectibles, long-term progression, graphical refinement. |

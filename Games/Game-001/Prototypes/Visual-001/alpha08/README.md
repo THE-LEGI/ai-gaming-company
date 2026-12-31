@@ -1,8 +1,43 @@
+# ALPHA 08 - the playable page
+
+`EF-Alpha08.html` is one self-contained page that runs offline. Since ALPHA 08C it holds three parts: the building progression of 08A (below), the
+generated countries of 08B.1 (`tools/handover/world/procgen/`) and the regional art of 08D.1 (`tools/handover/world/regionalart/`).
+
+## ALPHA 08C - integration
+
+**Test landscape.** Settings, section "Testlandschaft" (only for trying out): original world, alpine, lowland or arid country, a number (seed) of
+one's own or another one, apply, back to the original world, regional drawings on or off, picture quality. Money, goods, machines, research, contracts,
+company and achievements are not touched. The choice is kept in the browser under `ef-alpha-landscape`, never in the save. Without a choice the page shows
+the hand-made country of Alpha 07, pixel for pixel as in 08A; an Alpha 07 save simply goes on.
+
+| Part | Where |
+|---|---|
+| Which country is shown, and the way back when it cannot be shown | `tools/handover/world/landscape.js` |
+| Exchange of the country in the running picture | `tools/handover/world/render.js` `setSite()`, `landview.js` `adopt()`, `dispose()`, `page.src.html` `setWorld()` |
+| Section of the settings and its record | `testland.js`, `screen.html` |
+| Messages between page and picture | `bridge.js` `land()`: `efWorld { n, record, art }`, `efQuality`, answer `efLand` |
+
+A country is built once per order (`EFProcGen.tryGenerate`, generator version 2, about 0.2 s on a desktop computer); camera, zoom, purchases, conversions, menus, quality, day and night never build it
+again. The works, simulation, people, camera, clock, weather and lorries go on when the country is exchanged; the kept pictures of the old country are given back at once.
+
+When a request cannot be used (number, region, layout, version, failed generation, adapter, drawing), the works and the progress stay, the country of Alpha 07 is shown, or the same country
+without regional art when only a drawing failed; a short message says so, the request is kept, and reason, problems and diagnostics are recorded
+(`EFWorldPage.landscapeLog` and `problem` in the record).
+
+    node landscape.check.cjs                                # choice, fallback, log (Node)
+    node landscape.ui.check.cjs                             # section of the settings, messages, record (Node)
+    NODE_PATH=... node landscape.browser.cjs                # the same with taps in the browser (PART=choose|state|wait|rest|fail|memory|save, W=320x568|...)
+    NODE_PATH=... node biomes.browser.cjs                   # building stages in all generated countries
+    NODE_PATH=... node measure08c.cjs                       # times and memory (idle machine)
+    NODE_PATH=... node landscape.pictures.cjs <folder>; node landscape.record.cjs <file.mp4>       # evidence
+
+Results and pictures: `evidence08c/`. Decisions: D-062 to D-071 in `../docs/DESIGN_DECISIONS.md`; known limits in `../docs/KNOWN_ISSUES.md`. The page as delivered with 08A: commit `641bcc3`.
+
 # ALPHA 08A - building progression and production animation
 
 Builds on [Alpha 07](../alpha07/README.md) (accepted as development baseline). Same rules of the game (`game-core.js` of 8.1, read from
 `Development/web`), same save names and format, so an Alpha 07 game simply goes on. Published game, its saves, keys and release workflow are
-not touched. The procedural landscape of ALPHA 08B is not part of this page ([rules of the parallel work](../docs/PARALLEL_DEVELOPMENT.md)).
+not touched.
 
     python3 build.py                          # builds the world page from tools/handover/ and writes EF-Alpha08.html
     node progress.check.cjs                   # rules: milestones, parts with purpose, support and space, pace, next improvement

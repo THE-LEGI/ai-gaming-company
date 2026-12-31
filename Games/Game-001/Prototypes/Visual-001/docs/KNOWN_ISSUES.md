@@ -123,8 +123,25 @@ New limits of Alpha 08A:
 | K-084 | Furnace: gallery, control room and big door cast no shadow on the ground; the roof of the warehouse hides part of the big door; from 25 to 39 machines the smoke passes in front of the lid of the spark arrester; chimney ends stand at wall height in the open test view; at 60 and 80 the far walls are plain inside. | Small faults of the picture. | Alpha 09 (furnace) |
 | K-085 | Warehouse: roof equipment casts no shadow on the roof; the outer crane columns in the south have no braces; the gatehouse takes the colours of the stage. | Small faults of the picture. | artistic pass |
 | K-086 | Conversion: the building line is a straight cut. In the open view it also cuts the control room and railings; parts higher than about 5.7 tiles appear only at the end. | Lasts 2.6 s at most. | — |
-| K-087 | On screens 320 and 360 pixels wide the message about an improvement covers up to about 14 pixels of the picture for 4.5 s. Below 700 pixels of height or 400 of width the name of the stage stands only in the explanation of the card. At 320 the sign of the mine lies over the head sheaves for 3.6 s. | Small screens. | interface pass |
+| K-087 | Solved in 08C for the message about an improvement (it covered up to about 14 pixels at 320 and 360 wide; now 0 at the four checked sizes). Below 700 pixels of height it names the stage alone; everything new stands in the explanation of the card. At 320 the sign of the mine lies over the head sheaves for 3.6 s. | Small screens. | interface pass |
 | K-088 | Three purchases in three buildings within a second while a contract is active, at 320x568: the ordinary name labels cover each other for under 2 s. | Belongs to K-076. | interface pass |
 | K-089 | Players of Alpha 07 who never touched the choice of framing see framing B from now on; a stored choice is kept. | Wanted (D-055), but a visible change. | — |
 | K-090 | Civil light: more lamps per stage make the works brighter at night; the light of a group is capped by hand (D-059), not calculated. | Stylised. | — |
 | K-091 | Decoded pictures of the page in all: about 75 MiB in the normal view after a visit of all looks (ground tiles 55, mine 19, bitmaps 2), about 97 MiB in full screen at 300 % (86 before the bitmaps). Each group keeps its own limit (mine 48 MiB, 43.3 at most; ground tiles 64 MB, as in Alpha 07; bitmaps 16 MiB); there is no common one. | May be much for phones with little memory; not measured there. | TASK-014 |
+
+## ALPHA 08C
+
+Limits of the merged modules themselves: `tools/handover/world/procgen/KNOWN_ISSUES.md` and `tools/handover/world/regionalart/KNOWN_ISSUES.md`.
+
+| ID | Issue | Effect | Planned |
+|---|---|---|---|
+| K-092 | `gates.browser`, rope ends (K-072), investigated under controlled conditions. In every recorded failure ("missing: beyond 1") the changed pixel lies BELOW the bridle; no rope end is missing. The check compares pictures of the works with and without rope. On a page without the wide country the kept ground is drawn unsmoothed while the camera has just moved and the pictures are slow; when this switch flips between the two pictures, one joint of the paving differs by 29 levels (limit 24). Only instant 29 of 44 at 300 % can be hit. Forced: 9 of 9 fail; not forced: 3 of 155 pages. The check now finishes the ground before it compares; limits and instants are unchanged. | Test only. The wording of K-072 above ("missing one unit") was wrong. | stays open until many runs have passed, see `alpha08/evidence08c/` |
+| K-093 | Terrain boundaries: the ground of a generated country is painted in tiles of one height and cover each; at steep banks and where covers meet, the edges of these tiles can be seen. | Visible close up. | environment pass (Alpha 10) |
+| K-094 | Water of a pond on a slope is painted over the higher ground in front of it; a bench there seems to stand in the water (arid, seed 2). Not in the three example countries. | Picture only, few seeds. | environment pass (Alpha 10) |
+| K-095 | Contact shadows on slopes, for example of power poles, lie at the height of the foot and not on the falling ground. | Picture only. | environment pass (Alpha 10) |
+| K-096 | Equipment on roofs casts no shadow on the roof (with K-084, K-085). | Picture only. | artistic pass |
+| K-097 | The furnace has no interior yet; its open view shows plain walls. No stand-in was added. | Wanted. | Alpha 09 |
+| K-098 | An achievement and an ordinary purchase message shown together still cover up to about 38 pixels of the picture (37.8 at 320x568, 34.2 at 360x640, 2.8 at 412x915). Messages about improvements no longer cover it (K-087). | Small screens, a few seconds. | interface pass |
+| K-099 | In a few seeds a power line is drawn over a tree crown that stands slightly in front of it (seeds 1 to 25 of each region at 300 %: alpine 16 places, lowland 4, arid 0). | Picture only. | rule for the generator |
+| K-100 | At 120 machines the tip of the headframe touches the first row of the picture in framing A on low, wide screens (3 points at 320x190, 7 at 860x412). Same as in 08A. | Hardly visible. | — |
+| K-101 | The choice of the test landscape belongs to the browser, not to the save: it does not move with an exported save. | Wanted while it is a test. | with the choice of a place |

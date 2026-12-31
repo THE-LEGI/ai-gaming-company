@@ -1,5 +1,5 @@
 // The mine in its five looks, checked in the browser on the page of the works.
-//   NODE_PATH=<folder with playwright> node mine.browser.cjs [page.html]      (without a page one is built into the temporary folder)
+//   NODE_PATH=<folder with playwright> node mine.browser.cjs [page.html]      (a page of `node tools/handover/build.js --world page.html`, not the packed game; without a page one is built into the temporary folder)
 // 1 every look: ropes, hoses and moving parts sit where the simulation has them; same recipe, same number of layers, none missing
 // 2 the cage window, hopper mouth and sheaves stay open (limits of handover/GEOMETRY.json, measured again on the delivered pictures)
 //   and the cover layers show no dark seam at their cut edges

@@ -744,3 +744,103 @@ Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. N
 | B-117 | `look.depot.solar` | Solarmodule | Teiletyp | Ausbau: Lager |  | offen |
 | B-118 | `look.depot.exhaust_fan` | Abluftgebläse | Teiletyp | Ausbau: Lager |  | offen |
 
+## R · Erzeugte Landschaften und regionale Zeichnungen (Alpha 08C) (`countries`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| R-001 | `country` | Erzeugte Landschaften | Baugruppe | Spielwelt |  | offen |
+| R-002 | `country.choice` | Wahl der Landschaft mit Rückfall | Hilfsgeometrie | Erzeugte Landschaften |  | offen |
+| R-003 | `country.generator` | Landschaftsgenerator | Hilfsgeometrie | Erzeugte Landschaften |  | offen |
+| R-004 | `country.check` | Prüfung eines Plans | Hilfsgeometrie | Erzeugte Landschaften |  | offen |
+| R-005 | `country.adapter` | Anschluss an die Zeichnung | Hilfsgeometrie | Erzeugte Landschaften |  | offen |
+| R-006 | `country.terrain` | Gelände | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-007 | `country.river` | Fluss | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-008 | `country.lake` | See oder Teich | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-009 | `country.stream` | Bach, Kanal oder Wadi | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-010 | `country.road` | Straße | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-011 | `country.bridge` | Brücke, Steg oder Furt | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-012 | `country.path` | Weg | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-013 | `country.settlement` | Siedlung | Baugruppe | Erzeugte Landschaften |  | offen |
+| R-014 | `country.field` | Feld | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-015 | `country.orchard` | Obstgarten | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-016 | `country.meadow` | Wiese | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-017 | `country.discovery` | Fundstück | Teiletyp | Erzeugte Landschaften |  | offen |
+| R-018 | `country.menu` | Testlandschaft | Bedienelement | Erzeugte Landschaften |  | offen |
+| R-019 | `regional` | Regionale Zeichnungen | Baugruppe | Erzeugte Landschaften |  | offen |
+| R-020 | `regional.spruce` | Fichte | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-021 | `regional.fir` | Tanne | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-022 | `regional.larch` | Lärche | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-023 | `regional.pine` | Kiefer | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-024 | `regional.snag` | Toter Baum | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-025 | `regional.oak` | Eiche | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-026 | `regional.linden` | Linde | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-027 | `regional.rowan` | Vogelbeere | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-028 | `regional.apple` | Apfelbaum | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-029 | `regional.birch` | Birke | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-030 | `regional.willow` | Weide | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-031 | `regional.acacia` | Akazie | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-032 | `regional.olive` | Olivenbaum | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-033 | `regional.tamarisk` | Tamariske | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-034 | `regional.palm` | Dattelpalme | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-035 | `regional.great_oak` | Alte Eiche | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-036 | `regional.great_olive` | Alter Olivenbaum | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-037 | `regional.great_acacia` | Große Schirmakazie | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-038 | `regional.split_oak` | Gespaltene Eiche | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-039 | `regional.lightning_tree` | Vom Blitz getroffener Baum | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-040 | `regional.green_bush` | Grüner Busch | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-041 | `regional.dwarf_pine` | Latschenkiefer | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-042 | `regional.alpenrose` | Alpenrose | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-043 | `regional.bloom_bush` | Blühender Busch | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-044 | `regional.dry_bush` | Trockener Busch | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-045 | `regional.sage` | Wüstensalbei | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-046 | `regional.succulent` | Dickblattpflanze | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-047 | `regional.grass` | Gras | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-048 | `regional.dry_grass` | Trockenes Gras | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-049 | `regional.reed` | Schilf | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-050 | `regional.hedge` | Hecke | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-051 | `regional.chalet` | Berghaus | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-052 | `regional.log_hut` | Blockhütte | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-053 | `regional.stadel` | Heustadel | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-054 | `regional.brick_farm` | Backsteinhaus | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-055 | `regional.thatched` | Reetdachhaus | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-056 | `regional.canal_house` | Haus am Kanal | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-057 | `regional.low_barn` | Feldscheune | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-058 | `regional.adobe` | Lehmhaus | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-059 | `regional.adobe_store` | Lehmspeicher | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-060 | `regional.stone_hut` | Steinhütte | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-061 | `regional.adobe_chapel` | Lehmkapelle | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-062 | `regional.arid_well` | Brunnen im Trockengebiet | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-063 | `regional.stone_wall` | Trockenmauer | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-064 | `regional.stone` | Stein | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-065 | `regional.outcrop` | Felsgruppe | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-066 | `regional.log` | Liegender Stamm | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-067 | `regional.stump` | Baumstumpf | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-068 | `regional.cracked` | Rissiger Boden | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-069 | `regional.salt` | Salzkruste | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-070 | `regional.moss_ground` | Moosboden | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-071 | `regional.bloom_ground` | Blumenfleck | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-072 | `regional.soil` | Bodenfleck | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-073 | `regional.field_rim` | Feldrand | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-074 | `regional.spring` | Quelle | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-075 | `regional.adit` | Alter Stollen | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-076 | `regional.ore_cart` | Alte Erzlore | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-077 | `regional.field_railway` | Feldbahn | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-078 | `regional.winch` | Alte Winde | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-079 | `regional.boiler` | Dampfkessel | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-080 | `regional.pump_house` | Pumpenhaus | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-081 | `regional.stamp_mill` | Pochwerk | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-082 | `regional.dry_pump` | Trockene Pumpe | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-083 | `regional.erratic` | Findling | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-084 | `regional.needle` | Felsnadel | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-085 | `regional.folded` | Gefaltete Schichten | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-086 | `regional.terrace` | Kiesterrasse | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-087 | `regional.strata` | Rote Schichten | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-088 | `regional.balanced` | Wackelstein | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-089 | `regional.fossil` | Fossilienbank | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-090 | `regional.view_seat` | Aussichtsbank | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-091 | `regional.fishing_seat` | Angelplatz | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-092 | `regional.rail_fence` | Holzzaun | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-093 | `regional.ditch` | Graben | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-094 | `regional.crop` | Feldfrucht | Teiletyp | Regionale Zeichnungen |  | offen |
+| R-095 | `regional.wind` | Wind in den Pflanzen | Effekt | Regionale Zeichnungen |  | offen |
+

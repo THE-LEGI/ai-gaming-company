@@ -24,7 +24,7 @@ for(const biome of ['alpine','lowland','arid']){
 {const L=fresh(),a=L.choose({...good,biome:'alpine',seed:1000}).site,b=L.base;assert.notDeepEqual(a.trees.slice(0,20).map(t=>[t.x,t.y]),b.trees.slice(0,20).map(t=>[t.x,t.y]));done('generated alpine 1000 is another country than the hand-made one')}
 
 const bad=[['seed text',{...good,seed:'2'},'config'],['seed negative',{...good,seed:-1},'config'],['seed too large',{...good,seed:4294967296},'config'],['seed missing',{schema:1,generator:2,layout:'alpha07/1',biome:'arid'},'config'],['biome',{...good,biome:'moon'},'config'],['biome __proto__',{...good,biome:'__proto__'},'config'],
- ['layout',{...good,layout:'alpha09/2'},'layout'],['layout missing',{schema:1,generator:2,biome:'arid',seed:1},'layout'],['generator version',{...good,generator:1},'version'],['future generator',{...good,generator:3},'version'],['schema',{...good,schema:2},'version'],
+ ['layout',{...good,layout:'alpha09/2'},'layout'],['layout with its own toString',{...good,layout:{toString:1}},'layout'],['layout missing',{schema:1,generator:2,biome:'arid',seed:1},'layout'],['generator version',{...good,generator:1},'version'],['future generator',{...good,generator:3},'version'],['schema',{...good,schema:2},'version'],
  ['not an object','alpine','record'],['list',[1],'record'],['unreadable text',{unreadable:'{"biome":'},'record']]
 for(const [what,rec,reason] of bad){
  const L=fresh(),text=JSON.stringify(rec),r=L.choose(rec,true);assert.equal(r.site,L.base,what);assert.equal(r.state.ok,false);assert.equal(r.state.shown,'original');assert.equal(r.state.reason,reason,what+': '+r.state.reason+' '+r.state.problems)
@@ -37,6 +37,10 @@ done(bad.length+' unusable requests: country of Alpha 07, request kept, reason a
  const T=fresh({adapter:{choose(){throw new Error('worse')}}});assert.equal(T.choose(good).state.reason,'adapter');assert.equal(T.choose(good).site,T.base)
  const N=LS.create({base:base(),gen:null,adapter:null,art:null});assert.equal(N.choose(good).site,N.base);assert.equal(N.choose(good).state.reason,'missing')
  done('failed generation, failed adapter, missing module: country of Alpha 07')}
+
+// an error can pass (too little memory): asked for again it is tried again. A country that this program cannot build is not tried a second time.
+for(const [reason,times] of [['error',2],['invalid',1]]){let n=0;const L=fresh({gen:Object.assign({},EFProcGen,{tryGenerate:c=>n++?EFProcGen.tryGenerate(c):{ok:false,plan:null,reason,problems:['test'],diagnostics:null,request:c}})});assert.equal(L.choose(good,true).state.reason,reason);assert.equal(L.choose(good,true).state.ok,times===2);assert.equal(n,times,reason)}
+done('a passing error is not remembered, a country that cannot be built is')
 
 {const L=fresh({art:{enabled:true,site(){throw new Error('no drawing')}}}),r=L.choose(good,true);assert.equal(r.state.ok,true);assert.equal(r.state.shown,'lowland');assert.equal(r.state.art,false);assert.equal(r.state.reason,'art');assert(!r.site.regional);assert.equal(L.log[0].reason,'art')
  // failures that only the renderer notices: first without the regional art, then the country of Alpha 07

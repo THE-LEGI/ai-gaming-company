@@ -11,11 +11,12 @@
  // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
  const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null},'*');let waiting=false
  // Another landscape (testland.js): every order is carried out once. The answer goes out when the new country is painted, at most 2.5 s later, so that
- // the page around can take its text away from a finished picture. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
+ // the page around can take its text away from a finished picture. A picture that rests under another section is painted at once: a new country or quality
+ // empties the canvas, and the player would come back to a bare place. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
  let order=window.EFStartWorld?window.EFStartWorld.n:0
  function land(E,w){
   if(!w||typeof w!=='object'||!Number.isInteger(w.n)||w.n===order||!E.setWorld)return
-  order=w.n;E.setWorld(w.record,w.art!==false);if(paused||!raf)return tell(E)
+  order=w.n;E.setWorld(w.record,w.art!==false);if(paused||!raf){E.still();return tell(E)}
   waiting=true;const until=performance.now()+2500,look=()=>raf(performance.now()>until||E.R.land.settled()?()=>{waiting=false;tell(E)}:look);look()
  }
  const made=R=>!R.shell||['mine','furnace','depot'].every(id=>{const L=R.shell.look(id),a=L&&R.shell.of(id);return !a||!a.ready||a.ready(L)})
@@ -26,14 +27,25 @@
  }
  // another section covers the picture: its frames wait and go on where they were
  if(raf)window.requestAnimationFrame=f=>paused?(held.push(f),0):raf(f)
+ // A new light under another section is painted a little per picture, so that this section answers at once. Who comes back earlier finds the
+ // picture dark for that moment; `turn`: only the last order goes on, at most about 10 s.
+ let turn=0,veiled=false
+ const veil=on=>{if(on!==veiled){veiled=on;document.getElementById('cv').classList.toggle('dim',on)}}
+ const cover=E=>{const mine=++turn;let n=0
+  const go=()=>{
+   if(mine!==turn)return
+   const ready=++n>600||n>2&&E.R.land.settled()
+   if(paused){E.frame(0);if(ready&&n>45)return veil(false)}else{veil(!ready);if(ready)return}
+   raf(go)}
+  raf?raf(go):E.still()}
  function daylight(E,want){
   const env=E.env,cv=document.getElementById('cv'),goal=want==='auto'?EFEnv.civil(E.S.D.site.tz,Date.now()).h:HOURS[want]
-  const set=()=>{env.setClock(goal);E.still()},off=Math.abs((env.localCivilTime.h-goal+36)%24-12)
+  const set=()=>{env.setClock(goal);if(paused&&look)cover(E);else E.still()},off=Math.abs((env.localCivilTime.h-goal+36)%24-12)
   if(look!==want){
-   const first=!look;look=want
-   if(first||paused||off<.1||E.R.ui.reduceMotion)set()
+   const first=!look;if(first)set();look=want
+   if(first);else if(paused||off<.1||E.R.ui.reduceMotion)set()
    else{cv.classList.add('dim');setTimeout(()=>{set();cv.classList.remove('dim')},360)}
-  }else if(off>.1&&!cv.classList.contains('dim'))set()
+  }else if(off>.1&&!cv.classList.contains('dim')){env.setClock(goal);if(paused)cover(E)}       // the running game shows it as soon as it is painted beside its pictures
   // a cosy night: the lamps stay warm and the plant stays readable
   const b=Math.round(env.dark*20)/20
   if(b!==bright){bright=b;cv.style.filter=b?'contrast('+(1-.05*b)+') brightness('+(1+.5*b)+') sepia('+.28*b+') saturate('+(1+.15*b)+')':'';document.body.classList.toggle('night',b>.5)}
@@ -56,7 +68,7 @@
    if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
    E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(other)light(E,first)
   }
-  land(E,d.efWorld);if(d.efQuality&&E.setQuality)E.setQuality(d.efQuality)
+  land(E,d.efWorld);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)

@@ -64,6 +64,9 @@ function inPage() {
     const cz = S.cageFloor(), top = cz + C.h, apex = top + H.rope.hanger, cp = S.counterPose(), dr = S.drumRope().ropes;
     // the pen of the world view is installed for every frame: the filter is put around the two drawing functions of the mine
     const DRw = R.DR, without = skip => { const f0 = DRw.drawMine, n0 = DRw.drawCageNear, wrap = f => function () { const Lw = pen.L; pen.L = (pts, c, w, cl) => { if (skip(pts, c)) return; Lw(pts, c, w, cl); }; try { return f.apply(this, arguments); } finally { pen.L = Lw; } }; DRw.drawMine = wrap(f0); DRw.drawCageNear = wrap(n0); try { return T.shot(); } finally { DRw.drawMine = f0; DRw.drawCageNear = n0; } };
+    // K-072: the kept ground under the works follows the clock (render.js, ensureGround): a copy of another scale stands in, unsmoothed while the camera moves on a slow machine, until the sharp one is ready. Between two of
+    // these pictures that is a change no rope has made. The ground of this camera is finished first, so all three pictures stand on the same one, whatever time passes between them.
+    for (let n = -1; n !== R.stats.groundBuilds + R.stats.detailBuilds;) { n = R.stats.groundBuilds + R.stats.detailBuilds; R.ensureGround(true); }
     const full = T.shot(), noRope = without((pts, c) => c === '#e8e2d0'), noBridle = without((pts, c) => c === C2 && pts.length === 3 && Math.abs(pts[1][2] - apex) < 1e-9 && pts[1][0] === C.x); void L0;
     const rad = Math.max(2, Math.round(1.2 * k * T.k())), seen = (img, p) => { const q = R.P(p), cx = Math.round(q[0]), cy = Math.round(q[1]); if (cx < rad || cy < rad || cx >= full.width - rad || cy >= full.height - rad) return null; for (let y = cy - rad; y <= cy + rad; y++) for (let x = cx - rad; x <= cx + rad; x++) if (T.diff(full, img, x, y)) return true; return false; };
     const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];

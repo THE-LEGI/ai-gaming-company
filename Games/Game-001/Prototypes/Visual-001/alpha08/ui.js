@@ -82,20 +82,26 @@
    yes:['Neu anfangen',()=>{store.startNew();blocked=false;save()}],no:['Ohne Speichern']})
   make(mode);save();status()
  }
- function say(v,ms=2600,cls=''){place();clearTimeout(timer);$('message').className=cls;set($('message'),v);timer=setTimeout(()=>set($('message'),''),ms)}
+ // A message over the factory stays within the line of the goal (place): one that would reach into the picture is set in the small type of `news`.
+ const high=()=>{const a=$('message').getBoundingClientRect?.(),b=$('goal').getBoundingClientRect?.();return !!(a&&b)&&a.top<b.top-.1}
+ function say(v,ms=2600,cls=''){place();clearTimeout(timer);$('message').className=cls;set($('message'),v);if(!cls&&high())$('message').className='news';timer=setTimeout(()=>set($('message'),''),ms)}
  // ---- the building progression (ALPHA 08A): stages and parts come from world/progress.js, the same lists the picture draws. It follows the
  // number of machines of a building; speed upgrades do not change it.
  const LOOK=EFProgress,HOUSE={mine:'mine',smelter:'furnace',depot:'depot'},AT=['am Bergwerk','am Ofen','am Lager'];let told=null
- // The second line of a purchase message: the reached stage, or the new parts between two stages. Until the whole message fits between picture and
- // buttons the income gets its short form (`brief`), then names are left out from the end. Buying on quickly at the same building keeps it for as long as it would have stood there,
+ // The second line of a purchase message: the reached stage, or the new parts between two stages. Until the whole message fits into the line of the goal
+ // (two lines of text below 700 pixels of height) the income gets its short form (`brief`), then names are left out from the end; the building stands in the first line and
+ // need not be named again. Only the longest amounts need the form of the cards, "Mrd./s" for "Mrd. Geld/s". All names stand in the explanation of the card (explain). Buying on quickly at the same building keeps the news for as long as it would have stood there,
  // and never so short that the new first line cannot be read.
  function news(line,brief,i,from,to){
   const c=LOOK.change(HOUSE[m.ids[i]],from,to),t=performance.now()
-  if(c)told={i,until:t+4500,head:c.milestone?'Ausbau: '+c.de+' – ':'Neu '+AT[i]+': ',list:(c.milestone?c.what.de:c.de).split(', '),big:c.milestone}
+  if(c)told={i,until:t+4500,head:c.milestone?'Ausbau: '+c.de:'Neu '+AT[i]+': ',list:(c.milestone?c.what.de:c.de).split(', '),big:c.milestone}
   if(!told||told.i!==i||t>=told.until||!told.list.length)return say(line)
-  const {head,list,big}=told,text=n=>line+'\n'+(n?head:head.replace(' – ',''))+list.slice(0,n).join(', ')+(n===list.length||!n?'':big?' …':' und noch '+(list.length-n)+(list.length-n===1?' Teil':' Teile')),high=()=>{const a=$('message').getBoundingClientRect?.(),b=$('goal').getBoundingClientRect?.();return a&&b&&a.top<b.top-16}
+  const {head,list,big}=told,left=n=>list.length-n,names=n=>list.slice(0,n).join(', '),texts=[]
+  for(let n=Math.min(4,list.length);n;n--)for(const h of big?[head+' – ']:[head,'Neu: '])texts.push(h+names(n)+(!left(n)?'':big?' …':' und noch '+left(n)+(left(n)===1?' Teil':' Teile')))
+  if(big)texts.push(head);else if(left(1))texts.push('Neu: '+names(1)+' …')
   told.end=Math.max(told.until,t+2600)
-  let n=list.length>4?4:list.length;const show=()=>say(text(n),told.end-t,'news');show();if(high()){line=brief;show()}while(n>(big?0:1)&&high()){n--;show()}
+  const tight=brief.replace(/\. Geld\/s$/,'./s')
+  for(const text of [line+'\n'+texts[0],...texts.map(x=>brief+'\n'+x),...texts.map(x=>tight+'\n'+x)]){say(text,told.end-t,'news');if(!high())break}
  }
  // ---- contracts
  // After a contract changes, other buttons stand where the finger just was: a double tap must not press those too.
@@ -236,8 +242,8 @@
   for(const r of rows)r.held=false
   place();render()
  }
- // messages stand in the line of the goal, never over prices and hardly over the picture; in the other sections above the navigation
- function place(){const r=$('goal').getBoundingClientRect?.();document.documentElement.style.setProperty('--toast',(r&&SHOP.includes(mode)&&!large?Math.min(innerHeight-60,Math.max(8,Math.round(innerHeight-r.bottom)+3)):66)+'px')}       // in full screen style.css keeps them beside the buttons of the picture
+ // messages stand in the line of the goal, never over prices and never over the picture (say, news); in the other sections above the navigation
+ function place(){const r=$('goal').getBoundingClientRect?.();document.documentElement.style.setProperty('--toast',(r&&SHOP.includes(mode)&&!large?Math.min(innerHeight-60,Math.max(8,Math.floor(innerHeight-r.bottom)+3)):66)+'px')}       // in full screen style.css keeps them beside the buttons of the picture
  let explored=false,watchers=[]
  // The back gesture of the phone does what Escape does instead of leaving the game. The browser asks the window that has the focus, so the page
  // and the picture in it each hold one watcher while exploring. Where there is no CloseWatcher everything stays as it was.
@@ -274,7 +280,7 @@
  for(const k of ['A','B'])$('frame-'+k).onclick=()=>{framing=k;try{window.localStorage.setItem(FRAME,k)}catch(e){}frames();send()}
  frames()
  // ---- the landscape for trying out (testland.js)
- const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(shop)}})
+ const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(shop);focus($('factory'))}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
  // never the counts of a game that is not loaded yet
  function send(){if(loaded)$('world').contentWindow?.postMessage({...land.message(),efSpeed:m.speed(),efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!SHOP.includes(mode)},'*')}
  // ---- machines and research
@@ -309,7 +315,8 @@
  const later=x=>'ab '+fmt(x.count)+' Maschinen: '+x.de
  function explain(row){
   const id=HOUSE[row.id],n=s.machines[row.id].count,k=LOOK.stage(n),x=LOOK.next(id,n),now=LOOK.STAGES[id][k],goal=LOOK.MILESTONES[k+1]
-  dialog(m.names[row.i]+' · Ausbau\u00a0'+(k+1)+'\u00a0von\u00a05',['Jetzt: '+now.de+'\n'+now.what.de+'.',!x?'Dieses Gebäude ist vollständig ausgebaut.':(x.milestone?'Nächste Stufe ':'Als Nächstes neu ')+later(x)+'.'+(x.milestone?'':goal?'\nNächste Stufe '+later({count:goal,de:LOOK.STAGES[id][k+1].de})+'.':''),
+  const since=LOOK.active(id,n).filter(p=>p.from>LOOK.MILESTONES[k]).map(p=>p.de).join(', ')       // the small steps since the stage was reached: a message may have shortened them
+  dialog(m.names[row.i]+' · Ausbau\u00a0'+(k+1)+'\u00a0von\u00a05',['Jetzt: '+now.de+'\n'+now.what.de+'.'+(since?'\nSeitdem dazu: '+since+'.':''),!x?'Dieses Gebäude ist vollständig ausgebaut.':(x.milestone?'Nächste Stufe ':'Als Nächstes neu ')+later(x)+'.'+(x.milestone?'':goal?'\nNächste Stufe '+later({count:goal,de:LOOK.STAGES[id][k+1].de})+'.':''),
    'Der Ausbau kommt von selbst mit der Zahl der Maschinen. Am Einkommen ändert er nichts.'].join('\n\n'),{yes:['Weiter']})
  }
  // written only when the count has changed: the cards are refreshed four times a second
@@ -423,7 +430,7 @@
   const d=e.data;if(e.source!==$('world').contentWindow||!d)return
   if(d.efEscape)return escape()
   if(!d.efReady)return
-  if(!ready)setTimeout(()=>{$('loading').hidden=true},180)       // the first picture seen already has the right light
+  if(!ready)setTimeout(()=>{if(!land.busy())$('loading').hidden=true},180)       // the first picture seen already has the right light
   if(!ready)try{$('world').contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}catch(e){}       // the picture reports the key itself
   ready=true;land.answer(d.efLand)
   if(d.efDay>.55&&dusk||d.efDay<.45&&!dusk){dusk=!dusk;paint()}

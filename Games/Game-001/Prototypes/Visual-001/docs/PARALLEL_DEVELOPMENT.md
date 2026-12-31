@@ -7,16 +7,8 @@ tags: [endless-factory, workflow, parallel]
 
 Two or more independent Claude sessions may work on one version at the same time. This note says who owns what, how the parts fit together and who puts them together. It extends [[DEVELOPMENT_WORKFLOW]]; where both speak about branches during a parallel version, this note applies. Related: [[CURRENT_TASK]] · [[OBJECT_REGISTRY]] · [[DESIGN_DECISIONS]]
 
-## Current parallel version: ALPHA 08
-| | ALPHA 08A | ALPHA 08B |
-|---|---|---|
-| Session | CLAUDE 1, primary developer and integration owner | CLAUDE 2 |
-| Content | Building progression, production animation, playable Alpha 08 | Procedural landscape generation, an external module |
-| Branch | `feature/alpha08a-building-progression` | `feature/alpha08b-world-generation` |
-| Owns | everything of the prototype except the folder on the right; shared documents and object registry | `tools/handover/world/procgen/` with its own local documentation and tests |
-| Common baseline | `bf369167a22432a84f653b635ca097a8a4a67123` (Alpha 07, accepted as development baseline) | the same |
-
-All paths are below `Games/Game-001/Prototypes/Visual-001/`.
+## Current parallel version
+None. ALPHA 08 has been put together by CLAUDE 1 on `feature/alpha08c-integration` (see [[CURRENT_TASK]]); `main` waits for the owner's decision. All paths are below `Games/Game-001/Prototypes/Visual-001/`.
 
 ## 1. Common baseline
 - Every parallel task names one exact commit. Every session starts from exactly that commit, not from "the newest main".
@@ -69,4 +61,13 @@ All paths are below `Games/Game-001/Prototypes/Visual-001/`.
 - No version starts its successor before the integration of the current one is decided.
 
 ## Earlier parallel versions
-None. Alpha 08 is the first one.
+### ALPHA 08
+| | ALPHA 08A | ALPHA 08B.1 | ALPHA 08D.1 | ALPHA 08C |
+|---|---|---|---|---|
+| Session | CLAUDE 1, integration owner | CLAUDE 2 | CLAUDE 2 | CLAUDE 1 |
+| Content | building progression, production animation, playable page | procedural countries | regional art for these countries | integration of all three and playable review build |
+| Branch | `feature/alpha08a-building-progression` | `feature/alpha08b-world-generation` | `feature/alpha08d-regional-environment`, contains 08B.1 | `feature/alpha08c-integration` |
+| Owned | everything except the folders on the right | `tools/handover/world/procgen/` | `tools/handover/world/regionalart/` | everything |
+| Commit | `641bcc3cbc8c900c174a157f84555718fb6e68df` | `55e7ae04eb8008f113d84edc8cbe15d661cc2883` | `ab665bc9fdec4b1f0cd344ff86c82303da6afb0f` | merge `722242e`, final commit in [[CURRENT_TASK]] |
+
+Common baseline: `bf369167a22432a84f653b635ca097a8a4a67123` (Alpha 07). What helped: folders without overlap (the merge had no conflict), hooks written down by the author of the module, plain data between generator and drawing, a safe entry that never throws. What the integration had to add outside the modules: giving back kept pictures when a country is left (the modules only ever knew one country per page).

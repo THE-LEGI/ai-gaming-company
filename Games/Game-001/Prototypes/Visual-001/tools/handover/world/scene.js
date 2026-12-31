@@ -270,10 +270,11 @@
     K.lampPools = []; K.order = []; const note = name => { K.order.push(name); };       // K.order: the groups of the last frame in painting order (read by the audit checks)
     // ALPHA 07: a picture without the works in it
     function outside(LV) { DR.bind(K.S, K.sc); K.solidPen(); if (K.S.truck.state !== 'away' && !LV.handedOver()) BAY.carrier(K.S, DR.WA.truckRear); LV.carriers(BAY); LV.paintLive(g, false); if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } LV.paintLive(g, true); LV.lights(); K.flushGlows(); precipitation(); fogAndGrade(); }
-    function draw(dtReal) {
+    function draw(dtReal) { try { picture(dtReal); } finally { K.work.end(); } }
+    function picture(dtReal) {
       const t0 = performance.now(), S = K.S, D = K.D; K.light(); K.setShake(env.hazard.shake.map(v => v * 60 * K.sc * 8)); K.ensureGround(!K.ground);
-      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); const M3 = mine3(), LV = K.land; K.water(dtReal); if (LV) LV.lakeLive(g); K.surface();
-      if (LV && !LV.worksVisible() && !ui.groundOnly) { if (!BAY) BAY = root.EFBay.create(K, { spawn }); outside(LV); stats.drawMs.push(performance.now() - t0); if (stats.drawMs.length > 600) stats.drawMs.shift(); return; }       // ALPHA 07: the works are out of sight, nothing of them is drawn
+      g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; K.blit(g, 'ground'); const M3 = mine3(), LV = K.land; K.water(dtReal); if (LV) LV.lakeLive(g); K.surface(); if (LV && LV.paintRear && !ui.groundOnly) LV.paintRear(g);
+      if (LV && !LV.worksVisible() && !ui.groundOnly) { if (!BAY) BAY = root.EFBay.create(K, { spawn }); outside(LV); if (MINE) MINE.rest(); stats.drawMs.push(performance.now() - t0); if (stats.drawMs.length > 600) stats.drawMs.shift(); return; }       // ALPHA 07: the works are out of sight, nothing of them is drawn
       if (M3) M3.ground(); lampPools(); K.lampPools.length = 0; if (ui.groundOnly) { if (K.front) { K.blit(g, 'front'); if (env.snowCover > 0.01 && K.frontSnow) { g.globalAlpha = clamp(env.snowCover * 1.15, 0, 1); K.blit(g, 'frontSnow'); g.globalAlpha = 1; } } precipitation(); fogAndGrade(); return; }
       DR.bind(S, K.sc); K.solidPen();
       if (!BAY) BAY = root.EFBay.create(K, { spawn }); K.bay = BAY; BAY.stats.drawn = {}; BAY.stats.ms = 0; { const old = DR.pen.ingot; DR.pen.ingot = it => { if (!BAY.restIngot(it)) { BAY.stats.drawn[it.id] = (BAY.stats.drawn[it.id] || 0) + 1; old(it); } }; }
@@ -325,7 +326,7 @@
       if (ui.diag) { K.DR.pen.L = K.wire.L; }       // (diagnostic overlays of the blueprint stay in test mode)
       stats.drawMs.push(performance.now() - t0); if (stats.drawMs.length > 600) stats.drawMs.shift();
     }
-    function frame(dtReal) { K.tNow += ui.calm ? 0 : dtReal; if (looks()) { SH.step(dtReal); SH.dust(dtReal, spawn); } if (K.land) K.land.step(dtReal); effects(dtReal); draw(dtReal); }
+    function frame(dtReal) { K.work.flow = true; K.tNow += ui.calm ? 0 : dtReal; if (looks()) { SH.step(dtReal); SH.dust(dtReal, spawn); } if (K.land) K.land.step(dtReal); effects(dtReal); draw(dtReal); }
     return Object.assign(K, { draw, frame, effects, parts, theme });
   }
   const api = { create };

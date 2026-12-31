@@ -6,6 +6,20 @@ tags: [endless-factory, decisions]
 
 Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.md` and `../handover/ARCHITECTURE.md`.
 
+## ALPHA 08C Integration (2026-12-31)
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-062 | The country is exchanged inside the running picture (`render.js` `setSite()`): simulation, looks, people, camera, date, hour, weather and the lorries on the main road go on; only what was made for the old country is thrown away. | "Preserve the current visual simulation state wherever technically practical"; nothing of production starts again. | The switch takes as long as the country needs to be built; a short text covers the picture meanwhile. |
+| D-063 | The new view is built completely before the old one is given up. If that fails, nothing has changed. | A failure must never leave an empty or half exchanged picture. | For a moment both views exist; the old one has only its kept tiles, the new one its first small copy. |
+| D-064 | `world/landscape.js` alone decides what is shown. Order of retreat: country with regional art, the same country without it, the hand-made country of Alpha 07. The request is never changed; a log of 20 entries keeps reason, problems and diagnostics. | Section 6 of the assignment in one place that is testable without a browser. | A failure while the original country itself is painted is not caught (as before). |
+| D-065 | The record is the one of `procgen/SAVE_FORMAT.md` (`schema, generator, layout, biome, seed`), kept in the browser under `ef-alpha-landscape` with regional art and quality, never in the save. No record means the hand-made country. | A test facility must not enter the save; a later move into the save needs no other format. | Deleting the browser data deletes the choice. |
+| D-066 | The page hands the stored landscape to the picture before its first script runs, so the right country is built at once and only once. | Otherwise every start would build two countries. | — |
+| D-067 | The weather keeps its state when the country is changed; only what the new climate does not have ends at once (no rain left over a desert). | No jump of light or sky. | Weather typical of the new region arrives with time. |
+| D-068 | Example numbers: alpine 6, lowland 2, arid 5. "Another number" draws 1 to 99,999; every whole number from 0 to 4,294,967,295 can be typed. | Short numbers can be told to somebody; the examples show water, settlement, finds and open ground near the works. | — |
+| D-069 | Quality is offered as LOW, STANDARD, HIGH with STANDARD as before; the choice is kept with the landscape. | The profiles existed without a switch in the game page. | — |
+| D-070 | ALPHA 08C continues in the folder `alpha08/`; evidence of the integration is in `alpha08/evidence08c/`. The delivered page of 08A stays available in commit `641bcc3`, Alpha 07 in `alpha07/`. | One playable Alpha 08, no second copy of all sources and tests. | — |
+| D-071 | No shared level-of-detail engine yet; its design is in [[LOD_ARCHITECTURE]]. | Assignment, section 10. | — |
+
 ## ALPHA 08A Building progression (2026-12-30)
 | ID | Decision | Reason | Limit |
 |---|---|---|---|

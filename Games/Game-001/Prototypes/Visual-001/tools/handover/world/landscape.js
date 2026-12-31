@@ -15,14 +15,14 @@
     const note = s => { log.push({ reason: s.reason, problems: s.problems, diagnostics: s.diagnostics, record: s.record }); if (log.length > LOG) log.shift(); };
     const original = (record, art, reason, problems, diagnostics) => { const s = { record: copy(record), wantsArt: !!art, shown: 'original', seed: null, ok: !reason, art: false, reason: reason || null, problems: (problems || []).map(String), diagnostics: copy(diagnostics) }; if (reason) note(s); now = null; return { site: base, state: s }; };
     // the result of the safe entry of the generator; anything else that comes back counts as an error
-    function world(record) { const fields = {}; for (const k of FIELDS) if (Object.prototype.hasOwnProperty.call(record, k)) fields[k] = record[k]; const key = JSON.stringify(fields); if (kept && kept.key === key) return kept.result; let r; try { r = gen.tryGenerate(gen.config(fields)); } catch (e) { r = { ok: false, reason: 'error', problems: [e.message] }; } if (!r || r.ok !== true && !r.reason) r = { ok: false, reason: 'error', problems: ['no answer of the generator'] }; kept = { key, result: r }; return r; }
+    function world(record) { const fields = {}; for (const k of FIELDS) if (Object.prototype.hasOwnProperty.call(record, k)) fields[k] = record[k]; const key = JSON.stringify(fields); if (kept && kept.key === key) return kept.result; let r; try { r = gen.tryGenerate(gen.config(fields)); } catch (e) { r = { ok: false, reason: 'error', problems: [e.message] }; } if (!r || r.ok !== true && !r.reason) r = { ok: false, reason: 'error', problems: ['no answer of the generator'] }; kept = r.reason === 'error' ? null : { key, result: r }; return r; }       // an error can pass (too little memory): the next request tries again
     // A new site for every use: the view of a generated country takes the paths out of the site it gets.
     function site(result, art, error) { const c = adapter.choose(result, base); if (!c || !c.generated) throw new Error(c && c.reason || 'no site'); if (!art) return { site: c.site, art: false }; try { const s = regional.site(c.site); return { site: s, art: s !== c.site }; } catch (e) { return { site: adapter.choose(result, base).site, art: false, error: e }; } }
     function choose(record, art) {
       if (record === null || record === undefined) return original(null, art);
       if (!plain(record)) return original(record, art, 'record', ['the request is not a landscape']);
       if (!gen || !adapter) return original(record, art, 'missing', ['generator or adapter is not part of this page']);
-      const layout = gen.config({}).factory.id; if (record.layout !== layout) return original(record, art, 'layout', ['layout "' + record.layout + '" is not the works of this program (' + layout + ')']);
+      const layout = gen.config({}).factory.id; if (record.layout !== layout) return original(record, art, 'layout', ['layout ' + JSON.stringify(record.layout) + ' is not the works of this program (' + layout + ')']);
       const r = world(record); if (r.ok !== true) return original(record, art, r.reason, r.problems, r.diagnostics);
       let s; try { s = site(r, !!art && !!regional); } catch (e) { return original(record, art, 'adapter', [e.message]); }
       return generated(record, art, r, s); }
