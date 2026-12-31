@@ -3,8 +3,8 @@
 Android idle game about a factory. This repository is **public**. The published game is in `Games/Game-001/Development`; new work happens in the prototype `Games/Game-001/Prototypes/Visual-001/` (called `V/` below).
 
 ## Start of a session
-1. `git fetch origin '+refs/heads/feature/*:refs/remotes/origin/feature/*'` (a plain fetch may bring only `main`) and check the branch and working tree you are on.
-2. `node dev/tasks.mjs` shows the tasks, what is ready and what is blocked. Verified commits and ownership: `dev/PROJECT_STATE.json`.
+1. Read your recovery summary `dev/checkpoints/<owner>.md`, if it exists, and check branch and working tree.
+2. `node dev/tasks.mjs` fetches the branches and shows tasks, sources and blockers. Branch heads and ownership: `dev/PROJECT_STATE.json`.
 3. Read only what your task needs. The files named below are **not** loaded automatically.
 
 ## Boundaries (permanent)
@@ -22,9 +22,10 @@ Android idle game about a factory. This repository is **public**. The published 
 - About 80 % of the playable experience before polishing. Nothing broken to get there.
 - Use existing code and documents; do not repeat an investigation that is already written down.
 - Search first, read line ranges, use `git diff`. Keep long logs in files and read the summary.
-- Focused tests while developing (`node dev/select-tests.mjs`), the full regression once the work is stable.
-- No subagents or repeated polling without a clear need.
-- Before stopping or when the context gets long, write a checkpoint (`dev/CHECKPOINT.md`).
+- Focused tests while developing (`node dev/select-tests.mjs --base <commit> --run`), the full regression once the work is stable. `RESULT: INCOMPLETE` is not a pass: report what stays unverified.
+- Do not spawn subagents automatically, only for a clear need; no repeated polling.
+- Claim no saving in usage or tokens that was not measured.
+- Before stopping or when the context gets long, update your recovery summary (format: `dev/CHECKPOINT.md`).
 - Messages to the owner: short plain German, ending with their next step. Reports for review: one complete English text block.
 
 ## Project map (`V/`)
@@ -48,6 +49,7 @@ Read the file of the area before you edit there.
 | Testing | `.claude/rules/testing.md` |
 
 ## More documents (open when needed)
+- `dev/DECISIONS.md`: confirmed game design decisions and open proposals.
 - `V/docs/GAME_VISION.md`: approved design direction, not a list of features.
 - `V/docs/DEVELOPMENT_WORKFLOW.md`, `V/docs/PARALLEL_DEVELOPMENT.md`: workflow and ownership.
 - `V/docs/CURRENT_TASK.md`, `V/docs/KNOWN_ISSUES.md`, `V/docs/DESIGN_DECISIONS.md`.

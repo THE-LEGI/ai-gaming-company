@@ -72,13 +72,13 @@
       },
       {
         "branch": "feature/alpha10e-expandable-world",
-        "head": "11ee466",
+        "head": "52fba26",
         "owner": "claude2",
         "state": "not integrated"
       },
       {
         "branch": "feature/alpha10f-visual-study",
-        "head": "3ab02df",
+        "head": "ab547ab",
         "owner": "claude3",
         "state": "not integrated"
       }

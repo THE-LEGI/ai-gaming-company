@@ -1,13 +1,15 @@
-# Checkpoint format
+# Recovery summary
 
-Keep it in your own working directory or scratch space; commit it only if the next session cannot continue without it (`dev/checkpoints/<owner>.md`). At most one screen.
+Each developer keeps one file, `dev/checkpoints/<owner>.md`, and writes only that one. At most one screen. It is read first after a restart or a context compaction, instead of the project history.
 
     Date (UTC):
-    Objective:            assignment id and one sentence
-    Baseline:             commit
-    Last verified commit: commit that was built and tested (pushed: yes/no)
-    Done:
-    Remaining:
+    Task:              id and one sentence
+    Branch, baseline:  exact names and commit
+    Last step done:    (commit, pushed yes/no)
+    Remaining steps:
     Relevant files:
-    Known failures:       test, cause if known
-    Next action:          one concrete command or edit
+    Open decisions:    who decides what
+    Tests completed:   suites, commit, result (dev/logs/last-run.txt has the last run)
+    Next action:       one concrete command or edit
+
+Do not reread full histories, large generated HTML files, complete logs or unrelated documents; open the named files at the named lines.
