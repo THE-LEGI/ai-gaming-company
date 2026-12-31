@@ -10,12 +10,14 @@
   const ui = { b: hash.b || (narrow() ? 'forestry' : 'all'), s: +(hash.s || 1), m: hash.m || 'running', t: hash.t || 'tag', w: hash.w || 'klar', r: hash.r || 'alpine', roof: hash.roof || 'auto', rm: hash.rm === '1' || (hash.rm !== '0' && matchMedia('(prefers-reduced-motion: reduce)').matches), speed: +(hash.speed || 1), diag: hash.diag === '1' };
   const manual = hash.manual === '1'; if (hash.ui === '0') document.body.classList.add('shot');
   const cv = $('cv'); let S, site, env, people, R, cam, acc = 0, last = 0, keys = '';
-  const objs = SPEC.IDS.map(type => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.preview', stage: ui.s, region: ui.r }, PLOTS[type])));
+  // b=scale: the size reference plot with the door demonstration instead of the three buildings
+  const SCALE = hash.b === 'scale' && window.EFEIScaleScene, specOf = o => SPEC.BUILDINGS[o.ei.type] || EFEIScaleScene.spec;
+  const objs = SCALE ? [EFEIScaleScene.object({ x: 10.5, y: 13.6, region: ui.r })] : SPEC.IDS.map(type => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.preview', stage: ui.s, region: ui.r }, PLOTS[type])));
   if (hash.work !== undefined) for (const o of objs) o.ei.work = +hash.work;
-  EFEI.register();
+  EFEI.register(); if (SCALE) { EFEIScaleScene.register(); ui.b = 'all'; objs[0].ei.diag = ui.diag; }
   // keep the three plots and their access strips free of the shared trees and decorations: only in this picture, nothing shared is changed
   // trees reach a few tiles up the screen, so the ground in front of the plots (towards +x/+y) is cleared further than behind them
-  const taken = (x, y, m, n) => objs.some(o => { const f = SPEC.BUILDINGS[o.ei.type].footprint; return x > o.x - 0.9 && x < o.x + f.w + m && y > 12.7 && y < o.y + f.d + n; });
+  const taken = (x, y, m, n) => objs.some(o => { const f = specOf(o).footprint; return x > o.x - 0.9 && x < o.x + f.w + m && y > 12.7 && y < o.y + f.d + n; });
 
   function setup() {
     if (R && R.land) R.land.dispose(); EFEI.dispose();
@@ -34,7 +36,7 @@
   function viewOf() {
     const rect = cv.getBoundingClientRect(), aspect = (rect.width || 1) / (rect.height || 1), list = ui.b === 'all' ? objs : objs.filter(o => o.ei.type === ui.b);
     const xs = [], ys = [];
-    for (const o of list) { const sp = SPEC.BUILDINGS[o.ei.type], f = sp.footprint; for (const a of [0, f.w]) for (const b of [0, f.d]) for (const z of [0, sp.height * 0.85]) { xs.push(o.x + a - o.y - b); ys.push((o.x + a + o.y + b) / 2 - z * 73.485 / 60); } }
+    for (const o of list) { const sp = specOf(o), f = sp.footprint; for (const a of [0, f.w]) for (const b of [0, f.d]) for (const z of [0, sp.height * 0.85]) { xs.push(o.x + a - o.y - b); ys.push((o.x + a + o.y + b) / 2 - z * 73.485 / 60); } }
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     const tight = aspect < 0.8 ? 0.96 : 1.08, width = Math.max((x1 - x0) * tight, (y1 - y0 + 0.6) * aspect);
     return [my + mx / 2, my - mx / 2, 0, width];
@@ -42,20 +44,20 @@
   function frameView() { R.ui.view = viewOf(); R.fit(); cam.resize(cv.width, cv.height, cv.width / (cv.getBoundingClientRect().width || 1)); cam.reset(); cam.anim = null; cam.place([cv.width / 2, cv.height / 2], 1); R.setCam(cam.get(), null); }
 
   function supply(dt) {
-    for (const o of objs) { const e = o.ei;
+    for (const o of objs) { const e = o.ei; if (SCALE) { e.work += dt; continue; }
       e.mode = ui.m; e.reducedMotion = ui.rm; e.stock = ui.m === 'blocked' ? { input: 0.6, output: 1 } : ui.m === 'shortage' ? { input: 0, output: 0.3 } : { input: 0.6, output: 0.4 }; if (hash.in !== undefined) e.stock.input = +hash.in; if (hash.out !== undefined) e.stock.output = +hash.out; e.stand = ui.m === 'shortage' && e.type === 'forestry' ? 0.45 : 1;
       e.inspect = ui.roof === 'auf' ? 1 : ui.roof === 'zu' ? 0 : EFEIProcess.sm((cam.z - 1.48) / 0.25);
       EFEI.step(o, dt * ui.speed); }
-    const k = objs.map(EFEI.staticKey).join() + '|' + Math.round((env.snowCover || 0) * 4); if (k !== keys) { if (keys) R.land.invalidate(); keys = k; }
+    const k = (SCALE ? "scale" : objs.map(EFEI.staticKey).join()) + '|' + Math.round((env.snowCover || 0) * 4); if (k !== keys) { if (keys) R.land.invalidate(); keys = k; }
   }
   function advance(dt) {
     S.opt.stop = !!env.hazard.hold; acc += dt; let k = 0; const evs = []; while (acc >= S.DT && k < 40) { S.step(); for (const e of S.ev) if (evs.length < 60) evs.push(e); acc -= S.DT; k++; } if (k === 40) acc = 0; S.frameEv = evs;
     people.step(dt, env); env.step(dt, S.t); Object.assign(S.env, { simSeconds: S.t, wind: env.wind.vec, ambient: env.temperature, rain: env.precip.type === 'rain' ? env.precip.rate : 0, snow: env.snowCover, wetness: env.wetness, cloud: env.cloud, dark: env.dark });
     supply(dt); cam.step(dt); R.setCam(cam.get(), cam.target()); picture(dt);
   }
-  function picture(dt) { R.frame(dt); if (ui.diag) diagnostics(); hud(); }
+  function picture(dt) { R.frame(dt); if (ui.diag && !SCALE) diagnostics(); hud(); }
   let hudN = 0;
-  function hud() { if (!manual && hudN++ % 12) return; const list = ui.b === 'all' ? objs : objs.filter(o => o.ei.type === ui.b);
+  function hud() { if (SCALE) { $('status').textContent = 'Maßstabs-Referenz'; return; } if (!manual && hudN++ % 12) return; const list = ui.b === 'all' ? objs : objs.filter(o => o.ei.type === ui.b);
     $('status').textContent = list.map(o => { const s = EFEI.state(o, null), q = EFEI.status(o); const WAIT = { paused: 'Pause (steht)', finishing: MODES[ui.m] + ' – Arbeitsgang läuft zu Ende', idle: 'Leerlauf (steht)', waiting_input: 'Wartet auf Material', waiting_output: 'Lager voll – wartet', waiting_supported: 'Lager voll – Material liegt sicher, wartet' }; return NAMES[o.ei.type] + ': ' + (q === 'running' ? s.phase : WAIT[q]); }).join('  ·  ') + '  ·  Zoom ' + Math.round(cam.z * 100) + ' %';
     if (ui.diag) { const st = EFEI.stats(); $('numbers').textContent = 'Zeichnen Median ' + pct(R.stats.drawMs, 0.5).toFixed(1) + ' ms, p95 ' + pct(R.stats.drawMs, 0.95).toFixed(1) + ' ms · ' + cv.width + '×' + cv.height + ' px · gehaltene Bildteile ' + st.keptPictures + ' (' + (st.keptBytes / 1048576).toFixed(1) + ' MB)'; } else $('numbers').textContent = ''; }
   const pct = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };

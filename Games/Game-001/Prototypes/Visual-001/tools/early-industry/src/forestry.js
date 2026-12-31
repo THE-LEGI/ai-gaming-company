@@ -44,7 +44,7 @@
   function house(G, D) {
     const pal = D.pal, st = D.stage;
     // cabin (stage 1), workshop with lean-to (2), depot building with metal roof (3): always the same plot and door
-    const cab = { a0: 3.95, b0: 0.15, a1: 5.75, b1: 1.35, ze: st === 1 ? 0.92 : 1.08, zr: st === 1 ? 1.52 : 1.68, door: -0.3, winB: [0.42], winA: [0], chimney: 0.45, flowers: st === 1 ? [202, 80, 70] : null, shutter: st === 1 ? [88, 110, 80] : null };
+    const cab = { ...root.EFEIScale.HOUSES.cabin(st), winB: [0.42], winA: [0], chimney: 0.45, flowers: st === 1 ? [202, 80, 70] : null, shutter: st === 1 ? [88, 110, 80] : null };
     if (st === 2) Object.assign(cab, { wall: pal.plank, kind: 'plank', gableKind: 'plank' });
     if (st === 3) Object.assign(cab, { wall: [196, 190, 172], kind: 'plaster', gableKind: 'plank', roof: [74, 92, 112], roofKind: 'pantile', chimney: null, winB: [0.18, 0.55] });
     Common.house(G, D, cab, pal);
@@ -52,8 +52,9 @@
     // tools on the front wall: two-man saw, axes, peavey
     G.soft(0.3, () => { const b = cab.b1 + 0.02; G.line([[5.1, b, 0.78], [5.66, b, 0.7]], G.col([176, 184, 190], NB), 2.6); G.line([[5.1, b, 0.84], [5.1, b, 0.72]], G.col(pal.timber, NB), 3); G.line([[5.66, b, 0.76], [5.66, b, 0.64]], G.col(pal.timber, NB), 3); for (const a of [5.56, 5.68]) { G.line([[a, b + 0.04, 0.02], [a - 0.05, b, 0.46]], G.col([150, 112, 72], NB), 2.2); G.line([[a - 0.09, b, 0.45], [a - 0.01, b, 0.48]], G.col([110, 116, 124], NB), 4); } });
     if (st >= 2) { // open workshop lean-to beside the door with a sawhorse bench
-      for (const a of [3.98, 4.5]) G.beam([a, 1.95, 0], [a, 1.95, 0.8], pal.timber, 4);
-      G.face([[3.9, 1.33, 1.02], [4.62, 1.33, 1.02], [4.62, 2.05, 0.8], [3.9, 2.05, 0.8]], st === 3 ? [104, 122, 138] : pal.roof, [0, 0.29, 0.96]); for (let a = 4.02; a < 4.6; a += 0.12) G.line([[a, 1.33, 1.02], [a, 2.05, 0.8]], 'rgba(30,20,14,.25)', 1.2);
+      const [hi, lo] = root.EFEIScale.LEANTO.cabin;
+      for (const a of [3.98, 4.5]) G.beam([a, 1.95, 0], [a, 1.95, lo], pal.timber, 4);
+      G.face([[3.9, 1.33, hi], [4.62, 1.33, hi], [4.62, 2.05, lo], [3.9, 2.05, lo]], st === 3 ? [104, 122, 138] : pal.roof, [0, 0.29, 0.96]); for (let a = 4.02; a < 4.6; a += 0.12) G.line([[a, 1.33, hi], [a, 2.05, lo]], 'rgba(30,20,14,.25)', 1.2);
       Common.snow(G, [[3.9, 1.33, 1.04], [4.62, 1.33, 1.04], [4.62, 2.05, 0.82], [3.9, 2.05, 0.82]]); }
     // chopping block and split firewood
     G.log([4.75, 2.0, 0.1], 0.001, 0.14, 'a', 0); for (let i = 0; i < 7; i++) G.log([5.05 + (i % 4) * 0.02, 1.62 + (i % 4) * 0.14 + (i > 3 ? 0.07 : 0), 0.07 + (i > 3 ? 0.12 : 0)], 0.42, 0.065, 'a', i);
@@ -92,11 +93,11 @@
     G.box(br - 0.09, hk[1] - 0.11, GZ + 0.02, br + 0.09, hk[1] + 0.11, GZ + 0.2, [72, 76, 82]); G.line(G.ring([br, hk[1] + 0.12, GZ + 0.11], 0.06, 'b', 8), G.col([168, 172, 178], NB), 1.6, true);
     D.keep('gantry.front', [0.7, 4.65, 0, 3.9, 5.0, GZ + 0.2], '', G => { for (const a of POSTS) post(G, a, RAIL[1]); G.beam([POSTS[0] - 0.12, RAIL[1], GZ], [POSTS[1] + 0.12, RAIL[1], GZ], timber, 6);
       Common.snow(G, [[POSTS[0] - 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] - 0.05, GZ + 0.07], [POSTS[1] + 0.12, RAIL[1] + 0.05, GZ + 0.07], [POSTS[0] - 0.12, RAIL[1] + 0.05, GZ + 0.07]]); });
-    Common.lamp(G, D, [3.82, 1.95], st === 1 ? 0.95 : 1.25); Common.lamp(G, D, [0.6, 4.0], st === 1 ? 0.9 : 1.3);
-    if (st === 3) { for (let a = 4.15; a < 5.95; a += 0.45) { G.line([[a, 3.82, 0], [a, 3.82, 0.3]], G.col([226, 180, 56], NB), 2.6); G.line([[a, 3.82, 0.28], [Math.min(a + 0.45, 5.95), 3.82, 0.28]], G.col([226, 180, 56], NB), 2); } }
+    Common.lamp(G, D, [3.82, 1.95], st === 1 ? 1.2 : 1.3); Common.lamp(G, D, [0.6, 4.0], st === 1 ? 1.2 : 1.3);
+    if (st === 3) { for (let a = 4.15; a < 5.95; a += 0.45) { G.line([[a, 3.82, 0], [a, 3.82, 0.52]], G.col([226, 180, 56], NB), 2.6); G.line([[a, 3.82, 0.52], [Math.min(a + 0.45, 5.95), 3.82, 0.52]], G.col([226, 180, 56], NB), 2); } }
     if (s.chips && !D.still) Common.spray(G, s.chips, D.work, [226, 190, 134], 16, 0.34, 1);
     if (st === 3 && s.workers[0].pose === 'saw' && !D.still) { const h = s.chips; if (h) G.box(h[0] - 0.08, h[1] + 0.1, h[2] - 0.05, h[0] + 0.1, h[1] + 0.2, h[2] + 0.07, [214, 96, 40]); }
   }
-  const lights = D => [[[3.96, 1.95, D.stage === 1 ? 0.86 : 1.16], 2.1, '#ffc070', 0.72], [[0.74, 4.0, D.stage === 1 ? 0.8 : 1.2], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.7], [[5.6, 1.38, 0.5], 1.1, '#ffbc6a', 0.45]];
+  const lights = D => [[[3.96, 1.95, D.stage === 1 ? 1.11 : 1.21], 2.1, '#ffc070', 0.72], [[0.74, 4.0, D.stage === 1 ? 1.11 : 1.21], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.7], [[5.6, 1.38, 0.5], 1.1, '#ffbc6a', 0.45]];
   (root.EFEIBuildings = root.EFEIBuildings || {}).forestry = { back, house, live, lights };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

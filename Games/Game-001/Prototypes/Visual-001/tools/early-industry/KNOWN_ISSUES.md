@@ -1,11 +1,17 @@
 # Known issues and limits
 - UNVERIFIED: real phones. All measurements are headless desktop Chromium.
-- Cost (see evidence/checks.json): the three buildings add about 4-7 ms in their own drawing and roughly 7-11 ms per frame overall in the headless measurement. Too high to assume 60 fps on mid-range Android; next step would be caching more static parts.
-- SIMPLIFIED: depth order is by hand-set values inside a plot; a world person or vehicle walking through a plot would not be sorted into it.
-- SIMPLIFIED: vehicles only drive along +a and fade in/out at the plot edge; no turning onto the road, no route.
-- SIMPLIFIED: worker hands, tool contact and rope behaviour are approximations; no engineering-grade simulation.
+- Cost: `evidence/perf-10a1.json`. Still several ms per frame above the picture without the three buildings; 60 fps on mid-range Android stays doubtful. Part of the rest is the shared renderer repainting trees and objects in front of every moving area: for Claude 1.
+- Door demonstration (scale scene): the hand holds the handle only outside and only while in reach; the leaf closes and opens from inside without a visible hand.
+- People in the three buildings do not enter the houses; the door sequence exists only in the scale scene. Their walking has no knee or weight simulation.
+- Other modules still use 0.96–1.68 m doors and another worker figure: see WORLD_SCALE.md. Seen side by side the plots and the works differ.
+- Preview vehicles and logs not rescaled beyond cab, driver platform and traction-engine wheels; no driver is drawn in the lorry or the wagon.
+- SIMPLIFIED: depth order by hand-set values inside a plot; a world person walking through a plot is not sorted into it.
+- SIMPLIFIED: vehicles drive along +a and fade at the plot edge; no turning onto the road.
+- SIMPLIFIED: hands, tool contact and ropes are approximations.
+- The stage-3 guard rail stands partly before the saw drive. The connecting rod runs at b 3.93, outside the hall.
+- Firewood and slabs are decoration or waste, not stock.
 - SIMPLIFIED: quarry face depth in the preview wraps after five rows (use `extraction`).
-- Night: the plots are dark between lamps (shared light level); lamp glow is drawn over nearby surfaces.
-- EFLOD (09b) is not on this baseline: detail fades by picture scale with own smooth bands.
-- Stage 4/5: PLANNED. Forest consumption interface: marks and `stand` only.
-- Owner-made reference art could improve: rock face, people, horse.
+- Night: plots are dark between lamps.
+- `evidence/screens` and the cycle videos show ALPHA 10A (older people, doors and saw timing).
+- Needs own artwork: rock face, people (close views), horse.
+- Stage 4/5: PLANNED. EFLOD (09B.1) is not on this baseline.

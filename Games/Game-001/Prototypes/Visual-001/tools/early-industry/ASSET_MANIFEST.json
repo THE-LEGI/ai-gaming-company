@@ -1,4 +1,5 @@
-{ "assignment": "ALPHA 10A", "baseline": "ad2a4aa37a1927d02f3f897ddedc8103f8f6ed98", "origin": "original, drawn by code; no external or purchased assets; no new dependencies",
-  "sources": ["src/spec.js", "src/process.js", "src/kit.js", "src/common.js", "src/forestry.js", "src/sawmill.js", "src/quarry.js", "src/adapter.js", "src/registry.js"],
+{ "assignment": "ALPHA 10A.1", "baseline": "ad2a4aa37a1927d02f3f897ddedc8103f8f6ed98", "origin": "original, drawn by code; no external or purchased assets; no new dependencies",
+  "tests": ["tests/check.cjs", "tests/continuity.cjs", "tests/regress.cjs", "tests/scale.cjs", "tests/perf.cjs"],
+  "sources": ["src/scale-spec.js", "src/scale.js", "src/spec.js", "src/process.js", "src/kit.js", "src/common.js", "src/forestry.js", "src/sawmill.js", "src/quarry.js", "src/adapter.js", "src/registry.js"],
   "generated": ["preview/early-industry-preview.html", "footprints.json", "registry-proposal.json"],
   "reused": ["tools/handover world renderer, landscape, weather, camera (read only)", "regionalart/kit.js"] }

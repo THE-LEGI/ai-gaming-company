@@ -7,3 +7,8 @@
 - Stages reuse layout and interaction points; only materials, drive, transport and safety parts change. Stages 4 and 5 are PLANNED, not built.
 - Production is a pure function of supplied `work` seconds; no economy, no own clock.
 - Regions: alpine, lowland, arid palettes; snow cover and wind come from the shared weather.
+
+## ALPHA 10A.1
+- Owner chose character style B; proportions 5.75 heads; sizes in scale-spec.js, not in the drawing code of the houses.
+- Guard: houses grew upwards only, footprints unchanged.
+- Slider-crank on the outer shaft end so that it is not hidden by the pulley.

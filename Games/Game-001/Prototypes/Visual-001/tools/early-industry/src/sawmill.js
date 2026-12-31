@@ -41,7 +41,7 @@
       G.line([[SA + 0.2, 2.5, 0.12], [4.6, 2.3, 0.12], [4.9, 1.95, 0.9], [5.0, 1.85, 1.66]], G.col([120, 132, 142], NB), 6); }
     // power: portable engine (1), brick boiler house (2), electric motor under a small roof (3)
     if (st === 1) { G.cast(0.6, 3.55, 1.55, 4.0, 0.7, 0.6); for (const a of [0.7, 1.15]) G.box(a, 3.5, 0, a + 0.1, 3.72, 0.22, [62, 56, 52]); G.log([0.55, 3.55, 0.45], 0.95, 0.23, 'a', 0, [66, 70, 76], [96, 100, 108]); for (const a of [0.72, 1.02, 1.32]) G.line(G.ring([a, 3.55, 0.45], 0.235, 'a', 10).slice(0, 6), G.col([186, 148, 70], NB), 2); G.line([[0.72, 3.55, 0.62], [0.72, 3.55, 1.5]], G.col([48, 48, 52], NB), 7); G.line([[0.66, 3.55, 1.5], [0.78, 3.55, 1.5]], G.col([70, 70, 76], NB), 4); }
-    if (st === 2) { Common.house(G, D, { a0: 0.35, b0: 3.42, a1: 1.15, b1: 4.15, ze: 0.78, zr: 1.14, wall: pal.brick, kind: 'brick', door: -0.06, winA: [] }, pal); G.box(0.42, 3.5, 0, 0.66, 3.74, 2.2, pal.brick); G.box(0.39, 3.47, 2.16, 0.69, 3.77, 2.26, pal.stone); for (let z = 0.3; z < 2.1; z += 0.2) G.line([[0.42, 3.74, z], [0.66, 3.74, z], [0.66, 3.5, z]], G.hi(.2, '240,220,200'), 1);
+    if (st === 2) { Common.house(G, D, { ...root.EFEIScale.HOUSES.boiler(), wall: pal.brick, kind: 'brick', winA: [] }, pal); G.box(0.42, 3.5, 0, 0.66, 3.74, 2.2, pal.brick); G.box(0.39, 3.47, 2.16, 0.69, 3.77, 2.26, pal.stone); for (let z = 0.3; z < 2.1; z += 0.2) G.line([[0.42, 3.74, z], [0.66, 3.74, z], [0.66, 3.5, z]], G.hi(.2, '240,220,200'), 1);
       G.box(1.3, 3.46, 0, 1.6, 3.66, 0.46, pal.stone); G.box(1.36, 3.5, 0.46, 1.54, 3.64, 0.58, [66, 70, 76]); G.line([[1.0, 3.56, 0.72], [1.0, 3.56, 0.9], [1.45, 3.56, 0.9], [1.45, 3.56, 0.58]], G.col([96, 100, 108], NB), 3); }       // engine bed with the shaft bearing, steam pipe from the boiler
     if (st === 3) { G.box(0.62, 3.45, 0, 1.92, 4.12, 0.12, pal.stone); G.box(1.24, 3.5, 0.12, 1.84, 3.72, 0.6, [66, 106, 130]); for (let a = 1.32; a < 1.8; a += 0.09) G.line([[a, 3.721, 0.18], [a, 3.721, 0.54]], 'rgba(10,24,34,.45)', 1.6); G.box(1.28, 3.52, 0.6, 1.46, 3.68, 0.72, [70, 74, 80]); G.line([[0.75, 3.55, 0], [0.75, 3.55, 1.5], [1.3, 3.58, 0.72]], G.col([44, 44, 48], NB), 2.4); }
   }
@@ -111,7 +111,7 @@
     G.line([[SA, 3.34, m.wrist[1]], P3(m.wrist, ROD_B)], G.col([104, 110, 118], NB), 5); G.box(SA - 0.05, GUIDE_B - 0.01, m.wrist[1] - 0.07, SA + 0.05, ROD_B - 0.01, m.wrist[1] + 0.07, [72, 76, 84]);
     G.line([P3(m.pin, ROD_B), P3(m.wrist, ROD_B)], G.col([60, 64, 72], NB), 5.6); G.line([P3(m.pin, ROD_B), P3(m.wrist, ROD_B)], G.col([196, 202, 210], NB), 2.6);
     for (const q of [m.pin, m.wrist]) G.face(G.ring(P3(q, ROD_B), 0.035, 'b', 8), [214, 176, 80], NB);
-    if (st === 3) { G.line([[1.3, 4.06, 0.68], [2.85, 4.06, 0.5]], G.col([226, 180, 56], NB), 2.6); for (const [a, h] of [[1.3, 0.68], [2.1, 0.59], [2.85, 0.5]]) G.line([[a, 4.06, 0], [a, 4.06, h]], G.col([226, 180, 56], NB), 2.6); }
+    if (st === 3) { G.line([[1.3, 4.06, 0.52], [2.85, 4.06, 0.52]], G.col([226, 180, 56], NB), 2.6); for (const [a, h] of [[1.3, 0.52], [2.1, 0.52], [2.85, 0.52]]) G.line([[a, 4.06, 0], [a, 4.06, h]], G.col([226, 180, 56], NB), 2.6); }
     if (s.engine.power > 0.05 && st < 3 && !D.still) Common.smoke(G, st === 1 ? [0.72, 3.55, 1.55] : [0.54, 3.62, 2.3], s.engine.power, D.work, 9);
     else if (st < 3) Common.smoke(G, st === 1 ? [0.72, 3.55, 1.55] : [0.54, 3.62, 2.3], 0.22, D.still ? 0 : D.work, 9);
     s.workers.forEach((w, i) => { if (w.p[1] >= LB - 0.2) person(w, i); });
@@ -123,8 +123,8 @@
     // collection wagon on the front lane
     for (const l of s.loaded) if (l.place === 'carried') board(G, l.p, l.len, 0.15);
     if (s.wagon) Common.vehicle(G, D, [s.wagon.p[0] - 0.4, s.wagon.p[1]], s.wagon.dist, s.wagon.moving, s.wagon.fade, H => { for (const l of s.loaded) if (l.place === 'wagon') board(H, l.p, l.len, 0.15); });
-    Common.lamp(G, D, [0.2, 4.2], st === 1 ? 0.95 : 1.35);
-    if (st === 3) { for (let a = 2.25; a < 4.3; a += 0.5) { G.line([[a, 3.55, 0], [a, 3.55, 0.42]], G.col([226, 180, 56], NB), 2.2); } G.line([[2.25, 3.55, 0.42], [3.95, 3.55, 0.42]], G.col([226, 180, 56], NB), 2); }
+    Common.lamp(G, D, [0.2, 4.2], st === 1 ? 1.2 : 1.35);
+    if (st === 3) { for (let a = 2.25; a < 4.3; a += 0.5) { G.line([[a, 3.55, 0], [a, 3.55, 0.52]], G.col([226, 180, 56], NB), 2.2); } G.line([[2.25, 3.55, 0.52], [3.95, 3.55, 0.52]], G.col([226, 180, 56], NB), 2); }
   }
   // the wagon that brings logs passes behind the hall: painted before the walls
   function behind(G, D, s) { if (s.delivery) Common.vehicle(G, D, [s.delivery.p[0], s.delivery.p[1]], s.delivery.dist, s.delivery.moving, s.delivery.fade, H => { if (s.arriving && s.arriving.place === 'delivery') H.log([s.delivery.p[0] + 0.0, s.delivery.p[1], s.arriving.p[2]], PR.SLOG_L, PR.SLOG_R, 'a', 0); }); }
@@ -142,6 +142,6 @@
     if (st === 2) { G.box(2.7, bm - 0.14, ZR - 0.06, 3.7, bm + 0.14, ZR + 0.2, pal.timber); for (let a = 2.8; a < 3.65; a += 0.14) G.line([[a, bm + 0.141, ZR], [a, bm + 0.141, ZR + 0.15]], 'rgba(20,12,8,.5)', 2); G.face([[2.62, bm - 0.22, ZR + 0.2], [3.78, bm - 0.22, ZR + 0.2], [3.78, bm + 0.22, ZR + 0.2], [2.62, bm + 0.22, ZR + 0.2]], rgb, NZ); }
     Common.snow(G, [on(A0 - 0.12, -0.14), on(A1 + 0.12, -0.14), on(A1 + 0.12, 1), on(A0 - 0.12, 1)]);
   }
-  const lights = (D) => [[[2.62, B1, ZE - 0.22], 1.25, '#ffc070', 0.7], [[0.34, 4.2, D.stage === 1 ? 0.86 : 1.26], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.68]].concat(D.inspect > 0.6 ? [[[3.83, B0 + 0.05, 0.95], 1.1, '#ffbc6a', 0.42]] : []);       // the window in the back wall only shines into an opened hall
+  const lights = (D) => [[[2.62, B1, ZE - 0.22], 1.25, '#ffc070', 0.7], [[0.34, 4.2, D.stage === 1 ? 1.11 : 1.26], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.68]].concat(D.inspect > 0.6 ? [[[3.83, B0 + 0.05, 0.95], 1.1, '#ffbc6a', 0.42]] : []);       // the window in the back wall only shines into an opened hall
   (root.EFEIBuildings = root.EFEIBuildings || {}).sawmill = { back, behind, outside, walls, live, roof, lights };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

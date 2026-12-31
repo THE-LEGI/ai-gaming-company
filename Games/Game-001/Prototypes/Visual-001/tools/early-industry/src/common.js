@@ -30,10 +30,11 @@
     const gable = [SA.p(-dd, 0), SA.p(dd, 0), SA.p(dd, ze), SA.p(0, zr), SA.p(-dd, ze)];
     Q.surface(F, SA, gable, -dd, dd, 0, zr, h.gableKind || (kind === 'log' ? 'plank' : kind), wall);
     for (const [S, u0, u1] of [[SB, -l, l], [SA, -dd, dd]]) F.poly(S.rect(u0, u1, 0, 0.13, 0.006), S.col(pal.stone));
-    if (h.door != null) Q.door(F, SB, { u: h.door, z: 0.02, w: 0.36, h: 0.7, rgb: mul(pal.timber, 0.8), trim: mul(pal.timber, 1.15) });
-    if (h.door != null) F.dots([SB.p(h.door + 0.11, 0.36, 0.02).concat(0.018)], SB.col([226, 190, 92]));
-    for (const u of h.winB || []) Q.win(F, SB, { u, z: h.wz || 0.34, w: 0.28, h: 0.3, k: 0.92, sh: h.shutter || null, fl: h.flowers || null });
-    for (const u of h.winA || []) Q.win(F, SA, { u, z: h.wz || 0.34, w: 0.24, h: 0.28, k: 0.7 });
+    const DM = root.EFEIScale.DIMS;
+    if (h.door != null) Q.door(F, SB, { u: h.door, z: 0.02, w: DM.door.w, h: DM.door.h, rgb: mul(pal.timber, 0.8), trim: mul(pal.timber, 1.15) });
+    if (h.door != null) F.dots([SB.p(h.door + DM.door.w / 2 - 0.08, DM.door.handle, 0.02).concat(0.018)], SB.col([226, 190, 92]));
+    for (const u of h.winB || []) Q.win(F, SB, { u, z: h.wz || DM.window.sill, w: DM.window.w, h: DM.window.h, k: 0.92, sh: h.shutter || null, fl: h.flowers || null });
+    for (const u of h.winA || []) Q.win(F, SA, { u, z: h.wz || DM.window.sill, w: DM.window.w * 0.85, h: DM.window.h * 0.9, k: 0.7 });
     F.poly(SB.rect(-l, l, ze - 0.12, ze, 0.008), F.dark(0.24));
     if (!h.noRoof) Q.roof(F, { a0: -l, a1: l, hb: dd, ze, zr, ov: h.ov == null ? 0.14 : h.ov, oa: 0.1, rgb: h.roof || pal.roof, kind: h.roofKind || pal.roofKind, verge: mul(pal.timber, 1.2), moss: D.region === 'alpine' && D.stage === 1 });
     if (h.chimney != null && !h.noRoof) Q.chimney(F, h.chimney, -0.06, 0.09, zr - 0.2, zr + 0.3, pal.stone);
@@ -74,9 +75,9 @@
     if (stage === 1) { G.line([[x + 2.24, y - 0.16, 0.34], [x + 3.05, y - 0.16, 0.52]], G.col([110, 80, 54], NB), 2.4); G.horse([x + 2.85, y, 0], dist, moving); G.line([[x + 2.24, y + 0.17, 0.34], [x + 3.05, y + 0.17, 0.52]], G.col([138, 100, 66], NB), 2.8); }
     else {
       G.line([[x + 2.24, y, 0.3], [x + 2.42, y, 0.3]], G.col([60, 60, 64], NB), 4);
-      if (stage === 2) { G.wheel([x + 2.62, y - 0.24, 0.3], 0.3, phi * 0.64, [130, 60, 46]); G.box(x + 2.42, y - 0.19, 0.24, x + 3.35, y + 0.19, 0.5, [62, 96, 74]); G.box(x + 2.86, y - 0.13, 0.5, x + 3.36, y + 0.13, 0.72, [52, 80, 62]); G.line([[x + 3.2, y, 0.72], [x + 3.2, y, 1.05]], G.col([44, 44, 46], NB), 6); G.line(G.ring([x + 2.98, y + 0.15, 0.62], 0.01, 'b'), G.col([226, 190, 92], NB), 3);
-        G.wheel([x + 2.62, y + 0.26, 0.3], 0.3, phi * 0.64, [166, 76, 54]); G.wheel([x + 3.2, y + 0.22, 0.17], 0.17, phi * 1.1, [166, 76, 54]); G.person([x + 2.45, y + 0.02, 0.36], { pose: 'stand', dir: [1, 0] }, D.looks[1]); if (moving) smoke(G, [x + 3.2, y, 1.1], 0.8, dist * 1.4, 3); }
-      else { G.box(x + 2.38, y - 0.3, 0.26, x + 3.12, y + 0.3, 0.88, [196, 150, 62]); G.face([[x + 3.121, y - 0.24, 0.54], [x + 3.121, y + 0.24, 0.54], [x + 3.121, y + 0.24, 0.8], [x + 3.121, y - 0.24, 0.8]], [104, 140, 160], NA); G.face([[x + 2.5, y + 0.301, 0.54], [x + 3.02, y + 0.301, 0.54], [x + 3.02, y + 0.301, 0.8], [x + 2.5, y + 0.301, 0.8]], [96, 130, 150], NB); G.box(x + 3.12, y - 0.3, 0.2, x + 3.22, y + 0.3, 0.34, [66, 68, 74]); G.wheel([x + 2.76, y + 0.31, 0.19], 0.19, phi, [96, 100, 106], [28, 28, 30], 8);
+      if (stage === 2) { G.wheel([x + 2.62, y - 0.24, 0.42], 0.42, phi * 0.46, [130, 60, 46]); G.box(x + 2.42, y - 0.19, 0.24, x + 3.35, y + 0.19, 0.5, [62, 96, 74]); G.box(x + 2.86, y - 0.13, 0.5, x + 3.36, y + 0.13, 0.72, [52, 80, 62]); G.line([[x + 3.2, y, 0.72], [x + 3.2, y, 1.05]], G.col([44, 44, 46], NB), 6); G.line(G.ring([x + 2.98, y + 0.15, 0.62], 0.01, 'b'), G.col([226, 190, 92], NB), 3);
+        G.box(x + 2.3, y - 0.17, 0.16, x + 2.52, y + 0.17, 0.2, [60, 60, 64]); G.person([x + 2.4, y + 0.02, 0.2], { pose: 'stand', dir: [1, 0] }, D.looks[1]); G.wheel([x + 2.62, y + 0.26, 0.42], 0.42, phi * 0.46, [166, 76, 54]); G.wheel([x + 3.2, y + 0.22, 0.2], 0.2, phi * 0.95, [166, 76, 54]); if (moving) smoke(G, [x + 3.2, y, 1.1], 0.8, dist * 1.4, 3); }
+      else { G.box(x + 2.38, y - 0.3, 0.26, x + 3.12, y + 0.3, 1.2, [196, 150, 62]); G.face([[x + 3.121, y - 0.24, 0.76], [x + 3.121, y + 0.24, 0.76], [x + 3.121, y + 0.24, 1.08], [x + 3.121, y - 0.24, 1.08]], [104, 140, 160], NA); G.face([[x + 2.5, y + 0.301, 0.76], [x + 3.02, y + 0.301, 0.76], [x + 3.02, y + 0.301, 1.08], [x + 2.5, y + 0.301, 1.08]], [96, 130, 150], NB); G.box(x + 3.12, y - 0.3, 0.2, x + 3.22, y + 0.3, 0.34, [66, 68, 74]); G.wheel([x + 2.76, y + 0.31, 0.19], 0.19, phi, [96, 100, 106], [28, 28, 30], 8);
         if (D.lampK > 0.05) { const q = G.px([x + 3.23, y + 0.18, 0.34]); c.fillStyle = G.hi(.95, '255,232,170'); c.beginPath(); c.arc(q[0], q[1], G.lw(3.4), 0, TAU); c.fill(); } }
     }
     c.restore();

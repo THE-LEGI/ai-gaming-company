@@ -6,3 +6,6 @@
 - `EFEI.setStage(o, n)`, `EFEI.staticKey(o)` (when it changes call `R.land.invalidate()`), `EFEI.state(o)`, `EFEI.dispose()`, `EFEI.stats()`.
 - `EFEIProcess.at(type, stage, work, stock)` pure state; `marks(type, stage, w0, w1)` look-only events such as `tree_felled`, `seedling_planted`, `block_freed`. They must not be counted as resources.
 - `stock.extraction` 0..1 sets how deep the quarry face is worked (terrain itself is not changed).
+
+## ALPHA 10A.1
+`EFEI.status(o)`, `o.ei.orders`, `o.ei.access`, `EFEIProcess.drive(stage, angle)`, `EFEIScale` (dimensions, body proportions). `Kit.person` draws to real size; poses include `sit` and `open` (hand towards `aim`).

@@ -67,7 +67,7 @@
    "size": [
     1.8,
     1.2,
-    1.7
+    2.35
    ],
    "support": "stone plinth",
    "movement": "none",
@@ -133,7 +133,7 @@
    "size": [
     0.72,
     0.72,
-    1.02
+    1.25
    ],
    "support": "two posts and cabin wall",
    "movement": "none",
@@ -756,6 +756,28 @@
    "state": "follows the engine",
    "layer": "moving machinery",
    "visibility": "always"
+  },
+  {
+   "id": "ei.sawmill.vehicle.footplate",
+   "parent": "ei.sawmill",
+   "de": "Führerstand",
+   "en": "footplate",
+   "purpose": "carries the driver of the traction engine",
+   "pos": [
+    2.3,
+    3.9,
+    0.16
+   ],
+   "size": [
+    0.22,
+    0.34,
+    0.04
+   ],
+   "support": "engine frame",
+   "movement": "moves with the engine",
+   "state": "static",
+   "layer": "moving machinery",
+   "visibility": "stage = 2"
   },
   {
    "id": "ei.sawmill.saw.rod",
@@ -1563,7 +1585,7 @@
    "size": [
     1.15,
     0.75,
-    1.3
+    1.8
    ],
    "support": "posts or plinth",
    "movement": "none",

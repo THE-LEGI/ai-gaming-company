@@ -75,7 +75,7 @@
   {
    "name": "registry: ids are unique",
    "ok": true,
-   "detail": 77
+   "detail": 78
   },
   {
    "name": "registry: every record is complete",
@@ -288,7 +288,7 @@
      "keptBytes": 0,
      "builds": 1709
     },
-    "heapMB": 54.168701171875
+    "heapMB": 48.065185546875
    }
   },
   {
@@ -299,56 +299,56 @@
      "view": "desktop 1280x720, all three",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 15,
-      "p95Ms": 17.4
+      "medianMs": 15.9,
+      "p95Ms": 19.9
      },
-     "buildingsMsPerFrame": 4.6,
-     "keptPicturesMB": 3.98,
+     "buildingsMsPerFrame": 4.9,
+     "keptPicturesMB": 3.99,
      "without": {
-      "medianMs": 5.5,
-      "p95Ms": 7.8
+      "medianMs": 6.7,
+      "p95Ms": 8.3
      }
     },
     {
      "view": "desktop 1280x720, sawmill inspected",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 11.9,
-      "p95Ms": 17.1
+      "medianMs": 11,
+      "p95Ms": 13.6
      },
-     "buildingsMsPerFrame": 6.4,
-     "keptPicturesMB": 23.75,
+     "buildingsMsPerFrame": 5.8,
+     "keptPicturesMB": 23.85,
      "without": {
-      "medianMs": 2.8,
-      "p95Ms": 4
+      "medianMs": 3.2,
+      "p95Ms": 5.7
      }
     },
     {
      "view": "phone size 412x915 @2, one building",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 13.5,
-      "p95Ms": 18.1
+      "medianMs": 14.3,
+      "p95Ms": 19.6
      },
-     "buildingsMsPerFrame": 3.8,
-     "keptPicturesMB": 6.31,
+     "buildingsMsPerFrame": 4.2,
+     "keptPicturesMB": 6.32,
      "without": {
-      "medianMs": 6.5,
-      "p95Ms": 8
+      "medianMs": 6.9,
+      "p95Ms": 9.5
      }
     },
     {
      "view": "phone size 412x915 @2, all three",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 14.2,
-      "p95Ms": 16.1
+      "medianMs": 16.5,
+      "p95Ms": 22.4
      },
-     "buildingsMsPerFrame": 3.3,
+     "buildingsMsPerFrame": 4.2,
      "keptPicturesMB": 1.31,
      "without": {
-      "medianMs": 8.9,
-      "p95Ms": 10.6
+      "medianMs": 10.6,
+      "p95Ms": 19.5
      }
     }
    ]

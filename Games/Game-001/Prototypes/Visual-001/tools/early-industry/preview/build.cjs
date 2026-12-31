@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const DIR = path.join(__dirname, '..'), HAND = path.join(DIR, '..', 'handover');
-const SRC = ['spec.js', 'process.js', 'kit.js', 'common.js', 'forestry.js', 'sawmill.js', 'quarry.js', 'adapter.js'];
+const SRC = ['scale-spec.js', 'spec.js', 'process.js', 'kit.js', 'common.js', 'forestry.js', 'sawmill.js', 'quarry.js', 'adapter.js', 'scale.js'];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'efei-')), world = path.join(tmp, 'world.html');
 cp.execFileSync(process.execPath, [path.join(HAND, 'build.js'), '--world', world]);
 const page = fs.readFileSync(world, 'utf8'); fs.rmSync(tmp, { recursive: true, force: true });
@@ -12,7 +12,8 @@ const scripts = []; { const re = /<script>([\s\S]*?)<\/script>/g; let m; while (
 // every script of the world page except its own page controller and the registry overlay: those two are the game's user interface
 const shared = scripts.filter(s => !/const \$ = id => document\.getElementById\(id\), hash = /.test(s) && !/^\s*window\.EFRegistryPack/.test(s));
 if (shared.length !== scripts.length - 2) throw new Error('world page has changed: expected to drop exactly two scripts, dropped ' + (scripts.length - shared.length));
-const own = SRC.map(f => fs.readFileSync(path.join(DIR, 'src', f), 'utf8')), ctl = fs.readFileSync(path.join(__dirname, 'ui.js'), 'utf8');
+// EI_SRC / EI_OUT: build the same scene over an older state of src/ for before-and-after pictures
+const own = SRC.map(f => fs.readFileSync(f.startsWith('scale') || !process.env.EI_SRC ? path.join(DIR, 'src', f) : path.join(process.env.EI_SRC, f), 'utf8')), ctl = fs.readFileSync(path.join(__dirname, 'ui.js'), 'utf8');
 const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Endless Factory – Frühindustrie (ALPHA 10A, Vorschau)</title>
 <style>
@@ -45,7 +46,8 @@ const html = `<!doctype html>
 ${shared.concat(own, [ctl]).map(s => '<script>' + s.replace(/<\/script/g, '<\\/script') + '</script>').join('\n')}
 </body></html>
 `;
-fs.writeFileSync(path.join(__dirname, 'early-industry-preview.html'), html);
+fs.writeFileSync(process.env.EI_OUT || path.join(__dirname, 'early-industry-preview.html'), html);
+if (process.env.EI_OUT) process.exit(0);
 const spec = require(path.join(DIR, 'src', 'spec.js'));
 fs.writeFileSync(path.join(DIR, 'footprints.json'), JSON.stringify({ generatedBy: 'preview/build.cjs from src/spec.js', status: 'provisional (ALPHA 10A)', tileMetres: spec.TILE_METRES, coordinates: 'local tiles: a to the lower right (world +x), b to the lower left (world +y), z up; origin = back corner of the plot', stages: spec.STAGES, plannedStages: spec.PLANNED_STAGES, buildings: spec.BUILDINGS }, null, 1) + '\n');
 const reg = require(path.join(DIR, 'src', 'registry.js'));

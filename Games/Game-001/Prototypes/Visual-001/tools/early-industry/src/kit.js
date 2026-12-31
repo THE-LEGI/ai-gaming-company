@@ -69,23 +69,51 @@
         G.face([[x0 + a, y0, z], [x0 + a, y0 + b, z], t[2], t[1]], mul(rgb, 0.96), NA); G.face([[x0, y0 + b, z], [x0 + a, y0 + b, z], t[2], t[3]], rgb, NB); G.face(t, mul(rgb, 1.04), NZ);
         G.soft(0.36, () => { G.line([t[3], t[2], t[1]], G.hi(.28, '255,246,226'), 1), G.line([[x0 + a, y0 + b, z], t[2]], 'rgba(30,24,20,.34)', 1); });
       },
-      // a person: hip 0.42, shoulder 0.72, head 0.86 tiles, as the people of the works
+      // a person of real size (EFEIScale): about 5.75 heads tall, 1.76 m for an average adult. p: the feet (or, sitting, the seat foot point).
+      // look: { shirt, legs, hat, h (height factor), build, skin, hair, apron, vest }. No minimum pixel sizes for head or body.
       person(p, w, look) {
-        const x = p[0], y = p[1], z = p[2] || 0, dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
-        const walk = w.pose === 'walk', ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, work = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'].includes(w.pose), low = w.pose === 'plant' ? 0.16 : w.pose === 'shovel' || w.pose === 'saw' ? 0.06 : 0;
-        const act = w.work || 0, lean = work ? 0.07 + 0.02 * Math.sin(act) : 0, hip = [x, y, z + 0.42 + bob - low * 0.6], sh = [x + dir[0] * lean, y + dir[1] * lean, z + 0.72 + bob - low];
+        const SC = root.EFEIScale, x = p[0], y = p[1], z = p[2] || 0, B = SC.body(SC.DIMS.adult * (look.h || 1)), k = look.build || 1, skin = look.skin || [208, 168, 138], hair = look.hair || [92, 66, 44];
+        const dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
+        const walk = w.pose === 'walk', sit = w.pose === 'sit', ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, work = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'].includes(w.pose), low = w.pose === 'plant' ? 0.16 : w.pose === 'shovel' || w.pose === 'saw' ? 0.06 : 0;
+        const act = w.work || 0, lean = work ? 0.08 + 0.02 * Math.sin(act) : 0, hipZ = sit ? z + SC.DIMS.seat + 0.04 : z + B.hip + bob - low * 0.6;
+        const hip = [x, y, hipZ], sh = [x + dir[0] * lean, y + dir[1] * lean, hipZ + (B.shoulder - B.hip) - low * 0.4], head = [sh[0] + dir[0] * lean * 0.4, sh[1] + dir[1] * lean * 0.4, sh[2] + (B.headZ - B.shoulder)];
+        const nx = -dir[1], ny = dir[0], R = B.headR * 73.485 * s, wd = v => v * s * k;       // across the body; widths in picture pixels
+        const seg = (pts, style, v) => { c.beginPath(); pts.forEach((q, i) => { const P = px(q); if (i) c.lineTo(P[0], P[1]); else c.moveTo(P[0], P[1]); }); c.strokeStyle = style; c.lineWidth = v; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
         G.foot(x, y, 0.1, 0.1, 0.42);
-        for (const side of [-1, 1]) { const f = [x - dir[1] * 0.055 * side + dir[0] * 0.11 * sw * side, y + dir[0] * 0.055 * side + dir[1] * 0.11 * sw * side, z + (walk && sw * side > 0 ? 0.03 * Math.abs(sw) : 0)]; G.line([hip, [(hip[0] + f[0]) / 2 + dir[0] * 0.04, (hip[1] + f[1]) / 2 + dir[1] * 0.04, (hip[2] + f[2]) / 2], f], col(look.legs, NB), 4.6); }
-        G.line([hip, sh], col(look.shirt, NB), 8);
-        let hands;
-        if (w.aim && work) { const d = [w.aim[0] - sh[0], w.aim[1] - sh[1], w.aim[2] - sh[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, r = Math.min(0.32, l), t = [sh[0] + d[0] / l * r, sh[1] + d[1] / l * r, sh[2] + d[2] / l * r], m = 0.07 * Math.sin(act);
-          if (w.pose === 'saw') hands = [[t[0] + dir[0] * m, t[1] + dir[1] * m, t[2]], [t[0] + dir[0] * m, t[1] + dir[1] * m, t[2] - 0.03]]; else if (w.pose === 'chop' || w.pose === 'hammer') { const k = Math.max(0, Math.sin(act)); hands = [[t[0], t[1], t[2] + 0.34 * k], [t[0], t[1], t[2] + 0.3 * k]]; } else hands = [[t[0] - dir[1] * 0.05, t[1] + dir[0] * 0.05, t[2] + m * 0.4], [t[0] + dir[1] * 0.05, t[1] - dir[0] * 0.05, t[2]]]; }
-        else if (w.pose === 'signal') hands = [[sh[0] + 0.02, sh[1], sh[2] + 0.26 + 0.03 * Math.sin(act * 0.6)], [sh[0] - 0.06, sh[1] + 0.06, sh[2] - 0.3]];
-        else hands = [-1, 1].map(side => [sh[0] - dir[1] * 0.1 * side - dir[0] * 0.1 * sw * side, sh[1] + dir[0] * 0.1 * side - dir[1] * 0.1 * sw * side, sh[2] - 0.3]);
-        for (const h of hands) G.line([sh, h], col(mul(look.shirt, 0.88), NB), 3.4);
-        const hq = px([sh[0], sh[1], sh[2] + 0.15]); c.fillStyle = col([208, 168, 138], null); c.beginPath(); c.arc(hq[0], hq[1], lw(4.4), 0, TAU); c.fill(); c.fillStyle = col(look.hat, NZ); c.beginPath(); c.ellipse(hq[0], hq[1] - 3 * s, lw(5.4), lw(3.4), 0, Math.PI, TAU); c.fill();
-        if (w.pose === 'chop' || w.pose === 'hammer') { const h = hands[0], e = [h[0] + dir[0] * 0.16, h[1] + dir[1] * 0.16, h[2] + 0.04]; G.line([h, e], col([150, 112, 72], NB), 2.4); G.line([[e[0], e[1], e[2] + 0.04], [e[0], e[1], e[2] - 0.04]], col([92, 98, 106], NB), 5); }
-        if (w.pose === 'shovel' || w.pose === 'push') { const h = hands[0], e = [h[0] + dir[0] * 0.14, h[1] + dir[1] * 0.14, Math.max(z + 0.04, h[2] - 0.34)]; G.line([h, e], col([150, 112, 72], NB), 2.4); G.line([e, [e[0] + dir[0] * 0.07, e[1] + dir[1] * 0.07, e[2]]], col([96, 102, 110], NB), 4.6); }
+        for (const side of [-1, 1]) { const o = 0.05 * k * side; let f, knee;
+          if (sit) { knee = [x + nx * o + dir[0] * 0.2, y + ny * o + dir[1] * 0.2, hipZ]; f = [knee[0], knee[1], z]; }
+          else { f = [x + nx * o + dir[0] * 0.12 * sw * side, y + ny * o + dir[1] * 0.12 * sw * side, z + (walk && sw * side > 0 ? 0.035 * Math.abs(sw) : 0)]; knee = [(hip[0] + nx * o * 0.6 + f[0]) / 2 + dir[0] * (0.025 + low * 0.5), (hip[1] + ny * o * 0.6 + f[1]) / 2 + dir[1] * (0.025 + low * 0.5), (hipZ + f[2]) / 2]; }
+          seg([[hip[0] + nx * o * 0.6, hip[1] + ny * o * 0.6, hipZ], knee, [f[0], f[1], f[2] + 0.02]], col(side < 0 ? mul(look.legs, 0.85) : look.legs, NB), wd(5.6));
+          seg([[f[0], f[1], f[2] + 0.015], [f[0] + dir[0] * 0.07, f[1] + dir[1] * 0.07, f[2] + 0.015]], col([58, 44, 34], NB), wd(4.2)); }
+        // hands: towards the task point, never farther than the arm reaches; else they swing or hang
+        const reach = B.upperArm + B.foreArm; let hands;
+        if (w.aim && (work || w.pose === 'open')) { const d = [w.aim[0] - sh[0], w.aim[1] - sh[1], w.aim[2] - sh[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, r = Math.min(reach, l), tp = [sh[0] + d[0] / l * r, sh[1] + d[1] / l * r, sh[2] + d[2] / l * r], m = w.pose === 'open' ? 0 : 0.07 * Math.sin(act);
+          if (w.pose === 'open') hands = [tp, [sh[0] - nx * 0.11, sh[1] - ny * 0.11, sh[2] - reach * 0.9]];
+          else if (w.pose === 'saw') hands = [[tp[0] + dir[0] * m, tp[1] + dir[1] * m, tp[2]], [tp[0] + dir[0] * m, tp[1] + dir[1] * m, tp[2] - 0.03]];
+          else if (w.pose === 'chop' || w.pose === 'hammer') { const q = Math.max(0, Math.sin(act)); hands = [[tp[0], tp[1], tp[2] + 0.34 * q], [tp[0], tp[1], tp[2] + 0.3 * q]]; }
+          else hands = [[tp[0] + nx * 0.05, tp[1] + ny * 0.05, tp[2] + m * 0.4], [tp[0] - nx * 0.05, tp[1] - ny * 0.05, tp[2]]]; }
+        else if (w.pose === 'signal') hands = [[sh[0] + 0.03, sh[1], sh[2] + 0.28 + 0.03 * Math.sin(act * 0.6)], [sh[0] - nx * 0.1, sh[1] - ny * 0.1, sh[2] - reach * 0.9]];
+        else if (sit) hands = [-1, 1].map(side => [x + nx * 0.07 * side + dir[0] * 0.2, y + ny * 0.07 * side + dir[1] * 0.2, z + SC.DIMS.table + 0.015]);
+        else hands = [-1, 1].map(side => [sh[0] + nx * 0.125 * k * side - dir[0] * 0.11 * sw * side, sh[1] + ny * 0.125 * k * side - dir[1] * 0.11 * sw * side, sh[2] - reach * 0.92 + 0.03 * Math.abs(sw)]);
+        const arm = (h, side) => { const root_ = [sh[0] + nx * 0.075 * k * side, sh[1] + ny * 0.075 * k * side, sh[2] - 0.02], el = [(root_[0] + h[0]) / 2 + nx * 0.035 * side - dir[0] * 0.03, (root_[1] + h[1]) / 2 + ny * 0.035 * side - dir[1] * 0.03, (root_[2] + h[2]) / 2 - 0.02];
+          seg([root_, el], col(mul(look.shirt, side < 0 ? 0.8 : 0.95), NB), wd(4)); seg([el, h], col(mul(look.shirt, side < 0 ? 0.74 : 0.88), NB), wd(3.3)); const P = px(h); c.fillStyle = col(skin, NB); c.beginPath(); c.arc(P[0], P[1], wd(2), 0, TAU); c.fill(); };
+        const far = (nx + ny) > 0 ? -1 : 1; arm(hands[far < 0 ? 1 : 0] || hands[0], far);
+        // torso: broader at the shoulders than at the hips
+        seg([hip, [hip[0], hip[1], hip[2] + 0.05]], col(look.legs, NB), wd(9)); seg([[hip[0], hip[1], hip[2] + 0.07], [sh[0], sh[1], sh[2] - 0.03]], col(look.shirt, NB), wd(10.5));
+        seg([[sh[0] + nx * 0.055 * k, sh[1] + ny * 0.055 * k, sh[2] - 0.035], [sh[0] - nx * 0.055 * k, sh[1] - ny * 0.055 * k, sh[2] - 0.035]], col(mul(look.shirt, 1.1), NZ), wd(5.4));
+        if (look.apron && dir[0] + dir[1] > -0.3) { const o = [dir[0] * 0.045, dir[1] * 0.045]; seg([[sh[0] + o[0], sh[1] + o[1], sh[2] - 0.12], [hip[0] + o[0], hip[1] + o[1], hip[2] - 0.1]], col(look.apron, NB), wd(7)); }
+        if (look.vest) seg([[hip[0], hip[1], hip[2] + 0.2], [sh[0], sh[1], sh[2] - 0.04]], col(look.vest, NB), wd(7.5));
+        G.soft(0.55, () => { seg([[hip[0] + nx * 0.06 * k, hip[1] + ny * 0.06 * k, hip[2] + 0.055], [hip[0] - nx * 0.06 * k, hip[1] - ny * 0.06 * k, hip[2] + 0.055]], col([66, 48, 34], NB), wd(2)); if (look.vest) seg([[sh[0] + nx * 0.05, sh[1] + ny * 0.05, sh[2] - 0.13], [sh[0] - nx * 0.05, sh[1] - ny * 0.05, sh[2] - 0.13]], 'rgba(236,240,230,.85)', wd(2)); });
+        arm(hands[far < 0 ? 0 : 1] || hands[0], -far);
+        // neck, head, hair, face and hat
+        seg([[sh[0], sh[1], sh[2]], [head[0], head[1], head[2] - B.headR]], col(mul(skin, 0.85), NB), wd(3.6));
+        const h = px(head), facing = dir[0] + dir[1] > -0.25, sx = (dir[0] - dir[1]) * R * 0.3;
+        c.fillStyle = col(skin, null); c.beginPath(); c.ellipse(h[0], h[1], R * 0.92, R, 0, 0, TAU); c.fill();
+        c.fillStyle = col(hair, NB); c.beginPath(); if (facing) c.ellipse(h[0] - sx * 0.5, h[1] - R * 0.3, R * 0.98, R * 0.78, 0, Math.PI * 0.95, Math.PI * 2.05); else c.ellipse(h[0], h[1] - R * 0.04, R, R * 1.02, 0, 0, TAU); c.fill();
+        if (facing) G.soft(0.9, () => { c.fillStyle = col([52, 36, 30], null); for (const e of [-1, 1]) { c.beginPath(); c.arc(h[0] + sx + e * R * 0.3, h[1] + R * 0.02, Math.max(0.5, R * 0.1), 0, TAU); c.fill(); } c.strokeStyle = col(mul(skin, 0.7), null); c.lineWidth = Math.max(0.5, R * 0.1); c.beginPath(); c.moveTo(h[0] + sx * 1.3, h[1] + R * 0.12); c.lineTo(h[0] + sx * 1.6, h[1] + R * 0.32); c.moveTo(h[0] + sx - R * 0.2, h[1] + R * 0.55); c.lineTo(h[0] + sx + R * 0.2, h[1] + R * 0.55); c.stroke(); });
+        if (look.hat) { c.fillStyle = col(look.hat, NZ); c.beginPath(); c.ellipse(h[0], h[1] - R * 0.42, R * 1.12, R * 0.78, 0, Math.PI, TAU); c.fill(); c.beginPath(); c.ellipse(h[0] + sx * 0.6, h[1] - R * 0.42, R * 1.25, R * 0.24, 0, 0, TAU); c.fill(); }
+        if (w.pose === 'chop' || w.pose === 'hammer') { const hd = hands[0], e = [hd[0] + dir[0] * 0.16, hd[1] + dir[1] * 0.16, hd[2] + 0.04]; G.line([hd, e], col([150, 112, 72], NB), 2.4); G.line([[e[0], e[1], e[2] + 0.04], [e[0], e[1], e[2] - 0.04]], col([92, 98, 106], NB), 5); }
+        if (w.pose === 'shovel' || w.pose === 'push') { const hd = hands[0], e = [hd[0] + dir[0] * 0.14, hd[1] + dir[1] * 0.14, Math.max(z + 0.04, hd[2] - 0.34)]; G.line([hd, e], col([150, 112, 72], NB), 2.4); G.line([e, [e[0] + dir[0] * 0.07, e[1] + dir[1] * 0.07, e[2]]], col([96, 102, 110], NB), 4.6); }
         return hands;
       },
       // draught horse facing +a; `dist`: distance walked (legs), `moving`
@@ -102,6 +130,6 @@
     };
     return G;
   }
-  const api = { pen, REGION, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
+  const api = { pen, REAL: true, REGION, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIKit = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -24,11 +24,14 @@
   function setStage(o, stage) { const e = o.ei, T0 = PR.cycleOf(e.type, e.stage); e.stage = Math.max(1, Math.min(SPEC.MAX_STAGE, stage | 0)); e.work = e.work / T0 * PR.cycleOf(e.type, e.stage); }
   const staticKey = o => o.ei.stage + '|' + o.ei.region + '|' + JSON.stringify(accessOf(o));       // when this changes the host must call view.invalidate(): that part is kept in the ground tiles
 
+  // who works here: clothes say the trade, body and face differ between the buildings
+  const TRADE = { forestry: [{ shirt: [168, 64, 50], legs: [70, 60, 58] }, { shirt: [78, 108, 76], legs: [94, 76, 58] }], sawmill: [{ shirt: [62, 96, 132], legs: [74, 66, 62], apron: [150, 108, 66] }, { shirt: [150, 120, 84], legs: [94, 76, 58] }], quarry: [{ shirt: [128, 120, 112], legs: [84, 72, 60], apron: [112, 78, 52] }, { shirt: [62, 96, 132], legs: [70, 62, 56] }] };
+  const looksOf = (type, stage) => TRADE[type].map((t, i) => Object.assign({}, root.EFEIScale.PEOPLE[(SPEC.IDS.indexOf(type) + i * 1 + (type === 'quarry' ? 1 : 0)) % 4], t, stage === 3 ? { vest: [226, 134, 46], hat: i ? [232, 232, 226] : [232, 190, 60] } : { hat: i ? [168, 128, 72] : [98, 70, 46] }));
   function details(o, K) {
     const e = o.ei, stage = e.stage, still = e.reducedMotion || (K.ui && (K.ui.reduceMotion || K.ui.calm));
     return { seed: seedOf(o.id), stage, region: e.region, pal: Kit.REGION[e.region] || Kit.REGION.alpine, grass: GRASS[e.region] || GRASS.alpine, link: accessOf(o), lampK: K.dusk || 0, stand: e.stand === undefined ? 1 : e.stand, still,
       work: e.work, beat: e.work * 9,
-      looks: [{ shirt: stage === 3 ? [222, 120, 46] : [168, 64, 50], legs: [70, 60, 58], hat: stage === 3 ? [232, 190, 60] : [98, 70, 46] }, { shirt: [62, 96, 132], legs: [94, 76, 58], hat: stage === 3 ? [232, 232, 226] : [168, 128, 72] }] };
+      looks: looksOf(o.ei.type, stage) };
   }
   function state(o, K) {
     const e = o.ei, still = e.reducedMotion || (K && K.ui && (K.ui.reduceMotion || K.ui.calm));

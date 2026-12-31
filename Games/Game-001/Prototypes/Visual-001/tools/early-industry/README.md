@@ -13,3 +13,6 @@ Art and animation of three buildings for the existing world renderer. Baseline: 
 | `evidence/screens` | runtime screenshots, one letter each: a-c forestry stage 1-3, d-f sawmill, g-i quarry, j all three, k night, l sawmill interior, m forestry close, n quarry close, o-q phone sizes 412x915 / 360x740 / 320x568, r snow, s arid, t lowland evening rain |
 | `evidence/diagnostics` | footprints, solids, envelopes, ports; preview controls |
 | `evidence/video` | one production cycle per building, stage 1, real speed |
+
+## ALPHA 10A.1
+See CHANGELOG.md. Tests: `node tests/check.cjs`, `regress.cjs`, `scale.cjs`; `perf.cjs <old.html>`. Scale: WORLD_SCALE.md; preview `#b=scale` (diag=1 for labels). `evidence/screens` and cycle videos are still ALPHA 10A.

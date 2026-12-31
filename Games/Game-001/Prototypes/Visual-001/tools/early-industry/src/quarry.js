@@ -52,16 +52,17 @@
     // talus and half-buried boulders: the rock runs into the floor instead of standing on it
     for (let i = 0; i < 46; i++) { const a = 0.85 + 5.15 * hash(85, i), big = hash(86, i) > 0.82, r = big ? 0.2 : 0.06 + 0.07 * hash(87, i); G.stone([a, FB - 0.04 + (big ? 0 : 0.2 * hash(88, i)), 0], r, r * 0.8, r * (big ? 0.75 : 0.45), mul(pal.rock, 0.86 + 0.18 * hash(89, i)), 400 + i); }
     if (st >= 2) for (let j = 0; j < 4; j++) { const b0 = FB + j * 0.44; for (let h = 0; h < RZ * (1 - (b0 - FB) / 1.95) - 0.1; h += 0.16) G.box(0.8, b0 + (h * 6 % 2 ? 0.1 : 0), h, 0.9, Math.min(3.3, b0 + 0.42), h + 0.14, mul(mix(pal.stone, [180, 150, 120], 0.35), 0.95 + 0.1 * hash(j, h * 100 | 0))); }
-    if (st === 3) { for (let a = 1.1; a < 5.9; a += 0.55) G.line([[a, 0.92, 1.62 - Math.max(0, (a - 5.2) * 0.55)], [a, 0.92, 1.92 - Math.max(0, (a - 5.2) * 0.55)]], G.col([226, 180, 56], NB), 2.2); G.line([[1.1, 0.92, 1.92], [5.2, 0.92, 1.92], [5.9, 0.92, 1.54]], G.col([226, 180, 56], NB), 2.2); }
+    if (st === 3) { for (let a = 1.1; a < 5.9; a += 0.55) G.line([[a, 0.92, 1.62 - Math.max(0, (a - 5.2) * 0.55)], [a, 0.92, 2.14 - Math.max(0, (a - 5.2) * 0.55)]], G.col([226, 180, 56], NB), 2.2); G.line([[1.1, 0.92, 2.14], [5.2, 0.92, 2.14], [5.9, 0.92, 1.76]], G.col([226, 180, 56], NB), 2.2); }
   }
   // tool shed (stage 1 open lean-to, 2 timber shed, 3 site office)
   function shed(G, D) {
     const pal = D.pal, st = D.stage;
-    if (st === 1) { for (const a of [0.3, 1.2]) { G.beam([a, 3.55, 0], [a, 3.55, 0.95], pal.timber, 3.6); G.beam([a, 4.15, 0], [a, 4.15, 0.72], pal.timber, 3.6); }
+    const [hi, lo] = root.EFEIScale.LEANTO.shed;
+    if (st === 1) { for (const a of [0.3, 1.2]) { G.beam([a, 3.55, 0], [a, 3.55, hi - 0.07], pal.timber, 3.6); G.beam([a, 4.15, 0], [a, 4.15, lo], pal.timber, 3.6); }
       for (let i = 0; i < 4; i++) G.line([[0.45 + i * 0.2, 3.65, 0.02], [0.48 + i * 0.2, 3.6, 0.55]], G.col([150, 112, 72], NB), 2.2), G.line([[0.43 + i * 0.2, 3.6, 0.53], [0.54 + i * 0.2, 3.6, 0.55]], G.col([92, 98, 106], NB), 4);
       G.box(0.5, 3.85, 0, 0.9, 4.05, 0.2, mul(pal.timber, 0.9));
-      const roof = [[0.18, 3.45, 1.02], [1.34, 3.45, 1.02], [1.34, 4.28, 0.72], [0.18, 4.28, 0.72]]; G.face(roof, pal.roof, [0, 0.34, 0.94]); for (let a = 0.32; a < 1.3; a += 0.14) G.line([[a, 3.45, 1.03], [a, 4.28, 0.73]], 'rgba(30,20,14,.3)', 1.3); Common.snow(G, roof); }
-    else { const h = { a0: 0.2, b0: 3.5, a1: 1.35, b1: 4.25, ze: st === 2 ? 0.8 : 0.9, zr: st === 2 ? 1.18 : 1.3, door: -0.22, winB: [0.26], winA: [0] };
+      const roof = [[0.18, 3.45, hi], [1.34, 3.45, hi], [1.34, 4.28, lo], [0.18, 4.28, lo]]; G.face(roof, pal.roof, [0, 0.34, 0.94]); for (let a = 0.32; a < 1.3; a += 0.14) G.line([[a, 3.45, hi + 0.01], [a, 4.28, lo + 0.01]], 'rgba(30,20,14,.3)', 1.3); Common.snow(G, roof); }
+    else { const h = { ...root.EFEIScale.HOUSES.shed(st), winB: [0.34], winA: [0] };
       Object.assign(h, st === 2 ? { wall: pal.plank, kind: 'plank', gableKind: 'plank' } : { wall: [196, 190, 172], kind: 'plaster', gableKind: 'plank', roof: [74, 92, 112], roofKind: 'pantile' });
       Common.house(G, D, h, pal); Common.snow(G, [[h.a0 - 0.1, 3.875, h.zr + 0.02], [h.a1 + 0.1, 3.875, h.zr + 0.02], [h.a1 + 0.1, 4.38, h.ze - 0.07], [h.a0 - 0.1, 4.38, h.ze - 0.07]]); }
   }
@@ -126,7 +127,7 @@
       if (s.pile > 0.01) G.heap(c, 0.2 + 0.22 * Math.min(1, s.pile * 3), 0.16 + 0.18 * Math.min(1, s.pile * 3), 0.4 * s.pile + 0.03, mul(pal.rock, 1.03), 91, 30);
       for (let i = 0; i < Math.round(11 * s.pile); i++) G.stone([c[0] - 0.34 + 0.6 * hash(92, i), c[1] - 0.02 + 0.3 * hash(93, i), 0.02 + 0.06 * hash(94, i)], 0.13, 0.11, 0.09, mul(pal.rock, 1.06), 700 + i); });
     add(9.4, () => { G.heap([5.82, 3.72, 0], 0.3, 0.34, 0.3 * s.waste, mul(mix(pal.rock, [96, 74, 54], 0.6), 0.85), 95, 30); });
-    add(5.3, () => D.keep('shed', [0, 3.3, 0, 1.6, 4.45, 1.75], '', H => shed(H, D)));
+    add(5.3, () => D.keep('shed', [0, 3.3, 0, 1.6, 4.45, 2.0], '', H => shed(H, D)));
     // derrick: mast with stays, boom pivoting at its foot, rope and chain to the load
     add(s.tip[0] + s.tip[1] + 0.7, () => { const tip = s.tip, dx = tip[0] - MAST[0], dy = tip[1] - MAST[1], r = Math.hypot(dx, dy), tz = PIVOT + Math.sqrt(Math.max(0.04, BOOM * BOOM - r * r)), top = [MAST[0], MAST[1], 2.6], end = [tip[0], tip[1], tz], steel = st === 3;
       for (const g of [[2.55, 1.0, 1.55], [5.3, 1.0, 1.55]]) G.line([top, g], G.col([58, 54, 50], NB), 1.2);
@@ -142,15 +143,15 @@
       const hook = [tip[0], tip[1], s.hookZ]; G.line([end, hook], G.col([40, 36, 32], NB), 1.8);
       const hw = s.hooked ? BLK[0] * 0.44 : 0.07, hh = s.hooked ? 0.22 : 0.12; for (const d of [-1, 1]) G.line([hook, [hook[0] + hw * d, hook[1], hook[2] - hh]], G.col([92, 96, 104], NB), 2.2); });
     if (s.wagon) add(10.8, () => Common.vehicle(G, D, [s.wagon.p[0], s.wagon.p[1]], s.wagon.dist, s.wagon.moving, s.wagon.fade, H => { const k = Math.round(10 * s.wagon.load); for (let i = 0; i < k; i++) H.stone([s.wagon.p[0] + 0.14 + (i % 5) * 0.4, s.wagon.p[1] - 0.2 + (i % 2) * 0.16 + (i > 4 ? 0.08 : 0), 0.36 + (i > 4 ? 0.14 : 0)], 0.3, 0.22, 0.15, mul(pal.rock, 1.2), 800 + i); }));
-    add(1.2 + 3.3, () => Common.lamp(G, D, [1.0, 3.05], st === 1 ? 0.95 : 1.35));
-    add(10.2, () => Common.lamp(G, D, [5.9, 4.15], st === 1 ? 0.9 : 1.3));
-    if (st === 3) add(9.9, () => { for (let a = 1.6; a < 4.3; a += 0.55) G.line([[a, 4.3, 0], [a, 4.3, 0.34]], G.col([226, 180, 56], NB), 2.4); G.line([[1.6, 4.3, 0.34], [4.35, 4.3, 0.34]], G.col([226, 180, 56], NB), 2.2); });
+    add(1.2 + 3.3, () => Common.lamp(G, D, [1.0, 3.05], st === 1 ? 1.2 : 1.35));
+    add(10.2, () => Common.lamp(G, D, [5.9, 4.15], st === 1 ? 1.2 : 1.3));
+    if (st === 3) add(9.9, () => { for (let a = 1.6; a < 4.3; a += 0.55) G.line([[a, 4.3, 0], [a, 4.3, 0.52]], G.col([226, 180, 56], NB), 2.4); G.line([[1.6, 4.3, 0.52], [4.35, 4.3, 0.52]], G.col([226, 180, 56], NB), 2.2); });
     items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1]();
     if (s.striking && !D.still) Common.spray(G, [s.slotA + 0.34, s.faceB + 0.04, 0.4], D.work, mul(pal.rock, 1.25), 12, 0.26, 1);
     if (s.dust > 0.02 && !D.still) dustCloud(G, [s.slotA + 0.33, s.faceB + 0.4, 0.05], s.dust);
     if (s.made > 0.02 && s.made < 0.98 && !D.still) dustCloud(G, [5.1, 2.9, 0.95], 0.5);
   }
   function dustCloud(G, p, k) { const c = G.c; for (let i = 0; i < 9; i++) { const q = G.px([p[0] + (hash(96, i) - 0.5) * 0.8 * (0.5 + k), p[1] + (hash(97, i) - 0.5) * 0.4, p[2] + hash(98, i) * 0.35 * (1.2 - k * 0.4)]); c.fillStyle = G.K.css(G.K.dim([206, 190, 166]), +(0.3 * k).toFixed(3)); c.beginPath(); c.arc(q[0], q[1], G.lw(8 + 12 * hash(99, i)), 0, TAU); c.fill(); } }
-  const lights = D => [[[1.14, 3.05, D.stage === 1 ? 0.86 : 1.26], 2.3, '#ffc070', 0.75], [[6.04, 4.15, D.stage === 1 ? 0.8 : 1.2], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.65]].concat(D.stage > 1 ? [[[1.05, 4.3, 0.5], 1.0, '#ffbc6a', 0.45]] : []);
+  const lights = D => [[[1.14, 3.05, D.stage === 1 ? 1.11 : 1.26], 2.3, '#ffc070', 0.75], [[6.04, 4.15, D.stage === 1 ? 1.11 : 1.21], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.65]].concat(D.stage > 1 ? [[[1.05, 4.3, 0.5], 1.0, '#ffbc6a', 0.45]] : []);
   (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
