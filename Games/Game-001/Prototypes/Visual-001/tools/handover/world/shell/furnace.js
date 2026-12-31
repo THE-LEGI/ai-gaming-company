@@ -17,7 +17,7 @@
     const { g, P, ui, env, poly, line, sbox, prism, circle, col, css, lit, glow, hotRGB, NX, NY, NZ, hash, clamp, lerp, TAU } = K, PR = root.EFProgress, PT = {}; for (const p of PR.PARTS.furnace) PT[p.id.slice(8)] = p;
     let A = null, F = null, T = TH[0], X0, X1, Y0, Y1, W, R, RY, EZ;       // the look, the design values and the colours of the call that is running
     const bind = L => { A = L; T = TH[L.stage]; F = K.D.fur; const b = F.body; X0 = b.min[0]; X1 = b.max[0]; Y0 = b.min[1]; Y1 = b.max[1]; W = F.wall; R = F.ridge; RY = F.ridgeY; EZ = W - 0.04; };
-    const cutList = () => (ui.omitShell && ui.omitShell.furnace) || NONE, gone = layer => cutList().includes(layer);
+    const OPEN = ['near', 'roof'], cutList = () => (ui.omitShell && ui.omitShell.furnace) || (opened() ? OPEN : NONE), gone = layer => cutList().includes(layer);
     // the box of a part when the look has it and no cutaway takes it away, else null: nothing below is drawn without asking here
     const part = id => { const p = PT[id]; return A.has(p.id) && !(p.cut && gone(p.cut)) ? p.box : null; };
     const fine = () => K.sc > 0.4, sharp = () => K.sc > 0.55, px = (w, min) => Math.max(min || 1, w * K.sc), mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k], damp = c => env.wetness > 0.02 ? mul(c, 1 - 0.16 * env.wetness) : c, heat = () => K.S.fur.heat;
@@ -229,9 +229,13 @@
       poly(g, [fx(y0, F.roofAt(y0)), fx(y1, F.roofAt(y1)), fx(y1, zt), fx(y0, zt)], col(body, NX)); poly(g, [f(x0, F.roofAt(y1)), f(x1, F.roofAt(y1)), f(x1, zt), f(x0, zt)], col(mul(body, 0.95), NY));
       if (fine()) { if (!iron) strokes([0.1, 0.2, 0.3].map(u => [f(x0 + u, F.roofAt(y1)), f(x0 + u, zt)]).concat([0.1, 0.2, 0.3].map(u => [fx(y0 + u, F.roofAt(y0 + u)), fx(y0 + u, zt)])), 'rgba(20,12,6,.3)', 1); else { const zl = F.roofAt(y1) + 0.05; strokes([[f(x0 + 0.03, zl), f(x1 - 0.03, zl), f(x1 - 0.03, zt - 0.05), f(x0 + 0.03, zt - 0.05), f(x0 + 0.03, zl)], [f(x0 + 0.03, zl), f(x1 - 0.03, zt - 0.05)], [fx(y0 + 0.04, zl + 0.26), fx(y1 - 0.04, zl + 0.04)]], col(mul(body, 1.4), null), px(1.6)); } }
       const top_ = [[x0 - 0.04, y0 - 0.04, zt], [x1 + 0.04, y0 - 0.04, zt], [x1 + 0.04, y1 + 0.04, zt - 0.05], [x0 - 0.04, y1 + 0.04, zt - 0.05]]; poly(g, top_, col(iron ? mul(body, 1.15) : T.roof, [0, 0.12, 0.99])); snowOn(top_, 1 - 0.8 * heat()); line(g, [[x0, y1, F.roofAt(y1)], [x1, y1, F.roofAt(y1)], [x1, y0, F.roofAt(y0)]], col([70, 72, 76], NZ), px(1.8)); }
+    // ================================================================ ALPHA 09A: the inside, painted by world/smelter/hall.js and vessel.js when the building is inspected (docs/SMELTER.md)
+    const SA = root.EFSmelterArt, tools = { path, ink, strokes, fills, quad, fine, sharp, px, mul, damp, part, onX, onY }, HALL = SA.hall(K, H, tools), VES = SA.vessel(K, H, tools);
+    function opened() { return !ui.omitShell && H.rv('furnace') >= 0.5; }
     const paint = { ground, far, near, roof, top, outside }, layers = (...ks) => { for (const k of ks) if (!gone(k)) paint[k](); else if (k === 'near') sill(); }, hot = () => Math.floor(heat() * 64);       // hot: the still parts take a gleam from the fire
     return {
-      house: [{ still: L => { bind(L); layers('ground', 'far', 'near'); }, by: hot, body: true }, { live: L => { bind(L); K.order.push('furnaceHouse'); if (!gone('near')) fire(); } },
+      house: [{ still: L => { bind(L); if (!opened()) { layers('ground', 'far', 'near'); return; } layers('ground', 'far'); HALL.back(L, T); VES.far(L, T); }, by: hot, body: true }, { live: L => { bind(L); if (opened()) { HALL.moving(L, T); VES.inner(L, T); } } },
+        { still: L => { bind(L); if (opened()) VES.near(L, T); }, by: hot, body: true }, { live: L => { bind(L); if (opened()) { VES.charge(L, T); VES.tap(L, T); } } }, { still: L => { bind(L); if (opened()) { HALL.front(L, T); sill(); } }, by: hot, body: true }, { live: L => { bind(L); K.order.push('furnaceHouse'); if (!gone('near')) fire(); } },
         { still: L => { bind(L); if (!gone('near')) beside(); layers('roof', 'top', 'outside'); }, by: hot, body: true }, { live: L => { bind(L); if (!gone('top')) turning(); } }],
       dormer(L) { bind(L); K.order.push('dormer'); if (!gone('roof')) hatch(); const b = part('roof_hatch'); if (b) exit(b); },
       front: [{ still: L => { bind(L); if (!gone('outside')) front(); }, by: hot }, { live: L => { bind(L); if (!gone('outside')) status(); } }]

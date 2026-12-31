@@ -2,6 +2,6 @@
 'use strict';
 (function (root) {
   const A = root.EFSmelterArt = root.EFSmelterArt || {};
-  A.hall = function create(K, H) { void K; void H; return { back(L) { void L; }, front(L) { void L; } }; };
+  A.hall = function create(K, H, U) { void K; void H; void U; return { back(L, T) { void L; void T; }, moving(L, T) { void L; void T; }, front(L, T) { void L; void T; } }; };
   if (typeof module !== 'undefined' && module.exports) module.exports = A;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

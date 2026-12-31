@@ -6,6 +6,7 @@
 'use strict';
 (function (root) {
   const DS = typeof module !== 'undefined' && module.exports ? require('./design.js') : root.EFDesign;
+  const SM = typeof module !== 'undefined' && module.exports ? require('./smelter.js') : root.EFSmelter;       // ALPHA 09A: the inside of the furnace
   const DT = 1 / 120, G = DS.GRAV, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   function create(opt) {
     opt = Object.assign({ stages: [2, 2, 2], speed: 1, seed: 12345, trucks: true, ore: true, stop: false, faults: {} }, opt || {});
@@ -538,6 +539,7 @@
     }
     // ------------------------------------------------------------------ furnace, tapping, runner
     const fu = S.fur = { d: D.fur, solid: 0, melt: 0, heat: 0, door: 0, stopper: 0, tapped: 0, pipe: new Array(Math.max(2, Math.round(D.fur.runnerLen / D.fur.flowSpeed / DT))).fill(0), pi: 0, inPipe: 0, qOut: 0, spark: 0 };
+    const smelter = SM.create(S, D);
     function stepFurnace() {
       const d = fu.d, T = tau(), coming = S.items.some(i => i.owner === 'flight' && i.plane === 'C');
       fu.door = clamp(fu.door + (coming ? 5 : -2.5) * DT, 0, 1);
@@ -739,7 +741,7 @@
     function step() {
       S.ev.length = 0; S.hold = !!opt.stop; if (restageTo !== null) applyRestage();
       stepMine(); stepOre(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it); stepMineLate();
-      stepBelt(); stepHopper(hop.F); stepElevator(); stepFurnace(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
+      stepBelt(); stepHopper(hop.F); stepElevator(); stepFurnace(); smelter.step(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
       if (F.teleportAt && S.n >= F.teleportAt) { const it = S.items.find(i => i.owner === 'belt' && i.s < 1.5); if (it) { it.s += 0.3; F.teleportAt = 0; } }
       S.t += DT; S.n++;
     }
