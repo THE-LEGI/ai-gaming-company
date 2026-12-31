@@ -1,0 +1,34 @@
+{
+  "owner": "claude3",
+  "note": "Seeded by claude1 from the git history. claude3 keeps this file from now on.",
+  "tasks": [
+    {
+      "id": "ALPHA-10A",
+      "title": "Early industry buildings and figures (10A to 10A.2)",
+      "owner": "claude3",
+      "status": "unconfirmed",
+      "dependsOn": [],
+      "baseline": "ad2a4aa",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/early-industry"
+      ],
+      "acceptance": [],
+      "result": "931eb67",
+      "blockers": []
+    },
+    {
+      "id": "ALPHA-10F",
+      "title": "Camera distance and nature study",
+      "owner": "claude3",
+      "status": "unconfirmed",
+      "dependsOn": [],
+      "baseline": "ad2a4aa",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/visual-study"
+      ],
+      "acceptance": [],
+      "result": "3ab02df",
+      "blockers": []
+    }
+  ]
+}
