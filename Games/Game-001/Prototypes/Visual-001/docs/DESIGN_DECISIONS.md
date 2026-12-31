@@ -6,6 +6,16 @@ tags: [endless-factory, decisions]
 
 Newest first. Earlier decisions of Prototypes 002–005 stay in `PROTOTYPE-00x.md` and `../handover/ARCHITECTURE.md`.
 
+## ALPHA 09A Working furnace (2026-12-31)
+| ID | Decision | Reason | Limit |
+|---|---|---|---|
+| D-076 | The furnace opens for inspection like the warehouse (supersedes D-011). Without a look (`ui.look` unset) it stays closed. | There is an inside only where a look is set; older pages keep their picture. | — |
+| D-077 | Fade: the finished open picture is laid over the finished closed one with opacity = reveal. | Nothing shines through and moving parts keep moving. | The furnace group is painted twice while it fades. |
+| D-078 | Shaft furnace shown as a section; the cut goes on through the forehearth. Nothing is drawn transparent. | The whole path of the metal is visible without see-through machines. | See `docs/SMELTER.md` for what is compressed. |
+| D-079 | Dynamic ground detail (09B.1) is a review setting, default off, no AUTO. One tile system; on failure the old tiles are drawn. | Physical devices have not been evaluated. | — |
+| D-080 | Rain and snow are clipped out of an opened furnace, warehouse and engine house. | Weather must not fall into the building. | Fog is still drawn over it (K-005). |
+| D-081 | Warm light of the fire on the floor of the open furnace is stronger at night. | The inside was dim in the night pictures. | — |
+
 ## ALPHA 08C Integration (2026-12-31)
 | ID | Decision | Reason | Limit |
 |---|---|---|---|

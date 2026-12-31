@@ -157,3 +157,5 @@ MiB of picture memory by group (width x height x 4 of every canvas and bitmap th
 - What is left: single pictures of 50 to 67 ms in the lowland while the camera moves fast (K-104).
 
 The price: after a big zoom step the picture is sharp after about 530 instead of 450 ms (D-072).
+
+**Correction (ALPHA 09A, 2026-12-31):** the rows "stages" and "all three buildings converted at once" did not measure a real conversion: the page sends the counts of the save four times a second and took them back. `alpha09/measure09a.cjs` measures this page again.
