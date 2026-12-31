@@ -215,7 +215,7 @@
       return [['mine', box(hs.min, hs.max, hs.max[2] + 0.18)], ['furnace', box(fb.min, fb.max, F.wall).concat([[fb.min[0] - e, F.ridgeY, F.ridge], [fb.max[0] + e, F.ridgeY, F.ridge]])], ['depot', box(h.min, h.max, D.depot.wall).concat([[hx, h.min[1] - e, D.depot.ridge], [hx, h.max[1] + e, D.depot.ridge]])]]
         .map(([id, pts]) => ({ id, r: openTo(id), pts })).filter(s => s.r > 0).map(s => ({ id: s.id, r: s.r, line: hullOf(s.pts.map(p => P(p))) })); }
     K.shelters = shelters;
-    function precipitation() { if (env.precip.rate < 0.02) return; const list = RF().rainInside ? [] : shelters(); if (!list.length) { fall(); return; } const path = s => { s.line.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); };
+    function precipitation() { if (env.precip.rate < 0.02 || RF().noPrecip) return; const list = RF().rainInside ? [] : shelters(); if (!list.length) { fall(); return; } const path = s => { s.line.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); };
       g.save(); for (const s of list) { g.beginPath(); g.rect(0, 0, K.CW, K.CH); path(s); g.clip('evenodd'); } fall(); g.restore(); for (const s of list) if (s.r < 1) { g.save(); g.beginPath(); path(s); g.clip(); g.globalAlpha = 1 - s.r; fall(); g.restore(); } }
     function fall() { const r = env.precip.rate, CW = K.CW, CH = K.CH; if (r < 0.02) return; const snow = env.precip.type === 'snow', n = Math.round((Q.level === 'LOW' ? 60 : Q.level === 'HIGH' ? 260 : 150) * r * (snow ? 0.9 : 1)), wx = env.wind.vec[0] - env.wind.vec[1], t = ui.reduceMotion ? 0 : rainPhase;
       if (snow) { g.fillStyle = 'rgba(248,250,252,.85)'; for (let i = 0; i < n; i++) { const sp = 40 + 50 * hash(i, 7), x = (hash(i, 1) * CW + t * (wx * 30 + 12 * Math.sin(t * 0.8 + i)) * K.sc * 3) % CW, y = (hash(i, 2) * CH + t * sp * Math.max(0.6, K.sc * 3)) % CH; g.fillRect((x + CW) % CW, y, 1 + 1.6 * hash(i, 3), 1 + 1.6 * hash(i, 3)); } return; }
@@ -279,7 +279,7 @@
     // where the camera goes for a building: a point of the 100 % picture and a zoom that shows it whole
     function focusOf(id) { const pts = []; for (const pc of pieces()) if (pc.id === id && pc.part !== 'conveyor') for (const p of pc.pts) pts.push(P(p)); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), c = K.cam;
       const b = [((x0 + x1) / 2 - c.tx) / c.z, ((y0 + y1) / 2 - c.ty) / c.z], fit = Math.min(K.CW / ((x1 - x0) / c.z), K.CH * 0.8 / ((y1 - y0) / c.z)) * 0.92; return { b, z: clamp(fit, 1.9, 3) }; }
-    Object.assign(K, { pick, pieces, focusOf, groundAt, hullOf });
+    Object.assign(K, { pick, pieces, focusOf, groundAt, hullOf, workLights });
     // ---------------------------------------------------------------- the frame
     let GROWTH = null;
     K.lampPools = []; K.order = []; const note = name => { K.order.push(name); };       // K.order: the groups of the last frame in painting order (read by the audit checks)
