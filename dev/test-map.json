@@ -1,0 +1,703 @@
+{
+ "root": "Games/Game-001/Prototypes/Visual-001",
+ "builds": {
+  "world": {
+   "cmd": "node tools/handover/build.js && node tools/build.js"
+  },
+  "alpha09": {
+   "cmd": "python3 build.py",
+   "cwd": "alpha09"
+  }
+ },
+ "protected": [
+  "Games/Game-001/Development/**",
+  ".github/**"
+ ],
+ "noTest": [
+  "**/*.md",
+  "**/*.jpg",
+  "**/*.png",
+  "**/*.mp4",
+  "**/evidence*/**",
+  "**/reports/**",
+  "CLAUDE.md",
+  ".claude/**",
+  "dev/**",
+  "**/EF-*.html",
+  "handover/*.html",
+  "**/*pictures*.cjs",
+  "**/*record*.cjs",
+  "**/measure*.cjs",
+  "**/dist/**"
+ ],
+ "suites": [
+  {
+   "id": "sim.test",
+   "cmd": "node tests/sim.test.js",
+   "build": [
+    "world"
+   ]
+  },
+  {
+   "id": "tub.check",
+   "cmd": "node tests/tub.check.js"
+  },
+  {
+   "id": "gates.check",
+   "cmd": "node tests/gates.check.js"
+  },
+  {
+   "id": "audit.flow",
+   "cmd": "node tests/audit.flow.js"
+  },
+  {
+   "id": "smelter.check",
+   "cmd": "node tests/smelter.check.js"
+  },
+  {
+   "id": "mine.check",
+   "cmd": "node tests/mine.check.js",
+   "slow": true
+  },
+  {
+   "id": "physics.check",
+   "cmd": "node tests/physics.check.js",
+   "slow": true
+  },
+  {
+   "id": "loading.check",
+   "cmd": "node tests/loading.check.js",
+   "slow": true,
+   "alone": true,
+   "build": [
+    "world"
+   ]
+  },
+  {
+   "id": "registry.check",
+   "cmd": "node tests/registry.check.js"
+  },
+  {
+   "id": "audit.world",
+   "cmd": "node tests/audit.world.js",
+   "build": [
+    "world"
+   ]
+  },
+  {
+   "id": "audit.landscape",
+   "cmd": "node tests/audit.landscape.js",
+   "build": [
+    "world"
+   ]
+  },
+  {
+   "id": "camera.check",
+   "cmd": "node tests/camera.check.js",
+   "slow": true,
+   "alone": true,
+   "build": [
+    "world"
+   ]
+  },
+  {
+   "id": "vessel.browser",
+   "cmd": "node vessel.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "hall.browser",
+   "cmd": "node hall.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "furnace.browser",
+   "cmd": "node furnace.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "inside.browser",
+   "cmd": "node inside.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "depot.browser",
+   "cmd": "node depot.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "mine.browser",
+   "cmd": "node mine.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "progress.browser",
+   "cmd": "node progress.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "upgrade.browser",
+   "cmd": "node upgrade.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "landscape.browser",
+   "cmd": "node landscape.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "land.browser",
+   "cmd": "node land.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "biomes.browser",
+   "cmd": "node biomes.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "alone": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "lod.browser",
+   "cmd": "node lod.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "progress.ui.browser",
+   "cmd": "node progress.ui.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "lod.check",
+   "cmd": "node lod.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "ui.check",
+   "cmd": "node ui.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "store.check",
+   "cmd": "node store.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "same.check",
+   "cmd": "node same.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "preview.check",
+   "cmd": "node preview.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "progress.check",
+   "cmd": "node progress.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "contracts.check",
+   "cmd": "node contracts.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "company.check",
+   "cmd": "node company.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "income.check",
+   "cmd": "node income.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "max.check",
+   "cmd": "node max.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "landscape.check",
+   "cmd": "node landscape.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "landscape.ui.check",
+   "cmd": "node landscape.ui.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "land.check",
+   "cmd": "node land.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "procgen",
+   "cmd": "node tests/plan.check.cjs && node tests/safe.check.cjs && node tests/seeds.check.cjs",
+   "cwd": "tools/handover/world/procgen",
+   "slow": true
+  },
+  {
+   "id": "regionalart",
+   "cmd": "node tests/check.cjs && node tests/safety.cjs",
+   "cwd": "tools/handover/world/regionalart",
+   "slow": true
+  },
+  {
+   "id": "lod.unit",
+   "cmd": "node tests/unit.cjs && node tests/check.cjs",
+   "cwd": "tools/handover/world/lod"
+  },
+  {
+   "id": "economy:all",
+   "cmd": "node tests/all.cjs",
+   "cwd": "tools/economy"
+  },
+  {
+   "id": "settlements:all",
+   "cmd": "node tests/all.cjs",
+   "cwd": "tools/settlements",
+   "slow": true
+  },
+  {
+   "id": "settlement-world:world",
+   "cmd": "node tests/world.cjs",
+   "cwd": "tools/settlement-world"
+  },
+  {
+   "id": "settlement-world:countries",
+   "cmd": "node tests/countries.cjs",
+   "cwd": "tools/settlement-world",
+   "slow": true
+  },
+  {
+   "id": "settlement-world:faults",
+   "cmd": "node tests/faults.cjs",
+   "cwd": "tools/settlement-world"
+  },
+  {
+   "id": "world-expansion:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/world-expansion"
+  },
+  {
+   "id": "world-expansion:faults",
+   "cmd": "node tests/faults.cjs",
+   "cwd": "tools/world-expansion"
+  },
+  {
+   "id": "world-expansion:compat",
+   "cmd": "node tests/compat.cjs",
+   "cwd": "tools/world-expansion"
+  },
+  {
+   "id": "trade:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/trade"
+  },
+  {
+   "id": "trade:region",
+   "cmd": "node tests/region.cjs",
+   "cwd": "tools/trade"
+  },
+  {
+   "id": "trade:faults",
+   "cmd": "node tests/faults.cjs",
+   "cwd": "tools/trade"
+  },
+  {
+   "id": "trade:countries",
+   "cmd": "node tests/countries.cjs",
+   "cwd": "tools/trade",
+   "slow": true
+  },
+  {
+   "id": "early-industry:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/early-industry"
+  },
+  {
+   "id": "early-industry:regress",
+   "cmd": "node tests/regress.cjs",
+   "cwd": "tools/early-industry"
+  },
+  {
+   "id": "early-industry:scale",
+   "cmd": "node tests/scale.cjs",
+   "cwd": "tools/early-industry"
+  },
+  {
+   "id": "visual-study:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/visual-study"
+  },
+  {
+   "id": "check",
+   "cmd": "node check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "progress.ui.check",
+   "cmd": "node progress.ui.check.cjs",
+   "cwd": "alpha09"
+  },
+  {
+   "id": "browser",
+   "cmd": "node browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "company.browser",
+   "cmd": "node company.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "contracts.browser",
+   "cmd": "node contracts.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "design.browser",
+   "cmd": "node design.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "explore.browser",
+   "cmd": "node explore.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "gameplay",
+   "cmd": "node gameplay.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  },
+  {
+   "id": "river.browser",
+   "cmd": "node river.browser.cjs EF-Alpha09.html",
+   "cwd": "alpha09",
+   "slow": true,
+   "build": [
+    "world",
+    "alpha09"
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "id": "simulation",
+   "paths": [
+    "tools/handover/mech/**"
+   ],
+   "tests": [
+    "sim.test",
+    "tub.check",
+    "gates.check",
+    "audit.flow",
+    "smelter.check",
+    "mine.check",
+    "physics.check",
+    "loading.check"
+   ]
+  },
+  {
+   "id": "furnace picture",
+   "paths": [
+    "tools/handover/world/smelter/**",
+    "tools/handover/world/shell/furnace*"
+   ],
+   "tests": [
+    "vessel.browser",
+    "hall.browser",
+    "furnace.browser",
+    "inside.browser",
+    "registry.check"
+   ]
+  },
+  {
+   "id": "buildings",
+   "paths": [
+    "tools/handover/world/shell.js",
+    "tools/handover/world/shell/**",
+    "tools/handover/world/progress*",
+    "tools/handover/world/mine*",
+    "tools/handover/world/bay*"
+   ],
+   "tests": [
+    "furnace.browser",
+    "depot.browser",
+    "mine.browser",
+    "progress.browser",
+    "upgrade.browser",
+    "audit.world"
+   ]
+  },
+  {
+   "id": "renderer and page",
+   "paths": [
+    "tools/handover/world/*.js",
+    "tools/handover/world/page.src.html",
+    "tools/handover/build.js"
+   ],
+   "tests": [
+    "audit.world",
+    "audit.landscape",
+    "camera.check",
+    "landscape.browser",
+    "same.check",
+    "explore.browser",
+    "river.browser"
+   ]
+  },
+  {
+   "id": "countries",
+   "paths": [
+    "tools/handover/world/procgen/**",
+    "tools/handover/world/regionalart/**",
+    "tools/handover/world/land*"
+   ],
+   "tests": [
+    "procgen",
+    "regionalart",
+    "land.check",
+    "landscape.check",
+    "land.browser",
+    "biomes.browser"
+   ]
+  },
+  {
+   "id": "level of detail",
+   "paths": [
+    "tools/handover/world/lod/**"
+   ],
+   "tests": [
+    "lod.unit",
+    "lod.check",
+    "lod.browser"
+   ]
+  },
+  {
+   "id": "page interface",
+   "paths": [
+    "alpha0*/*.js",
+    "alpha0*/*.html",
+    "alpha0*/*.css",
+    "alpha0*/build.py",
+    "alpha0*/page.cjs"
+   ],
+   "tests": [
+    "ui.check",
+    "store.check",
+    "same.check",
+    "preview.check",
+    "progress.check",
+    "contracts.check",
+    "company.check",
+    "income.check",
+    "max.check",
+    "landscape.ui.check",
+    "progress.ui.browser",
+    "check",
+    "progress.ui.check",
+    "browser",
+    "company.browser",
+    "contracts.browser",
+    "design.browser",
+    "gameplay"
+   ]
+  },
+  {
+   "id": "object register",
+   "paths": [
+    "registry/**",
+    "tools/registry/**"
+   ],
+   "tests": [
+    "registry.check"
+   ]
+  },
+  {
+   "id": "economy",
+   "paths": [
+    "tools/economy/**"
+   ],
+   "tests": [
+    "economy:all",
+    "settlements:all",
+    "settlement-world:world"
+   ]
+  },
+  {
+   "id": "settlements",
+   "paths": [
+    "tools/settlements/**"
+   ],
+   "tests": [
+    "settlements:all",
+    "settlement-world:world"
+   ]
+  },
+  {
+   "id": "settlement land",
+   "paths": [
+    "tools/settlement-world/**"
+   ],
+   "tests": [
+    "settlement-world:world",
+    "settlement-world:countries",
+    "settlement-world:faults",
+    "world-expansion:check"
+   ]
+  },
+  {
+   "id": "world expansion",
+   "paths": [
+    "tools/world-expansion/**"
+   ],
+   "tests": [
+    "world-expansion:check",
+    "world-expansion:faults",
+    "world-expansion:compat",
+    "trade:check"
+   ]
+  },
+  {
+   "id": "trade",
+   "paths": [
+    "tools/trade/**"
+   ],
+   "tests": [
+    "trade:check",
+    "trade:region",
+    "trade:faults",
+    "trade:countries"
+   ]
+  },
+  {
+   "id": "early industry",
+   "paths": [
+    "tools/early-industry/**"
+   ],
+   "tests": [
+    "early-industry:check",
+    "early-industry:regress",
+    "early-industry:scale"
+   ]
+  },
+  {
+   "id": "visual study",
+   "paths": [
+    "tools/visual-study/**"
+   ],
+   "tests": [
+    "visual-study:check"
+   ]
+  },
+  {
+   "id": "shared test files",
+   "paths": [
+    "tests/loading*.js",
+    "tests/baseline/**"
+   ],
+   "tests": [
+    "sim.test",
+    "mine.check",
+    "loading.check"
+   ]
+  }
+ ]
+}
