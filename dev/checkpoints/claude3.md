@@ -1,6 +1,7 @@
 # Checkpoint claude3 — ALPHA 10F.1 (branch feature/alpha10f-visual-study)
 
-Baseline ab547ab. Work is committed (d5467c7); framework 1.1 merged after it.
+Baseline ab547ab. Work is committed (d5467c7); framework 1.1 (52d8973) merged in 0889b07, verified.
+Test map: every script in my three tool folders is known (suites, or listed as pictures and measurements).
 
 Done: two quarry variants with own terrain (early-industry), world logic audit with defect register
 (tools/world-logic-audit, report in REPORT.md), study page with new night and planting rules, pictures in
