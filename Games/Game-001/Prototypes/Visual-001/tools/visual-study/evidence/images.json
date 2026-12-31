@@ -1,0 +1,306 @@
+[
+ {
+  "file": "screens/camera/a.jpg",
+  "screen": "412x915",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/b.jpg",
+  "screen": "412x915",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/c.jpg",
+  "screen": "412x915",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/d.jpg",
+  "screen": "412x915",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/e.jpg",
+  "screen": "412x915",
+  "camera": "B",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/f.jpg",
+  "screen": "412x915",
+  "camera": "B",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/g.jpg",
+  "screen": "412x915",
+  "camera": "B",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/h.jpg",
+  "screen": "412x915",
+  "camera": "B",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/i.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/j.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/k.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/l.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/m.jpg",
+  "screen": "412x915",
+  "camera": "D",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/n.jpg",
+  "screen": "412x915",
+  "camera": "D",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/o.jpg",
+  "screen": "412x915",
+  "camera": "D",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/p.jpg",
+  "screen": "412x915",
+  "camera": "D",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/q.jpg",
+  "screen": "412x915",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/r.jpg",
+  "screen": "412x915",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/camera/s.jpg",
+  "screen": "412x915",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/camera/t.jpg",
+  "screen": "412x915",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "fullscreen"
+ },
+ {
+  "file": "screens/nature/a.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/nature/b.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "B",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/nature/c.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "C",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/nature/d.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/nature/e.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "B",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/nature/f.jpg",
+  "screen": "412x915",
+  "camera": "C",
+  "vegetation": "C",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/a.jpg",
+  "screen": "360x740",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/b.jpg",
+  "screen": "360x740",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/c.jpg",
+  "screen": "360x740",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/d.jpg",
+  "screen": "360x740",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/e.jpg",
+  "screen": "360x740",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/f.jpg",
+  "screen": "360x740",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/g.jpg",
+  "screen": "320x568",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/h.jpg",
+  "screen": "320x568",
+  "camera": "A",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/i.jpg",
+  "screen": "320x568",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/j.jpg",
+  "screen": "320x568",
+  "camera": "C",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/k.jpg",
+  "screen": "320x568",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "day",
+  "interface": "normal"
+ },
+ {
+  "file": "screens/small/l.jpg",
+  "screen": "320x568",
+  "camera": "E",
+  "vegetation": "A",
+  "time": "night",
+  "interface": "normal"
+ }
+]

@@ -1,0 +1,211 @@
+[
+ {
+  "screen": "412x915",
+  "cam": "A",
+  "z": 1,
+  "css": [
+   412,
+   915
+  ],
+  "canvas": [
+   618,
+   1373
+  ],
+  "screenWidthM": 26.58,
+  "groundDepthM": 118.09,
+  "adultCssPx": 23.63,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "412x915",
+  "cam": "B",
+  "z": 0.85,
+  "css": [
+   412,
+   915
+  ],
+  "canvas": [
+   618,
+   1373
+  ],
+  "screenWidthM": 31.27,
+  "groundDepthM": 138.93,
+  "adultCssPx": 20.08,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "412x915",
+  "cam": "C",
+  "z": 0.7,
+  "css": [
+   412,
+   915
+  ],
+  "canvas": [
+   618,
+   1373
+  ],
+  "screenWidthM": 37.97,
+  "groundDepthM": 168.71,
+  "adultCssPx": 16.54,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "412x915",
+  "cam": "D",
+  "z": 0.55,
+  "css": [
+   412,
+   915
+  ],
+  "canvas": [
+   618,
+   1373
+  ],
+  "screenWidthM": 48.32,
+  "groundDepthM": 214.72,
+  "adultCssPx": 13,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "412x915",
+  "cam": "E",
+  "z": 0.4,
+  "css": [
+   412,
+   915
+  ],
+  "canvas": [
+   618,
+   1373
+  ],
+  "screenWidthM": 66.44,
+  "groundDepthM": 295.23,
+  "adultCssPx": 9.45,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "360x740",
+  "cam": "A",
+  "z": 1,
+  "css": [
+   360,
+   740
+  ],
+  "canvas": [
+   540,
+   1110
+  ],
+  "screenWidthM": 27.72,
+  "groundDepthM": 113.95,
+  "adultCssPx": 19.8,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "360x740",
+  "cam": "C",
+  "z": 0.7,
+  "css": [
+   360,
+   740
+  ],
+  "canvas": [
+   540,
+   1110
+  ],
+  "screenWidthM": 39.6,
+  "groundDepthM": 162.79,
+  "adultCssPx": 13.86,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "360x740",
+  "cam": "E",
+  "z": 0.4,
+  "css": [
+   360,
+   740
+  ],
+  "canvas": [
+   540,
+   1110
+  ],
+  "screenWidthM": 69.3,
+  "groundDepthM": 284.89,
+  "adultCssPx": 7.92,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "320x568",
+  "cam": "A",
+  "z": 1,
+  "css": [
+   320,
+   568
+  ],
+  "canvas": [
+   480,
+   852
+  ],
+  "screenWidthM": 27.72,
+  "groundDepthM": 98.4,
+  "adultCssPx": 17.6,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "320x568",
+  "cam": "C",
+  "z": 0.7,
+  "css": [
+   320,
+   568
+  ],
+  "canvas": [
+   480,
+   852
+  ],
+  "screenWidthM": 39.6,
+  "groundDepthM": 140.57,
+  "adultCssPx": 12.32,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ },
+ {
+  "screen": "320x568",
+  "cam": "E",
+  "z": 0.4,
+  "css": [
+   320,
+   568
+  ],
+  "canvas": [
+   480,
+   852
+  ],
+  "screenWidthM": 69.3,
+  "groundDepthM": 246,
+  "adultCssPx": 7.04,
+  "adultM": 1.76,
+  "trees": 4293,
+  "shrubs": 707
+ }
+]
