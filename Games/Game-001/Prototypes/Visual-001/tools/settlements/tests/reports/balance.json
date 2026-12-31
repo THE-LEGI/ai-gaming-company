@@ -1,0 +1,841 @@
+{
+ "title": "balance",
+ "passed": 20,
+ "total": 20,
+ "checks": [
+  {
+   "name": "geschickt: without a settlement exactly as accepted in 10B.1",
+   "ok": true,
+   "detail": 16.8
+  },
+  {
+   "name": "geschickt: with a settlement at most 3 minutes longer, in the middle of six variants",
+   "ok": true,
+   "detail": [
+    -0.3,
+    1,
+    0.5,
+    1.5,
+    0.6,
+    0.6
+   ]
+  },
+  {
+   "name": "geschickt: none of the six more than 5 minutes longer",
+   "ok": true
+  },
+  {
+   "name": "normal: without a settlement exactly as accepted in 10B.1",
+   "ok": true,
+   "detail": 19.9
+  },
+  {
+   "name": "normal: with a settlement at most 3 minutes longer, in the middle of six variants",
+   "ok": true,
+   "detail": [
+    0.5,
+    0.3,
+    0.8,
+    1.5,
+    -0.5,
+    0.3
+   ]
+  },
+  {
+   "name": "normal: none of the six more than 5 minutes longer",
+   "ok": true
+  },
+  {
+   "name": "gemuetlich: without a settlement exactly as accepted in 10B.1",
+   "ok": true,
+   "detail": 26.5
+  },
+  {
+   "name": "gemuetlich: with a settlement at most 3 minutes longer, in the middle of six variants",
+   "ok": true,
+   "detail": [
+    1.9,
+    0.2,
+    0.4,
+    3.1,
+    0.4,
+    1.1
+   ]
+  },
+  {
+   "name": "gemuetlich: none of the six more than 5 minutes longer",
+   "ok": true
+  },
+  {
+   "name": "passiv: without a settlement exactly as accepted in 10B.1",
+   "ok": true,
+   "detail": 31
+  },
+  {
+   "name": "passiv: with a settlement at most 3 minutes longer, in the middle of six variants",
+   "ok": true,
+   "detail": [
+    0.8,
+    1.7,
+    0.2,
+    2,
+    0.6,
+    0.1
+   ]
+  },
+  {
+   "name": "passiv: none of the six more than 5 minutes longer",
+   "ok": true
+  },
+  {
+   "name": "the first building comes at most half a minute later and the second at most 1.5 minutes, for everybody (early pace)",
+   "ok": true,
+   "detail": [
+    [
+     "geschickt",
+     7,
+     7
+    ],
+    [
+     "geschickt",
+     8.2,
+     7
+    ],
+    [
+     "normal",
+     9,
+     8
+    ],
+    [
+     "gemuetlich",
+     9.3,
+     8.5
+    ],
+    [
+     "gemuetlich",
+     9.9,
+     8.5
+    ],
+    [
+     "passiv",
+     11.4,
+     10.7
+    ],
+    [
+     "geschickt",
+     7.3,
+     6.5
+    ],
+    [
+     "geschickt",
+     7.3,
+     6.5
+    ],
+    [
+     "normal",
+     9,
+     7.7
+    ],
+    [
+     "gemuetlich",
+     10.2,
+     9
+    ],
+    [
+     "gemuetlich",
+     10,
+     9.2
+    ],
+    [
+     "passiv",
+     13.8,
+     12.5
+    ],
+    [
+     "geschickt",
+     7.1,
+     6.5
+    ],
+    [
+     "normal",
+     8.8,
+     8
+    ],
+    [
+     "normal",
+     9.1,
+     8
+    ],
+    [
+     "gemuetlich",
+     8.9,
+     8.3
+    ],
+    [
+     "passiv",
+     11.4,
+     10.6
+    ],
+    [
+     "passiv",
+     11.4,
+     10.6
+    ],
+    [
+     "geschickt",
+     7.1,
+     7
+    ],
+    [
+     "normal",
+     9,
+     7.9
+    ],
+    [
+     "normal",
+     9.1,
+     7.7
+    ],
+    [
+     "gemuetlich",
+     10.3,
+     9
+    ],
+    [
+     "passiv",
+     12.9,
+     12.7
+    ],
+    [
+     "passiv",
+     13.4,
+     12.6
+    ]
+   ]
+  },
+  {
+   "name": "nobody who plays normally is ever hungry or without a home",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "everybody reaches steel, also the village that stays at 12 people",
+   "ok": true
+  },
+  {
+   "name": "new people come for everybody who lets them",
+   "ok": true
+  },
+  {
+   "name": "no step waits longer than 3 minutes for money",
+   "ok": true,
+   "detail": [
+    1.5,
+    0.8,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0.8,
+    0.8,
+    0.9,
+    1.1,
+    0,
+    0,
+    0,
+    0,
+    1.5,
+    1.4,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1.9,
+    0,
+    1.3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1.4,
+    0
+   ]
+  },
+  {
+   "name": "six ways to invest, none more than 4 minutes behind the fastest",
+   "ok": true,
+   "detail": [
+    17.4,
+    18.3,
+    19.1,
+    18.4,
+    18.8,
+    20.3
+   ]
+  },
+  {
+   "name": "no way is the best in everything: steel, people and land have different winners",
+   "ok": true,
+   "detail": {
+    "steel": "ausgewogen",
+    "people": "erstWohnen",
+    "land": "erstLand"
+   }
+  },
+  {
+   "name": "the assistant is no faster than a good player by hand, and no more than 3 minutes slower than the same player without it",
+   "ok": true,
+   "detail": [
+    26.9,
+    26.9
+   ]
+  }
+ ],
+ "players": {
+  "geschickt": {
+   "moreInSixVariants": [
+    -0.3,
+    1,
+    0.5,
+    1.5,
+    0.6,
+    0.6
+   ],
+   "kind": "player",
+   "k": "geschickt",
+   "a": 1,
+   "w": 0,
+   "without": 16.8,
+   "with": 17.4,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 6.5,
+    "quarry": 10.2,
+    "road_stone": 13.5,
+    "iron_mine": 16.5
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 17.3,
+    "bridge_wood": 7.1,
+    "quarry": 10.3,
+    "road_stone": 14.4,
+    "iron_mine": 17
+   },
+   "waits": {
+    "plan": 0.6,
+    "work": 5.7,
+    "material": 10.1,
+    "money": 1
+   },
+   "people": 20,
+   "plots": 3,
+   "feeds": 42,
+   "satisfaction": 80,
+   "batches": 516,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 5,
+   "bought": "load@1.8 home@2.2 p4.0@5.2 quarry@7.2 vehicles@9 load@9.8 home@10.5 p16.0@11.3 handling@11.8 farm@12.7 mountain@14.5 forestry@14.5"
+  },
+  "normal": {
+   "moreInSixVariants": [
+    0.5,
+    0.3,
+    0.8,
+    1.5,
+    -0.5,
+    0.3
+   ],
+   "kind": "player",
+   "k": "normal",
+   "a": 1,
+   "w": 0,
+   "without": 19.9,
+   "with": 20.4,
+   "stepsWithout": {
+    "sawmill": 2.1,
+    "bridge_wood": 8,
+    "quarry": 11.7,
+    "road_stone": 17.3,
+    "iron_mine": 19.6
+   },
+   "steps": {
+    "sawmill": 2.2,
+    "timber_house": 14,
+    "bridge_wood": 9,
+    "quarry": 12.4,
+    "road_stone": 17.8,
+    "iron_mine": 20
+   },
+   "waits": {
+    "plan": 2.5,
+    "work": 5.7,
+    "material": 12.1
+   },
+   "people": 20,
+   "plots": 3,
+   "feeds": 42,
+   "satisfaction": 80,
+   "batches": 522,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 5.5,
+   "bought": "home@3 vehicles@6 handling@9 quarry@9.8 p7.0@9.8 load@11.3 home@13.5 p81.0@15.8 yard@16.5 farm@17.3 mountain@18 vehicles@18"
+  },
+  "gemuetlich": {
+   "moreInSixVariants": [
+    1.9,
+    0.2,
+    0.4,
+    3.1,
+    0.4,
+    1.1
+   ],
+   "kind": "player",
+   "k": "gemuetlich",
+   "a": 1,
+   "w": 0,
+   "without": 26.5,
+   "with": 26.9,
+   "stepsWithout": {
+    "sawmill": 2.5,
+    "bridge_wood": 8.3,
+    "quarry": 14,
+    "road_stone": 20.7,
+    "iron_mine": 26.2
+   },
+   "steps": {
+    "sawmill": 2.7,
+    "timber_house": 18.1,
+    "bridge_wood": 8.9,
+    "quarry": 13.8,
+    "road_stone": 20.5,
+    "iron_mine": 26.6
+   },
+   "waits": {
+    "plan": 6,
+    "work": 5.7,
+    "material": 15.1
+   },
+   "people": 20,
+   "plots": 3,
+   "feeds": 48,
+   "satisfaction": 80,
+   "batches": 675,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 7.2,
+   "bought": "home@5.5 load@7.5 quarry@9.5 handling@9.5 yard@11.5 vehicles@13.5 forestry@15.5 home@17.5 farm@17.5 yard@19.5 mountain@21.5 load@21.5"
+  },
+  "passiv": {
+   "moreInSixVariants": [
+    0.8,
+    1.7,
+    0.2,
+    2,
+    0.6,
+    0.1
+   ],
+   "kind": "player",
+   "k": "passiv",
+   "a": 1,
+   "w": 0,
+   "without": 31,
+   "with": 31.8,
+   "stepsWithout": {
+    "sawmill": 3.7,
+    "bridge_wood": 10.7,
+    "quarry": 15.2,
+    "road_stone": 23.1,
+    "iron_mine": 30.3
+   },
+   "steps": {
+    "sawmill": 4,
+    "bridge_wood": 11.4,
+    "timber_house": 11.8,
+    "quarry": 18.8,
+    "road_stone": 24.9,
+    "iron_mine": 31.2
+   },
+   "waits": {
+    "plan": 12.6,
+    "work": 5.7,
+    "material": 13.5
+   },
+   "people": 16,
+   "plots": 3,
+   "feeds": 24,
+   "satisfaction": 80,
+   "batches": 537,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 12.5,
+   "bought": "home@11 quarry@15 mountain@27"
+  }
+ },
+ "ways": {
+  "ausgewogen": {
+   "kind": "way",
+   "k": "ausgewogen",
+   "a": 1,
+   "w": 0,
+   "without": 16.8,
+   "with": 17.4,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 6.5,
+    "quarry": 10.2,
+    "road_stone": 13.5,
+    "iron_mine": 16.5
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 17.3,
+    "bridge_wood": 7.1,
+    "quarry": 10.3,
+    "road_stone": 14.4,
+    "iron_mine": 17
+   },
+   "waits": {
+    "plan": 0.6,
+    "work": 5.7,
+    "material": 10.1,
+    "money": 1
+   },
+   "people": 20,
+   "plots": 3,
+   "feeds": 42,
+   "satisfaction": 80,
+   "batches": 516,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 5,
+   "bought": "load@1.8 home@2.2 p4.0@5.2 quarry@7.2 vehicles@9 load@9.8 home@10.5 p16.0@11.3 handling@11.8 farm@12.7 mountain@14.5 forestry@14.5"
+  },
+  "erstTransport": {
+   "kind": "way",
+   "k": "erstTransport",
+   "a": 1,
+   "w": 0,
+   "without": 17.7,
+   "with": 18.8,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 7.1,
+    "quarry": 11.4,
+    "road_stone": 14.9,
+    "iron_mine": 17.4
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 12.3,
+    "bridge_wood": 8.2,
+    "quarry": 11.7,
+    "road_stone": 15.7,
+    "iron_mine": 18.4
+   },
+   "waits": {
+    "plan": 0.6,
+    "work": 5.7,
+    "material": 11.7,
+    "money": 0.8
+   },
+   "people": 20,
+   "plots": 3,
+   "feeds": 24,
+   "satisfaction": 80,
+   "batches": 616,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 4.6,
+   "bought": "home@2.2 vehicles@3.8 load@4.5 quarry@8.3 p4.0@8.8 handling@10.2 forestry@10.5 home@11.8 p16.0@13 vehicles@14 load@14.7 mountain@15.8"
+  },
+  "kleinesDorf": {
+   "kind": "way",
+   "k": "kleinesDorf",
+   "a": 1,
+   "w": 0,
+   "without": 19.9,
+   "with": 25.4,
+   "stepsWithout": {
+    "sawmill": 2.1,
+    "bridge_wood": 8,
+    "quarry": 11.7,
+    "road_stone": 17.3,
+    "iron_mine": 19.6
+   },
+   "steps": {
+    "sawmill": 2.2,
+    "bridge_wood": 9.5,
+    "quarry": 14.6,
+    "road_stone": 21.3,
+    "iron_mine": 24.9
+   },
+   "waits": {
+    "plan": 2.5,
+    "work": 5.7,
+    "material": 16.5,
+    "money": 0.8
+   },
+   "people": 12,
+   "plots": 3,
+   "feeds": 41,
+   "satisfaction": 80,
+   "batches": 680,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": null,
+   "bought": "vehicles@7.5 load@8.3 quarry@9.8 farm@9.8 p7.0@11.3 handling@12 forestry@13.5 handling@14.3 forestry@17.3 p77.0@18 yard@18.8 load@19.5"
+  },
+  "erstWohnen": {
+   "kind": "way",
+   "k": "erstWohnen",
+   "a": 1,
+   "w": 0,
+   "without": 16.8,
+   "with": 18.3,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 6.5,
+    "quarry": 10.2,
+    "road_stone": 13.5,
+    "iron_mine": 16.5
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 15.5,
+    "bridge_wood": 7,
+    "quarry": 10.9,
+    "road_stone": 14.7,
+    "iron_mine": 18
+   },
+   "waits": {
+    "plan": 0.5,
+    "work": 5.7,
+    "material": 10.6,
+    "money": 1.5
+   },
+   "people": 32,
+   "plots": 3,
+   "feeds": 48,
+   "satisfaction": 80,
+   "batches": 622,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 4.4,
+   "bought": "home@0.2 load@2.2 home@4.5 p5.0@4.8 quarry@7 home@7.7 vehicles@8 forestry@9.2 home@10.2 farm@10.3 p17.0@11.8 home@12.7"
+  },
+  "erstLand": {
+   "kind": "way",
+   "k": "erstLand",
+   "a": 1,
+   "w": 0,
+   "without": 16.8,
+   "with": 20.3,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 6.5,
+    "quarry": 10.2,
+    "road_stone": 13.5,
+    "iron_mine": 16.5
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 18.8,
+    "bridge_wood": 8,
+    "quarry": 12.9,
+    "road_stone": 17.4,
+    "iron_mine": 19.9
+   },
+   "waits": {
+    "plan": 0.6,
+    "work": 5.7,
+    "material": 12.6,
+    "money": 1.4
+   },
+   "people": 24,
+   "plots": 7,
+   "feeds": 48,
+   "satisfaction": 80,
+   "batches": 574,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 5,
+   "bought": "load@1.8 home@2.2 forest@5.2 quarry@8.2 field@8.8 lake@10.2 p4.0@10.8 home@13.2 vehicles@13.5 p16.0@14.3 handling@15 load@15.5"
+  },
+  "erstNahrung": {
+   "kind": "way",
+   "k": "erstNahrung",
+   "a": 1,
+   "w": 0,
+   "without": 16.8,
+   "with": 19.1,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 6.5,
+    "quarry": 10.2,
+    "road_stone": 13.5,
+    "iron_mine": 16.5
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 15.6,
+    "bridge_wood": 7.1,
+    "garden": 7.8,
+    "quarry": 10.8,
+    "road_stone": 15.5,
+    "iron_mine": 18.7
+   },
+   "waits": {
+    "plan": 0.6,
+    "work": 5.7,
+    "material": 10.9,
+    "money": 1.9
+   },
+   "people": 24,
+   "plots": 3,
+   "feeds": 48,
+   "satisfaction": 80,
+   "batches": 596,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 5,
+   "bought": "load@1.8 garden@2 home@2.2 p5.0@5.2 quarry@7.2 vehicles@9.3 vehicles@10.2 home@10.3 handling@10.5 yard@11.3 p28.0@11.8 yard@13"
+  },
+  "gemuetlichAutomatik": {
+   "kind": "way",
+   "k": "gemuetlichAutomatik",
+   "a": 1,
+   "w": 0,
+   "without": 26.5,
+   "with": 26.9,
+   "stepsWithout": {
+    "sawmill": 2.5,
+    "bridge_wood": 8.3,
+    "quarry": 14,
+    "road_stone": 20.7,
+    "iron_mine": 26.2
+   },
+   "steps": {
+    "sawmill": 2.4,
+    "timber_house": 17.4,
+    "bridge_wood": 8.6,
+    "quarry": 14,
+    "road_stone": 20.4,
+    "iron_mine": 26.6
+   },
+   "waits": {
+    "plan": 6.5,
+    "work": 5.7,
+    "material": 14.7
+   },
+   "people": 26,
+   "plots": 3,
+   "feeds": 48,
+   "satisfaction": 80,
+   "batches": 622,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 4.2,
+   "bought": "load@7.5 quarry@9.5 handling@9.5 yard@11.5 vehicles@13.5 forestry@19.5 mountain@21.5 yard@21.5 load@23.5 p11.0@25.5"
+  },
+  "erstProduktion": {
+   "kind": "way",
+   "k": "erstProduktion",
+   "a": 1,
+   "w": 0,
+   "without": 16.6,
+   "with": 18.4,
+   "stepsWithout": {
+    "sawmill": 1.9,
+    "bridge_wood": 6.5,
+    "quarry": 10.2,
+    "road_stone": 14,
+    "iron_mine": 16.2
+   },
+   "steps": {
+    "sawmill": 2,
+    "timber_house": 12,
+    "bridge_wood": 7.4,
+    "quarry": 11.4,
+    "road_stone": 15.3,
+    "iron_mine": 17.9
+   },
+   "waits": {
+    "plan": 0.7,
+    "work": 5.7,
+    "material": 10.6,
+    "money": 1.4
+   },
+   "people": 20,
+   "plots": 3,
+   "feeds": 24,
+   "satisfaction": 80,
+   "batches": 552,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 4.6,
+   "bought": "home@2.2 p4.0@4.5 quarry@7.5 vehicles@8.7 load@9.3 handling@10.2 forestry@10.3 home@11.5 p16.0@11.7 mountain@15.3 p4.0@17.3 vehicles@17.5"
+  },
+  "passivAutomatik": {
+   "kind": "way",
+   "k": "passivAutomatik",
+   "a": 1,
+   "w": 0,
+   "without": 31,
+   "with": 31.6,
+   "stepsWithout": {
+    "sawmill": 3.7,
+    "bridge_wood": 10.7,
+    "quarry": 15.2,
+    "road_stone": 23.1,
+    "iron_mine": 30.3
+   },
+   "steps": {
+    "sawmill": 4,
+    "timber_house": 20.7,
+    "bridge_wood": 11.2,
+    "quarry": 18.6,
+    "road_stone": 24.7,
+    "iron_mine": 31.2
+   },
+   "waits": {
+    "plan": 13,
+    "work": 5.7,
+    "material": 12.9
+   },
+   "people": 23,
+   "plots": 3,
+   "feeds": 48,
+   "satisfaction": 80,
+   "batches": 552,
+   "hungry": 0,
+   "sheltered": 0,
+   "low": 70,
+   "firstArrival": 5.3,
+   "bought": "quarry@15 mountain@27"
+  }
+ },
+ "winners": {
+  "steel": "ausgewogen",
+  "people": "erstWohnen",
+  "land": "erstLand"
+ }
+}

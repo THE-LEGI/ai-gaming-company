@@ -2,6 +2,8 @@
 
 A simulation module without a screen: wood, stone and steel are made, stored, driven, reserved and built in, and every unit is accounted for. It is not part of the game yet. Nothing outside this folder was changed, and no save of the game is read or written.
 
+Alpha 10D added an interface for extensions (INTEGRATION.md) and save schema 3; the rules and figures of the economy are those of 10B.1. Its extension is `tools/settlements`. In the tests, the forged save of `unit` got the new field `ext`.
+
 **All costs, rates and times are experimental** ([BALANCING.md](BALANCING.md)), except the few repeated from GameCore 8.1.
 
 | Look at | For |

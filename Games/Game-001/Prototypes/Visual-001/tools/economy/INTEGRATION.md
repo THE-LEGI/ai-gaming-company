@@ -55,6 +55,23 @@ The landscape of Alpha 08C (checked at `ad2a4aa`) is kept **outside** the save, 
 
 *Request to the owner of 08C:* call `world` after choosing a country, and compare before drawing buildings. No format of 08C changes.
 
+## Extensions (Alpha 10D)
+`make({ catalog })` with `catalog.extension` adds a system to the same state, second, purse and books. The only one today is `tools/settlements`. Without it every hook is passed over and the economy is that of 10B.1.
+
+| Member | Asked when |
+|---|---|
+| `id, schema` | name of its part in `state.ext` and in the record; its version |
+| `adopt(S, C, core)` | its part is missing: a new game, or an older save |
+| `tick(S, C, X)` | at the end of every second, before the books are closed. `X`: `run, money, pay, emit, away` |
+| `before(S, C, X, name, a)`, `after(…, r)` | around every command. `before` may refuse (`{ error, more }`) or complete the fields (`{ args }`) |
+| `commands` | further commands, with the same identifiers against double taps |
+| `pace(S, C, facility)` | steps of work this second: 0, 1, 2; −1 = nobody there (`no_workers`) |
+| `crew(S, C)`, `slots(S, C, n)` | does the building crew work this second; how many of n vehicles have a driver |
+| `shares(S, C, res, want)`, `urgent(S, C, res)` | automatic shares of its goods; whether a load goes first |
+| `check(S, C, is)` | faults of its part when a save is read |
+
+GameCore is never asked and never changed by an extension. The vault needs the same catalogue: `vault.make({ …, catalog })`.
+
 ## Prepared for later (design only, nothing of it is built)
 | System | What exists | What is missing |
 |---|---|---|

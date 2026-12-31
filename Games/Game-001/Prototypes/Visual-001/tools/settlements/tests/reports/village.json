@@ -1,0 +1,531 @@
+{
+ "title": "village",
+ "passed": 55,
+ "total": 55,
+ "checks": [
+  {
+   "name": "beginning: 12 people, 8 of them work, 3 homes, forestry and farm, everybody housed",
+   "ok": true,
+   "detail": [
+    6,
+    6
+   ]
+  },
+  {
+   "name": "people, workforce and people at work are three different figures that fit together",
+   "ok": true
+  },
+  {
+   "name": "nobody moves into a building that is not finished; afterwards they come one household at a time",
+   "ok": true,
+   "detail": [
+    3,
+    1
+   ]
+  },
+  {
+   "name": "never more people than places by moving in (2 hours, houses again and again)",
+   "ok": true,
+   "detail": 35
+  },
+  {
+   "name": "the expected arrival comes true to the second",
+   "ok": true,
+   "detail": [
+    27,
+    {
+     "ok": true,
+     "stops": [],
+     "size": 3,
+     "next": 27,
+     "speed": 70,
+     "open": 0
+    }
+   ]
+  },
+  {
+   "name": "growth paused: nobody comes, however good everything is; and it goes on afterwards",
+   "ok": true
+  },
+  {
+   "name": "limit: reached exactly, never passed, survives saving; a limit below the number sends nobody away",
+   "ok": true,
+   "detail": 14
+  },
+  {
+   "name": "every reason why nobody comes is named",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "demolishing a home with people in it is refused with the number; with \"shelter\" nobody is lost and all move into the next free house",
+   "ok": true
+  },
+  {
+   "name": "a home may go without a question when the others have room",
+   "ok": true
+  },
+  {
+   "name": "all homes taken down: the village still works, builds a new one and everybody has a home again",
+   "ok": true,
+   "detail": 12
+  },
+  {
+   "name": "a better home: more places at the end, never fewer on the way, most material comes back",
+   "ok": true,
+   "detail": [
+    {
+     "ok": true,
+     "project": "p7"
+    },
+    24,
+    24,
+    26
+   ]
+  },
+  {
+   "name": "a renewal that cannot be begun leaves nothing behind",
+   "ok": true
+  },
+  {
+   "name": "a new sawmill lacks one worker: it runs at 75 percent, and at full speed after the next household",
+   "ok": true,
+   "detail": [
+    75,
+    {
+     "forestry": 2,
+     "farm": 2,
+     "p4.0": 2,
+     "transport": 1,
+     "storage": 1,
+     "construction": 1
+    }
+   ]
+  },
+  {
+   "name": "half the workers make 75 percent of the goods (counted over 1000 seconds), and one more of many matters less than the first",
+   "ok": true,
+   "detail": [
+    199,
+    150
+   ]
+  },
+  {
+   "name": "nobody at a place of work: it stands still and says so, and starts again",
+   "ok": true,
+   "detail": "no_workers"
+  },
+  {
+   "name": "a paused works sets its people free, and gets them back",
+   "ok": true
+  },
+  {
+   "name": "fixed places: more than there are people is refused; fixed and automatic together never use anybody twice",
+   "ok": true
+  },
+  {
+   "name": "priority decides who is short",
+   "ok": true
+  },
+  {
+   "name": "a larger works needs few more people: five levels, six times the output, 3 more workers",
+   "ok": true
+  },
+  {
+   "name": "nobody free to build: neighbours help, slowly",
+   "ok": true,
+   "detail": [
+    25,
+    50
+   ]
+  },
+  {
+   "name": "food is never made from nothing or counted twice: made + beginning = eaten + sold + there (1 hour)",
+   "ok": true,
+   "detail": [
+    588,
+    360
+   ]
+  },
+  {
+   "name": "people eat what the figures say: 12 people, 3 portions a minute",
+   "ok": true,
+   "detail": {
+    "vegetables": 120
+   }
+  },
+  {
+   "name": "grain, mill, bakery: bread gets onto the table, and variety pleases",
+   "ok": true,
+   "detail": [
+    {
+     "vegetables": 203,
+     "bread": 129
+    },
+    [
+     "vegetables",
+     "bread"
+    ],
+    36
+   ]
+  },
+  {
+   "name": "no food: people stop coming, everything gets slower by at most 15 percent, nobody leaves, and it recovers",
+   "ok": true,
+   "detail": [
+    85,
+    15,
+    {
+     "stock": 22,
+     "makes": 6,
+     "by": {
+      "vegetables": 6
+     },
+     "eats": 3,
+     "surplus": 3,
+     "feeds": 24,
+     "lasts": 440,
+     "kinds": [
+      "vegetables"
+     ],
+     "short": false,
+     "sellable": 3
+    }
+   ]
+  },
+  {
+   "name": "helping themselves makes nothing: no goods, no money",
+   "ok": true
+  },
+  {
+   "name": "living without a farm is worse than with one",
+   "ok": true
+  },
+  {
+   "name": "time away: nobody is lost, hunger does not grow, building goes on",
+   "ok": true,
+   "detail": [
+    24,
+    24,
+    0,
+    0,
+    []
+   ]
+  },
+  {
+   "name": "the parts of the satisfaction add up to what is shown, and each has a sentence",
+   "ok": true
+  },
+  {
+   "name": "buying is all or nothing, once: refused without money, paid once, never again, same command twice",
+   "ok": true,
+   "detail": [
+    {
+     "ok": false,
+     "error": "not_ready"
+    },
+    {
+     "ok": true,
+     "plot": "r1.forest",
+     "cost": 25
+    },
+    {
+     "ok": true,
+     "plot": "r1.forest",
+     "cost": 25,
+     "repeated": true
+    },
+    {
+     "ok": false,
+     "error": "owned"
+    }
+   ]
+  },
+  {
+   "name": "a refused purchase changes nothing at all",
+   "ok": true
+  },
+  {
+   "name": "the bridge opens the way to the quarry; the quarry cannot be begun before the land is owned",
+   "ok": true,
+   "detail": [
+    {
+     "ok": false,
+     "error": "no_access",
+     "missing": [
+      "bridge_wood"
+     ]
+    },
+    {
+     "ok": false,
+     "error": "no_land",
+     "plot": "quarry"
+    },
+    {
+     "ok": true,
+     "plot": "r1.quarry",
+     "cost": 0
+    }
+   ]
+  },
+  {
+   "name": "the road opens the mountain: free with 18 people, else for money",
+   "ok": true,
+   "detail": [
+    false,
+    {
+     "ok": false,
+     "error": "not_ready"
+    },
+    {
+     "ok": true,
+     "plot": "r1.mountain",
+     "cost": 60
+    },
+    {
+     "ok": true,
+     "plot": "r1.mountain",
+     "cost": 0
+    }
+   ]
+  },
+  {
+   "name": "all six kinds of requirement are used, and no two plots ask the same",
+   "ok": true
+  },
+  {
+   "name": "a plot has room for so much and no more",
+   "ok": true,
+   "detail": [
+    9,
+    {
+     "ok": false,
+     "error": "no_area",
+     "plot": "home"
+    }
+   ]
+  },
+  {
+   "name": "a building for the forest cannot stand in the village",
+   "ok": true
+  },
+  {
+   "name": "the assistant does not wait for ever for goods that find no room in a full yard: people without a home get one",
+   "ok": true,
+   "detail": [
+    8,
+    0,
+    [
+     {
+      "t": 15,
+      "what": "plan",
+      "why": "shelter",
+      "name": "Kleines Holzhaus"
+     },
+     {
+      "t": 30,
+      "what": "begin",
+      "why": "ready",
+      "name": "Kleines Holzhaus"
+     },
+     {
+      "t": 90,
+      "what": "plan",
+      "why": "shelter",
+      "name": "Kleines Holzhaus"
+     },
+     {
+      "t": 105,
+      "what": "begin",
+      "why": "ready",
+      "name": "Kleines Holzhaus"
+     }
+    ]
+   ]
+  },
+  {
+   "name": "the assistant builds and pays like the player: same materials, same work, only by the same commands",
+   "ok": true,
+   "detail": [
+    "timber_house",
+    "timber_house"
+   ]
+  },
+  {
+   "name": "the assistant leaves the reserve and the money for the plans of the player alone",
+   "ok": true,
+   "detail": [
+    0,
+    2035,
+    null
+   ]
+  },
+  {
+   "name": "a home that costs no money does not wait for the reserve, and a missing sawmill is named as such",
+   "ok": true,
+   "detail": [
+    {
+     "t": 75,
+     "what": "plan",
+     "why": "shelter",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 90,
+     "what": "begin",
+     "why": "ready",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 135,
+     "what": "stuck",
+     "why": "locked",
+     "name": null
+    },
+    {
+     "t": 135,
+     "what": "plan",
+     "why": "shelter",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 150,
+     "what": "begin",
+     "why": "ready",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 195,
+     "what": "stuck",
+     "why": "locked",
+     "name": null
+    },
+    {
+     "t": 195,
+     "what": "plan",
+     "why": "shelter",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 210,
+     "what": "begin",
+     "why": "ready",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 240,
+     "what": "stuck",
+     "why": "locked",
+     "name": null
+    },
+    {
+     "t": 240,
+     "what": "plan",
+     "why": "homes",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 255,
+     "what": "begin",
+     "why": "ready",
+     "name": "Kleines Holzhaus"
+    },
+    {
+     "t": 300,
+     "what": "stuck",
+     "why": "locked",
+     "name": null
+    }
+   ]
+  },
+  {
+   "name": "the assistant never buys land, never uses protected land, and stops at once",
+   "ok": true,
+   "detail": [
+    true,
+    2,
+    true
+   ]
+  },
+  {
+   "name": "the assistant respects the limit and the pause of the player: no home for people who may not come",
+   "ok": true
+  },
+  {
+   "name": "what the player builds goes first: the assistant hardly delays it",
+   "ok": true,
+   "detail": [
+    119,
+    108
+   ]
+  },
+  {
+   "name": "every decision of the assistant can be read in German",
+   "ok": true,
+   "detail": [
+    "Geplant: Kleines Holzhaus – weil fast alle Häuser belegt sind",
+    "Bau begonnen: Kleines Holzhaus – Material und Geld waren übrig",
+    "Geplant: Kleines Holzhaus – weil fast alle Häuser belegt sind",
+    "Bau begonnen: Kleines Holzhaus – Material und Geld waren übrig"
+   ]
+  },
+  {
+   "name": "changing between cozy and normal 50 times loses nothing",
+   "ok": true
+  },
+  {
+   "name": "no bonus for cozy: with nothing to do both ways make exactly the same",
+   "ok": true
+  },
+  {
+   "name": "no dead end: farm and forestry empty, no homes, no food, wrong shares, wrong places; one hour later a new house stands",
+   "ok": true,
+   "detail": [
+    32,
+    0,
+    30
+   ]
+  },
+  {
+   "name": "a small village may stay small: 2 hours with a limit of 12, content and without shortage",
+   "ok": true
+  },
+  {
+   "name": "subjects appear when they matter and stay",
+   "ok": true,
+   "detail": [
+    "people",
+    "homes,people,work",
+    "homes,land,people,work"
+   ]
+  },
+  {
+   "name": "without a settlement: exactly the economy of 10B.1, second by second",
+   "ok": true
+  },
+  {
+   "name": "ten minutes at 30 Hz equal one large step",
+   "ok": true
+  },
+  {
+   "name": "ten minutes at 60 Hz equal one large step",
+   "ok": true
+  },
+  {
+   "name": "ten minutes at 144 Hz equal one large step",
+   "ok": true
+  },
+  {
+   "name": "with GameCore: its machines make exactly what they make without a settlement; land is paid from its money and is no income",
+   "ok": true,
+   "detail": [
+    9800,
+    9800
+   ]
+  },
+  {
+   "name": "proposal for GameCore: 75 to 105 percent, never nothing, need grows slower than the machines",
+   "ok": true
+  }
+ ]
+}

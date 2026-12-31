@@ -161,7 +161,7 @@
   {
    "name": "after 3000 buildings built and taken down the save stays far below the limit",
    "ok": true,
-   "detail": 77286
+   "detail": 77304
   },
   {
    "name": "a save that would be too large is refused before anything is written",

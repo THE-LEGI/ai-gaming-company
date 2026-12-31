@@ -1,0 +1,288 @@
+{
+ "title": "saves",
+ "passed": 35,
+ "total": 35,
+ "checks": [
+  {
+   "name": "saved and loaded: the same state, and it goes on the same for 20 minutes",
+   "ok": true
+  },
+  {
+   "name": "saved in any of 400 seconds, always readable and never different",
+   "ok": true
+  },
+  {
+   "name": "saved in every second while homes are taken down and replaced: always readable",
+   "ok": true
+  },
+  {
+   "name": "exported and imported twice: nothing is doubled",
+   "ok": true
+  },
+  {
+   "name": "a save of 10B.1 opens: every building, every unit, all money still there; a village is added and nothing stands still",
+   "ok": true,
+   "detail": [
+    true,
+    [],
+    [],
+    32,
+    48,
+    [
+     "home",
+     "quarry",
+     "mountain",
+     "field",
+     "forest"
+    ]
+   ]
+  },
+  {
+   "name": "after taking over, the old works make as much in 15 minutes as they did in 10B.1 (at least 90 percent)",
+   "ok": true,
+   "detail": [
+    {
+     "fell": 360,
+     "saw": 179,
+     "quarry": 258,
+     "mine": 706,
+     "smelt": 343
+    },
+    {
+     "fell": 360,
+     "saw": 185,
+     "quarry": 258,
+     "mine": 801,
+     "smelt": 396
+    }
+   ]
+  },
+  {
+   "name": "taking over happens once: loaded again, the village is the same",
+   "ok": true
+  },
+  {
+   "name": "a program without settlements leaves a save with a village alone",
+   "ok": true
+  },
+  {
+   "name": "forged, refused: more people in a home than places",
+   "ok": true,
+   "detail": [
+    "p1 is overcrowded"
+   ]
+  },
+  {
+   "name": "forged, refused: more at work than there are",
+   "ok": true,
+   "detail": [
+    "settlements: more people at work than there are"
+   ]
+  },
+  {
+   "name": "forged, refused: more workers than people",
+   "ok": true,
+   "detail": [
+    "h1: more workers than people"
+   ]
+  },
+  {
+   "name": "forged, refused: half a person",
+   "ok": true,
+   "detail": [
+    "settlements: towns has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: a home that is not there",
+   "ok": true,
+   "detail": [
+    "settlements: towns has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: living in a sawmill",
+   "ok": true,
+   "detail": [
+    "h1 lives where nobody can live"
+   ]
+  },
+  {
+   "name": "forged, refused: a plot that does not exist",
+   "ok": true,
+   "detail": [
+    "settlements: region has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: without home land",
+   "ok": true,
+   "detail": [
+    "settlements: region has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: the same household twice",
+   "ok": true,
+   "detail": [
+    "h1: identifier",
+    "p1 is overcrowded"
+   ]
+  },
+  {
+   "name": "forged, refused: satisfaction 200",
+   "ok": true,
+   "detail": [
+    "settlements: towns has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: negative limit",
+   "ok": true,
+   "detail": [
+    "settlements: towns has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: unknown field",
+   "ok": true,
+   "detail": [
+    "settlements: unknown field"
+   ]
+  },
+  {
+   "name": "forged, refused: food from nowhere",
+   "ok": true,
+   "detail": [
+    "vegetables: there are 26, the books say 25"
+   ]
+  },
+  {
+   "name": "forged, refused: no pantry",
+   "ok": true,
+   "detail": [
+    "settlements: no pantry"
+   ]
+  },
+  {
+   "name": "forged, refused: the part of the settlements missing",
+   "ok": true,
+   "detail": [
+    "ext"
+   ]
+  },
+  {
+   "name": "forged, refused: work in a place that is not there",
+   "ok": true,
+   "detail": [
+    "settlements: work has a wrong value"
+   ]
+  },
+  {
+   "name": "forged, refused: a purchase in the future",
+   "ok": true,
+   "detail": [
+    "settlements: region has a wrong value"
+   ]
+  },
+  {
+   "name": "the unforged one is accepted",
+   "ok": true
+  },
+  {
+   "name": "another country never takes over a village: refused, nothing changed; the same one is fine",
+   "ok": true,
+   "detail": [
+    {
+     "ok": true,
+     "world": "world:alpha07/1:g2:alpine:6"
+    },
+    {
+     "ok": true,
+     "world": "world:alpha07/1:g2:alpine:7"
+    },
+    {
+     "ok": false,
+     "error": "world_fixed"
+    },
+    {
+     "ok": false,
+     "error": "world_fixed"
+    }
+   ]
+  },
+  {
+   "name": "a country forged into the save of another is refused",
+   "ok": true
+  },
+  {
+   "name": "one text for GameCore, economy and village: saved and loaded",
+   "ok": true,
+   "detail": [
+    null,
+    "loaded"
+   ]
+  },
+  {
+   "name": "a common save of 10B.1 opens with its country and gets a village",
+   "ok": true,
+   "detail": {
+    "id": "r1",
+    "name": "Heimatregion",
+    "world": "world:alpha07/1:g2:alpine:6",
+    "owned": {
+     "home": 460,
+     "rail": 460,
+     "quarry": 460,
+     "mountain": 460
+    },
+    "protected": [],
+    "policy": "individual"
+   }
+  },
+  {
+   "name": "Alpha 08 opens it, plays and saves: afterwards its progress and the village are together again",
+   "ok": true,
+   "detail": "rejoined"
+  },
+  {
+   "name": "storage refuses after 0 writes: one whole save is left",
+   "ok": true,
+   "detail": [
+    {
+     "ok": false,
+     "reason": "not_written"
+    },
+    "loaded"
+   ]
+  },
+  {
+   "name": "storage refuses after 1 writes: one whole save is left",
+   "ok": true,
+   "detail": [
+    {
+     "ok": false,
+     "reason": "primary_not_written",
+     "text": "{\"version\":5,\"money\":5808,\"ore\":0,\"steel\":0,\"totalEarned\":808,\"machines\":{\"mine\":{\"count\":4,\"level\":0},\"smelter\":{\"count\":4,\"level\":0},\"depot\":{\"count\":4,\"level\":0}},\"research\":[],\"contracts\":{\"active\":null,\"reserve\":0,\"held\":0,\"points\":0,\"completed\":0},\"company\":{\"stage\":0,\"seen\":0,\"steelMade\":200,\"achievements\":[]},\"lastSeen\":1800000000000,\"revision\":{\"game\":\"g\",\"generation\":0,\"number\":2},\"economy\":{\"format\":\"ef-economy\",\"schema\":3,\"catalog\":2,\"ext\":{\"settlements\":1},\"revision\":0,\"sum\":\"7tu-2df4f7f5\",\"state\":{\"schema\":3,\"t\":100,\"rest\":0,\"seq\":155,\"ids\":16,\"keep\":60,\"start\":\"works\",\"connected\":true,\"purse\":{},\"flow\":{\"in:start\":{\"timber\":400,\"vegetables\":20,\"logs\":32},\"in:growth\":{\"timber\":25},\"out:used\":{\"timber\":19,\"logs\":5},\"in:made\":{\"logs\":19,\"stone\":14,\"vegetables\":9,\"wood\":10},\"out:eaten\":{\"vegetables\":6},\"out:sold\":{\"logs\":4}},\"runs\":{\"fell\":19,\"quarry\":14,\"grow\":9,\"saw\":5},\"journal\":[[96,61,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[97,62,\"depart\",\"vegetables\",2,\"store:at.farm\",\"ship:s11\"],[98,64,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[99,64,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[100,65,\"sold\",\"logs\",4,\"ship:s8\",\"out:sold\"],[101,65,\"arrive\",\"wood\",4,\"ship:s10\",\"store:yard\"],[102,66,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[103,66,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[104,66,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[105,68,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[106,70,\"arrive\",\"vegetables\",2,\"ship:s11\",\"store:pantry\"],[107,71,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[108,71,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[109,71,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[110,71,\"used\",\"logs\",1,\"wip:sawmill\",\"out:used\"],[111,71,\"made\",\"wood\",2,\"in:made\",\"store:at.sawmill\"],[112,71,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[113,71,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[114,72,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[115,75,\"eaten\",\"vegetables\",1,\"store:pantry\",\"out:eaten\"],[116,76,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[117,76,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[118,76,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[119,76,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[120,76,\"depart\",\"logs\",5,\"store:at.forestry\",\"ship:s12\"],[121,78,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[122,80,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[123,80,\"depart\",\"vegetables\",1,\"store:at.farm\",\"ship:s13\"],[124,81,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[125,81,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[126,81,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[127,81,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[128,84,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[129,85,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[130,85,\"arrive\",\"logs\",5,\"ship:s12\",\"store:at.sawmill\"],[131,86,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[132,86,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[133,86,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[134,86,\"process\",\"logs\",1,\"store:at.sawmill\",\"wip:sawmill\"],[135,88,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[136,88,\"arrive\",\"vegetables\",1,\"ship:s13\",\"store:pantry\"],[137,90,\"eaten\",\"vegetables\",1,\"store:pantry\",\"out:eaten\"],[138,91,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[139,91,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[140,91,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[141,91,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[142,91,\"depart\",\"stone\",5,\"store:at.quarry\",\"ship:s14\"],[143,92,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[144,92,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[145,96,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[146,96,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[147,96,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[148,96,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[149,96,\"used\",\"logs\",1,\"wip:sawmill\",\"out:used\"],[150,96,\"made\",\"wood\",2,\"in:made\",\"store:at.sawmill\"],[151,96,\"process\",\"logs\",1,\"store:at.sawmill\",\"wip:sawmill\"],[152,96,\"depart\",\"logs\",5,\"store:at.forestry\",\"ship:s15\"],[153,98,\"depart\",\"vegetables\",2,\"store:at.farm\",\"ship:s16\"],[154,99,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[155,100,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"]],\"stores\":{\"yard\":{\"name\":\"Lagerplatz\",\"kind\":\"central\",\"def\":\"yard\",\"at\":\"yard\",\"capacity\":120,\"limits\":null,\"each\":40,\"accepts\":[\"logs\",\"ore\",\"wood\",\"stone\",\"steel\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"stone\":3,\"wood\":4},\"since\":{\"stone\":37,\"wood\":65},\"id\":\"yard\"},\"at.forestry\":{\"name\":\"Forstbetrieb\",\"kind\":\"local\",\"def\":null,\"at\":\"forest\",\"capacity\":30,\"limits\":{\"logs\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"logs\":1},\"since\":{\"logs\":96},\"id\":\"at.forestry\"},\"at.sawmill\":{\"name\":\"Sägewerk\",\"kind\":\"local\",\"def\":null,\"at\":\"sawmill\",\"capacity\":50,\"limits\":{\"logs\":20,\"wood\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"wood\":6,\"logs\":3},\"since\":{\"logs\":30,\"wood\":56},\"id\":\"at.sawmill\"},\"at.quarry\":{\"name\":\"Steinbruch\",\"kind\":\"local\",\"def\":null,\"at\":\"quarry\",\"capacity\":30,\"limits\":{\"stone\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"stone\":6},\"since\":{\"stone\":91},\"id\":\"at.quarry\"},\"at.core\":{\"name\":\"Stahlwerk\",\"kind\":\"local\",\"def\":null,\"at\":\"core\",\"capacity\":10000,\"limits\":{\"steel\":10000},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{},\"since\":{},\"id\":\"at.core\"},\"pantry\":{\"name\":\"Vorratshaus\",\"kind\":\"central\",\"def\":\"pantry\",\"at\":\"pantry\",\"capacity\":150,\"limits\":null,\"each\":40,\"accepts\":[\"vegetables\",\"fish\",\"grain\",\"flour\",\"bread\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"vegetables\":21},\"since\":{\"vegetables\":34},\"id\":\"pantry\"},\"at.farm\":{\"name\":\"Bauernhof\",\"kind\":\"local\",\"def\":null,\"at\":\"farm\",\"capacity\":40,\"limits\":{\"vegetables\":40},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{},\"since\":{\"vegetables\":98},\"id\":\"at.farm\"}},\"facilities\":{\"forestry\":{\"id\":\"forestry\",\"def\":\"forestry\",\"name\":\"Forstbetrieb\",\"at\":\"forest\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{\"timber\":1},\"run\":{\"k\":1,\"left\":1},\"status\":\"working\"},\"sawmill\":{\"id\":\"sawmill\",\"def\":\"sawmill\",\"name\":\"Sägewerk\",\"at\":\"sawmill\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{\"logs\":1},\"run\":{\"k\":1,\"left\":6},\"status\":\"working\"},\"quarry\":{\"id\":\"quarry\",\"def\":\"quarry\",\"name\":\"Steinbruch\",\"at\":\"quarry\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{},\"run\":{\"k\":1,\"left\":6},\"status\":\"working\"},\"farm\":{\"id\":\"farm\",\"def\":\"farm\",\"name\":\"Bauernhof\",\"at\":\"farm\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{},\"run\":{\"k\":1,\"left\":1},\"status\":\"working\"}},\"stands\":{\"forest\":{\"qty\":{\"timber\":405},\"most\":600,\"every\":4}},\"ships\":{\"s14\":{\"id\":\"s14\",\"res\":\"stone\",\"n\":5,\"from\":\"at.quarry\",\"to\":\"market\",\"kind\":\"sell\",\"cargo\":{\"stone\":5},\"state\":\"out\",\"left\":5,\"total\":15,\"back\":15,\"held\":false},\"s15\":{\"id\":\"s15\",\"res\":\"logs\",\"n\":5,\"from\":\"at.forestry\",\"to\":\"at.sawmill\",\"kind\":\"process\",\"cargo\":{\"logs\":5},\"state\":\"out\",\"left\":5,\"total\":10,\"back\":10,\"held\":false},\"s16\":{\"id\":\"s16\",\"res\":\"vegetables\",\"n\":2,\"from\":\"at.farm\",\"to\":\"pantry\",\"kind\":\"store\",\"cargo\":{\"vegetables\":2},\"state\":\"out\",\"left\":6,\"total\":9,\"back\":9,\"held\":false}},\"projects\":{\"p1\":{\"id\":\"p1\",\"no\":1,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null},\"p2\":{\"id\":\"p2\",\"no\":2,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null},\"p3\":{\"id\":\"p3\",\"no\":3,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null},\"p4\":{\"id\":\"p4\",\"no\":4,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null}},\"alloc\":{\"mode\":\"auto\",\"shares\":{},\"overflow\":[\"store\",\"sell\"]},\"sent\":{\"logs\":{\"key\":\"a0,85,0,7,0,8\",\"all\":18,\"d\":{\"process\":14,\"sell\":4}},\"stone\":{\"key\":\"a0,0,0,50,0,50\",\"all\":8,\"d\":{\"store\":3,\"sell\":5}},\"vegetables\":{\"key\":\"a0,0,0,100,0,0\",\"all\":9,\"d\":{\"store\":9}},\"wood\":{\"key\":\"a0,0,0,50,0,50\",\"all\":4,\"d\":{\"store\":4}}},\"contract\":null,\"crews\":1,\"tech\":{\"vehicles\":0,\"load\":0,\"handling\":0,\"yard\":0},\"use\":{\"now\":{\"n\":40,\"busy\":114,\"slots\":120,\"short\":34,\"f\":{\"forestry\":[40,0,0],\"sawmill\":[25,15,0],\"quarry\":[40,0,0],\"farm\":[40,0,0]}},\"last\":{\"n\":60,\"busy\":107,\"slots\":180,\"short\":4,\"f\":{\"forestry\":[60,0,0],\"sawmill\":[30,30,0],\"quarry\":[60,0,0],\"farm\":[60,0,0]}}},\"world\":null,\"credit\":0,\"given\":[\"sawmill\",\"bridge_wood\",\"quarry\",\"road_stone\",\"iron_mine\"],\"ext\":{\"settlements\":{\"schema\":1,\"ids\":4,\"adopted\":0,\"region\":{\"id\":\"r1\",\"name\":\"Heimatregion\",\"world\":null,\"owned\":{\"home\":0,\"quarry\":0,\"mountain\":0},\"protected\":[],\"policy\":\"individual\"},\"towns\":{\"t1\":{\"id\":\"t1\",\"name\":\"Neuhausen\",\"region\":\"r1\",\"households\":[{\"id\":\"h1\",\"no\":1,\"size\":4,\"workers\":3,\"home\":\"p1\",\"since\":0},{\"id\":\"h2\",\"no\":2,\"size\":4,\"workers\":3,\"home\":\"p2\",\"since\":0},{\"id\":\"h3\",\"no\":3,\"size\":4,\"workers\":2,\"home\":\"p3\",\"since\":0},{\"id\":\"h4\",\"no\":4,\"size\":4,\"workers\":3,\"home\":\"p4\",\"since\":0}],\"need\":160,\"short\":false,\"helped\":0,\"hunger\":0,\"menu\":{\"vegetables\":90},\"satisfaction\":80,\"pull\":0,\"came\":0,\"paused\":false,\"limit\":null}},\"place\":{\"p1\":\"home\",\"p2\":\"home\",\"p3\":\"home\",\"p4\":\"home\"},\"given\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"replace\":{},\"work\":{\"staff\":{\"forestry\":2,\"sawmill\":2,\"quarry\":2,\"farm\":2,\"transport\":1,\"storage\":1},\"fixed\":{},\"priority\":{},\"credit\":{\"forestry\":0,\"sawmill\":0,\"quarry\":0,\"farm\":0,\"construction\":0}},\"auto\":{\"on\":false,\"homes\":true,\"food\":true,\"keep\":30,\"projects\":[],\"log\":[]},\"topics\":{\"people\":0,\"work\":0,\"homes\":0,\"land\":0,\"priorities\":0}}},\"blocked\":false,\"history\":[],\"done\":[],\"lastSeen\":1800000000000}}}"
+    },
+    "restored"
+   ]
+  },
+  {
+   "name": "storage refuses after 2 writes: one whole save is left",
+   "ok": true,
+   "detail": [
+    {
+     "ok": true,
+     "text": "{\"version\":5,\"money\":5808,\"ore\":0,\"steel\":0,\"totalEarned\":808,\"machines\":{\"mine\":{\"count\":4,\"level\":0},\"smelter\":{\"count\":4,\"level\":0},\"depot\":{\"count\":4,\"level\":0}},\"research\":[],\"contracts\":{\"active\":null,\"reserve\":0,\"held\":0,\"points\":0,\"completed\":0},\"company\":{\"stage\":0,\"seen\":0,\"steelMade\":200,\"achievements\":[]},\"lastSeen\":1800000000000,\"revision\":{\"game\":\"g\",\"generation\":0,\"number\":2},\"economy\":{\"format\":\"ef-economy\",\"schema\":3,\"catalog\":2,\"ext\":{\"settlements\":1},\"revision\":0,\"sum\":\"7tu-2df4f7f5\",\"state\":{\"schema\":3,\"t\":100,\"rest\":0,\"seq\":155,\"ids\":16,\"keep\":60,\"start\":\"works\",\"connected\":true,\"purse\":{},\"flow\":{\"in:start\":{\"timber\":400,\"vegetables\":20,\"logs\":32},\"in:growth\":{\"timber\":25},\"out:used\":{\"timber\":19,\"logs\":5},\"in:made\":{\"logs\":19,\"stone\":14,\"vegetables\":9,\"wood\":10},\"out:eaten\":{\"vegetables\":6},\"out:sold\":{\"logs\":4}},\"runs\":{\"fell\":19,\"quarry\":14,\"grow\":9,\"saw\":5},\"journal\":[[96,61,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[97,62,\"depart\",\"vegetables\",2,\"store:at.farm\",\"ship:s11\"],[98,64,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[99,64,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[100,65,\"sold\",\"logs\",4,\"ship:s8\",\"out:sold\"],[101,65,\"arrive\",\"wood\",4,\"ship:s10\",\"store:yard\"],[102,66,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[103,66,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[104,66,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[105,68,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[106,70,\"arrive\",\"vegetables\",2,\"ship:s11\",\"store:pantry\"],[107,71,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[108,71,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[109,71,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[110,71,\"used\",\"logs\",1,\"wip:sawmill\",\"out:used\"],[111,71,\"made\",\"wood\",2,\"in:made\",\"store:at.sawmill\"],[112,71,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[113,71,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[114,72,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[115,75,\"eaten\",\"vegetables\",1,\"store:pantry\",\"out:eaten\"],[116,76,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[117,76,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[118,76,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[119,76,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[120,76,\"depart\",\"logs\",5,\"store:at.forestry\",\"ship:s12\"],[121,78,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[122,80,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[123,80,\"depart\",\"vegetables\",1,\"store:at.farm\",\"ship:s13\"],[124,81,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[125,81,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[126,81,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[127,81,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[128,84,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[129,85,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[130,85,\"arrive\",\"logs\",5,\"ship:s12\",\"store:at.sawmill\"],[131,86,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[132,86,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[133,86,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[134,86,\"process\",\"logs\",1,\"store:at.sawmill\",\"wip:sawmill\"],[135,88,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[136,88,\"arrive\",\"vegetables\",1,\"ship:s13\",\"store:pantry\"],[137,90,\"eaten\",\"vegetables\",1,\"store:pantry\",\"out:eaten\"],[138,91,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[139,91,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[140,91,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[141,91,\"made\",\"vegetables\",1,\"in:made\",\"store:at.farm\"],[142,91,\"depart\",\"stone\",5,\"store:at.quarry\",\"ship:s14\"],[143,92,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[144,92,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[145,96,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"],[146,96,\"used\",\"timber\",1,\"wip:forestry\",\"out:used\"],[147,96,\"made\",\"logs\",1,\"in:made\",\"store:at.forestry\"],[148,96,\"process\",\"timber\",1,\"nature:forest\",\"wip:forestry\"],[149,96,\"used\",\"logs\",1,\"wip:sawmill\",\"out:used\"],[150,96,\"made\",\"wood\",2,\"in:made\",\"store:at.sawmill\"],[151,96,\"process\",\"logs\",1,\"store:at.sawmill\",\"wip:sawmill\"],[152,96,\"depart\",\"logs\",5,\"store:at.forestry\",\"ship:s15\"],[153,98,\"depart\",\"vegetables\",2,\"store:at.farm\",\"ship:s16\"],[154,99,\"made\",\"stone\",1,\"in:made\",\"store:at.quarry\"],[155,100,\"growth\",\"timber\",1,\"in:growth\",\"nature:forest\"]],\"stores\":{\"yard\":{\"name\":\"Lagerplatz\",\"kind\":\"central\",\"def\":\"yard\",\"at\":\"yard\",\"capacity\":120,\"limits\":null,\"each\":40,\"accepts\":[\"logs\",\"ore\",\"wood\",\"stone\",\"steel\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"stone\":3,\"wood\":4},\"since\":{\"stone\":37,\"wood\":65},\"id\":\"yard\"},\"at.forestry\":{\"name\":\"Forstbetrieb\",\"kind\":\"local\",\"def\":null,\"at\":\"forest\",\"capacity\":30,\"limits\":{\"logs\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"logs\":1},\"since\":{\"logs\":96},\"id\":\"at.forestry\"},\"at.sawmill\":{\"name\":\"Sägewerk\",\"kind\":\"local\",\"def\":null,\"at\":\"sawmill\",\"capacity\":50,\"limits\":{\"logs\":20,\"wood\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"wood\":6,\"logs\":3},\"since\":{\"logs\":30,\"wood\":56},\"id\":\"at.sawmill\"},\"at.quarry\":{\"name\":\"Steinbruch\",\"kind\":\"local\",\"def\":null,\"at\":\"quarry\",\"capacity\":30,\"limits\":{\"stone\":30},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"stone\":6},\"since\":{\"stone\":91},\"id\":\"at.quarry\"},\"at.core\":{\"name\":\"Stahlwerk\",\"kind\":\"local\",\"def\":null,\"at\":\"core\",\"capacity\":10000,\"limits\":{\"steel\":10000},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{},\"since\":{},\"id\":\"at.core\"},\"pantry\":{\"name\":\"Vorratshaus\",\"kind\":\"central\",\"def\":\"pantry\",\"at\":\"pantry\",\"capacity\":150,\"limits\":null,\"each\":40,\"accepts\":[\"vegetables\",\"fish\",\"grain\",\"flour\",\"bread\"],\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{\"vegetables\":21},\"since\":{\"vegetables\":34},\"id\":\"pantry\"},\"at.farm\":{\"name\":\"Bauernhof\",\"kind\":\"local\",\"def\":null,\"at\":\"farm\",\"capacity\":40,\"limits\":{\"vegetables\":40},\"each\":100,\"accepts\":null,\"open\":true,\"closing\":false,\"owner\":null,\"qty\":{},\"since\":{\"vegetables\":98},\"id\":\"at.farm\"}},\"facilities\":{\"forestry\":{\"id\":\"forestry\",\"def\":\"forestry\",\"name\":\"Forstbetrieb\",\"at\":\"forest\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{\"timber\":1},\"run\":{\"k\":1,\"left\":1},\"status\":\"working\"},\"sawmill\":{\"id\":\"sawmill\",\"def\":\"sawmill\",\"name\":\"Sägewerk\",\"at\":\"sawmill\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{\"logs\":1},\"run\":{\"k\":1,\"left\":6},\"status\":\"working\"},\"quarry\":{\"id\":\"quarry\",\"def\":\"quarry\",\"name\":\"Steinbruch\",\"at\":\"quarry\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{},\"run\":{\"k\":1,\"left\":6},\"status\":\"working\"},\"farm\":{\"id\":\"farm\",\"def\":\"farm\",\"name\":\"Bauernhof\",\"at\":\"farm\",\"level\":0,\"paused\":false,\"closing\":false,\"owner\":null,\"wip\":{},\"run\":{\"k\":1,\"left\":1},\"status\":\"working\"}},\"stands\":{\"forest\":{\"qty\":{\"timber\":405},\"most\":600,\"every\":4}},\"ships\":{\"s14\":{\"id\":\"s14\",\"res\":\"stone\",\"n\":5,\"from\":\"at.quarry\",\"to\":\"market\",\"kind\":\"sell\",\"cargo\":{\"stone\":5},\"state\":\"out\",\"left\":5,\"total\":15,\"back\":15,\"held\":false},\"s15\":{\"id\":\"s15\",\"res\":\"logs\",\"n\":5,\"from\":\"at.forestry\",\"to\":\"at.sawmill\",\"kind\":\"process\",\"cargo\":{\"logs\":5},\"state\":\"out\",\"left\":5,\"total\":10,\"back\":10,\"held\":false},\"s16\":{\"id\":\"s16\",\"res\":\"vegetables\",\"n\":2,\"from\":\"at.farm\",\"to\":\"pantry\",\"kind\":\"store\",\"cargo\":{\"vegetables\":2},\"state\":\"out\",\"left\":6,\"total\":9,\"back\":9,\"held\":false}},\"projects\":{\"p1\":{\"id\":\"p1\",\"no\":1,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null},\"p2\":{\"id\":\"p2\",\"no\":2,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null},\"p3\":{\"id\":\"p3\",\"no\":3,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null},\"p4\":{\"id\":\"p4\",\"no\":4,\"type\":\"timber_house\",\"name\":\"Kleines Holzhaus\",\"origin\":\"planned\",\"at\":\"homes\",\"needs\":{\"logs\":8},\"cost\":0,\"paid\":0,\"work\":20,\"done\":20,\"phase\":7,\"priority\":3,\"auto\":true,\"status\":\"done\",\"waits\":null,\"crew\":false,\"claims\":[],\"order\":{},\"built\":{\"logs\":8},\"made\":{\"facilities\":[],\"stores\":[]},\"planned\":0,\"ended\":0,\"mode\":null}},\"alloc\":{\"mode\":\"auto\",\"shares\":{},\"overflow\":[\"store\",\"sell\"]},\"sent\":{\"logs\":{\"key\":\"a0,85,0,7,0,8\",\"all\":18,\"d\":{\"process\":14,\"sell\":4}},\"stone\":{\"key\":\"a0,0,0,50,0,50\",\"all\":8,\"d\":{\"store\":3,\"sell\":5}},\"vegetables\":{\"key\":\"a0,0,0,100,0,0\",\"all\":9,\"d\":{\"store\":9}},\"wood\":{\"key\":\"a0,0,0,50,0,50\",\"all\":4,\"d\":{\"store\":4}}},\"contract\":null,\"crews\":1,\"tech\":{\"vehicles\":0,\"load\":0,\"handling\":0,\"yard\":0},\"use\":{\"now\":{\"n\":40,\"busy\":114,\"slots\":120,\"short\":34,\"f\":{\"forestry\":[40,0,0],\"sawmill\":[25,15,0],\"quarry\":[40,0,0],\"farm\":[40,0,0]}},\"last\":{\"n\":60,\"busy\":107,\"slots\":180,\"short\":4,\"f\":{\"forestry\":[60,0,0],\"sawmill\":[30,30,0],\"quarry\":[60,0,0],\"farm\":[60,0,0]}}},\"world\":null,\"credit\":0,\"given\":[\"sawmill\",\"bridge_wood\",\"quarry\",\"road_stone\",\"iron_mine\"],\"ext\":{\"settlements\":{\"schema\":1,\"ids\":4,\"adopted\":0,\"region\":{\"id\":\"r1\",\"name\":\"Heimatregion\",\"world\":null,\"owned\":{\"home\":0,\"quarry\":0,\"mountain\":0},\"protected\":[],\"policy\":\"individual\"},\"towns\":{\"t1\":{\"id\":\"t1\",\"name\":\"Neuhausen\",\"region\":\"r1\",\"households\":[{\"id\":\"h1\",\"no\":1,\"size\":4,\"workers\":3,\"home\":\"p1\",\"since\":0},{\"id\":\"h2\",\"no\":2,\"size\":4,\"workers\":3,\"home\":\"p2\",\"since\":0},{\"id\":\"h3\",\"no\":3,\"size\":4,\"workers\":2,\"home\":\"p3\",\"since\":0},{\"id\":\"h4\",\"no\":4,\"size\":4,\"workers\":3,\"home\":\"p4\",\"since\":0}],\"need\":160,\"short\":false,\"helped\":0,\"hunger\":0,\"menu\":{\"vegetables\":90},\"satisfaction\":80,\"pull\":0,\"came\":0,\"paused\":false,\"limit\":null}},\"place\":{\"p1\":\"home\",\"p2\":\"home\",\"p3\":\"home\",\"p4\":\"home\"},\"given\":[\"p1\",\"p2\",\"p3\",\"p4\"],\"replace\":{},\"work\":{\"staff\":{\"forestry\":2,\"sawmill\":2,\"quarry\":2,\"farm\":2,\"transport\":1,\"storage\":1},\"fixed\":{},\"priority\":{},\"credit\":{\"forestry\":0,\"sawmill\":0,\"quarry\":0,\"farm\":0,\"construction\":0}},\"auto\":{\"on\":false,\"homes\":true,\"food\":true,\"keep\":30,\"projects\":[],\"log\":[]},\"topics\":{\"people\":0,\"work\":0,\"homes\":0,\"land\":0,\"priorities\":0}}},\"blocked\":false,\"history\":[],\"done\":[],\"lastSeen\":1800000000000}}}"
+    },
+    "loaded"
+   ]
+  },
+  {
+   "name": "300 people and 90 homes stay below the limit of 200000 characters",
+   "ok": true,
+   "detail": 47909
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+// All tests, reports into reports/. The four that use all processors by themselves run one after the other, then the small ones together, the time measurement alone. node all.cjs
+const { spawn } = require('child_process'), path = require('path'), fs = require('fs'), dir = path.join(__dirname, 'reports'), codes = []; fs.mkdirSync(dir, { recursive: true });
+const one = n => new Promise(done => { let o = ''; const p = spawn(process.execPath, [path.join(__dirname, n + '.cjs'), path.join(dir, n + '.json')]); p.stdout.on('data', d => { o += d; }); p.stderr.on('data', d => { o += d; }); p.on('close', c => { console.log(o.trim()); codes.push(c); done(); }); });
+(async () => { await Promise.all(['village', 'saves', 'browser', 'preview'].map(one)); for (const n of ['balance', 'fuzz', 'faults', 'performance']) await one(n); const bad = codes.filter(c => c !== 0).length; console.log(bad ? bad + ' FAILED' : 'all passed'); process.exitCode = bad ? 1 : 0; })();

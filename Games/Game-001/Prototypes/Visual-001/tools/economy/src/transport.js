@@ -8,10 +8,10 @@
   // What finished projects add to journeys. Worked out anew from the projects that stand, so a demolished one takes its bonus with it, and one key counts once.
   function bonus(S, C, a, b) { const by = {}; for (const id in S.projects) { const p = S.projects[id]; if (p.status === 'done') for (const e of C.BLUEPRINTS[p.type].effects) if (e.type === 'transport' && (e.on === 'all' || e.on === a || e.on === b)) by[e.key] = e; } const o = { speed: 0, capacity: 0, slots: 0 }; for (const k in by) for (const q in o) o[q] += by[k][q] || 0; return o; }
   const tech = (S, C, k) => (S.tech[k] || 0) * (C.IMPROVEMENTS[k] ? C.IMPROVEMENTS[k].step : 0);
-  const slots = (S, C) => C.TRANSPORT.slots + tech(S, C, 'vehicles') + bonus(S, C).slots;
+  const owned = (S, C) => C.TRANSPORT.slots + tech(S, C, 'vehicles') + bonus(S, C).slots, slots = (S, C) => C.extension ? C.extension.slots(S, C, owned(S, C)) : owned(S, C);        // slots: those that have a driver
   // improvements the player can buy: vehicles, their load, loading and unloading, room in the yard
   const price = (S, C, k) => { const q = C.IMPROVEMENTS[k]; return S.tech[k] >= q.max ? null : Math.round(q.money * Math.pow(q.growth, S.tech[k])); };
-  const value = (S, C, k, more) => { const l = more ? C.IMPROVEMENTS[k].step : 0; return k === 'vehicles' ? slots(S, C) + l : k === 'load' ? C.TRANSPORT.capacity + tech(S, C, k) + l : k === 'handling' ? C.TRANSPORT.handling - tech(S, C, k) - l : (S.stores.yard ? S.stores.yard.capacity : 0) + l; };
+  const value = (S, C, k, more) => { const l = more ? C.IMPROVEMENTS[k].step : 0; return k === 'vehicles' ? owned(S, C) + l : k === 'load' ? C.TRANSPORT.capacity + tech(S, C, k) + l : k === 'handling' ? C.TRANSPORT.handling - tech(S, C, k) - l : (S.stores.yard ? S.stores.yard.capacity : 0) + l; };
   function improve(S, C, k) { S.tech[k]++; if (k === 'yard' && S.stores.yard) S.stores.yard.capacity += C.IMPROVEMENTS.yard.step; }
   const list = (S, C) => Object.keys(C.IMPROVEMENTS).map(k => { const cost = price(S, C, k); return { id: k, name: C.IMPROVEMENTS[k].name, purpose: C.IMPROVEMENTS[k].purpose, unit: C.IMPROVEMENTS[k].unit, level: S.tech[k], cost, now: value(S, C, k), next: cost === null ? null : value(S, C, k, true) }; });
   const simple = { quote(S, C, from, to, res) { const a = place(S, from), b = place(S, to), p = spot(C, a), q = spot(C, b), u = bonus(S, C, a, b), d = Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1])), s = Math.max(2, Math.ceil(d * 1000 / (C.TRANSPORT.speed * (100 + u.speed))) + C.TRANSPORT.handling - tech(S, C, 'handling')); return { capacity: Math.max(1, Math.floor((C.TRANSPORT.capacity + tech(S, C, 'load') + u.capacity) / ((C.RESOURCES[res] || {}).load || 1))), seconds: s, back: s }; } };
@@ -30,6 +30,6 @@
     const to = elsewhere(S, C, X, s); if (s.state !== 'waits') X.emit('no_room', { shipment: s.id, to: s.to }); s.state = 'waits';
     if (to) { const q = X.provider.quote(S, C, s.to, to, s.res); s.to = to; s.kind = S.stores[to] ? 'store' : 'sell'; s.state = 'out'; s.left = s.total = q.seconds; s.back = q.back; X.emit('diverted', { shipment: s.id, to }); } }
   function tick(S, C, X) { if (S.blocked) return; for (const id of Object.keys(S.ships)) { const s = S.ships[id]; if (s.held) continue; if (s.state !== 'waits' && s.left > 0) s.left--; if (s.left > 0) continue; if (s.state === 'back') { delete S.ships[id]; X.emit('returned', { shipment: id }); } else arrive(S, C, X, s); } }
-  const api = { simple, bonus, slots, price, improve, list, free, depart, tick };
+  const api = { simple, bonus, owned, slots, price, improve, list, free, depart, tick };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEcoTransport = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

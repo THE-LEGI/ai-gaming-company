@@ -1,7 +1,7 @@
-# Save format, schema 2
+# Save format, schema 3
 
 ```json
-{ "format": "ef-economy", "schema": 2, "catalog": 2, "revision": 7, "sum": "9k2-5f3a…", "state": { … } }
+{ "format": "ef-economy", "schema": 3, "catalog": 2, "ext": {}, "revision": 7, "sum": "9k2-5f3a…", "state": { … } }
 ```
 Connected to GameCore this object is the field `economy` inside the text of GameCore. About 6 to 12 KB.
 
@@ -21,6 +21,7 @@ Connected to GameCore this object is the field `economy` inside the text of Game
 | `alloc, sent, credit` | mode, shares, overflow; what each destination has had; steel still owed by GameCore |
 | `flow, runs` | totals of every entrance and exit, and of finished batches: with these the books can be checked without the journal |
 | `journal, history, done` | last 60 bookings; what was built and demolished; last 200 command identifiers with their answers |
+| `ext` | parts of extensions, by name (Alpha 10D: `settlements`). Empty for the economy alone |
 
 Bonuses, free room, commitments and totals are **not** saved. They are worked out, so they cannot disagree.
 
@@ -62,5 +63,7 @@ Bonuses, free room, commitments and totals are **not** saved. They are worked ou
 
 ## Changing the format
 **Schema 1 → 2** happens when reading: `ms` becomes `rest`; improvements start at level 0; tallies, orders and country empty. Goods, projects and bookings are not touched. Tested with saves written by 10B itself (`tests/fixtures/`). 10B refuses a save of schema 2 as `newer` and leaves it alone.
+
+**Schema 2 → 3** (Alpha 10D): `ext: {}` is added, nothing else changes. `ext` in the record names the extensions with their version that the state needs; a program without them answers `newer` and overwrites nothing. An extension takes over an older state itself. 10B.1 refuses schema 3 as `newer`.
 
 Raise `SCHEMA` and add `MIGRATE[n]`, a function from schema n to n + 1; the result is checked like any other. A `newer` save is never overwritten. **Changed costs** do not touch running projects, which keep their own needs. Removing or shrinking a definition (a resource, a store limit, a number of phases) needs a migration, otherwise old saves are refused.

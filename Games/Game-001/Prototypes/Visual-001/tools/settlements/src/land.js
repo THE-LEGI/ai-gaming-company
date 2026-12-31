@@ -1,0 +1,36 @@
+// Endless Factory - settlements: plots, what they need and who owns them. Works on E (the part of the state that belongs to the settlements) and S.
+// A plot is named by region and key ("r1.lake"). Position and shape on the schematic map are only for the preview; nothing here uses them.
+(function (root) {
+  'use strict';
+  const req = (n, f) => root[n] || require(f), Co = req('EFSetContent', './content.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js');
+  // needs: { all: [] } / { any: [] } / { pay: money } / { people: n } / { built: blueprint } / { done: task } / { milestone: name }
+  // links: neighbours. by: what must be built before one can get across. Being a neighbour of owned land over an open link is always needed.
+  const PLOTS = {
+    home:     { name: 'Heimat', kinds: ['build'], area: 12, place: null, natural: 'Dorfwiese', resources: ['Bauland'], use: 'Wohnen, Vorräte und Handwerk', needs: { all: [] } },
+    forest:   { name: 'Nordwald', kinds: ['forest', 'build'], area: 10, place: 'plot_forest', natural: 'Mischwald', resources: ['Holz'], use: 'Zweiter Forstbetrieb, Aussichtsturm, Häuser am Wald', needs: { all: [{ pay: 25 }] } },
+    field:    { name: 'Westfelder', kinds: ['field', 'build'], area: 14, place: 'plot_field', natural: 'Wiesen und Hecken', resources: ['Ackerboden'], use: 'Getreide, zweiter Hof, Windmühle', needs: { all: [{ people: 16 }, { pay: 20 }] } },
+    lake:     { name: 'Waldsee', kinds: ['water', 'build'], area: 8, place: 'plot_lake', natural: 'See mit Schilf', resources: ['Fisch', 'Wasserkraft'], use: 'Fischerhütte, Wassermühle', needs: { all: [{ done: 'own_home' }, { done: 'harvest' }] } },
+    quarry:   { name: 'Steinhang', kinds: ['rock', 'build'], area: 8, place: 'plot_quarry', natural: 'Felsen und Kräuterwiese', resources: ['Stein'], use: 'Steinbruch', needs: { all: [] } },
+    mountain: { name: 'Eisenberg', kinds: ['ore'], area: 8, place: null, natural: 'Bergwald', resources: ['Eisenerz'], use: 'Bergwerk und Stahl', needs: { any: [{ people: 18 }, { pay: 60 }] } },
+    rail:     { name: 'Bahntal', kinds: ['rail', 'build'], area: 12, place: 'plot_rail', natural: 'Weites Tal', resources: ['Ebenes Land'], use: 'Gleise, Bahnhof, Weg in die Region', needs: { all: [{ milestone: 'steel' }, { any: [{ people: 24 }, { pay: 150 }] }] } }
+  };
+  const LINKS = [{ a: 'home', b: 'forest', by: null }, { a: 'home', b: 'field', by: null }, { a: 'forest', b: 'lake', by: null }, { a: 'home', b: 'quarry', by: 'bridge_wood' }, { a: 'lake', b: 'quarry', by: null }, { a: 'home', b: 'mountain', by: 'road_stone' }, { a: 'quarry', b: 'mountain', by: 'road_stone' }, { a: 'mountain', b: 'rail', by: null }, { a: 'field', b: 'rail', by: 'road_stone' }];
+  const TASKS = { own_home: { name: 'Ein eigenes Haus bauen', now: (S, C, E) => Math.min(1, Object.values(S.projects).filter(p => p.status === 'done' && homes(C, p) && !E.given.includes(p.id)).length), of: 1 }, harvest: { name: '60 Kisten Gemüse ernten', now: S => Math.min(60, (S.runs.grow || 0) + (S.runs.tend || 0)), of: 60 } };
+  const homes = (C, p) => { const e = C.BLUEPRINTS[p.type].effects.find(e => e.type === 'housing'); return e || null; };
+  const MILESTONES = { steel: { name: 'Stahl herstellen', test: S => Pj.finished(S, 'iron_mine') } };
+  const POLICIES = ['nature', 'rural', 'industrial', 'urban', 'individual'];
+  const owned = (E, k) => Co.own(E.region.owned, k), across = (S, l) => !l.by || Pj.finished(S, l.by);
+  // the open way from owned land, or the links that are still closed
+  function way(S, E, k) { const l = LINKS.filter(q => (q.a === k || q.b === k) && owned(E, q.a === k ? q.b : q.a)), open = l.find(q => across(S, q)); return { ok: !!open, from: open ? (open.a === k ? open.b : open.a) : null, missing: open ? [] : [...new Set(l.map(q => q.by))], near: l.length > 0 }; }
+  // { ok, cost, parts }: whether a requirement is met, and what has to be paid if it is used. any: the cheapest way that is open.
+  function test(S, C, E, q, money, people) { const leaf = (type, have, need, more) => Object.assign({ type, have, need, ok: have >= need, cost: 0 }, more);
+    if (q.pay) return leaf('pay', Math.floor(money), q.pay, { cost: q.pay }); if (q.people) return leaf('people', people, q.people); if (q.built) return leaf('built', Pj.finished(S, q.built) ? 1 : 0, 1, { what: q.built, name: C.BLUEPRINTS[q.built].name }); if (q.done) return leaf('task', TASKS[q.done].now(S, C, E), TASKS[q.done].of, { what: q.done, name: TASKS[q.done].name }); if (q.milestone) return leaf('milestone', MILESTONES[q.milestone].test(S) ? 1 : 0, 1, { what: q.milestone, name: MILESTONES[q.milestone].name });
+    const parts = (q.all || q.any).map(p => test(S, C, E, p, money, people)); if (q.all) return { type: 'all', ok: parts.every(p => p.ok), cost: parts.reduce((n, p) => n + p.cost, 0), parts }; const good = parts.filter(p => p.ok).sort((a, b) => a.cost - b.cost)[0]; return { type: 'any', ok: !!good, cost: good ? good.cost : 0, parts }; }
+  function used(S, E, k) { let n = 0; for (const id in E.place) { const p = S.projects[id]; if (p && E.place[id] === k && !Pj.ENDED.includes(p.status) && p.status !== 'blueprint') n += Co.LAND[p.type][1]; } return n; }
+  const room = (S, E, k) => PLOTS[k].area - used(S, E, k), fits = (type, k) => { const l = Co.LAND[type]; return !!l && PLOTS[k].kinds.includes(l[0]); };
+  // where something new would stand: owned land with room first, then owned land, then land one does not have yet (for planning ahead)
+  function choose(S, E, type, auto) { const l = Co.LAND[type]; if (!l) return null; const ok = Object.keys(PLOTS).filter(k => fits(type, k)), mine = ok.filter(k => owned(E, k) && !(auto && E.region.protected.includes(k))); return mine.find(k => room(S, E, k) >= l[1]) || (auto ? null : ok.find(k => !owned(E, k) && PLOTS[k].kinds[0] === l[0]) || mine[0] || ok[0]); }
+  function facts(S, C, E, k, money, people) { const p = PLOTS[k], t = test(S, C, E, p.needs, money, people), w = way(S, E, k), mine = owned(E, k); return { id: E.region.id + '.' + k, key: k, name: p.name, owned: mine, since: mine ? E.region.owned[k] : null, area: p.area, used: used(S, E, k), resources: p.resources, natural: p.natural, use: p.use, protected: E.region.protected.includes(k), access: w, needs: t, price: t.ok ? t.cost : null, free: !mine && w.ok && t.ok, buildings: Object.keys(E.place).filter(id => E.place[id] === k && S.projects[id] && !Pj.ENDED.includes(S.projects[id].status)) }; }
+  const api = { PLOTS, LINKS, TASKS, MILESTONES, POLICIES, homes, owned, across, way, test, used, room, fits, choose, facts };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSetLand = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
