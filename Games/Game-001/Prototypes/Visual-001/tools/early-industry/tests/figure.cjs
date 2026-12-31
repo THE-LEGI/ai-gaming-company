@@ -21,8 +21,14 @@ for (const pose of ['stand', 'walk', 'sit', 'carry', 'signal', 'open', 'saw', 'c
 }
 // walking: each arm swings against the leg of its own side
 { let same = 0; for (let t = 0; t < 40; t++) { const R = FIG.rig([0, 0, 0], { pose: 'walk', dir: [1, 0], dist: t * 0.02 }, SC.PEOPLE[0]); for (const s of R.sides) { const f = s.foot[0], a = s.hand[0] - s.shoulder[0]; if (Math.abs(f) > 0.06 && f * (a - 0.015) > 0) same++; } } ok('walking: arm against leg', same === 0, same); }
-// hand contact in the real routines: how far the wanted grip point is out of reach
-const gaps = {};
-for (const type of SPEC.IDS) for (let w = 0; w < PR.cycleOf(type, 1); w += 0.1) PR.at(type, 1, w, { input: 0.6, output: 0.4 }).workers.forEach((wk, i) => { if (!wk.aim) return; const R = FIG.rig(wk.p, Object.assign({ work: w * 3 }, wk), SC.PEOPLE[0]), key = type + ' ' + i + ' ' + wk.pose; gaps[key] = Math.max(gaps[key] || 0, R.gap); });
+// ---- hand contact in the real routines (all stages, short, middle and tall). Acceptance: at most 0.10 m between a hand and its grip point.
+// Contact is required while a pose with a target is shown (not while only walking, signalling or with free hands). A swung axe or hammer counts at the blow.
+const LIMIT = 0.05, HEIGHTS = [SC.PEOPLE[3], SC.PEOPLE[0], SC.PEOPLE[2]], gaps = {}, off = [];
+for (const type of SPEC.IDS) for (const stage of [1, 2, 3]) for (const stock of [{ input: 0.6, output: 0.4 }, { input: 1, output: 0 }]) { const T = PR.cycleOf(type, stage);
+  for (let w = 0; w < T; w += 0.05) { const s = PR.at(type, stage, w, stock);
+    s.workers.forEach((wk, i) => { if (!wk.aim || wk.pose === 'walk') return; for (const look of HEIGHTS) { const R = FIG.rig(wk.p, Object.assign({ work: 0 }, wk), look), key = type + ' ' + i + ' ' + wk.pose; gaps[key] = Math.max(gaps[key] || 0, R.gap); } });
+    if (type === 'sawmill') for (const [list, i] of [[s.boards, 0], [s.loaded, 1]]) for (const b of list) if (b.place === 'carried') { const wk = s.workers[i], end = [b.p[0] + b.len / 2, b.p[1], b.p[2]]; if (!(wk.pose === 'carry' && wk.aim && dist(wk.aim, end) <= LIMIT)) off.push([stage, +(w / T).toFixed(3), i, wk.pose]); } } }
+for (const [key, v] of Object.entries(gaps)) ok('contact ' + key + ' (m ' + (v * 2).toFixed(2) + ')', v <= LIMIT, +(v * 2).toFixed(2));
+ok('every carried board has a person holding its end', !off.length, off.slice(0, 3));
 if (process.env.GAPS) console.log(Object.fromEntries(Object.entries(gaps).map(([k, v]) => [k, +(v * 2).toFixed(2)])));
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

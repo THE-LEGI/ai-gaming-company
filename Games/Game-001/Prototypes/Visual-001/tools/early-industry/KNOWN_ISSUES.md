@@ -3,7 +3,7 @@
 - Cost: `evidence/perf-10a2.json` (10A.1 against 10A.2: about equal). Still several ms per frame above the picture without the three buildings; 60 fps on mid-range Android stays doubtful. Part of it is the shared renderer repainting trees and objects in front of every moving area; its `liveBox` is read once, so the module cannot shrink it while no vehicle is there (for Claude 1).
 - Kept pictures are limited to 48 MB and pieces outside the screen are skipped.
 - Figures are a provisional drawing: no knees bending under load, no finger or face animation.
-- Hand contact: some targets stay out of reach, up to about 0.6 m (sawmill: feeding and stacking boards; forestry planting and quarry shovelling about 0.3 m). `GAPS=1 node tests/figure.cjs` lists them.
+- Hand contact (10F-A): within 0.10 m in all tested contact phases (`tests/figure.cjs`; `GAPS=1` prints the values). Not covered: the door demonstration of the scale scene and the people of the shared renderer (furnace, warehouse).
 - Carrying as a pose is shown in the scale scene only; in the sawmill the worker handles boards that move on their own track.
 - Door demonstration (scale scene): the hand holds the handle only outside and only while in reach; from inside the leaf moves without a visible hand. Workers of the three buildings do not enter houses.
 - Other modules still use smaller doors and another worker figure: see WORLD_SCALE.md.

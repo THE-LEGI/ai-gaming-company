@@ -6681,18 +6681,19 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     return { joint: add(add(a, u, x), p, h), end };
   }
   const TWO = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'];
+  // 'carry' with an aim is a grip on a thing that moves: the same as 'reach', while the legs may walk
   // p: the feet (sitting: under the seat), w: { pose, dir, aim, dist, work }, look: { h, build }
   function rig(p, w, look) {
     const x = p[0], y = p[1], z = p[2] || 0, B = SC.body(SC.DIMS.adult * (look.h || 1)), k = look.build || 1;
     const dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
     const n = [-dir[1], dir[0]], F = [dir[0], dir[1], 0], N = [n[0], n[1], 0], UP = [0, 0, 1];
-    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', work = TWO.includes(pose) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
+    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', grip = pose === 'carry' && !!w.aim, work = (TWO.includes(pose) || grip) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
     // the body bends towards a target the arms do not reach: the back tilts forward (up to 65 degrees) and the knees give
     const T = B.shoulder - B.hip, arm = B.upperArm + B.foreArm, baseZ = sit ? z + SC.DIMS.seat + 0.04 : z + B.hip + bob;
     let tilt = work ? 0.1 : walk ? 0.02 : 0;
     if (work) { const far = a => { const c = [x + dir[0] * T * Math.sin(a), y + dir[1] * T * Math.sin(a), baseZ - 0.13 * a + T * Math.cos(a)]; return Math.hypot(w.aim[0] - c[0], w.aim[1] - c[1], w.aim[2] - c[2]); };
       while (tilt < 1.12 && far(tilt) > arm * 0.9 && far(tilt + 0.04) < far(tilt)) tilt += 0.04; }
-    const hipZ = baseZ - (work ? 0.13 * tilt : 0), hip = [x, y, hipZ];
+    const hipZ = baseZ - (work ? (grip || work && w.aim[2] - z < 0.35 ? 0.2 : 0.13) * tilt : 0), hip = [x, y, hipZ];
     const breathe = work ? 0.015 * Math.sin(act) : 0, lean = Math.sin(tilt + breathe);
     const chest = [x + dir[0] * T * lean, y + dir[1] * T * lean, hipZ + T * Math.cos(tilt + breathe)];
     const H = B.headZ - B.shoulder, nod = tilt * 0.45, head = [chest[0] + dir[0] * H * Math.sin(nod), chest[1] + dir[1] * H * Math.sin(nod), chest[2] + H * Math.cos(nod)];
@@ -6702,7 +6703,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       if (sit) { knee = add(add(hp, F, B.hip * 0.47), N, 0.004 * side); foot = [knee[0], knee[1], z + 0.025]; }
       else {
         // standing: one foot a little forward and the feet apart; walking: the legs swing against each other, the forward one lifts
-        const f = walk ? 0.13 * sw * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
+        const f = walk || grip && w.moving ? 0.13 * (walk ? sw : Math.sin(ph)) * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
         foot = [x + n[0] * 0.062 * k * side + dir[0] * f, y + n[1] * 0.062 * k * side + dir[1] * f, z + 0.025 + (walk && sw * side > 0 ? 0.04 * sw * side : 0)];
         const L = (B.hip - 0.02) / 2, l = limb(hp, foot, L, L, add(F, N, 0.12 * side)); knee = l.joint; foot = l.end;
       }
@@ -6714,7 +6715,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     if (sit) want = sides.map(s => [x + n[0] * 0.075 * s.side + dir[0] * 0.21, y + n[1] * 0.075 * s.side + dir[1] * 0.21, z + SC.DIMS.table + 0.02]);
     else if (pose === 'open' && w.aim) { const at = (w.aim[0] - x) * n[0] + (w.aim[1] - y) * n[1] < -0.02 ? 0 : 1; want = sides.map((s, i) => i === at ? w.aim : hang(s, 0.012)); contact = [at]; }
     else if (pose === 'signal') want = [hang(sides[0], 0.012), add(add(sides[1].shoulder, N, 0.07), UP, 0.27 + 0.03 * Math.sin(act * 0.6))];
-    else if (pose === 'carry') want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
+    else if (pose === 'carry' && !grip) want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
     else if (work) { const m = 0.07 * Math.sin(act), q = Math.max(0, Math.sin(act));
       want = sides.map(s => { let t = add(w.aim, N, 0.045 * s.side);
         if (pose === 'saw') t = add(t, F, m); else if (pose === 'chop' || pose === 'hammer') t = add(t, UP, 0.34 * q - (s.side > 0 ? 0 : 0.04)); else t = add(t, UP, s.side > 0 ? m * 0.4 : 0);
@@ -6942,9 +6943,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     let hook = !collect ? [BAY[0], top.b, 1.35] : track(u, [[0.5, [BAY[0], top.b, 1.35]], [0.54, [BAY[0], top.b, 1.35]], [0.58, [BAY[0], top.b, grabZ]], [0.608, [BAY[0], top.b, 1.22 + LOG_R]], [0.642, [BAY[0], ROAD_B, 1.22 + LOG_R]], [0.672, [BAY[0], ROAD_B, BED_Z + 2 * LOG_R]], [0.692, [BAY[0], ROAD_B, 1.35]], [0.729, [BAY[1], top.b, 1.35]], [0.753, [BAY[1], top.b, grabZ]], [0.781, [BAY[1], top.b, 1.22 + LOG_R]], [0.815, [BAY[1], ROAD_B, 1.22 + LOG_R]], [0.845, [BAY[1], ROAD_B, BED_Z + 2 * LOG_R]], [0.87, [BAY[1], ROAD_B, 1.35]], [0.95, [BAY[0], top.b, 1.35]]]);
     for (const l of logs) if (l.place === 'hoist') hook = [l.p[0] + LOG_L / 2, l.p[1], l.p[2] + LOG_R];
     const carrying = logs.some(l => l.place === 'hoist');
-    const mouth = [spot[0] + 0.02, spot[1] + 0.21, 0];
-    const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.03, spot[1] + 0.17, 0]], [0.675, [spot[0] + 0.03, spot[1] + 0.17, 0]], [0.765, [4.55, 1.55, 0]]],
-      [[0.08, 0.22, 'saw', [spot[0], spot[1], 0.3]], [0.335, 0.375, 'chop', [spot[0] + 1.5, spot[1], 0.2]], [0.375, 0.425, 'saw', [spot[0] + 1.22, spot[1], 0.2]], [0.625, 0.675, 'plant', [spot[0], spot[1], 0.1]]]);
+    const mouth = [spot[0] + 0.02, spot[1] + 0.14, 0];
+    const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.03, spot[1] + 0.13, 0]], [0.675, [spot[0] + 0.03, spot[1] + 0.13, 0]], [0.765, [4.55, 1.55, 0]]],
+      [[0.08, 0.22, 'saw', [spot[0], spot[1], 0.3]], [0.335, 0.375, 'chop', [spot[0] + 1.5, spot[1], 0.2]], [0.375, 0.425, 'saw', [spot[0] + 1.22, spot[1], 0.2]], [0.625, 0.675, 'plant', [spot[0], spot[1], 0.2]]]);
     const helper = worker(u, [[0, [3.8, 3.0, 0]], [0.4, [3.8, 3.0, 0]], [0.43, [3.7, 2.55, 0]], [0.515, [3.7, 2.9, 0]], [0.55, [3.7, 3.0, 0]], [0.59, [3.85, 3.85, 0]], [0.84, [3.85, 3.85, 0]], [0.9, [3.8, 3.0, 0]]], [[0.43, 0.58, 'push', logs.length ? [3.4, logs[logs.length - 1].p[1], 0.4] : null]].concat(collect ? [[0.58, 0.84, 'signal', [hook[0], hook[1], hook[2]]]] : []));
     return { forest, felled, logs, wagon, hoist: { bridge, hook, carrying }, workers: [feller, helper], base,
       chips: u > 0.09 && u < 0.22 ? [spot[0], spot[1], 0.3] : u > 0.375 && u < 0.42 ? [spot[0] + 1.22, spot[1], 0.22] : null, brush: ease(u, 0.31, 0.37), notch: ease(u, 0.09, 0.22), phase: phase(u, [[0.08, 'Weg zum Baum'], [0.22, 'Fällschnitt'], [0.31, 'Baum fällt'], [0.37, 'Entasten'], [0.43, 'Ablängen'], [0.6, 'Stämme rollen'], [0.83, 'Verladen'], [1, 'Abfahrt']]) };
@@ -6957,6 +6958,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // ------------------------------------------------------------------ sawmill
   const LINE_B = 3.0, TABLE_Z = 0.34, SAW_A = 3.2, SLOG_L = 1.3, SLOG_R = 0.2;
   function deckSlot(i) { const rows = [3, 2, 1]; let r = 0; while (r < 2 && i >= rows[r]) { i -= rows[r]; r++; } return { b: 1.95 - i * 0.4 - r * 0.2, z: 0.1 + SLOG_R + r * 0.35 }; }
+  // one smooth lift, carry and set down: an even path from hand to hand, raised by `lift` on the way
+  const carried = (u, a, b, from, to, lift) => { const q = sm(seg(u, a, b)), p = mix(from, to, q); p[2] += lift * Math.sin(Math.PI * q); return p; };
   const boardSlot = i => { const layer = Math.floor(i / 3); return { b: 3.62 + (i % 3) * 0.19, z: 0.1 + layer * 0.075 }; };
   function sawmill(u, n, stage, stock, orders) {
     const have = stored('sawmill', stock), deck = have.input, pile = have.output, collect = orders.collect !== false && pile >= 3, deliver = orders.deliver !== false && deck < 5, base = collect ? pile - 3 : pile;
@@ -6973,10 +6976,10 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const cut = front > SAW_A + 0.001 && u < 0.86 ? { from: Math.max(tail, SAW_A), to: front, z: TABLE_Z } : null;
     // three boards leave the outfeed one after the other, carried to the stack in front of the line
     const boards = [];
-    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.062, slot = boardSlot(base + j), from = [4.7 - SLOG_L / 2, LINE_B + (1 - j) * 0.11, TABLE_Z], to = [4.6, slot.b, slot.z];
-      if (u < 0.6 || front <= SAW_A) continue; if (u < t0) continue; const p = track(u, [[t0, from], [t0 + 0.012, [from[0], from[1], 0.55]], [t0 + 0.045, [to[0], to[1], 0.62]], [t0 + 0.058, to]]); boards.push({ id: 'board' + j, p, len: SLOG_L, place: u < t0 + 0.058 ? 'carried' : 'pile', j }); }
+    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.07, slot = boardSlot(base + j), from = [4.7 - SLOG_L / 2, LINE_B + (1 - j) * 0.11, TABLE_Z], to = [4.6, slot.b, slot.z];
+      if (u < 0.6 || front <= SAW_A) continue; if (u < t0) continue; const p = carried(u, t0, t0 + 0.048, from, to, 0.22); boards.push({ id: 'board' + j, p, len: SLOG_L, place: u < t0 + 0.048 ? 'carried' : 'pile', j }); }
     // boards still lying on the outfeed
-    const waiting = u >= 0.67 ? [0, 1, 2].filter(j => u < 0.68 + j * 0.062) : [];
+    const waiting = u >= 0.67 ? [0, 1, 2].filter(j => u < 0.68 + j * 0.07) : [];
     const carrier = boards.find(x => x.place === 'carried');
     const slabs = ease(u, 0.6, 0.68);       // the two bark slabs slide off behind the saw onto the waste pile
     // collection wagon on the front lane takes three boards off the stack while the saw works
@@ -6984,9 +6987,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const outKeys = [[0.06, [-2.8, lane, 0]], [0.22, [4.6, lane, 0]], [0.42, [4.6, lane, 0]], [0.56, [8.9, lane, 0]]];       // gone before the boards are stacked
     const wagon = collect && u > 0.06 && u < 0.56 ? { p: track(u, outKeys), dist: dist(outKeys)(u), moving: moving(u, outKeys), fade: fadeAt(track(u, outKeys)[0] - 0.4, SPEC.BUILDINGS.sawmill) } : null;
     const loaded = [];
-    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.062, slot = boardSlot(pile - 1 - j), from = [4.6, slot.b, slot.z], to = [4.6, lane + (j - 1) * 0.19, 0.4];
-      if (u < t0 || !wagon && u >= 0.56) continue; const p = track(u, [[t0, from], [t0 + 0.015, [from[0], from[1], 0.82]], [t0 + 0.048, [to[0], to[1], 0.82]], [t0 + 0.063, to]]); if (wagon && u > 0.42) p[0] += wagon.p[0] - 4.6;
-      loaded.push({ id: 'load' + j, p, len: SLOG_L, place: u < t0 + 0.063 ? 'carried' : 'wagon', fade: wagon ? wagon.fade : 1 }); }
+    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.07, slot = boardSlot(pile - 1 - j), from = [4.6, slot.b, slot.z], to = [4.6, lane - 0.06 + (j - 1) * 0.16, 0.4];
+      if (u < t0 || !wagon && u >= 0.56) continue; const p = carried(u, t0, t0 + 0.05, from, to, 0.4); if (wagon && u > 0.42) p[0] += wagon.p[0] - 4.6;
+      loaded.push({ id: 'load' + j, p, len: SLOG_L, place: u < t0 + 0.05 ? 'carried' : 'wagon', fade: wagon ? wagon.fade : 1 }); }
     
     const loadCarry = loaded.find(x => x.place === 'carried');
     // delivery behind the deck: wagon in, the log rolls off onto the deck, wagon drives on
@@ -7000,10 +7003,20 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const on = 0.12, off = 0.66, ramp = 0.07, T = SPEC.BUILDINGS.sawmill.cycleSeconds[stage - 1];
     const perCycle = spin(1, on, off, ramp) * T, angle = (n * perCycle + spin(u, on, off, ramp) * T) * 2.6;       // flywheel radians
     const power = speedOf(u, on, off, ramp), mech = drive(stage, angle);
-    const sawyer = worker(u, [[0, [1.6, 2.45, 0]], [0.04, [1.3, 2.45, 0]], [0.16, [1.3, 2.45, 0]], [0.205, [2.6, 2.45, 0]], [0.6, [2.6, 2.45, 0]], [0.675, [5.75, 2.55, 0]], [0.69, [5.75, 3.25, 0]], [0.875, [5.75, 3.25, 0]], [0.895, [5.75, 2.55, 0]], [1, [1.6, 2.45, 0]]],
-      [[0.04, 0.16, 'push', [1.3, centre[1], 0.5]], [0.205, 0.6, 'reach', [2.9, 2.75, 0.65]], [0.68, 0.875, 'reach', carrier ? [carrier.p[0] + SLOG_L, carrier.p[1], carrier.p[2]] : [5.4, LINE_B, 0.4]]]);
-    const stacker = worker(u, collect ? [[0, [5.95, 4.3, 0]], [0.19, [5.95, 4.3, 0]], [0.22, [5.45, 4.3, 0]], [0.42, [5.45, 4.3, 0]], [0.46, [5.95, 4.3, 0]]] : [[0, [5.95, 4.3, 0]]], collect ? [[0.22, 0.42, 'reach', loadCarry ? [loadCarry.p[0] + 0.6, loadCarry.p[1], loadCarry.p[2]] : [5.1, 4.2, 0.5]]] : []);
-    return { deck, deckNow: deck + (arriving && arriving.place === 'deck' ? 1 : 0), whole, cut, boards, waiting, slabs, pile, pileBase: base, pileTop: collect ? [0, 1, 2].filter(j => u < 0.22 + j * 0.062).map(j => pile - 1 - j) : [], wagon, loaded, delivery, arriving: arriving, rollIn: u < 0.04,
+    // the log end while it rolls onto the carriage; a board's near end (0.2 behind it) from the outfeed to the stack
+    const endA = 1.35 - SLOG_L / 2 - 0.2, sb = [[0, [1.6, 2.45, 0]], [0.038, [endA, top.b, 0]]], st = [];
+    for (let i = 0; i <= 10; i++) { const t = 0.04 + i * 0.011; sb.push([t, [endA, lerp(top.b, LINE_B, ease(t, 0.04, 0.15)), 0]]); }
+    sb.push([0.162, [endA, 2.45, 0]], [0.22, [2.72, 2.56, 0]], [0.6, [2.72, 2.56, 0]], [0.66, [4.73, 2.9, 0]]);
+    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.07, slot = boardSlot(base + j), a = [4.73, LINE_B + (1 - j) * 0.11, 0], b = [5.25, slot.b, 0]; sb.push([t0, a], [t0 + 0.048, b]); st.push([t0, t0 + 0.048]); }
+    sb.push([0.9, [5.75, 2.55, 0]], [1, [1.6, 2.45, 0]]);
+    const boardEnd = x => [x.p[0] + SLOG_L / 2 - 0.02, x.p[1], x.p[2]];
+    const sawyer = worker(u, sb, [[0.04, 0.15, 'push', [1.35 - SLOG_L / 2, centre[1], centre[2]]], [0.22, 0.6, 'reach', [2.9, 2.75, 0.65]]].concat(carrier ? st.map(q => [q[0], q[1], 'carry', boardEnd(carrier)]) : []));
+    // the loader stands clear of the wagon and follows each board as far as the wagon side lets him
+    const lb = [[0, [5.95, 4.3, 0]], [0.19, [5.95, 4.3, 0]]], lt = [];
+    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.07, slot = boardSlot(pile - 1 - j), a = [5.33, Math.min(slot.b, 4.4), 0], b = [5.33, lane - 0.22 + (j - 1) * 0.16, 0]; lb.push([t0, a], [t0 + 0.05, b]); lt.push([t0, t0 + 0.05]); }
+    lb.push([0.46, [5.95, 4.3, 0]]);
+    const stacker = worker(u, collect ? lb : [[0, [5.95, 4.3, 0]]], loadCarry ? lt.map(q => [q[0], q[1], 'carry', boardEnd(loadCarry)]) : []);
+    return { deck, deckNow: deck + (arriving && arriving.place === 'deck' ? 1 : 0), whole, cut, boards, waiting, slabs, pile, pileBase: base, pileTop: collect ? [0, 1, 2].filter(j => u < 0.22 + j * 0.07).map(j => pile - 1 - j) : [], wagon, loaded, delivery, arriving: arriving, rollIn: u < 0.04,
       engine: { angle, power }, drive: mech, sawing: power > 0.5 && front > SAW_A && tail < SAW_A, dust: ease(u, 0.3, 0.6) * (1 - ease(u, 0.88, 0.97)), workers: [sawyer, stacker],
       topLog: started && u < 0.04 ? { p: [1.35, top.b, top.z] } : null, phase: phase(u, [[0.17, 'Stamm auf den Rollgang'], [0.3, 'Vorschub'], [0.6, 'Sägen'], [0.68, 'Schwarten abwerfen'], [0.88, 'Bretter stapeln'], [1, 'Bereit']]) };
   }
@@ -7044,7 +7057,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const engine = { angle: (n * per + spin(u, on, off, ramp) * T) * 3, power: speedOf(u, on, off, ramp) };
     const foreman = worker(u, [[0, [1.1, 2.7, 0]], [0.08, [slotA + 0.25, faceB + 0.19, 0]], [0.24, [slotA + 0.25, faceB + 0.19, 0]], [0.265, [slotA - 0.14, faceB + 0.38, 0]], [0.32, [slotA - 0.14, faceB + 0.38, 0]], [0.36, [slotA - 0.07, faceB + 0.93, 0]], [0.38, [slotA - 0.07, faceB + 0.93, 0]], [0.46, [1.1, 2.7, 0]]],
       [[0.08, 0.24, 'hammer', [slotA + 0.34, faceB, 0.45]], [0.24, 0.32, 'push', [slotA, faceB + 0.3, 0.3]], [0.33, 0.38, 'reach', [out[0], out[1] + 0.2, 0.5]]]);
-    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.34, 4.22, 0]], [0.91, [4.34, 4.22, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.55, 4.1, 0.25]]] : []));
+    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.41, 4.18, 0]], [0.91, [4.41, 4.18, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.54, 4.11, 0.3]]] : []));
     return { i, row, recess, faceB, block, slotA, drill: ease(u, 0.09, 0.22), crack: ease(u, 0.14, 0.24), striking: u > 0.085 && u < 0.235, tip, hookZ, hooked: place === 'hoist', trolley, engine, made, taken, pile: clamp(base + 0.22 * made - 0.22 * taken, 0, 1.3), waste: 0.6, wagon, workers: [foreman, pusher],
       dust: u > 0.24 && u < 0.33 ? Math.sin(seg(u, 0.24, 0.33) * Math.PI) : 0, phase: phase(u, [[0.08, 'Weg zur Wand'], [0.24, 'Bohren und Keilen'], [0.32, 'Block lösen'], [0.53, 'Heben'], [0.62, 'Lore zum Brecher'], [0.67, 'Aufgeben'], [0.82, 'Brechen'], [0.92, 'Verladen'], [1, 'Abfahrt']]) };
   }

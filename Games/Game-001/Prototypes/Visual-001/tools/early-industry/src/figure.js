@@ -13,18 +13,19 @@
     return { joint: add(add(a, u, x), p, h), end };
   }
   const TWO = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'];
+  // 'carry' with an aim is a grip on a thing that moves: the same as 'reach', while the legs may walk
   // p: the feet (sitting: under the seat), w: { pose, dir, aim, dist, work }, look: { h, build }
   function rig(p, w, look) {
     const x = p[0], y = p[1], z = p[2] || 0, B = SC.body(SC.DIMS.adult * (look.h || 1)), k = look.build || 1;
     const dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
     const n = [-dir[1], dir[0]], F = [dir[0], dir[1], 0], N = [n[0], n[1], 0], UP = [0, 0, 1];
-    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', work = TWO.includes(pose) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
+    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', grip = pose === 'carry' && !!w.aim, work = (TWO.includes(pose) || grip) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
     // the body bends towards a target the arms do not reach: the back tilts forward (up to 65 degrees) and the knees give
     const T = B.shoulder - B.hip, arm = B.upperArm + B.foreArm, baseZ = sit ? z + SC.DIMS.seat + 0.04 : z + B.hip + bob;
     let tilt = work ? 0.1 : walk ? 0.02 : 0;
     if (work) { const far = a => { const c = [x + dir[0] * T * Math.sin(a), y + dir[1] * T * Math.sin(a), baseZ - 0.13 * a + T * Math.cos(a)]; return Math.hypot(w.aim[0] - c[0], w.aim[1] - c[1], w.aim[2] - c[2]); };
       while (tilt < 1.12 && far(tilt) > arm * 0.9 && far(tilt + 0.04) < far(tilt)) tilt += 0.04; }
-    const hipZ = baseZ - (work ? 0.13 * tilt : 0), hip = [x, y, hipZ];
+    const hipZ = baseZ - (work ? (grip || work && w.aim[2] - z < 0.35 ? 0.2 : 0.13) * tilt : 0), hip = [x, y, hipZ];
     const breathe = work ? 0.015 * Math.sin(act) : 0, lean = Math.sin(tilt + breathe);
     const chest = [x + dir[0] * T * lean, y + dir[1] * T * lean, hipZ + T * Math.cos(tilt + breathe)];
     const H = B.headZ - B.shoulder, nod = tilt * 0.45, head = [chest[0] + dir[0] * H * Math.sin(nod), chest[1] + dir[1] * H * Math.sin(nod), chest[2] + H * Math.cos(nod)];
@@ -34,7 +35,7 @@
       if (sit) { knee = add(add(hp, F, B.hip * 0.47), N, 0.004 * side); foot = [knee[0], knee[1], z + 0.025]; }
       else {
         // standing: one foot a little forward and the feet apart; walking: the legs swing against each other, the forward one lifts
-        const f = walk ? 0.13 * sw * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
+        const f = walk || grip && w.moving ? 0.13 * (walk ? sw : Math.sin(ph)) * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
         foot = [x + n[0] * 0.062 * k * side + dir[0] * f, y + n[1] * 0.062 * k * side + dir[1] * f, z + 0.025 + (walk && sw * side > 0 ? 0.04 * sw * side : 0)];
         const L = (B.hip - 0.02) / 2, l = limb(hp, foot, L, L, add(F, N, 0.12 * side)); knee = l.joint; foot = l.end;
       }
@@ -46,7 +47,7 @@
     if (sit) want = sides.map(s => [x + n[0] * 0.075 * s.side + dir[0] * 0.21, y + n[1] * 0.075 * s.side + dir[1] * 0.21, z + SC.DIMS.table + 0.02]);
     else if (pose === 'open' && w.aim) { const at = (w.aim[0] - x) * n[0] + (w.aim[1] - y) * n[1] < -0.02 ? 0 : 1; want = sides.map((s, i) => i === at ? w.aim : hang(s, 0.012)); contact = [at]; }
     else if (pose === 'signal') want = [hang(sides[0], 0.012), add(add(sides[1].shoulder, N, 0.07), UP, 0.27 + 0.03 * Math.sin(act * 0.6))];
-    else if (pose === 'carry') want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
+    else if (pose === 'carry' && !grip) want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
     else if (work) { const m = 0.07 * Math.sin(act), q = Math.max(0, Math.sin(act));
       want = sides.map(s => { let t = add(w.aim, N, 0.045 * s.side);
         if (pose === 'saw') t = add(t, F, m); else if (pose === 'chop' || pose === 'hammer') t = add(t, UP, 0.34 * q - (s.side > 0 ? 0 : 0.04)); else t = add(t, UP, s.side > 0 ? m * 0.4 : 0);
