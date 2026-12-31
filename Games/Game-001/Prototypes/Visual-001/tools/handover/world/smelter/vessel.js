@@ -222,7 +222,7 @@
     const depthOf = q => q <= 0 ? 0 : Math.min(M.runner.depth * 0.85, 0.012 + q * M.perUnit / (F.flowSpeed * 2 * M.runner.half));
     function runner(L) { bind(L); const S = K.S, fu = S.fur, sm = S.smelt, w = M.runner.half, o = w + M.runner.wall, dp = M.runner.depth, y0 = F.tapHole[1] + 0.012, ye = SPOUT.plate, T = sm.runnerT, c = damp(C.run), ln = C.line, top = s === 0 ? C.line : c;
       if (!open()) { const z = F.tapHole[2], b = 0.125, Q = M.fore, y = F.tapHole[1], f = onY(y), e = s === 0 ? C.shell : C.iron, box = (x0, x1, a, h, c) => { quad(f, x0, x1, a, h, c, NY); poly(g, rect(f, x0, x1, a, h), fire(0.34 * heat())); if (fine()) line(g, rect(f, x0, x1, a, h), 'rgba(40,16,6,.5)', 1, true); };
-        box(Q.min[0], Q.max[0], M.zFoot, Q.min[2], mul(C.base, 0.62)); box(Q.min[0], Q.max[0], Q.min[2], Q.max[2], mul(C.shell, 0.62)); box(X - b, X + b, z - 0.1, z + 0.16, mul(e, 0.7)); }
+        box(X - b, X + b, z - 0.1, z + 0.16, mul(e, 0.7)); }
       trestle(); const along = (x, d, a, b) => [[x, a === undefined ? y0 : a, slope(a === undefined ? y0 : a) + d], [x, b === undefined ? ye : b, slope(b === undefined ? ye : b) + d]], strip = (p, q) => p.concat(q.slice().reverse()), lineT = (k, n) => mixT(mul(ln, k), n, T, 0.62 + 0.3 * k);
       // far cheek inside, floor, corners
       poly(g, strip(along(X - w, 0.02), along(X - w, dp)), lineT(0.86, NX)); poly(g, strip(along(X - w, 0.022), along(X - w + 0.022, 0, y0, SPOUT.end)), lineT(0.74, NZ)); poly(g, strip(along(X - w + 0.022, 0, y0, SPOUT.end), along(X + w, 0, y0, SPOUT.end)), lineT(0.94, NZ)); poly(g, strip(along(X - o, dp), along(X - w, dp)), col(top.map(v => v * 1.06), NZ));

@@ -13,7 +13,7 @@ Every requirement that is not part of the active task lives here. Sources: brief
 | [[#TASK-001]] | Camera, zoom and inspection system | P0 | — | APPROVED | owner + ChatGPT, 2026-12-28 |
 | [[#TASK-002]] | Loading bay: steel stacks, tongs, truck — depth order and readable grip | P1 | TASK-001 | APPROVED | owner + ChatGPT, 2026-12-29 |
 | [[#TASK-003]] | Mine and hoisting mechanics: real S3 Blender geometry in the runtime picture | P1 | TASK-001, TASK-002 | READY FOR REVIEW (correction round 003a) | pending |
-| [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | BACKLOG | — |
+| [[#TASK-004]] | Furnace: layered building with interior | P1 | TASK-001 | covered by ALPHA-09A, review pending | — |
 | [[#TASK-005]] | Warehouse: layered interior, full gripping sequence at high zoom | P2 | TASK-001, TASK-002 | BACKLOG | — |
 | [[#TASK-006]] | Night and cloudy-night readability | P2 | — | BACKLOG | — |
 | [[#TASK-007]] | Workers: articulation and behaviour | P2 | — | BACKLOG | — |
@@ -37,7 +37,7 @@ Alpha 01 to 07 are accepted as development baselines; the final graphical approv
 | ALPHA-08B.1 | Procedural countries (alpine, lowland, arid) from a number, `tools/handover/world/procgen/`. Accepted. |
 | ALPHA-08D.1 | Regional art for these countries, `tools/handover/world/regionalart/`. Accepted. |
 | ALPHA-08C | Integration of 08A, 08B.1 and 08D.1 into one playable page with the test facility "Testlandschaft". See [[CURRENT_TASK]]. |
-| ALPHA-09 | Furnace interior: realistic melting, casting, cutaway of roof and suitable front wall, continuity of the material (see [[#TASK-004]]). |
+| ALPHA-09 | Furnace interior: smelting, casting, roof and front walls out of the way, continuity of the material. Built as ALPHA 09A (see [[CURRENT_TASK]]); ready for review (see [[#TASK-004]]). |
 | ALPHA-10 | Advanced environment: weather, lighting, actual calendar date, location and seasonal behaviour (see decision below, [[#TASK-006]], [[#TASK-008]]). |
 | Later | World map, regions, discoveries, collectibles, long-term progression, graphical refinement. |
 
@@ -100,7 +100,7 @@ Done in ALPHA-07: world of 340 % width, normal mode with two framings, full scre
 - Acceptance criteria: mine levels 40–59 from the rebuilt model in normal and inspection view; one simulation state; registration drift ≤ 3 px; visibility limits of 005 kept; transitions 39/40 and 59/60 without reset; fault controls detected.
 - Known defects: See [[KNOWN_ISSUES]] sections TASK-003 (K-030…K-045) and TASK-003a (K-046…K-063). Two budgets exceeded and reported (file size, drawing time at 300 %).
 - Test evidence: `tests/mine.check.js` (20), `tests/mine.browser.js` (65), `../handover/diagnostics/task-003/`, videos `demo-task-003-*.mp4`
-- Approval: pending (owner, ChatGPT). TASK-004 is not started.
+- Approval: pending (owner, ChatGPT). TASK-004 was later built as ALPHA 09A.
 
 ## TASK-004
 **Furnace: layered building with interior**

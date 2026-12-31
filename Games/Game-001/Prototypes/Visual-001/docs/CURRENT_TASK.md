@@ -1,12 +1,31 @@
 ---
-title: "ALPHA 08C — integration and playable review build"
-id: ALPHA-08C
+title: "ALPHA 09A — functional smelting, industrial interiors, dynamic level of detail"
+id: ALPHA-09A
 status: READY FOR REVIEW
-approval: assigned 2026-12-30
-dependencies: ALPHA-08A (641bcc3), ALPHA-08B.1 (55e7ae0), ALPHA-08D.1 (ab665bc); base bf36916
+approval: assigned 2026-12-31
+dependencies: ALPHA-08C (ad2a4aa), ALPHA-09B.1 (c27bc3c)
 tags: [endless-factory, task, alpha]
 ---
-# ALPHA 08C
+# ALPHA 09A
+
+Status: **READY FOR REVIEW** (2026-12-31). Branch `feature/alpha09a-smelting`, started from `ad2a4aa37a1927d02f3f897ddedc8103f8f6ed98`. Prototype only, nothing published, not merged into `main`.
+
+Evidence: `alpha09/evidence09a/`.
+
+| Part | Where |
+|---|---|
+| Smelting process and its states | `tools/handover/mech/smelter.js`, `sim.js`, `design.js`; described in [[SMELTER]] |
+| Furnace, runner and hall, opening on inspection | `tools/handover/world/smelter/`, `tools/handover/world/shell/furnace.js` |
+| Level of detail (09B.1), setting off by default | `tools/handover/world/render.js`, `testland.js` setting |
+| Records in the object register | system `smelter` (letter H), written by `tools/registry/smelter.js` |
+| Tests, pictures, measurements | `alpha09/`, `alpha09/evidence09a/` |
+
+Decisions: D-076 to D-081 in [[DESIGN_DECISIONS]]. Limits: K-109 and following in [[KNOWN_ISSUES]]. Design direction: [[GAME_VISION]].
+
+Next after delivery: the development framework 1.0 (assigned 2026-12-31). Alpha 10 and Alpha 11 are not started.
+
+## Before: ALPHA 08C (accepted as baseline)
+
 
 Status: **READY FOR REVIEW** (2026-12-31). Prototype only, nothing published. Branch `feature/alpha08c-integration`, started from exactly `641bcc3cbc8c900c174a157f84555718fb6e68df`; `ab665bc9fdec4b1f0cd344ff86c82303da6afb0f` is merged into it (merge commit `722242e`) and brings `55e7ae04eb8008f113d84edc8cbe15d661cc2883` along. `main` is unchanged at `bf36916` until the owner has approved.
 
@@ -26,6 +45,6 @@ Deliverable: `alpha08/EF-Alpha08.html`, described in `alpha08/README.md`; pictur
 
 Decisions: D-062 to D-075 in [[DESIGN_DECISIONS]]. Known limits: K-092 and following in [[KNOWN_ISSUES]]. Plan for the levels of detail: [[LOD_ARCHITECTURE]].
 
-Next: the owner tries the page on the phone; review by owner and ChatGPT; merge into `main` after approval. Alpha 09 (furnace interior) is not started.
+Accepted by ChatGPT as development baseline; real-device check and final visual approval pending.
 
 Previous work: [[TASK_003_MINE]], `HANDOVER_TASK_003A.md`. TASK-003b is paused, K-046 stays open; its unfinished, untested changes are kept in `wip/task-003b-unfinished.patch` (not applied).

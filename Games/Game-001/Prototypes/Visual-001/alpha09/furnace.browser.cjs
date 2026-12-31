@@ -14,7 +14,7 @@ for(const n of STEPS){const L=PR.one('furnace',n),up=['roof_ladder','duct_bridge
     // ALPHA 09A: in the looks the runner is no longer painted by drawFurnace('front') but by the step 'runner' of the furnace, at the same place in the order; the marks of the runner are set there
     seen(){const DR=R.DR,old=DR.drawFurnace,all=T.marks,art=R.shell.of('furnace'),run=art.runner,mark=l=>{g.fillStyle='#ff00ff';for(const m of l){const q=R.P(m);g.fillRect(Math.round(q[0])-1,Math.round(q[1])-1,3,3)}};DR.drawFurnace=part=>{old(part);if(all[part])mark(all[part])};art.runner=L=>{run(L);mark(all.front)};const img=T.pixels();DR.drawFurnace=old;art.runner=run;const f=l=>l.map(m=>{const c=T.at(img,m);return c[0]>200&&c[1]<90&&c[2]>200});return {roof:f(all.roof),front:f(all.front)}},
     // the fire seen through the mouth
-    mouth(){const img=T.pixels();return [[9,.8],[9.22,1],[9.1,1.55],[9.2,.6],[8.8,1.62]].map(([x,z])=>{const c=T.at(img,[x,4.7,z]);return c[0]>215&&c[1]>95&&c[2]<150&&c[0]-c[2]>95})}}
+    mouth(){const img=T.pixels();return [[9,.8],[9.22,1],[8.85,1.5],[9.2,.6],[8.8,1.62]].map(([x,z])=>{const c=T.at(img,[x,4.7,z]);return c[0]>215&&c[1]>95&&c[2]<150&&c[0]-c[2]>95})}}
    // ALPHA 09A: this file is about the closed house. Since the furnace opens when it is inspected, it is held closed here; the open house has its own test (inside.browser.cjs)
    R.ui.forceReveal=0;if(!o.whole){const f=R.focusOf('furnace');E.cam.place(f.b,o.z||2.1)}T.count(1);T.settle(6)},o);return p}
  const parts={
