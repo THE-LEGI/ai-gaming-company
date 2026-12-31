@@ -7232,11 +7232,52 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSetContent = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+// Endless Factory - settlements: the one register of land. Where a game has a region, every piece of land that can be owned or worked is a parcel
+// with a stable id, taken from the country (settlement-world/src/region.js). The village plots of land.js (Nordwald, Steinhang ...) are only the names
+// the economy uses for kinds of parcels; E.region.owned is their index and is written by grant() alone.
+//   a parcel: { id, kind, method, discovered, accessible, owned, access, price, develop, seconds, readyAt, at: [x, y] | null, works: { type: id } }
+// Kept apart: exists (it is in the list), discovered, accessible (a way leads there), owned, allowed to build (owned, ready, not protected),
+// resource (kind and method), prepared (readyAt), used (works: one of each type) and running (the facility).
+// Games without a region, and the village plots that have no place in the country (ironworks hill, rail valley), stay as before: location 'legacy'.
+(function (root) {
+  'use strict';
+  const req = (n, f) => root[n] || require(f), Pj = req('EFEcoProjects', '../../economy/src/projects.js');
+  const KEY = { home: 'home', wood: 'forest', stone: 'quarry', farm: 'field', fish: 'lake' }, KINDS = Object.keys(KEY);
+  const WORKS = { forestry: 'wood', quarry: 'stone', farm: 'farm', grain_field: 'farm', fishing_hut: 'fish' };
+  const METHODS = ['land', 'forestry', 'quarry', 'pit', 'irrigated_forest', 'well_forest', 'well_farm', 'farm', 'fish'];
+  const water = w => !w ? null : w.source === 'surface' ? { source: 'surface' } : { source: 'well', depth: w.depth, at: w.at.slice(0, 2), cost: w.cost, seconds: w.seconds, readyAt: w.built ? 0 : null };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const has = E => !!E && Array.isArray(E.region.parcels), list = E => has(E) ? E.region.parcels : [];
+  const get = (E, id) => list(E).find(p => p.id === id) || null;
+  const kindOf = key => KINDS.find(k => KEY[k] === key) || null;
+  const watered = (p, t) => !p.water || p.water.source === 'surface' || p.water.readyAt !== null && t >= p.water.readyAt;
+  const usable = (p, t) => p.owned && !p.legacy && watered(p, t) && (!p.develop || p.readyAt !== null && t >= p.readyAt);
+  function grant(E, p, t) { p.discovered = p.accessible = p.owned = true; const k = KEY[p.kind]; if (!own(E.region.owned, k)) E.region.owned[k] = t; }
+  // sites of a region become parcels; what is owned there is granted
+  function lay(E, sites, t) { E.region.parcels = sites.map(s => ({ id: s.id, kind: s.kind, method: s.method || (s.kind === 'home' ? 'land' : s.kind === 'wood' ? 'forestry' : s.kind === 'stone' ? 'quarry' : s.kind), discovered: !!s.discovered, accessible: !!s.accessible, owned: false, access: s.access, price: s.price, develop: s.develop || 0, seconds: s.seconds || 0, readyAt: null, at: s.at ? s.at.slice(0, 2) : null, works: {} }));
+    sites.forEach((s, i) => { if (s.water) E.region.parcels[i].water = water(s.water); if (s.variant) E.region.parcels[i].variant = s.variant; if (s.levelled) E.region.parcels[i].levelled = true; });
+    sites.forEach((s, i) => { if (s.owned) grant(E, E.region.parcels[i], t); }); if (!own(E.region.owned, 'home')) E.region.owned.home = t; }
+  // the works of one type the player has or is building: facilities that no project made, and projects. draft: also those only planned
+  function works(S, type, draft) { return Object.values(S.facilities).filter(f => f.def === type && !f.project && !f.owner && !f.closing).map(f => f.id).concat(Object.values(S.projects).filter(p => p.type === type && !Pj.ENDED.includes(p.status) && (draft || p.status !== 'blueprint')).map(p => p.id)); }
+  // links follow the works: what is gone leaves its parcel, what has none takes the first free usable one of its kind. Links that hold stay.
+  function sync(S, E) { if (!has(E)) return; for (const type in WORKS) { const all = works(S, type), linked = new Set(); for (const p of E.region.parcels) if (p.works[type]) { if (all.includes(p.works[type]) && !linked.has(p.works[type])) linked.add(p.works[type]); else delete p.works[type]; }
+    for (const id of all) if (!linked.has(id)) { const p = E.region.parcels.find(p => p.kind === WORKS[type] && usable(p, S.t) && !p.works[type]); if (p) p.works[type] = id; } } }
+  const free = (S, E, type, except) => list(E).filter(p => p.kind === WORKS[type] && usable(p, S.t)).length - works(S, type, false).filter(id => id !== except).length;
+  // what must be true at any time; returns sentences
+  function audit(S, E) { const out = []; if (!has(E)) return out; const ids = new Set(), used = new Set(); for (const p of E.region.parcels) { if (ids.has(p.id)) out.push('parcel twice: ' + p.id); ids.add(p.id); if (p.owned && !p.accessible) out.push('owned without a way: ' + p.id); if (p.accessible && !p.discovered) out.push('a way to unseen land: ' + p.id);
+      for (const type in p.works) { const id = p.works[type]; if (WORKS[type] !== p.kind) out.push('wrong land: ' + id); if (!usable(p, S.t)) out.push('works on land that cannot be used: ' + id); if (used.has(id)) out.push('one works on two parcels: ' + id); used.add(id); } }
+    for (const type in WORKS) for (const id of works(S, type)) if (!used.has(id)) out.push('works without a place: ' + type + ' ' + id);
+    for (const k of KINDS) { const owns = E.region.parcels.some(p => p.kind === k && p.owned); if (k !== 'home' && owns !== own(E.region.owned, KEY[k])) out.push('register and plot disagree: ' + KEY[k]); }
+    return out; }
+  const api = { KEY, KINDS, WORKS, METHODS, has, list, get, kindOf, watered, usable, grant, lay, works, sync, free, audit };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSetParcels = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 // Endless Factory - settlements: plots, what they need and who owns them. Works on E (the part of the state that belongs to the settlements) and S.
 // A plot is named by region and key ("r1.lake"). Position and shape on the schematic map are only for the preview; nothing here uses them.
 (function (root) {
   'use strict';
-  const req = (n, f) => root[n] || require(f), Co = req('EFSetContent', './content.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js');
+  const req = (n, f) => root[n] || require(f), Co = req('EFSetContent', './content.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js'), Pa = req('EFSetParcels', './parcels.js');
   // core (optional, everywhere below): the adapter of a connected GameCore, which then owns steel
   // needs: { all: [] } / { any: [] } / { pay: money } / { people: n } / { built: blueprint } / { done: task } / { milestone: name }
   // links: neighbours. by: what must be built before one can get across. Being a neighbour of owned land over an open link is always needed.
@@ -7276,8 +7317,14 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   //   heavy: carts with heavy goods can get there   works: the industrial works of this plot: none, planned, building, built
   function levels(S, C, E, k, w) { const mine = owned(E, k), h = HEAVY[k] || null, p = h && Object.values(S.projects).filter(p => p.type === h.works && !Pj.ENDED.includes(p.status))[0], all = Object.keys(C.BLUEPRINTS).filter(t => fits(t, k));
     return { known: mine || w.near, foot: mine || w.ok, owned: mine, build: { ok: mine, now: mine ? all.filter(t => Pj.unlocked(S, C, t)) : [] }, heavy: { needed: !!h, ok: !h || Pj.finished(S, h.by), by: h ? h.by : null, goods: h ? h.goods : null }, works: h ? { type: h.works, name: C.BLUEPRINTS[h.works].name, state: Pj.finished(S, h.works) ? 'built' : !p ? 'none' : p.status === 'blueprint' ? 'planned' : 'building' } : null }; }
-  function facts(S, C, E, k, money, people, core) { const p = PLOTS[k], t = test(S, C, E, p.needs, money, people, core), w = way(S, E, k), mine = owned(E, k); return { id: E.region.id + '.' + k, key: k, name: p.name, owned: mine, since: mine ? E.region.owned[k] : null, area: p.area, used: used(S, E, k), resources: p.resources, natural: p.natural, use: p.use, protected: E.region.protected.includes(k), access: w, levels: levels(S, C, E, k, w), needs: t, price: t.ok ? t.cost : null, free: !mine && w.ok && t.ok, buildings: Object.keys(E.place).filter(id => E.place[id] === k && S.projects[id] && !Pj.ENDED.includes(S.projects[id].status)) }; }
-  const api = { PLOTS, LINKS, TASKS, MILESTONES, HEAVY, POLICIES, steelMade, levels, homes, owned, across, way, test, used, room, fits, choose, facts };
+  // with a region, a village plot of a kind that lives in the country is bought as one of its parcels: what it costs is that parcel's way and land,
+  // and what else the plot asks for stays. undefined: this plot has no parcels (no region, the home plot, the ironworks hill, the rail valley).
+  function offer(E, k) { const kind = Pa.kindOf(k); if (!Pa.has(E) || !kind || kind === 'home') return undefined; const cost = q => (q.accessible ? 0 : q.access) + q.price, q = Pa.list(E).filter(q => q.kind === kind && !q.owned && q.discovered).sort((a, b) => !!a.develop - !!b.develop || cost(a) - cost(b) || (a.id < b.id ? -1 : 1))[0]; return { parcel: q || null, cost: q ? cost(q) : 0, there: Pa.list(E).some(q => q.kind === kind) }; }
+  const unpaid = q => q.all ? { all: q.all.filter(p => !p.pay).map(unpaid) } : q;
+  function needs(S, C, E, k, money, people, core) { const o = offer(E, k); if (!o) return test(S, C, E, PLOTS[k].needs, money, people, core);
+    const t = test(S, C, E, unpaid(PLOTS[k].needs), money, people, core); return { type: 'all', ok: t.ok && !!o.parcel, cost: o.parcel ? o.cost : 0, parts: (t.parts || [t]).concat({ type: 'parcel', ok: !!o.parcel, have: o.parcel ? 1 : 0, need: 1, cost: 0 }) }; }
+  function facts(S, C, E, k, money, people, core) { const p = PLOTS[k], t = needs(S, C, E, k, money, people, core), w = offer(E, k) ? { ok: true, from: 'home', missing: [], near: true, around: [] } : way(S, E, k), mine = owned(E, k); return { id: E.region.id + '.' + k, key: k, name: p.name, owned: mine, since: mine ? E.region.owned[k] : null, area: p.area, used: used(S, E, k), resources: p.resources, natural: p.natural, use: p.use, protected: E.region.protected.includes(k), access: w, levels: levels(S, C, E, k, w), needs: t, price: t.ok ? t.cost : null, free: !mine && w.ok && t.ok, buildings: Object.keys(E.place).filter(id => E.place[id] === k && S.projects[id] && !Pj.ENDED.includes(S.projects[id].status)) }; }
+  const api = { offer, PLOTS, LINKS, TASKS, MILESTONES, HEAVY, POLICIES, steelMade, levels, homes, owned, across, way, test, used, room, fits, choose, facts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSetLand = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -7408,7 +7455,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 // Its state lies inside the state of the economy (S.ext.settlements), it moves in the same second, pays from the same purse and books in the same books.
 (function (root) {
   'use strict';
-  const req = (n, f) => root[n] || require(f), eco = f => '../../economy/src/' + f + '.js', Co = req('EFSetContent', './content.js'), Land = req('EFSetLand', './land.js'), Pe = req('EFSetPeople', './people.js'), Au = req('EFSetAuto', './auto.js'), Ad = req('EFSetAdvice', './advice.js');
+  const req = (n, f) => root[n] || require(f), eco = f => '../../economy/src/' + f + '.js', Co = req('EFSetContent', './content.js'), Land = req('EFSetLand', './land.js'), Pa = req('EFSetParcels', './parcels.js'), Pe = req('EFSetPeople', './people.js'), Au = req('EFSetAuto', './auto.js'), Ad = req('EFSetAdvice', './advice.js');
   const Cat = req('EFEcoCatalog', eco('catalog')), Eco = req('EFEconomy', eco('economy')), Save = req('EFEcoSave', eco('save')), Pj = req('EFEcoProjects', eco('projects')), Pr = req('EFEcoProduction', eco('production')), St = req('EFEcoStores', eco('stores')), L = req('EFEcoLedger', eco('ledger')), T = req('EFEcoTransport', eco('transport')), W = req('EFEcoWorld', eco('world')), Ins = req('EFEcoInsight', eco('insight'));
   const ID = 'settlements', SCHEMA = 1, P = Co.PEOPLE, own = Co.own, int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b, clean = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) : '';
   const of = S => S.ext[ID], town = S => of(S).towns.t1;
@@ -7439,6 +7486,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const lodgers = (S, id) => town(S).households.filter(h => h.home === id).reduce((n, h) => n + h.size, 0);
   // looks at a command of the economy before it is carried out: { error } stops it
   function before(S, C, X, name, a) { const E = of(S), no = (error, more) => ({ error, more });
+    // a works that lives off the land needs a parcel of its kind that is owned, ready and free
+    if (Pa.has(E) && (name === 'plan' || name === 'begin')) { const p = name === 'begin' && own(S.projects, a.project) && S.projects[a.project], type = name === 'plan' ? a.type : p && p.type;
+      if (own(Pa.WORKS, type)) { Pa.sync(S, E); const left = name === 'plan' ? Pa.list(E).filter(q => q.kind === Pa.WORKS[type] && Pa.usable(q, S.t)).length - Pa.works(S, type, true).length : p.status === 'blueprint' ? Pa.free(S, E, type, p.id) : 1; if (left <= 0) return no('no_site', { lacks: Pa.WORKS[type] }); } }
     if (name === 'plan') { if (!own(C.BLUEPRINTS, a.type)) return null; const l = Co.LAND[a.type]; if (!l) return a.plot === undefined ? null : no('needs_no_plot'); const k = a.plot === undefined ? Land.choose(S, E, a.type) : plotOf(E, a.plot); if (!k || !Land.fits(a.type, k)) return no('wrong_land', { kind: l[0] }); return { args: Object.assign({}, a, { plot: k }, a.at === undefined && Land.PLOTS[k].place && !C.BLUEPRINTS[a.type].once && l[0] === 'build' ? { at: Land.PLOTS[k].place } : {}) }; }
     if (name === 'begin') { const p = own(S.projects, a.project) && S.projects[a.project], k = p && E.place[p.id]; if (!p || p.status !== 'blueprint' || !k) return null; if (!Land.owned(E, k)) return no('no_land', { plot: k }); if (Land.room(S, E, k) < Co.LAND[p.type][1] && !(E.replace[p.id])) return no('no_area', { plot: k }); return null; }
     if ((name === 'demolish' || name === 'relocate') && own(S.projects, a.project)) { const n = lodgers(S, a.project); if (!n || a.shelter === true) return null; const V = town(S), e = Land.homes(C, S.projects[a.project]), f = Pe.free(S, C, V).all - (e.capacity - n); return f >= n ? null : no('occupied', { residents: n, places: Math.max(0, f) }); }
@@ -7446,7 +7496,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     return null; }
   function after(S, C, X, name, a, r) { const E = of(S); if (name === 'plan') { if (a.plot) E.place[r.project] = a.plot; } if (name === 'relocate') { const old = E.place[a.project]; if (old) E.place[r.project] = old; } if (name === 'world') E.region.world = r.world; if (['demolish', 'relocate'].includes(name)) Pe.settle(S, C, town(S)); Pe.allocate(S, C); topics(S, C, X.core); }
   const COMMANDS = {
-    claim(S, C, X, { plot }, no, yes) { const E = of(S), k = plotOf(E, plot); if (!k) return no('unknown'); if (Land.owned(E, k)) return no('owned'); const f = Land.facts(S, C, E, k, X.money(), Pe.people(town(S)), X.core); if (!f.access.ok) return no('no_access', { missing: f.access.missing }); if (!f.needs.ok) return no('not_ready'); if (!X.pay(f.needs.cost)) return no('no_money', { cost: f.needs.cost }); E.region.owned[k] = S.t; X.emit('claimed', { plot: k, cost: f.needs.cost }); return yes({ plot: f.id, cost: f.needs.cost }); },
+    claim(S, C, X, { plot }, no, yes) { const E = of(S), k = plotOf(E, plot); if (!k) return no('unknown'); if (Land.owned(E, k)) return no('owned'); const f = Land.facts(S, C, E, k, X.money(), Pe.people(town(S)), X.core); if (!f.access.ok) return no('no_access', { missing: f.access.missing }); const o = Land.offer(E, k); if (o && !o.parcel) return no(o.there ? 'not_discovered' : 'no_parcel'); if (!f.needs.ok) return no('not_ready'); if (!X.pay(f.needs.cost)) return no('no_money', { cost: f.needs.cost }); if (o) { Pa.grant(E, o.parcel, S.t); Pa.sync(S, E); } else E.region.owned[k] = S.t; X.emit('claimed', { plot: k, cost: f.needs.cost }); return yes({ plot: f.id, cost: f.needs.cost }); },
     protect(S, C, X, { plot, on }, no, yes) { const E = of(S), k = plotOf(E, plot); if (!k) return no('unknown'); E.region.protected = E.region.protected.filter(q => q !== k); if (on) E.region.protected.push(k); return yes(); },
     // a better home in place of an old one: the new one is built first, then the people move, then the old one is taken down and most of its material comes back
     renew(S, C, X, { project, to }, no, yes) { const E = of(S), p = own(S.projects, project) && S.projects[project]; if (!p || p.status !== 'done' || !Co.RENEW[p.type]) return no('wrong_project'); if (!Co.RENEW[p.type].includes(to)) return no('unknown_type'); if (Object.values(E.replace).includes(project)) return no('exists'); if (!Pj.unlocked(S, C, to)) return no('locked', { requires: C.BLUEPRINTS[to].requires.filter(r => !Pj.finished(S, r)) }); const k = E.place[project] || 'home'; if (Land.room(S, E, k) + Co.LAND[p.type][1] < Co.LAND[to][1]) return no('no_area', { plot: k }); const r = X.run('plan', { type: to, plot: k }); if (!r.ok) return r; E.replace[r.project] = project; const b = X.run('begin', { project: r.project }); if (!b.ok) { X.run('cancel', { project: r.project }); delete E.replace[r.project]; return b; } return yes({ project: r.project }); },
@@ -7460,12 +7510,15 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   };
   // Subjects the player has met. Once met, a subject stays; nothing is hidden again.
   function topics(S, C, core) { const E = of(S), V = town(S), q = E.topics, on = k => { if (!own(q, k)) q[k] = S.t; }; if (!own(q, 'work') && Pe.jobs(S, C).some(j => j.id !== 'construction' && (E.work.staff[j.id] || 0) < j.need)) on('work'); if (!own(q, 'homes') && (Pj.finished(S, 'sawmill') && Pe.free(S, C, V).most < 1)) on('homes'); if (!own(q, 'land') && (Pj.finished(S, 'bridge_wood') || Object.values(E.place).some(k => !Land.owned(E, k)))) on('land'); if (!own(q, 'priorities') && own(q, 'work') && Pj.finished(S, 'quarry')) on('priorities'); if (!own(q, 'steel') && Land.steelMade(S, core) > 0) on('steel'); }
-  function tick(S, C, X) { const E = of(S), V = town(S); for (const id in E.place) if (!S.projects[id] || Pj.ENDED.includes(S.projects[id].status)) delete E.place[id]; E.given = E.given.filter(id => S.projects[id] && S.projects[id].status === 'done'); for (const id in E.replace) { const p = S.projects[id], o = S.projects[E.replace[id]]; if (!p || !o || Pj.ENDED.includes(p.status) || p.status === 'clearing' || o.status !== 'done') delete E.replace[id]; else if (p.status === 'done') { delete E.replace[id]; Pj.demolish(S, C, X, o, 'move'); } }
+  function tick(S, C, X) { const E = of(S), V = town(S); Pa.sync(S, E); for (const id in E.place) if (!S.projects[id] || Pj.ENDED.includes(S.projects[id].status)) delete E.place[id]; E.given = E.given.filter(id => S.projects[id] && S.projects[id].status === 'done'); for (const id in E.replace) { const p = S.projects[id], o = S.projects[E.replace[id]]; if (!p || !o || Pj.ENDED.includes(p.status) || p.status === 'clearing' || o.status !== 'done') delete E.replace[id]; else if (p.status === 'done') { delete E.replace[id]; Pj.demolish(S, C, X, o, 'move'); } }
     for (const k in E.work.credit) if (k !== 'construction' && !S.facilities[k]) delete E.work.credit[k]; for (const o of [E.work.fixed, E.work.priority]) for (const k in o) if (!Pe.SHELL.includes(k) && !S.facilities[k]) delete o[k];
     if (V.households.some(h => !h.home || !S.projects[h.home] || S.projects[h.home].status !== 'done')) Pe.settle(S, C, V); Pe.eat(S, C, V, X); Pe.allocate(S, C); const m = Pe.mood(S, C, V).target; if (S.t % 3 === 0 && m !== V.satisfaction) V.satisfaction += m > V.satisfaction ? 1 : -1; Pe.arrive(S, C, V, X); Au.tick(S, C, X); Pe.allocate(S, C); topics(S, C, X.core); }
   // ---- reading a save: what the shape says, then what must be true
   function check(S, C, is) { const E = of(S), out = [], plot = k => own(Land.PLOTS, k), proj = k => own(S.projects, k), job = k => Pe.SHELL.includes(k) || own(S.facilities, k), t = v => is.count(v) && v <= S.t, pct = v => is.count(v) && v <= 100;
-    const F = { schema: v => v === SCHEMA, ids: is.count, adopted: t, region: is.shape({ id: v => v === 'r1', name: is.text, world: is.maybe(is.text), owned: v => is.map(t, plot)(v) && own(v, 'home'), protected: is.list(plot, 50), policy: is.one(Land.POLICIES) }), place: is.map(plot, proj), given: is.list(proj, 1000), replace: is.map(proj, proj), work: is.shape({ staff: is.map(v => is.count(v) && v > 0, job), fixed: is.map(is.count, job), priority: is.map(v => is.count(v) && v >= 1 && v <= 5, job), credit: is.map(v => is.count(v) && v < 100, job) }), auto: is.shape({ on: is.bool, homes: is.bool, food: is.bool, keep: is.count, projects: is.list(is.text, 50), log: is.list(e => !!e && t(e.t) && is.text(e.what) && is.text(e.why), 100) }), topics: is.map(t),
+    const well = w => !!w && typeof w === 'object' && (w.source === 'surface' ? Object.keys(w).length === 1 : is.shape({ source: v => v === 'well', depth: is.count, at: a => Array.isArray(a) && a.length === 2 && a.every(Number.isFinite), cost: is.count, seconds: is.count, readyAt: is.maybe(is.count) })(w));
+    const parcel = p => { if (!p || typeof p !== 'object') return false; const rest = Object.assign({}, p); delete rest.legacy; delete rest.water; delete rest.variant; delete rest.levelled;
+      return is.shape({ id: is.text, kind: is.one(Pa.KINDS), method: is.one(Pa.METHODS), discovered: is.bool, accessible: is.bool, owned: is.bool, access: is.count, price: is.count, develop: is.count, seconds: is.count, readyAt: is.maybe(is.count), at: is.maybe(a => Array.isArray(a) && a.length === 2 && a.every(Number.isFinite)), works: w => !!w && typeof w === 'object' && Object.keys(w).every(k => Object.prototype.hasOwnProperty.call(Pa.WORKS, k) && is.text(w[k])) })(rest) && (p.legacy === undefined || p.legacy === true) && (p.water === undefined || well(p.water)) && (p.variant === undefined || p.variant === 'hill' || p.variant === 'pit') && (p.levelled === undefined || p.levelled === true) && (!p.owned || p.accessible) && (!p.accessible || p.discovered); };
+    const F = { schema: v => v === SCHEMA, ids: is.count, adopted: t, region: v => { if (!v || typeof v !== 'object') return false; const rest = Object.assign({}, v); delete rest.parcels; return is.shape({ id: v => v === 'r1', name: is.text, world: is.maybe(is.text), owned: v => is.map(t, plot)(v) && own(v, 'home'), protected: is.list(plot, 50), policy: is.one(Land.POLICIES) })(rest) && (v.parcels === undefined || is.list(parcel, 80)(v.parcels) && new Set(v.parcels.map(p => p.id)).size === v.parcels.length); }, place: is.map(plot, proj), given: is.list(proj, 1000), replace: is.map(proj, proj), work: is.shape({ staff: is.map(v => is.count(v) && v > 0, job), fixed: is.map(is.count, job), priority: is.map(v => is.count(v) && v >= 1 && v <= 5, job), credit: is.map(v => is.count(v) && v < 100, job) }), auto: is.shape({ on: is.bool, homes: is.bool, food: is.bool, keep: is.count, projects: is.list(is.text, 50), log: is.list(e => !!e && t(e.t) && is.text(e.what) && is.text(e.why), 100) }), topics: is.map(t),
       towns: v => is.map(is.shape({ id: x => x === 't1', name: is.text, region: x => x === 'r1', households: is.list(is.shape({ id: is.text, no: is.count, size: x => is.count(x) && x > 0 && x <= 20, workers: is.count, home: is.maybe(proj), since: t }), 20000), need: x => Number.isSafeInteger(x) && Math.abs(x) < 1e6, short: is.bool, helped: is.count, hunger: x => is.count(x) && x <= P.hungry, menu: is.map(t, r => own(C.RESOURCES, r) && !!C.RESOURCES[r].food), satisfaction: pct, pull: x => is.count(x) && x < P.arrive, came: is.count, paused: is.bool, limit: is.maybe(is.count) }))(v) && Object.keys(v).join() === 't1' };
     if (!is.shape(F)(E)) { for (const k in F) { let ok = false; try { ok = own(E, k) && F[k](E[k]); } catch (e) { ok = false; } if (!ok) out.push('settlements: ' + k + ' has a wrong value'); } if (!out.length) out.push('settlements: unknown field'); return out; }
     const V = E.towns.t1, l = Pe.living(V), seen = new Set(); if (!own(S.stores, 'pantry')) out.push('settlements: no pantry'); for (const h of V.households) { if (h.workers > h.size) out.push(h.id + ': more workers than people'); if (seen.has(h.id) || h.no > E.ids) out.push(h.id + ': identifier'); seen.add(h.id); if (h.home && !(S.projects[h.home].status === 'done' && Land.homes(C, S.projects[h.home]))) out.push(h.id + ' lives where nobody can live'); }
@@ -7499,7 +7552,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const WHAT = { plan: 'Geplant', begin: 'Bau begonnen', upgrade: 'Ausgebaut', wait_goods: 'Wartet mit dem Bau', wait_money: 'Wartet mit dem Bau', stuck: 'Kommt nicht weiter' }, WHY = { homes: 'weil fast alle Häuser belegt sind', shelter: 'weil Bewohner ein Haus brauchen', food: 'weil die Nahrung knapp wird', ready: 'Material und Geld waren übrig', keep_goods: 'das Material wird noch für deine Baustellen gebraucht', keep_money: 'deine Geldreserve bleibt unangetastet', no_land: 'auf deinem Land ist kein Platz frei. Land kaufst nur du', no_area: 'auf deinem Land ist kein Platz frei' };
   const log = e => `${WHAT[e.what] || e.what}${e.name ? ': ' + e.name : ''} – ${WHY[e.why] || ERR[e.why] || e.why}`;
   // one requirement as { text, ok, share }
-  function need(t) { const o = { pay: () => `${t.need} Geld bezahlen`, people: () => `${t.need} Einwohner (jetzt ${t.have})`, built: () => t.name + ' bauen', task: () => t.of > 1 || t.need > 1 ? `${t.name} (${t.have} von ${t.need})` : t.name, milestone: () => t.name }[t.type]; return { text: o ? o() : '', ok: t.ok, share: Math.min(1, t.have / t.need) }; }
+  function need(t) { const o = { pay: () => `${t.need} Geld bezahlen`, people: () => `${t.need} Einwohner (jetzt ${t.have})`, built: () => t.name + ' bauen', task: () => t.of > 1 || t.need > 1 ? `${t.name} (${t.have} von ${t.need})` : t.name, milestone: () => t.name, parcel: () => 'Ein entdecktes Grundstück dieser Art' }[t.type]; return { text: o ? o() : '', ok: t.ok, share: Math.min(1, t.have / t.need) }; }
   // requirements as lines; an alternative is one line with "oder"
   const needs = t => t.type === 'all' ? t.parts.flatMap(needs) : t.type === 'any' ? [{ text: t.parts.map(p => need(p).text).join(' oder '), ok: t.ok, share: Math.max(...t.parts.map(p => need(p).share)) }] : [need(t)];
   const link = { bridge_wood: 'Zuerst die Holzbrücke über den Fluss bauen', road_stone: 'Zuerst die Straße mit Steinbelag bauen' };
@@ -7567,7 +7620,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function read(o) { const site = o.site, land = site && site.land; if (!land || !o.areas || !o.catalog) throw new Error('EFWorldGround: site with land, areas and catalog are needed'); const id = World.identity(o.record || null); if (!id) throw new Error('EFWorldGround: this is not the record of a country');
     const plan = land.plan || null; if (plan && (id.kind !== 'generated' || plan.seed !== id.seed || plan.metadata.biome !== id.biome || plan.metadata.generator !== id.generator) || !plan && id.kind !== 'original') throw new Error('EFWorldGround: site and record are not the same country');
     const x0 = site.bounds.x[0], y0 = site.bounds.y[0], nx = Math.round((site.bounds.x[1] - x0) / STEP), ny = Math.round((site.bounds.y[1] - y0) / STEP), N = nx * ny, T = o.catalog.T;
-    const code = new Uint8Array(N), way = new Uint8Array(N), deck = new Uint8Array(N), wet = new Uint8Array(N), seen = new Uint8Array(N), H = new Float32Array((nx + 1) * (ny + 1)), lie = new Float32Array(N), high = new Uint8Array(N), stone = new Uint8Array(N), wood = new Uint8Array(N), solid = new Uint8Array(N);
+    const code = new Uint8Array(N), way = new Uint8Array(N), deck = new Uint8Array(N), wet = new Uint8Array(N), seen = new Uint8Array(N), H = new Float32Array((nx + 1) * (ny + 1)), lie = new Float32Array(N), high = new Uint8Array(N), stone = new Uint8Array(N), gravel = new Uint8Array(N), surf = new Array(N).fill(''), wood = new Uint8Array(N), solid = new Uint8Array(N);
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = site.height(x0 + i * STEP, y0 + j * STEP);
     const idx = (x, y) => { const i = Math.floor((x - x0) / STEP), j = Math.floor((y - y0) / STEP); return i < 0 || j < 0 || i >= nx || j >= ny ? -1 : j * nx + i; }, mid = k => [x0 + (k % nx + 0.5) * STEP, y0 + (Math.floor(k / nx) + 0.5) * STEP];
     const each = (ax, ay, bx, by, f) => { const i0 = Math.max(0, Math.floor((ax - x0) / STEP)), i1 = Math.min(nx - 1, Math.floor((bx - x0) / STEP)), j0 = Math.max(0, Math.floor((ay - y0) / STEP)), j1 = Math.min(ny - 1, Math.floor((by - y0) / STEP)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(j * nx + i, x0 + (i + 0.5) * STEP, y0 + (j + 0.5) * STEP); };
@@ -7597,12 +7650,12 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // ---- the lay of the land, what can be seen, what the ground is made of
     const cover = plan ? plan.terrain.cover : null; for (let k = 0; k < N; k++) { const i = k % nx, j = Math.floor(k / nx), [x, y] = mid(k), h = (a, b) => H[Math.min(ny, Math.max(0, j + b)) * (nx + 1) + Math.min(nx, Math.max(0, i + a))]; let lo = 1e9, hi = -1e9; for (const p of [[0, 0], [2, 0], [0, 2], [2, 2], [1, 1], [-1, 1], [1, -1]]) { const z = h(p[0], p[1]); lo = Math.min(lo, z); hi = Math.max(hi, z); } lie[k] = hi - lo;
       const X = (x - y) * 60, Y = (x + y) * 30 - site.height(x, y) * 73.485, R = land.RECT, W = o.widen || [0, 0, 0, 0]; if (X > R.x0 + 45 - W[0] && X < R.x1 - 45 + W[2] && Y > R.y0 + 45 - W[1] && Y < R.y1 - 45 + W[3]) seen[k] = 1; else if (code[k] === IS.FREE || code[k] === IS.FIELD) code[k] = IS.OUT;
-      const row = cover && cover[Math.round(y - plan.terrain.y0)], cv = row && row[Math.round(x - plan.terrain.x0)]; if (cv ? cv === 'r' : lie[k] > LAY.steep && site.height(x, y) > 0.5) stone[k] = 1;       // beyond the old country (world-expansion) the slope says it
+      const row = cover && cover[Math.round(y - plan.terrain.y0)], cv = row && row[Math.round(x - plan.terrain.x0)]; surf[k] = cv || ''; if (cv ? cv === 'r' && lie[k] > LAY.house : lie[k] > LAY.steep && site.height(x, y) > 0.5) stone[k] = 1; else if (cv === 'r') gravel[k] = 1;       // solid rock shows on a slope; flat 'rock' ground is loose stone       // beyond the old country (world-expansion) the slope says it
       if (code[k] === IS.FREE && lie[k] > LAY.steep) code[k] = IS.STEEP; }
     for (const t of site.trees) { const k = idx(t.x, t.y); if (k >= 0) wood[k] = Math.min(255, wood[k] + 1); }
     // Something of height h in front of the works would cover it (the picture is seen from one side). hides: the first height in tiles that does.
     const hides = (x, y, h) => { for (let d = 0.2; d <= h * ZX + 0.01; d += 0.2) for (const p of site.keepVisible) if (inPoly(p, x - d, y - d)) return true; return false; }; each(-2, -2, 34, 24, (k, x, y) => { if (hides(x, y, 2.6)) high[k] = 1; });
-    const g = { identity: id, world: id.id, STEP, x0, y0, nx, ny, N, code, way, deck, wet, seen, lie, high, stone, wood, solid, idx, mid, each, hides, height: site.height, riverAt: site.river.c, riverHalf: site.river.half, dry: !!site.river.seasonalBed, things, trees: site.trees, bounds: site.bounds, rect: land.RECT, works: worksPoly, plan: null };
+    const g = { identity: id, world: id.id, STEP, x0, y0, nx, ny, N, code, way, deck, wet, seen, lie, high, stone, gravel, surf, wood, solid, idx, mid, each, hides, height: site.height, riverAt: site.river.c, riverHalf: site.river.half, dry: !!site.river.seasonalBed, things, trees: site.trees, bounds: site.bounds, rect: land.RECT, works: worksPoly, plan: null };
     // ---- still water, by country: where one can fish. A bed that is dry most of the year is none.
     g.still = plan ? plan.water.lakes.filter(l => l.kind !== 'pan').map(l => [l.x, l.y]) : [land.lake.c]; g.lakeAt = (x, y) => land.lake.q(x, y); g.network = network(g); g.fields = {}; return g; }
 
@@ -7676,7 +7729,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
         trackStart: b.access && b.access.connection && b.access.connection.trackStart || null,
         // the ground outside the plot that vehicles need: from the drawing's own envelopes (10A.1: less before the plot than after it); older files say nothing
         aprons: (b.external || [a.lane].concat(a.rear ? [a.rear] : []).map(l => ({ a0: -APRON, a1: f.w + APRON, b0: l.b - LANE, b1: l.b + LANE }))).map(e => [e.a0, e.b0, e.a1, e.b1]), doors: b.entrances.map(e => e.at.slice()), flatFrom: b.solids && b.solids.face ? b.solids.face.b1 : 0 }); } return out; }
-  const table = data => data ? Object.assign({}, TYPES, real(data)) : TYPES;
+  // ALPHA 10F.1: a quarry comes with its own ground (quarryVariants): a small hill or a sunken pit. With such data it is never built without one.
+  function variants(out, data) { if (out.quarry && data.quarryVariants) out.quarry = Object.assign({}, out.quarry, { variants: data.quarryVariants.map(v => ({ variant: v.variant, ground: v.ground.slice(), terrain: Object.assign({}, v.terrain) })) }); return out; }
+  const table = data => data ? variants(Object.assign({}, TYPES, real(data)), data) : TYPES;
   const api = { TYPES, EXISTING, size, real, table, APRON, LANE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldFootprints = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -7810,6 +7865,14 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     function shape(type, x, y, axis) { const s = Fo.size(type, cat, axis, TY), f = TY[type];
       if (f.real) { const [w, d, h] = f.box, box = [x - w / 2, y - d / 2, x + w / 2, y + d / 2], aprons = [], ends = []; for (const e of f.aprons) { const q = [box[0] + e[0], box[1] + e[1], box[0] + e[2], box[1] + e[3]], ly = (q[1] + q[3]) / 2; aprons.push([q[0], q[1], box[0], q[3]], [box[2], q[1], q[2], q[3]]); ends.push([q[2] - 0.25, ly], [q[0] + 0.25, ly]); } return { box, yard: null, h, front: ends[0], ends: ends.slice(0, 2), side: '+x', aprons, art: { type, x: box[0], y: box[1] }, doors: f.doors.map(p => [box[0] + p[0], box[1] + p[1]]) }; }
       const b = s.box, box = [x + b[0], y + b[1], x + b[2], y + b[3]], X = axis === 'x', front = X ? [(box[0] + box[2]) / 2, box[3] + 0.55] : [box[2] + 0.55, (box[1] + box[3]) / 2]; let yard = null; if (f.yard) { const [w, d] = f.yard, mx = (box[0] + box[2]) / 2, my = (box[1] + box[3]) / 2; yard = X ? [mx - w / 2, box[1] - d, mx + w / 2, box[1]] : [box[0] - d, my - w / 2, box[0], my + w / 2]; } return { box, yard, h: s.h, front, side: X ? '+y' : '+x' }; }
+    // the ground a quarry variant takes beyond its plot: flat, dry, free and on no road; the pit also away from water. FLAT and BY_WATER are 10F.1's.
+    const FLAT = 0.2, BY_WATER = 2;
+    function terrain(v, box) { const r = [box[0] + v.ground[0], box[1] + v.ground[1], box[0] + v.ground[2], box[1] + v.ground[3]], t = v.terrain, at = (a0, b0, a1, b1) => [box[0] + a0, box[1] + b0, box[0] + a1, box[1] + b1];
+      return { variant: v.variant, ground: r, holes: v.variant === 'pit' ? [at(t.a0, t.b0, t.a1, t.b1), at(t.ramp, t.r0, t.a0, t.r1)] : [] }; }          // the excavation and its walking ramp: no vehicle there
+    function refused(c, number, flat) { const r = c.ground, E = 1e-6; if (r[0] < g.x0 || r[1] < g.y0 || r[2] > g.x0 + g.nx * STEP || r[3] > g.y0 + g.ny * STEP) return 'outside'; let why = null, lo = 1e9, hi = -1e9;
+      squares(r, (k, mx, my) => { const code = g.code[k], h = g.height(mx, my); lo = Math.min(lo, h); hi = Math.max(hi, h); if (why) return; if (g.wet[k]) why = 'water'; else if (g.way[k] || code === IS.ROAD || code === IS.PATH) why = 'road'; else if (g.solid[k] || code !== IS.FREE && !(code === IS.BUILDING && g.stone[k])) why = 'not_free'; else if (taken.has(k) || lane.has(k)) why = 'occupied'; else if (plots.owner[k] && number && plots.owner[k] !== number) why = 'across_border'; });
+      if (why) return why; for (let y = r[1]; y <= r[3] + E; y += STEP) for (let x = r[0]; x <= r[2] + E; x += STEP) { const z = g.height(Math.min(x, r[2]), Math.min(y, r[3])); lo = Math.min(lo, z); hi = Math.max(hi, z); } if (hi - lo > (flat || FLAT)) return 'not_flat';
+      if (c.variant === 'pit') squares([Math.max(g.x0, r[0] - BY_WATER), Math.max(g.y0, r[1] - BY_WATER), Math.min(g.x0 + g.nx * STEP, r[2] + BY_WATER), Math.min(g.y0 + g.ny * STEP, r[3] + BY_WATER)], k => { if (g.wet[k]) why = 'water'; }); return why; }
     // is this kind of building meant for this plot at all (the rule of the village: settlements/src/land.js)
     const suits = (type, p) => p.key ? Land.fits(type, p.key) : !!Co.LAND[type] && Co.LAND[type][0] === 'build';
 
@@ -7828,10 +7891,14 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       const n = [...numbers], p = n.length === 1 && n[0] ? plots.plots.find(q => q.number === n[0]) : null; out.plot = p ? p.id : null; if (!p) bad(n.some(v => v) ? 'across_border' : 'no_plot'); else { if (a.plot && of(a.plot) !== p) bad('other_plot'); if (!suits(type, p)) bad('wrong_land'); if (o.owned && !o.owned(p)) bad('not_owned'); }
       if (f.shore && !shore(s.box, f.shore)) bad('no_water'); if (f.stone && stone < 2 && !rockNear(s.box)) bad('no_stone'); if (f.woods && !woodNear(out.at)) bad('no_trees');
       // the door: it must be free, and a way must lead from it to the ways of the country, around everything that stands
-      let front = s.front; out.entrance = { at: front.map(r2), side: s.side }; const blocked = k => taken.has(k) || body.has(k), kinds = f.cart ? ['cart'] : ['foot']; let way = null; for (const kind of kinds) for (const e of s.ends || [front]) { const w = Rt.from(g, e[0], e[1], { kind, blocked, most: a.quick ? 60 : 200 }); if (w && (!way || w.length < way.length - 1e-9)) { way = w; front = e; } }
+      // a quarry needs the ground of one of its variants; which are asked for comes from the deposit (a.variants), a hill before a pit otherwise
+      const hole = new Set(), land = new Set(); if (f.variants) { const tried = {}; for (const name of a.variants || f.variants.map(v => v.variant)) { const v = f.variants.find(v => v.variant === name); if (!v) continue; const c = terrain(v, s.box), why = refused(c, p ? p.number : 0, a.level); if (why) { tried[name] = why; continue; }
+            out.variant = c.variant; out.ground = c.ground.map(r2); s.ground = c.ground; s.holes = c.holes; squares(c.ground, k => { land.add(k); }); for (const h of c.holes) squares(h, k => hole.add(k)); break; }
+        if (!out.variant) { bad('no_quarry_ground', { tried }); return out; } }
+      let front = s.front; out.entrance = { at: front.map(r2), side: s.side }; const blocked = k => taken.has(k) || body.has(k) || hole.has(k), kinds = f.cart ? ['cart'] : ['foot']; let way = null; for (const kind of kinds) for (const e of s.ends || [front]) { const w = Rt.from(g, e[0], e[1], { kind, blocked, most: a.quick ? 60 : 200 }); if (w && (!way || w.length < way.length - 1e-9)) { way = w; front = e; } }
       if (s.ends) { out.entrance.at = front.map(r2); s.front = front; out.lanes = s.aprons; out.doors = s.doors.map(p => p.map(r2)); out.art = { type, x: r2(s.art.x), y: r2(s.art.y) }; } if (way) out.connection = { kind: way.kind, length: way.length, pts: way.pts, meets: way.meets, bridges: [], grade: way.grade, squares: way.squares }; else { bad(f.cart ? 'no_road' : 'no_way'); if (f.cart && !a.noBridge) { const w = Rt.from(g, s.front[0], s.front[1], { kind: 'cart', bridge: true, blocked, most: 200 }); if (w && w.bridges.length) { out.conflicts.find(c => c.code === 'no_road').needs = { bridges: w.bridges, length: w.length, pts: w.pts }; } } }
       // nobody else may be locked in by it
-      for (const [id, b] of stands) if (b.connection.squares.some(k => body.has(k)) && !reach(b, k => blocked(k) && taken.get(k) !== id)) bad('blocks_way', { id });
+      for (const [id, b] of stands) if (b.connection.squares.some(k => body.has(k) || land.has(k)) && !reach(b, k => (blocked(k) || land.has(k)) && taken.get(k) !== id)) bad('blocks_way', { id });
       out.valid = !out.conflicts.length; if (p && !a.quick) out.remaining = remaining(p, out.valid ? hit : null); return out; }
     const reach = (b, blocked) => Rt.from(g, b.shape.front[0], b.shape.front[1], { kind: b.connection.kind, blocked, most: 200 });
     const around = (b, d, f) => { for (let i = 0; i <= 8; i++) for (const p of [[b[0] + (b[2] - b[0]) * i / 8, b[1] - d], [b[0] + (b[2] - b[0]) * i / 8, b[3] + d], [b[0] - d, b[1] + (b[3] - b[1]) * i / 8], [b[2] + d, b[1] + (b[3] - b[1]) * i / 8]]) if (f(p[0], p[1])) return true; return false; };
@@ -7841,19 +7908,21 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // ground of a plot on which a house can still stand, and about how many: a third is lost to gaps, doors and paths (WORLD_CAPACITY.md)
     const PACK = 0.45; function remaining(p, extra) { let n = 0; for (let k = 0; k < g.N; k++) if (plots.owner[k] === p.number && g.code[k] === IS.FREE && !g.high[k] && g.lie[k] <= Gr.LAY.house && !taken.has(k) && !(extra && extra.has(k))) n++; const tiles = n * STEP * STEP; return { tiles, houses: Math.floor(tiles * PACK / Pl.UNIT) }; }
 
-    function put(id, q) { const s = shape(q.type, q.at[0], q.at[1], q.axis); squares(s.box, k => taken.set(k, id)); if (s.yard) squares(s.yard, k => taken.set(k, id)); for (const a of s.aprons || []) squares(a, k => lane.set(k, id)); if (q.front) s.front = q.front; stands.set(id, { type: q.type, at: q.at, axis: q.axis, plot: q.plot, shape: s, connection: q.connection }); }
+    function put(id, q) { const s = shape(q.type, q.at[0], q.at[1], q.axis); if (q.variant) { const c = terrain(TY[q.type].variants.find(v => v.variant === q.variant), s.box); s.ground = c.ground; s.holes = c.holes; s.variant = c.variant; squares(c.ground, k => taken.set(k, id)); } squares(s.box, k => taken.set(k, id)); if (s.yard) squares(s.yard, k => taken.set(k, id)); for (const a of s.aprons || []) squares(a, k => lane.set(k, id)); if (q.front) s.front = q.front; stands.set(id, { type: q.type, at: q.at, axis: q.axis, plot: q.plot, shape: s, connection: q.connection }); }
     // a way of somebody may have to be drawn anew when something new stands on its line
-    function again() { for (const [id, b] of stands) { if (!b.connection.squares.some(k => taken.has(k) && taken.get(k) !== id)) continue; const w = reach(b, k => taken.has(k) && taken.get(k) !== id); if (w) b.connection = { kind: w.kind, length: w.length, pts: w.pts, meets: w.meets, bridges: [], grade: w.grade, squares: w.squares }; } }
+    function again() { for (const [id, b] of stands) { if (!b.connection.squares.some(k => taken.has(k) && taken.get(k) !== id)) continue; const w = reach(b, k => taken.has(k) && !mine(id, k)); if (w) b.connection = { kind: w.kind, length: w.length, pts: w.pts, meets: w.meets, bridges: [], grade: w.grade, squares: w.squares }; } }
     const named = id => typeof id === 'string' && /^[\w.:-]{1,60}$/.test(id) && !stands.has(id) && !roads.has(id);
     function add(id, type, x, y, a) { if (!named(id)) return Object.assign(check(type, x, y, a), { valid: false, conflicts: [{ code: 'bad_id' }] }); const q = check(type, x, y, a); if (q.valid) { put(id, Object.assign({ front: q.entrance.at }, q)); row.push(id); again(); } return q; }
     function remove(id) { if (roads.has(id)) return tearUp(id); if (!stands.has(id)) return false; stands.delete(id); const at = row.indexOf(id); if (at >= 0) row.splice(at, 1); for (const [k, v] of [...taken]) if (v === id) taken.delete(k); for (const [k, v] of [...lane]) if (v === id) lane.delete(k); return true; }
-    const list = () => [...stands].map(([id, b]) => ({ id, type: b.type, at: b.at.slice(), axis: b.axis, plot: b.plot, box: b.shape.box.map(r2), yard: b.shape.yard && b.shape.yard.map(r2), height: b.shape.h, entrance: b.shape.front.map(r2), art: b.shape.art ? { type: b.type, x: r2(b.shape.art.x), y: r2(b.shape.art.y) } : null, lanes: b.shape.aprons || null, connection: { kind: b.connection.kind, length: b.connection.length, pts: b.connection.pts }, provisional: TY[b.type].provisional }));
+    const list = () => [...stands].map(([id, b]) => ({ id, type: b.type, at: b.at.slice(), axis: b.axis, plot: b.plot, box: b.shape.box.map(r2), yard: b.shape.yard && b.shape.yard.map(r2), height: b.shape.h, entrance: b.shape.front.map(r2), art: b.shape.art ? Object.assign({ type: b.type, x: r2(b.shape.art.x), y: r2(b.shape.art.y) }, b.shape.variant ? { variant: b.shape.variant } : null) : null, ground: b.shape.ground ? b.shape.ground.map(r2) : null, lanes: b.shape.aprons || null, connection: { kind: b.connection.kind, length: b.connection.length, pts: b.connection.pts }, provisional: TY[b.type].provisional }));
 
     // A road or path from a place to the ways of the country (or to a second place). Water costs a bridge, which is named; the works are never crossed.
     // The track a drawing shows from a building to the road: world points, TRACK tiles wide, free over its whole width of water, walls, other plots and
     // their vehicle areas and everything else that stands. { path, length } or { path: null, why }. A track is never drawn over water without a deck.
     const TRACK = 0.6, HALF = TRACK / 2;
-    function open(id, x, y) { for (const dx of [-HALF, 0, HALF]) for (const dy of [-HALF, 0, HALF]) { const k = g.idx(x + dx, y + dy); if (k < 0) return false; const c = g.code[k], way = g.way[k], t = taken.get(k), l = lane.get(k); if (t !== undefined || l !== undefined && l !== id) return false; if (g.wet[k] && !g.deck[k]) return false; if (!way && (c === IS.WORKS || c === IS.BUILDING || c === IS.OUT || c === IS.LANDMARK || g.solid[k])) return false; } return true; }
+    // the reserved ground around one's own quarry may be walked and driven, except its footprint and the excavation
+    function mine(id, k) { const b = stands.get(id); if (!b || !b.shape.ground || taken.get(k) !== id) return false; const [x, y] = g.mid(k), inside = r => x > r[0] && x < r[2] && y > r[1] && y < r[3]; return inside(b.shape.ground) && !inside(b.shape.box) && !b.shape.holes.some(inside); }
+    function open(id, x, y) { for (const dx of [-HALF, 0, HALF]) for (const dy of [-HALF, 0, HALF]) { const k = g.idx(x + dx, y + dy); if (k < 0) return false; const c = g.code[k], way = g.way[k], t = taken.get(k), l = lane.get(k); if (t !== undefined && !mine(id, k) || l !== undefined && l !== id) return false; if (g.wet[k] && !g.deck[k]) return false; if (!way && (c === IS.WORKS || c === IS.BUILDING || c === IS.OUT || c === IS.LANDMARK || g.solid[k])) return false; } return true; }
     function clearPath(id, pts) { for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.2)); for (let j = 0; j <= n; j++) if (!open(id, ax + (bx - ax) * j / n, ay + (by - ay) * j / n)) return false; } return true; }
     function access(id) { const b = stands.get(id); if (!b || !b.shape.ends) return { path: null, why: 'no_lane' }; const start = TY[b.type].trackStart, from = start && [b.shape.art.x + start[0], b.shape.art.y + start[1]], blocked = k => { const [x, y] = g.mid(k); return !open(id, x, y); };
       for (const [i, end] of b.shape.ends.entries()) { const w = Rt.from(g, end[0], end[1], { kind: 'cart', bridge: false, blocked, most: 200 }); if (!w) continue; const pts = w.pts.slice(); if (pts.length < 2) pts.unshift(end); if (i === 0 && from) pts.unshift(from); if (clearPath(id, pts)) return { path: pts.map(p => p.map(r2)), length: r2(pts.reduce((n, p, j) => j ? n + Math.hypot(p[0] - pts[j - 1][0], p[1] - pts[j - 1][1]) : 0, 0)) }; }
@@ -8088,7 +8157,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // an example of what stands on each plot: the works the plot is there for, free of each other. Only for looking at; nothing is saved.
     // the scarcest first (a quarry has few places, a house many): the first works of every plot, then what else belongs to it
     function showcase(W) { const P = Settle.Place.create(W.ground, W.found, { catalog: o.catalog, footprints: o.footprints }), rank = { quarry: 0, forestry: 1, settlement: 2 }, list = W.plots.filter(p => p.number && Settle.MAIN[p.role]).sort((a, b) => (a.role in rank ? rank[a.role] : 3) - (b.role in rank ? rank[b.role] : 3)); let n = 0; const bridged = [];
-      const put = (p, types) => P.spots(p.id, types, { any: true }).forEach(q => { const id = p.id + '.' + n++; if (q.bridges.length) { const r = P.addRoad(id + '.road', q.entrance, undefined, { kind: 'cart', bridge: true }); if (r.valid) bridged.push({ plot: p.id, building: id, bridges: r.bridges }); } P.add(id, q.type, q.at[0], q.at[1], { axis: q.axis }); });       // beyond water the road with its bridge comes first
+      const put = (p, types) => P.spots(p.id, types, { any: true }).forEach(q => { const id = p.id + '.' + n++; if (q.bridges.length) { const r = P.addRoad(id + '.road', q.entrance, undefined, { kind: 'cart', bridge: true }); if (r.valid) bridged.push({ plot: p.id, building: id, bridges: r.bridges, pts: r.pts }); } P.add(id, q.type, q.at[0], q.at[1], { axis: q.axis }); });       // beyond water the road with its bridge comes first
       // a half-tile search for the places the coarse one steps over: the first good place for a type on the land the test allows
       const scan = (type, id, allowed) => { const g = W.ground, step = Settle.Ground.STEP; for (let y = g.y0; y < g.y0 + g.ny * step; y += 0.5) for (let x = g.x0; x < g.x0 + g.nx * step; x += 0.5) { if (!allowed(W.found.owner[g.idx(x, y)]) || !P.may(type, x, y)) continue; const q = P.check(type, x, y, { axis: 'x' }); if (q.valid && !q.snapped && P.add(id, type, x, y, { axis: 'x' }).valid) return true; } return false; };
       // without a sawmill nothing of the way to steel is built: if no settlement land has room for one, it is built first, on other land that neither the
@@ -8099,7 +8168,10 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       for (const p of list) if (!has(p) && scan(Settle.MAIN[p.role][0], p.id + '.' + n, o => o === p.number)) n++;
       const out = P.list(); out.bridged = bridged; for (const q of out) if (q.art) q.access = P.access(q.id); out.missing = list.filter(p => !has(p)).map(p => p.id); return out; }
     // where a new game starts: see settlement-world/src/region.js
-    const region = biome => { const b = showcase(wide); return req('EFWorldRegion', '../settlement-world/src/region.js').find({ ground: wide.ground, found: wide.found, buildings: b, bridged: b.bridged, biome, old: land.inCore }); };
+    const region = biome => { const Reg = req('EFWorldRegion', '../settlement-world/src/region.js'), g = wide.ground, b = showcase(wide), resources = req('EFWorldResources', '../settlement-world/src/resources.js').find(g);
+      const C = Reg.cells(g), F = Reg.spread(C, C.of(g.idx(Reg.WORKS[0], Reg.WORKS[1])));
+      const sites = req('EFWorldSites', '../settlement-world/src/sites.js').find({ ground: g, found: wide.found, resources, footprints: o.footprints, catalog: o.catalog, Place: Settle.Place, far: c => F.d[c], food: g.dry && !b.some(q => q.type === 'fishing_hut' || q.type === 'farm' && resources.supply(q.at[0], q.at[1])), reserved: b.filter(q => q.type === 'sawmill').map(q => q.box) });
+      return Object.assign(Reg.find({ ground: g, found: wide.found, buildings: b, bridged: b.bridged, sites, biome, old: land.inCore, supply: resources.supply }), { resources: resources.deposits.map(d => ({ id: d.id, kind: d.kind, method: d.method, amount: d.amount, exposed: d.exposed, at: resources.centre(d.cells[0]) })) }); };
     return { core, wide, land, showcase, region, supply: () => Supply.measure(core, wide), areas: () => Supply.areas(land, wide) };
   }
   const api = { VERSION: 1, widen, Expand, Supply }; if (node) module.exports = api; else root.EFWidened = api;
@@ -8343,18 +8415,19 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     return { joint: add(add(a, u, x), p, h), end };
   }
   const TWO = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'];
+  // 'carry' with an aim is a grip on a thing that moves: the same as 'reach', while the legs may walk
   // p: the feet (sitting: under the seat), w: { pose, dir, aim, dist, work }, look: { h, build }
   function rig(p, w, look) {
     const x = p[0], y = p[1], z = p[2] || 0, B = SC.body(SC.DIMS.adult * (look.h || 1)), k = look.build || 1;
     const dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
     const n = [-dir[1], dir[0]], F = [dir[0], dir[1], 0], N = [n[0], n[1], 0], UP = [0, 0, 1];
-    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', work = TWO.includes(pose) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
+    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', grip = pose === 'carry' && !!w.aim, work = (TWO.includes(pose) || grip) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
     // the body bends towards a target the arms do not reach: the back tilts forward (up to 65 degrees) and the knees give
     const T = B.shoulder - B.hip, arm = B.upperArm + B.foreArm, baseZ = sit ? z + SC.DIMS.seat + 0.04 : z + B.hip + bob;
     let tilt = work ? 0.1 : walk ? 0.02 : 0;
     if (work) { const far = a => { const c = [x + dir[0] * T * Math.sin(a), y + dir[1] * T * Math.sin(a), baseZ - 0.13 * a + T * Math.cos(a)]; return Math.hypot(w.aim[0] - c[0], w.aim[1] - c[1], w.aim[2] - c[2]); };
       while (tilt < 1.12 && far(tilt) > arm * 0.9 && far(tilt + 0.04) < far(tilt)) tilt += 0.04; }
-    const hipZ = baseZ - (work ? 0.13 * tilt : 0), hip = [x, y, hipZ];
+    const hipZ = baseZ - (work ? (grip || work && w.aim[2] - z < 0.35 ? 0.2 : 0.13) * tilt : 0), hip = [x, y, hipZ];
     const breathe = work ? 0.015 * Math.sin(act) : 0, lean = Math.sin(tilt + breathe);
     const chest = [x + dir[0] * T * lean, y + dir[1] * T * lean, hipZ + T * Math.cos(tilt + breathe)];
     const H = B.headZ - B.shoulder, nod = tilt * 0.45, head = [chest[0] + dir[0] * H * Math.sin(nod), chest[1] + dir[1] * H * Math.sin(nod), chest[2] + H * Math.cos(nod)];
@@ -8364,7 +8437,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       if (sit) { knee = add(add(hp, F, B.hip * 0.47), N, 0.004 * side); foot = [knee[0], knee[1], z + 0.025]; }
       else {
         // standing: one foot a little forward and the feet apart; walking: the legs swing against each other, the forward one lifts
-        const f = walk ? 0.13 * sw * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
+        const f = walk || grip && w.moving ? 0.13 * (walk ? sw : Math.sin(ph)) * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
         foot = [x + n[0] * 0.062 * k * side + dir[0] * f, y + n[1] * 0.062 * k * side + dir[1] * f, z + 0.025 + (walk && sw * side > 0 ? 0.04 * sw * side : 0)];
         const L = (B.hip - 0.02) / 2, l = limb(hp, foot, L, L, add(F, N, 0.12 * side)); knee = l.joint; foot = l.end;
       }
@@ -8376,7 +8449,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     if (sit) want = sides.map(s => [x + n[0] * 0.075 * s.side + dir[0] * 0.21, y + n[1] * 0.075 * s.side + dir[1] * 0.21, z + SC.DIMS.table + 0.02]);
     else if (pose === 'open' && w.aim) { const at = (w.aim[0] - x) * n[0] + (w.aim[1] - y) * n[1] < -0.02 ? 0 : 1; want = sides.map((s, i) => i === at ? w.aim : hang(s, 0.012)); contact = [at]; }
     else if (pose === 'signal') want = [hang(sides[0], 0.012), add(add(sides[1].shoulder, N, 0.07), UP, 0.27 + 0.03 * Math.sin(act * 0.6))];
-    else if (pose === 'carry') want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
+    else if (pose === 'carry' && !grip) want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
     else if (work) { const m = 0.07 * Math.sin(act), q = Math.max(0, Math.sin(act));
       want = sides.map(s => { let t = add(w.aim, N, 0.045 * s.side);
         if (pose === 'saw') t = add(t, F, m); else if (pose === 'chop' || pose === 'hammer') t = add(t, UP, 0.34 * q - (s.side > 0 ? 0 : 0.04)); else t = add(t, UP, s.side > 0 ? m * 0.4 : 0);
@@ -8604,9 +8677,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     let hook = !collect ? [BAY[0], top.b, 1.35] : track(u, [[0.5, [BAY[0], top.b, 1.35]], [0.54, [BAY[0], top.b, 1.35]], [0.58, [BAY[0], top.b, grabZ]], [0.608, [BAY[0], top.b, 1.22 + LOG_R]], [0.642, [BAY[0], ROAD_B, 1.22 + LOG_R]], [0.672, [BAY[0], ROAD_B, BED_Z + 2 * LOG_R]], [0.692, [BAY[0], ROAD_B, 1.35]], [0.729, [BAY[1], top.b, 1.35]], [0.753, [BAY[1], top.b, grabZ]], [0.781, [BAY[1], top.b, 1.22 + LOG_R]], [0.815, [BAY[1], ROAD_B, 1.22 + LOG_R]], [0.845, [BAY[1], ROAD_B, BED_Z + 2 * LOG_R]], [0.87, [BAY[1], ROAD_B, 1.35]], [0.95, [BAY[0], top.b, 1.35]]]);
     for (const l of logs) if (l.place === 'hoist') hook = [l.p[0] + LOG_L / 2, l.p[1], l.p[2] + LOG_R];
     const carrying = logs.some(l => l.place === 'hoist');
-    const mouth = [spot[0] + 0.02, spot[1] + 0.21, 0];
-    const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.03, spot[1] + 0.17, 0]], [0.675, [spot[0] + 0.03, spot[1] + 0.17, 0]], [0.765, [4.55, 1.55, 0]]],
-      [[0.08, 0.22, 'saw', [spot[0], spot[1], 0.3]], [0.335, 0.375, 'chop', [spot[0] + 1.5, spot[1], 0.2]], [0.375, 0.425, 'saw', [spot[0] + 1.22, spot[1], 0.2]], [0.625, 0.675, 'plant', [spot[0], spot[1], 0.1]]]);
+    const mouth = [spot[0] + 0.02, spot[1] + 0.14, 0];
+    const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.03, spot[1] + 0.13, 0]], [0.675, [spot[0] + 0.03, spot[1] + 0.13, 0]], [0.765, [4.55, 1.55, 0]]],
+      [[0.08, 0.22, 'saw', [spot[0], spot[1], 0.3]], [0.335, 0.375, 'chop', [spot[0] + 1.5, spot[1], 0.2]], [0.375, 0.425, 'saw', [spot[0] + 1.22, spot[1], 0.2]], [0.625, 0.675, 'plant', [spot[0], spot[1], 0.2]]]);
     const helper = worker(u, [[0, [3.8, 3.0, 0]], [0.4, [3.8, 3.0, 0]], [0.43, [3.7, 2.55, 0]], [0.515, [3.7, 2.9, 0]], [0.55, [3.7, 3.0, 0]], [0.59, [3.85, 3.85, 0]], [0.84, [3.85, 3.85, 0]], [0.9, [3.8, 3.0, 0]]], [[0.43, 0.58, 'push', logs.length ? [3.4, logs[logs.length - 1].p[1], 0.4] : null]].concat(collect ? [[0.58, 0.84, 'signal', [hook[0], hook[1], hook[2]]]] : []));
     return { forest, felled, logs, wagon, hoist: { bridge, hook, carrying }, workers: [feller, helper], base,
       chips: u > 0.09 && u < 0.22 ? [spot[0], spot[1], 0.3] : u > 0.375 && u < 0.42 ? [spot[0] + 1.22, spot[1], 0.22] : null, brush: ease(u, 0.31, 0.37), notch: ease(u, 0.09, 0.22), phase: phase(u, [[0.08, 'Weg zum Baum'], [0.22, 'Fällschnitt'], [0.31, 'Baum fällt'], [0.37, 'Entasten'], [0.43, 'Ablängen'], [0.6, 'Stämme rollen'], [0.83, 'Verladen'], [1, 'Abfahrt']]) };
@@ -8619,6 +8692,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // ------------------------------------------------------------------ sawmill
   const LINE_B = 3.0, TABLE_Z = 0.34, SAW_A = 3.2, SLOG_L = 1.3, SLOG_R = 0.2;
   function deckSlot(i) { const rows = [3, 2, 1]; let r = 0; while (r < 2 && i >= rows[r]) { i -= rows[r]; r++; } return { b: 1.95 - i * 0.4 - r * 0.2, z: 0.1 + SLOG_R + r * 0.35 }; }
+  // one smooth lift, carry and set down: an even path from hand to hand, raised by `lift` on the way
+  const carried = (u, a, b, from, to, lift) => { const q = sm(seg(u, a, b)), p = mix(from, to, q); p[2] += lift * Math.sin(Math.PI * q); return p; };
   const boardSlot = i => { const layer = Math.floor(i / 3); return { b: 3.62 + (i % 3) * 0.19, z: 0.1 + layer * 0.075 }; };
   function sawmill(u, n, stage, stock, orders) {
     const have = stored('sawmill', stock), deck = have.input, pile = have.output, collect = orders.collect !== false && pile >= 3, deliver = orders.deliver !== false && deck < 5, base = collect ? pile - 3 : pile;
@@ -8635,10 +8710,10 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const cut = front > SAW_A + 0.001 && u < 0.86 ? { from: Math.max(tail, SAW_A), to: front, z: TABLE_Z } : null;
     // three boards leave the outfeed one after the other, carried to the stack in front of the line
     const boards = [];
-    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.062, slot = boardSlot(base + j), from = [4.7 - SLOG_L / 2, LINE_B + (1 - j) * 0.11, TABLE_Z], to = [4.6, slot.b, slot.z];
-      if (u < 0.6 || front <= SAW_A) continue; if (u < t0) continue; const p = track(u, [[t0, from], [t0 + 0.012, [from[0], from[1], 0.55]], [t0 + 0.045, [to[0], to[1], 0.62]], [t0 + 0.058, to]]); boards.push({ id: 'board' + j, p, len: SLOG_L, place: u < t0 + 0.058 ? 'carried' : 'pile', j }); }
+    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.07, slot = boardSlot(base + j), from = [4.7 - SLOG_L / 2, LINE_B + (1 - j) * 0.11, TABLE_Z], to = [4.6, slot.b, slot.z];
+      if (u < 0.6 || front <= SAW_A) continue; if (u < t0) continue; const p = carried(u, t0, t0 + 0.048, from, to, 0.22); boards.push({ id: 'board' + j, p, len: SLOG_L, place: u < t0 + 0.048 ? 'carried' : 'pile', j }); }
     // boards still lying on the outfeed
-    const waiting = u >= 0.67 ? [0, 1, 2].filter(j => u < 0.68 + j * 0.062) : [];
+    const waiting = u >= 0.67 ? [0, 1, 2].filter(j => u < 0.68 + j * 0.07) : [];
     const carrier = boards.find(x => x.place === 'carried');
     const slabs = ease(u, 0.6, 0.68);       // the two bark slabs slide off behind the saw onto the waste pile
     // collection wagon on the front lane takes three boards off the stack while the saw works
@@ -8646,9 +8721,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const outKeys = [[0.06, [-2.8, lane, 0]], [0.22, [4.6, lane, 0]], [0.42, [4.6, lane, 0]], [0.56, [8.9, lane, 0]]];       // gone before the boards are stacked
     const wagon = collect && u > 0.06 && u < 0.56 ? { p: track(u, outKeys), dist: dist(outKeys)(u), moving: moving(u, outKeys), fade: fadeAt(track(u, outKeys)[0] - 0.4, SPEC.BUILDINGS.sawmill) } : null;
     const loaded = [];
-    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.062, slot = boardSlot(pile - 1 - j), from = [4.6, slot.b, slot.z], to = [4.6, lane + (j - 1) * 0.19, 0.4];
-      if (u < t0 || !wagon && u >= 0.56) continue; const p = track(u, [[t0, from], [t0 + 0.015, [from[0], from[1], 0.82]], [t0 + 0.048, [to[0], to[1], 0.82]], [t0 + 0.063, to]]); if (wagon && u > 0.42) p[0] += wagon.p[0] - 4.6;
-      loaded.push({ id: 'load' + j, p, len: SLOG_L, place: u < t0 + 0.063 ? 'carried' : 'wagon', fade: wagon ? wagon.fade : 1 }); }
+    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.07, slot = boardSlot(pile - 1 - j), from = [4.6, slot.b, slot.z], to = [4.6, lane - 0.06 + (j - 1) * 0.16, 0.4];
+      if (u < t0 || !wagon && u >= 0.56) continue; const p = carried(u, t0, t0 + 0.05, from, to, 0.4); if (wagon && u > 0.42) p[0] += wagon.p[0] - 4.6;
+      loaded.push({ id: 'load' + j, p, len: SLOG_L, place: u < t0 + 0.05 ? 'carried' : 'wagon', fade: wagon ? wagon.fade : 1 }); }
     
     const loadCarry = loaded.find(x => x.place === 'carried');
     // delivery behind the deck: wagon in, the log rolls off onto the deck, wagon drives on
@@ -8662,15 +8737,29 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const on = 0.12, off = 0.66, ramp = 0.07, T = SPEC.BUILDINGS.sawmill.cycleSeconds[stage - 1];
     const perCycle = spin(1, on, off, ramp) * T, angle = (n * perCycle + spin(u, on, off, ramp) * T) * 2.6;       // flywheel radians
     const power = speedOf(u, on, off, ramp), mech = drive(stage, angle);
-    const sawyer = worker(u, [[0, [1.6, 2.45, 0]], [0.04, [1.3, 2.45, 0]], [0.16, [1.3, 2.45, 0]], [0.205, [2.6, 2.45, 0]], [0.6, [2.6, 2.45, 0]], [0.675, [5.75, 2.55, 0]], [0.69, [5.75, 3.25, 0]], [0.875, [5.75, 3.25, 0]], [0.895, [5.75, 2.55, 0]], [1, [1.6, 2.45, 0]]],
-      [[0.04, 0.16, 'push', [1.3, centre[1], 0.5]], [0.205, 0.6, 'reach', [2.9, 2.75, 0.65]], [0.68, 0.875, 'reach', carrier ? [carrier.p[0] + SLOG_L, carrier.p[1], carrier.p[2]] : [5.4, LINE_B, 0.4]]]);
-    const stacker = worker(u, collect ? [[0, [5.95, 4.3, 0]], [0.19, [5.95, 4.3, 0]], [0.22, [5.45, 4.3, 0]], [0.42, [5.45, 4.3, 0]], [0.46, [5.95, 4.3, 0]]] : [[0, [5.95, 4.3, 0]]], collect ? [[0.22, 0.42, 'reach', loadCarry ? [loadCarry.p[0] + 0.6, loadCarry.p[1], loadCarry.p[2]] : [5.1, 4.2, 0.5]]] : []);
-    return { deck, deckNow: deck + (arriving && arriving.place === 'deck' ? 1 : 0), whole, cut, boards, waiting, slabs, pile, pileBase: base, pileTop: collect ? [0, 1, 2].filter(j => u < 0.22 + j * 0.062).map(j => pile - 1 - j) : [], wagon, loaded, delivery, arriving: arriving, rollIn: u < 0.04,
+    // the log end while it rolls onto the carriage; a board's near end (0.2 behind it) from the outfeed to the stack
+    const endA = 1.35 - SLOG_L / 2 - 0.2, sb = [[0, [1.6, 2.45, 0]], [0.038, [endA, top.b, 0]]], st = [];
+    for (let i = 0; i <= 10; i++) { const t = 0.04 + i * 0.011; sb.push([t, [endA, lerp(top.b, LINE_B, ease(t, 0.04, 0.15)), 0]]); }
+    sb.push([0.162, [endA, 2.45, 0]], [0.22, [2.72, 2.56, 0]], [0.6, [2.72, 2.56, 0]], [0.66, [4.73, 2.9, 0]]);
+    for (let j = 0; j < 3; j++) { const t0 = 0.68 + j * 0.07, slot = boardSlot(base + j), a = [4.73, LINE_B + (1 - j) * 0.11, 0], b = [5.25, slot.b, 0]; sb.push([t0, a], [t0 + 0.048, b]); st.push([t0, t0 + 0.048]); }
+    sb.push([0.9, [5.75, 2.55, 0]], [1, [1.6, 2.45, 0]]);
+    const boardEnd = x => [x.p[0] + SLOG_L / 2 - 0.02, x.p[1], x.p[2]];
+    const sawyer = worker(u, sb, [[0.04, 0.15, 'push', [1.35 - SLOG_L / 2, centre[1], centre[2]]], [0.22, 0.6, 'reach', [2.9, 2.75, 0.65]]].concat(carrier ? st.map(q => [q[0], q[1], 'carry', boardEnd(carrier)]) : []));
+    // the loader stands clear of the wagon and follows each board as far as the wagon side lets him
+    const lb = [[0, [5.95, 4.3, 0]], [0.19, [5.95, 4.3, 0]]], lt = [];
+    for (let j = 0; collect && j < 3; j++) { const t0 = 0.22 + j * 0.07, slot = boardSlot(pile - 1 - j), a = [5.33, Math.min(slot.b, 4.4), 0], b = [5.33, lane - 0.22 + (j - 1) * 0.16, 0]; lb.push([t0, a], [t0 + 0.05, b]); lt.push([t0, t0 + 0.05]); }
+    lb.push([0.46, [5.95, 4.3, 0]]);
+    const stacker = worker(u, collect ? lb : [[0, [5.95, 4.3, 0]]], loadCarry ? lt.map(q => [q[0], q[1], 'carry', boardEnd(loadCarry)]) : []);
+    return { deck, deckNow: deck + (arriving && arriving.place === 'deck' ? 1 : 0), whole, cut, boards, waiting, slabs, pile, pileBase: base, pileTop: collect ? [0, 1, 2].filter(j => u < 0.22 + j * 0.07).map(j => pile - 1 - j) : [], wagon, loaded, delivery, arriving: arriving, rollIn: u < 0.04,
       engine: { angle, power }, drive: mech, sawing: power > 0.5 && front > SAW_A && tail < SAW_A, dust: ease(u, 0.3, 0.6) * (1 - ease(u, 0.88, 0.97)), workers: [sawyer, stacker],
       topLog: started && u < 0.04 ? { p: [1.35, top.b, top.z] } : null, phase: phase(u, [[0.17, 'Stamm auf den Rollgang'], [0.3, 'Vorschub'], [0.6, 'Sägen'], [0.68, 'Schwarten abwerfen'], [0.88, 'Bretter stapeln'], [1, 'Bereit']]) };
   }
 
   // ------------------------------------------------------------------ quarry
+  // ALPHA 10F.1: the terrain that belongs to a quarry, local tiles. hill: how far it reaches behind, to the sides and forward; pit: opening, depth, ramp cut
+  const VARIANTS = { hill: { back: 3.6, side: 1.9, front: 2.4 }, pit: { a0: 0.2, a1: 4.8, b0: -0.05, b1: 3.14, depth: 0.95, ramp: -2.4, r0: 0.75, r1: 1.65, back: 0.9 } };
+  // ground a quarry variant needs beyond its plot, as a rectangle in local tiles [a0, b0, a1, b1] (w x d: the plot)
+  const variantGround = (variant, w, d) => variant === 'hill' ? [-VARIANTS.hill.side, -VARIANTS.hill.back, w + VARIANTS.hill.side, Math.max(d, VARIANTS.hill.front)] : variant === 'pit' ? [VARIANTS.pit.ramp, VARIANTS.pit.b0 - 0.25, w, d] : [0, 0, w, d];
   const SLOTS = [1.55, 2.3, 3.05], BLOCK = [0.66, 0.42, 0.42], MAST = [3.6, 2.7], TROLLEY_A = [3.45, 4.5], TRACK_B = 3.4;
   const trackZ = a => 0.12 + 0.55 * clamp((a - 3.75) / 0.7, 0, 1);
   function quarry(u, n, stage, stock, orders) {
@@ -8678,7 +8767,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // how deep the face has been worked: from the host (0..1) if it knows, else from the cycles of this preview (wraps after five rows)
     const row = stock.extraction >= 0 ? Math.min(4, Math.floor(clamp(stock.extraction, 0, 1) * 4.999)) : Math.floor(n / 3) % 5;
     const recess = SLOTS.map((a, j) => (row + (j < i ? 1 : j === i && u >= 0.24 ? ease(u, 0.24, 0.3) : 0)) * 0.11);
-    const faceB = 1.5 - row * 0.11;
+    const faceB = 1.5 - row * 0.11 - (orders.back || 0);       // back: in a pit the face stands further from the loading side
     const out = [slotA, faceB + 0.5, 0];       // where the pried block comes to rest (a = left edge)
     const onTrolley = [TROLLEY_A[0] - BLOCK[0] / 2, TRACK_B - BLOCK[1] / 2, trackZ(TROLLEY_A[0]) + 0.1];
     const hopper = [4.92, 2.6, 0.82];
@@ -8706,7 +8795,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const engine = { angle: (n * per + spin(u, on, off, ramp) * T) * 3, power: speedOf(u, on, off, ramp) };
     const foreman = worker(u, [[0, [1.1, 2.7, 0]], [0.08, [slotA + 0.25, faceB + 0.19, 0]], [0.24, [slotA + 0.25, faceB + 0.19, 0]], [0.265, [slotA - 0.14, faceB + 0.38, 0]], [0.32, [slotA - 0.14, faceB + 0.38, 0]], [0.36, [slotA - 0.07, faceB + 0.93, 0]], [0.38, [slotA - 0.07, faceB + 0.93, 0]], [0.46, [1.1, 2.7, 0]]],
       [[0.08, 0.24, 'hammer', [slotA + 0.34, faceB, 0.45]], [0.24, 0.32, 'push', [slotA, faceB + 0.3, 0.3]], [0.33, 0.38, 'reach', [out[0], out[1] + 0.2, 0.5]]]);
-    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.34, 4.22, 0]], [0.91, [4.34, 4.22, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.55, 4.1, 0.25]]] : []));
+    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.41, 4.18, 0]], [0.91, [4.41, 4.18, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.54, 4.11, 0.3]]] : []));
     return { i, row, recess, faceB, block, slotA, drill: ease(u, 0.09, 0.22), crack: ease(u, 0.14, 0.24), striking: u > 0.085 && u < 0.235, tip, hookZ, hooked: place === 'hoist', trolley, engine, made, taken, pile: clamp(base + 0.22 * made - 0.22 * taken, 0, 1.3), waste: 0.6, wagon, workers: [foreman, pusher],
       dust: u > 0.24 && u < 0.33 ? Math.sin(seg(u, 0.24, 0.33) * Math.PI) : 0, phase: phase(u, [[0.08, 'Weg zur Wand'], [0.24, 'Bohren und Keilen'], [0.32, 'Block lösen'], [0.53, 'Heben'], [0.62, 'Lore zum Brecher'], [0.67, 'Aufgeben'], [0.82, 'Brechen'], [0.92, 'Verladen'], [1, 'Abfahrt']]) };
   }
@@ -8735,7 +8824,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const POSE = { forestry: 0.66, sawmill: 0.45, quarry: 0.44 };
   const posed = (type, stage, work) => { const T = cycleOf(type, stage); return (Math.floor(work / T) + POSE[type]) * T; };
 
-  const api = { at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
+  const api = { VARIANTS, variantGround, at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIProcess = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -8756,7 +8845,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // o: world place of the plot corner; z0: height of the ground there
   function pen(K, c, o) {
     const s = K.sc, W = p => [o[0] + p[0], o[1] + p[1], (o[2] || 0) + (p[2] || 0)], px = p => K.P(W(p)), col = (rgb, n, a) => K.css(K.lit(rgb, n), a), lw = w => Math.max(0.8, w * s);
-    const G = { K, c, s, o, W, px, col, lw,
+    // the same pen a step higher or lower (for what stands below the surrounding ground)
+    const shift = (dz, db) => pen(K, c, [o[0], o[1] + (db || 0), (o[2] || 0) + dz]);
+    const G = { shift, K, c, s, o, W, px, col, lw,
       // fine detail comes in softly as the picture grows (no popping); lo: the size (canvas px per design px) at which it is half there
       soft(lo, fn) { const w = clamp((s - lo * 0.8) / (lo * 0.4), 0, 1); if (w <= 0) return; if (w >= 1) return fn(); c.save(); c.globalAlpha *= w; fn(); c.restore(); },
       // a bright painted edge: it has no light of its own, so it fades with the dark
@@ -9183,7 +9274,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // a stretch of natural rock face: a grid of corner points pushed in and out, so that every triangle catches the light differently
   function cliff(G, D, a0, a1, b, z0, z1, sd, opt) {
     const rock = D.pal.rock, n = Math.max(1, Math.round((a1 - a0) / 0.42)), rows = 3, o = opt || {};
-    const top = a => z1 - Math.max(0, 0.35 - a * 0.5) - Math.max(0, (a - 5.2) * 0.55);
+    const top = a => o.level ? z1 : z1 - Math.max(0, 0.35 - a * 0.5) - Math.max(0, (a - 5.2) * 0.55);
     const pt = (i, j) => { const a = lerp(a0, a1, i / n), h = (i * 17 + j * 5 + sd * 31) | 0, edge = i === 0 || i === n;
       return [a + (edge ? 0 : (hash(h, 1) - 0.5) * 0.2), b + (hash(h, 2) - 0.5) * 0.2 - j * 0.035 + (j === 0 ? 0.05 : 0), Math.max(z0, lerp(z0, top(a), j / rows) + (j > 0 ? (hash(h, 3) - 0.5) * (j === rows ? 0.16 : 0.12) : 0))]; };
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
@@ -9199,7 +9290,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     G.soft(0.25, () => { for (let i = 0; i < (a1 - a0) * 11; i++) { const a = lerp(a0, a1, hash(sd + 13, i)), d = hash(sd + 17, i), p = pt(Math.round(hash(sd + 13, i) * n), rows), q = G.px([a, b - d * (o.ledge || 0.5) * 0.9, p[2] + 0.02]), green = hash(sd + 19, i) < 0.14; G.c.fillStyle = G.col(green ? mul(D.pal.leaf, 1.25) : mul(rock, hash(sd + 23, i) < 0.5 ? 0.66 : 1.1), NZ); G.c.fillRect(q[0], q[1], G.lw(green ? 4 : 3 + 5 * hash(sd + 29, i)), G.lw(green ? 3 : 2 + 2.6 * hash(sd + 31, i))); } });
     G.soft(0.25, () => { G.line(edgePts, G.hi(.45, '255,240,214'), 1.5); for (let i = 1; i < n; i += 2) { const p = pt(i, rows), q = pt(i, 1); G.line([p, [p[0] + 0.05, b + 0.08, (p[2] + q[2]) / 2], q], 'rgba(36,26,18,.45)', 1.5); }
       for (let j = 1; j < rows; j++) if (hash(sd, j + 40) < 0.7) { const i = Math.floor(hash(sd, j + 50) * n); G.line([pt(i, j), pt(Math.min(n, i + 2), j)], 'rgba(36,26,18,.34)', 1.3); } });
-    Common.snow(G, edgePts.concat(back));
+    if (!o.level) Common.snow(G, edgePts.concat(back));
   }
   // a freshly worked place: flat cut face with the grooves of earlier drill holes
   function cutFace(G, D, a0, a1, b, z0, z1, sd) {
@@ -9209,14 +9300,76 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     G.soft(0.25, () => { for (let i = 0; i < 3; i++) { const a = a0 + 0.12 + i * 0.2 + 0.06 * hash(sd, i), zz = z0 + 0.04 + 0.22 * hash(sd + 1, i); G.line([[a, b + 0.004, z1 - 0.02], [a + 0.02, b + 0.004, zz]], 'rgba(60,46,32,.32)', 1.5); }
       G.face([[a0, b + 0.003, z0], [a0 + 0.3 + 0.2 * hash(sd, 7), b + 0.003, z0], [a0, b + 0.003, z0 + (z1 - z0) * 0.6]], mul(rock, 0.84), NB); G.face([[a1, b + 0.003, z1], [a1 - 0.32, b + 0.003, z1], [a1, b + 0.003, z1 - 0.2]], mul(rock, 1.14), NB); G.line([[a0, b + 0.004, z1], [a1, b + 0.004, z1]], G.hi(.5, '255,244,220'), 1.4); G.line([[a0, b + 0.004, z0 + 0.01], [a1, b + 0.004, z0 + 0.01]], 'rgba(30,22,16,.45)', 1.6); });
   }
+  // ---- ALPHA 10F.1: the ground belongs to the quarry. variant 'hill': the face is the cut side of a real hill that goes on behind it.
+  // variant 'pit': the same face stands below the surrounding ground, in an excavation with a soil edge and an entrance ramp.
+  const V = PR.VARIANTS, HILL = V.hill, PIT = V.pit, sm = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
+  const crest = a => 2.3 - Math.max(0, 0.35 - a * 0.5) - Math.max(0, (a - 5.2) * 0.55);
+  // height of the hill: highest along the top of the face, falling to the ground behind it and on both flanks
+  function hillZ(a, b) { const at = clamp(a, 0, 6.2), side = a < 0 ? sm(1 + a / HILL.side) : a > 6.2 ? sm(1 - (a - 6.2) / HILL.side) : 1;
+    const along = b <= 0.05 ? sm(1 - (0.05 - b) / HILL.back) * (1 + 0.16 * Math.sin(Math.PI * clamp(-b / 2.2, 0, 1))) : a < 0 || a > 6.2 ? sm(1 - (b - 0.05) / HILL.front) : 1;
+    const rough = (hash((a * 7 + 90) | 0, (b * 7 + 90) | 0) - 0.5) * 0.12, z = crest(at) * side * along; return z < 0.02 ? 0 : z + rough * Math.min(1, z); }
+  function mesh(G, D, a0, a1, b0, b1) { const step = 0.46, cells = [], grass = D.grass, rock = D.pal.rock;
+    for (let a = a0; a < a1 - 0.01; a += step) for (let b = b0; b < b1 - 0.01; b += step) cells.push([a, b, Math.min(a1, a + step), Math.min(b1, b + step)]);
+    cells.sort((p, q) => p[0] + p[1] - q[0] - q[1]);
+    for (const [a, b, a2, b2] of cells) { const q = [[a, b, hillZ(a, b)], [a2, b, hillZ(a2, b)], [a2, b2, hillZ(a2, b2)], [a, b2, hillZ(a, b2)]]; if (q.every(p => p[2] === 0)) continue;
+      for (const t of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { const u = [0, 1, 2].map(k => t[1][k] - t[0][k]), v = [0, 1, 2].map(k => t[2][k] - t[0][k]); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (n[2] < 0) n = n.map(x => -x); const l = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map(x => x / l);
+        // rock shows where the slope is too steep for turf
+        const bare = sm((0.66 - n[2]) / 0.16) + (hash((a * 13) | 0, (b * 11) | 0) > 0.93 ? 0.6 : 0), col = mul(mix(mul(grass, 0.98), rock, clamp(bare, 0, 1)), 0.95 + 0.1 * hash((a * 31 + 400) | 0, (b * 29 + 400) | 0));
+        G.face(t, col, n); G.line([t[0], t[1]], G.col(col, n), 1); } } }
+  // a small conifer of the hill, standing on its surface
+  function fir(G, D, a, b, h) { const z = hillZ(a, b), dark = mul(D.pal.leaf, 0.72); G.line([[a, b, z], [a, b, z + h * 0.3]], G.col([84, 62, 44], NB), 2.6);
+    for (let j = 0; j < 3; j++) { const zz = z + h * (0.16 + 0.24 * j), r = h * 0.26 * (1 - 0.24 * j), tip = [a, b, zz + h * 0.42]; G.face([[a - r, b + r, zz], [a, b, zz - 0.02], tip], mul(dark, 1.25), [-0.3, 0.6, 0.74]); G.face([[a + r, b - r, zz], [a, b, zz - 0.02], tip], mul(dark, 0.82), [0.7, -0.2, 0.68]); } }
+  function firs(G, D, a0, a1, b0, b1, seed, n) { const list = []; for (let i = 0; i < n; i++) { const a = lerp(a0, a1, hash(seed, i)), b = lerp(b0, b1, hash(seed + 1, i)); if (hillZ(a, b) > 0.06 || hash(seed + 3, i) < 0.3) list.push([a, b, 0.55 + 0.95 * hash(seed + 2, i)]); } list.sort((p, q) => p[0] + p[1] - q[0] - q[1]); for (const t of list) fir(G, D, t[0], t[1], t[2]); }
+  // layers of the stone, lighter and darker beds that run through every face of the quarry
+  const strata = (G, a0, a1, b, zs) => G.soft(0.3, () => { for (const [z, i] of zs.map((z, i) => [z, i])) { const pts = []; for (let a = a0; a <= a1 + 0.01; a += 0.5) pts.push([Math.min(a, a1), b, z + 0.04 * Math.sin(a * 1.9 + i)]); G.line(pts, i % 2 ? 'rgba(255,236,205,.30)' : 'rgba(52,36,22,.38)', 2.4); } });
+  // the opening of the pit and of its ramp cut, in local tiles [a0, b0, a1, b1]
+  const OPEN = [[PIT.a0, PIT.b0, PIT.a1, PIT.b1], [PIT.ramp, PIT.r0, PIT.a0, PIT.r1]];
+  // only what shows through the opening: below ground the surrounding earth hides the rest, above ground everything is seen
+  function inPit(G, paint) { const c = G.c; c.save(); c.beginPath(); for (const [a0, b0, a1, b1] of OPEN) { [[a0, b1, 0], [a1, b1, 0], [a1, b0, 0], [a1, b0, 6], [a0, b0, 6], [a0, b1, 6]].forEach((p, i) => { const q = G.px(p); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); } c.clip(); paint(); c.restore(); }
+  function pit(G, D) { const pal = D.pal, d = PIT.depth, soil = mix(pal.earth, [110, 78, 50], 0.55), floor = mul(mix(pal.rock, pal.earth, 0.3), 0.86);
+    inPit(G, () => {
+      for (const [a0, b0, a1, b1] of OPEN) G.face([[a0, b0, -d], [a1, b0, -d], [a1, b1, -d], [a0, b1, -d]], floor, NZ);
+      // the two far sides: rock below, a band of soil and turf above
+      cliff(G, D, PIT.a0, PIT.a1, PIT.b0 + 0.02, -d, -0.14, 700, { ledge: 0.01, level: true });
+      G.face([[PIT.a0, PIT.b0, -d], [PIT.a0, PIT.r0, -d], [PIT.a0, PIT.r0, 0], [PIT.a0, PIT.b0, 0]], mul(pal.rock, 0.74), NA);
+      G.face([[PIT.a0, PIT.b0 + 0.02, -0.16], [PIT.a1, PIT.b0 + 0.02, -0.16], [PIT.a1, PIT.b0 + 0.02, 0], [PIT.a0, PIT.b0 + 0.02, 0]], soil, NB);
+      G.face([[PIT.a0 + 0.004, PIT.b0, -0.16], [PIT.a0 + 0.004, PIT.r0, -0.16], [PIT.a0 + 0.004, PIT.r0, 0], [PIT.a0 + 0.004, PIT.b0, 0]], mul(soil, 0.84), NA);
+      strata(G, PIT.a0, PIT.a1, PIT.b0 + 0.06, [-0.74, -0.5, -0.28]);
+      // entrance ramp: a cut that goes down from the ground to the floor, darker the deeper it is
+      const run = k => [lerp(PIT.ramp, PIT.a0 + 0.3, k), -d * k];
+      for (let i = 0; i < 6; i++) { const [a, z] = run(i / 6), [a2, z2] = run((i + 1) / 6); G.face([[a, PIT.r0, z], [a2, PIT.r0, z2], [a2, PIT.r1, z2], [a, PIT.r1, z]], mul(pal.earth, 0.96 - 0.055 * i), [0.33, 0, 0.94]); }
+      G.face([[PIT.ramp, PIT.r0, 0], [PIT.a0 + 0.3, PIT.r0, -d], [PIT.a0, PIT.r0, 0]], mul(soil, 0.9), NB);
+      strata(G, PIT.a0 - 0.7, PIT.a0, PIT.r0 + 0.02, [-0.14]);
+      G.soft(0.3, () => { for (let i = 1; i < 11; i++) { const [a, z] = run(i / 11); G.line([[a, PIT.r0 + 0.08, z + 0.01], [a, PIT.r1 - 0.08, z + 0.01]], G.col(mul(pal.timber, 0.62), NZ), 1.8); } });
+      G.line([[PIT.ramp, PIT.r0, 0.004], [PIT.a0, PIT.r0, 0.004]], G.col(mul(D.grass, 0.8), NZ), 3.4);
+      for (let i = 0; i < 90; i++) { const q = G.px([lerp(PIT.a0 + 0.1, PIT.a1 - 0.1, hash(711, i)), lerp(PIT.b0 + 0.1, PIT.b1 - 0.1, hash(712, i)), -d + 0.012]); G.c.fillStyle = G.col(mul(pal.rock, hash(713, i) < 0.5 ? 0.8 : 1.15), NZ, 0.85); G.c.fillRect(q[0], q[1], G.lw(3.4), G.lw(2.2)); }
+    });
+    // the edge: turf lip, loose stones and a guard rail where people walk
+    for (const [a0, b0, a1, b1] of OPEN) { G.line([[a0, b1, 0.004], [a1, b1, 0.004], [a1, b0, 0.004]], G.col(soil, NB), 3); }
+    G.line([[PIT.a0, PIT.b0, 0.004], [PIT.a1, PIT.b0, 0.004]], G.col(mul(D.grass, 0.8), NZ), 3.4);
+    for (let i = 0; i < 26; i++) { const along = hash(721, i), far = i % 2; G.stone([lerp(PIT.a0, PIT.a1, along) - 0.05, far ? PIT.b0 - 0.16 - 0.1 * hash(722, i) : PIT.b1 + 0.02, 0], 0.09 + 0.08 * hash(723, i), 0.09, 0.04 + 0.06 * hash(724, i), mul(pal.rock, 0.95), 730 + i); }
+    for (const [from, to] of [[[PIT.a0, PIT.b0 - 0.08], [PIT.a1 + 0.08, PIT.b0 - 0.08]], [[PIT.a1 + 0.08, PIT.b0 - 0.08], [PIT.a1 + 0.08, PIT.b1 - 0.5]]]) { const n = Math.max(2, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 0.6));
+      for (let i = 0; i <= n; i++) { const p = mix(from, to, i / n); G.line([[p[0], p[1], 0], [p[0], p[1], 0.52]], G.col(mul(pal.timber, 0.9), NB), 2.4); } G.line([[from[0], from[1], 0.52], [to[0], to[1], 0.52]], G.col(pal.timber, NB), 2.2); }
+  }
   // upper benches, ramp and loose rock: fixed
   function back(G, D) {
     const pal = D.pal, st = D.stage;
+    if (D.variant === 'pit') return pit(G, D);
+    const hill = D.variant === 'hill';
+    if (hill) { mesh(G, D, -HILL.side, 6.2 + HILL.side, -HILL.back, 0.05); mesh(G, D, -HILL.side, 0, 0.05, HILL.front); firs(G, D, -HILL.side, 6.2 + HILL.side * 0.8, -HILL.back + 0.3, -0.5, 910, 44); firs(G, D, -HILL.side, -0.35, -0.4, 1.4, 930, 9); }
     // turf and earth on top of the hill, down to its back edge
     cliff(G, D, 0, 6.2, 0.42, 0.95, 2.3, 100, { ledge: 0.42 });
     G.face([[0.1, 0.0, 2.02], [1.0, 0.0, 2.3], [5.2, 0.0, 2.3], [6.2, 0.0, 1.77], [6.2, 0.4, 1.77], [5.2, 0.4, 2.31], [1.0, 0.4, 2.31], [0.1, 0.4, 2.02]], mix(D.grass, pal.earth, 0.25), NZ);
     for (let i = 0; i < 30; i++) { const a = 0.3 + 5.6 * hash(61, i), b = 0.04 + 0.4 * hash(62, i), z = 2.3 - Math.max(0, 0.35 - a * 0.5) - Math.max(0, (a - 5.2) * 0.55), q = G.px([a, b, z]); G.c.fillStyle = G.col(mul(pal.leaf, 0.95 + 0.4 * hash(63, i)), NZ); G.c.beginPath(); G.c.ellipse(q[0], q[1] - G.lw(3), G.lw(7 + 9 * hash(64, i)), G.lw(4 + 4 * hash(65, i)), 0, 0, TAU); G.c.fill(); }
     cliff(G, D, 0, 6.2, 0.95, 0.9, 1.62, 200, { ledge: 0.55 });
+    if (hill) { strata(G, 0.05, 6.15, 0.55, [1.12, 1.45, 1.9]); strata(G, 0.8, 1.5, FB + 0.06, [0.24, 0.5, 0.74]); strata(G, 3.75, 6.15, FB + 0.06, [0.24, 0.5, 0.74]);
+      // the side of the cutting, then the flank of the hill that closes it on the right
+      const side = []; for (let b = 0.4; b <= HILL.front + 0.01; b += 0.4) side.push([0, Math.min(b, HILL.front), Math.max(0, crest(0) * sm(1 - (Math.min(b, HILL.front) - 0.05) / HILL.front))]);
+      for (let i = 1; i < side.length; i++) for (let j = 0; j < 3; j++) { const u = side[i - 1], v = side[i], at = (q, k) => [0.004 + (k % 3 ? (hash(q[1] * 40 | 0, k) - 0.5) * 0.08 : 0), q[1], q[2] * k / 3];
+        G.face([at(u, j), at(v, j), at(v, j + 1)], mul(pal.rock, 0.7 + 0.22 * hash(i * 5 + j, 951)), NA); G.face([at(u, j), at(v, j + 1), at(u, j + 1)], mul(pal.rock, 0.7 + 0.22 * hash(i * 5 + j, 952)), NA); }
+      G.soft(0.3, () => { for (const f of [0.28, 0.55, 0.8]) G.line(side.map(q => [0.06, q[1], q[2] * f]), f === 0.55 ? 'rgba(255,236,205,.28)' : 'rgba(52,36,22,.38)', 2.2); });
+      G.line(side, G.col(mul(D.grass, 0.85), NZ), 4);
+      mesh(G, D, 6.2, 6.2 + HILL.side, 0.05, HILL.front); firs(G, D, 6.5, 6.2 + HILL.side - 0.2, -0.3, 1.3, 940, 8); }
     // loose rock at the far end and crushed stone on the yard floor
     for (let i = 0; i < 9; i++) G.stone([5.55 + 0.5 * hash(71, i), 1.55 + 0.6 * hash(72, i), 0], 0.13 + 0.14 * hash(73, i), 0.14, 0.08 + 0.14 * hash(74, i), mul(pal.rock, 1.05), 300 + i);
     for (let i = 0; i < 190; i++) { const a = 0.9 + 5.1 * hash(81, i), b = 1.6 + 2.6 * hash(82, i) * hash(84, i), q = G.px([a, b, 0.012]); G.c.fillStyle = G.col(mul(pal.rock, hash(83, i) < 0.5 ? 0.86 : 1.18), NZ, 0.8); G.c.fillRect(q[0], q[1], G.lw(3.4), G.lw(2.2)); }
@@ -9245,7 +9398,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function live(G, D, s) {
     const pal = D.pal, st = D.stage, timber = st === 3 ? [214, 172, 48] : pal.timber, items = [], add = (d, f) => items.push([d, f]);
     // lower face with the three working places; each keeps its own depth. Repainted only while a face is being worked back
-    D.keep('face', [0.7, 0.3, 0, 6.3, 1.6, 1.3], s.recess.map(r => r.toFixed(3)).join(','), G => {
+    const deep = D.variant === 'pit', down = deep ? PIT.depth : 0, P = deep ? G.shift(-down) : G, F = deep ? G.shift(-down, -PIT.back) : G, below = paint => deep ? inPit(G, paint) : paint();
+    const facePaint = G => {
     // lower face with the three working places; each keeps its own depth
     cliff(G, D, 0.8, 1.55, FB, 0, 0.95, 500, { ledge: 0.55 }); cliff(G, D, 3.71, 6.2, FB, 0, 0.95, 520, { ledge: 0.55 });
     cliff(G, D, 2.21, 2.3, FB, 0, 0.95, 530, { ledge: 0.55 }); cliff(G, D, 2.96, 3.05, FB, 0, 0.95, 540, { ledge: 0.55 });
@@ -9255,17 +9409,23 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       cutFace(G, D, a0, a1, b, 0, BLK[2] + 0.02, 400 + j);
       cliff(G, D, a0, a1, FB - 0.02, BLK[2] + 0.06, 0.95, 410 + j, { ledge: 0.55 });
       if (b < FB - 0.05) G.face([[a0, b, BLK[2] + 0.02], [a1, b, BLK[2] + 0.02], [a1, FB - 0.02, BLK[2] + 0.08], [a0, FB - 0.02, BLK[2] + 0.08]], mul(pal.rock, 0.5), NB); }
-    });
+    };
+    if (deep) below(() => { cliff(F, D, PIT.a0, 1.55, FB, 0, down - 0.14, 500, { ledge: 0.55, level: true }); facePaint(F); strata(F, PIT.a0, 1.55, FB + 0.06, [0.22, 0.5, 0.72]); strata(F, 3.75, PIT.a1, FB + 0.06, [0.22, 0.5, 0.72]); });
+    else D.keep('face', [0.7, 0.3, 0, 6.3, 1.6, 1.3], s.recess.map(r => r.toFixed(3)).join(','), facePaint);
     // the block of this cycle
     const bl = s.block;
-    const drawBlock = () => { const p = bl.p, z = p[2], k = 1 - bl.crushed; if (bl.place === 'face') { const b = p[1] + BLK[1] + 0.012;
+    // how far the block or the hook is below the ground: all the way at the face, rising with the lift
+    const out = [s.slotA, s.faceB + 0.5], over = q => Math.abs(q[0] - out[0]) < 0.02 && Math.abs(q[1] - out[1]) < 0.02;
+    const sunk = !deep || !bl ? 0 : bl.place === 'face' || bl.place === 'pried' ? down : bl.place === 'hoist' && over(bl.p) ? down * (1 - clamp(bl.p[2] / 1.05, 0, 1)) : 0;
+    const drawBlock = () => { const G0 = G, H = sunk > 0.001 ? G0.shift(-sunk) : G0; const paint = () => blockOn(H); sunk > 0.001 ? inPit(G0, paint) : paint(); };
+    const blockOn = G => { const p = bl.p, z = p[2], k = 1 - bl.crushed; if (bl.place === 'face') { const b = p[1] + BLK[1] + 0.012;
           if (s.drill > 0.02) { for (let i = 0; i < 4; i++) { if (s.drill * 4 < i) break; const q = G.px([p[0] + 0.08 + i * 0.17, b, BLK[2] - 0.02]); G.c.fillStyle = 'rgba(30,22,18,.85)'; G.c.beginPath(); G.c.arc(q[0], q[1], G.lw(2.2), 0, TAU); G.c.fill(); G.line([[p[0] + 0.08 + i * 0.17, b, BLK[2] + 0.07], [p[0] + 0.08 + i * 0.17, b, BLK[2] - 0.01]], G.col([92, 98, 106], NB), 2.4); } }
           G.soft(0.25, () => { G.line([[p[0] + 0.01, b, 0.02], [p[0] + 0.01, b, BLK[2]], [p[0] + BLK[0] - 0.01, b, BLK[2] - 0.02], [p[0] + BLK[0] - 0.01, b, 0.02]], 'rgba(48,36,24,.45)', 1.2); });
           if (s.crack > 0.02) { const pts = [[p[0] + 0.02, b, BLK[2] - 0.02], [p[0] + 0.22, b, BLK[2] - 0.06], [p[0] + 0.4, b, BLK[2] - 0.01], [p[0] + BLK[0] - 0.02, b, BLK[2] - 0.05]]; G.line(pts.slice(0, 2 + Math.floor(s.crack * 2.6)), 'rgba(24,16,12,.9)', 1 + 2 * s.crack); G.line([[p[0] + 0.02, b, BLK[2] - 0.02], [p[0] + 0.02, b, 0.03]], 'rgba(24,16,12,.7)', 1 + s.crack); G.line([[p[0] + BLK[0] - 0.02, b, BLK[2] - 0.05], [p[0] + BLK[0] - 0.02, b, 0.03]], 'rgba(24,16,12,.7)', 1 + s.crack); } }
         else { G.stone([p[0] + BLK[0] * bl.crushed * 0.5, p[1] + BLK[1] * bl.crushed * 0.5, z - BLK[2] * bl.crushed * 0.6], BLK[0] * (0.35 + 0.65 * k), BLK[1] * (0.35 + 0.65 * k), BLK[2] * (0.35 + 0.65 * k), mul(mix(pal.rock, [204, 176, 140], 0.2), 0.98), 41);
           if (bl.crushed < 0.2 && G.s > 0.3) { G.line([[p[0] + 0.14, p[1] + BLK[1] + 0.006, z + BLK[2]], [p[0] + 0.22, p[1] + BLK[1] + 0.006, z + BLK[2] * 0.5], [p[0] + 0.18, p[1] + BLK[1] + 0.006, z + 0.03]], 'rgba(50,38,28,.55)', 1.4); G.line([[p[0] + BLK[0] + 0.004, p[1] + BLK[1] * 0.5, z + BLK[2] * 0.9], [p[0] + BLK[0] + 0.004, p[1] + BLK[1] * 0.2, z + BLK[2] * 0.35]], 'rgba(50,38,28,.5)', 1.3); } } };
     if (bl && (bl.place === 'face' || bl.place === 'pried')) add(bl.place === 'face' ? 3 : bl.p[0] + bl.p[1] + 0.3, drawBlock);
-    for (const [i, w] of s.workers.entries()) add(w.p[0] + w.p[1] + 0.2, () => G.person(w.p, Object.assign({ work: D.beat }, w), D.looks[i]));
+    for (const [i, w] of s.workers.entries()) add(w.p[0] + w.p[1] + 0.2, () => { const who = Object.assign({ work: D.beat }, w); if (deep && i === 0) below(() => P.person(w.p, Object.assign(who, who.aim ? { aim: who.aim } : null), D.looks[i])); else G.person(w.p, who, D.looks[i]); });
     // narrow track with the tipping trolley, rising to the crusher
     const rail = b => [[2.9, b, 0.04], [3.75, b, 0.04], [4.45, b, 0.6], [4.82, b, 0.6]];
     add(5.6, () => D.keep('track', [2.8, 3.1, 0, 4.95, 3.7, 0.8], '', G => { for (let a = 2.95; a < 4.8; a += 0.17) { const z = PR.trackZ(a) - 0.09; G.line([[a, TB - 0.19, z], [a, TB + 0.19, z]], G.col(mul(pal.timber, 0.7), NZ), 3.2); } for (const b of [TB - 0.13, TB + 0.13]) G.line(rail(b), G.col([150, 156, 164], NB), 2.6);
@@ -9307,6 +9467,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // derrick: mast with stays, boom pivoting at its foot, rope and chain to the load
     add(s.tip[0] + s.tip[1] + 0.7, () => { const tip = s.tip, dx = tip[0] - MAST[0], dy = tip[1] - MAST[1], r = Math.hypot(dx, dy), tz = PIVOT + Math.sqrt(Math.max(0.04, BOOM * BOOM - r * r)), top = [MAST[0], MAST[1], 2.6], end = [tip[0], tip[1], tz], steel = st === 3;
       for (const g of [[2.55, 1.0, 1.55], [5.3, 1.0, 1.55]]) G.line([top, g], G.col([58, 54, 50], NB), 1.2);
+      if (deep) below(() => { G.box(MAST[0] - 0.26, MAST[1] - 0.26, -down, MAST[0] + 0.3, MAST[1] + 0.3, 0, mul(pal.rock, 0.92)); strata(G, MAST[0] - 0.26, MAST[0] + 0.3, MAST[1] + 0.305, [-0.64, -0.32]); });
       G.box(MAST[0] - 0.18, MAST[1] - 0.18, 0, MAST[0] + 0.18, MAST[1] + 0.18, 0.12, pal.stone);
       G.beam([MAST[0], MAST[1], 0.1], top, timber, steel ? 5 : 7);
       if (steel) for (let z = 0.3; z < 2.4; z += 0.28) G.line([[MAST[0] - 0.07, MAST[1], z], [MAST[0] + 0.07, MAST[1], z + 0.28]], G.col([150, 118, 40], NB), 1.6);
@@ -9316,20 +9477,21 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       const turn = s.hookZ * 9 + r * 5; G.log([MAST[0] + 0.12, MAST[1] + 0.04, 0.34], 0.26, 0.1, 'b', turn, [96, 100, 108], [140, 146, 154]); G.line([[MAST[0] + 0.25, MAST[1] + 0.31, 0.34], [MAST[0] + 0.25 + 0.14 * Math.cos(turn), MAST[1] + 0.31, 0.34 + 0.14 * Math.sin(turn)]], G.col([70, 74, 80], NB), 2.6); G.line([[MAST[0] + 0.25, MAST[1] + 0.17, 0.38], [MAST[0] + 0.02, MAST[1], 2.5]], G.col([44, 40, 36], NB), 1.2);
       if (st === 2) { G.box(MAST[0] - 0.42, MAST[1] - 0.14, 0, MAST[0] - 0.18, MAST[1] + 0.14, 0.14, [62, 56, 52]); G.box(MAST[0] - 0.4, MAST[1] - 0.1, 0.14, MAST[0] - 0.2, MAST[1] + 0.1, 0.55, [70, 96, 76]); Common.smoke(G, [MAST[0] - 0.3, MAST[1], 0.6], 0.3, D.still ? 0 : D.work, 23); }
       if (bl && bl.place === 'hoist') drawBlock();
-      const hook = [tip[0], tip[1], s.hookZ]; G.line([end, hook], G.col([40, 36, 32], NB), 1.8);
+      const low = !deep ? 0 : bl && bl.place === 'hoist' ? sunk : Math.hypot(tip[0] - out[0] - BLK[0] / 2, tip[1] - out[1] - BLK[1] / 2) < 0.05 ? down * clamp((1.25 - s.hookZ) / (1.25 - BLK[2] - 0.22), 0, 1) : 0;
+      const hook = [tip[0], tip[1], s.hookZ - low]; G.line([end, hook], G.col([40, 36, 32], NB), 1.8);
       const hw = s.hooked ? BLK[0] * 0.44 : 0.07, hh = s.hooked ? 0.22 : 0.12; for (const d of [-1, 1]) G.line([hook, [hook[0] + hw * d, hook[1], hook[2] - hh]], G.col([92, 96, 104], NB), 2.2); });
     if (s.wagon) add(10.8, () => Common.vehicle(G, D, [s.wagon.p[0], s.wagon.p[1]], s.wagon.dist, s.wagon.moving, s.wagon.fade, H => { const k = Math.round(10 * s.wagon.load); for (let i = 0; i < k; i++) H.stone([s.wagon.p[0] + 0.14 + (i % 5) * 0.4, s.wagon.p[1] - 0.2 + (i % 2) * 0.16 + (i > 4 ? 0.08 : 0), 0.36 + (i > 4 ? 0.14 : 0)], 0.3, 0.22, 0.15, mul(pal.rock, 1.2), 800 + i); }));
-    add(1.2 + 3.3, () => Common.lamp(G, D, [1.0, 3.05], st === 1 ? 1.2 : 1.35));
+    add(1.2 + 3.3, () => Common.lamp(G, D, [1.0, deep ? PIT.b1 + 0.14 : 3.05], st === 1 ? 1.2 : 1.35));
     add(10.2, () => Common.lamp(G, D, [5.9, 4.15], st === 1 ? 1.2 : 1.3));
     if (st === 3) add(9.9, () => { for (let a = 1.6; a < 4.3; a += 0.55) G.line([[a, 4.3, 0], [a, 4.3, 0.52]], G.col([226, 180, 56], NB), 2.4); G.line([[1.6, 4.3, 0.52], [4.35, 4.3, 0.52]], G.col([226, 180, 56], NB), 2.2); });
     items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1]();
-    if (s.striking && !D.still) Common.spray(G, [s.slotA + 0.34, s.faceB + 0.04, 0.4], D.work, mul(pal.rock, 1.25), 12, 0.26, 1);
-    if (s.dust > 0.02 && !D.still) dustCloud(G, [s.slotA + 0.33, s.faceB + 0.4, 0.05], s.dust);
+    if (s.striking && !D.still) below(() => Common.spray(P, [s.slotA + 0.34, s.faceB + 0.04, 0.4], D.work, mul(pal.rock, 1.25), 12, 0.26, 1));
+    if (s.dust > 0.02 && !D.still) below(() => dustCloud(P, [s.slotA + 0.33, s.faceB + 0.4, 0.05], s.dust));
     if (s.made > 0.02 && s.made < 0.98 && !D.still) dustCloud(G, [5.1, 2.9, 0.95], 0.5);
   }
   function dustCloud(G, p, k) { const c = G.c; for (let i = 0; i < 9; i++) { const q = G.px([p[0] + (hash(96, i) - 0.5) * 0.8 * (0.5 + k), p[1] + (hash(97, i) - 0.5) * 0.4, p[2] + hash(98, i) * 0.35 * (1.2 - k * 0.4)]); c.fillStyle = G.K.css(G.K.dim([206, 190, 166]), +(0.3 * k).toFixed(3)); c.beginPath(); c.arc(q[0], q[1], G.lw(8 + 12 * hash(99, i)), 0, TAU); c.fill(); } }
-  const lights = D => [[[1.14, 3.05, D.stage === 1 ? 1.11 : 1.26], 2.3, '#ffc070', 0.75], [[6.04, 4.15, D.stage === 1 ? 1.11 : 1.21], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.65]].concat(D.stage > 1 ? [[[1.05, 4.3, 0.5], 1.0, '#ffbc6a', 0.45]] : []);
-  (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights };
+  const lights = D => [[[1.14, D.variant === 'pit' ? PIT.b1 + 0.14 : 3.05, D.stage === 1 ? 1.11 : 1.26], 2.3, '#ffc070', 0.75], [[6.04, 4.15, D.stage === 1 ? 1.11 : 1.21], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.65]].concat(D.stage > 1 ? [[[1.05, 4.3, 0.5], 1.0, '#ffbc6a', 0.45]] : []);
+  (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights, hillZ, crest };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 // EFEI adapter: makes the three buildings part of the landscape of the existing world renderer, without changing it.
@@ -9354,7 +9516,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function object(type, opt) {
     const spec = SPEC.BUILDINGS[type]; if (!spec) throw new Error('unknown building ' + type);
     return { type: 'ei_' + type, x: opt.x, y: opt.y, z: opt.z || 0, id: opt.id || 'ei.' + type + '.1',
-      ei: { type, access: opt.access, orders: {}, stage: opt.stage || 1, work: opt.work || 0, mode: 'running', stock: { input: 0.6, output: 0.4 }, stand: 1, inspect: 0, reducedMotion: false, region: opt.region || 'alpine' } };
+      ei: { type, access: opt.access, variant: type === 'quarry' ? opt.variant || null : null, orders: {}, stage: opt.stage || 1, work: opt.work || 0, mode: 'running', stock: { input: 0.6, output: 0.4 }, stand: 1, inspect: 0, reducedMotion: false, region: opt.region || 'alpine' } };
   }
   // production seconds for this frame; mode as in the settlement/economy: running, idle, shortage, blocked, paused
   const modeOf = o => PR.effectiveMode(o.ei.type, o.ei.mode, o.ei.stock, o.ei.orders);
@@ -9362,21 +9524,21 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const status = o => PR.status(o.ei.type, o.ei.stage, o.ei.work, modeOf(o));
   // stage changes keep the cycle number and the position inside the cycle
   function setStage(o, stage) { const e = o.ei, T0 = PR.cycleOf(e.type, e.stage); e.stage = Math.max(1, Math.min(SPEC.MAX_STAGE, stage | 0)); e.work = e.work / T0 * PR.cycleOf(e.type, e.stage); }
-  const staticKey = o => o.ei.stage + '|' + o.ei.region + '|' + JSON.stringify(accessOf(o));       // when this changes the host must call view.invalidate(): that part is kept in the ground tiles
+  const staticKey = o => o.ei.stage + '|' + (o.ei.variant || '') + '|' + o.ei.region + '|' + JSON.stringify(accessOf(o));       // when this changes the host must call view.invalidate(): that part is kept in the ground tiles
 
   // who works here: clothes say the trade, body and face differ between the buildings
   const TRADE = { forestry: [{ shirt: [168, 64, 50], legs: [70, 60, 58] }, { shirt: [78, 108, 76], legs: [94, 76, 58] }], sawmill: [{ shirt: [62, 96, 132], legs: [74, 66, 62], apron: [150, 108, 66] }, { shirt: [150, 120, 84], legs: [94, 76, 58] }], quarry: [{ shirt: [128, 120, 112], legs: [84, 72, 60], apron: [112, 78, 52] }, { shirt: [62, 96, 132], legs: [70, 62, 56] }] };
   const looksOf = (type, stage) => TRADE[type].map((t, i) => Object.assign({}, root.EFEIScale.PEOPLE[(SPEC.IDS.indexOf(type) + i * 1 + (type === 'quarry' ? 1 : 0)) % 4], t, stage === 3 ? { vest: [226, 134, 46], hat: i ? [232, 232, 226] : [232, 190, 60] } : { hat: i ? [168, 128, 72] : [98, 70, 46] }));
   function details(o, K) {
     const e = o.ei, stage = e.stage, still = e.reducedMotion || (K.ui && (K.ui.reduceMotion || K.ui.calm));
-    return { seed: seedOf(o.id), stage, region: e.region, pal: Kit.REGION[e.region] || Kit.REGION.alpine, grass: GRASS[e.region] || GRASS.alpine, link: accessOf(o), lampK: K.dusk || 0, stand: e.stand === undefined ? 1 : e.stand, still,
+    return { seed: seedOf(o.id), stage, variant: e.variant, region: e.region, pal: Kit.REGION[e.region] || Kit.REGION.alpine, grass: GRASS[e.region] || GRASS.alpine, link: accessOf(o), lampK: K.dusk || 0, stand: e.stand === undefined ? 1 : e.stand, still,
       work: e.work, beat: e.work * 9,
       looks: looksOf(o.ei.type, stage) };
   }
   function state(o, K) {
     const e = o.ei, still = e.reducedMotion || (K && K.ui && (K.ui.reduceMotion || K.ui.calm));
     const m = modeOf(o), held = m !== 'running' && m !== 'paused' && PR.atRest(e.type, e.stage, e.work, m);
-    return PR.at(e.type, e.stage, still && m === 'running' ? PR.posed(e.type, e.stage, e.work) : e.work, e.stock, e.orders, held);
+    return PR.at(e.type, e.stage, still && m === 'running' ? PR.posed(e.type, e.stage, e.work) : e.work, e.stock, e.variant === 'pit' ? Object.assign({ back: PR.VARIANTS.pit.back }, e.orders) : e.orders, held);
   }
   // a part that does not move is painted once into its own small canvas and copied from there while nothing about it changes
   function kept(g, K, o, part, paint, alpha, bounds, extra) {       // bounds [a0, b0, z0, a1, b1, z1]: a smaller piece of the plot; extra: what it shows
@@ -9412,7 +9574,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function register() {
     const A = root.EFLandArt = root.EFLandArt || {};
     for (const type of SPEC.IDS) { const spec = SPEC.BUILDINGS[type], w = spec.footprint.w, d = spec.footprint.d;
-      A['ei_' + type] = { box: o => { const l = accessOf(o) || [], xs = l.map(q => q[0]), ys = l.map(q => q[1]); return [o.x + Math.min(-0.4, ...xs.map(v => v - 0.4)), o.y + Math.min(-0.4, ...ys.map(v => v - 0.4)), o.x + Math.max(w + 0.9, ...xs.map(v => v + 0.4)), o.y + Math.max(d + 0.35, ...ys.map(v => v + 0.4)), spec.height]; }, draw, live,
+      // a quarry's own terrain reaches beyond the plot: the picture's boxes reach with it
+      const V = PR.VARIANTS, more = o => o.ei.variant === 'hill' ? { a0: V.hill.side, a1: V.hill.side, b0: V.hill.back, h: 0.6 } : o.ei.variant === 'pit' ? { a0: -V.pit.ramp, a1: 0, b0: 0, h: 0 } : { a0: 0, a1: 0, b0: 0, h: 0 };
+      A['ei_' + type] = { box: o => { const m = more(o), l = accessOf(o) || [], xs = l.map(q => q[0]), ys = l.map(q => q[1]); return [o.x + Math.min(-0.4 - m.a0, ...xs.map(v => v - 0.4)), o.y + Math.min(-0.4 - m.b0, ...ys.map(v => v - 0.4)), o.x + Math.max(w + 0.9 + m.a1, ...xs.map(v => v + 0.4)), o.y + Math.max(d + 0.35, ...ys.map(v => v + 0.4)), spec.height + m.h]; }, draw, live,
         liveBox: o => [o.x - 1.6, o.y, o.x + w + 2.5, o.y + d + 0.1, (o.z || 0) + 0.02, (o.z || 0) + spec.height],
         lights: o => B[type].lights({ stage: o.ei.stage, inspect: o.ei.inspect }).map(l => [local(o, l[0]), l[1], l[2], l[3] * (o.ei.mode === 'paused' ? 0.7 : 1)]) }; }
     return Object.keys(A).filter(k => k.startsWith('ei_'));
@@ -9443,7 +9607,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 <div id="ew-bot"><div id="ew-card" hidden role="region" aria-live="polite"></div>
 <div id="ew-tog"><button id="t-wide">Erweitert</button><button id="t-art">Gebäude</button><button id="t-far">Gesamtbild</button><button id="t-line">Grundstücke</button><button id="t-ways">Anschlüsse</button><button id="t-need">Was fehlt?</button></div></div>
 <div id="ew-busy">Landschaft wird gelesen …</div><div id="ew-letter"></div></div>
-<script>const EXAMPLES = {"alpine":[6,8,19],"lowland":[2,5,18],"arid":[2,5,9]}, FOOTPRINTS = {"generatedBy":"preview/build.cjs from src/spec.js","status":"provisional (ALPHA 10A)","tileMetres":2,"coordinates":"local tiles: a to the lower right (world +x), b to the lower left (world +y), z up; origin = back corner of the plot","stages":[{"stage":1,"de":"Ländlicher Kleinbetrieb","en":"rural operation"},{"stage":2,"de":"Erweiterte Werkstatt","en":"expanded workshop"},{"stage":3,"de":"Ausgebauter Betrieb","en":"developed industry"}],"plannedStages":5,"buildings":{"forestry":{"id":"forestry","economy":{"facility":"forestry","blueprint":"forestry","input":null,"output":"logs"},"de":"Forstbetrieb","en":"forestry operation","footprint":{"w":6,"d":5},"height":2.6,"access":{"side":"north","lane":{"b":4.35,"halfWidth":0.35},"entry":[0,4.35],"exit":[6,4.35],"sideMeaning":"deprecated: the direction in which the road lies in the preview (world -y); not where a lane is","lanes":[{"id":"front_lane","edge":"+b","b":4.35,"halfWidth":0.35,"travel":"+a","entry":[-1.6,4.35],"exit":[8.5,4.35],"required":true,"carries":"output out"}],"connection":{"suppliedBy":"host","field":"o.ei.access","trackStart":[6.25,4.35],"none":"no track is drawn without host data"}},"entrances":[{"id":"cabin_door","at":[4.55,1.35],"width":0.45}],"ports":{"materialIn":{"at":[1.3,0.9],"what":"standing timber (forest stand)"},"materialOut":{"at":[2.3,4.35],"what":"logs"},"storage":{"at":[2.3,3.2],"what":"logs"},"loading":{"at":[2.3,4.35]}},"solids":{"cabin":{"a0":3.95,"b0":0.15,"a1":5.75,"b1":1.35,"h":2.35},"stack":{"a0":1.05,"b0":2.65,"a1":3.45,"b1":3.65,"h":0.7},"gantry":{"a0":0.95,"b0":2.45,"a1":3.65,"b1":4.85,"h":1.65}},"envelopes":{"felling":{"a0":0.4,"b0":0.4,"a1":3.9,"b1":2.2,"h":2.4},"rolling":{"a0":0.6,"b0":0.5,"a1":3.5,"b1":3.7,"h":0.9},"hoist":{"a0":1.05,"b0":2.5,"a1":3.55,"b1":4.75,"h":1.6},"transport":{"a0":0,"b0":3.95,"a1":6,"b1":4.75,"h":1.3}},"cycleSeconds":[40,34,28],"holds":{"idle":0,"shortage":0,"blocked":0.428},"external":[{"id":"front_lane","what":"vehicle movement","a0":-1.6,"a1":8.5,"b0":4,"b1":4.7,"h":1.2,"outside":{"before":1.6,"after":2.5}}],"local":{"sorting":"compare a+b of a person with occluder.depth: smaller = draw behind it","connections":{"people":[{"id":"cabin_door","at":[4.55,1.35]}],"vehicles":[{"id":"lane_in","at":[0,4.35]},{"id":"lane_out","at":[6,4.35]}]},"walkable":[{"a0":0,"b0":3.95,"a1":6,"b1":4.75},{"a0":3.65,"b0":1.4,"a1":5.9,"b1":3.95},{"a0":0,"b0":4.75,"a1":0.95,"b1":5}],"background":["stand.backdrop","plot.ground","cabin"],"occluders":[{"id":"cabin","a0":3.95,"b0":0.15,"a1":5.75,"b1":1.35,"h":2.35,"depth":5.6},{"id":"stack","a0":1.05,"b0":2.65,"a1":3.45,"b1":3.65,"h":0.7,"depth":5.4},{"id":"gantry_front","a0":0.95,"b0":4.73,"a1":3.65,"b1":4.85,"h":1.65,"depth":7.09}],"obstructions":["felling","rolling","hoist"]}},"sawmill":{"id":"sawmill","economy":{"facility":"sawmill","blueprint":"sawmill","input":"logs","output":"wood"},"de":"Sägewerk","en":"sawmill","footprint":{"w":6.2,"d":5.2},"height":3,"access":{"side":"north","lane":{"b":4.75,"halfWidth":0.35},"entry":[0,4.75],"exit":[6.2,4.75],"rear":{"b":0.4,"entry":[0,0.4],"exit":[6.2,0.4]},"sideMeaning":"deprecated: the direction in which the road lies in the preview (world -y); not where a lane is","lanes":[{"id":"front_lane","edge":"+b","b":4.75,"halfWidth":0.35,"travel":"+a","entry":[-1.6,4.75],"exit":[8.7,4.75],"required":true,"carries":"boards out"},{"id":"rear_lane","edge":"-b","b":0.4,"halfWidth":0.35,"travel":"+a","entry":[-1.6,0.4],"exit":[8.7,0.4],"required":true,"carries":"logs in"}],"connection":{"suppliedBy":"host","field":"o.ei.access","trackStart":[6.45,4.75],"none":"no track is drawn without host data"}},"entrances":[{"id":"hall_front","at":[3.8,3.7],"width":1}],"ports":{"materialIn":{"at":[1.3,0.4],"what":"logs"},"materialOut":{"at":[5.2,4.75],"what":"wood"},"storage":{"at":[5.25,3.85],"what":"wood"},"inputStore":{"at":[1.3,1.55],"what":"logs"},"loading":{"at":[5.2,4.75]}},"solids":{"hall":{"a0":2,"b0":1.7,"a1":4.4,"b1":3.45,"h":2.4},"engine":{"a0":0.35,"b0":3.45,"a1":1.85,"b1":4.2,"h":1.6},"logdeck":{"a0":0.6,"b0":1,"a1":2,"b1":2.2,"h":0.75},"boards":{"a0":4.55,"b0":3.45,"a1":5.95,"b1":4.2,"h":0.7},"line":{"a0":0.6,"b0":2.75,"a1":5.45,"b1":3.25,"h":0.75}},"envelopes":{"feed":{"a0":0.6,"b0":2.7,"a1":5.45,"b1":3.3,"h":0.8},"saw":{"a0":3.05,"b0":2.55,"a1":3.35,"b1":3.45,"h":1.5},"belt":{"a0":1.2,"b0":3.72,"a1":3.45,"b1":3.82,"h":1},"crank":{"a0":3.05,"b0":3.6,"a1":3.35,"b1":4,"h":1.1},"transport":{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1,"h":1.2},"delivery":{"a0":0,"b0":0.05,"a1":6.2,"b1":0.75,"h":1.2}},"cycleSeconds":[36,30,24],"holds":{"idle":0,"shortage":0,"blocked":0.675},"external":[{"id":"front_lane","what":"vehicle movement","a0":-1.6,"a1":8.7,"b0":4.4,"b1":5.1,"h":1.2,"outside":{"before":1.6,"after":2.5}},{"id":"rear_lane","what":"vehicle movement","a0":-1.6,"a1":8.7,"b0":0.05,"b1":0.75,"h":1.2,"outside":{"before":1.6,"after":2.5}}],"local":{"sorting":"compare a+b of a person with occluder.depth: smaller = draw behind it","connections":{"people":[{"id":"hall_front","at":[3.8,3.7]}],"vehicles":[{"id":"lane_in","at":[0,4.75]},{"id":"lane_out","at":[6.2,4.75]},{"id":"rear_in","at":[0,0.4]},{"id":"rear_out","at":[6.2,0.4]}]},"walkable":[{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1},{"a0":0,"b0":0.05,"a1":6.2,"b1":0.75},{"a0":4.5,"b0":0.75,"a1":6.2,"b1":2.4},{"a0":2,"b0":4.08,"a1":4.4,"b1":4.4}],"background":["plot.ground","hall.rearwall"],"occluders":[{"id":"hall_front","a0":2,"b0":3.36,"a1":4.4,"b1":3.55,"h":1.72,"depth":6.65},{"id":"engine","a0":0.35,"b0":3.45,"a1":1.85,"b1":4.2,"h":1.6,"depth":4.93},{"id":"boards","a0":4.55,"b0":3.45,"a1":5.95,"b1":4.2,"h":0.7,"depth":9.07}],"obstructions":["feed","saw","belt","crank"]}},"quarry":{"id":"quarry","economy":{"facility":"quarry","blueprint":"quarry","input":null,"output":"stone"},"de":"Steinbruch","en":"stone quarry","footprint":{"w":6.2,"d":5.2},"height":2.9,"access":{"side":"north","lane":{"b":4.75,"halfWidth":0.35},"entry":[0,4.75],"exit":[6.2,4.75],"sideMeaning":"deprecated: the direction in which the road lies in the preview (world -y); not where a lane is","lanes":[{"id":"front_lane","edge":"+b","b":4.75,"halfWidth":0.35,"travel":"+a","entry":[-1.6,4.75],"exit":[8.7,4.75],"required":true,"carries":"output out"}],"connection":{"suppliedBy":"host","field":"o.ei.access","trackStart":[6.45,4.75],"none":"no track is drawn without host data"}},"entrances":[{"id":"yard","at":[1.2,4.4],"width":1.2}],"ports":{"materialIn":{"at":[2.4,1.6],"what":"rock face"},"materialOut":{"at":[4.7,4.75],"what":"stone"},"storage":{"at":[4.9,4.05],"what":"stone"},"waste":{"at":[5.75,3.6],"what":"spoil"},"loading":{"at":[4.7,4.75]}},"solids":{"face":{"a0":0,"b0":0,"a1":6.2,"b1":1.5,"h":2.3},"ramp":{"a0":0,"b0":1.5,"a1":0.8,"b1":3.4,"h":0.9},"crusher":{"a0":4.85,"b0":2.45,"a1":5.65,"b1":3.15,"h":1.1},"engine":{"a0":5.75,"b0":2.45,"a1":6.15,"b1":3.05,"h":0.6},"derrick":{"a0":3.45,"b0":2.55,"a1":3.75,"b1":2.85,"h":2.6},"shed":{"a0":0.2,"b0":3.5,"a1":1.35,"b1":4.25,"h":1.8}},"envelopes":{"boom":{"a0":1.2,"b0":1.5,"a1":4.2,"b1":3.7,"h":2.7},"track":{"a0":3,"b0":3.2,"a1":4.8,"b1":3.6,"h":1.2},"transport":{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1,"h":1.2}},"cycleSeconds":[40,34,28],"holds":{"idle":0,"shortage":0,"blocked":0.305},"external":[{"id":"front_lane","what":"vehicle movement","a0":-1.6,"a1":8.7,"b0":4.4,"b1":5.1,"h":1.2,"outside":{"before":1.6,"after":2.5}}],"local":{"sorting":"compare a+b of a person with occluder.depth: smaller = draw behind it","connections":{"people":[{"id":"yard","at":[1.2,4.4]}],"vehicles":[{"id":"lane_in","at":[0,4.75]},{"id":"lane_out","at":[6.2,4.75]}]},"walkable":[{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1},{"a0":0.8,"b0":1.6,"a1":2.9,"b1":4.4},{"a0":2.9,"b0":3.65,"a1":4.4,"b1":4.4}],"background":["plot.ground","face.upper","face.lower","ramp"],"occluders":[{"id":"derrick_mast","a0":3.45,"b0":2.55,"a1":3.75,"b1":2.85,"h":2.6,"depth":6.3},{"id":"crusher","a0":4.85,"b0":2.45,"a1":5.65,"b1":3.15,"h":1.1,"depth":8.05},{"id":"shed","a0":0.2,"b0":3.5,"a1":1.35,"b1":4.25,"h":1.8,"depth":4.65}],"obstructions":["boom","track"]}}}};
+<script>const EXAMPLES = {"alpine":[6,8,19],"lowland":[2,5,18],"arid":[2,5,9]}, FOOTPRINTS = {"generatedBy":"preview/build.cjs from src/spec.js","status":"provisional (ALPHA 10A)","tileMetres":2,"quarryVariants":[{"variant":"hill","ground":[-1.9,-3.6,8.1,5.2],"terrain":{"back":3.6,"side":1.9,"front":2.4}},{"variant":"pit","ground":[-2.4,-0.3,6.2,5.2],"terrain":{"a0":0.2,"a1":4.8,"b0":-0.05,"b1":3.14,"depth":0.95,"ramp":-2.4,"r0":0.75,"r1":1.65,"back":0.9}}],"coordinates":"local tiles: a to the lower right (world +x), b to the lower left (world +y), z up; origin = back corner of the plot","stages":[{"stage":1,"de":"Ländlicher Kleinbetrieb","en":"rural operation"},{"stage":2,"de":"Erweiterte Werkstatt","en":"expanded workshop"},{"stage":3,"de":"Ausgebauter Betrieb","en":"developed industry"}],"plannedStages":5,"buildings":{"forestry":{"id":"forestry","economy":{"facility":"forestry","blueprint":"forestry","input":null,"output":"logs"},"de":"Forstbetrieb","en":"forestry operation","footprint":{"w":6,"d":5},"height":2.6,"access":{"side":"north","lane":{"b":4.35,"halfWidth":0.35},"entry":[0,4.35],"exit":[6,4.35],"sideMeaning":"deprecated: the direction in which the road lies in the preview (world -y); not where a lane is","lanes":[{"id":"front_lane","edge":"+b","b":4.35,"halfWidth":0.35,"travel":"+a","entry":[-1.6,4.35],"exit":[8.5,4.35],"required":true,"carries":"output out"}],"connection":{"suppliedBy":"host","field":"o.ei.access","trackStart":[6.25,4.35],"none":"no track is drawn without host data"}},"entrances":[{"id":"cabin_door","at":[4.55,1.35],"width":0.45}],"ports":{"materialIn":{"at":[1.3,0.9],"what":"standing timber (forest stand)"},"materialOut":{"at":[2.3,4.35],"what":"logs"},"storage":{"at":[2.3,3.2],"what":"logs"},"loading":{"at":[2.3,4.35]}},"solids":{"cabin":{"a0":3.95,"b0":0.15,"a1":5.75,"b1":1.35,"h":2.35},"stack":{"a0":1.05,"b0":2.65,"a1":3.45,"b1":3.65,"h":0.7},"gantry":{"a0":0.95,"b0":2.45,"a1":3.65,"b1":4.85,"h":1.65}},"envelopes":{"felling":{"a0":0.4,"b0":0.4,"a1":3.9,"b1":2.2,"h":2.4},"rolling":{"a0":0.6,"b0":0.5,"a1":3.5,"b1":3.7,"h":0.9},"hoist":{"a0":1.05,"b0":2.5,"a1":3.55,"b1":4.75,"h":1.6},"transport":{"a0":0,"b0":3.95,"a1":6,"b1":4.75,"h":1.3}},"cycleSeconds":[40,34,28],"holds":{"idle":0,"shortage":0,"blocked":0.428},"external":[{"id":"front_lane","what":"vehicle movement","a0":-1.6,"a1":8.5,"b0":4,"b1":4.7,"h":1.2,"outside":{"before":1.6,"after":2.5}}],"local":{"sorting":"compare a+b of a person with occluder.depth: smaller = draw behind it","connections":{"people":[{"id":"cabin_door","at":[4.55,1.35]}],"vehicles":[{"id":"lane_in","at":[0,4.35]},{"id":"lane_out","at":[6,4.35]}]},"walkable":[{"a0":0,"b0":3.95,"a1":6,"b1":4.75},{"a0":3.65,"b0":1.4,"a1":5.9,"b1":3.95},{"a0":0,"b0":4.75,"a1":0.95,"b1":5}],"background":["stand.backdrop","plot.ground","cabin"],"occluders":[{"id":"cabin","a0":3.95,"b0":0.15,"a1":5.75,"b1":1.35,"h":2.35,"depth":5.6},{"id":"stack","a0":1.05,"b0":2.65,"a1":3.45,"b1":3.65,"h":0.7,"depth":5.4},{"id":"gantry_front","a0":0.95,"b0":4.73,"a1":3.65,"b1":4.85,"h":1.65,"depth":7.09}],"obstructions":["felling","rolling","hoist"]}},"sawmill":{"id":"sawmill","economy":{"facility":"sawmill","blueprint":"sawmill","input":"logs","output":"wood"},"de":"Sägewerk","en":"sawmill","footprint":{"w":6.2,"d":5.2},"height":3,"access":{"side":"north","lane":{"b":4.75,"halfWidth":0.35},"entry":[0,4.75],"exit":[6.2,4.75],"rear":{"b":0.4,"entry":[0,0.4],"exit":[6.2,0.4]},"sideMeaning":"deprecated: the direction in which the road lies in the preview (world -y); not where a lane is","lanes":[{"id":"front_lane","edge":"+b","b":4.75,"halfWidth":0.35,"travel":"+a","entry":[-1.6,4.75],"exit":[8.7,4.75],"required":true,"carries":"boards out"},{"id":"rear_lane","edge":"-b","b":0.4,"halfWidth":0.35,"travel":"+a","entry":[-1.6,0.4],"exit":[8.7,0.4],"required":true,"carries":"logs in"}],"connection":{"suppliedBy":"host","field":"o.ei.access","trackStart":[6.45,4.75],"none":"no track is drawn without host data"}},"entrances":[{"id":"hall_front","at":[3.8,3.7],"width":1}],"ports":{"materialIn":{"at":[1.3,0.4],"what":"logs"},"materialOut":{"at":[5.2,4.75],"what":"wood"},"storage":{"at":[5.25,3.85],"what":"wood"},"inputStore":{"at":[1.3,1.55],"what":"logs"},"loading":{"at":[5.2,4.75]}},"solids":{"hall":{"a0":2,"b0":1.7,"a1":4.4,"b1":3.45,"h":2.4},"engine":{"a0":0.35,"b0":3.45,"a1":1.85,"b1":4.2,"h":1.6},"logdeck":{"a0":0.6,"b0":1,"a1":2,"b1":2.2,"h":0.75},"boards":{"a0":4.55,"b0":3.45,"a1":5.95,"b1":4.2,"h":0.7},"line":{"a0":0.6,"b0":2.75,"a1":5.45,"b1":3.25,"h":0.75}},"envelopes":{"feed":{"a0":0.6,"b0":2.7,"a1":5.45,"b1":3.3,"h":0.8},"saw":{"a0":3.05,"b0":2.55,"a1":3.35,"b1":3.45,"h":1.5},"belt":{"a0":1.2,"b0":3.72,"a1":3.45,"b1":3.82,"h":1},"crank":{"a0":3.05,"b0":3.6,"a1":3.35,"b1":4,"h":1.1},"transport":{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1,"h":1.2},"delivery":{"a0":0,"b0":0.05,"a1":6.2,"b1":0.75,"h":1.2}},"cycleSeconds":[36,30,24],"holds":{"idle":0,"shortage":0,"blocked":0.675},"external":[{"id":"front_lane","what":"vehicle movement","a0":-1.6,"a1":8.7,"b0":4.4,"b1":5.1,"h":1.2,"outside":{"before":1.6,"after":2.5}},{"id":"rear_lane","what":"vehicle movement","a0":-1.6,"a1":8.7,"b0":0.05,"b1":0.75,"h":1.2,"outside":{"before":1.6,"after":2.5}}],"local":{"sorting":"compare a+b of a person with occluder.depth: smaller = draw behind it","connections":{"people":[{"id":"hall_front","at":[3.8,3.7]}],"vehicles":[{"id":"lane_in","at":[0,4.75]},{"id":"lane_out","at":[6.2,4.75]},{"id":"rear_in","at":[0,0.4]},{"id":"rear_out","at":[6.2,0.4]}]},"walkable":[{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1},{"a0":0,"b0":0.05,"a1":6.2,"b1":0.75},{"a0":4.5,"b0":0.75,"a1":6.2,"b1":2.4},{"a0":2,"b0":4.08,"a1":4.4,"b1":4.4}],"background":["plot.ground","hall.rearwall"],"occluders":[{"id":"hall_front","a0":2,"b0":3.36,"a1":4.4,"b1":3.55,"h":1.72,"depth":6.65},{"id":"engine","a0":0.35,"b0":3.45,"a1":1.85,"b1":4.2,"h":1.6,"depth":4.93},{"id":"boards","a0":4.55,"b0":3.45,"a1":5.95,"b1":4.2,"h":0.7,"depth":9.07}],"obstructions":["feed","saw","belt","crank"]}},"quarry":{"id":"quarry","economy":{"facility":"quarry","blueprint":"quarry","input":null,"output":"stone"},"de":"Steinbruch","en":"stone quarry","footprint":{"w":6.2,"d":5.2},"height":2.9,"access":{"side":"north","lane":{"b":4.75,"halfWidth":0.35},"entry":[0,4.75],"exit":[6.2,4.75],"sideMeaning":"deprecated: the direction in which the road lies in the preview (world -y); not where a lane is","lanes":[{"id":"front_lane","edge":"+b","b":4.75,"halfWidth":0.35,"travel":"+a","entry":[-1.6,4.75],"exit":[8.7,4.75],"required":true,"carries":"output out"}],"connection":{"suppliedBy":"host","field":"o.ei.access","trackStart":[6.45,4.75],"none":"no track is drawn without host data"}},"entrances":[{"id":"yard","at":[1.2,4.4],"width":1.2}],"ports":{"materialIn":{"at":[2.4,1.6],"what":"rock face"},"materialOut":{"at":[4.7,4.75],"what":"stone"},"storage":{"at":[4.9,4.05],"what":"stone"},"waste":{"at":[5.75,3.6],"what":"spoil"},"loading":{"at":[4.7,4.75]}},"solids":{"face":{"a0":0,"b0":0,"a1":6.2,"b1":1.5,"h":2.3},"ramp":{"a0":0,"b0":1.5,"a1":0.8,"b1":3.4,"h":0.9},"crusher":{"a0":4.85,"b0":2.45,"a1":5.65,"b1":3.15,"h":1.1},"engine":{"a0":5.75,"b0":2.45,"a1":6.15,"b1":3.05,"h":0.6},"derrick":{"a0":3.45,"b0":2.55,"a1":3.75,"b1":2.85,"h":2.6},"shed":{"a0":0.2,"b0":3.5,"a1":1.35,"b1":4.25,"h":1.8}},"envelopes":{"boom":{"a0":1.2,"b0":1.5,"a1":4.2,"b1":3.7,"h":2.7},"track":{"a0":3,"b0":3.2,"a1":4.8,"b1":3.6,"h":1.2},"transport":{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1,"h":1.2}},"cycleSeconds":[40,34,28],"holds":{"idle":0,"shortage":0,"blocked":0.305},"external":[{"id":"front_lane","what":"vehicle movement","a0":-1.6,"a1":8.7,"b0":4.4,"b1":5.1,"h":1.2,"outside":{"before":1.6,"after":2.5}}],"local":{"sorting":"compare a+b of a person with occluder.depth: smaller = draw behind it","connections":{"people":[{"id":"yard","at":[1.2,4.4]}],"vehicles":[{"id":"lane_in","at":[0,4.75]},{"id":"lane_out","at":[6.2,4.75]}]},"walkable":[{"a0":0,"b0":4.4,"a1":6.2,"b1":5.1},{"a0":0.8,"b0":1.6,"a1":2.9,"b1":4.4},{"a0":2.9,"b0":3.65,"a1":4.4,"b1":4.4}],"background":["plot.ground","face.upper","face.lower","ramp"],"occluders":[{"id":"derrick_mast","a0":3.45,"b0":2.55,"a1":3.75,"b1":2.85,"h":2.6,"depth":6.3},{"id":"crusher","a0":4.85,"b0":2.45,"a1":5.65,"b1":3.15,"h":1.1,"depth":8.05},{"id":"shed","a0":0.2,"b0":3.5,"a1":1.35,"b1":4.25,"h":1.8,"depth":4.65}],"obstructions":["boom","track"]}}}};
 // The review page of ALPHA 10E. The picture is the game's own renderer; this file asks EFWidened.widen and draws outlines on a canvas of its own.
 // window.EWPage is for the tests and pictures.
 (() => {
@@ -9463,7 +9627,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // little boxes along a track, so that no tree or stone stands on it
   const along = pts => pts.slice(1).flatMap((b, i) => { const a = pts[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5) || 1; return Array.from({ length: n + 1 }, (_, j) => { const x = a[0] + (b[0] - a[0]) * j / n, y = a[1] + (b[1] - a[1]) * j / n; return [x - 0.45, y - 0.45, x + 0.45, y + 0.45]; }); });
   function picture() { const s = shown(); if (!on.art) return record ? EFRegionalArt.site(s) : s; const l = list(), h = b => Math.min(...[[0, 1], [2, 1], [2, 3], [0, 3]].map(k => s.height(b[k[0]], b[k[1]])));
-    const o = l.map((q, i) => { if (q.art) return EFEI.object(q.art.type, { x: q.art.x, y: q.art.y, z: h(q.box), id: 'ew.' + i, stage: 1, region: C.region, access: q.access && q.access.path ? { path: q.access.path } : false }); const f = EFWorldFootprints.TYPES[q.type]; return f.art ? { type: f.art, id: 'ew.' + i, x: q.at[0], y: q.at[1], z: h(q.box), s: (i * 0.37 + 0.13) % 1, axis: q.axis, face: q.axis } : null; }).filter(Boolean);
+    const o = l.map((q, i) => { if (q.art) return EFEI.object(q.art.type, { x: q.art.x, y: q.art.y, variant: q.art.variant, z: h(q.box), id: 'ew.' + i, stage: 1, region: C.region, access: q.access && q.access.path ? { path: q.access.path } : false }); const f = EFWorldFootprints.TYPES[q.type]; return f.art ? { type: f.art, id: 'ew.' + i, x: q.at[0], y: q.at[1], z: h(q.box), s: (i * 0.37 + 0.13) % 1, axis: q.axis, face: q.axis } : null; }).filter(Boolean);
     const all = l.flatMap(q => [[q.box[0] - 0.4, q.box[1] - 0.4, q.box[2] + 0.4, q.box[3] + 0.6]].concat(q.yard ? [q.yard] : [], q.lanes || [], along((q.access && q.access.path) || []))), free = t => !all.some(b => t.x > b[0] && t.x < b[2] && t.y > b[1] && t.y < b[3]);
     const out = Object.assign({}, s, { trees: s.trees.filter(free), shrubs: s.shrubs.filter(free), rocks: s.rocks.filter(free), land: Object.assign({}, s.land, { objects: s.land.objects.concat(o) }) }); return record ? EFRegionalArt.site(out) : out; }
   function show() { const P = page(); P.R.setSite(picture()); P.explore(false); P.explore(true, { whole: on.far }); P.cam.region = P.R.land.region(); dirty = true; card(); }

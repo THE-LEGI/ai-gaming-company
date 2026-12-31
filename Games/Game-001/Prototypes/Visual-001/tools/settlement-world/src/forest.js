@@ -14,6 +14,9 @@
     for (const c of s.cohorts.slice().sort((a, b) => a.at - b.at)) { const k = t >= c.at + need(s) ? Math.min(c.n, left) : 0; left -= k; if (c.n - k) cohorts.push({ n: c.n - k, at: c.at }); }
     if (taken) { const at = s.managed ? t : t + NATURAL_DELAY, last = cohorts.find(c => c.at === at); if (last) last.n += taken; else cohorts.push({ n: taken, at }); }
     return { taken, stand: Object.assign({}, s, { cohorts }) }; }
-  const api = { HOURS, VISUAL, NATURAL_DELAY, stand, state, harvest };
+  // how far a planting is, for whoever draws it: hours since it was planted -> name. Timber at HOURS, the full picture at VISUAL.
+  const STAGES = [['planted', 0], ['sapling', 8], ['young', 36], ['mature', HOURS], ['full', VISUAL]];
+  const stage = hours => STAGES.filter(x => hours >= x[1]).pop()[0];
+  const api = { HOURS, VISUAL, NATURAL_DELAY, STAGES, stage, stand, state, harvest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldForest = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

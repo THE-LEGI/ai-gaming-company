@@ -1,7 +1,7 @@
 {
  "title": "land",
- "passed": 24,
- "total": 24,
+ "passed": 33,
+ "total": 33,
  "checks": [
   {
    "name": "every parcel has its own id, and what is owned is owned once",
@@ -88,7 +88,22 @@
   {
    "name": "the profile counts worlds outside the save: the first once",
    "ok": true,
-   "detail": ": [true,true,false,false] / [true,true,false,false]"
+   "detail": ": [true,{\"first\":true},false,{\"first\":false}] / [true,{\"first\":true},false,{\"first\":false}]"
+  },
+  {
+   "name": "a damaged record never brings random bonuses, and the damaged text is kept",
+   "ok": true,
+   "detail": ": [[[true,true,null,true,false],[true,true,null,true,false],[true,true,null,true,false],[true,true,null,true,false]],true,{\"first\":true}] / [[[true,true,null,true,false],[true,true,null,true,false],[true,true,null,true,false],[true,true,null,true,false]],true,{\"first\":true}]"
+  },
+  {
+   "name": "discover, way, land, well, planting, 72 hours, forestry: in this order",
+   "ok": true,
+   "detail": ": [[\"not_discovered\",\"not_accessible\",\"not_owned\",\"no_water\",\"no_water\",\"no_site\",true],[]] / [[\"not_discovered\",\"not_accessible\",\"not_owned\",\"no_water\",\"no_water\",\"no_site\",true],[]]"
+  },
+  {
+   "name": "a farm in dry country works with the well of its village, and not on a plot whose well is not built",
+   "ok": true,
+   "detail": ": [true,\"no_site\",true,[]] / [true,\"no_site\",true,[]]"
   },
   {
    "name": "with the lucky sawmill the village reaches the first steel",
@@ -119,6 +134,36 @@
    "name": "migrate writes a 10E.2 save only with approval and keeps the original",
    "ok": true,
    "detail": ": [\"not_approved\",true,true,true,4] / [\"not_approved\",true,true,true,4]"
+  },
+  {
+   "name": "with both works running: extracted, delivered, used twice over, nothing bought",
+   "ok": true,
+   "detail": "{\"ok\":true,\"rounds\":[{\"logs\":92,\"wood\":80,\"stone\":33,\"status\":\"done\"},{\"logs\":57,\"wood\":82,\"stone\":31,\"status\":\"done\"}],\"books\":true}"
+  },
+  {
+   "name": "a stopped quarry is no independence",
+   "ok": true,
+   "detail": "{\"ok\":false,\"why\":\"round_1_house_not_finished\",\"missing\":[\"stone\"],\"rounds\":[{\"logs\":1838,\"wood\":2880,\"stone\":0,\"status\":\"active\"}]}"
+  },
+  {
+   "name": "emptied stores and no producer of stone: nothing hides it",
+   "ok": true,
+   "detail": "{\"ok\":false,\"why\":\"round_1_house_not_finished\",\"missing\":[\"stone\"],\"rounds\":[{\"logs\":2150,\"wood\":2874,\"stone\":0,\"status\":\"active\"}]}"
+  },
+  {
+   "name": "broken delivery is noticed",
+   "ok": true,
+   "detail": "{\"ok\":false,\"why\":\"round_1_house_not_finished\",\"missing\":[],\"rounds\":[{\"logs\":30,\"wood\":4,\"stone\":30,\"status\":\"active\"}]}"
+  },
+  {
+   "name": "a production that stalls is not success",
+   "ok": true,
+   "detail": "{\"ok\":false,\"why\":\"round_1_house_not_finished\",\"missing\":[\"wood\"],\"rounds\":[{\"logs\":1838,\"wood\":0,\"stone\":1029,\"status\":\"active\"}]}"
+  },
+  {
+   "name": "without its water the forest of a dry country never comes",
+   "ok": true,
+   "detail": "no_water {\"ok\":false,\"why\":\"round_1_locked\",\"rounds\":[]}"
   }
  ]
 }

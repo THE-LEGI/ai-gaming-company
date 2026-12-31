@@ -1,6 +1,6 @@
 {
- "noticed": 26,
- "total": 26,
+ "noticed": 30,
+ "total": 30,
  "faults": [
   {
    "name": "buying is free",
@@ -104,6 +104,22 @@
   },
   {
    "name": "a legacy plot gets a location",
+   "noticed": true
+  },
+  {
+   "name": "planting without water",
+   "noticed": true
+  },
+  {
+   "name": "the well is free",
+   "noticed": true
+  },
+  {
+   "name": "the well needs no time",
+   "noticed": true
+  },
+  {
+   "name": "a damaged record brings bonuses",
    "noticed": true
   }
  ]

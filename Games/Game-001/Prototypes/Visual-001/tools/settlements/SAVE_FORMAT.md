@@ -48,3 +48,5 @@ One clock: `advance` for playing, `absence(now)` for the time away (2 hours, wit
 ## Parcels (10E.3)
 
 `ext.settlements.region.parcels` is optional: `[{ id, kind, method, discovered, accessible, owned, access, price, develop, seconds, readyAt, at, works, legacy? }]`. Trade schema 3 no longer stores sites. A schema 2 save moves them into the register when loaded; a village plot bought there without a site stays owned as `legacy` (no location, nothing can be worked on it). Loading changes nothing on disk. `migrate(storage, key, region, approved)` writes the new form only with `approved === true` and first keeps the unchanged original under `<key>.before-10E3`; if the move is not possible the save is refused and nothing is written.
+
+Optional parcel fields since 10E.4, older saves load without them: `water` (`{source:'surface'}` or `{source:'well', depth, at, cost, seconds, readyAt}`), `variant` (`'hill'`/`'pit'`), `levelled` (`true`). The sawmill bonus result may also be `'already'`.

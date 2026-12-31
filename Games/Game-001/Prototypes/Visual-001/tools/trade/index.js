@@ -17,10 +17,13 @@
     const keep = key + '.before-10E3'; try { const there = storage.getItem(keep); if (there === null || there === undefined) storage.setItem(keep, old); if (storage.getItem(keep) !== old) return no('original_not_kept'); } catch (x) { return no('original_not_kept'); }
     try { storage.setItem(key, text); if (storage.getItem(key) !== text) throw new Error('not written'); } catch (x) { try { storage.setItem(key, old); } catch (y) { /* the copy aside holds the original */ } return no('not_written'); }
     return { ok: true, kept: keep }; }
-  // Whether this player has made a world before is kept beside the saves, never inside them: { worlds }. An unreadable record counts as "not the first",
-  // so that the first world's promise is never given twice and no luck is ever added to it by mistake.
-  function profile(storage, key) { let n = 0; try { const t = storage.getItem(key); if (t !== null && t !== undefined) { const v = JSON.parse(t); n = v && Number.isSafeInteger(v.worlds) && v.worlds >= 0 ? v.worlds : 1; } } catch (e) { n = 1; }
-    return { first: n === 0, created: () => { try { storage.setItem(key, JSON.stringify({ worlds: n + 1 })); return true; } catch (e) { return false; } } }; }
+  // Whether this player has made a world before is kept beside the saves, never inside them: { worlds }. A record that cannot be read is treated as
+  // "the first world": the introductory start, never a random bonus. The damaged text is kept aside before anything is written over it.
+  // options(region) is what make() should get: first: true where the region fits the introductory start, nothing (no bonus, unknown) where it does not.
+  function profile(storage, key) { let n = 0, damaged = false, text = null; try { text = storage.getItem(key); if (text !== null && text !== undefined) { const v = JSON.parse(text); if (v && Number.isSafeInteger(v.worlds) && v.worlds >= 0) n = v.worlds; else damaged = true; } } catch (e) { damaged = true; }
+    const first = damaged || n === 0, fits = r => !!r && r.industry === 'wood' && r.food === 'farm';
+    return { first, damaged, options: r => !first ? { first: false } : fits(r) ? { first: true } : {},
+      created: () => { try { if (damaged && text !== null && text !== undefined) { if (storage.getItem(key + '.damaged') === null || storage.getItem(key + '.damaged') === undefined) storage.setItem(key + '.damaged', text); } storage.setItem(key, JSON.stringify({ worlds: n + 1 })); return true; } catch (e) { return false; } } }; }
   // what a country has, from the measured supply of world-expansion: land in the old picture or in the new land around it counts, a mere plan does not
   const landOf = supply => ({ wood: ['core', 'expansion'].includes(supply.goods.wood.source), stone: ['core', 'expansion'].includes(supply.goods.stone.source) });
   const api = { catalog, plain, make, migrate, profile, landOf, TRADE: Core.TRADE, read: (text, o) => Save.read(text, o && o.settlement === false ? plain : catalog), write: (state, rev) => Save.write(state, rev), keeper: (storage, name) => Save.keeper(storage, name, catalog) };

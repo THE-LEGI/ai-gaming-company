@@ -26,7 +26,11 @@ const T = 'src/trade.js', FAULTS = [
   ['developing is free', T, "if (!X.pay(p.develop)) return", "if (!X.pay(0)) return", 'land'],
   ['a waiting time that is over at once', T, "p.readyAt = S.t + p.seconds;", "p.readyAt = S.t;", 'land'],
   ['the delivery of an old save is lost', T, "Pa.sync(s, E); delete T.region.sites;", "Pa.sync(s, E); T.orders.length = 0; delete T.region.sites;", 'land'],
-  ['a legacy plot gets a location', T, "works: {}, legacy: true });", "works: {} });", 'land']
+  ['a legacy plot gets a location', T, "works: {}, legacy: true });", "works: {} });", 'land'],
+  ['planting without water', T, "if (!Pa.watered(p, S.t)) return no('no_water'); ", "", 'land'],
+  ['the well is free', T, "if (!X.pay(p.water.cost)) return", "if (!X.pay(0)) return", 'land'],
+  ['the well needs no time', T, "p.water.readyAt = S.t + p.water.seconds;", "p.water.readyAt = S.t;", 'land'],
+  ['a damaged record brings bonuses', 'index.js', "const first = damaged || n === 0", "const first = !damaged && n === 0", 'land']
 ];
 const out = FAULTS.map(([name, file, from, to, suite]) => { const r = spawnSync(process.execPath, [path.join(__dirname, (suite || 'check') + '.cjs')], { env: Object.assign({}, process.env, { EF_FAULT: JSON.stringify({ file, from, to }) }), encoding: 'utf8', timeout: 600000 }); const noticed = r.status !== 0 && !/fault text not found/.test(r.stderr); if (!noticed) console.log('NOT NOTICED: ' + name); return { name, noticed }; });
 const n = out.filter(o => o.noticed).length; console.log('trade faults: ' + n + '/' + out.length); if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ noticed: n, total: out.length, faults: out }, null, 1)); process.exit(n === out.length ? 0 : 1);

@@ -1,7 +1,7 @@
 {
  "title": "resources",
- "passed": 13,
- "total": 13,
+ "passed": 21,
+ "total": 21,
  "checks": [
   {
    "name": "the same country gives the same deposits, with ids that are unique",
@@ -65,6 +65,44 @@
    "name": "looking often or once gives the same, and a saved stand is the same stand",
    "ok": true,
    "detail": "[{\"mature\":80,\"young\":0,\"cut\":0,\"density\":1},2] / [{\"mature\":80,\"young\":0,\"cut\":0,\"density\":1},2]"
+  },
+  {
+   "name": "water is kept apart: lasting, seasonal, groundwater, deep, none",
+   "ok": true,
+   "detail": "none,deep,groundwater,seasonal,surface | deep,groundwater,surface,seasonal | none,deep,groundwater,seasonal"
+  },
+  {
+   "name": "flat ground the generator calls rock is loose stone, not quarry rock (boulders excepted)",
+   "ok": true,
+   "detail": "[0,0,0] / [0,0,0]"
+  },
+  {
+   "name": "every kind of ground has a name",
+   "ok": true
+  },
+  {
+   "name": "a well forest lies on ground that can be watered, with water no deeper than a well reaches",
+   "ok": true
+  },
+  {
+   "name": "a place is watered by water that stays, else by a well, else not at all",
+   "ok": true,
+   "detail": "[\"well\",true,true,null] / [\"well\",true,true,null]"
+  },
+  {
+   "name": "growth stages for the picture, timber at 72 hours",
+   "ok": true,
+   "detail": "[\"planted\",\"sapling\",\"young\",\"mature\",\"full\"] / [\"planted\",\"sapling\",\"young\",\"mature\",\"full\"]"
+  },
+  {
+   "name": "without the ground of a variant there is no quarry at all: never the old wall",
+   "ok": true,
+   "detail": "[false,true,true] / [false,true,true]"
+  },
+  {
+   "name": "a pit reserves its whole ground, and no way or track enters the excavation",
+   "ok": true,
+   "detail": "[true,\"pit\",true,0,false] / [true,\"pit\",true,0,false]"
   }
  ]
 }

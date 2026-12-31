@@ -25,7 +25,9 @@
         trackStart: b.access && b.access.connection && b.access.connection.trackStart || null,
         // the ground outside the plot that vehicles need: from the drawing's own envelopes (10A.1: less before the plot than after it); older files say nothing
         aprons: (b.external || [a.lane].concat(a.rear ? [a.rear] : []).map(l => ({ a0: -APRON, a1: f.w + APRON, b0: l.b - LANE, b1: l.b + LANE }))).map(e => [e.a0, e.b0, e.a1, e.b1]), doors: b.entrances.map(e => e.at.slice()), flatFrom: b.solids && b.solids.face ? b.solids.face.b1 : 0 }); } return out; }
-  const table = data => data ? Object.assign({}, TYPES, real(data)) : TYPES;
+  // ALPHA 10F.1: a quarry comes with its own ground (quarryVariants): a small hill or a sunken pit. With such data it is never built without one.
+  function variants(out, data) { if (out.quarry && data.quarryVariants) out.quarry = Object.assign({}, out.quarry, { variants: data.quarryVariants.map(v => ({ variant: v.variant, ground: v.ground.slice(), terrain: Object.assign({}, v.terrain) })) }); return out; }
+  const table = data => data ? variants(Object.assign({}, TYPES, real(data)), data) : TYPES;
   const api = { TYPES, EXISTING, size, real, table, APRON, LANE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldFootprints = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

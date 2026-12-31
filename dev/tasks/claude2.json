@@ -26,7 +26,7 @@
       "id": "ALPHA-10E3",
       "title": "World logic, unified land and resource foundations",
       "owner": "claude2",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [
         "ALPHA-10E"
       ],
@@ -47,8 +47,37 @@
       ],
       "result": "c1348bb",
       "blockers": [
-        "22 of 91 countries (dry, no water) have no playable own route to wood: owner decision needed",
-        "29 farm plots in dry country without field or water: owner decision needed"
+        "accepted as technical foundation (stated in the 10E.4 brief); integration readiness pending"
+      ]
+    },
+    {
+      "id": "ALPHA-10E4",
+      "title": "Water, resource independence and final land logic",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [
+        "ALPHA-10E3"
+      ],
+      "baseline": "fe0fc76",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/settlements",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion",
+        "Games/Game-001/Prototypes/Visual-001/tools/trade",
+        "Games/Game-001/Prototypes/Visual-001/tools/economy"
+      ],
+      "acceptance": [
+        "groundwater and deep wells",
+        "independence proven by use in 91 countries",
+        "dry farms need water",
+        "ground classes",
+        "safe first world"
+      ],
+      "result": "water, wells, ground classes, independence proof, quarry variants of 10F.1; 91/91 independent",
+      "blockers": [
+        "renderer must draw quarry variants and levelled ground",
+        "quarry bonus finds no room in 55 of 91 countries",
+        "4 test scripts not in dev/test-map.json"
       ]
     }
   ]

@@ -28,6 +28,10 @@ the other material anywhere** and buy for good. Fallbacks: `alpine 4` starts wit
 - Deposits come from the ground alone (`settlement-world/src/resources.js`), before any building; where a works can stand with a road is found by `sites.js`.
 - Two prepared sites: a pit (stone below ground, 150 money, 30 minutes) and an irrigated forest (only with standing water nearby, 120 money, 72 hours). `region_develop` starts them; time away counts.
 - World start: every world begins in spring. `first: true` demands the wood and farm start and gives nothing by chance. `first: false`: 7 % a sawmill already, 2 % a quarry (only on a real stone parcel), rolled once from the world's name. No `first` given: nothing by chance, recorded as unknown. `Tr.profile(storage, key)` keeps "has made a world" beside the saves.
+- Water (10E.4, EXPERIMENTAL figures): standing water stays all year; a river bed of a dry country is seasonal; ground water is shallow (to 20 m) or deep (to 60 m), from the country's name and ground. Where neither nature nor standing water gives wood: a **well forest** (`region_well` 80 or 160 money, 1 or 4 hours; then `region_develop` 120 money, 72 hours). In a dry country every farm needs water that stays or a well; the village's own farm brings its well. A dry country without farm land and fishing gets a farm at its own well.
+- Ground: solid rock (quarry), loose stone, sand, clay, soil, and stone below ground (pit).
+- Quarries (10F.1): each takes the ground of the hill or pit variant; where no level place exists (13 of 91 countries) the ground is levelled first, at 150 money and 4 hours.
+- `tests/prove.cjs`: independence is proven by use: imports off, stores emptied, two houses built from what is extracted.
 - `settlement-world/src/forest.js`: forest model (72 hours to timber, natural seeding, replanting, protected). Not yet connected to the economy or the picture.
 
 ## What counts
@@ -73,7 +77,7 @@ reasons for waiting, a map of the region, way/land/works buttons, save and time 
 
 ## Limits
 
-- 22 of 91 countries (all dry, no standing water) have no playable own route to wood yet. Import stays possible; it is not a solution of the owner's rule. Ideas, none built: world expansion, outside settlements, deep wells.
+- Every one of the 91 test countries passes the independence proof. In 22 dry ones wood takes at least 72 hours and a well; until then it is bought.
 - Pits, irrigated forests and parcels are not drawn.
 - Only logs, wood and stone are traded. Food is not. No international trade or price changes.
 - Sites are whole plots; the price of way and land is a first guess. The economy's own plots (`claim`) are still separate from the sites of the region.

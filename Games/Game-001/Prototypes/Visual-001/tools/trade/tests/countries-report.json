@@ -29,14 +29,9 @@
    "slowest": 20.8
   },
   "stone / farm / buys logs": {
-   "countries": 28,
+   "countries": 29,
    "fastest": 19.9,
    "slowest": 19.9
-  },
-  "stone / gardens / buys logs": {
-   "countries": 1,
-   "fastest": 25.3,
-   "slowest": 25.3
   },
   "stone / fish / buys logs": {
    "countries": 1,
@@ -44,66 +39,107 @@
    "slowest": 21.9
   }
  },
- "fallback": [
-  {
-   "country": "arid 8",
-   "why": [
-    "no_farm_or_fishing_water_gardens_only"
-   ]
-  }
- ],
+ "fallback": [],
  "expansion": {
-  "import_replaced": 69,
-  "no_playable_route": 22
+  "independent": 91
  },
  "independent": {
   "wood:natural": 61,
-  "wood:irrigated_forest": 8,
-  "wood:future_only": 22,
-  "stone:natural": 82,
-  "stone:pit": 9
+  "wood:irrigated_forest": 7,
+  "wood:well_forest": 23,
+  "stone:pit": 55,
+  "stone:natural": 36
  },
- "permanentImport": [
-  "arid 3",
-  "arid 4",
-  "arid 5",
-  "arid 6",
-  "arid 7",
-  "arid 8",
-  "arid 9",
-  "arid 10",
-  "arid 11",
-  "arid 13",
-  "arid 14",
-  "arid 15",
-  "arid 16",
-  "arid 17",
-  "arid 18",
-  "arid 21",
-  "arid 23",
-  "arid 25",
-  "arid 26",
-  "arid 27",
-  "arid 28",
-  "arid 30"
- ],
+ "bonus": {
+  "sawmill:granted": 91,
+  "quarry:no_place": 55,
+  "quarry:granted": 6,
+  "quarry:already": 30
+ },
+ "rawRolls": {
+  "sawmill": 6.902,
+  "quarry": 1.97
+ },
+ "byBiome": {
+  "original": {
+   "countries": 1,
+   "steel": 1,
+   "independent": 1,
+   "wood": {
+    "natural": 1
+   },
+   "stone": {
+    "pit": 1
+   },
+   "food": {
+    "farm": 1
+   }
+  },
+  "alpine": {
+   "countries": 30,
+   "steel": 30,
+   "independent": 30,
+   "wood": {
+    "natural": 30
+   },
+   "stone": {
+    "pit": 30
+   },
+   "food": {
+    "farm": 28,
+    "fish": 2
+   }
+  },
+  "lowland": {
+   "countries": 30,
+   "steel": 30,
+   "independent": 30,
+   "wood": {
+    "natural": 30
+   },
+   "stone": {
+    "pit": 24,
+    "natural": 6
+   },
+   "food": {
+    "farm": 30
+   }
+  },
+  "arid": {
+   "countries": 30,
+   "steel": 30,
+   "independent": 30,
+   "wood": {
+    "irrigated_forest": 7,
+    "well_forest": 23
+   },
+   "stone": {
+    "natural": 30
+   },
+   "food": {
+    "farm": 29,
+    "fish": 1
+   }
+  }
+ },
+ "permanentImport": [],
  "booksOrRegisterWrong": [],
  "plotMs": {
-  "least": 548,
-  "median": 789,
-  "most": 1570
+  "least": 700,
+  "median": 1252,
+  "most": 4847
  },
  "regionMs": {
-  "least": 103,
-  "median": 231,
-  "most": 869
+  "least": 285,
+  "median": 862,
+  "most": 2664
  },
  "countries": [
   {
    "n": 0,
    "country": "original 0",
-   "ms": 1570,
-   "regionMs": 699,
+   "ms": 4847,
+   "regionMs": 2664,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -116,548 +152,10 @@
     "r1.lake:fish fish seen",
     "r1.field:farm farm owned",
     "r1.home:home land owned",
-    "rock:0 quarry seen",
     "forest:605 forestry seen",
     "r2.home:home land seen",
-    "rock:1000 quarry seen",
-    "r2.field:farm farm seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 1,
-   "country": "alpine 1",
-   "ms": 880,
-   "regionMs": 503,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.128,
-   "fallback": [],
-   "sites": [
-    "r1.field:farm farm owned",
-    "forest:417 forestry owned",
-    "r1.lake:fish fish seen",
-    "r1.home:home land owned",
-    "r2.home:home land seen",
-    "rock:0 quarry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 2,
-   "country": "alpine 2",
-   "ms": 659,
-   "regionMs": 339,
-   "steel": true,
-   "industry": "wood",
-   "food": "fish",
-   "explored": 0.25,
-   "owned": 0.008,
-   "outsideOldPicture": 0.131,
-   "fallback": [],
-   "sites": [
-    "rock:0 quarry seen",
-    "rock:929 quarry seen",
-    "r1.lake:fish fish owned",
-    "forest:807 forestry owned",
-    "r1.field:home land owned",
-    "forest:225 forestry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.8,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.6
-   }
-  },
-  {
-   "n": 3,
-   "country": "alpine 3",
-   "ms": 818,
-   "regionMs": 316,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.138,
-   "fallback": [],
-   "sites": [
-    "rock:2 quarry seen",
-    "forest:639 forestry owned",
-    "r1.lake:fish fish seen",
-    "r1.field:farm farm owned",
-    "r1.home:home land owned",
-    "forest:509 forestry seen",
-    "r2.home:home land seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 4,
-   "country": "alpine 4",
-   "ms": 848,
-   "regionMs": 370,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.114,
-   "fallback": [],
-   "sites": [
-    "r1.lake:fish fish seen",
-    "forest:688 forestry owned",
-    "rock:848 quarry seen",
-    "forest:429 forestry seen",
-    "rock:0 quarry seen",
-    "r1.field:farm farm owned",
-    "r2.home:home land owned",
-    "r1.home:home land seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 5,
-   "country": "alpine 5",
-   "ms": 885,
-   "regionMs": 512,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.145,
-   "fallback": [],
-   "sites": [
-    "forest:577 forestry owned",
-    "r1.lake:fish fish seen",
-    "forest:848 forestry seen",
-    "r1.home:home land owned",
-    "r1.field:farm farm owned",
-    "rock:3 quarry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 3
-   }
-  },
-  {
-   "n": 6,
-   "country": "alpine 6",
-   "ms": 748,
-   "regionMs": 296,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.133,
-   "fallback": [],
-   "sites": [
-    "forest:846 forestry owned",
-    "rock:925 quarry seen",
-    "forest:183 forestry seen",
-    "r1.field:farm farm owned",
-    "r1.home:home land owned",
-    "r2.home:home land seen",
-    "rock:0 quarry seen",
-    "r1.lake:fish fish seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 7,
-   "country": "alpine 7",
-   "ms": 869,
-   "regionMs": 104,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.097,
-   "fallback": [],
-   "sites": [
-    "forest:878 forestry owned",
-    "r1.lake:fish fish seen",
-    "rock:928 quarry seen",
-    "rock:1008 quarry seen",
-    "r1.home:home land owned",
-    "r1.field:farm farm owned",
-    "r2.home:home land seen",
-    "forest:508 forestry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 8,
-   "country": "alpine 8",
-   "ms": 625,
-   "regionMs": 377,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.111,
-   "fallback": [],
-   "sites": [
-    "rock:2 quarry seen",
-    "r1.home:home land owned",
-    "r1.lake:fish fish seen",
-    "forest:457 forestry owned",
-    "forest:723 forestry seen",
-    "r2.home:home land seen",
-    "r1.field:farm farm owned",
-    "rock:1212 quarry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 9,
-   "country": "alpine 9",
-   "ms": 747,
-   "regionMs": 869,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.14,
-   "fallback": [],
-   "sites": [
-    "forest:931 forestry owned",
-    "r1.home:home land owned",
-    "forest:661 forestry seen",
-    "r1.lake:fish fish seen",
-    "r1.field:farm farm owned",
-    "rock:3 quarry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 10,
-   "country": "alpine 10",
-   "ms": 789,
-   "regionMs": 333,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.128,
-   "fallback": [],
-   "sites": [
-    "forest:730 forestry owned",
-    "r1.lake:fish fish seen",
-    "forest:507 forestry seen",
-    "r1.field:farm farm owned",
-    "r1.home:home land owned",
-    "rock:2 quarry seen",
-    "r2.home:home land seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 3
-   }
-  },
-  {
-   "n": 11,
-   "country": "lowland 1",
-   "ms": 1363,
-   "regionMs": 155,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.119,
-   "fallback": [],
-   "sites": [
-    "forest:755 forestry owned",
-    "forest:792 forestry seen",
-    "r1.field:farm farm owned",
-    "r1.lake:fish fish seen",
-    "r1.home:home land owned",
-    "r2.home:home land seen",
-    "rock:630 quarry seen",
     "r2.field:farm farm seen",
-    "rock:700 quarry hidden"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 12,
-   "country": "lowland 2",
-   "ms": 1204,
-   "regionMs": 188,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.119,
-   "fallback": [],
-   "sites": [
-    "forest:971 forestry owned",
-    "forest:597 forestry seen",
-    "r1.lake:fish fish seen",
-    "r1.home:home land owned",
-    "rock:595 quarry seen",
-    "r2.home:home land seen",
-    "r1.field:farm farm owned",
-    "r2.field:farm farm hidden"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 13,
-   "country": "lowland 3",
-   "ms": 1430,
-   "regionMs": 141,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.138,
-   "fallback": [],
-   "sites": [
-    "r1.field:farm farm owned",
-    "forest:889 forestry owned",
-    "r1.lake:fish fish seen",
-    "forest:803 forestry seen",
-    "r2.home:home land owned",
-    "r1.home:home land seen",
-    "r2.field:farm farm seen",
-    "underground:804 pit seen"
+    "underground:835 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -674,16 +172,785 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.4
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 1,
+   "country": "alpine 1",
+   "ms": 1429,
+   "regionMs": 1200,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm farm owned",
+    "forest:417 forestry owned",
+    "r1.lake:fish fish seen",
+    "r1.home:home land owned",
+    "r2.home:home land seen",
+    "underground:751 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 2,
+   "country": "alpine 2",
+   "ms": 1130,
+   "regionMs": 1454,
+   "steel": true,
+   "industry": "wood",
+   "food": "fish",
+   "explored": 0.25,
+   "owned": 0.008,
+   "outsideOldPicture": 0.131,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish fish owned",
+    "forest:807 forestry owned",
+    "r1.field:home land owned",
+    "forest:225 forestry seen",
+    "underground:833 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.8,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 274,
+    "result": "independent",
+    "proof": [
+     [
+      74,
+      104,
+      32
+     ],
+     [
+      55,
+      84,
+      30
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 3,
+   "country": "alpine 3",
+   "ms": 1302,
+   "regionMs": 986,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "forest:639 forestry owned",
+    "r1.lake:fish fish seen",
+    "r1.field:farm farm owned",
+    "r1.home:home land owned",
+    "forest:509 forestry seen",
+    "r2.home:home land seen",
+    "underground:744 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.6,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      86,
+      36
+     ],
+     [
+      47,
+      72,
+      27
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 4,
+   "country": "alpine 4",
+   "ms": 1219,
+   "regionMs": 1070,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.114,
+   "fallback": [],
+   "sites": [
+    "forest:688 forestry owned",
+    "r1.lake:fish fish seen",
+    "r1.field:farm farm owned",
+    "r2.home:home land owned",
+    "r1.home:home land seen",
+    "forest:1418 forestry hidden",
+    "underground:791 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 5,
+   "country": "alpine 5",
+   "ms": 1252,
+   "regionMs": 979,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.145,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish fish seen",
+    "forest:577 forestry owned",
+    "forest:848 forestry seen",
+    "r1.home:home land owned",
+    "r1.field:farm farm owned",
+    "underground:876 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 6,
+   "country": "alpine 6",
+   "ms": 1097,
+   "regionMs": 1265,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.133,
+   "fallback": [],
+   "sites": [
+    "forest:846 forestry owned",
+    "forest:183 forestry seen",
+    "r1.field:farm farm owned",
+    "r1.home:home land owned",
+    "r2.home:home land seen",
+    "r1.lake:fish fish seen",
+    "underground:970 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 7,
+   "country": "alpine 7",
+   "ms": 1152,
+   "regionMs": 1151,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.097,
+   "fallback": [],
+   "sites": [
+    "forest:878 forestry owned",
+    "r1.lake:fish fish seen",
+    "r1.home:home land owned",
+    "r1.field:farm farm owned",
+    "r2.home:home land seen",
+    "forest:508 forestry seen",
+    "underground:803 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 8,
+   "country": "alpine 8",
+   "ms": 987,
+   "regionMs": 1174,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.111,
+   "fallback": [],
+   "sites": [
+    "forest:457 forestry owned",
+    "r1.home:home land owned",
+    "r1.lake:fish fish seen",
+    "forest:849 forestry seen",
+    "r2.home:home land seen",
+    "r1.field:farm farm owned",
+    "underground:951 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 9,
+   "country": "alpine 9",
+   "ms": 873,
+   "regionMs": 1344,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.14,
+   "fallback": [],
+   "sites": [
+    "forest:931 forestry owned",
+    "r1.home:home land owned",
+    "forest:661 forestry seen",
+    "r1.lake:fish fish seen",
+    "r1.field:farm farm owned",
+    "underground:928 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 10,
+   "country": "alpine 10",
+   "ms": 1248,
+   "regionMs": 800,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.128,
+   "fallback": [],
+   "sites": [
+    "forest:730 forestry owned",
+    "r1.lake:fish fish seen",
+    "forest:507 forestry seen",
+    "r1.field:farm farm owned",
+    "r1.home:home land owned",
+    "r2.home:home land seen",
+    "underground:872 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 11,
+   "country": "lowland 1",
+   "ms": 1763,
+   "regionMs": 381,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.119,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm farm owned",
+    "r1.lake:fish fish seen",
+    "forest:792 forestry owned",
+    "r1.home:home land owned",
+    "forest:849 forestry seen",
+    "r2.home:home land seen",
+    "r2.field:farm farm seen",
+    "underground:834 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 12,
+   "country": "lowland 2",
+   "ms": 1737,
+   "regionMs": 435,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.119,
+   "fallback": [],
+   "sites": [
+    "forest:971 forestry owned",
+    "forest:597 forestry seen",
+    "r1.lake:fish fish seen",
+    "r1.home:home land owned",
+    "r2.home:home land seen",
+    "r1.field:farm farm owned",
+    "r2.field:farm farm hidden",
+    "underground:874 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 13,
+   "country": "lowland 3",
+   "ms": 2168,
+   "regionMs": 418,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.138,
+   "fallback": [],
+   "sites": [
+    "r1.field:farm farm owned",
+    "forest:803 forestry owned",
+    "forest:889 forestry seen",
+    "r1.lake:fish fish seen",
+    "r2.home:home land owned",
+    "r1.home:home land seen",
+    "r2.field:farm farm seen",
+    "underground:830 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 14,
    "country": "lowland 4",
-   "ms": 768,
-   "regionMs": 123,
+   "ms": 1930,
+   "regionMs": 364,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -698,7 +965,6 @@
     "forest:548 forestry seen",
     "r1.field:farm farm owned",
     "r2.home:home land seen",
-    "rock:895 quarry seen",
     "r2.field:farm farm hidden"
    ],
    "routes": {
@@ -716,16 +982,33 @@
    ],
    "expansion": {
     "method": "quarry",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 2.2,
+    "result": "independent",
+    "proof": [
+     [
+      94,
+      76,
+      34
+     ],
+     [
+      85,
+      78,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "granted"
+   },
+   "water": []
   },
   {
    "n": 15,
    "country": "lowland 5",
-   "ms": 1266,
-   "regionMs": 200,
+   "ms": 2016,
+   "regionMs": 457,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -741,49 +1024,7 @@
     "r1.field:farm farm owned",
     "r2.field:farm farm seen",
     "r1.home:home land seen",
-    "rock:591 quarry seen"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.9
-   }
-  },
-  {
-   "n": 16,
-   "country": "lowland 6",
-   "ms": 761,
-   "regionMs": 279,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.123,
-   "fallback": [],
-   "sites": [
-    "forest:791 forestry owned",
-    "r1.field:farm farm owned",
-    "r1.lake:fish fish seen",
-    "r2.home:home land owned",
-    "r1.home:home land seen",
-    "r2.field:farm farm seen",
-    "forest:597 forestry seen",
-    "underground:955 pit seen"
+    "underground:831 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -800,16 +1041,92 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.3
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 16,
+   "country": "lowland 6",
+   "ms": 1909,
+   "regionMs": 585,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.123,
+   "fallback": [],
+   "sites": [
+    "forest:791 forestry owned",
+    "r1.field:farm farm owned",
+    "r1.lake:fish fish seen",
+    "r2.home:home land owned",
+    "r1.home:home land seen",
+    "r2.field:farm farm seen",
+    "forest:597 forestry seen",
+    "underground:833 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 17,
    "country": "lowland 7",
-   "ms": 1420,
-   "regionMs": 120,
+   "ms": 1953,
+   "regionMs": 285,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -841,16 +1158,33 @@
    ],
    "expansion": {
     "method": "quarry",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 2.2,
+    "result": "independent",
+    "proof": [
+     [
+      94,
+      76,
+      34
+     ],
+     [
+      85,
+      78,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "granted"
+   },
+   "water": []
   },
   {
    "n": 18,
    "country": "lowland 8",
-   "ms": 728,
-   "regionMs": 139,
+   "ms": 1846,
+   "regionMs": 494,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -864,52 +1198,9 @@
     "r1.lake:fish fish seen",
     "r2.home:home land owned",
     "r1.home:home land seen",
-    "rock:680 quarry seen",
     "r1.field:farm farm owned",
     "r2.field:farm farm seen",
-    "rock:697 quarry hidden"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 19,
-   "country": "lowland 9",
-   "ms": 1430,
-   "regionMs": 195,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.131,
-   "fallback": [],
-   "sites": [
-    "forest:765 forestry owned",
-    "r2.home:home land owned",
-    "forest:509 forestry seen",
-    "r2.field:farm farm owned",
-    "r1.lake:fish fish seen",
-    "r1.field:farm farm seen",
-    "r1.home:home land seen",
-    "underground:915 pit seen"
+    "underground:1011 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -926,36 +1217,53 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.3
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
-   "n": 20,
-   "country": "lowland 10",
-   "ms": 795,
-   "regionMs": 146,
+   "n": 19,
+   "country": "lowland 9",
+   "ms": 1840,
+   "regionMs": 441,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.126,
+   "outsideOldPicture": 0.131,
    "fallback": [],
    "sites": [
-    "r1.lake:fish fish seen",
-    "forest:1041 forestry owned",
-    "forest:926 forestry seen",
-    "r1.field:farm farm owned",
     "r2.home:home land owned",
+    "forest:765 forestry owned",
+    "forest:509 forestry seen",
+    "r2.field:farm farm owned",
+    "r1.lake:fish fish seen",
+    "r1.field:farm farm seen",
     "r1.home:home land seen",
-    "r2.field:farm farm seen",
-    "rock:853 quarry seen"
+    "underground:847 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -967,17 +1275,93 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 20,
+   "country": "lowland 10",
+   "ms": 2033,
+   "regionMs": 331,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.123,
+   "fallback": [],
+   "sites": [
+    "r1.lake:fish fish seen",
+    "forest:1041 forestry owned",
+    "forest:926 forestry seen",
+    "r1.field:farm farm owned",
+    "r2.home:home land owned",
+    "r1.home:home land seen",
+    "r2.field:farm farm seen",
+    "underground:872 pit seen"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "pit"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "pit",
+    "bought_after": 0,
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 21,
    "country": "arid 1",
-   "ms": 1275,
-   "regionMs": 547,
+   "ms": 1718,
+   "regionMs": 1450,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -986,14 +1370,13 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "rock:961 quarry owned",
     "r1.lake:fish fish seen",
     "r2.field:farm farm owned",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "rock:8 quarry seen",
     "r1.field:farm farm seen",
-    "irrigable:929 irrigated_forest seen"
+    "irrigable:929 irrigated_forest seen",
+    "underground:957 pit owned"
    ],
    "routes": {
     "wood": "irrigated_forest",
@@ -1010,16 +1393,37 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4323.6
-   }
+    "minutes": 4323.6,
+    "result": "independent",
+    "proof": [
+     [
+      33,
+      52,
+      69
+     ],
+     [
+      21,
+      38,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:surface"
+   ]
   },
   {
    "n": 22,
    "country": "arid 2",
-   "ms": 824,
-   "regionMs": 343,
+   "ms": 1228,
+   "regionMs": 978,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1029,12 +1433,11 @@
    "fallback": [],
    "sites": [
     "r1.lake:fish fish seen",
-    "rock:966 quarry owned",
     "r1.home:home land owned",
     "r2.field:farm farm owned",
-    "rock:24 quarry seen",
     "r1.field:farm farm seen",
     "r2.home:home land seen",
+    "underground:931 pit owned",
     "irrigable:958 irrigated_forest seen"
    ],
    "routes": {
@@ -1052,16 +1455,37 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4323.6
-   }
+    "minutes": 4323.6,
+    "result": "independent",
+    "proof": [
+     [
+      33,
+      52,
+      69
+     ],
+     [
+      21,
+      38,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:surface"
+   ]
   },
   {
    "n": 23,
    "country": "arid 3",
-   "ms": 760,
-   "regionMs": 210,
+   "ms": 2269,
+   "regionMs": 1528,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1070,35 +1494,59 @@
    "outsideOldPicture": 0.162,
    "fallback": [],
    "sites": [
-    "rock:23 quarry owned",
-    "rock:833 quarry seen",
     "r1.field:farm farm owned",
     "r2.home:home land owned",
     "r1.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:886 pit owned",
+    "groundwater:704 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 24,
    "country": "arid 4",
-   "ms": 754,
-   "regionMs": 131,
+   "ms": 1984,
+   "regionMs": 1443,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1107,35 +1555,59 @@
    "outsideOldPicture": 0.107,
    "fallback": [],
    "sites": [
-    "rock:926 quarry owned",
     "r1.home:home land owned",
     "r1.field:farm farm owned",
-    "rock:924 quarry seen",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:963 pit owned",
+    "groundwater:789 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 25,
    "country": "arid 5",
-   "ms": 784,
-   "regionMs": 229,
+   "ms": 1550,
+   "regionMs": 1090,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1144,34 +1616,57 @@
    "outsideOldPicture": 0.148,
    "fallback": [],
    "sites": [
-    "rock:19 quarry owned",
-    "rock:928 quarry seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "r1.field:farm farm owned"
+    "r1.field:farm farm owned",
+    "underground:929 pit owned",
+    "groundwater:706 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "wood:well"
+   ]
   },
   {
    "n": 26,
    "country": "arid 6",
-   "ms": 855,
-   "regionMs": 131,
+   "ms": 1324,
+   "regionMs": 1034,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1180,35 +1675,59 @@
    "outsideOldPicture": 0.131,
    "fallback": [],
    "sites": [
-    "rock:822 quarry owned",
     "r1.field:farm farm owned",
-    "rock:804 quarry seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:846 pit owned",
+    "groundwater:795 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 27,
    "country": "arid 7",
-   "ms": 982,
-   "regionMs": 217,
+   "ms": 1629,
+   "regionMs": 928,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1219,69 +1738,116 @@
    "sites": [
     "r1.field:farm farm owned",
     "r1.home:home land owned",
-    "rock:961 quarry owned",
-    "rock:964 quarry seen",
+    "rock:3 quarry owned",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "groundwater:789 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:surface owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 28,
    "country": "arid 8",
-   "ms": 832,
-   "regionMs": 305,
+   "ms": 1330,
+   "regionMs": 1227,
    "steel": true,
    "industry": "stone",
-   "food": null,
+   "food": "farm",
    "explored": 0.25,
    "owned": 0.007,
    "outsideOldPicture": 0.14,
-   "fallback": [
-    "no_farm_or_fishing_water_gardens_only"
-   ],
+   "fallback": [],
    "sites": [
+    "farmwell:794 well_farm owned",
     "r1.home:home land owned",
-    "rock:3 quarry owned",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:915 pit owned",
+    "groundwater:794 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
-   "minutes": 25.3,
-   "bought": 101,
-   "spent": 505,
+   "minutes": 19.9,
+   "bought": 104,
+   "spent": 520,
    "imported": {
-    "logs": 101
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "wood:well"
+   ]
   },
   {
    "n": 29,
    "country": "arid 9",
-   "ms": 749,
-   "regionMs": 225,
+   "ms": 1119,
+   "regionMs": 1083,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1290,35 +1856,59 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "rock:791 quarry owned",
-    "rock:15 quarry seen",
     "r1.home:home land owned",
     "r1.field:farm farm owned",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:830 pit owned",
+    "groundwater:724 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 30,
    "country": "arid 10",
-   "ms": 870,
-   "regionMs": 263,
+   "ms": 1111,
+   "regionMs": 1018,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -1328,34 +1918,58 @@
    "fallback": [],
    "sites": [
     "r1.home:home land owned",
-    "rock:9 quarry owned",
     "r2.home:home land seen",
-    "rock:968 quarry seen",
+    "rock:968 quarry owned",
     "r1.field:farm farm owned",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "groundwater:763 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 31,
    "country": "alpine 11",
-   "ms": 869,
-   "regionMs": 325,
+   "ms": 1218,
+   "regionMs": 801,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1365,15 +1979,15 @@
    "fallback": [],
    "sites": [
     "forest:591 forestry owned",
-    "forest:646 forestry seen",
     "r1.home:home land owned",
-    "rock:0 quarry seen",
+    "forest:646 forestry seen",
     "r2.home:home land seen",
-    "r1.field:farm farm owned"
+    "r1.field:farm farm owned",
+    "underground:804 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1385,17 +1999,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 32,
    "country": "alpine 12",
-   "ms": 751,
-   "regionMs": 551,
+   "ms": 1024,
+   "regionMs": 1194,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1408,14 +2039,13 @@
     "r1.lake:fish fish seen",
     "r1.home:home land owned",
     "forest:920 forestry seen",
-    "rock:0 quarry seen",
     "r2.home:home land seen",
     "r1.field:farm farm owned",
-    "rock:574 quarry hidden"
+    "underground:826 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1427,17 +2057,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 33,
    "country": "alpine 13",
-   "ms": 839,
-   "regionMs": 247,
+   "ms": 788,
+   "regionMs": 936,
    "steel": true,
    "industry": "wood",
    "food": "fish",
@@ -1447,15 +2094,14 @@
    "fallback": [],
    "sites": [
     "forest:470 forestry owned",
-    "rock:846 quarry seen",
     "r1.lake:fish fish owned",
     "forest:646 forestry seen",
     "r1.home:home land owned",
-    "rock:967 quarry seen"
+    "underground:915 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.8,
    "bought": 80,
@@ -1467,17 +2113,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.6
-   }
+    "minutes": 274,
+    "result": "independent",
+    "proof": [
+     [
+      74,
+      104,
+      32
+     ],
+     [
+      55,
+      84,
+      30
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 34,
    "country": "alpine 14",
-   "ms": 820,
-   "regionMs": 280,
+   "ms": 911,
+   "regionMs": 862,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1486,16 +2149,15 @@
    "outsideOldPicture": 0.143,
    "fallback": [],
    "sites": [
-    "rock:835 quarry seen",
+    "forest:793 forestry owned",
     "r1.home:home land owned",
-    "forest:844 forestry owned",
+    "forest:844 forestry seen",
     "r1.field:farm farm owned",
-    "rock:21 quarry seen",
-    "forest:597 forestry seen"
+    "underground:872 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1507,17 +2169,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 35,
    "country": "alpine 15",
-   "ms": 697,
-   "regionMs": 493,
+   "ms": 880,
+   "regionMs": 1114,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1526,18 +2205,18 @@
    "outsideOldPicture": 0.179,
    "fallback": [],
    "sites": [
-    "rock:803 quarry seen",
     "forest:387 forestry owned",
     "forest:807 forestry seen",
     "r1.home:home land owned",
     "r1.field:farm farm owned",
     "r2.home:home land seen",
     "r1.lake:fish fish seen",
-    "rock:1 quarry seen"
+    "r2.field:farm farm seen",
+    "underground:937 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1549,17 +2228,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 36,
    "country": "alpine 16",
-   "ms": 884,
-   "regionMs": 530,
+   "ms": 934,
+   "regionMs": 876,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1570,17 +2266,16 @@
    "sites": [
     "r1.field:farm farm owned",
     "forest:639 forestry owned",
-    "rock:0 quarry seen",
-    "rock:791 quarry seen",
     "r1.home:home land owned",
     "forest:1007 forestry seen",
+    "r2.home:home land seen",
     "r1.lake:fish fish seen",
     "r2.field:farm farm seen",
-    "r2.home:home land seen"
+    "underground:830 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1592,17 +2287,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 37,
    "country": "alpine 17",
-   "ms": 776,
-   "regionMs": 418,
+   "ms": 826,
+   "regionMs": 950,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1613,16 +2325,15 @@
    "sites": [
     "forest:807 forestry owned",
     "r1.lake:fish fish seen",
-    "rock:833 quarry seen",
-    "forest:587 forestry seen",
     "r1.home:home land owned",
+    "forest:587 forestry seen",
     "r2.home:home land seen",
     "r1.field:farm farm owned",
-    "rock:15 quarry seen"
+    "underground:834 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1634,17 +2345,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 38,
    "country": "alpine 18",
-   "ms": 866,
-   "regionMs": 267,
+   "ms": 934,
+   "regionMs": 1113,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1654,17 +2382,16 @@
    "fallback": [],
    "sites": [
     "forest:537 forestry owned",
-    "rock:0 quarry seen",
     "r1.lake:fish fish seen",
     "r1.home:home land owned",
     "forest:765 forestry seen",
     "r1.field:farm farm owned",
-    "rock:1048 quarry seen",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:1042 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1676,34 +2403,52 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 275.1,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      72,
+      34
+     ],
+     [
+      48,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 39,
    "country": "alpine 19",
-   "ms": 721,
-   "regionMs": 316,
+   "ms": 759,
+   "regionMs": 778,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
-   "owned": 0.011,
+   "owned": 0.012,
    "outsideOldPicture": 0.109,
    "fallback": [],
    "sites": [
     "forest:507 forestry owned",
     "r1.lake:fish fish seen",
     "r1.field:farm farm owned",
-    "r1.home:home land owned",
-    "rock:3 quarry seen"
+    "r2.home:home land owned",
+    "r1.home:home land seen",
+    "underground:876 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1715,17 +2460,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 40,
    "country": "alpine 20",
-   "ms": 741,
-   "regionMs": 433,
+   "ms": 781,
+   "regionMs": 1004,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1740,12 +2502,11 @@
     "r1.home:home land owned",
     "forest:646 forestry seen",
     "r2.home:home land seen",
-    "rock:0 quarry seen",
-    "rock:899 quarry hidden"
+    "underground:832 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1757,17 +2518,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 3
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 41,
    "country": "alpine 21",
-   "ms": 790,
-   "regionMs": 345,
+   "ms": 718,
+   "regionMs": 909,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1776,19 +2554,18 @@
    "outsideOldPicture": 0.123,
    "fallback": [],
    "sites": [
-    "rock:923 quarry seen",
     "forest:510 forestry owned",
     "r1.lake:fish fish seen",
     "r2.field:farm farm owned",
-    "rock:2 quarry seen",
     "r1.home:home land owned",
     "r1.field:farm farm seen",
+    "r2.home:home land seen",
     "forest:621 forestry seen",
-    "r2.home:home land seen"
+    "underground:792 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1800,17 +2577,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 42,
    "country": "alpine 22",
-   "ms": 745,
-   "regionMs": 676,
+   "ms": 912,
+   "regionMs": 1014,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1825,11 +2619,12 @@
     "r1.field:farm farm owned",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "rock:5 quarry seen"
+    "r2.field:farm farm seen",
+    "underground:754 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1841,17 +2636,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 43,
    "country": "alpine 23",
-   "ms": 725,
-   "regionMs": 431,
+   "ms": 763,
+   "regionMs": 901,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1860,16 +2672,16 @@
    "outsideOldPicture": 0.169,
    "fallback": [],
    "sites": [
-    "forest:508 forestry owned",
     "r1.home:home land owned",
-    "forest:807 forestry seen",
+    "forest:807 forestry owned",
     "r1.field:farm farm owned",
-    "rock:6 quarry seen",
-    "r2.home:home land seen"
+    "forest:508 forestry seen",
+    "r2.home:home land seen",
+    "underground:833 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1881,23 +2693,40 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 3
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 44,
    "country": "alpine 24",
-   "ms": 751,
-   "regionMs": 628,
+   "ms": 922,
+   "regionMs": 621,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.191,
+   "outsideOldPicture": 0.194,
    "fallback": [],
    "sites": [
     "forest:723 forestry owned",
@@ -1906,11 +2735,11 @@
     "r1.lake:fish fish seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "rock:2 quarry seen"
+    "underground:746 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1922,17 +2751,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 3
-   }
+    "minutes": 33.6,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      86,
+      36
+     ],
+     [
+      47,
+      72,
+      27
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 45,
    "country": "alpine 25",
-   "ms": 611,
-   "regionMs": 585,
+   "ms": 801,
+   "regionMs": 686,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1942,16 +2788,16 @@
    "fallback": [],
    "sites": [
     "forest:804 forestry owned",
-    "rock:0 quarry seen",
     "r1.field:farm farm owned",
     "r1.lake:fish fish seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "forest:426 forestry seen"
+    "forest:426 forestry seen",
+    "underground:959 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -1963,17 +2809,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 46,
    "country": "alpine 26",
-   "ms": 701,
-   "regionMs": 472,
+   "ms": 1843,
+   "regionMs": 1577,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -1982,17 +2845,17 @@
    "outsideOldPicture": 0.126,
    "fallback": [],
    "sites": [
-    "forest:99 forestry owned",
     "r1.field:farm farm owned",
-    "rock:5 quarry seen",
+    "forest:99 forestry owned",
     "r1.home:home land owned",
     "forest:639 forestry seen",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:876 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2004,17 +2867,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 47,
    "country": "alpine 27",
-   "ms": 698,
-   "regionMs": 314,
+   "ms": 1464,
+   "regionMs": 872,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2028,11 +2908,12 @@
     "forest:681 forestry seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "rock:0 quarry seen"
+    "r2.field:farm farm seen",
+    "underground:753 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2044,17 +2925,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 3
-   }
+    "minutes": 274.9,
+    "result": "independent",
+    "proof": [
+     [
+      61,
+      82,
+      35
+     ],
+     [
+      50,
+      80,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 48,
    "country": "alpine 28",
-   "ms": 797,
-   "regionMs": 310,
+   "ms": 1218,
+   "regionMs": 1363,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2065,16 +2963,15 @@
    "sites": [
     "forest:346 forestry owned",
     "r1.lake:fish fish seen",
-    "rock:792 quarry seen",
     "forest:873 forestry seen",
-    "rock:0 quarry seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "r1.field:farm farm owned"
+    "r1.field:farm farm owned",
+    "underground:833 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2086,17 +2983,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 49,
    "country": "alpine 29",
-   "ms": 773,
-   "regionMs": 264,
+   "ms": 1494,
+   "regionMs": 932,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2107,16 +3021,15 @@
    "sites": [
     "forest:832 forestry owned",
     "r1.lake:fish fish seen",
-    "rock:0 quarry seen",
     "r1.field:farm farm owned",
     "r1.home:home land owned",
-    "rock:1169 quarry seen",
     "r2.home:home land seen",
-    "forest:427 forestry seen"
+    "forest:427 forestry seen",
+    "underground:913 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2128,17 +3041,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 50,
    "country": "alpine 30",
-   "ms": 710,
-   "regionMs": 735,
+   "ms": 970,
+   "regionMs": 1037,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2170,16 +3100,33 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.4
-   }
+    "minutes": 274.7,
+    "result": "independent",
+    "proof": [
+     [
+      60,
+      76,
+      34
+     ],
+     [
+      49,
+      76,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 51,
    "country": "lowland 11",
-   "ms": 620,
-   "regionMs": 156,
+   "ms": 2359,
+   "regionMs": 376,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2212,16 +3159,33 @@
    ],
    "expansion": {
     "method": "quarry",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 2.2,
+    "result": "independent",
+    "proof": [
+     [
+      94,
+      76,
+      34
+     ],
+     [
+      85,
+      78,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "granted"
+   },
+   "water": []
   },
   {
    "n": 52,
    "country": "lowland 12",
-   "ms": 1305,
-   "regionMs": 108,
+   "ms": 1594,
+   "regionMs": 456,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2237,12 +3201,11 @@
     "r1.home:home land seen",
     "r1.field:farm farm owned",
     "r2.field:farm farm seen",
-    "rock:550 quarry seen",
-    "rock:811 quarry seen"
+    "underground:831 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2254,17 +3217,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 53,
    "country": "lowland 13",
-   "ms": 797,
-   "regionMs": 134,
+   "ms": 2045,
+   "regionMs": 353,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2276,16 +3256,15 @@
     "forest:507 forestry owned",
     "r1.lake:fish fish seen",
     "forest:1009 forestry seen",
-    "rock:633 quarry seen",
     "r2.home:home land owned",
     "r2.field:farm farm owned",
     "r1.field:farm farm seen",
     "r1.home:home land seen",
-    "rock:783 quarry seen"
+    "underground:835 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2297,23 +3276,40 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 54,
    "country": "lowland 14",
-   "ms": 884,
-   "regionMs": 144,
+   "ms": 1735,
+   "regionMs": 397,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.126,
+   "outsideOldPicture": 0.123,
    "fallback": [],
    "sites": [
     "r1.field:farm farm owned",
@@ -2323,12 +3319,11 @@
     "r2.home:home land owned",
     "r2.field:farm farm seen",
     "r1.home:home land seen",
-    "rock:894 quarry seen",
-    "rock:785 quarry seen"
+    "underground:832 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2340,17 +3335,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 55,
    "country": "lowland 15",
-   "ms": 780,
-   "regionMs": 177,
+   "ms": 1871,
+   "regionMs": 520,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2366,7 +3378,7 @@
     "r2.field:farm farm owned",
     "forest:628 forestry seen",
     "r1.field:farm farm seen",
-    "underground:1011 pit seen"
+    "underground:807 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -2383,16 +3395,33 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.6
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 56,
    "country": "lowland 16",
-   "ms": 582,
-   "regionMs": 178,
+   "ms": 1793,
+   "regionMs": 376,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2401,19 +3430,18 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "forest:877 forestry owned",
     "r1.field:farm farm owned",
     "r1.lake:fish fish seen",
-    "forest:1044 forestry seen",
+    "forest:1044 forestry owned",
     "r2.home:home land owned",
+    "forest:1091 forestry seen",
     "r2.field:farm farm seen",
     "r1.home:home land seen",
-    "rock:894 quarry seen",
-    "rock:1057 quarry hidden"
+    "underground:877 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2425,17 +3453,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.6,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      86,
+      36
+     ],
+     [
+      47,
+      72,
+      27
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 57,
    "country": "lowland 17",
-   "ms": 723,
-   "regionMs": 154,
+   "ms": 2071,
+   "regionMs": 371,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2451,50 +3496,7 @@
     "r1.home:home land seen",
     "r2.field:farm farm owned",
     "r1.field:farm farm seen",
-    "rock:554 quarry seen",
-    "rock:701 quarry hidden"
-   ],
-   "routes": {
-    "wood": "natural",
-    "stone": "natural"
-   },
-   "minutes": 20.9,
-   "bought": 80,
-   "spent": 720,
-   "imported": {
-    "stone": 80
-   },
-   "imports": [
-    "stone"
-   ],
-   "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
-    "bought_after": 0,
-    "minutes": 2.2
-   }
-  },
-  {
-   "n": 58,
-   "country": "lowland 18",
-   "ms": 751,
-   "regionMs": 180,
-   "steel": true,
-   "industry": "wood",
-   "food": "farm",
-   "explored": 0.25,
-   "owned": 0.011,
-   "outsideOldPicture": 0.148,
-   "fallback": [],
-   "sites": [
-    "r1.home:home land owned",
-    "forest:628 forestry owned",
-    "r1.lake:fish fish seen",
-    "forest:1008 forestry seen",
-    "r1.field:farm farm owned",
-    "r2.home:home land seen",
-    "r2.field:farm farm hidden",
-    "underground:891 pit seen"
+    "underground:873 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -2511,16 +3513,92 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.3
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
+  },
+  {
+   "n": 58,
+   "country": "lowland 18",
+   "ms": 2162,
+   "regionMs": 443,
+   "steel": true,
+   "industry": "wood",
+   "food": "farm",
+   "explored": 0.25,
+   "owned": 0.011,
+   "outsideOldPicture": 0.148,
+   "fallback": [],
+   "sites": [
+    "r1.home:home land owned",
+    "rock:917 quarry seen",
+    "forest:628 forestry owned",
+    "r1.lake:fish fish seen",
+    "forest:1008 forestry seen",
+    "r1.field:farm farm owned",
+    "r2.home:home land seen",
+    "r2.field:farm farm hidden"
+   ],
+   "routes": {
+    "wood": "natural",
+    "stone": "natural"
+   },
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720,
+   "imported": {
+    "stone": 80
+   },
+   "imports": [
+    "stone"
+   ],
+   "expansion": {
+    "method": "quarry",
+    "bought_after": 0,
+    "minutes": 2.2,
+    "result": "independent",
+    "proof": [
+     [
+      94,
+      76,
+      34
+     ],
+     [
+      85,
+      78,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "granted"
+   },
+   "water": []
   },
   {
    "n": 59,
    "country": "lowland 19",
-   "ms": 794,
-   "regionMs": 123,
+   "ms": 1164,
+   "regionMs": 448,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2532,7 +3610,6 @@
     "forest:964 forestry owned",
     "r1.field:farm farm owned",
     "rock:926 quarry seen",
-    "rock:1009 quarry seen",
     "forest:639 forestry seen",
     "r1.lake:fish fish seen",
     "r2.home:home land owned",
@@ -2554,22 +3631,39 @@
    ],
    "expansion": {
     "method": "quarry",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 2.2,
+    "result": "independent",
+    "proof": [
+     [
+      94,
+      76,
+      34
+     ],
+     [
+      85,
+      78,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "granted"
+   },
+   "water": []
   },
   {
    "n": 60,
    "country": "lowland 20",
-   "ms": 808,
-   "regionMs": 153,
+   "ms": 1750,
+   "regionMs": 396,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.131,
+   "outsideOldPicture": 0.121,
    "fallback": [],
    "sites": [
     "forest:806 forestry owned",
@@ -2578,12 +3672,12 @@
     "r2.field:farm farm owned",
     "r1.home:home land seen",
     "r1.field:farm farm seen",
-    "rock:893 quarry seen",
-    "forest:664 forestry seen"
+    "forest:664 forestry seen",
+    "underground:873 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2595,23 +3689,40 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 61,
    "country": "lowland 21",
-   "ms": 674,
-   "regionMs": 220,
+   "ms": 2043,
+   "regionMs": 652,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.143,
+   "outsideOldPicture": 0.136,
    "fallback": [],
    "sites": [
     "forest:925 forestry owned",
@@ -2621,12 +3732,11 @@
     "r1.home:home land seen",
     "r1.lake:fish fish seen",
     "r1.field:farm farm seen",
-    "rock:978 quarry seen",
-    "rock:1379 quarry hidden"
+    "underground:833 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2638,17 +3748,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 62,
    "country": "lowland 22",
-   "ms": 1272,
-   "regionMs": 218,
+   "ms": 1758,
+   "regionMs": 582,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2681,36 +3808,53 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.3
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 63,
    "country": "lowland 23",
-   "ms": 717,
-   "regionMs": 236,
+   "ms": 2026,
+   "regionMs": 436,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.148,
+   "outsideOldPicture": 0.136,
    "fallback": [],
    "sites": [
-    "forest:794 forestry owned",
-    "forest:923 forestry seen",
+    "forest:923 forestry owned",
     "r1.home:home land owned",
     "r1.lake:fish fish seen",
+    "forest:929 forestry seen",
     "r2.home:home land seen",
     "r1.field:farm farm owned",
     "r2.field:farm farm seen",
-    "rock:743 quarry seen"
+    "underground:837 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2722,17 +3866,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 64,
    "country": "lowland 24",
-   "ms": 743,
-   "regionMs": 194,
+   "ms": 897,
+   "regionMs": 470,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2765,16 +3926,33 @@
    ],
    "expansion": {
     "method": "quarry",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 2.9,
+    "result": "independent",
+    "proof": [
+     [
+      98,
+      84,
+      35
+     ],
+     [
+      78,
+      70,
+      29
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "granted"
+   },
+   "water": []
   },
   {
    "n": 65,
    "country": "lowland 25",
-   "ms": 719,
-   "regionMs": 174,
+   "ms": 1662,
+   "regionMs": 519,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2789,12 +3967,12 @@
     "forest:550 forestry seen",
     "r1.field:farm farm owned",
     "r2.home:home land seen",
-    "rock:1016 quarry seen",
-    "r2.field:farm farm hidden"
+    "r2.field:farm farm hidden",
+    "underground:874 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2806,17 +3984,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 66,
    "country": "lowland 26",
-   "ms": 1325,
-   "regionMs": 201,
+   "ms": 2163,
+   "regionMs": 549,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2832,7 +4027,7 @@
     "r1.lake:fish fish seen",
     "forest:628 forestry seen",
     "r1.home:home land seen",
-    "underground:1048 pit seen"
+    "underground:914 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -2849,16 +4044,33 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.6
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 67,
    "country": "lowland 27",
-   "ms": 786,
-   "regionMs": 214,
+   "ms": 1794,
+   "regionMs": 604,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2874,7 +4086,7 @@
     "forest:969 forestry seen",
     "r2.field:farm farm seen",
     "r2.home:home land seen",
-    "underground:890 pit seen"
+    "underground:845 pit seen"
    ],
    "routes": {
     "wood": "natural",
@@ -2891,22 +4103,39 @@
    ],
    "expansion": {
     "method": "pit",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 33.4
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 68,
    "country": "lowland 28",
-   "ms": 721,
-   "regionMs": 198,
+   "ms": 1795,
+   "regionMs": 325,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.145,
+   "outsideOldPicture": 0.14,
    "fallback": [],
    "sites": [
     "r1.lake:fish fish seen",
@@ -2916,11 +4145,11 @@
     "r2.home:home land seen",
     "r1.field:farm farm owned",
     "r2.field:farm farm hidden",
-    "rock:729 quarry seen"
+    "underground:915 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2932,17 +4161,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 69,
    "country": "lowland 29",
-   "ms": 728,
-   "regionMs": 160,
+   "ms": 1794,
+   "regionMs": 319,
    "steel": true,
    "industry": "wood",
    "food": "farm",
@@ -2953,17 +4199,16 @@
    "sites": [
     "forest:926 forestry owned",
     "r1.field:farm farm owned",
-    "rock:1045 quarry seen",
     "r1.home:home land owned",
     "forest:808 forestry seen",
-    "rock:1088 quarry seen",
     "r1.lake:fish fish seen",
     "r2.home:home land seen",
-    "r2.field:farm farm hidden"
+    "r2.field:farm farm hidden",
+    "underground:873 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -2975,23 +4220,40 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.9
-   }
+    "minutes": 33.3,
+    "result": "independent",
+    "proof": [
+     [
+      63,
+      88,
+      36
+     ],
+     [
+      50,
+      74,
+      28
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 70,
    "country": "lowland 30",
-   "ms": 1119,
-   "regionMs": 116,
+   "ms": 1699,
+   "regionMs": 314,
    "steel": true,
    "industry": "wood",
    "food": "farm",
    "explored": 0.25,
    "owned": 0.011,
-   "outsideOldPicture": 0.128,
+   "outsideOldPicture": 0.126,
    "fallback": [],
    "sites": [
     "forest:763 forestry owned",
@@ -3001,11 +4263,11 @@
     "r2.field:farm farm owned",
     "r1.home:home land seen",
     "r1.field:farm farm seen",
-    "rock:895 quarry seen"
+    "underground:804 pit seen"
    ],
    "routes": {
     "wood": "natural",
-    "stone": "natural"
+    "stone": "pit"
    },
    "minutes": 20.9,
    "bought": 80,
@@ -3017,17 +4279,34 @@
     "stone"
    ],
    "expansion": {
-    "method": "quarry",
-    "result": "import_replaced",
+    "method": "pit",
     "bought_after": 0,
-    "minutes": 2.2
-   }
+    "minutes": 33.4,
+    "result": "independent",
+    "proof": [
+     [
+      59,
+      70,
+      33
+     ],
+     [
+      54,
+      84,
+      31
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "no_place"
+   },
+   "water": []
   },
   {
    "n": 71,
    "country": "arid 11",
-   "ms": 707,
-   "regionMs": 173,
+   "ms": 935,
+   "regionMs": 324,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3037,34 +4316,58 @@
    "fallback": [],
    "sites": [
     "rock:0 quarry owned",
-    "rock:833 quarry seen",
     "r1.home:home land owned",
-    "r1.field:farm farm owned",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r1.field:farm farm owned",
+    "r2.field:farm farm seen",
+    "groundwater:707 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 72,
    "country": "arid 12",
-   "ms": 789,
-   "regionMs": 379,
+   "ms": 1064,
+   "regionMs": 826,
    "steel": true,
    "industry": "stone",
    "food": "fish",
@@ -3073,11 +4376,11 @@
    "outsideOldPicture": 0.136,
    "fallback": [],
    "sites": [
-    "rock:36 quarry owned",
     "r1.lake:fish fish owned",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "irrigable:723 irrigated_forest seen"
+    "irrigable:723 irrigated_forest seen",
+    "underground:849 pit owned"
    ],
    "routes": {
     "wood": "irrigated_forest",
@@ -3094,16 +4397,35 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4325
-   }
+    "minutes": 4325,
+    "result": "independent",
+    "proof": [
+     [
+      26,
+      48,
+      42
+     ],
+     [
+      19,
+      26,
+      30
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "wood:surface"
+   ]
   },
   {
    "n": 73,
    "country": "arid 13",
-   "ms": 548,
-   "regionMs": 172,
+   "ms": 809,
+   "regionMs": 679,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3112,34 +4434,57 @@
    "outsideOldPicture": 0.14,
    "fallback": [],
    "sites": [
-    "rock:0 quarry owned",
     "r1.home:home land owned",
-    "rock:927 quarry seen",
     "r1.field:farm farm owned",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:850 pit owned",
+    "groundwater:754 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "wood:well"
+   ]
   },
   {
    "n": 74,
    "country": "arid 14",
-   "ms": 736,
-   "regionMs": 183,
+   "ms": 825,
+   "regionMs": 679,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3148,33 +4493,57 @@
    "outsideOldPicture": 0.119,
    "fallback": [],
    "sites": [
-    "rock:834 quarry owned",
-    "rock:0 quarry seen",
     "r1.home:home land owned",
-    "r1.field:farm farm owned"
+    "r1.field:farm farm owned",
+    "r2.home:home land seen",
+    "underground:869 pit owned",
+    "groundwater:755 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "wood:well"
+   ]
   },
   {
    "n": 75,
    "country": "arid 15",
-   "ms": 666,
-   "regionMs": 231,
+   "ms": 733,
+   "regionMs": 607,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3183,33 +4552,57 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "rock:13 quarry owned",
     "r1.field:farm farm owned",
     "r1.home:home land owned",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:962 pit owned",
+    "groundwater:922 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 117
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4564.7,
+    "result": "independent",
+    "proof": [
+     [
+      45,
+      62,
+      93
+     ],
+     [
+      19,
+      36,
+      42
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "wood:well"
+   ]
   },
   {
    "n": 76,
    "country": "arid 16",
-   "ms": 576,
-   "regionMs": 189,
+   "ms": 890,
+   "regionMs": 945,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3218,35 +4611,59 @@
    "outsideOldPicture": 0.182,
    "fallback": [],
    "sites": [
-    "rock:845 quarry owned",
-    "rock:972 quarry seen",
     "r1.home:home land owned",
     "r2.home:home land seen",
     "r1.field:farm farm owned",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:934 pit owned",
+    "groundwater:743 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 77,
    "country": "arid 17",
-   "ms": 777,
-   "regionMs": 243,
+   "ms": 743,
+   "regionMs": 1128,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3255,34 +4672,57 @@
    "outsideOldPicture": 0.15,
    "fallback": [],
    "sites": [
-    "rock:952 quarry owned",
     "r1.field:farm farm owned",
     "r1.home:home land owned",
-    "rock:896 quarry seen",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:835 pit owned",
+    "groundwater:708 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 117
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4564.7,
+    "result": "independent",
+    "proof": [
+     [
+      45,
+      62,
+      93
+     ],
+     [
+      19,
+      36,
+      42
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "wood:well"
+   ]
   },
   {
    "n": 78,
    "country": "arid 18",
-   "ms": 781,
-   "regionMs": 409,
+   "ms": 1071,
+   "regionMs": 1142,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3292,35 +4732,59 @@
    "fallback": [],
    "sites": [
     "r1.lake:fish fish seen",
-    "rock:835 quarry owned",
     "r1.home:home land owned",
-    "rock:5 quarry seen",
     "r2.home:home land seen",
     "r1.field:farm farm owned",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "underground:923 pit owned",
+    "groundwater:787 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 79,
    "country": "arid 19",
-   "ms": 807,
-   "regionMs": 281,
+   "ms": 1001,
+   "regionMs": 1001,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3329,12 +4793,11 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "rock:2 quarry owned",
-    "rock:1084 quarry seen",
     "r1.field:farm farm owned",
     "r1.home:home land owned",
     "r2.home:home land seen",
     "r2.field:farm farm hidden",
+    "underground:850 pit owned",
     "irrigable:1050 irrigated_forest seen"
    ],
    "routes": {
@@ -3352,16 +4815,37 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4324.8
-   }
+    "minutes": 4324.8,
+    "result": "independent",
+    "proof": [
+     [
+      36,
+      52,
+      78
+     ],
+     [
+      23,
+      44,
+      48
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:surface"
+   ]
   },
   {
    "n": 80,
    "country": "arid 20",
-   "ms": 1037,
-   "regionMs": 284,
+   "ms": 952,
+   "regionMs": 1097,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3370,40 +4854,60 @@
    "outsideOldPicture": 0.138,
    "fallback": [],
    "sites": [
-    "rock:691 quarry owned",
     "r1.lake:fish fish seen",
     "r1.field:farm farm owned",
     "r2.home:home land owned",
     "r2.field:farm farm seen",
     "r1.home:home land seen",
-    "rock:8 quarry seen",
-    "irrigable:766 irrigated_forest seen"
+    "underground:848 pit owned",
+    "groundwater:755 well_forest seen"
    ],
    "routes": {
-    "wood": "irrigated_forest",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 117
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "method": "irrigated_forest",
-    "result": "import_replaced",
+    "method": "well_forest",
     "bought_after": 0,
-    "minutes": 4323.6
-   }
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 81,
    "country": "arid 21",
-   "ms": 672,
-   "regionMs": 334,
+   "ms": 797,
+   "regionMs": 598,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3416,30 +4920,55 @@
     "r1.field:farm farm owned",
     "r1.home:home land owned",
     "r2.home:home land seen",
-    "r2.field:farm farm seen"
+    "r2.field:farm farm seen",
+    "groundwater:724 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 82,
    "country": "arid 22",
-   "ms": 1263,
-   "regionMs": 110,
+   "ms": 1442,
+   "regionMs": 955,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3449,11 +4978,10 @@
    "fallback": [],
    "sites": [
     "r1.field:farm farm owned",
-    "rock:917 quarry owned",
-    "rock:968 quarry seen",
     "r2.home:home land owned",
     "r1.home:home land seen",
     "r2.field:farm farm hidden",
+    "underground:872 pit owned",
     "irrigable:764 irrigated_forest seen"
    ],
    "routes": {
@@ -3471,16 +4999,37 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4323.6
-   }
+    "minutes": 4323.6,
+    "result": "independent",
+    "proof": [
+     [
+      33,
+      52,
+      69
+     ],
+     [
+      21,
+      38,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:surface"
+   ]
   },
   {
    "n": 83,
    "country": "arid 23",
-   "ms": 842,
-   "regionMs": 360,
+   "ms": 789,
+   "regionMs": 962,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3489,34 +5038,59 @@
    "outsideOldPicture": 0.165,
    "fallback": [],
    "sites": [
-    "rock:927 quarry owned",
     "r1.field:farm farm owned",
-    "rock:21 quarry seen",
     "r2.home:home land owned",
-    "r1.home:home land seen"
+    "r2.field:farm farm seen",
+    "r1.home:home land seen",
+    "underground:918 pit owned",
+    "groundwater:747 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 84,
    "country": "arid 24",
-   "ms": 1072,
-   "regionMs": 293,
+   "ms": 1306,
+   "regionMs": 777,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3525,12 +5099,11 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "rock:21 quarry owned",
     "r1.field:farm farm owned",
-    "rock:764 quarry seen",
+    "rock:21 quarry owned",
     "r1.home:home land owned",
+    "r2.field:farm farm seen",
     "r2.home:home land seen",
-    "r2.field:farm farm hidden",
     "irrigable:749 irrigated_forest seen"
    ],
    "routes": {
@@ -3548,16 +5121,37 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4323.6
-   }
+    "minutes": 4323.6,
+    "result": "independent",
+    "proof": [
+     [
+      33,
+      52,
+      69
+     ],
+     [
+      21,
+      38,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:surface"
+   ]
   },
   {
    "n": 85,
    "country": "arid 25",
-   "ms": 1075,
-   "regionMs": 185,
+   "ms": 1532,
+   "regionMs": 998,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3566,35 +5160,59 @@
    "outsideOldPicture": 0.128,
    "fallback": [],
    "sites": [
-    "rock:1 quarry owned",
-    "rock:993 quarry seen",
     "r1.home:home land owned",
     "r1.field:farm farm owned",
     "r2.field:farm farm seen",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:930 pit owned",
+    "groundwater:724 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 86,
    "country": "arid 26",
-   "ms": 962,
-   "regionMs": 227,
+   "ms": 819,
+   "regionMs": 830,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3604,34 +5222,58 @@
    "fallback": [],
    "sites": [
     "r1.field:farm farm owned",
-    "rock:857 quarry owned",
     "r1.home:home land owned",
-    "rock:152 quarry seen",
     "r2.field:farm farm seen",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:928 pit owned",
+    "groundwater:700 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 87,
    "country": "arid 27",
-   "ms": 794,
-   "regionMs": 235,
+   "ms": 1045,
+   "regionMs": 935,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3643,32 +5285,56 @@
     "rock:960 quarry owned",
     "r1.home:home land owned",
     "r1.field:farm farm owned",
-    "rock:13 quarry seen",
     "r2.field:farm farm seen",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "groundwater:706 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 88,
    "country": "arid 28",
-   "ms": 920,
-   "regionMs": 175,
+   "ms": 1050,
+   "regionMs": 1034,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3677,35 +5343,59 @@
    "outsideOldPicture": 0.16,
    "fallback": [],
    "sites": [
-    "rock:21 quarry owned",
-    "rock:835 quarry seen",
     "r1.home:home land owned",
     "r1.field:farm farm owned",
     "r2.home:home land seen",
-    "r2.field:farm farm hidden"
+    "r2.field:farm farm seen",
+    "underground:829 pit owned",
+    "groundwater:923 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4565.1,
+    "result": "independent",
+    "proof": [
+     [
+      41,
+      54,
+      87
+     ],
+     [
+      19,
+      40,
+      42
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   },
   {
    "n": 89,
    "country": "arid 29",
-   "ms": 841,
-   "regionMs": 116,
+   "ms": 700,
+   "regionMs": 843,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3714,14 +5404,13 @@
    "outsideOldPicture": 0.121,
    "fallback": [],
    "sites": [
-    "rock:844 quarry owned",
     "r1.home:home land owned",
     "r1.lake:fish fish seen",
     "r2.home:home land seen",
-    "rock:1002 quarry seen",
     "r2.field:farm farm owned",
     "r1.field:farm farm seen",
-    "irrigable:794 irrigated_forest seen"
+    "irrigable:794 irrigated_forest seen",
+    "underground:917 pit owned"
    ],
    "routes": {
     "wood": "irrigated_forest",
@@ -3738,16 +5427,37 @@
    ],
    "expansion": {
     "method": "irrigated_forest",
-    "result": "import_replaced",
     "bought_after": 0,
-    "minutes": 4323.3
-   }
+    "minutes": 4323.3,
+    "result": "independent",
+    "proof": [
+     [
+      38,
+      56,
+      81
+     ],
+     [
+      19,
+      36,
+      42
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:surface"
+   ]
   },
   {
    "n": 90,
    "country": "arid 30",
-   "ms": 1014,
-   "regionMs": 103,
+   "ms": 1280,
+   "regionMs": 818,
    "steel": true,
    "industry": "stone",
    "food": "farm",
@@ -3756,29 +5466,53 @@
    "outsideOldPicture": 0.123,
    "fallback": [],
    "sites": [
-    "rock:835 quarry owned",
-    "rock:878 quarry seen",
     "r1.field:farm farm owned",
     "r1.home:home land owned",
     "r2.field:farm farm seen",
-    "r2.home:home land seen"
+    "r2.home:home land seen",
+    "underground:969 pit owned",
+    "groundwater:724 well_forest seen"
    ],
    "routes": {
-    "wood": "future_only",
+    "wood": "well_forest",
     "stone": "natural"
    },
    "minutes": 19.9,
    "bought": 104,
    "spent": 520,
    "imported": {
-    "logs": 96
+    "logs": 118
    },
    "imports": [
     "logs"
    ],
    "expansion": {
-    "result": "no_playable_route"
-   }
+    "method": "well_forest",
+    "bought_after": 0,
+    "minutes": 4384.3,
+    "result": "independent",
+    "proof": [
+     [
+      35,
+      54,
+      72
+     ],
+     [
+      20,
+      36,
+      45
+     ]
+    ]
+   },
+   "bonus": {
+    "sawmill": "granted",
+    "quarry": "already"
+   },
+   "water": [
+    "farm:well owned",
+    "farm:well",
+    "wood:well"
+   ]
   }
  ]
 }

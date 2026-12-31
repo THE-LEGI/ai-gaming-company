@@ -2,7 +2,7 @@
 // The regions of a few countries are computed here from the real country (the same code as the tests) and put into the page as data.
 const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, f), src = f => fs.readFileSync(at(f), 'utf8');
 const E = '../../economy/src/', S = '../../settlements/src/', WE = at('../../world-expansion/');
-const COUNTRIES = [['original', 0, 'Ursprungsland'], ['alpine', 1, 'Bergland 1'], ['alpine', 4, 'Bergland 4 (Steinstart)'], ['lowland', 1, 'Tiefland 1'], ['arid', 8, 'Trockenland 8 (nur Gärten)'], ['arid', 2, 'Trockenland 2'], ['arid', 3, 'Trockenland 3 (ohne eigenes Holz)']];
+const COUNTRIES = [['original', 0, 'Ursprungsland'], ['alpine', 1, 'Bergland 1'], ['alpine', 4, 'Bergland 4 (Steinstart)'], ['lowland', 1, 'Tiefland 1'], ['arid', 8, 'Trockenland 8 (Brunnenfarm)'], ['arid', 2, 'Trockenland 2'], ['arid', 3, 'Trockenland 3 (Brunnenforst)']];
 function regions() { const K = require('../../settlement-world/tests/kit.cjs'), root = { EFSettlementWorld: K.load().X, EFWorldRegion: require('../../settlement-world/src/region.js'), EFWorldResources: require('../../settlement-world/src/resources.js'), EFWorldSites: require('../../settlement-world/src/sites.js') };
   for (const f of ['src/expand', 'src/supply', 'index']) new Function('globalThis', 'module', 'require', fs.readFileSync(WE + f + '.js', 'utf8'))(root, undefined);
   const catalog = K.game().Catalog, FP = require(WE + 'preview/build.cjs').footprints();
