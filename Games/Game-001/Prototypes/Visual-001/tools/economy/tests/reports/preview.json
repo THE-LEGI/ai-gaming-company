@@ -26,7 +26,7 @@
   {
    "name": "Ausbau: bottleneck, vehicles, prices and what a purchase brings",
    "ok": true,
-   "detail": "Wo hakt es?\n\nEngpass: Transport. Ware liegt bereit, aber es ist kein Wagen frei.\n\nWagen im Einsatz\n86 %\n\n3 Wagen, bis 5 Stück je Fahrt. Ware wartete 69 % der Zeit auf einen Wagen.\n\nTransport und Lager\nWeiterer Wagen\nStufe 0\n\nMehr Fahrten zur gleichen Zeit. Hilft, wenn alle Wagen unterwegs sind.\n\n3 →"
+   "detail": "Wo hakt es?\n\nEngpass: Transport. Ware liegt bereit, aber es ist kein Wagen frei.\n\nWagen im Einsatz\n87 %\n\n3 Wagen, bis 5 Stück je Fahrt. Ware wartete 70 % der Zeit auf einen Wagen.\n\nTransport und Lager\nWeiterer Wagen\nStufe 0\n\nMehr Fahrten zur gleichen Zeit. Hilft, wenn alle Wagen unterwegs sind.\n\n3 →"
   },
   {
    "name": "a vehicle is bought with one press, at the price shown",

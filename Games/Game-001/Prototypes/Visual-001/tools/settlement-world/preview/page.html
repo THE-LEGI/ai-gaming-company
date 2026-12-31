@@ -1,0 +1,25 @@
+<style>
+/* ALPHA 10D.1 review page: the world page of the game below, the look at the plots above it. Only the controls of the world page that are not needed here are hidden. */
+#hud,#bar,#sheet,#zoomInfo,#banner{display:none!important}#zoom{bottom:auto!important;top:calc(64px + env(safe-area-inset-top))}
+#sw,#sw *{box-sizing:border-box}#sw-map{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sw{font:15px/1.4 system-ui,Arial,sans-serif;color:#eef3f7}#sw button,#sw select{min-height:48px;font:inherit;border-radius:10px;border:1px solid #6d8296;background:#16222eee;color:#eef3f7;padding:0 12px}
+#sw select{max-width:100%}#sw .on{background:#2f6f9f;border-color:#bfe0ff}#sw :focus-visible{outline:3px solid #ffd23f;outline-offset:1px}
+#sw-top{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px}#sw-top select{flex:1 1 0;min-width:0}
+#sw-bot{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;max-height:62%}
+#sw-tog{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sw-tog button{padding:0 2px;font-size:13px;min-width:0}
+#sw-card{background:#101a24f2;border:1px solid #6d8296;border-radius:12px;padding:10px 12px;overflow:auto;min-height:0}#sw-card[hidden]{display:none}
+#sw-card h2{font-size:17px;margin:0 44px 2px 0}#sw-card p{margin:4px 0}#sw-card h2+p{margin-right:52px}#sw-card ul{margin:4px 0;padding:0;list-style:none}#sw-card li{padding:2px 0 2px 22px;position:relative}#sw-card li::before{content:'–';position:absolute;left:4px}
+#sw-card li.ok::before{content:'✓';color:#8fe0a0}#sw-card li.no::before{content:'✕';color:#ffb0a0}#sw-card small{color:#c3d0db;font-size:13px}#sw-x{position:absolute;right:16px;margin-top:-4px;min-width:48px;background:#1d2c3a!important}
+#sw-try{display:flex;gap:6px}#sw-try[hidden]{display:none}#sw-try select{flex:1;min-width:0}
+#sw-busy{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0c141ccc;font-size:17px;padding:20px;text-align:center}#sw-busy[hidden]{display:none}
+#sw-letter{position:fixed;left:7px;bottom:4px;font:600 15px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+.sw-clean #sw>:not(#sw-letter),.sw-clean #zoom{display:none!important}
+#sw-diag{position:fixed;inset:0;background:#101a24;overflow:auto;padding:12px}#sw-diag[hidden]{display:none}#sw-diag svg{width:100%;height:auto;max-width:560px;display:block}
+</style>
+<div id="sw" lang="de"><canvas id="sw-map" aria-hidden="true"></canvas>
+<div id="sw-top"><select id="sw-land" aria-label="Landschaft"></select><select id="sw-save" aria-label="Spielstand des Dorfes"></select></div>
+<div id="sw-bot"><div id="sw-card" hidden role="region" aria-live="polite"></div>
+<div id="sw-try" hidden><select id="sw-type" aria-label="Gebäude"></select><button id="sw-turn">Drehen</button></div>
+<div id="sw-tog"><button id="t-line">Grenzen</button><button id="t-spots">Bauplätze</button><button id="t-art">Häuser</button><button id="t-shut">Gesperrt</button><button id="t-try">Bauprobe</button><button id="t-far">Überblick</button><button id="t-diag">Schema</button></div></div>
+<div id="sw-diag" hidden><button id="sw-back">Zurück</button><h2>Schema</h2><p>Nur zur Kontrolle. Jede Farbe ist ein Grundstück, Grau ist gesperrt.</p><div id="sw-svg"></div></div>
+<div id="sw-busy">Landschaft wird gelesen …</div><div id="sw-letter"></div></div>

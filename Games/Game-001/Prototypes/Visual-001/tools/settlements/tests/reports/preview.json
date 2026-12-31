@@ -1,7 +1,7 @@
 {
  "title": "preview",
- "passed": 52,
- "total": 52,
+ "passed": 57,
+ "total": 57,
  "checks": [
   {
    "name": "320x568 beginning: people, food, satisfaction, one goal; no work, land or priority controls yet",
@@ -10,7 +10,7 @@
   {
    "name": "320x568 first shortage: one hint that names the reason and offers the remedy",
    "ok": true,
-   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nEssen reicht\n7 min\nErnte für 24\nStimmung\n70\nvon 100\n"
+   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 7 Minuten\n\nProduktio"
   },
   {
    "name": "320x568 the remedy is begun with one press and not offered again",
@@ -19,7 +19,7 @@
   {
    "name": "320x568 a new house: the next arrival is announced with time and number",
    "ok": true,
-   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Neue Bewohner kommen in etwa 42 Sekunden (3 Personen).\n\nNeuhausen\nBewohner\n12\n16 Plätze\nEssen reicht\n6 min\nErnte für 24\nStimmung\n70\nvon 100\n\nNeue "
+   "detail": "Waren warten auf einen Wagen\n\nEin weiterer Wagen bringt sie schneller ans Ziel.\n\nWagen kaufen (15 Geld)\nNeuhausen\nBewohner\n12\n16 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 6 Minuten\n\nProduktion reicht für"
   },
   {
    "name": "320x568 map: seven areas can be chosen by touch and by keyboard",
@@ -33,7 +33,7 @@
   {
    "name": "320x568 map: a closed area says what is missing",
    "ok": true,
-   "detail": "Zuerst die Straße mit Steinbelag bauen"
+   "detail": "Zuerst die Straße mit Steinbelag bauen. Zu Fuß geht es auch über das Gebiet Bahntal, sobald es dir gehört"
   },
   {
    "name": "320x568 map: bought with one press, at the price shown",
@@ -75,7 +75,7 @@
   {
    "name": "360x740 first shortage: one hint that names the reason and offers the remedy",
    "ok": true,
-   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nEssen reicht\n7 min\nErnte für 24\nStimmung\n70\nvon 100\n"
+   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 7 Minuten\n\nProduktio"
   },
   {
    "name": "360x740 the remedy is begun with one press and not offered again",
@@ -84,7 +84,7 @@
   {
    "name": "360x740 a new house: the next arrival is announced with time and number",
    "ok": true,
-   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Neue Bewohner kommen in etwa 42 Sekunden (3 Personen).\n\nNeuhausen\nBewohner\n12\n16 Plätze\nEssen reicht\n6 min\nErnte für 24\nStimmung\n70\nvon 100\n\nNeue "
+   "detail": "Waren warten auf einen Wagen\n\nEin weiterer Wagen bringt sie schneller ans Ziel.\n\nWagen kaufen (15 Geld)\nNeuhausen\nBewohner\n12\n16 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 6 Minuten\n\nProduktion reicht für"
   },
   {
    "name": "360x740 map: seven areas can be chosen by touch and by keyboard",
@@ -98,7 +98,7 @@
   {
    "name": "360x740 map: a closed area says what is missing",
    "ok": true,
-   "detail": "Zuerst die Straße mit Steinbelag bauen"
+   "detail": "Zuerst die Straße mit Steinbelag bauen. Zu Fuß geht es auch über das Gebiet Bahntal, sobald es dir gehört"
   },
   {
    "name": "360x740 map: bought with one press, at the price shown",
@@ -140,7 +140,7 @@
   {
    "name": "412x915 first shortage: one hint that names the reason and offers the remedy",
    "ok": true,
-   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nEssen reicht\n7 min\nErnte für 24\nStimmung\n70\nvon 100\n"
+   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 7 Minuten\n\nProduktio"
   },
   {
    "name": "412x915 the remedy is begun with one press and not offered again",
@@ -149,7 +149,7 @@
   {
    "name": "412x915 a new house: the next arrival is announced with time and number",
    "ok": true,
-   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Neue Bewohner kommen in etwa 42 Sekunden (3 Personen).\n\nNeuhausen\nBewohner\n12\n16 Plätze\nEssen reicht\n6 min\nErnte für 24\nStimmung\n70\nvon 100\n\nNeue "
+   "detail": "Waren warten auf einen Wagen\n\nEin weiterer Wagen bringt sie schneller ans Ziel.\n\nWagen kaufen (15 Geld)\nNeuhausen\nBewohner\n12\n16 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 6 Minuten\n\nProduktion reicht für"
   },
   {
    "name": "412x915 map: seven areas can be chosen by touch and by keyboard",
@@ -163,7 +163,7 @@
   {
    "name": "412x915 map: a closed area says what is missing",
    "ok": true,
-   "detail": "Zuerst die Straße mit Steinbelag bauen"
+   "detail": "Zuerst die Straße mit Steinbelag bauen. Zu Fuß geht es auch über das Gebiet Bahntal, sobald es dir gehört"
   },
   {
    "name": "412x915 map: bought with one press, at the price shown",
@@ -201,7 +201,35 @@
   {
    "name": "empty stores: calm words, nobody is in danger, a way out",
    "ok": true,
-   "detail": "Die Vorräte sind leer\n\nDie Bewohner helfen sich selbst mit Beeren und Nachbarn. Alle sind sicher, arbeiten aber etwas langsamer (15 %).\n\nGarten anlegen\nNeuhausen\nBewohner\n24\n24 Plätze\nEssen reicht\nlee"
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.\n\nBauernhof wieder einschalten\nNeuhausen\nBewohner\n"
+  },
+  {
+   "name": "empty stores: one recommendation, the farm; not a word about building a house beside it",
+   "ok": true,
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.\n\nBauernhof wieder einschalten\nNeuhausen\nBewohner\n24\n24 Plätze\nStimmung\n50\nvon 100\n\nDer Vorrat ist leer\n\nZurzeit wird keine Nahrung produziert\n\n24 leben hier. Der Vorrat hält so lange auch ganz ohne neue Ernte.\n\nDer Vorrat an Nahrung ist zu klein.\n\nB"
+  },
+  {
+   "name": "empty stores: one press on the recommendation and food grows again; the notice says so",
+   "ok": true,
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Es wird schon wieder genug geerntet, der Nachschub ist unterwegs."
+  },
+  {
+   "name": "Steinhang without the bridge: bought on foot, and the same sentence everywhere about the bridge that heavy carts need",
+   "ok": true,
+   "detail": [
+    "Zu Fuß erreichbar, du kannst es jetzt schon erwerben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Grundstück erworben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Grundstück erworben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Erkundet: ja\nZu Fuß: erreichbar\nGrundstück: gehört dir\nBauen: erlaubt\nSchwere Transporte: es fehlt noch eine Holzbrücke\nSteinbruch: erst möglich mit einer Holzbrücke"
+   ]
+  },
+  {
+   "name": "Steinhang: fits the screen",
+   "ok": true
+  },
+  {
+   "name": "Steinhang with the bridge: no restriction is named any more",
+   "ok": true
   },
   {
    "name": "two hours away: nobody lost, books right",

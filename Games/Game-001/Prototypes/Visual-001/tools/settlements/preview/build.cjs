@@ -1,5 +1,5 @@
 // Puts the preview into one file. node build.cjs   ->   EF-Settlements-Preview.html   (--check: only compares)
 const fs = require('fs'), path = require('path'), src = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), E = '../../economy/src/';
-const FILES = [...['catalog', 'ledger', 'stores', 'production', 'transport', 'projects', 'distribution', 'world', 'insight', 'economy', 'progression', 'save'].map(f => E + f + '.js'), ...['content', 'land', 'people', 'auto', 'settlements', 'text'].map(f => '../src/' + f + '.js'), 'map.js', 'ui.js'];
+const FILES = [...['catalog', 'ledger', 'stores', 'production', 'transport', 'projects', 'distribution', 'world', 'insight', 'economy', 'progression', 'save'].map(f => E + f + '.js'), ...['content', 'land', 'people', 'auto', 'advice', 'settlements', 'text'].map(f => '../src/' + f + '.js'), 'map.js', 'ui.js'];
 const js = FILES.map(src).join('\n'); if (/<\/script/i.test(js)) throw new Error('script end inside a source');
 const out = src('page.html').replace('/*SCRIPTS*/', () => js); if (process.argv[2] === '--check') { if (src('EF-Settlements-Preview.html') !== out) { console.log('preview is not up to date'); process.exit(1); } console.log('preview is up to date'); } else { fs.writeFileSync(path.join(__dirname, 'EF-Settlements-Preview.html'), out); console.log(out.length); }

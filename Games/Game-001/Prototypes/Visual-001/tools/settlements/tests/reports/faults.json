@@ -1,7 +1,7 @@
 {
  "title": "faults",
- "passed": 35,
- "total": 35,
+ "passed": 47,
+ "total": 47,
  "checks": [
   {
    "name": "noticed: a worker is given away twice",
@@ -88,7 +88,7 @@
    "ok": true,
    "detail": [
     "village",
-    "no food: people stop coming, everything gets slower by at most 15 percent, nobody leaves, and it recovers [-79,179,{\"stock\":0,\"makes\":-7.4399999999999995,\"by\":{"
+    "no food: people stop coming, everything gets slower by at most 15 percent, nobody leaves, and it recovers [-79,179,{\"stock\":0,\"minutes\":4,\"makes\":-7.43999999999"
    ]
   },
   {
@@ -282,7 +282,103 @@
     "saves",
     "a program without settlements leaves a save with a village alone"
    ]
+  },
+  {
+   "name": "noticed: the finished iron mine counts as steel",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "steel, a whole game with twelve people: at the end of the mine nothing has been made and the milestone is open; it is met in the second the first steel comes ou"
+   ]
+  },
+  {
+   "name": "noticed: given steel counts as made",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "steel, standalone: a furnace without ore, and one whose output has no room, does not count [true,false,null]"
+   ]
+  },
+  {
+   "name": "noticed: with GameCore nobody looks at its counter",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "steel with GameCore: its own counter decides. Works that stand still make none; one whole unit is enough; selling everything changes nothing [false,false,false,"
+   ]
+  },
+  {
+   "name": "noticed: heavy carts need no bridge",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "access, the other way: timber house, Nordwald, Waldsee, Steinhang without a bridge. No money for the Steinhang, heavy carts still need the bridge, and it is sai"
+   ]
+  },
+  {
+   "name": "noticed: who may walk there may build there",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "access: in all 256 combinations of land and ways the sentences agree with the buttons [[0,\"forest\",\"levels\"],[0,\"field\",\"levels\"],[1,\"field\",\"levels\"],[1,\"lake\""
+   ]
+  },
+  {
+   "name": "noticed: the other way is not mentioned",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "access, the other way: timber house, Nordwald, Waldsee, Steinhang without a bridge. No money for the Steinhang, heavy carts still need the bridge, and it is sai"
+   ]
+  },
+  {
+   "name": "noticed: homes before food",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: the picture of the review (stores empty, farm switched off, all houses full, too few workers): only the farm, not one word about a house [{\"level\":4,\"id"
+   ]
+  },
+  {
+   "name": "noticed: food under construction is overlooked",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: food that is already being built and will be enough is not recommended a second time; too little of it is [3,6,2,{\"level\":1,\"id\":\"food\",\"state\":\"act\",\"d"
+   ]
+  },
+  {
+   "name": "noticed: any food under construction is enough",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: food that is already being built and will be enough is not recommended a second time; too little of it is [3,6,2,{\"level\":1,\"id\":\"food\",\"state\":\"soon\",\""
+   ]
+  },
+  {
+   "name": "noticed: homes are recommended although nobody may come",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: with newcomers switched off, or at the limit, nobody is told to build a house, whatever is missing [[null,[{\"level\":3,\"id\":\"work\",\"state\":\"home\",\"do\":{\""
+   ]
+  },
+  {
+   "name": "noticed: a second advice below the first",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "whole games: at every look one readable recommendation, never a house while food is short or newcomers are off [[\"ausgewogen\",120,{\"level\":4,\"id\":\"grow\",\"state\""
+   ]
+  },
+  {
+   "name": "noticed: the store counts the harvest",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "food: what is in store and what is produced are two sentences; both exact [\"Vorrat für 30 Minuten\",\"Produktion reicht für 24 Einwohner\",\"Zurzeit wird keine Nahr"
+   ]
   }
  ],
- "faults": 35
+ "faults": 47
 }

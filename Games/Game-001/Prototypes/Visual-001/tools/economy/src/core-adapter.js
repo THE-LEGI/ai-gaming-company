@@ -1,5 +1,5 @@
 // Endless Factory - economy: the border to GameCore 8.1. The only file that touches a GameCore state, and only through this list:
-//   step, updateCompany, offlineCap, steelPrice (public functions of GameCore) and the fields money, totalEarned, steel, lastSeen.
+//   step, updateCompany, offlineCap, steelPrice (public functions of GameCore) and the fields money, totalEarned, steel, company.steelMade (read only), lastSeen.
 // GameCore stays the owner of money, ore and steel. A unit of steel belongs to the economy only after take() has removed it from GameCore.
 //
 // One second is one transaction with three parts, always called together by economy.js:
@@ -17,6 +17,7 @@
     return {
       owns: ['money', 'ore', 'steel'], state: () => s, use(next) { s = next; day = null; }, clone: () => make(G, JSON.parse(JSON.stringify(s))),
       money: () => s.money, stock: r => Math.floor(s[r] || 0),
+      made: r => r === 'steel' ? Math.floor(s.company.steelMade + 1e-9) : 0,       // whole units ever made; GameCore only ever counts it up. Reads only
       open() { const a = s.steel, m = s.company.steelMade, h = held(), money = s.money, total = s.totalEarned; G.step(s, 1); const made = s.company.steelMade - m; day = { money, total, sold: Math.max(0, a + made - (held() - h) - s.steel) }; return made; },
       free(r) { return r === 'steel' ? Math.floor(s.steel + (day ? day.sold : 0) + 1e-9) : 0; },
       take(r, n) { if (r !== 'steel' || !Number.isSafeInteger(n) || n < 1 || n > this.free(r)) return 0; const rest = Math.min(n, s.steel), from = n - rest; s.steel -= rest; if (from > 0) { day.sold = Math.max(0, day.sold - from); const earned = day.sold * G.steelPrice(s); s.money = Math.min(MAX, day.money + earned); s.totalEarned = Math.min(MAX, day.total + earned); } return n; },
