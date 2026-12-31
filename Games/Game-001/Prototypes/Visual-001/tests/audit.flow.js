@@ -29,13 +29,19 @@ for (const [st, sp] of [[0, 3], [2, 1], [4, 2]]) { const r = flow(st, sp, 600), 
   const belt = Object.entries(r.orePair);
   ok(T + 'ore on the conveyor, falling, in the charging hopper, in the boot and in the buckets does not overlap (limit 0.002)', belt.length === 0, belt.map(e => e[0] + ' ' + e[1].toFixed(3)).join('; '));
   ok(T + 'no lump enters the sloping walls of the charging hopper, at rest or moving', r.wall < 1e-4, r.wall.toExponential(1) + ' tiles');
-  if (st === 2) { stillOpen('ingot corner inside the slide plate where it lands turning and at the knee to the table', r.any, 0.031, 'the collision proxy of an ingot in flight is its centre with half its thickness; the turning box is not tested corner by corner'); } }
-{ const r = flow(2, 1, 200, { hopperSprings: true }), w = Math.max(0, ...Object.entries(r.orePair).filter(e => /hopF/.test(e[0])).map(e => e[1])); ok('negative control: a charging hopper with springs only, without contacts, is caught', w > 0.02 && r.wall > 0.02, 'lump in lump ' + w.toFixed(4) + ', lump in wall ' + r.wall.toFixed(4) + ' tiles'); }
+  // ALPHA 09A: this was an open item (K-052, measured 0.029, ceiling 0.031) while the collision proxy of an ingot was its centre; now its four corners are, and the check is closed
+  ok(T + 'no corner of an ingot in slide plate or table at any moment, landing and knee included', r.any <= 0.004, r.any.toFixed(4) + ' tiles'); }
+{ const r = flow(2, 1, 200, { centreContact: true }); ok('negative control: the round proxy at the centre of the ingot (before ALPHA 09A) is caught', r.any > 0.02, r.any.toFixed(4) + ' tiles'); }
+// (at speed 3 since ALPHA 09A: at speed 1 the feed gate now empties the hopper faster than the lumps come in, so that no two of them meet there)
+{ const r = flow(2, 3, 200, { hopperSprings: true }), w = Math.max(0, ...Object.entries(r.orePair).filter(e => /hopF/.test(e[0])).map(e => e[1])); ok('negative control: a charging hopper with springs only, without contacts, is caught', w > 0.02 && r.wall > 0.02, 'lump in lump ' + w.toFixed(4) + ', lump in wall ' + r.wall.toFixed(4) + ' tiles'); }
 { const r = flow(2, 1, 200, { levelSlide: true }); ok('negative control: an ingot sliding level through the inclined plate is caught', r.mid > 0.03, r.mid.toFixed(4) + ' tiles'); }
-// ---- 2 the same items, owners and positions as before the correction (the slope of a sliding ingot is the only thing that changed in the simulation)
-{ const a = Sim.create({ stages: [2, 2, 2], speed: 1, seed: 7 }), b = Sim.create({ stages: [2, 2, 2], speed: 1, seed: 7, faults: { levelSlide: true } }); let diff = null;
-  for (let i = 0; i < 300 * HZ && !diff; i++) { a.step(); b.step(); if (a.items.length !== b.items.length) diff = 'count at ' + a.t.toFixed(2); else for (let k = 0; k < a.items.length; k++) { const x = a.items[k], y = b.items[k]; if (x.id !== y.id || x.owner !== y.owner || x.p[0] !== y.p[0] || x.p[1] !== y.p[1] || x.p[2] !== y.p[2]) { diff = 'item ' + x.id + ' at ' + a.t.toFixed(2); break; } } }
-  ok('the slope of a sliding ingot changes no position, owner or count (300 s against the old behaviour)', !diff, diff || 'identical'); }
+// ---- 2 what the way of an ingot to the table changes and what it does not. Up to ALPHA 08C this part asked that the slope of a sliding ingot changes no position at all, because the slope was
+// put on top of a round proxy. Since ALPHA 09A the ingot is a turning body, its slope and its place belong together, and the old ways (levelSlide, centreContact) take another path on the plate.
+// What must still be equal is everything before the ingot leaves the mould chain: the same items, owners and positions; and afterwards the number of ingots cast and handed over.
+{ const mk = f => Sim.create({ stages: [2, 2, 2], speed: 1, seed: 7, faults: f }), a = mk({}), b = mk({ centreContact: true }); let diff = null, tabA = 0, tabB = 0; const way = i => i.kind === 'ingot' && !(i.owner === 'mould');
+  for (let i = 0; i < 300 * HZ && !diff; i++) { a.step(); b.step(); for (const e of a.ev) if (e.type === 'own' && e.to === 'table') tabA++; for (const e of b.ev) if (e.type === 'own' && e.to === 'table') tabB++;
+    if (a.items.length !== b.items.length) diff = 'count at ' + a.t.toFixed(2); else for (let k = 0; k < a.items.length; k++) { const x = a.items[k], y = b.items[k]; if (x.id !== y.id || (!way(x) && !way(y) && (x.owner !== y.owner || x.p[0] !== y.p[0] || x.p[1] !== y.p[1] || x.p[2] !== y.p[2]))) { diff = 'item ' + x.id + ' at ' + a.t.toFixed(2); break; } } }
+  ok('the contact of the ingot changes nothing before the mould chain lets it go, and as many reach the table (300 s against the old behaviour)', !diff && tabA > 8 && tabA === tabB, diff || tabA + ' and ' + tabB + ' on the table'); }
 // ---- 3 static clearances of the furnace house, the elevator and the warehouse crane at every stage
 { const rows = []; let bad = [];
   for (let k = 0; k < 5; k++) { const D = DS.design(k, k, k), F = D.fur, h = D.hatch, E = D.elev, C = D.crane, dp = D.depot;

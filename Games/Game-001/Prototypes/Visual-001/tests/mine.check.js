@@ -1,6 +1,9 @@
 // Mine mechanics (TASK-003): every moving part of the mine is state of the one fixed-step simulation. This check runs without a browser.
-//   1. the item trace (which lump or ingot changes hands at which step): 5 stages x 4 speeds, 600 s each. It equals the baseline of TASK-003a bit for
-//      bit (tests/baseline/mine-trace-003a.json). Against the approved build of TASK-002a (tests/baseline/mine-trace-002a.json, kept unchanged) it
+//   1. the item trace (which lump or ingot changes hands at which step): 5 stages x 4 speeds, 600 s each. It equals the baseline of ALPHA 09A bit for
+//      bit (tests/baseline/mine-trace-09a.json). Up to ALPHA 08C it equalled the one of TASK-003a (mine-trace-003a.json, kept unchanged): since 09A the
+//      ore lies on real plates in the charging hopper, goes through a gate with two blades and melts lump by lump, so lumps change hands there at other
+//      steps. By design nothing changes before that: the first event that differs is a lump on its way to the furnace, never one of the mine; it is
+//      stored per run and checked. Against the approved build of TASK-002a (tests/baseline/mine-trace-002a.json, kept unchanged) it
 //      differs as declared in TASK-003a (the ore is carried by contacts, the ram waits for the landed cage): the first event that differs is listed
 //      per run, and the amounts raised, charged, cast and sold are compared with the approved ones
 //   2. every monitor of the mine stays clean in those runs, and each of them has really measured something
@@ -13,13 +16,14 @@
 // node tests/mine.check.js [--report <dir>]            exit code 1 when a check fails
 // node tests/mine.check.js --baseline <dir>            writes tests/baseline/mine-trace-002a.json from the simulation in <dir> (design.js, sim.js,
 //                                                       loadbay.js of the approved commit, e.g. taken with `git show 38258b2:<path>`)
-// node tests/mine.check.js --baseline003a [--approved <dir>]   writes tests/baseline/mine-trace-003a.json from THIS simulation. Only after a change of
+// node tests/mine.check.js --baseline09a [--approved <dir>] [--before <dir>]   writes tests/baseline/mine-trace-09a.json from THIS simulation. Only after a change of
 //                                                       the trace that has been declared and reviewed. With --approved <dir> (the mech directory of the
-//                                                       approved build) the first event that differs from that build is stored per run.
+//                                                       approved build) the first event that differs from that build is stored per run, with --before <dir>
+//                                                       (the mech directory of ALPHA 08C) the same against that build.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
-const MECH = path.join(__dirname, '..', 'tools', 'handover', 'mech'), BASEFILE = path.join(__dirname, 'baseline', 'mine-trace-002a.json'), BASE3A = path.join(__dirname, 'baseline', 'mine-trace-003a.json');
+const MECH = path.join(__dirname, '..', 'tools', 'handover', 'mech'), BASEFILE = path.join(__dirname, 'baseline', 'mine-trace-002a.json'), BASE9A = path.join(__dirname, 'baseline', 'mine-trace-09a.json');
 const HZ = 120, SECONDS = 600, TYPES = ['own', 'load', 'impact', 'spill', 'hatch', 'bucketPick', 'contact', 'gripMiss', 'attach', 'supportContact', 'release', 'pourStart', 'cast', 'sale'], TSET = new Set(TYPES);
 const PHASES = ['below', 'up', 'kepsIn', 'seat', 'wait', 'ramOut', 'tip', 'tipBack', 'ramBack', 'unseat', 'kepsOut', 'down'];
 const STOPS = [[1, 'below', 0.5], [1, 'up', 0.5], [1, 'kepsIn', 0.5], [1, 'seat', 0.5], [0, 'wait', 0], [1, 'ramOut', 0.5], [1, 'tip', 0.6], [2, 'tipBack', 0.5], [1, 'ramBack', 0.5], [0, 'unseat', 0.5], [1, 'kepsOut', 0.5], [2, 'down', 0.5]];       // speed, phase, part of the phase
@@ -57,20 +61,22 @@ if (arg('--baseline')) {
   console.log('baseline written: ' + BASEFILE + ' (' + runs.length + ' runs, ' + stops.length + ' stop instants, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)'); process.exit(0);
 }
 
-// ---------- baseline of TASK-003a from this simulation
-if (process.argv.includes('--baseline003a')) {
-  const Sim = require(path.join(MECH, 'sim.js')), Old = arg('--approved') ? require(path.join(path.resolve(arg('--approved')), 'sim.js')) : null, runs = [], t0 = Date.now(), prev = fs.existsSync(BASE3A) ? JSON.parse(fs.readFileSync(BASE3A, 'utf8')) : null;
+// ---------- baseline of ALPHA 09A from this simulation
+if (process.argv.includes('--baseline09a')) {
+  const Sim = require(path.join(MECH, 'sim.js')), Old = arg('--approved') ? require(path.join(path.resolve(arg('--approved')), 'sim.js')) : null, Bef = arg('--before') ? require(path.join(path.resolve(arg('--before')), 'sim.js')) : null, runs = [], t0 = Date.now(), prev = fs.existsSync(BASE9A) ? JSON.parse(fs.readFileSync(BASE9A, 'utf8')) : null;
   const jobs = []; for (let k = 0; k < 5; k++) for (let sp = 0; sp < 4; sp++) jobs.push([k, sp]);
-  runs.push(...require('./lib/par.js').map(__filename, 'baseline003a', jobs, ([k, sp]) => { const la = [], r = run(Sim, null, { stages: [k, k, k], speed: sp }, SECONDS, null, false, la), row = Object.assign({ stage: k, speed: sp, events: r.events, own: r.own, hash: r.hash, positions: r.positions }, counters(r.S));
-    if (Old) { const lb = []; run(Old, null, { stages: [k, k, k], speed: sp }, SECONDS, null, false, lb); let i = 0; while (i < la.length && i < lb.length && la[i] === lb[i]) i++; const f = l => { if (!l) return null; const q = l.trim().split('|'); return { step: +q[0], t: +(q[0] / HZ).toFixed(3), type: q[1], id: q[2], kind: q[3], from: q[4], to: q[5] }; }; row.firstDifference = { index: i, approved: f(lb[i]), now: f(la[i]) }; }
-    else if (prev) { const o = prev.runs.find(q => q.stage === k && q.speed === sp); if (o && o.firstDifference) row.firstDifference = o.firstDifference; }
+  runs.push(...require('./lib/par.js').map(__filename, 'baseline09a', jobs, ([k, sp]) => { const la = [], r = run(Sim, null, { stages: [k, k, k], speed: sp }, SECONDS, null, false, la), row = Object.assign({ stage: k, speed: sp, events: r.events, own: r.own, hash: r.hash, positions: r.positions }, counters(r.S));
+    const first = (B, key) => { const o = prev && prev.runs.find(q => q.stage === k && q.speed === sp); if (!B) { if (o && o[key]) row[key] = o[key]; return; }
+      const lb = []; run(B, null, { stages: [k, k, k], speed: sp }, SECONDS, null, false, lb); let i = 0; while (i < la.length && i < lb.length && la[i] === lb[i]) i++;
+      const f = l => { if (!l) return null; const q = l.trim().split('|'); return { step: +q[0], t: +(q[0] / HZ).toFixed(3), type: q[1], id: q[2], kind: q[3], from: q[4], to: q[5] }; }; row[key] = { index: i, approved: f(lb[i]), now: f(la[i]) }; };
+    first(Old, 'firstDifference'); first(Bef, 'firstDifference08c');
     return row; }));
-  fs.writeFileSync(BASE3A, JSON.stringify({ about: 'behaviour of TASK-003a: per run the hash of the ordered item event stream (step|type|id(s)|kind|from|to), the number of events, a digest of all item positions once a second and the counters at the end; firstDifference: the first event of the stream that differs from the approved build of TASK-002a (mine-trace-002a.json), found by running both builds', seconds: SECONDS, types: TYPES, runs }, null, 1));
-  console.log('baseline written: ' + BASE3A + ' (' + runs.length + ' runs, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)'); process.exit(0);
+  fs.writeFileSync(BASE9A, JSON.stringify({ about: 'behaviour of ALPHA 09A: per run the hash of the ordered item event stream (step|type|id(s)|kind|from|to), the number of events, a digest of all item positions once a second and the counters at the end; firstDifference: the first event of the stream that differs from the approved build of TASK-002a (mine-trace-002a.json), found by running both builds; firstDifference08c: the same against ALPHA 08C', seconds: SECONDS, types: TYPES, runs }, null, 1));
+  console.log('baseline written: ' + BASE9A + ' (' + runs.length + ' runs, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)'); process.exit(0);
 }
 
 // ---------- the check
-const DS = require(path.join(MECH, 'design.js')), Sim = require(path.join(MECH, 'sim.js')), Mon = require(path.join(MECH, 'monitor.js')), BASE = JSON.parse(fs.readFileSync(BASEFILE, 'utf8')), NOW3A = fs.existsSync(BASE3A) ? JSON.parse(fs.readFileSync(BASE3A, 'utf8')) : { runs: [] };
+const DS = require(path.join(MECH, 'design.js')), Sim = require(path.join(MECH, 'sim.js')), Mon = require(path.join(MECH, 'monitor.js')), BASE = JSON.parse(fs.readFileSync(BASEFILE, 'utf8')), NOW9A = fs.existsSync(BASE9A) ? JSON.parse(fs.readFileSync(BASE9A, 'utf8')) : { runs: [] };
 const T0 = Date.now(), results = [], tables = {}, timing = {};
 const ok = (name, pass, detail) => { results.push({ name, pass: !!pass, detail: detail || '' }); console.log((pass ? 'ok   ' : 'FAIL ') + name + (detail ? '  —  ' + detail : '')); };
 const clean = W => Object.keys(W.count).length === 0, why = W => clean(W) ? 'no monitor failed' : JSON.stringify(W.count) + ' first: ' + W.fails.slice(0, 2).map(f => f.t + ' s ' + f.check + ' | ' + f.detail).join(' ; ');
@@ -83,7 +89,7 @@ const MAX = {}; const merge = W => { for (const k in W.max) if (!(W.max[k] <= MA
 section('trace and monitors, 20 runs of 600 s', () => {
   const rows = [], rows2 = []; let same = 0, cleanRuns = 0, pos = 0, declared = 0, known = 0; const dirty = [], off = [], pct = (a, b) => (b ? (100 * (a - b) / b).toFixed(1) : '0.0') + ' %';
   const done = require('./lib/par.js').map(__filename, 'runs', BASE.runs, b => { const r = run(Sim, Mon, { stages: [b.stage, b.stage, b.stage], speed: b.speed }, BASE.seconds); return { hash: r.hash, positions: r.positions, events: r.events, own: r.own, counters: counters(r.S), W: { count: r.W.count, max: r.W.max, fails: r.W.fails.slice(0, 5) } }; });
-  for (const [bi, b] of BASE.runs.entries()) { const r = done[bi], c = r.counters, n = NOW3A.runs.find(q => q.stage === b.stage && q.speed === b.speed) || {}, fd = n.firstDifference; merge(r.W);
+  for (const [bi, b] of BASE.runs.entries()) { const r = done[bi], c = r.counters, n = NOW9A.runs.find(q => q.stage === b.stage && q.speed === b.speed) || {}, fd = n.firstDifference; merge(r.W);
     const t = r.hash === n.hash && r.events === n.events && r.own === n.own && ['created', 'charged', 'cast', 'sold', 'spilled', 'items'].every(k => c[k] === n[k]); if (t) same++; if (clean(r.W)) cleanRuns++; else dirty.push('stage ' + b.stage + ' speed ' + b.speed + ': ' + why(r.W)); if (r.positions === n.positions) pos++;
     // against the approved build: nothing lost; the mine cycle is about 1.9 s longer (the ram waits for the landed cage and goes home before the cage
     // leaves), so where the mine sets the pace less is raised. Declared band: raised, charged and cast between 88 % and 101 % of the approved
@@ -91,11 +97,13 @@ section('trace and monitors, 20 runs of 600 s', () => {
     const inBand = (x, y) => x >= 0.88 * y && x <= 1.01 * y + 1, band = c.spilled === 0 && (c.sold === b.sold || c.sold === b.sold - 8) && inBand(c.created, b.created) && inBand(c.charged, b.charged) && inBand(c.cast, b.cast); if (band) declared++; else off.push('stage ' + b.stage + ' speed ' + b.speed + ': ' + [c.created, c.charged, c.cast, c.sold, c.spilled].join('/') + ' against ' + [b.created, b.charged, b.cast, b.sold, 0].join('/')); if (fd) known++;
     rows.push([b.stage, b.speed, n.events, r.events, n.hash, r.hash === n.hash ? 'same' : r.hash, r.positions === n.positions ? 'same' : 'DIFFERENT', Object.keys(r.W.count).length]);
     rows2.push([b.stage, b.speed, r.hash === b.hash ? 'same' : 'differs', fd ? fd.index : '-', fd && fd.approved ? fd.approved.t + ' s: ' + fd.approved.type + ' ' + fd.approved.kind + ' ' + fd.approved.id + ' ' + fd.approved.from + '>' + fd.approved.to : '-', fd && fd.now ? fd.now.t + ' s: ' + fd.now.type + ' ' + fd.now.kind + ' ' + fd.now.id + ' ' + fd.now.from + '>' + fd.now.to : '-', [b.created, b.charged, b.cast, b.sold].join('/'), [c.created, c.charged, c.cast, c.sold].join('/'), pct(c.created, b.created), pct(c.charged, b.charged), pct(c.cast, b.cast), c.sold - b.sold, c.spilled]); }
-  table('Item trace against the baseline of TASK-003a (' + BASE.seconds + ' s per run)', ['stage', 'speed', 'events baseline', 'events now', 'hash baseline', 'hash now', 'positions of all items', 'failed monitors'], rows);
+  table('Item trace against the baseline of ALPHA 09A (' + BASE.seconds + ' s per run)', ['stage', 'speed', 'events baseline', 'events now', 'hash baseline', 'hash now', 'positions of all items', 'failed monitors'], rows);
   table('Against the approved build of TASK-002a: first event that differs, and amounts after ' + BASE.seconds + ' s', ['stage', 'speed', 'trace', 'events before the first difference', 'approved build: event at that place', 'now: event at that place', 'raised/charged/cast/sold approved', 'now', 'raised', 'charged', 'cast', 'sold (ingots, difference)', 'lost'], rows2);
-  ok('item trace identical to the baseline of TASK-003a in all ' + BASE.runs.length + ' runs', same === BASE.runs.length, same + ' of ' + BASE.runs.length + ' runs: same hash, number of events and counters');
-  ok('positions of all items identical to the baseline of TASK-003a (sampled once a second)', pos === BASE.runs.length, pos + ' of ' + BASE.runs.length + ' runs');
+  ok('item trace identical to the baseline of ALPHA 09A in all ' + BASE.runs.length + ' runs', same === BASE.runs.length, same + ' of ' + BASE.runs.length + ' runs: same hash, number of events and counters');
+  ok('positions of all items identical to the baseline of ALPHA 09A (sampled once a second)', pos === BASE.runs.length, pos + ' of ' + BASE.runs.length + ' runs');
   ok('against the approved build of TASK-002a: the trace differs as declared, nothing is lost, sales are the same, amounts stay within the declared band', declared === BASE.runs.length && known === BASE.runs.length, declared + ' of ' + BASE.runs.length + ' runs with raised, charged and cast between 88 % and 101 % of the approved amounts, sales equal or one truck load later, nothing lost; first difference on record for ' + known + ' runs' + (off.length ? '; outside: ' + off.slice(0, 3).join(' || ') : ''));
+  { const own = e => e && e.type === 'own' && e.kind === 'ore' && e.from === 'flight' && e.to === 'hopF', d8 = BASE.runs.map(b => (NOW9A.runs.find(q => q.stage === b.stage && q.speed === b.speed) || {}).firstDifference08c), good = d8.filter(d => d && d.index >= 60 && own(d.approved) && own(d.now) && d.approved.id === d.now.id && Math.abs(d.now.step - d.approved.step) <= 2);
+    ok('against ALPHA 08C: mine, belt and everything else before the charging hopper are the same event by event; the first event that differs is the first lump that comes into the hopper', good.length === BASE.runs.length, good.length + ' of ' + BASE.runs.length + ' runs on record; ' + (d8[0] ? d8[0].index + ' equal events before it, at most ' + Math.max(...d8.map(d => d ? Math.abs(d.now.step - d.approved.step) : 0)) + ' steps apart there' : 'no record')); }
   ok('all monitors clean in all ' + BASE.runs.length + ' runs', cleanRuns === BASE.runs.length, cleanRuns + ' clean' + (dirty.length ? '; ' + dirty.slice(0, 3).join(' || ') : ''));
   // each monitor of the mine has measured: the recorded extreme must show that the part has moved through its range
   const D = DS.design(2, 2, 2), seen = [['tipping cylinder: longest', v => v > 0.77], ['tub door: widest, against the tub (rad)', v => v > D.tip.maxTilt], ['wraps on the drum, rope 1', v => v > 4.5], ['wraps on the drum, rope 2', v => v > 4.5], ['change per step: ram', v => v > 0.005], ['change per step: bankGate', v => v > 0.015],

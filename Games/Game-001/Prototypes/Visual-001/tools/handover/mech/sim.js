@@ -160,7 +160,7 @@
       // lie in front of it: a lump that stands in the path of the plate lets the carried lump it touches in front follow it out (gateOut holds all of
       // them), as long as the charging hopper has room for it; the plate opens only when there is room for one such follower too. See DESIGN_DECISIONS, 'slide gate'.
       const hl = hop.M.list, bl = S.belt, GT = D.hopM.gate, gl = m.gateLump, rate = GT.rate * DT, x0 = D.planes.A.segs[1][0] + 0.01;       // x0: a lump behind it would lodge between spoon and hopper wall
-      const transit = S.items.filter(i => i.dest === 'F').length + hop.F.list.length;
+      const transit = S.items.filter(i => i.dest === 'F').length + hop.F.list.length - smelter.called();       // (the lump the feed gate is letting out makes room)
       if (!m.gateBusy) {
         m.gateQ = Math.max(0, m.gateQ - DT * 5); if (!S.hold) m.gateT -= DT * T;
         const clear = !S.items.some(i => (i.owner === 'belt' && i.s < 0.45) || (i.owner === 'flight' && i.dest === 'F' && i.p[0] < D.belt.T0[0] + 0.5));
@@ -256,22 +256,50 @@
       }
       return hit;
     }
+    // An ingot on its way from the mould chain to the roller table is a turning body with its real cross-section (ALPHA 09A, K-052: before, its centre was a round proxy and a corner went up to
+    // 0.03 tiles into the steel). Its four corners are pushed out of slide plate, table and side guard; each push also turns it, as a push at a corner does. Friction acts at the corner.
+    // Faults for the tests: levelSlide, centreContact (the two older ways).
+    const ingotCorners = [[-0.5 * D.ING.taper * D.ING.ly, -D.ING.h / 2], [0.5 * D.ING.taper * D.ING.ly, -D.ING.h / 2], [-D.ING.ly / 2, D.ING.h / 2], [D.ING.ly / 2, D.ING.h / 2]], INERTIA = (D.ING.ly ** 2 + D.ING.h ** 2) / 12, SUB = 3;
+    function stepIngot(it, segs) {
+      const h = DT / SUB, v0 = [it.v[1], it.v[2]]; let hit = false;
+      for (let n = 0; n < SUB; n++) {
+        const lag = tb.v > 1e-6 && Math.abs(Math.sin(it.ang)) > 1e-3 ? Math.abs(it.v[1]) / Math.hypot(it.v[1], tb.v) : 1;       // while only its edge touches, the rollers slip under it: friction points against the whole slip and across the table only this share is left (so it cannot stay hanging in the knee)
+        const y0 = it.p[1], z0 = it.p[2], a0 = it.ang; it.v[2] -= G * h; let y = y0 + it.v[1] * h, z = z0 + it.v[2] * h, a = a0 + it.angV * h; const c0 = Math.cos(a0), s0 = Math.sin(a0), J = new Array(12).fill(0), T = new Array(12).fill(0);
+        for (let k = 0; k < 24; k++) { let deep = 0;
+          for (let q = 0; q < 4; q++) for (let g = 0; g < 3; g++) {
+            const C = ingotCorners[q], sg = segs[g], c = Math.cos(a), s = Math.sin(a), ry = C[0] * c + C[1] * s, rz = -C[0] * s + C[1] * c, cy = y + ry, cz = z + rz; if (g < 2 ? cy < sg[0] || cy > sg[2] : cz > sg[3]) continue;
+            const l = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]), ny = g < 2 ? -(sg[3] - sg[1]) / l : -1, nz = g < 2 ? (sg[2] - sg[0]) / l : 0, d = (cy - sg[0]) * ny + (cz - sg[1]) * nz; if (d >= 0 || d < -0.06) continue; if (-d > deep) deep = -d;
+            const push = (uy, uz, m) => { const t = rz * uy - ry * uz, w = 1 + t * t / INERTIA; y += uy * m / w; z += uz * m / w; a += t * m / w / INERTIA; return m / w; };       // moves the corner by m along (uy, uz): the body shifts and turns
+            const i = q * 3 + g; J[i] += push(ny, nz, -d); hit = true;
+            const oy = y0 + C[0] * c0 + C[1] * s0, oz = z0 - C[0] * s0 + C[1] * c0, cc = Math.cos(a), ss = Math.sin(a), ty = nz, tz = -ny, slip = (y + C[0] * cc + C[1] * ss - oy) * ty + (z - C[0] * ss + C[1] * cc - oz) * tz, tt = rz * ty - ry * tz, w = 1 + tt * tt / INERTIA, most = sg[4] * J[i] * (g === 1 ? lag : 1), f = clamp(T[i] - slip / w, -most, most); push(ty, tz, (f - T[i]) * w); T[i] = f; }
+          if (deep < 1e-6) break; }
+        it.p[1] = y; it.p[2] = z; it.ang = a; it.v[1] = (y - y0) / h; it.v[2] = (z - z0) / h; it.angV = (a - a0) / h; }
+      const j = Math.hypot(it.v[1] - v0[0], it.v[2] - v0[1] + G * DT); if (j > 0.5) ev('impact', { id: it.id, p: it.p.slice(), j });
+      const flat = Math.round(it.ang / Math.PI) * Math.PI;
+      it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && Math.abs(it.angV) < 0.05 && Math.abs(it.ang - flat) < 1e-3 && it.p[2] < D.table.z + D.ING.h / 2 + 0.002 ? (it.still || 0) + DT : 0;
+      if (it.still > 0.1) { it.v = [0, 0, 0]; it.angV = 0; it.ang = flat; it.p[2] = D.table.z + D.ING.h / 2; it.vx = 0; own(it, 'table'); return; }
+      if (it.p[2] < it.cr - 0.6) { S.spilled++; ev('spill', { id: it.id, p: it.p.slice() }); it.v = [0, 0, 0]; own(it, 'spill'); }
+    }
     function stepFlight(it) {
-      if (it.dyn) return;       // moved by stepOre
-      const P = D.planes[it.plane], ui = P.axis === 'x' ? 0 : 1, z0 = it.p[2];
-      it.v[2] -= G * DT; it.p[ui] += it.v[ui] * DT; it.p[2] += it.v[2] * DT; it.rot += it.w * DT;
+      if (it.dyn || it.inF) return;       // moved by stepOre, or by the charging hopper it is about to land in (smelter.js)
+      const P = D.planes[it.plane], ui = P.axis === 'x' ? 0 : 1, z0 = it.p[2]; if (it.kind === 'ingot' && !F.levelSlide && !F.centreContact) return stepIngot(it, P.segs);
+      it.v[2] -= G * DT; it.p[ui] += it.v[ui] * DT; it.p[2] += it.v[2] * DT; it.rot += it.w * DT; if (it.plane === 'B') { it.v[0] += ((D.planes.B.x - it.p[0]) * 4 - it.v[0]) * Math.min(1, 12 * DT); it.p[0] += it.v[0] * DT; }       // the cheeks of the feed chute lead it from its place in the gate to the middle of the elevator boot
       const hit = collide(it, P.segs, ui);
       if (it.kind === 'ore') {
         if (it.plane === 'A') {
           const B = D.belt, rx = it.p[0] - B.T0[0], rz = it.p[2] - B.T0[1], s = rx * B.t[0] + rz * B.t[1], h = rx * B.n[0] + rz * B.n[1] - it.r, vn = it.v[0] * B.n[0] + it.v[2] * B.n[1];
           if (it.dest === 'F' && s >= -0.03 && s <= B.len && h - sag(Math.max(0, s)) <= 0 && h - vn * DT > -0.012 && vn < 0) {       // it must arrive from above; a lump already below the belt line beside the head pulley is not picked up again       // contact with the belt where it really is, sag included
             it.s = s; it.sv = it.v[0] * B.t[0] + it.v[2] * B.t[1]; it.h = 0; it.hv = vn < -0.35 ? -0.25 * vn : 0; own(it, 'belt'); return; }
+          if (it.dest === 'F' && it.p[2] < D.hopF.open.z + 2 * it.r + 0.02 && it.p[0] >= D.hopF.open.x[0] && it.p[0] <= D.hopF.open.x[1] + 0.04 && !F.hopperSprings) { it.inF = S.n; return; }
           for (const k of ['M', 'F']) { const o = D['hop' + k].open; if (z0 > o.z && it.p[2] <= o.z && it.p[0] >= o.x[0] && it.p[0] <= o.x[1]) { it.dest = null; it.rest = false; hop[k].list.push(it); own(it, 'hop' + k); return; } }
         } else if (it.plane === 'B') {
-          it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.12 ? (it.still || 0) + DT : 0;
+          for (const o of S.items) if (o !== it && o.p[1] < it.p[1] && (o.owner === 'boot' || (o.owner === 'flight' && o.plane === 'B'))) {       // it stops against the lump that still waits for its bucket (elevator held)
+            const dx = it.p[0] - o.p[0], dy = it.p[1] - o.p[1], dz = it.p[2] - o.p[2], l = Math.hypot(dy, dz), gap = l - Math.sqrt((it.r + o.r) ** 2 - dx * dx); if (gap >= 0) continue;       // (the cheeks of the chute keep both in the plane)
+            const vn = Math.min(0, ((it.v[1] - o.v[1]) * dy + (it.v[2] - o.v[2]) * dz) / l); it.p[1] -= gap * dy / l; it.p[2] -= gap * dz / l; it.v[1] -= vn * dy / l; it.v[2] -= vn * dz / l; }
+          it.still = hit && Math.hypot(it.v[1], it.v[2]) < 0.04 && it.p[1] < D.elev.y + 0.12 && !by('boot').length ? (it.still || 0) + DT : 0;       // (behind a lump in the boot it waits on the plate and slides on when that one is taken)
           if (it.still > 0.12) { it.v = [0, 0, 0]; it.w = 0; own(it, 'boot'); return; }
         } else if (it.plane === 'C') {
-          if (it.p[0] >= D.hatch.x - 0.02) { ev('hatch', { id: it.id, door: fu.door, p: it.p.slice() }); own(it, 'furnace'); S.items.splice(S.items.indexOf(it), 1); fu.solid += 1; S.charged += 1; return; }
+          if (it.p[0] >= D.hatch.x - 0.02) { ev('hatch', { id: it.id, door: fu.door, p: it.p.slice() }); own(it, 'furnace'); S.items.splice(S.items.indexOf(it), 1); fu.solid += 1; S.charged += 1; smelter.take(it); return; }
         }
       } else {
         it.ang += it.angV * DT;
@@ -284,29 +312,8 @@
       }
       if (it.p[2] < (it.cr || it.r) - 0.6 || (it.p[2] < (it.cr || it.r) + 0.001 && it.kind === 'ore')) { S.spilled++; ev('spill', { id: it.id, p: it.p.slice() }); it.v = [0, 0, 0]; own(it, 'spill'); }
     }
-    // ------------------------------------------------------------------ hoppers: lumps settle onto ordered resting places
+    // ------------------------------------------------------------------ hoppers: the lists of their lumps. Mine: stepOre; furnace: smelter.stepHopper (ALPHA 09A, before: springs)
     const hop = S.hop = { M: { list: [], d: D.hopM }, F: { list: [], d: D.hopF } };
-    // Springs draw each lump to its place, contacts keep the lumps apart: no lump enters another one, and the next one does not move up before the lump that
-    // leaves at the bottom is out of its way (TASK-003a; before, it sank up to 0.13 tiles into the leaving lump).
-    function stepHopper(h) {
-      const L = h.list, was = L.map(it => it.p.slice()), out = F.hopperSprings ? [] : S.items.filter(o => o.kind === 'ore' && o.owner === 'flight' && o.plane === 'B' && o.p[2] > h.d.z0 - 0.3), foot = i => h.d.slots[Math.min(i, h.d.slots.length - 1)][2] - D.LUMP + L[i].r;
-      L.forEach((it, i) => {
-        const tg = h.d.slots[Math.min(i, h.d.slots.length - 1)], tz = tg[2] - D.LUMP + it.r;
-        for (let a = 0; a < 2; a++) { it.v[a] += (-90 * (it.p[a] - tg[a]) - 19 * it.v[a]) * DT; it.p[a] += it.v[a] * DT; }
-        if (Math.abs(it.p[0] - tg[0]) + Math.abs(it.p[1] - tg[1]) < 1e-6 && Math.abs(it.v[0]) + Math.abs(it.v[1]) < 1e-5) { it.p[0] = tg[0]; it.p[1] = tg[1]; it.v[0] = it.v[1] = 0; }       // it has arrived: it does not creep on for ever
-        if (it.p[2] > tz) { it.v[2] -= G * DT; it.p[2] += it.v[2] * DT; }
-        if (it.p[2] <= tz) { it.p[2] = tz; it.v[2] = 0; }
-      });
-      const moved = new Set(), apart = (a, b, share) => { const n = [a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]], d = Math.hypot(n[0], n[1], n[2]), g = a.r + b.r - d; if (g <= 0) return 0;        // a gives way by 'share' of the overlap, b by the rest
-        const u = d > 1e-9 ? n.map(x => x / d) : [0, 0, 1]; for (let k = 0; k < 3; k++) { a.p[k] += u[k] * (g + 1e-9) * share; b.p[k] -= u[k] * (g + 1e-9) * (1 - share); } if (share > 0) moved.add(a); if (share < 1) moved.add(b); return g; };
-      const hh = h.d, wt = (hh.h1 - hh.h0) / (hh.z1 - hh.z0), wc = 1 / Math.hypot(1, wt), inside = a => { let e = 0; for (const [k, s] of [[0, 1], [0, -1], [1, 1], [1, -1]]) { const g = a.r - (hh.h0 + wt * (a.p[2] - hh.z0) - s * (a.p[k] - hh.c[k])) * wc; if (g <= 0) continue; a.p[k] -= s * wc * (g + 1e-9); a.p[2] += wt * wc * (g + 1e-9); moved.add(a); e = Math.max(e, g); } return e; };       // the four sloping walls
-      for (let k = 0, e = 1; k < 60 && e > 1e-8 && !F.hopperSprings; k++) { e = 0;
-        for (let i = 0; i < L.length; i++) { for (const o of out) e = Math.max(e, apart(L[i], o, 1)); for (let j = i + 1; j < L.length; j++) e = Math.max(e, apart(L[i], L[j], L[i].rest && !L[j].rest ? 0 : L[j].rest && !L[i].rest ? 1 : 0.5)); e = Math.max(e, inside(L[i])); if (L[i].p[2] < foot(i)) L[i].p[2] = foot(i); } }
-      for (const it of moved) { const q = was[L.indexOf(it)]; for (let k = 0; k < 3; k++) it.v[k] = (it.p[k] - q[k]) / DT; }
-      L.forEach((it, i) => { const tg = h.d.slots[Math.min(i, h.d.slots.length - 1)], tz = foot(i);
-        it.rot += it.v[0] / it.r * DT; it.rest = it.p[2] === tz && Math.hypot(it.p[0] - tg[0], it.p[1] - tg[1]) < 0.006 && Math.hypot(it.v[0], it.v[1]) < 0.02;
-      });
-    }
     // ------------------------------------------------------------------ ore as spheres (TASK-003a): tub -> chute -> hopper -> slide gate -> spoon -> belt
     // One model for the whole way: each lump is a sphere (centre it.p, radius it.r) that gravity moves and that nothing may enter. Every step (the one
     // clock of 1/120 s) the free lumps are moved and then pushed out of everything they would enter, repeatedly, until the deepest remaining overlap is
@@ -384,16 +391,16 @@
     // still: lumps that do not give way }.
     function relax(A, env) {
       const P = env.P, P0 = env.P0, c = P ? Math.cos(P.th) : 1, s = P ? Math.sin(P.th) : 0, c0 = P0 ? Math.cos(P0.th) : 1, s0 = P0 ? Math.sin(P0.th) : 0, eps = env.eps || ORE.eps, over = env.over || 0, still = env.still || NONE, boxes = env.boxes || NONE, max = env.max || ORE.max;
-      const tb = env.door ? tubBoxes.concat([doorBox]) : tubBoxes, nA = A.length; let it2 = 0, err = 0; room(nA);
+      const tb = env.door ? tubBoxes.concat([doorBox]) : tubBoxes, nA = A.length, FX = env.fixed === true ? fixed : env.fixed, RD = env.round || NONE, ML = env.ml; let it2 = 0, err = 0; room(nA);       // (ALPHA 09A: fixed may be another list of plates, round: surfaces of revolution, ml: friction between the lumps)
       // What can be touched in this step is listed once: a lump moves less than 'reach' while it is pushed out. A lump that touched nothing and has not
       // been moved since is left out until a neighbour moves it: looking at it again would give the same (act).
       const reach = 0.03, PI = [], PJ = [], PR = [], PM = [], PF = [], NS = new Array(nA), NB = new Array(nA), NR = new Array(nA), act = new Uint8Array(nA).fill(1), inTub = new Uint8Array(nA), free = new Uint8Array(nA), jn0 = new Array(nA);
       for (let i = 0; i < nA; i++) { const a = A[i], p = a.p, k = 3 * i; X[k] = p[0]; X[k + 1] = p[1]; X[k + 2] = p[2]; F0[k] = a.q[0]; F0[k + 1] = a.q[1]; F0[k + 2] = a.q[2]; RR[i] = a.r; MU[i] = a.mu; JN[i] = jn0[i] = a.jn; inTub[i] = P && (a.owner === 'tub' || a.dest === 'M' || !a.owner) ? 1 : 0; free[i] = env.smooth || a.shaken ? 1 : 0; }
       for (let i = 0; i < nA; i++) { const a = A[i], k = 3 * i, x = X[k], y = X[k + 1], z = X[k + 2], r = a.r, g = r + 0.05, hm = a.owner === 'hopM';
-        const ns = still.filter(o => within(x - o.p[0], y - o.p[1], z - o.p[2], r + o.r + reach)); if (ns.length) { const l = NS[i] = new Float64Array(9 * ns.length); ns.forEach((o, n) => { const w = o.d || TS; l.set([o.p[0], o.p[1], o.p[2], o.r, hm || o.owner === 'hopM' ? HM.muLump : TP.ore.lump, w[0], w[1], w[2], (r + o.r) * (r + o.r)], 9 * n); }); } else NS[i] = null;
+        const ns = still.filter(o => within(x - o.p[0], y - o.p[1], z - o.p[2], r + o.r + reach)); if (ns.length) { const l = NS[i] = new Float64Array(9 * ns.length); ns.forEach((o, n) => { const w = o.d || TS; l.set([o.p[0], o.p[1], o.p[2], o.r, ML !== undefined ? ML : hm || o.owner === 'hopM' ? HM.muLump : TP.ore.lump, w[0], w[1], w[2], (r + o.r) * (r + o.r)], 9 * n); }); } else NS[i] = null;
         NB[i] = env.fixed ? (a.bx || boxes).filter(b => x > b.lo[0] - r - reach && x < b.hi[0] + r + reach && y > b.lo[1] - r - reach && y < b.hi[1] + r + reach && z > b.lo[2] - r - reach && z < b.hi[2] + r + reach) : NONE;
-        NR[i] = env.fixed ? fixed.filter(Q => x > Q.lo[0] - g && x < Q.hi[0] + g && y > Q.lo[1] - g && y < Q.hi[1] + g && z > Q.lo[2] - g && z < Q.hi[2] + g) : NONE;       // the plates within reach in this step
-        for (let j = i + 1; j < nA; j++) { const b = A[j]; if (within(x - X[3 * j], y - X[3 * j + 1], z - X[3 * j + 2], r + b.r + 2 * reach)) { PI.push(i); PJ.push(j); PR.push(r + b.r); PM.push(hm || b.owner === 'hopM' ? HM.muLump : TP.ore.lump); PF.push(over || a.shaken || b.shaken ? 1 : 0); } } }
+        NR[i] = FX ? FX.filter(Q => x > Q.lo[0] - g && x < Q.hi[0] + g && y > Q.lo[1] - g && y < Q.hi[1] + g && z > Q.lo[2] - g && z < Q.hi[2] + g) : NONE;       // the plates within reach in this step
+        for (let j = i + 1; j < nA; j++) { const b = A[j]; if (within(x - X[3 * j], y - X[3 * j + 1], z - X[3 * j + 2], r + b.r + 2 * reach)) { PI.push(i); PJ.push(j); PR.push(r + b.r); PM.push(ML !== undefined ? ML : hm || b.owner === 'hopM' ? HM.muLump : TP.ore.lump); PF.push(over || a.shaken || b.shaken ? 1 : 0); } } }
       const nP = PI.length;
       for (; it2 < max; it2++) { err = 0;
         for (let i = 0; i < nA; i++) { if (!act[i]) continue; const k = 3 * i, r = RR[i], fr = free[i]; let top = 0;
@@ -402,6 +409,7 @@
               const qx = NP[0], qz = NP[2]; NP[0] = P.px + qx * c + qz * s; NP[1] = D.YA + NP[1]; NP[2] = P.pz - qx * s + qz * c; if (kind === 1) { const ex = NP[3], ez = NP[5]; NP[3] = ex * c + ez * s; NP[5] = -ex * s + ez * c; } const e = hit(i, kind, b.mu === undefined ? MU[i] : b.mu, NP[0] - (P0.px + qx * c0 + qz * s0), 0, NP[2] - (P0.pz - qx * s0 + qz * c0), over, fr); if (e > top) top = e; } }
           const near = NR[i], nb = NB[i], ns = NS[i];
           for (let q = 0; q < near.length; q++) { const Q = near[q], a0 = Q.V[0], n = Q.n, d = (X[k] - a0[0]) * n[0] + (X[k + 1] - a0[1]) * n[1] + (X[k + 2] - a0[2]) * n[2]; if (d >= r || d <= -r) continue; const kind = polyNear(Q, X[k], X[k + 1], X[k + 2]), e = hit(i, kind, Q.mu, 0, 0, 0, over, fr); if (e > top) top = e; }
+          for (let q = 0; q < RD.length; q++) { const Q = RD[q], kind = Q.near(X[k], X[k + 1], X[k + 2], r, NP); if (kind < 0) continue; const e = hit(i, kind, Q.mu, 0, 0, 0, over, fr); if (e > top) top = e; }
           for (let q = 0; q < nb.length; q++) { const b = nb[q], x = X[k], y = X[k + 1], z = X[k + 2]; if (x <= b.lo[0] - r || x >= b.hi[0] + r || y <= b.lo[1] - r || y >= b.hi[1] + r || z <= b.lo[2] - r || z >= b.hi[2] + r) continue; const kind = boxNear(b.lo, b.hi, x, y, z), w = b.d || TS, e = hit(i, kind, b.mu, w[0], w[1], w[2], over, fr); if (e > top) top = e; }
           if (ns) for (let q = 0; q < ns.length; q += 9) { const ox = ns[q], oy = ns[q + 1], oz = ns[q + 2], dx = X[k] - ox, dy = X[k + 1] - oy, dz = X[k + 2] - oz, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= ns[q + 8]) continue; const or = ns[q + 3], l = Math.sqrt(d2); NP[0] = ox + dx * or / l; NP[1] = oy + dy * or / l; NP[2] = oz + dz * or / l; const e = hit(i, 0, ns[q + 4], ns[q + 5], ns[q + 6], ns[q + 7], over, fr); if (e > top) top = e; }
           act[i] = top > 0 ? 1 : 0; if (top > err) err = top;
@@ -504,8 +512,8 @@
         }
         if (it.h === 0) { const dv = clamp(bl.v - it.sv, -B.mu * G * B.t[0] * DT, B.mu * G * B.t[0] * DT); it.rot += (it.sv - bl.v) / it.r * DT; it.sv += dv; } else it.sv -= G * B.t[1] * DT;
         it.s += it.sv * DT; it.p = beltPoint(it.s, it.r + it.h + sag(it.s)); it.p[1] += it.by || 0;
-        // a lump that bounces on the belt under the spoon and meets a falling one stops where they touch (TASK-003a)
-        if (it.h > 0 && it.s < 0.7) { const free = S.items.filter(o => o.dyn && o !== it), at = f => { const q = beltPoint(s0 + (it.s - s0) * f, it.r + h0 + (it.h - h0) * f + sag(s0 + (it.s - s0) * f)); q[1] += it.by || 0; return q; }, hits = q => free.some(o => Math.hypot(q[0] - o.p[0], q[1] - o.p[1], q[2] - o.p[2]) < it.r + o.r - 5e-8);
+        // a lump that bounces on the belt under the spoon and meets a falling one stops where they touch (TASK-003a); the same for one that has landed and still rolls back for a moment (ALPHA 09A)
+        if ((it.h > 0 || (it.sv < 0 && !F.beltBack)) && it.s < 0.7) { const free = S.items.filter(o => o.dyn && o !== it), at = f => { const q = beltPoint(s0 + (it.s - s0) * f, it.r + h0 + (it.h - h0) * f + sag(s0 + (it.s - s0) * f)); q[1] += it.by || 0; return q; }, hits = q => free.some(o => Math.hypot(q[0] - o.p[0], q[1] - o.p[1], q[2] - o.p[2]) < it.r + o.r - 5e-8);
           if (hits(it.p)) { let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const f = (lo + hi) / 2; if (hits(at(f))) hi = f; else lo = f; } it.p = at(lo); it.s = s0 + (it.s - s0) * lo; it.h = h0 + (it.h - h0) * lo; it.hv = Math.min(it.hv, 0); S.ore.beltMet = (S.ore.beltMet || 0) + 1; } }
         it.v = [(it.p[0] - prev[0]) / DT, 0, (it.p[2] - prev[2]) / DT];
         if (it.s >= B.len && it.h > 0) { it.v = [it.sv * B.t[0] + it.hv * B.n[0], 0, it.sv * B.t[1] + it.hv * B.n[1]]; it.w = 0; own(it, 'flight'); }
@@ -523,10 +531,9 @@
     S.bucketPose = i => bucketPose(el.s + i * E.pitch);
     function stepElevator() {
       const T = tau(), v0 = el.v; const vNom = E.speed * Math.sqrt(T); el.v += clamp((S.hold ? 0 : vNom) - el.v, -E.brake * DT, E.acc * DT); el.s += el.v * DT; el.sprocketA += el.v * DT / E.r;
-      // feed gate of the charging hopper: one lump into the boot when it is empty and the furnace has room
-      const lower = S.items.filter(i => i.owner === 'boot' || (i.owner === 'flight' && i.plane === 'B')).length, toFur = lower + S.items.filter(i => i.owner === 'bucket' || (i.owner === 'flight' && i.plane === 'C')).length;
-      const b0 = hop.F.list[0]; el.feed = Math.max(0, el.feed - DT * 4);
-      if (!S.hold && lower === 0 && b0 && b0.rest && el.v > 0.5 * E.speed && fu.solid + fu.melt + toFur < fu.d.capSolid) { hop.F.list.shift(); b0.plane = 'B'; b0.v = [0, 0, 0]; b0.still = 0; el.feed = 1; own(b0, 'flight'); }
+      // feed gate of the charging hopper: one lump when the furnace has room and the lump before it is in the boot or nearly there (its bucket comes before the next lump does; a slow elevator needs a longer lead)
+      const lower = S.items.filter(i => i.owner === 'boot' || (i.owner === 'flight' && i.plane === 'B')).length + smelter.called(), toFur = lower + S.items.filter(i => i.owner === 'bucket' || (i.owner === 'flight' && i.plane === 'C')).length;
+      el.feed = Math.max(0, el.feed - DT * 4); if (!S.hold && (lower === 0 || (lower === 1 && !smelter.called() && S.items.every(i => i.owner !== 'flight' || i.plane !== 'B' || i.p[1] < E.y + 0.4 - 0.9 * Math.max(0, E.pitch / el.v - E.pitch / E.speed)))) && el.v > 0.5 * E.speed && smelter.room(toFur)) smelter.feed();
       for (let i = 0; i < E.n; i++) {
         const P = bucketPose(el.s + i * E.pitch), it = el.load[i];
         if (!it && P.part === 'up') { const w = by('boot')[0]; if (w && Math.abs(P.p[2] - w.p[2]) <= el.v * DT + 0.004 && el.v > 0.05) { w.off = [w.p[0] - P.p[0], w.p[1] - P.p[1], w.p[2] - P.p[2]]; el.load[i] = w; ev('bucketPick', { id: w.id, d: Math.hypot(w.off[0], w.off[1], w.off[2]), bucket: P.p.slice() }); own(w, 'bucket'); } }
@@ -538,24 +545,28 @@
       }
     }
     // ------------------------------------------------------------------ furnace, tapping, runner
-    const fu = S.fur = { d: D.fur, solid: 0, melt: 0, heat: 0, door: 0, stopper: 0, tapped: 0, pipe: new Array(Math.max(2, Math.round(D.fur.runnerLen / D.fur.flowSpeed / DT))).fill(0), pi: 0, inPipe: 0, qOut: 0, spark: 0 };
-    const smelter = SM.create(S, D);
+    // The ore inside (S.smelt), its drops, the blast and the bath are advanced by smelter.js. solid: units still in lumps, drip: units in drops on their way, melt: units in the bath,
+    // tapped: units of the ingot being poured that have left the stopper, pipe / pipeT: what each piece of the runner carries and the temperature at which it entered, qT: temperature at the spout.
+    // MIX: most by which the metal in a mould changes its temperature in one step while new metal comes in (K). Faults for the tests: mixJump (no such limit), beltBack (a lump rolling back on the belt does not stop at a falling one).
+    const MIX = 5, PIPE = Math.max(2, Math.round(D.fur.runnerLen / D.fur.flowSpeed / DT));
+    const fu = S.fur = { d: D.fur, solid: 0, drip: 0, melt: 0, heat: 0, door: 0, stopper: 0, tapped: 0, pipe: new Array(PIPE).fill(0), pipeT: new Array(PIPE).fill(0), pi: 0, inPipe: 0, qOut: 0, qT: 0, spark: 0 };
+    const smelter = SM.create(S, D, { DT, G, opt, ev, own, glide, relax, poly, hop, el, fu });
     function stepFurnace() {
-      const d = fu.d, T = tau(), coming = S.items.some(i => i.owner === 'flight' && i.plane === 'C');
+      const d = fu.d, coming = S.items.some(i => i.owner === 'flight' && i.plane === 'C');
       fu.door = clamp(fu.door + (coming ? 5 : -2.5) * DT, 0, 1);
-      const active = !S.hold && (fu.solid > 0 || fu.melt > 0 || fu.tapped > 0 || S.items.some(i => i.owner === 'bucket' || i.owner === 'boot'));
+      // stopper: opens only over a waiting, incomplete mould and only for liquid metal; the pour ends exactly when one ingot's worth has left the tap hole
+      const spoutMould = cs.at0(), ing = spoutMould === null ? null : cs.ing[spoutMould], tap = !S.hold && cs.idle && spoutMould !== null && fu.tapped < d.perIngot - 1e-9 && (!ing || ing.f < 1) && fu.melt + fu.tapped >= d.perIngot - 1e-9 && fu.melt > 1e-9;
+      const active = smelter.stepBlast(smelter.busy(S.items.some(i => i.owner === 'bucket' || i.owner === 'boot') || coming || (hop.F.list.length > 0 && smelter.room(0)), tap)) && !S.hold;
       fu.heat = clamp(fu.heat + (active ? DT / d.heatUp : -DT / d.heatDown), 0, 1);
-      if (fu.solid > 0 && fu.heat > 0.6) { const q = Math.min(fu.solid, d.meltRate * T * fu.heat * DT, d.capMelt - fu.melt); if (q > 0) { fu.solid -= q; fu.melt += q; } }
-      // stopper: opens only over a waiting, incomplete mould; the pour ends exactly when one ingot's worth has left the tap hole
-      const spoutMould = cs.at0(), ing = spoutMould === null ? null : cs.ing[spoutMould], want = !S.hold && cs.idle && spoutMould !== null && fu.heat > 0.5 && fu.tapped < d.perIngot - 1e-9 && (!ing || ing.f < 1) && fu.melt + fu.tapped >= d.perIngot - 1e-9 && fu.melt > 1e-9;
+      const want = tap && fu.heat > 0.5 && S.smelt.flowing;
       fu.stopper = clamp(fu.stopper + (want ? 7 : -7) * DT, 0, 1);
       const q = Math.max(0, Math.min(d.pourRate * fu.stopper, (d.perIngot - fu.tapped) / DT, fu.melt / DT));
-      fu.melt -= q * DT; fu.tapped += q * DT; fu.qOut = fu.pipe[fu.pi]; fu.pipe[fu.pi] = q; fu.pi = (fu.pi + 1) % fu.pipe.length; fu.inPipe += (q - fu.qOut) * DT; if (fu.inPipe < 1e-12) fu.inPipe = 0;
+      fu.melt -= q * DT; fu.tapped += q * DT; fu.qOut = fu.pipe[fu.pi]; if (fu.qOut > 0) fu.qT = smelter.atSpout(fu.pipeT[fu.pi]); fu.pipe[fu.pi] = q; fu.pipeT[fu.pi] = S.smelt.bathT; fu.pi = (fu.pi + 1) % fu.pipe.length; fu.inPipe += (q - fu.qOut) * DT; if (fu.inPipe < 1e-12) fu.inPipe = 0;
       fu.spark = fu.qOut > 0 ? 1 : Math.max(0, fu.spark - DT * 3);
       if (fu.qOut > 0 && spoutMould !== null) {
         let it = cs.ing[spoutMould];
-        if (!it) { it = { id: S.nextId++, kind: 'ingot', f: 0, T: D.pourTemp, p: [0, 0, 0], v: [0, 0, 0], ang: 0, angV: 0, cr: 0.06, r: 0.06, owner: 'mould', since: S.t, mi: spoutMould, units: d.perIngot * batch(), w: 0, rot: 0 }; S.items.push(it); cs.ing[spoutMould] = it; ev('pourStart', { id: it.id }); }
-        it.f = Math.min(1, it.f + fu.qOut * DT / d.perIngot);
+        if (!it) { it = { id: S.nextId++, kind: 'ingot', f: 0, T: fu.qT, p: [0, 0, 0], v: [0, 0, 0], ang: 0, angV: 0, cr: 0.06, r: 0.06, owner: 'mould', since: S.t, mi: spoutMould, units: d.perIngot * batch(), w: 0, rot: 0 }; S.items.push(it); cs.ing[spoutMould] = it; ev('pourStart', { id: it.id }); }
+        const f = Math.min(1, it.f + fu.qOut * DT / d.perIngot), late = (it.late || 0) + (fu.qT - it.T - (it.late || 0)) * (f - it.f) / f, dT = F.mixJump ? late : clamp(late, -MIX, MIX); it.T += dT; it.late = late - dT; it.f = f;       // the metal that arrives mixes with what is in the mould; on a little metal that has cooled during a stop its heat spreads at a limited rate (late: what is still to come)
       }
       if (fu.tapped >= d.perIngot - 1e-9 && fu.inPipe === 0 && fu.stopper === 0 && ing && ing.f < 1) ing.f = 1;
       if (ing && ing.f >= 1 && fu.tapped > 0 && fu.inPipe === 0) { fu.tapped = 0; S.cast++; ev('cast', { id: ing.id }); }
@@ -577,7 +588,7 @@
       if (cs.idle && !S.hold) {
         const j0 = cs.at0(), i0 = j0 === null ? null : cs.ing[j0], last = cs.ing.find((it, j) => it && Math.abs(mq(j) - C.top) < 1e-6);
         const entryBusy = S.items.some(i => (i.owner === 'flight' && i.plane === 'D') || (i.owner === 'table' && i.p[0] < D.table.x0 + D.table.gap));
-        const any = cs.ing.some(Boolean), dry = fu.melt + fu.solid < fu.d.perIngot && fu.tapped === 0 && fu.stopper === 0 && !S.items.some(i => i.kind === 'ore' && i.owner !== 'spill');
+        const any = cs.ing.some(Boolean), dry = fu.melt + fu.solid + fu.drip < fu.d.perIngot && fu.tapped === 0 && fu.stopper === 0 && !S.items.some(i => i.kind === 'ore' && i.owner !== 'spill');
         const ready = i0 ? i0.f >= 1 && fu.tapped === 0 && fu.inPipe === 0 && fu.stopper === 0 : any && dry;
         if (ready && !(last && entryBusy)) { cs.sT += C.pitch; cs.idle = false; }
       }
@@ -642,7 +653,8 @@
       const dstSupport = () => J.kind === 'store' ? (J.stack.list.length ? J.stack.list[J.stack.list.length - 1].p[2] + IH / 2 : D.depot.floor) : S.truck.bedZ();
       switch (cr.ph) {
         case 'idle': stay(); hoist(CR.travelClaw); cr.grip = Math.max(0, cr.grip - DT * 3); if (!S.hold && steady()) { cr.job = pickJob(); if (cr.job) { cr.ph = 'toSrc'; cr.tries = 0; } } break;
-        case 'toSrc': { hoist(CR.travelClaw); const p = srcXY(); if (goXY(p[0], p[1])) cr.ph = 'settleSrc'; break; }
+        case 'toSrc': { hoist(CR.travelClaw); const p = srcXY();       // ALPHA 09A: while a truck is there, the empty tongs keep to the hall side of the table until they are past its stanchions (fault for the tests: noLane)
+          const far = J.kind === 'store' && tr.state !== 'away' && Math.abs(cr.x - p[0]) > 0.2 && !F.noLane; if (goXY(p[0], far ? p[1] - 0.06 : p[1]) && !far) cr.ph = 'settleSrc'; break; }
         case 'settleSrc': stay(); holdL(); if (!S.hold && steady()) cr.ph = 'lowerSrc'; break;
         case 'lowerSrc': { const p = srcXY(); goXY(p[0], p[1]); if (hoist(bottomOf(J.ids[0]) + (F.craneZ ? 0.02 : 0), 0.06) && steady()) cr.ph = 'contact'; break; }
         case 'contact': {       // step 5: verified physical contact between the claws and the lifting notches before anything is attached
@@ -710,8 +722,9 @@
       for (const it of by('truck')) { const prev = it.p, w = tr.toWorld(it.off[0], it.off[1]); it.p = [w[0], w[1], tr.bedZ() + it.off[2] + tr.pitch * it.off[0]]; it.v = [(it.p[0] - prev[0]) / DT, (it.p[1] - prev[1]) / DT, (it.p[2] - prev[2]) / DT]; }
     }
     // ------------------------------------------------------------------ cooling: every ingot, whoever holds it
+    // Every whole ingot cools; a half filled mould does so while no metal can come (plant stopped, or the bath is frozen).
     function stepCooling() {
-      for (const it of S.items) { if (it.kind !== 'ingot' || it.f < 1) continue; if (F.noCoolCrane && it.owner === 'tong') continue;
+      for (const it of S.items) { if (it.kind !== 'ingot' || (it.f < 1 && !S.hold && S.smelt.flowing)) continue; if (F.noCoolCrane && it.owner === 'tong') continue;
         const k = it.owner === 'mould' ? (cs.spray > 0.5 && it.p[1] > C.spray[0] && it.p[1] < C.spray[1] ? D.cool.spray : D.cool.mould) : D.cool.air; it.T += -k * (it.T - D.ambient) * DT; }
     }
     // ------------------------------------------------------------------ shared environment (interface; see ENVIRONMENT.md)
@@ -736,19 +749,21 @@
       for (let x = T.x0 - 0.25, i = 0; x <= T.x1 + 0.27; x += T.rollerPitch, i++) add('roller' + i, 'roller', [x, T.y, T.z - T.rollerR], T.rollerR, S.table.rollA, 0);
       for (let i = 0; i < 2; i++) for (const o of [-0.2, 0.2]) add('craneWheel' + i + (o > 0 ? 'b' : 'a'), 'craneWheel', [Rw.x[i], S.crane.y + o, CRd.wheelZ], CRd.wheelR, S.crane.wheelA, Q);
       add('craneDrum', 'craneDrum', [S.crane.x + 0.205, S.crane.y, CRd.zT + 0.065], CRd.drumR, S.crane.drumA, Q);
+      // blast fan outside the east wall and the blade of its damper in the main (a quarter turn from shut to open, across the pipe when shut); w: angular speed in rad/s
+      add('blastFan', 'fan', D.smelt.fan.c, D.smelt.fan.r, S.smelt.blastA, 0, { w: S.smelt.blast * D.smelt.fan.speed }); add('blastDamper', 'damper', D.smelt.blast.damper, D.smelt.blast.r, (1 - S.smelt.damper) * Q, 0, { w: -S.smelt.damperV * Q });
       if (S.truck.state !== 'away') { const P = S.truck.pose(), TKd = D.truck; add('truckFront', 'truckFront', [P.F[0], P.F[1], TKd.wheelR], TKd.wheelR, S.truck.wheelA, P.psi); add('truckRear', 'truckRear', [P.R[0], P.R[1], TKd.wheelR], TKd.wheelR, S.truck.wheelRA, P.h); }
       return out; };
     function step() {
       S.ev.length = 0; S.hold = !!opt.stop; if (restageTo !== null) applyRestage();
       stepMine(); stepOre(); for (const it of S.items.slice()) if (it.owner === 'flight') stepFlight(it); stepMineLate();
-      stepBelt(); stepHopper(hop.F); stepElevator(); stepFurnace(); smelter.step(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
+      stepBelt(); smelter.stepHopper(); stepElevator(); stepFurnace(); smelter.step(); stepCaster(); stepTable(); stepCrane(); stepTruck(); stepCooling(); stepEnv();
       if (F.teleportAt && S.n >= F.teleportAt) { const it = S.items.find(i => i.owner === 'belt' && i.s < 1.5); if (it) { it.s += 0.3; F.teleportAt = 0; } }
       S.t += DT; S.n++;
     }
     let accum = 0;
     S.step = step; S.DT = DT;
     S.advance = frameDt => { accum += Math.min(frameDt, 0.1); let k = 0; while (accum >= DT && k < 40) { step(); accum -= DT; k++; } return k; };
-    S.mass = () => S.items.reduce((a, i) => a + (i.owner === 'spill' ? 0 : i.kind === 'ore' ? 1 : i.f * D.fur.perIngot), 0) + fu.solid + fu.melt + fu.inPipe + S.sold * D.fur.perIngot + S.spilled;
+    S.mass = () => S.items.reduce((a, i) => a + (i.owner === 'spill' ? 0 : i.kind === 'ore' ? 1 : i.f * D.fur.perIngot), 0) + fu.solid + fu.drip + fu.melt + fu.inPipe + S.sold * D.fur.perIngot + S.spilled;
     S.cageFloor = cageFloor; S.tubPose = tubPose; S.tubPoint = tubPoint; S.beltPoint = beltPoint; S.sag = sag; S.stock = () => by('store').length;
     return S;
   }

@@ -28,6 +28,10 @@ for (const [ci, [k, sp]] of CASES.entries()) {       // TASK-002a: stages 1 / 3 
   ok('control: the same measurement finds the penetrations of the previous build', neg.length >= 20, `${neg.length} pairs of parts intersect, deepest ${mm(neg[0][1].min)} (${neg[0][0]})`);
   log.push('PREVIOUS BUILD (001a), stage 3, speed 1 — pairs that intersect: ' + neg.length); neg.forEach(e => log.push(line(e))); log.push(''); }
 
+// ALPHA 09A: at stage 5, speed 1 the empty tongs come from loading and fetch an ingot from the table while the truck stands. Without the rule that they keep to the hall side of the table until they are past the
+// stanchions (fault noLane) they cut the corner there. (The case depends on the moment at which the ingot arrives: when the pace of the works changes, look for another stage and speed.)
+{ const S = Sim.create({ stages: [4, 4, 4], speed: 1, faults: { noLane: true } }), acc = {}; for (let i = 0; i < 400 * HZ; i++) { S.step(); if (S.t > 150 && i % 2 === 0) LB.scan(S, acc); } const f = worst(acc, ['free'])[0]; ok('control: tongs that cut the corner past the stanchions of the truck are found', f[1].min < FREE_MIN, mm(f[1].min) + ' (' + f[0] + ')'); }
+
 // ---------------------------------------------------------------- A2 one loading cycle followed step by step
 { const S = Sim.create({ speed: 1 }), W = Mon.monitor(S), D = S.D, CR = D.crane, TK = D.truck, I = D.ING, G = LB.spec(D), gateY = TK.y - CR.gate;
   const last = new Map(), owners = {}, ev = { attach: [], contact: [], support: [], release: [], sale: [] }; let jump = 0, jumpAt = '', laneErr = 0, lowCarry = Infinity, leaveLow = Infinity, openEarly = 0, szLog = [], lockAtOut = null, prevState = 'away', cycleDone = false, engage = [], hotMax = 0, barLen = [new Set(), new Set()], barTop = Infinity, tipErr = null, seenEv = 0, dupOwner = 0, stackTopAtBar = 0;

@@ -259,6 +259,44 @@
       rec('slide gate: longest time ready with no lump to let out (s)', m.gateStarve || 0); if (m.gateStarve > MINE.starve) fail('slide gate', 'ore in the hopper, way free, but no lump that can be let out for ' + m.gateStarve.toFixed(1) + ' s');
       rec('slide gate: most lumps let out in one opening', out.length); rec('slide gate: lumps lying behind the spoon (dead stock)', S.hop.M.list.filter(i => i.rest && i.p[0] < D.planes.A.segs[1][0] + 0.01).length);
     }
+    // ------------------------------------------------------------------ inside the furnace and the feed gate of the charging hopper (ALPHA 09A)
+    // Everything is measured from S.smelt, S.fur and the poses the renderers use, against D.smelt and D.hopF.
+    const FURN = {
+      ore: 1e-3,             // depth a lump may reach into wall, bed, funnel, a leaf of the flap, a blade of the feed gate or another lump
+      gap: 0.006,            // a lump at rest touches the bed or a lump under it within this distance
+      restFor: 0.3,          // s after which a lump that does not move counts as resting
+      lump: 4.6, drop: 3,    // speed limits, tiles/s: free fall from the hatch to the bed (highest shaft), from the bed to the hearth
+      lumpT: 6, bathT: 12, metalT: 6,    // largest temperature step in one time step, K: lump and drop, bath (a drop falls in and mixes), metal at the spout and ingot while it fills
+      still: 3               // s after which flap, feed gate, fan, damper and stopper stand under a stop
+    };
+    const fp = { lumps: new Map(), drops: new Map(), g: 0, flap: 0, blast: 0, blastA: 0, damper: 0, stopper: 0, bathT: null, ing: new Map(), held: 0, strokes: 0, out: 0 };
+    const plateDist = (V, p) => { const u = [V[1][0] - V[0][0], V[1][1] - V[0][1], V[1][2] - V[0][2]], w = [V[3][0] - V[0][0], V[3][1] - V[0][1], V[3][2] - V[0][2]], d = [p[0] - V[0][0], p[1] - V[0][1], p[2] - V[0][2]], t = (a, b) => Math.max(0, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (b[0] * b[0] + b[1] * b[1] + b[2] * b[2]))), a = t(d, u), b = t(d, w); return Math.hypot(d[0] - a * u[0] - b * w[0], d[1] - a * u[1] - b * w[1], d[2] - a * u[2] - b * w[2]); };       // distance to a rectangular plate
+    function furnace() {
+      const sm = S.smelt, fu = S.fur, M = D.smelt, L = sm.lumps, leaves = S.flapPose().leaves, FN = M.funnel, GT = D.hopF.gate, TU = D.hopF.tube, seen = new Set(), DP = [], held = fp.held = S.hold ? fp.held + DT : 0; let sum = 0, drip = 0;
+      for (let i = 0; i < L.length; i++) { const l = L[i], p = l.p, r = l.r, o = fp.lumps.get(l.id), q = Math.hypot(p[0] - M.c[0], p[1] - M.c[1]), sp = Math.hypot(l.v[0], l.v[1], l.v[2]); sum += l.m; seen.add(l.id);
+        if (!o) { const it = prev.get(l.id); if (!it || it.owner !== 'flight') fail('origin', 'lump ' + l.id + ' appeared in the furnace'); else { lim('position continuity', 'jump at the hatch', Math.hypot(p[0] - it.p[0] - it.v[0] * DT, p[1] - it.p[1] - it.v[1] * DT, p[2] - it.p[2] - it.v[2] * DT), TOL.jump); lim('temperature continuity', 'lump at the hatch', Math.abs(l.T - M.tOre), 1e-9); if (l.m !== 1) fail('conservation', 'lump ' + l.id + ' enters with mass ' + l.m); } }
+        else { const d = Math.hypot(p[0] - o.p[0], p[1] - o.p[1], p[2] - o.p[2]); lim('position continuity', 'speed of a lump in the furnace', d / DT, FURN.lump); lim('temperature continuity', 'step of a lump in the furnace, K', Math.abs(l.T - o.T), FURN.lumpT); if (l.m > o.m + 1e-12) fail('conservation', 'lump ' + l.id + ' gained mass'); if (l.m < o.m - 1e-12 && l.T < M.tMelt - 1) fail('temperature continuity', 'lump ' + l.id + ' melts at ' + l.T.toFixed(0) + ' C'); if (l.m < o.m - 1e-12 && l.at !== 'bed') fail('support', 'lump ' + l.id + ' melts in flight'); }
+        if (p[2] < M.zTop) lim('clearance', 'lump into the wall of the shaft', q + r - M.rShaft, FURN.ore); lim('clearance', 'lump into the bed', M.zBed - p[2] + r, FURN.ore);
+        if (p[2] > FN.z0 && p[2] < FN.z1 && q > FN.r0 - r) { const a = FN.r1 - FN.r0, b = FN.z1 - FN.z0, x = q - FN.r0, y = p[2] - FN.z0, t = Math.max(0, Math.min(1, (x * a + y * b) / (a * a + b * b))), d = Math.hypot(x - t * a, y - t * b); lim('clearance', 'lump into the funnel', x * b - y * a > 0 && t < 1 ? r + d : r - d, FURN.ore); }
+        if (Math.abs(p[2] - M.flap.z) < M.flap.r + r) for (const V of leaves) lim('clearance', 'lump into a leaf of the flap', r - plateDist(V, p), FURN.ore);
+        let on = p[2] - r - M.zBed; for (let j = 0; j < L.length; j++) { if (j === i) continue; const k = L[j], d = Math.hypot(p[0] - k.p[0], p[1] - k.p[1], p[2] - k.p[2]) - r - k.r; if (j > i) lim('clearance', 'lump into lump in the furnace', -d, FURN.ore); if (k.p[2] < p[2]) on = Math.min(on, d); }
+        const still = sp < 0.005 && p[2] < M.flap.z - M.flap.r ? (o ? o.still : 0) + DT : 0; if (still > FURN.restFor) lim('support', 'lump at rest in the shaft above what carries it', on, FURN.gap);
+        fp.lumps.set(l.id, { p: p.slice(), T: l.T, m: l.m, still }); }
+      for (const id of fp.lumps.keys()) if (!seen.has(id)) { if (fp.lumps.get(id).m > M.drop + 0.004 + 1e-9) fail('origin', 'lump ' + id + ' vanished in the furnace with mass ' + fp.lumps.get(id).m); fp.lumps.delete(id); }
+      for (const d of sm.drops) { drip += d.m; const o = fp.drops.get(d); if (o) { if (!d.on) lim('position continuity', 'speed of a drop', Math.hypot(d.p[0] - o.p[0], d.p[1] - o.p[1], d.p[2] - o.p[2]) / DT, FURN.drop); lim('temperature continuity', 'step of a drop, K', Math.abs(d.T - o.T), FURN.lumpT); } lim('capacity', 'mass of a drop', d.m, M.drop + 0.004 + 1e-9); if (d.p[2] < M.zGrate) lim('clearance', 'drop outside the hearth', Math.hypot(d.p[0] - M.c[0], d.p[1] - M.c[1]) - M.rWell, 0); DP.push([d, { p: d.p.slice(), T: d.T }]); }
+      fp.drops = new Map(DP);
+      lim('conservation', 'ore in the furnace against its lumps', Math.abs(sum - fu.solid), 1e-9); lim('conservation', 'melt on its way against its drops', Math.abs(drip - fu.drip), 1e-9);
+      if (fp.bathT !== null) lim('temperature continuity', 'step of the bath, K', Math.abs(sm.bathT - fp.bathT), FURN.bathT); fp.bathT = sm.bathT; if (fu.stopper > 0.02 && sm.bathT < M.tTap) fail('temperature continuity', 'frozen metal is tapped (' + sm.bathT.toFixed(0) + ' C)');
+      for (const it of S.items) if (it.kind === 'ingot' && it.owner === 'mould') { const T0 = fp.ing.get(it.id); if (T0 === undefined ? it.f < 0.05 : it.f < 1) lim('temperature continuity', T0 === undefined ? 'ingot starts with the temperature of the metal, K' : 'step of an ingot while it fills, K', Math.abs(it.T - (T0 === undefined ? fu.qT : T0)), FURN.metalT); if (it.f < 1) fp.ing.set(it.id, it.T); else fp.ing.delete(it.id); }
+      // drives: flap, slide of the feed gate, fan, damper; none jumps, the fan turns only with its blast, and all stand under a stop
+      const fg = S.feedGate, V = { flap: [sm.flap, M.flap.rate], g: [fg.g, GT.rate], blast: [sm.blast, 1 / Math.min(M.fan.up, M.fan.down)], damper: [sm.damper, M.fan.damper], stopper: [fu.stopper, 7] };
+      for (const k in V) { const dv = Math.abs(V[k][0] - fp[k]) / DT; lim('drive rule', 'speed of ' + k, dv, V[k][1] + 1e-6); lim('drive rule', k + ' beyond its stops', Math.max(-V[k][0], V[k][0] - 1), 1e-9); if (held > FURN.still && dv > 1e-9) fail('drive rule', k + ' moves ' + held.toFixed(1) + ' s after the stop'); fp[k] = V[k][0]; }
+      lim('visible rotation', 'fan against the blast', Math.abs((sm.blastA - fp.blastA) / DT - sm.blast * M.fan.speed), 1e-6); fp.blastA = sm.blastA;
+      // feed gate: no blade in a lump, one lump per stroke, never both ways open at once
+      const P = S.feedGatePose(), cx = D.hopF.c[0]; if (P.lower.max[0] < TU.c[0] + TU.half - 1e-9 && P.upper.min[0] > cx + 1e-9) fail('interlock order', 'the lower blade opens while the upper one does not hold back the next lump');
+      for (const it of S.items) { if (it.kind !== 'ore' || !(it.owner === 'hopF' || (it.owner === 'flight' && it.plane === 'B'))) continue; for (const k of ['lower', 'upper']) { const b = P[k], d = Math.hypot(...[0, 1, 2].map(a => Math.max(b.min[a] - it.p[a], 0, it.p[a] - b.max[a]))); lim('clearance', 'lump into the ' + k + ' blade of the feed gate', it.r - d, FURN.ore); } }
+      for (const e of S.ev) if (e.type === 'own' && e.from === 'hopF') fp.out++; if (fp.out > fg.strokes) { fail('interlock order', 'the feed gate let out ' + fp.out + ' lumps in ' + fg.strokes + ' strokes'); fp.out = fg.strokes; }
+    }
     function check() {
       const evs = S.ev, impacts = new Set(evs.filter(e => e.type === 'impact').map(e => e.id)), owned = new Map();
       for (const e of evs) if (e.type === 'own') owned.set(e.id, e);
@@ -295,6 +333,7 @@
         if (it.kind === 'ore' && it.owner !== 'tub' && it.owner !== 'spill' && it.p[2] < it.r - 0.002) fail('clearance', 'ore ' + it.id + ' below the ground as ' + it.owner);
         prev.set(it.id, { p: it.p.slice(), v: it.v.slice(), owner: it.owner });
       }
+      furnace();
       for (const [id, p] of prev) if (!S.items.some(i => i.id === id)) { const e = owned.get(id); if (!e || !(e.to === 'furnace' || e.to === 'sold')) fail('origin', 'item ' + id + ' vanished as ' + p.owner); prev.delete(id); lastT.delete(id); }
       for (const e of evs) {
         if (e.type === 'hatch') { rec('hatch door open (min, as 1-x)', 1 - e.door); if (e.door < 0.8) fail('receiving volume', 'ore entered the furnace through a closed hatch'); if (Math.abs(e.p[2] - D.hatch.z) > 0.2) fail('receiving volume', 'ore entered the furnace beside the hatch'); }
@@ -330,7 +369,7 @@
       lim('conservation', 'material balance', Math.abs(S.mass() - S.created), TOL.mass); rec('crane swing', Math.max(Math.abs(S.crane.L * S.crane.thx), Math.abs(S.crane.L * S.crane.thy))); rec('truck suspension', S.truck.sz);
       if (S.spilled) fail('receiving volume', 'material on the ground');
     }
-    return { check, max, fails, count, TOL, CAP, MINE, oreWorst };
+    return { check, max, fails, count, TOL, CAP, MINE, FURN, oreWorst };
   }
   const api = { monitor, TOL, CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMonitor = api;
