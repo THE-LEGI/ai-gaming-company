@@ -37,7 +37,7 @@
       "id": "ALPHA-10F.1",
       "title": "Global visual logic audit, terrain-aware quarry, atmosphere demonstrations",
       "owner": "claude3",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
       "baseline": "ab547ab",
       "writable": [
@@ -48,9 +48,7 @@
       ],
       "acceptance": [],
       "result": "1abc34e",
-      "blockers": [
-        "delivered, waiting for review"
-      ]
+      "blockers": []
     }
   ]
 }

@@ -1,13 +1,11 @@
-# Checkpoint claude3 — ALPHA 10F.1 (branch feature/alpha10f-visual-study)
+# Checkpoint claude3 — ALPHA 10F.1 accepted (branch feature/alpha10f-visual-study)
 
-Baseline ab547ab. Work is committed (d5467c7); framework 1.1 (52d8973) merged in 0889b07, verified.
-Test map: every script in my three tool folders is known (suites, or listed as pictures and measurements).
+Reviewed and accepted 2026-12-31 as the foundation for integration. Result 1abc34e.
 
-Done: two quarry variants with own terrain (early-industry), world logic audit with defect register
-(tools/world-logic-audit, report in REPORT.md), study page with new night and planting rules, pictures in
-visual-study/evidence/10f1.
+Now: waiting for the joint Alpha 10G integration. No further graphics pass, no own full regression, no merge/PR/ZIP/release.
 
-Delivered for review. Tests: the 9 affected suites PASS under framework 1.1; full regression stopped at the one-hour limit
-(10 suites passed until then), still needed before integration.
+Handover: V/tools/world-logic-audit/INTEGRATION.md (files, functions, drawing order, decisions).
+Open at integration: full regression (stopped at a one-hour limit), phone test, door/ground-floor raise (no code yet), choice of
+quarry variant by terrain (no code yet), findings in DEFECTS.md.
 
-The full regression rebuilds V/dist and V/handover/world-preview.html: claude1's files, restore them, never commit.
+A full regression rebuilds V/dist and V/handover/world-preview.html: claude1's files, restore them, never commit.

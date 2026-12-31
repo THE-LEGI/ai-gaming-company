@@ -7,7 +7,7 @@ Reads the worlds of the other modules (read only) and reports spatial facts that
     node tests/check.cjs    every check fires on a planted fault and is silent on a clean world
     node map.cjs            diagnostic top views -> evidence/   (needs NODE_PATH=$(npm root -g))
 
-Files: DEFECTS.md (register), RECOMMENDATIONS.md (scale, generator, renderer), rules.js (planting rules as pure functions).
+Files: INTEGRATION.md (handover for Alpha 10G), DEFECTS.md (register), RECOMMENDATIONS.md (scale, generator, renderer), rules.js (planting rules as pure functions).
 
 ## What the checks can and cannot say
 A finding is a measurement in world coordinates, so overlap that only exists in the projection is never reported. Not measured by
