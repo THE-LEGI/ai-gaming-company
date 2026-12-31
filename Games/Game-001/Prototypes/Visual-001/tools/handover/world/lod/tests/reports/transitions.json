@@ -1,0 +1,200 @@
+{
+ "arid": {
+  "slow in": {
+   "before": {
+    "pop": 1,
+    "popPixels": 680,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 104,
+    "longest": 22.5
+   },
+   "after": {
+    "pop": 0.34,
+    "popPixels": 1,
+    "sharpAfterFrames": 25,
+    "framesEnlarged": 86,
+    "longest": 20.2
+   }
+  },
+  "slow out": {
+   "before": {
+    "pop": 0.92,
+    "popPixels": 195,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 22
+   },
+   "after": {
+    "pop": 0.32,
+    "popPixels": 29,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 27
+   }
+  },
+  "fast in": {
+   "before": {
+    "pop": 2.85,
+    "popPixels": 1848,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 17,
+    "longest": 11.6
+   },
+   "after": {
+    "pop": 0.52,
+    "popPixels": 0,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 17,
+    "longest": 8.9
+   }
+  },
+  "fast out": {
+   "before": {
+    "pop": 0.92,
+    "popPixels": 195,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 18.4
+   },
+   "after": {
+    "pop": 0.43,
+    "popPixels": 31,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 47.2
+   }
+  }
+ },
+ "lowland": {
+  "slow in": {
+   "before": {
+    "pop": 0.83,
+    "popPixels": 361,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 104,
+    "longest": 32.2
+   },
+   "after": {
+    "pop": 0.64,
+    "popPixels": 5,
+    "sharpAfterFrames": 22,
+    "framesEnlarged": 96,
+    "longest": 30.1
+   }
+  },
+  "slow out": {
+   "before": {
+    "pop": 1.27,
+    "popPixels": 59,
+    "sharpAfterFrames": 4,
+    "framesEnlarged": 0,
+    "longest": 28.1
+   },
+   "after": {
+    "pop": 0.89,
+    "popPixels": 8,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 40.3
+   }
+  },
+  "fast in": {
+   "before": {
+    "pop": 2.93,
+    "popPixels": 1380,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 17,
+    "longest": 16.2
+   },
+   "after": {
+    "pop": 1.15,
+    "popPixels": 3,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 17,
+    "longest": 11
+   }
+  },
+  "fast out": {
+   "before": {
+    "pop": 1.27,
+    "popPixels": 59,
+    "sharpAfterFrames": 3,
+    "framesEnlarged": 0,
+    "longest": 34.7
+   },
+   "after": {
+    "pop": 0.94,
+    "popPixels": 11,
+    "sharpAfterFrames": 3,
+    "framesEnlarged": 0,
+    "longest": 35.2
+   }
+  }
+ },
+ "alpine": {
+  "slow in": {
+   "before": {
+    "pop": 1.39,
+    "popPixels": 555,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 104,
+    "longest": 28.6
+   },
+   "after": {
+    "pop": 1.12,
+    "popPixels": 8,
+    "sharpAfterFrames": 21,
+    "framesEnlarged": 94,
+    "longest": 25.6
+   }
+  },
+  "slow out": {
+   "before": {
+    "pop": 1.86,
+    "popPixels": 191,
+    "sharpAfterFrames": 4,
+    "framesEnlarged": 0,
+    "longest": 41
+   },
+   "after": {
+    "pop": 1.92,
+    "popPixels": 64,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 46.2
+   }
+  },
+  "fast in": {
+   "before": {
+    "pop": 4.85,
+    "popPixels": 1947,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 17,
+    "longest": 13
+   },
+   "after": {
+    "pop": 1.7,
+    "popPixels": 16,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 17,
+    "longest": 10.8
+   }
+  },
+  "fast out": {
+   "before": {
+    "pop": 1.86,
+    "popPixels": 191,
+    "sharpAfterFrames": 4,
+    "framesEnlarged": 0,
+    "longest": 46
+   },
+   "after": {
+    "pop": 1.13,
+    "popPixels": 2,
+    "sharpAfterFrames": 5,
+    "framesEnlarged": 0,
+    "longest": 28.2
+   }
+  }
+ }
+}

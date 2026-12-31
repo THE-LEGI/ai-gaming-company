@@ -1,0 +1,374 @@
+[
+ {
+  "where": "arid",
+  "name": "switched off: exactly Alpha 08D.1, whole country",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), whole country",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "switched off: exactly Alpha 08D.1, 100 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 100 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 100 %",
+  "pass": true,
+  "note": "0.04 %"
+ },
+ {
+  "where": "arid",
+  "name": "switched off: exactly Alpha 08D.1, 170 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 170 %",
+  "pass": true,
+  "note": "6 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 170 %",
+  "pass": true,
+  "note": "0.01 %"
+ },
+ {
+  "where": "arid",
+  "name": "switched off: exactly Alpha 08D.1, 300 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 300 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 300 %",
+  "pass": true,
+  "note": "0.00 %"
+ },
+ {
+  "where": "arid",
+  "name": "no error",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "switched off: exactly Alpha 08D.1, whole country",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), whole country",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "switched off: exactly Alpha 08D.1, 100 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 100 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 100 %",
+  "pass": true,
+  "note": "0.00 %"
+ },
+ {
+  "where": "lowland",
+  "name": "switched off: exactly Alpha 08D.1, 170 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 170 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 170 %",
+  "pass": true,
+  "note": "0.00 %"
+ },
+ {
+  "where": "lowland",
+  "name": "switched off: exactly Alpha 08D.1, 300 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 300 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "lowland",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 300 %",
+  "pass": true,
+  "note": "0.00 %"
+ },
+ {
+  "where": "lowland",
+  "name": "no error",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "switched off: exactly Alpha 08D.1, whole country",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), whole country",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "switched off: exactly Alpha 08D.1, 100 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 100 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 100 %",
+  "pass": true,
+  "note": "0.03 %"
+ },
+ {
+  "where": "alpine",
+  "name": "switched off: exactly Alpha 08D.1, 170 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 170 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 170 %",
+  "pass": true,
+  "note": "0.21 %"
+ },
+ {
+  "where": "alpine",
+  "name": "switched off: exactly Alpha 08D.1, 300 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "new tiles and grid at rest: the same picture (at most 20 pixels at the edge of the river, none of them clearly), 300 %",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "detail by size at rest: under 1.5 % of the pixels change clearly, 300 %",
+  "pass": true,
+  "note": "0.07 %"
+ },
+ {
+  "where": "alpine",
+  "name": "no error",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "still the same picture: {\"clock\":22.5}",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "alpine",
+  "name": "still the same picture: {\"weather\":\"regen\"}",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "plan of the generator frozen and unchanged, types of the objects unchanged",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "AUTO: all six steps run, and everything goes back to full",
+  "pass": true,
+  "note": "[[1,24],[1,24],[0.8,14],[0.72,7],[0.72,7],[0.65,0]]"
+ },
+ {
+  "where": "alpine",
+  "name": "still the same picture: {\"weather\":\"schnee\"}",
+  "pass": true,
+  "note": "0 pixels differ"
+ },
+ {
+  "where": "arid",
+  "name": "zoom in, out and pan, 152 frames: no pixel is ever transparent",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "the simulation is in the same state as without EFLOD",
+  "pass": true,
+  "note": "654 characters compared"
+ },
+ {
+  "where": "no plan",
+  "name": "country of Alpha 07, without a plan: same picture, no error",
+  "pass": true,
+  "note": "0 pixels differ "
+ },
+ {
+  "where": "alpine",
+  "name": "zoom in, out and pan, 152 frames: no pixel is ever transparent",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "the simulation is in the same state as without EFLOD",
+  "pass": true,
+  "note": "654 characters compared"
+ },
+ {
+  "where": "lowland",
+  "name": "zoom in, out and pan, 152 frames: no pixel is ever transparent",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "the simulation is in the same state as without EFLOD",
+  "pass": true,
+  "note": "654 characters compared"
+ },
+ {
+  "where": "lowland",
+  "name": "reduced motion is taken from the page",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "four seconds to and fro over a border: at most two changes of the kept size",
+  "pass": true,
+  "note": "{\"ch\":0,\"built\":3,\"sizes\":1,\"stack\":2}"
+ },
+ {
+  "where": "arid",
+  "name": "after a pause everything has settled: one size left, nothing half shown",
+  "pass": true,
+  "note": "{\"grassWhole\":1,\"settled\":true,\"stack\":1}"
+ },
+ {
+  "where": "arid",
+  "name": "from 100 % on no tuft of grass is left out",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "arid",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "four seconds to and fro over a border: at most two changes of the kept size",
+  "pass": true,
+  "note": "{\"ch\":0,\"built\":2,\"sizes\":1,\"stack\":2}"
+ },
+ {
+  "where": "lowland",
+  "name": "four seconds to and fro over a border: at most two changes of the kept size",
+  "pass": true,
+  "note": "{\"ch\":0,\"built\":1,\"sizes\":1,\"stack\":2}"
+ },
+ {
+  "where": "alpine",
+  "name": "after a pause everything has settled: one size left, nothing half shown",
+  "pass": true,
+  "note": "{\"grassWhole\":1,\"settled\":true,\"stack\":1}"
+ },
+ {
+  "where": "alpine",
+  "name": "from 100 % on no tuft of grass is left out",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "alpine",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "after a pause everything has settled: one size left, nothing half shown",
+  "pass": true,
+  "note": "{\"grassWhole\":1,\"settled\":true,\"stack\":1}"
+ },
+ {
+  "where": "lowland",
+  "name": "from 100 % on no tuft of grass is left out",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "no error while moving",
+  "pass": true,
+  "note": null
+ },
+ {
+  "where": "lowland",
+  "name": "quality changed three times while running: EFLOD follows, no error",
+  "pass": true,
+  "note": "[[\"LOW\",\"LOW\",true],[\"HIGH\",\"HIGH\",true],[\"STANDARD\",\"STANDARD\",true]]"
+ }
+]

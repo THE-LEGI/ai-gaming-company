@@ -1,0 +1,422 @@
+[
+ {
+  "biome": "alpine",
+  "quality": "STANDARD",
+  "lod": false,
+  "rounds": [
+   {
+    "estimate": 41.2,
+    "counted": 50.3,
+    "heap": 15.7,
+    "canvases": 68
+   },
+   {
+    "estimate": 43.4,
+    "counted": 52.6,
+    "heap": 16,
+    "canvases": 72
+   },
+   {
+    "estimate": 44.6,
+    "counted": 53.7,
+    "heap": 16.2,
+    "canvases": 74
+   },
+   {
+    "estimate": 41.2,
+    "counted": 50.3,
+    "heap": 16.4,
+    "canvases": 68
+   },
+   {
+    "estimate": 41.2,
+    "counted": 50.3,
+    "heap": 16.5,
+    "canvases": 68
+   },
+   {
+    "estimate": 41.2,
+    "counted": 50.3,
+    "heap": 16.7,
+    "canvases": 68
+   }
+  ],
+  "peakEstimate": 46.3,
+  "peakCounted": 81.7
+ },
+ {
+  "biome": "alpine",
+  "quality": "STANDARD",
+  "lod": true,
+  "rounds": [
+   {
+    "estimate": 44.2,
+    "counted": 53.3,
+    "heap": 16.2,
+    "canvases": 66
+   },
+   {
+    "estimate": 45.3,
+    "counted": 54.4,
+    "heap": 16.5,
+    "canvases": 68
+   },
+   {
+    "estimate": 45.3,
+    "counted": 54.4,
+    "heap": 16.7,
+    "canvases": 68
+   },
+   {
+    "estimate": 51.5,
+    "counted": 60.6,
+    "heap": 17,
+    "canvases": 79
+   },
+   {
+    "estimate": 54.9,
+    "counted": 64,
+    "heap": 17.1,
+    "canvases": 85
+   },
+   {
+    "estimate": 54.9,
+    "counted": 64,
+    "heap": 17.3,
+    "canvases": 85
+   }
+  ],
+  "peakEstimate": 54.9,
+  "peakCounted": 81.3,
+  "objects": 0,
+  "fades": {
+   "built": 58,
+   "ms": 771.999999997206,
+   "fades": 1344,
+   "blends": 2632,
+   "ahead": 12,
+   "dropped": 6,
+   "peak": 85
+  },
+  "afterDispose": {
+   "tiles": 0,
+   "canvases": 0,
+   "megabytes": 0
+  }
+ },
+ {
+  "biome": "lowland",
+  "quality": "HIGH",
+  "lod": false,
+  "rounds": [
+   {
+    "estimate": 41.2,
+    "counted": 51.3,
+    "heap": 16,
+    "canvases": 68
+   },
+   {
+    "estimate": 52.4,
+    "counted": 62.6,
+    "heap": 16.1,
+    "canvases": 88
+   },
+   {
+    "estimate": 52.4,
+    "counted": 62.6,
+    "heap": 16.5,
+    "canvases": 88
+   },
+   {
+    "estimate": 41.2,
+    "counted": 51.3,
+    "heap": 16.9,
+    "canvases": 68
+   },
+   {
+    "estimate": 51.3,
+    "counted": 61.5,
+    "heap": 17.2,
+    "canvases": 86
+   },
+   {
+    "estimate": 52.4,
+    "counted": 62.6,
+    "heap": 17.3,
+    "canvases": 88
+   }
+  ],
+  "peakEstimate": 52.4,
+  "peakCounted": 88.2
+ },
+ {
+  "biome": "lowland",
+  "quality": "HIGH",
+  "lod": true,
+  "rounds": [
+   {
+    "estimate": 44.2,
+    "counted": 54.3,
+    "heap": 16.3,
+    "canvases": 66
+   },
+   {
+    "estimate": 55.4,
+    "counted": 65.6,
+    "heap": 16.6,
+    "canvases": 86
+   },
+   {
+    "estimate": 60.5,
+    "counted": 70.6,
+    "heap": 16.9,
+    "canvases": 95
+   },
+   {
+    "estimate": 58.8,
+    "counted": 69,
+    "heap": 17.4,
+    "canvases": 92
+   },
+   {
+    "estimate": 60.5,
+    "counted": 70.6,
+    "heap": 17.5,
+    "canvases": 95
+   },
+   {
+    "estimate": 60.5,
+    "counted": 70.6,
+    "heap": 17.6,
+    "canvases": 95
+   }
+  ],
+  "peakEstimate": 63.3,
+  "peakCounted": 91.7,
+  "objects": 0,
+  "fades": {
+   "built": 215,
+   "ms": 2530.1999999997206,
+   "fades": 1183,
+   "blends": 2331,
+   "ahead": 0,
+   "dropped": 11,
+   "peak": 100
+  },
+  "afterDispose": {
+   "tiles": 0,
+   "canvases": 0,
+   "megabytes": 0
+  }
+ },
+ {
+  "biome": "lowland",
+  "quality": "LOW",
+  "lod": false,
+  "rounds": [
+   {
+    "estimate": 22.1,
+    "counted": 30.9,
+    "heap": 15.4,
+    "canvases": 34
+   },
+   {
+    "estimate": 33.3,
+    "counted": 42.1,
+    "heap": 15.8,
+    "canvases": 54
+   },
+   {
+    "estimate": 35.6,
+    "counted": 44.4,
+    "heap": 16,
+    "canvases": 58
+   },
+   {
+    "estimate": 35.6,
+    "counted": 44.4,
+    "heap": 16.5,
+    "canvases": 58
+   },
+   {
+    "estimate": 35.6,
+    "counted": 44.4,
+    "heap": 16.7,
+    "canvases": 58
+   },
+   {
+    "estimate": 35.6,
+    "counted": 44.4,
+    "heap": 16.8,
+    "canvases": 58
+   }
+  ],
+  "peakEstimate": 35.6,
+  "peakCounted": 44.9
+ },
+ {
+  "biome": "lowland",
+  "quality": "LOW",
+  "lod": true,
+  "rounds": [
+   {
+    "estimate": 26.2,
+    "counted": 35,
+    "heap": 15.9,
+    "canvases": 34
+   },
+   {
+    "estimate": 28.4,
+    "counted": 37.2,
+    "heap": 16.1,
+    "canvases": 38
+   },
+   {
+    "estimate": 28.4,
+    "counted": 37.2,
+    "heap": 16.3,
+    "canvases": 38
+   },
+   {
+    "estimate": 28.4,
+    "counted": 37.2,
+    "heap": 16.8,
+    "canvases": 38
+   },
+   {
+    "estimate": 28.4,
+    "counted": 37.2,
+    "heap": 16.9,
+    "canvases": 38
+   },
+   {
+    "estimate": 28.4,
+    "counted": 37.2,
+    "heap": 17,
+    "canvases": 38
+   }
+  ],
+  "peakEstimate": 28.4,
+  "peakCounted": 41.3,
+  "objects": 0,
+  "fades": {
+   "built": 17,
+   "ms": 408.7000000011176,
+   "fades": 529,
+   "blends": 1064,
+   "ahead": 0,
+   "dropped": 7,
+   "peak": 38
+  },
+  "afterDispose": {
+   "tiles": 0,
+   "canvases": 0,
+   "megabytes": 0
+  }
+ },
+ {
+  "biome": "lowland",
+  "quality": "STANDARD",
+  "lod": false,
+  "rounds": [
+   {
+    "estimate": 40.6,
+    "counted": 49.9,
+    "heap": 15.9,
+    "canvases": 67
+   },
+   {
+    "estimate": 48.5,
+    "counted": 57.8,
+    "heap": 16.3,
+    "canvases": 81
+   },
+   {
+    "estimate": 49.6,
+    "counted": 58.9,
+    "heap": 16.6,
+    "canvases": 83
+   },
+   {
+    "estimate": 40.6,
+    "counted": 49.9,
+    "heap": 17,
+    "canvases": 67
+   },
+   {
+    "estimate": 47.4,
+    "counted": 56.7,
+    "heap": 17.3,
+    "canvases": 79
+   },
+   {
+    "estimate": 48.5,
+    "counted": 57.8,
+    "heap": 17.4,
+    "canvases": 81
+   }
+  ],
+  "peakEstimate": 49.6,
+  "peakCounted": 80.1
+ },
+ {
+  "biome": "lowland",
+  "quality": "STANDARD",
+  "lod": true,
+  "rounds": [
+   {
+    "estimate": 44.2,
+    "counted": 53.5,
+    "heap": 16.2,
+    "canvases": 66
+   },
+   {
+    "estimate": 49.8,
+    "counted": 59.1,
+    "heap": 16.6,
+    "canvases": 76
+   },
+   {
+    "estimate": 49.8,
+    "counted": 59.1,
+    "heap": 16.9,
+    "canvases": 76
+   },
+   {
+    "estimate": 44.2,
+    "counted": 53.5,
+    "heap": 17.2,
+    "canvases": 66
+   },
+   {
+    "estimate": 50.4,
+    "counted": 59.7,
+    "heap": 17.5,
+    "canvases": 77
+   },
+   {
+    "estimate": 50.4,
+    "counted": 59.7,
+    "heap": 17.6,
+    "canvases": 77
+   }
+  ],
+  "peakEstimate": 50.4,
+  "peakCounted": 81.9,
+  "objects": 0,
+  "fades": {
+   "built": 57,
+   "ms": 959.1000000005588,
+   "fades": 1128,
+   "blends": 2226,
+   "ahead": 0,
+   "dropped": 7,
+   "peak": 77
+  },
+  "afterDispose": {
+   "tiles": 0,
+   "canvases": 0,
+   "megabytes": 0
+  }
+ }
+]

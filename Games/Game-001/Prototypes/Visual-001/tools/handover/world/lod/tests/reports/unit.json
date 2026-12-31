@@ -1,0 +1,127 @@
+[
+ {
+  "name": "more pixels never mean less detail, in every kind; full detail is reached",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "weights grow evenly: 3 % more size changes a weight by less than 0.08",
+  "pass": true,
+  "note": "0.074"
+ },
+ {
+  "name": "same zoom: a large building gets more detail than a flower",
+  "pass": true,
+  "note": "3 / 2"
+ },
+ {
+  "name": "finer glass: twice the pixels at four times the density are the same size",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "trembling 3 % round a border for 600 frames: at most one change",
+  "pass": true,
+  "note": "0 changes"
+ },
+ {
+  "name": "quick pinch through all borders in 170 ms: one change, after it, not four on the way",
+  "pass": true,
+  "note": "0 on the way, 1 in all"
+ },
+ {
+  "name": "seen for the first time: no transition",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "a transition runs evenly from 0 to 1 within 100 to 200 ms",
+  "pass": true,
+  "note": "150 ms"
+ },
+ {
+  "name": "reduced motion: no transition",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "a tree just outside is kept while its shadow reaches in, a stone is not",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "smoke reaches up: a house below the lower edge still counts",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "what is far away does not",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "grid: 400 random questions, the same things in the same order as going through all 4,000",
+  "pass": true,
+  "note": "98 found on average"
+ },
+ {
+  "name": "animation clock: never ahead, never more than a step behind, never reset",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "memory of objects is bounded",
+  "pass": true,
+  "note": "40 kept of 4000"
+ },
+ {
+  "name": "dispose empties it",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "objects without an id keep one of their own",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "AUTO: one long frame in every second changes nothing",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "AUTO: slow for twelve seconds: goes down step by step, not at once",
+  "pass": true,
+  "note": "step 3"
+ },
+ {
+  "name": "AUTO: gives one step back only after more than ten seconds of room",
+  "pass": true,
+  "note": "step 2"
+ },
+ {
+  "name": "AUTO: comes back to full detail",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "AUTO: a page that is only fast enough at step 2: tries again ever more rarely",
+  "pass": true,
+  "note": "16 changes in 10 minutes, 4 in the last five"
+ },
+ {
+  "name": "AUTO: busy but in time: stays",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "AUTO: a page that was asleep is not slow",
+  "pass": true,
+  "note": null
+ },
+ {
+  "name": "AUTO: order of the steps: particles, growth, movement, reflections and shadows, background",
+  "pass": true,
+  "note": null
+ }
+]

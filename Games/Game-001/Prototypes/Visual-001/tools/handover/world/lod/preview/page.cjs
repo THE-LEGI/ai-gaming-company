@@ -1,0 +1,9 @@
+// The existing world page with a generated country, the regional art and EFLOD.   node page.cjs <biome> <seed> <file.html>   |   node page.cjs review [file.html]
+// require: page(config, { lod: true | false | null, parts, auto }) -> html.   false: loaded but switched off; null: not loaded at all (= the page of Alpha 08D.1)
+'use strict';
+const fs = require('fs'), path = require('path'), G = require('../../procgen/preview/page.cjs'), A = require('../../regionalart/preview/page.cjs'), dir = path.join(__dirname, '..'), art = path.join(dir, '../regionalart'), FILES = ['profiles', 'lod', 'auto', 'ground', 'adapter'], read = (d, l) => l.map(f => fs.readFileSync(path.join(d, f + '.js'), 'utf8')).join('\n');
+const world = c => 'window.EFResult = EFProcGen.tryGenerate(EFProcGen.config(' + c + ')); if (EFResult.ok) { window.EFPlan = EFResult.plan; EFProcGenAdapter.install(window.EFPlan); }\n';
+const parts = (lod, o) => read(art, A.FILES) + (lod === null ? '' : '\n' + read(dir, FILES) + '\nEFLODAdapter.install(' + JSON.stringify(Object.assign({ enabled: !!lod }, o)) + ');') + '\nEFRegionalArt.install();';
+function page(config, o) { o = o || {}; const more = {}; if (o.parts) more.parts = o.parts; if (o.auto) more.auto = true; return G.page(config, world(JSON.stringify(config)) + parts(o.lod === undefined ? true : o.lod, more)); }
+module.exports = { page, FILES, world, parts, read, dir, art };
+if (require.main === module) { const [biome, seed, out] = process.argv.slice(2); if (biome === 'review') { const R = require('./review.cjs'); fs.writeFileSync(seed || path.join(__dirname, 'index.html'), R.review()); process.exit(0); } if (!out) { console.error('node page.cjs <biome> <seed> <file.html>  |  node page.cjs review [file.html]'); process.exit(2); } fs.writeFileSync(out, page({ biome, seed: +seed })); console.log(out); }

@@ -1,0 +1,222 @@
+[
+ {
+  "biome": "alpine",
+  "view": "360x740",
+  "slow": 4,
+  "before": {
+   "still": {
+    "median": 46,
+    "p95": 53.6,
+    "p99": 97.4,
+    "longest": 97.4,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 52.6,
+    "p95": 76.9,
+    "p99": 89.1,
+    "longest": 95.9,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 42.1,
+    "p95": 87.4,
+    "p99": 102.7,
+    "longest": 102.7,
+    "tiles": 10
+   },
+   "zoomOut": {
+    "median": 58.8,
+    "p95": 82.9,
+    "p99": 122.1,
+    "longest": 128.8,
+    "tiles": 1
+   },
+   "afterOut": {
+    "median": 51.5,
+    "p95": 73.9,
+    "p99": 83,
+    "longest": 83,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 52.1,
+    "p95": 105.9,
+    "p99": 152.7,
+    "longest": 186.4,
+    "tiles": 15
+   },
+   "groundAnew": 867.4,
+   "memory": {
+    "tiles": 12,
+    "canvases": 24,
+    "megabytes": 16.4
+   }
+  },
+  "after": {
+   "still": {
+    "median": 50.1,
+    "p95": 82.6,
+    "p99": 110.8,
+    "longest": 110.8,
+    "tiles": 1
+   },
+   "zoomIn": {
+    "median": 47.5,
+    "p95": 97.8,
+    "p99": 114.2,
+    "longest": 134.5,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 46.8,
+    "p95": 100.3,
+    "p99": 161.8,
+    "longest": 161.8,
+    "tiles": 7
+   },
+   "zoomOut": {
+    "median": 59.7,
+    "p95": 78.8,
+    "p99": 100.2,
+    "longest": 104.3,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 47.6,
+    "p95": 73.1,
+    "p99": 83.3,
+    "longest": 83.3,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 60.1,
+    "p95": 106.6,
+    "p99": 153.6,
+    "longest": 160.6,
+    "tiles": 16
+   },
+   "groundAnew": 867.2,
+   "memory": {
+    "tiles": 12,
+    "canvases": 24,
+    "megabytes": 20.5
+   },
+   "perTile": {
+    "asked": 125,
+    "of": 2340
+   },
+   "blends": 141
+  }
+ },
+ {
+  "biome": "lowland",
+  "view": "360x740",
+  "slow": 4,
+  "before": {
+   "still": {
+    "median": 47.4,
+    "p95": 66.2,
+    "p99": 83.3,
+    "longest": 83.3,
+    "tiles": 0
+   },
+   "zoomIn": {
+    "median": 73.3,
+    "p95": 134.5,
+    "p99": 147.9,
+    "longest": 151.4,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 62.3,
+    "p95": 114.9,
+    "p99": 129.7,
+    "longest": 129.7,
+    "tiles": 10
+   },
+   "zoomOut": {
+    "median": 71.1,
+    "p95": 109.9,
+    "p99": 114.2,
+    "longest": 116.6,
+    "tiles": 1
+   },
+   "afterOut": {
+    "median": 67.7,
+    "p95": 79.3,
+    "p99": 99.6,
+    "longest": 99.6,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 43.2,
+    "p95": 66.6,
+    "p99": 87.9,
+    "longest": 107.7,
+    "tiles": 17
+   },
+   "groundAnew": 486.4,
+   "memory": {
+    "tiles": 8,
+    "canvases": 16,
+    "megabytes": 11.9
+   }
+  },
+  "after": {
+   "still": {
+    "median": 48.7,
+    "p95": 69.6,
+    "p99": 116.4,
+    "longest": 116.4,
+    "tiles": 1
+   },
+   "zoomIn": {
+    "median": 57,
+    "p95": 80.5,
+    "p99": 102,
+    "longest": 112.7,
+    "tiles": 0
+   },
+   "afterIn": {
+    "median": 51.4,
+    "p95": 78.1,
+    "p99": 83.9,
+    "longest": 83.9,
+    "tiles": 13
+   },
+   "zoomOut": {
+    "median": 65.3,
+    "p95": 131.4,
+    "p99": 139.1,
+    "longest": 146.2,
+    "tiles": 0
+   },
+   "afterOut": {
+    "median": 49.5,
+    "p95": 96.4,
+    "p99": 112.4,
+    "longest": 112.4,
+    "tiles": 0
+   },
+   "pan": {
+    "median": 49.9,
+    "p95": 93.4,
+    "p99": 134.2,
+    "longest": 139.2,
+    "tiles": 17
+   },
+   "groundAnew": 399.9,
+   "memory": {
+    "tiles": 8,
+    "canvases": 16,
+    "megabytes": 16
+   },
+   "perTile": {
+    "asked": 72,
+    "of": 2104
+   },
+   "blends": 180
+  }
+ }
+]
