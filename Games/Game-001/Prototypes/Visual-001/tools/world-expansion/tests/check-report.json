@@ -1,6 +1,6 @@
 {
- "pass": 685,
- "total": 685,
+ "pass": 716,
+ "total": 716,
  "countries": 31,
  "supply": {
   "original": {
@@ -70,15 +70,15 @@
     },
     "stone": {
      "works": 0,
-     "core": 1,
-     "expansion": 7,
+     "core": 2,
+     "expansion": 6,
      "import": 2,
      "none": 0
     },
     "homes": {
      "works": 0,
-     "core": 1,
-     "expansion": 8,
+     "core": 2,
+     "expansion": 7,
      "import": 0,
      "none": 1
     },
@@ -92,7 +92,7 @@
    },
    "missing": {
     "railway": 7,
-    "settlement": 1,
+    "settlement": 2,
     "forestry": 1,
     "quarry": 2
    },
@@ -113,8 +113,8 @@
     },
     "wood": {
      "works": 0,
-     "core": 4,
-     "expansion": 6,
+     "core": 3,
+     "expansion": 7,
      "import": 0,
      "none": 0
     },
@@ -127,8 +127,8 @@
     },
     "homes": {
      "works": 0,
-     "core": 3,
-     "expansion": 7,
+     "core": 4,
+     "expansion": 6,
      "import": 0,
      "none": 0
     },
@@ -149,8 +149,8 @@
   "arid": {
    "n": 10,
    "local": 0,
-   "expansion": 0,
-   "trade": 10,
+   "expansion": 1,
+   "trade": 9,
    "goods": {
     "iron": {
      "works": 10,
@@ -162,14 +162,14 @@
     "wood": {
      "works": 0,
      "core": 0,
-     "expansion": 0,
-     "import": 10,
+     "expansion": 1,
+     "import": 9,
      "none": 0
     },
     "stone": {
      "works": 0,
-     "core": 2,
-     "expansion": 8,
+     "core": 3,
+     "expansion": 7,
      "import": 0,
      "none": 0
     },
@@ -189,7 +189,7 @@
     }
    },
    "missing": {
-    "forestry": 10,
+    "forestry": 9,
     "fishing": 8,
     "railway": 4,
     "agricultural": 1
@@ -197,19 +197,23 @@
    "bridged": 1
   }
  },
- "savedBuildings": 129,
+ "tracks": {
+  "drawn": 109,
+  "none": 10
+ },
+ "savedBuildings": 136,
  "ms": {
-  "median": 4580,
-  "max": 35296
+  "median": 855,
+  "max": 1674
  },
  "heapMB": {
-  "median": 11.9,
-  "max": 51.3
+  "median": 5.9,
+  "max": 30.6
  },
  "perCountry": [
   {
    "country": "original 0",
-   "ms": 3143,
+   "ms": 1544,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -224,7 +228,7 @@
   },
   {
    "country": "alpine 1",
-   "ms": 1955,
+   "ms": 915,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -233,7 +237,7 @@
     "homes": "core",
     "food": "core"
    },
-   "buildings": 12,
+   "buildings": 14,
    "bridged": 0,
    "unavailable": [
     "railway:no_level_strip"
@@ -241,7 +245,7 @@
   },
   {
    "country": "alpine 2",
-   "ms": 1463,
+   "ms": 727,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -259,22 +263,22 @@
   },
   {
    "country": "alpine 3",
-   "ms": 2292,
+   "ms": 848,
    "level": "expansion",
    "goods": {
     "iron": "works",
-    "wood": "expansion",
+    "wood": "core",
     "stone": "expansion",
     "homes": "expansion",
     "food": "core"
    },
-   "buildings": 15,
+   "buildings": 16,
    "bridged": 0,
    "unavailable": []
   },
   {
    "country": "alpine 4",
-   "ms": 1714,
+   "ms": 840,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -292,7 +296,7 @@
   },
   {
    "country": "alpine 5",
-   "ms": 8630,
+   "ms": 770,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -307,7 +311,7 @@
   },
   {
    "country": "alpine 6",
-   "ms": 1951,
+   "ms": 735,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -316,7 +320,7 @@
     "homes": "expansion",
     "food": "core"
    },
-   "buildings": 11,
+   "buildings": 14,
    "bridged": 0,
    "unavailable": [
     "quarry:no_building",
@@ -325,7 +329,7 @@
   },
   {
    "country": "alpine 7",
-   "ms": 6177,
+   "ms": 840,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -343,13 +347,13 @@
   },
   {
    "country": "alpine 8",
-   "ms": 3670,
+   "ms": 875,
    "level": "expansion",
    "goods": {
     "iron": "works",
-    "wood": "core",
-    "stone": "expansion",
-    "homes": "expansion",
+    "wood": "expansion",
+    "stone": "core",
+    "homes": "core",
     "food": "core"
    },
    "buildings": 15,
@@ -360,7 +364,7 @@
   },
   {
    "country": "alpine 9",
-   "ms": 3323,
+   "ms": 753,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -369,13 +373,15 @@
     "homes": "expansion",
     "food": "core"
    },
-   "buildings": 15,
+   "buildings": 12,
    "bridged": 0,
-   "unavailable": []
+   "unavailable": [
+    "settlement:no_room_beside"
+   ]
   },
   {
    "country": "alpine 10",
-   "ms": 7148,
+   "ms": 855,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -392,7 +398,7 @@
   },
   {
    "country": "lowland 1",
-   "ms": 25070,
+   "ms": 1350,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -409,7 +415,7 @@
   },
   {
    "country": "lowland 2",
-   "ms": 20391,
+   "ms": 1620,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -426,7 +432,7 @@
   },
   {
    "country": "lowland 3",
-   "ms": 26980,
+   "ms": 1523,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -443,7 +449,7 @@
   },
   {
    "country": "lowland 4",
-   "ms": 3397,
+   "ms": 743,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -460,7 +466,7 @@
   },
   {
    "country": "lowland 5",
-   "ms": 25780,
+   "ms": 1359,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -477,7 +483,7 @@
   },
   {
    "country": "lowland 6",
-   "ms": 6181,
+   "ms": 897,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -492,7 +498,7 @@
   },
   {
    "country": "lowland 7",
-   "ms": 20647,
+   "ms": 1466,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -509,13 +515,13 @@
   },
   {
    "country": "lowland 8",
-   "ms": 1299,
+   "ms": 701,
    "level": "expansion",
    "goods": {
     "iron": "works",
-    "wood": "core",
+    "wood": "expansion",
     "stone": "expansion",
-    "homes": "expansion",
+    "homes": "core",
     "food": "core"
    },
    "buildings": 17,
@@ -524,7 +530,7 @@
   },
   {
    "country": "lowland 9",
-   "ms": 35296,
+   "ms": 1674,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -541,7 +547,7 @@
   },
   {
    "country": "lowland 10",
-   "ms": 2613,
+   "ms": 1152,
    "level": "expansion",
    "goods": {
     "iron": "works",
@@ -556,16 +562,16 @@
   },
   {
    "country": "arid 1",
-   "ms": 15934,
+   "ms": 1668,
    "level": "trade",
    "goods": {
     "iron": "works",
     "wood": "import",
-    "stone": "expansion",
+    "stone": "core",
     "homes": "expansion",
     "food": "expansion"
    },
-   "buildings": 14,
+   "buildings": 15,
    "bridged": 0,
    "unavailable": [
     "forestry:no_trees"
@@ -573,7 +579,7 @@
   },
   {
    "country": "arid 2",
-   "ms": 4580,
+   "ms": 871,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -590,7 +596,7 @@
   },
   {
    "country": "arid 3",
-   "ms": 2112,
+   "ms": 730,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -609,7 +615,7 @@
   },
   {
    "country": "arid 4",
-   "ms": 4360,
+   "ms": 721,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -627,26 +633,25 @@
   },
   {
    "country": "arid 5",
-   "ms": 5759,
-   "level": "trade",
+   "ms": 821,
+   "level": "expansion",
    "goods": {
     "iron": "works",
-    "wood": "import",
+    "wood": "expansion",
     "stone": "expansion",
     "homes": "expansion",
     "food": "expansion"
    },
-   "buildings": 12,
+   "buildings": 13,
    "bridged": 0,
    "unavailable": [
     "fishing:no_water",
-    "railway:no_level_strip",
-    "forestry:no_building"
+    "railway:no_level_strip"
    ]
   },
   {
    "country": "arid 6",
-   "ms": 5594,
+   "ms": 902,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -664,7 +669,7 @@
   },
   {
    "country": "arid 7",
-   "ms": 9357,
+   "ms": 854,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -682,7 +687,7 @@
   },
   {
    "country": "arid 8",
-   "ms": 2053,
+   "ms": 865,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -702,7 +707,7 @@
   },
   {
    "country": "arid 9",
-   "ms": 2702,
+   "ms": 702,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -711,7 +716,7 @@
     "homes": "expansion",
     "food": "expansion"
    },
-   "buildings": 12,
+   "buildings": 13,
    "bridged": 0,
    "unavailable": [
     "fishing:no_water",
@@ -721,7 +726,7 @@
   },
   {
    "country": "arid 10",
-   "ms": 4890,
+   "ms": 819,
    "level": "trade",
    "goods": {
     "iron": "works",
@@ -826,6 +831,11 @@
   },
   {
    "name": "original 0: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -940,6 +950,11 @@
    "detail": ""
   },
   {
+   "name": "alpine 1: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "alpine 1: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -1046,6 +1061,11 @@
   },
   {
    "name": "alpine 2: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -1160,6 +1180,11 @@
    "detail": ""
   },
   {
+   "name": "alpine 3: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "alpine 3: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -1266,6 +1291,11 @@
   },
   {
    "name": "alpine 4: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -1380,6 +1410,11 @@
    "detail": ""
   },
   {
+   "name": "alpine 5: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "alpine 5: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -1486,6 +1521,11 @@
   },
   {
    "name": "alpine 6: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -1600,6 +1640,11 @@
    "detail": ""
   },
   {
+   "name": "alpine 7: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "alpine 7: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -1706,6 +1751,11 @@
   },
   {
    "name": "alpine 8: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -1820,6 +1870,11 @@
    "detail": ""
   },
   {
+   "name": "alpine 9: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "alpine 9: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -1926,6 +1981,11 @@
   },
   {
    "name": "alpine 10: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -2040,6 +2100,11 @@
    "detail": ""
   },
   {
+   "name": "lowland 1: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "lowland 1: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -2146,6 +2211,11 @@
   },
   {
    "name": "lowland 2: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -2260,6 +2330,11 @@
    "detail": ""
   },
   {
+   "name": "lowland 3: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "lowland 3: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -2366,6 +2441,11 @@
   },
   {
    "name": "lowland 4: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -2480,6 +2560,11 @@
    "detail": ""
   },
   {
+   "name": "lowland 5: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "lowland 5: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -2586,6 +2671,11 @@
   },
   {
    "name": "lowland 6: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -2700,6 +2790,11 @@
    "detail": ""
   },
   {
+   "name": "lowland 7: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "lowland 7: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -2806,6 +2901,11 @@
   },
   {
    "name": "lowland 8: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -2920,6 +3020,11 @@
    "detail": ""
   },
   {
+   "name": "lowland 9: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "lowland 9: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -3026,6 +3131,11 @@
   },
   {
    "name": "lowland 10: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -3140,6 +3250,11 @@
    "detail": ""
   },
   {
+   "name": "arid 1: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "arid 1: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -3246,6 +3361,11 @@
   },
   {
    "name": "arid 2: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -3360,6 +3480,11 @@
    "detail": ""
   },
   {
+   "name": "arid 3: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "arid 3: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -3466,6 +3591,11 @@
   },
   {
    "name": "arid 4: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -3580,6 +3710,11 @@
    "detail": ""
   },
   {
+   "name": "arid 5: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "arid 5: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -3686,6 +3821,11 @@
   },
   {
    "name": "arid 6: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -3800,6 +3940,11 @@
    "detail": ""
   },
   {
+   "name": "arid 7: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "arid 7: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -3906,6 +4051,11 @@
   },
   {
    "name": "arid 8: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: every track is free over its width",
    "ok": true,
    "detail": ""
   },
@@ -4020,6 +4170,11 @@
    "detail": ""
   },
   {
+   "name": "arid 9: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "arid 9: buildings and lanes free of each other",
    "ok": true,
    "detail": ""
@@ -4126,6 +4281,11 @@
   },
   {
    "name": "arid 10: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: every track is free over its width",
    "ok": true,
    "detail": ""
   },

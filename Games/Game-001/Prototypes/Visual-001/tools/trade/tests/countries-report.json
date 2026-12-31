@@ -1,0 +1,1107 @@
+{
+ "total": 61,
+ "steel": 61,
+ "unplayable": [],
+ "routes": {
+  "local": {
+   "countries": 33,
+   "fastest": 17.4,
+   "slowest": 17.4
+  },
+  "import wood": {
+   "countries": 20,
+   "fastest": 20.3,
+   "slowest": 20.3
+  },
+  "import stone": {
+   "countries": 8,
+   "fastest": 20.9,
+   "slowest": 20.9
+  }
+ },
+ "onNewLand": [
+  "alpine 1",
+  "alpine 2",
+  "alpine 3",
+  "alpine 4",
+  "alpine 5",
+  "alpine 8",
+  "alpine 9",
+  "alpine 10",
+  "lowland 1",
+  "lowland 2",
+  "lowland 4",
+  "lowland 6",
+  "lowland 7",
+  "lowland 8",
+  "lowland 9",
+  "lowland 10",
+  "arid 2",
+  "arid 5",
+  "arid 6",
+  "arid 7",
+  "arid 8",
+  "arid 9",
+  "arid 10",
+  "alpine 11",
+  "alpine 12",
+  "alpine 13",
+  "alpine 14",
+  "alpine 15",
+  "alpine 16",
+  "alpine 17",
+  "alpine 18",
+  "alpine 19",
+  "alpine 20",
+  "lowland 11",
+  "lowland 12",
+  "lowland 13",
+  "lowland 14",
+  "lowland 15",
+  "lowland 16",
+  "lowland 17",
+  "lowland 18",
+  "lowland 19",
+  "lowland 20",
+  "arid 14",
+  "arid 17",
+  "arid 19",
+  "arid 20"
+ ],
+ "plotMs": {
+  "median": 1168,
+  "max": 2976
+ },
+ "countries": [
+  {
+   "n": 0,
+   "country": "original 0",
+   "ms": 2976,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 1,
+   "country": "alpine 1",
+   "ms": 1665,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 2,
+   "country": "alpine 2",
+   "ms": 1500,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 3,
+   "country": "alpine 3",
+   "ms": 1364,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 4,
+   "country": "alpine 4",
+   "ms": 1203,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 5,
+   "country": "alpine 5",
+   "ms": 1567,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 6,
+   "country": "alpine 6",
+   "ms": 1019,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 7,
+   "country": "alpine 7",
+   "ms": 1111,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 8,
+   "country": "alpine 8",
+   "ms": 1055,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 9,
+   "country": "alpine 9",
+   "ms": 1036,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 10,
+   "country": "alpine 10",
+   "ms": 870,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 11,
+   "country": "lowland 1",
+   "ms": 1699,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 12,
+   "country": "lowland 2",
+   "ms": 1573,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 13,
+   "country": "lowland 3",
+   "ms": 1597,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 14,
+   "country": "lowland 4",
+   "ms": 728,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 15,
+   "country": "lowland 5",
+   "ms": 1347,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 16,
+   "country": "lowland 6",
+   "ms": 1884,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 17,
+   "country": "lowland 7",
+   "ms": 2945,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 18,
+   "country": "lowland 8",
+   "ms": 1433,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 19,
+   "country": "lowland 9",
+   "ms": 2087,
+   "land": {
+    "wood": true,
+    "stone": false
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.9,
+   "bought": 80,
+   "spent": 720
+  },
+  {
+   "n": 20,
+   "country": "lowland 10",
+   "ms": 1002,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 21,
+   "country": "arid 1",
+   "ms": 1889,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 22,
+   "country": "arid 2",
+   "ms": 1287,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 23,
+   "country": "arid 3",
+   "ms": 1336,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 24,
+   "country": "arid 4",
+   "ms": 1034,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 25,
+   "country": "arid 5",
+   "ms": 1298,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 26,
+   "country": "arid 6",
+   "ms": 920,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 27,
+   "country": "arid 7",
+   "ms": 1047,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 28,
+   "country": "arid 8",
+   "ms": 768,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 29,
+   "country": "arid 9",
+   "ms": 763,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 30,
+   "country": "arid 10",
+   "ms": 1084,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 31,
+   "country": "alpine 11",
+   "ms": 2511,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 32,
+   "country": "alpine 12",
+   "ms": 1735,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 33,
+   "country": "alpine 13",
+   "ms": 1526,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 34,
+   "country": "alpine 14",
+   "ms": 1151,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 35,
+   "country": "alpine 15",
+   "ms": 1027,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 36,
+   "country": "alpine 16",
+   "ms": 1162,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 37,
+   "country": "alpine 17",
+   "ms": 1168,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 38,
+   "country": "alpine 18",
+   "ms": 1433,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 39,
+   "country": "alpine 19",
+   "ms": 1007,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 40,
+   "country": "alpine 20",
+   "ms": 974,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 41,
+   "country": "lowland 11",
+   "ms": 1037,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 42,
+   "country": "lowland 12",
+   "ms": 1556,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 43,
+   "country": "lowland 13",
+   "ms": 894,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 44,
+   "country": "lowland 14",
+   "ms": 948,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 45,
+   "country": "lowland 15",
+   "ms": 1015,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 46,
+   "country": "lowland 16",
+   "ms": 1950,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 47,
+   "country": "lowland 17",
+   "ms": 1876,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 48,
+   "country": "lowland 18",
+   "ms": 1607,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 49,
+   "country": "lowland 19",
+   "ms": 1349,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 50,
+   "country": "lowland 20",
+   "ms": 1295,
+   "land": {
+    "wood": true,
+    "stone": true
+   },
+   "newLand": [
+    "wood",
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 17.4,
+   "bought": 0,
+   "spent": 0
+  },
+  {
+   "n": 51,
+   "country": "arid 11",
+   "ms": 940,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 52,
+   "country": "arid 12",
+   "ms": 1195,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 53,
+   "country": "arid 13",
+   "ms": 826,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 54,
+   "country": "arid 14",
+   "ms": 1193,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 55,
+   "country": "arid 15",
+   "ms": 954,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 56,
+   "country": "arid 16",
+   "ms": 1135,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 57,
+   "country": "arid 17",
+   "ms": 928,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 58,
+   "country": "arid 18",
+   "ms": 921,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 59,
+   "country": "arid 19",
+   "ms": 892,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  },
+  {
+   "n": 60,
+   "country": "arid 20",
+   "ms": 849,
+   "land": {
+    "wood": false,
+    "stone": true
+   },
+   "newLand": [
+    "stone"
+   ],
+   "sawmill": true,
+   "steel": true,
+   "minutes": 20.3,
+   "bought": 104,
+   "spent": 520
+  }
+ ]
+}

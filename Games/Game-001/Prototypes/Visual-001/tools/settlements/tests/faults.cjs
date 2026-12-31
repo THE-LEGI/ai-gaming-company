@@ -35,7 +35,7 @@ const F = [
   ['the assistant builds although nobody may come', 'auto', '!V.paused && (V.limit', '(V.limit'],
   ['a save during a demolition is refused', 'economy/save', "(v.mode && v.mode !== 'cancel' ? Math.max(v.work, C.CONFIG.demolishWork) : v.work)", 'v.work'],
   ['an old save gets too few people', 'settlements', 'i < 200 && Pe.workforce(V) < need()', 'i < 0 && Pe.workforce(V) < need()'],
-  ['an old program opens the new save', 'economy/save', "if (!X || X.id !== k || r.ext[k] > X.schema) return bad('newer', ['needs ' + k + ' ' + r.ext[k]]);", ';'],
+  ['an old program opens the new save', 'economy/save', "if (!Object.prototype.hasOwnProperty.call(known, k) || r.ext[k] > known[k]) return bad('newer', ['needs ' + k + ' ' + r.ext[k]]);", ';'],
   // Alpha 10D.1. The first one is the defect as it was delivered with 10D.
   ['the finished iron mine counts as steel', 'land', "Co.own(E.topics, 'steel') || steelMade(S, core) > 0", "Pj.finished(S, 'iron_mine')", 'corrections'],
   ['given steel counts as made', 'land', "(S.flow['in:made'] || {}).steel || 0", "(S.flow['in:made'] || {}).steel || (S.flow['in:start'] || {}).steel || 0", 'corrections'],

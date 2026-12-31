@@ -134,7 +134,7 @@
      9
     ],
     "good": 642,
-    "plots": 192,
+    "plots": 193,
     "placed": 3,
     "core": 1,
     "missing": [
@@ -200,8 +200,8 @@
      9
     ],
     "good": 2901,
-    "plots": 679,
-    "placed": 7,
+    "plots": 787,
+    "placed": 8,
     "core": 14,
     "missing": [
      "quarry",
@@ -329,8 +329,7 @@
   ],
   "wide": [
    "fishing",
-   "railway",
-   "forestry"
+   "railway"
   ],
   "capacity": {
    "core": {
@@ -442,13 +441,12 @@
      9
     ],
     "good": 3497,
-    "plots": 708,
-    "placed": 6,
+    "plots": 814,
+    "placed": 7,
     "core": 18,
     "missing": [
      "fishing",
-     "railway",
-     "forestry"
+     "railway"
     ]
    }
   }

@@ -17,10 +17,14 @@
   // [x0, y0, x1, y1] around the origin, axis 'y' turns it by 90 degrees; the same rule as EFProcGenCatalog.box
   function size(type, catalog, axis, types) { const f = (types || TYPES)[type]; if (!f) return null; const t = f.art && catalog.T[f.art], b = t ? t.box : [-f.box[0] / 2, -f.box[1] / 2, f.box[0] / 2, f.box[1] / 2]; return { box: axis === 'y' ? [b[1], b[0], b[3], b[2]] : b.slice(), h: t ? t.h : f.box[2] }; }
   // Real drawings (Alpha 10A, early-industry/footprints.json), read and never changed. A drawing has one orientation; its origin is the back corner of the plot;
-  // carts drive through along one or two lanes (b = distance from the back edge) and run on a little beyond both ends while they fade.
+  // carts drive through along one or two lanes (b = distance from the back edge) from low a to high a and need free ground a little beyond both ends.
   const APRON = 2.5, LANE = 0.45;
   function real(data) { const out = {}; for (const id of Object.keys(data.buildings)) { const b = data.buildings[id]; if (!TYPES[id]) continue; const f = b.footprint, a = b.access;
-      out[id] = Object.assign({}, TYPES[id], { box: [f.w, f.d, b.height], yard: null, provisional: false, real: true, cart: true, lanes: [a.lane.b].concat(a.rear ? [a.rear.b] : []), doors: b.entrances.map(e => e.at.slice()), flatFrom: b.solids && b.solids.face ? b.solids.face.b1 : 0 }); } return out; }
+      out[id] = Object.assign({}, TYPES[id], { box: [f.w, f.d, b.height], yard: null, provisional: false, real: true, cart: true,
+        // where the drawing wants a short path to the road to begin (10A.2), if it says so
+        trackStart: b.access && b.access.connection && b.access.connection.trackStart || null,
+        // the ground outside the plot that vehicles need: from the drawing's own envelopes (10A.1: less before the plot than after it); older files say nothing
+        aprons: (b.external || [a.lane].concat(a.rear ? [a.rear] : []).map(l => ({ a0: -APRON, a1: f.w + APRON, b0: l.b - LANE, b1: l.b + LANE }))).map(e => [e.a0, e.b0, e.a1, e.b1]), doors: b.entrances.map(e => e.at.slice()), flatFrom: b.solids && b.solids.face ? b.solids.face.b1 : 0 }); } return out; }
   const table = data => data ? Object.assign({}, TYPES, real(data)) : TYPES;
   const api = { TYPES, EXISTING, size, real, table, APRON, LANE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldFootprints = api;

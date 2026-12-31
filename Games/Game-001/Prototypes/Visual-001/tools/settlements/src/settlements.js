@@ -74,6 +74,6 @@
   const catalog = Co.extend(Cat, extension);
   // o: as for the economy, and settlement: false for the plain economy of Alpha 10B.1 (to compare)
   function make(o) { o = o || {}; const plain = o.settlement === false, e = Eco.make(Object.assign({}, o, { catalog: plain ? Cat : catalog })); const X = { money: () => e.view().money, core: o.core || null }; e.settlement = () => plain ? null : view(e.state(), catalog, X); return e; }
-  const read = text => Save.read(text, catalog), api = { ID, SCHEMA, catalog, extension, make, read, write: (state, rev) => Save.write(state, rev), keeper: (storage, name) => Save.keeper(storage, name, catalog), effect, forecast: Ins.forecast, options: Ins.options };
+  const read = text => Save.read(text, catalog), api = { view, ID, SCHEMA, catalog, extension, make, read, write: (state, rev) => Save.write(state, rev), keeper: (storage, name) => Save.keeper(storage, name, catalog), effect, forecast: Ins.forecast, options: Ins.options };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFSettlements = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

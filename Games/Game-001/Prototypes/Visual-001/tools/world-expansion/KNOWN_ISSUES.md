@@ -1,13 +1,17 @@
 # Known issues and limits
 
-- Working out a country takes seconds, in some lowland countries over half a minute on a desktop core; a phone is slower (not measured on a device). It should run
-  once per country, outside the frame loop (worker or prepared), and be kept.
-- No country has the whole early chain inside the old picture with the real sizes; 20 of 31 need trade for at least one good even with the new land (CAPACITY.md).
+- Working out a country: 1.1 s median, 2.7 s worst over 61 countries on the development machine, four running side by side (10E: 4.6 s and 35 s). A phone
+  is slower (not measured). Run it once per country, outside the frame loop, and keep the result.
+- The faster way search (A*) finds ways as cheap as before; where several cost the same it may take another one (19 of 31 countries differ in such ways).
+- Tracks of the drawings (10A.2): over the 31 countries 109 are drawn; for 10 buildings there is no free 0.6 tile track, so none is drawn (the building
+  still has its way in the placement data).
+- No country has the whole early chain inside the old picture with the real sizes. Wood or stone missing there is taken from the new land or bought
+  (`../trade`). 47 of 61 countries use at least one of the two on the new land; the economy does not yet know distance or ownership of that land.
+- Old placement saves: in the test 9 of 19 buildings keep their place, 5 can move, 5 find no place near; then nothing is written and the player decides.
 - Arid countries have no forestry anywhere: too few trees. No trees were added to make one.
 - The new land is calmer than the old: it repeats the old country's kinds and density of trees and stones, and has no new lakes, fields, villages or landmarks.
   Its hills come from the height at the old edge and its own noise; the far distance has not been worked on by hand.
-- Twice the size only; no unlimited generation. Further iron deposits, ownership rules, trade, rail traffic are data or ids, not game logic.
+- Twice the size only; no unlimited generation. Further iron deposits, ownership rules, rail traffic are data or ids, not game logic. Trade is in `../trade`.
 - `kept` plots keep their borders, but a search in the wider country may put a plot that was missing inside the old picture, where it then has newly usable ground.
-- Placement saves written with the provisional sizes (10D.1) are refused whole if a building no longer fits with the real size. No shipped game has such saves.
 - The review page shows example buildings; no construction, no economy. Buildings without a drawing have an outline only.
 - Not tested on a real phone.

@@ -13,7 +13,15 @@
     // the scarcest first (a quarry has few places, a house many): the first works of every plot, then what else belongs to it
     function showcase(W) { const P = Settle.Place.create(W.ground, W.found, { catalog: o.catalog, footprints: o.footprints }), rank = { quarry: 0, forestry: 1, settlement: 2 }, list = W.plots.filter(p => p.number && Settle.MAIN[p.role]).sort((a, b) => (a.role in rank ? rank[a.role] : 3) - (b.role in rank ? rank[b.role] : 3)); let n = 0; const bridged = [];
       const put = (p, types) => P.spots(p.id, types, { any: true }).forEach(q => { const id = p.id + '.' + n++; if (q.bridges.length) { const r = P.addRoad(id + '.road', q.entrance, undefined, { kind: 'cart', bridge: true }); if (r.valid) bridged.push({ plot: p.id, building: id, bridges: r.bridges }); } P.add(id, q.type, q.at[0], q.at[1], { axis: q.axis }); });       // beyond water the road with its bridge comes first
-      for (const p of list) put(p, Settle.MAIN[p.role].slice(0, 1)); for (const p of list) if (Settle.MAIN[p.role].length > 1) put(p, Settle.MAIN[p.role].slice(1)); const out = P.list(); out.bridged = bridged; return out; }
+      // a half-tile search for the places the coarse one steps over: the first good place for a type on the land the test allows
+      const scan = (type, id, allowed) => { const g = W.ground, step = Settle.Ground.STEP; for (let y = g.y0; y < g.y0 + g.ny * step; y += 0.5) for (let x = g.x0; x < g.x0 + g.nx * step; x += 0.5) { if (!allowed(W.found.owner[g.idx(x, y)]) || !P.may(type, x, y)) continue; const q = P.check(type, x, y, { axis: 'x' }); if (q.valid && !q.snapped && P.add(id, type, x, y, { axis: 'x' }).valid) return true; } return false; };
+      // without a sawmill nothing of the way to steel is built: if no settlement land has room for one, it is built first, on other land that neither the
+      // forestry nor the quarry needs
+      if (!list.some(p => p.role === 'settlement' && P.spots(p.id, ['sawmill'], { any: true }).length)) { const needed = new Set(list.filter(p => p.role === 'quarry' || p.role === 'forestry').map(p => p.number)); if (scan('sawmill', 'country.0', o => !needed.has(o))) n = 1; }
+      for (const p of list) put(p, Settle.MAIN[p.role].slice(0, 1)); for (const p of list) if (Settle.MAIN[p.role].length > 1) put(p, Settle.MAIN[p.role].slice(1));
+      const has = p => P.list().some(b => b.type === Settle.MAIN[p.role][0] && W.found.owner[W.ground.idx(b.at[0], b.at[1])] === p.number);
+      for (const p of list) if (!has(p) && scan(Settle.MAIN[p.role][0], p.id + '.' + n, o => o === p.number)) n++;
+      const out = P.list(); out.bridged = bridged; for (const q of out) if (q.art) q.access = P.access(q.id); out.missing = list.filter(p => !has(p)).map(p => p.id); return out; }
     return { core, wide, land, showcase, supply: () => Supply.measure(core, wide), areas: () => Supply.areas(land, wide) };
   }
   const api = { VERSION: 1, widen, Expand, Supply }; if (node) module.exports = api; else root.EFWidened = api;

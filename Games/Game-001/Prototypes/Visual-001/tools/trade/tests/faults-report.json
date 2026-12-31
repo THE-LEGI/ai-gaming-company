@@ -1,0 +1,54 @@
+{
+ "noticed": 12,
+ "total": 12,
+ "faults": [
+  {
+   "name": "buying is free",
+   "noticed": true
+  },
+  {
+   "name": "delivery at once",
+   "noticed": true
+  },
+  {
+   "name": "closed roads do not matter",
+   "noticed": true
+  },
+  {
+   "name": "buying cheaper than selling",
+   "noticed": true
+  },
+  {
+   "name": "refund in full and more",
+   "noticed": true
+  },
+  {
+   "name": "the money set aside is spent",
+   "noticed": true
+  },
+  {
+   "name": "a delivery stays after unloading",
+   "noticed": true
+  },
+  {
+   "name": "no truck limit",
+   "noticed": true
+  },
+  {
+   "name": "forest where there is none",
+   "noticed": true
+  },
+  {
+   "name": "what the land lacks can be built",
+   "noticed": true
+  },
+  {
+   "name": "the stone step never counts",
+   "noticed": true
+  },
+  {
+   "name": "a double order passes the check",
+   "noticed": true
+  }
+ ]
+}

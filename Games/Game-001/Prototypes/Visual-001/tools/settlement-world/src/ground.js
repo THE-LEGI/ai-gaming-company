@@ -57,7 +57,7 @@
     const hides = (x, y, h) => { for (let d = 0.2; d <= h * ZX + 0.01; d += 0.2) for (const p of site.keepVisible) if (inPoly(p, x - d, y - d)) return true; return false; }; each(-2, -2, 34, 24, (k, x, y) => { if (hides(x, y, 2.6)) high[k] = 1; });
     const g = { identity: id, world: id.id, STEP, x0, y0, nx, ny, N, code, way, deck, wet, seen, lie, high, stone, wood, solid, idx, mid, each, hides, height: site.height, riverAt: site.river.c, riverHalf: site.river.half, dry: !!site.river.seasonalBed, things, trees: site.trees, bounds: site.bounds, rect: land.RECT, works: worksPoly, plan: null };
     // ---- still water, by country: where one can fish. A bed that is dry most of the year is none.
-    g.still = plan ? plan.water.lakes.filter(l => l.kind !== 'pan').map(l => [l.x, l.y]) : [land.lake.c]; g.lakeAt = (x, y) => land.lake.q(x, y); g.network = network(g); return g; }
+    g.still = plan ? plan.water.lakes.filter(l => l.kind !== 'pan').map(l => [l.x, l.y]) : [land.lake.c]; g.lakeAt = (x, y) => land.lake.q(x, y); g.network = network(g); g.fields = {}; return g; }
 
   // the ways one can get to from the main road without wading: 1 a footpath, 2 a road
   function network(g) { const net = new Uint8Array(g.N), k0 = g.idx(-8, 12.35), q = [k0]; if (!g.way[k0]) throw new Error('EFWorldGround: the main road is missing'); net[k0] = 1; while (q.length) { const k = q.pop(), i = k % g.nx; for (const d of [-1, 1, -g.nx, g.nx, -g.nx - 1, -g.nx + 1, g.nx - 1, g.nx + 1]) { const n = k + d; if (n < 0 || n >= g.N || Math.abs(n % g.nx - i) > 1 || net[n]) continue; if (walkable(g, n)) { net[n] = 1; q.push(n); } } } for (let k = 0; k < g.N; k++) net[k] = net[k] ? g.way[k] : 0; return net; }

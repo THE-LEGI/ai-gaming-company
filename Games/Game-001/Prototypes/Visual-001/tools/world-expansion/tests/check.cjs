@@ -13,7 +13,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), over = (a, b) =>
 // the countries: the original one and the first N seeds of every biome that the generator accepts
 const list = [['original', 0]]; for (const biome of N ? ['alpine', 'lowland', 'arid'] : []) { let got = 0; for (let s = 1; got < N && s < 80; s++) if (K.country(biome, s).ok) { list.push([biome, s]); got++; } ok(biome + ': ' + N + ' seeds found', got === N, got); }
 
-const sum = {}, times = [], mem = [], perCountry = []; let savedBuildings = 0;
+const sum = {}, times = [], mem = [], perCountry = [], tracks = { drawn: 0, none: 0 }; let savedBuildings = 0;
 for (const [biome, seed] of list) { const name = biome + ' ' + seed, c = K.country(biome, seed), before = { trees: JSON.stringify(c.site.trees), roads: JSON.stringify(c.site.roads), river: [-30, 0, 30].map(x => c.site.river.c(x)) };
   const m0 = process.memoryUsage().heapUsed; let t = process.hrtime.bigint(); const X = EW.widen({ site: c.site, record: c.record, areas: K.areas(), catalog, footprints: FP }); const land = X.land, S = land.site; times.push(Number(process.hrtime.bigint() - t) / 1e6); mem.push((process.memoryUsage().heapUsed - m0) / 1e6);
   const core = land.core.bounds;
@@ -44,6 +44,9 @@ for (const [biome, seed] of list) { const name = biome + ' ' + seed, c = K.count
   const shown = X.showcase(X.wide), G = X.wide.ground; let hit = '', door = '', size = '';
   for (let a = 0; a < shown.length; a++) for (let b = a + 1; b < shown.length; b++) { const p = shown[a], q = shown[b]; if (over(p.box, q.box) || (p.lanes || []).some(l => over(l, q.box)) || (q.lanes || []).some(l => over(l, p.box))) hit = p.id + '/' + q.id; }
   for (const q of shown) { const pts = q.connection.pts; if (!pts || !pts.length) door = q.id; if (q.art) { const f = FP.buildings[q.type].footprint; if (Math.abs(q.box[2] - q.box[0] - f.w) > 0.02 || Math.abs(q.box[3] - q.box[1] - f.d) > 0.02) size = q.id; } let blocked = 0; G.each(q.box[0] + 1e-6, q.box[1] + 1e-6, q.box[2] - 1e-6, q.box[3] - 1e-6, k => { if (G.code[k] === 1 || G.code[k] === 2 || G.code[k] === 3 || G.code[k] === 4) blocked++; }); if (blocked && q.type !== 'quarry') hit = q.id + ' on works, water or road'; }
+  // the track of a drawing (10A.2: the host answers for it over its whole width), looked at a second way: no other building, no other's vehicle area, no open water
+  let track = ''; for (const q of shown) { if (!q.art) continue; const a = q.access; if (!a || !a.path && !a.why) { track = q.id + ': no answer'; break; } tracks[a.path ? 'drawn' : 'none']++; if (!a.path) continue; for (let i = 1; i < a.path.length; i++) { const [u, v] = [a.path[i - 1], a.path[i]], n = Math.ceil(Math.hypot(v[0] - u[0], v[1] - u[1]) / 0.1) || 1; for (let j = 0; j <= n; j++) { const x = u[0] + (v[0] - u[0]) * j / n, y = u[1] + (v[1] - u[1]) * j / n; for (const [dx, dy] of [[0, 0], [0.29, 0], [-0.29, 0], [0, 0.29], [0, -0.29]]) { const px = x + dx, py = y + dy, k = G.idx(px, py); if (G.wet[k] && !G.deck[k]) track = q.id + ' in water'; for (const o of shown) if (o !== q && [o.box].concat(o.lanes || []).some(b => px > b[0] + 0.01 && px < b[2] - 0.01 && py > b[1] + 0.01 && py < b[3] - 0.01)) track = q.id + ' over ' + o.id; } } } }
+  ok(name + ': every track is free over its width', !track, track);
   ok(name + ': buildings and lanes free of each other', !hit, hit); ok(name + ': every building has a way to its door or lane', !door, door); ok(name + ': drawings at full size', !size, size);
   ok(name + ': every offered plot holds its building', X.wide.plots.filter(p => p.number && ['settlement', 'quarry', 'forestry'].includes(p.role)).every(p => shown.some(q => q.plot === p.id && (p.role === 'settlement' ? q.type === 'sawmill' : q.type === p.role))), X.wide.plots.filter(p => p.number && ['settlement', 'quarry', 'forestry'].includes(p.role) && !shown.some(q => q.plot === p.id && (p.role === 'settlement' ? q.type === 'sawmill' : q.type === p.role))).map(p => p.id));
   // ---- what was built in the old picture and saved stays valid in the wider one
@@ -57,7 +60,7 @@ for (const [biome, seed] of list) { const name = biome + ' ' + seed, c = K.count
   const A = X.areas(); ok(name + ': corridors, protected areas and parcels', A.corridors.length >= 3 && A.parcels.length === grown.length && A.protected.every(q => q.trees > 0)); }
 
 const med = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
-const report = { pass: results.filter(r => r.ok).length, total: results.length, countries: list.length, supply: sum, savedBuildings, ms: { median: Math.round(med(times)), max: Math.round(Math.max(...times)) }, heapMB: { median: +med(mem).toFixed(1), max: +Math.max(...mem).toFixed(1) }, perCountry, results };
+const report = { pass: results.filter(r => r.ok).length, total: results.length, countries: list.length, supply: sum, tracks, savedBuildings, ms: { median: Math.round(med(times)), max: Math.round(Math.max(...times)) }, heapMB: { median: +med(mem).toFixed(1), max: +Math.max(...mem).toFixed(1) }, perCountry, results };
 if (process.argv[2] && !process.argv[2].startsWith('--')) fs.writeFileSync(process.argv[2], JSON.stringify(report, null, 1));
 console.log('check: ' + report.pass + '/' + report.total + '  countries ' + list.length + '  ms ' + JSON.stringify(report.ms) + '  heap MB ' + JSON.stringify(report.heapMB)); console.log(JSON.stringify(sum));
 process.exit(report.pass === report.total ? 0 : 1);

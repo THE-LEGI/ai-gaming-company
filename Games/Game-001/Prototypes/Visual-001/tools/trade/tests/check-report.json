@@ -1,0 +1,194 @@
+{
+ "title": "trade",
+ "passed": 38,
+ "total": 38,
+ "checks": [
+  {
+   "name": "a country without wood starts with a quarry, not with a forest",
+   "ok": true,
+   "detail": "facilities: [true,false,[]] / [true,false,[]]"
+  },
+  {
+   "name": "a country with neither is refused and said to be so",
+   "ok": true
+  },
+  {
+   "name": "what the land lacks cannot be planned there",
+   "ok": true,
+   "detail": "errors: [\"not_in_this_land\",\"not_in_this_land\",true] / [\"not_in_this_land\",\"not_in_this_land\",true]"
+  },
+  {
+   "name": "the land is fixed once something has happened",
+   "ok": true
+  },
+  {
+   "name": "buying: paid at once, delivered after the journey, not before",
+   "ok": true,
+   "detail": "paid, before, after, pending: [25,0,5,0] / [25,0,5,0]"
+  },
+  {
+   "name": "not enough money: nothing is ordered and nothing paid",
+   "ok": true,
+   "detail": "r: [\"no_money\",0,0] / [\"no_money\",0,0]"
+  },
+  {
+   "name": "one load holds 10, and there are 2 trucks",
+   "ok": true,
+   "detail": "errors: [\"bad_amount\",\"no_truck\"] / [\"bad_amount\",\"no_truck\"]"
+  },
+  {
+   "name": "the same command id buys once, also after saving and loading",
+   "ok": true,
+   "detail": "repeat: [true,true,88,1] / [true,true,88,1]"
+  },
+  {
+   "name": "saved on the way, loaded, delivered once",
+   "ok": true,
+   "detail": "same as without saving: [6,6,114] / [6,6,114]"
+  },
+  {
+   "name": "roads closed: the delivery waits and then arrives, once",
+   "ok": true,
+   "detail": "held, then: [[0,45],6] / [[0,45],6]"
+  },
+  {
+   "name": "full store: what does not fit waits outside, nothing is lost",
+   "ok": true,
+   "detail": "bought 60, there 48, waiting 12"
+  },
+  {
+   "name": "buying to sell again always loses",
+   "ok": true,
+   "detail": "120 -> 30"
+  },
+  {
+   "name": "cancelling gives back less than was paid",
+   "ok": true,
+   "detail": "refund: [40,40,\"unknown\",[]] / [40,40,\"unknown\",[]]"
+  },
+  {
+   "name": "all money spent badly: the own works go on and pay the way out",
+   "ok": true,
+   "detail": "from 24 money to steel after 32 min"
+  },
+  {
+   "name": "automatic trade buys only what the country cannot make, and keeps the money set aside",
+   "ok": true,
+   "detail": "lowest money after an order 51 "
+  },
+  {
+   "name": "automatic trade off: nothing is bought by itself",
+   "ok": true,
+   "detail": "bought, steel: [0,null] / [0,null]"
+  },
+  {
+   "name": "offline: the same orders and goods as with the game open",
+   "ok": true,
+   "detail": "money 789/789, bought 15/15"
+  },
+  {
+   "name": "history: every order, arrival and sale, never more than 100",
+   "ok": true,
+   "detail": "55 sold,order,arrived"
+  },
+  {
+   "name": "a damaged trade part is refused",
+   "ok": true
+  },
+  {
+   "name": "a save from before trade: nothing removed, nothing added to its land, and the old program does not overwrite it",
+   "ok": true,
+   "detail": "old save: [null,true,true,false,\"newer\",true] / [null,true,true,false,\"newer\",true]"
+  },
+  {
+   "name": "to the first steel: both, works, geschickt",
+   "ok": true,
+   "detail": "minute 16.8, bought 0 for 0"
+  },
+  {
+   "name": "to the first steel: both, works, normal",
+   "ok": true,
+   "detail": "minute 19.9, bought 0 for 0"
+  },
+  {
+   "name": "to the first steel: both, works, passiv",
+   "ok": true,
+   "detail": "minute 31, bought 0 for 0"
+  },
+  {
+   "name": "to the first steel: both, village, geschickt",
+   "ok": true,
+   "detail": "minute 17.4, bought 0 for 0"
+  },
+  {
+   "name": "to the first steel: both, village, normal",
+   "ok": true,
+   "detail": "minute 20.4, bought 0 for 0"
+  },
+  {
+   "name": "to the first steel: both, village, passiv",
+   "ok": true,
+   "detail": "minute 31.8, bought 0 for 0"
+  },
+  {
+   "name": "to the first steel: no wood, works, geschickt",
+   "ok": true,
+   "detail": "minute 20.2, bought 75 for 375"
+  },
+  {
+   "name": "to the first steel: no wood, works, normal",
+   "ok": true,
+   "detail": "minute 21.4, bought 79 for 395"
+  },
+  {
+   "name": "to the first steel: no wood, works, passiv",
+   "ok": true,
+   "detail": "minute 27.2, bought 80 for 400"
+  },
+  {
+   "name": "to the first steel: no wood, village, geschickt",
+   "ok": true,
+   "detail": "minute 20.3, bought 104 for 520"
+  },
+  {
+   "name": "to the first steel: no wood, village, normal",
+   "ok": true,
+   "detail": "minute 23, bought 87 for 435"
+  },
+  {
+   "name": "to the first steel: no wood, village, passiv",
+   "ok": true,
+   "detail": "minute 27.5, bought 88 for 440"
+  },
+  {
+   "name": "to the first steel: no stone, works, geschickt",
+   "ok": true,
+   "detail": "minute 20.2, bought 80 for 720"
+  },
+  {
+   "name": "to the first steel: no stone, works, normal",
+   "ok": true,
+   "detail": "minute 28.5, bought 80 for 720"
+  },
+  {
+   "name": "to the first steel: no stone, works, passiv",
+   "ok": true,
+   "detail": "minute 35.6, bought 80 for 720"
+  },
+  {
+   "name": "to the first steel: no stone, village, geschickt",
+   "ok": true,
+   "detail": "minute 20.9, bought 80 for 720"
+  },
+  {
+   "name": "to the first steel: no stone, village, normal",
+   "ok": true,
+   "detail": "minute 30.2, bought 80 for 720"
+  },
+  {
+   "name": "to the first steel: no stone, village, passiv",
+   "ok": true,
+   "detail": "minute 40.2, bought 80 for 720"
+  }
+ ]
+}

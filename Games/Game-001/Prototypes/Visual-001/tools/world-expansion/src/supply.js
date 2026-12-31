@@ -18,7 +18,9 @@
   function areas(land, wide) { const count = land.chunks.map(([i, j]) => ({ i, j, n: land.chunk(i, j).trees.length })).filter(c => c.n).sort((a, b) => b.n - a.n || a.i - b.i || a.j - b.j), protect = count.slice(0, Math.min(2, count.length)).map(c => ({ id: land.world + '/protected:' + c.i + ':' + c.j, kind: 'nature', chunk: land.chunk(c.i, c.j).id, box: land.chunk(c.i, c.j).box, trees: c.n }));
     const corridors = land.ways.map((w, n) => ({ id: land.world + '/corridor:' + w.id + ':' + n, kind: 'road', width: w.w, from: w.a.slice(0, 2), to: w.b.slice(0, 2) })), rail = wide.plots.find(p => p.role === 'railway' && p.line);
     if (rail) corridors.push({ id: land.world + '/corridor:rail', kind: 'rail', width: 3, from: rail.line.from, to: rail.line.to });
-    const parcels = wide.plots.map(p => ({ id: p.id, key: p.key, role: p.role, state: p.state, expansion: !!p.expansion, needs: p.expansion ? ['explored', 'road', 'money'] : [] }));
+    const parcels = wide.plots.map(p => ({ id: p.id, key: p.key, role: p.role, state: p.state, expansion: !!p.expansion, needs: p.expansion ? ['explored', 'road', 'money'] : [],
+      // five questions that stay apart (exploration comes later and answers them; null: nobody decides it yet). The id stays when the answers change.
+      land: { exists: true, discovered: p.expansion ? null : true, accessible: null, owned: null, permitted: null } }));
     return { protected: protect, corridors, parcels, futureDeposits: { idScheme: land.world + '/res:iron:<chunk i>:<chunk j>', built: [] } }; }
   const api = { measure, areas, GOODS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldSupply = api;

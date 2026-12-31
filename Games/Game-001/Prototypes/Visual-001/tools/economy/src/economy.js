@@ -16,7 +16,7 @@
     const core = o.core || null; let S = o.state || fresh(C, o.start || 'fresh', core, o.now); if (S.connected !== !!core) throw new Error('economy: this state belongs to a game ' + (S.connected ? 'with' : 'without') + ' GameCore');
     // An extension (catalog.extension, for example ../settlements) lives inside this economy: same state (S.ext), same second, same books, same commands.
     // Without one everything is exactly as it was. The functions it may have are listed in ../INTEGRATION.md.
-    const EXT = C.extension || null; if (EXT && !S.ext[EXT.id]) EXT.adopt(S, C, core);
+    const EXT = C.extension || null; if (EXT && !(EXT.has ? EXT.has(S) : S.ext[EXT.id])) EXT.adopt(S, C, core);
     const events = [], ears = []; let n = 0;
     const emit = (type, data) => { const e = Object.assign({}, data, { n: ++n, t: S.t, type }); events.push(e); if (events.length > C.CONFIG.events) events.shift(); for (const f of ears) f(e); };
     const money = () => core ? core.money() : S.purse.money || 0, earn = (v, why) => { if (core) core.earn(v, why); else L.post(S, why, 'money', v, 'in:' + why, 'money'); }, pay = v => { if (!v) return true; if (money() < v) return false; if (core) return core.pay(v); L.post(S, 'spent', 'money', v, 'money', 'out:spent'); return true; };
@@ -77,7 +77,7 @@
         blueprints: Object.keys(C.BLUEPRINTS).map(k => { const b = C.BLUEPRINTS[k]; return { type: k, name: b.name, origin: b.origin, chapter: b.chapter, needs: b.needs, work: b.work, unlocked: Pj.unlocked(S, C, k), exists: !!taken(k), requires: b.requires, finished: Pj.finished(S, k) }; }) }; }
     // a copy to try something out on; what happens in it changes nothing here
     const fork = () => make({ catalog: C, provider: o.provider, core: core ? core.clone() : null, state: copy(S) });
-    return { catalog: C, core, run, seen, fork, commands: Object.keys(COMMANDS), advance, absence, view, events, on(f) { ears.push(f); return () => ears.splice(ears.indexOf(f), 1); }, audit: () => L.audit(S, C), state: () => S, use(state) { S = state; if (EXT && !S.ext[EXT.id]) EXT.adopt(S, C, core); events.length = 0; }, journal: () => S.journal.slice() }; }
+    return { catalog: C, core, run, seen, fork, commands: Object.keys(COMMANDS), advance, absence, view, events, on(f) { ears.push(f); return () => ears.splice(ears.indexOf(f), 1); }, audit: () => L.audit(S, C), state: () => S, use(state) { S = state; if (EXT && !(EXT.has ? EXT.has(S) : S.ext[EXT.id])) EXT.adopt(S, C, core); events.length = 0; }, journal: () => S.journal.slice() }; }
   const api = { SCHEMA, make };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEconomy = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
