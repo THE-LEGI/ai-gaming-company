@@ -6,10 +6,12 @@
  window.EFStartLook={mine:1,furnace:1,depot:1}
  // the landscape of the first picture, put in by the page around (testland.js); null: the country of Alpha 07
  window.EFStartWorld=/*START*/null
+ // and whether its tiles are kept by the soft level of detail (taken over once by render.js, soft())
+ window.EFStartLod=!!window.EFStartWorld&&window.EFStartWorld.lod===true
  if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
  // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
  // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
- const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null},'*');let waiting=false
+ const tell=E=>parent.postMessage({efReady:1,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null,efLod:lod()},'*');let waiting=false
  // Another landscape (testland.js): every order is carried out once. The answer goes out when the new country is painted, at most 2.5 s later, so that
  // the page around can take its text away from a finished picture. A picture that rests under another section is painted at once: a new country or quality
  // empties the canvas, and the player would come back to a bare place. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
@@ -18,6 +20,17 @@
   if(!w||typeof w!=='object'||!Number.isInteger(w.n)||w.n===order||!E.setWorld)return
   order=w.n;E.setWorld(w.record,w.art!==false);if(paused||!raf){E.still();return tell(E)}
   waiting=true;const until=performance.now()+2500,look=()=>raf(performance.now()>until||E.R.land.settled()?()=>{waiting=false;tell(E)}:look);look()
+ }
+ // "Dynamische Details (Test)" (ALPHA 09A, tools/handover/world/lod): the tiles of the country get another keeper, so the same country is opened anew; place, zoom, machines and goods stay.
+ // A generated country is asked for again, because its view takes the paths out of the site it was given; it is not computed a second time. When the new keeper fails, the old one goes on in
+ // the same picture (render.js, soft()); the answer says so, and the page around takes its choice back.
+ let details=window.EFStartLod
+ const lod=()=>{const A=window.EFLODAdapter;return {want:details,on:!!A&&A.enabled,failed:A?A.failed||null:'missing'}}
+ function dynamic(E,on){
+  const A=window.EFLODAdapter,s=E.landscape;if(typeof on!=='boolean'||on===details)return
+  details=on;if(!A||!E.R.land)return;A.failed=null;if(A.enabled===on)return
+  A.enabled=on;if(s&&s.shown!=='original')E.setWorld(s.record,s.wantsArt);else{E.R.setSite(E.R.site);E.cam.region=E.R.land.region();E.R.setCam(E.cam.get(),E.cam.target())}
+  E.still()
  }
  const made=R=>!R.shell||['mine','furnace','depot'].every(id=>{const L=R.shell.look(id),a=L&&R.shell.of(id);return !a||!a.ready||a.ready(L)})
  function light(E,first){
@@ -70,7 +83,7 @@
    if(other&&E.R.growth){E.R.ui.growth=null;E.R.growth.place();E.R.ui.growth=g}
    E.setProgress({mine:g.mine.count,furnace:g.smelter.count,depot:g.depot.count},other);if(other)light(E,first)
   }
-  land(E,d.efWorld);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
+  dynamic(E,d.efLod);land(E,d.efWorld);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)
