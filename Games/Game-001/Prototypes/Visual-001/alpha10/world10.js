@@ -96,7 +96,7 @@
     const plots = q.X.wide.plots.filter(p => p.number).sort((a, b) => (/home|residential/.test(a.id) ? 0 : 1) - (/home|residential/.test(b.id) ? 0 : 1))
     for (const any of [false, true]) for (const p of plots) {
       let list = []; try { list = P.spots(p.id, [type], { any: true, most: 40 }) } catch (e) { list = [] }
-      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b)) return { x: c[0], y: c[1], plot: p.id } }
+      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b)) return { x: c[0], y: c[1], plot: p.id, variant: s.variant || undefined } }
     }
     return null
   }

@@ -50,7 +50,7 @@ function alphaGame(G, s, libs) {
     if (!r.ok) return { ok: false, reason: r.reason, problems: r.problems }
     const g10 = raw.g10 || {}
     record = g10.world || null; revision = r.revision || 0
-    places = {}; for (const k in g10.places || {}) { const p = g10.places[k]; if (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) places[k] = [p[0], p[1]] }
+    places = {}; for (const k in g10.places || {}) { const p = g10.places[k]; if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) places[k] = ['hill', 'pit'].includes(p[2]) ? [p[0], p[1], p[2]] : [p[0], p[1]] }
     make({ state: r.state })
     return { ok: true }
   }
@@ -64,13 +64,15 @@ function alphaGame(G, s, libs) {
       if (!places[key]) {
         const a = parcel && parcel.at || (at && typeof at === 'object' ? [at.x, at.y] : null)
         if (a) places[key] = [a[0], a[1]]
-        else if (spot) { const q = spot(type, out); if (q) places[key] = [q.x, q.y] }
+        else if (spot) { const q = spot(type, out); if (q) places[key] = q.variant ? [q.x, q.y, q.variant] : [q.x, q.y] }
       }
       return places[key] || null
     }
     const push = (key, type, parcel, at, extra) => {
       const where = place(key, type, parcel, at); if (!where) return
-      out.push(Object.assign({ key, type, at: where, variant: type === 'quarry' ? parcel && parcel.variant || 'pit' : undefined, levelled: !!(parcel && parcel.levelled), parcel: parcel && parcel.id }, extra))
+      // a quarry is always one of the two real ones: what its ground was found to be, what its spot was checked for, else dug into level ground
+      const ground = type === 'quarry' ? parcel && parcel.variant || where[2] || (parcel && parcel.method === 'quarry' ? 'hill' : 'pit') : undefined
+      out.push(Object.assign({ key, type, at: [where[0], where[1]], variant: ground, levelled: !!(parcel && parcel.levelled), parcel: parcel && parcel.id }, extra))
     }
     const working = f => {
       const here = 'at.' + f.id, store = S.stores[here], def = C.FACILITIES[f.def], recipe = def && C.RECIPES[def.recipe]
