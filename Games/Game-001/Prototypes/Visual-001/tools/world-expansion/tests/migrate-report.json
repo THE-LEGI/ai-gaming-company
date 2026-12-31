@@ -1,0 +1,300 @@
+{
+ "title": "migration",
+ "passed": 10,
+ "total": 10,
+ "checks": [
+  {
+   "name": "the old game has buildings",
+   "ok": true,
+   "detail": "19 buildings"
+  },
+  {
+   "name": "the new rules refuse the old save as a whole",
+   "ok": true
+  },
+  {
+   "name": "every building has a verdict, none is left out",
+   "ok": true,
+   "detail": "9 keep, 5 move, 5 unresolved"
+  },
+  {
+   "name": "a proposal changes nothing and is the same each time",
+   "ok": true
+  },
+  {
+   "name": "what keeps its place really stands there",
+   "ok": true
+  },
+  {
+   "name": "nothing is written without a yes",
+   "ok": true
+  },
+  {
+   "name": "an incomplete proposal is not written",
+   "ok": true
+  },
+  {
+   "name": "a complete proposal is written, the original kept",
+   "ok": true,
+   "detail": "9 keep, 5 move"
+  },
+  {
+   "name": "a write that fails leaves the old save where it was",
+   "ok": true
+  },
+  {
+   "name": "a proposal for another state of the save is not written",
+   "ok": true
+  }
+ ],
+ "old": 19,
+ "keeps": 9,
+ "moves": 5,
+ "unresolved": 5,
+ "buildings": [
+  {
+   "id": "b0",
+   "type": "fishing_hut",
+   "verdict": "keeps",
+   "at": [
+    0.5,
+    15.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b1",
+   "type": "sawmill",
+   "verdict": "unresolved",
+   "at": [
+    7.5,
+    18.5
+   ],
+   "why": [
+    "fixed_orientation"
+   ]
+  },
+  {
+   "id": "b2",
+   "type": "timber_house",
+   "verdict": "keeps",
+   "at": [
+    4.5,
+    15.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b3",
+   "type": "farm",
+   "verdict": "keeps",
+   "at": [
+    35.5,
+    17.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b4",
+   "type": "windmill",
+   "verdict": "keeps",
+   "at": [
+    28.5,
+    21.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b5",
+   "type": "garden",
+   "verdict": "keeps",
+   "at": [
+    25.5,
+    19.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b6",
+   "type": "sawmill",
+   "verdict": "unresolved",
+   "at": [
+    20.5,
+    18.5
+   ],
+   "why": [
+    "fixed_orientation"
+   ]
+  },
+  {
+   "id": "b7",
+   "type": "warehouse",
+   "verdict": "keeps",
+   "at": [
+    15.5,
+    18.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b8",
+   "type": "timber_house",
+   "verdict": "keeps",
+   "at": [
+    12.5,
+    23.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b9",
+   "type": "quarry",
+   "verdict": "move",
+   "at": [
+    2.5,
+    -11.5
+   ],
+   "why": [
+    "fixed_orientation"
+   ],
+   "to": [
+    -0.5,
+    -11.5
+   ],
+   "axis": "x",
+   "distance": 3
+  },
+  {
+   "id": "b10",
+   "type": "station",
+   "verdict": "keeps",
+   "at": [
+    -14.5,
+    8.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b11",
+   "type": "sawmill",
+   "verdict": "unresolved",
+   "at": [
+    -14.5,
+    4.5
+   ],
+   "why": [
+    "fixed_orientation"
+   ]
+  },
+  {
+   "id": "b12",
+   "type": "warehouse",
+   "verdict": "keeps",
+   "at": [
+    -18.5,
+    4.5
+   ],
+   "why": []
+  },
+  {
+   "id": "b13",
+   "type": "forestry",
+   "verdict": "move",
+   "at": [
+    20.5,
+    37.5
+   ],
+   "why": [
+    "slope",
+    "outside",
+    "lane_blocked",
+    "across_border"
+   ],
+   "to": [
+    20.5,
+    31.5
+   ],
+   "axis": "x",
+   "distance": 6
+  },
+  {
+   "id": "b14",
+   "type": "timber_house",
+   "verdict": "move",
+   "at": [
+    13.5,
+    37.5
+   ],
+   "why": [
+    "no_plot"
+   ],
+   "to": [
+    14.5,
+    32
+   ],
+   "axis": "x",
+   "distance": 5.6
+  },
+  {
+   "id": "b15",
+   "type": "house",
+   "verdict": "unresolved",
+   "at": [
+    16.5,
+    38.5
+   ],
+   "why": [
+    "no_plot"
+   ]
+  },
+  {
+   "id": "b16",
+   "type": "sawmill",
+   "verdict": "unresolved",
+   "at": [
+    21.5,
+    29.5
+   ],
+   "why": [
+    "fixed_orientation"
+   ]
+  },
+  {
+   "id": "b17",
+   "type": "warehouse",
+   "verdict": "move",
+   "at": [
+    7.5,
+    31.5
+   ],
+   "why": [
+    "no_plot"
+   ],
+   "to": [
+    8,
+    20.5
+   ],
+   "axis": "x",
+   "distance": 11
+  },
+  {
+   "id": "b18",
+   "type": "timber_house",
+   "verdict": "move",
+   "at": [
+    12.5,
+    32.5
+   ],
+   "why": [
+    "occupied",
+    "across_border"
+   ],
+   "to": [
+    15.5,
+    24
+   ],
+   "axis": "x",
+   "distance": 9
+  }
+ ]
+}

@@ -1,0 +1,286 @@
+{
+ "title": "preview",
+ "passed": 25,
+ "total": 25,
+ "checks": [
+  {
+   "name": "320x568: every control is at least 48 pixels, inside the screen and not cut off",
+   "ok": true,
+   "detail": {
+    "n": 9,
+    "small": [],
+    "out": [],
+    "cut": [],
+    "side": false
+   }
+  },
+  {
+   "name": "320x568: the country has at least 60 percent of the height",
+   "ok": true,
+   "detail": 0.6936619718309859
+  },
+  {
+   "name": "360x740: every control is at least 48 pixels, inside the screen and not cut off",
+   "ok": true,
+   "detail": {
+    "n": 9,
+    "small": [],
+    "out": [],
+    "cut": [],
+    "side": false
+   }
+  },
+  {
+   "name": "360x740: the country has at least 60 percent of the height",
+   "ok": true,
+   "detail": 0.7648648648648648
+  },
+  {
+   "name": "412x915: every control is at least 48 pixels, inside the screen and not cut off",
+   "ok": true,
+   "detail": {
+    "n": 9,
+    "small": [],
+    "out": [],
+    "cut": [],
+    "side": false
+   }
+  },
+  {
+   "name": "412x915: the country has at least 60 percent of the height",
+   "ok": true,
+   "detail": 0.8098360655737705
+  },
+  {
+   "name": "320x568: with a plot chosen the upper third of the picture stays free, and the card is told in German",
+   "ok": true,
+   "detail": [
+    0.4440195862676056,
+    "✕\nHeimat\n\nGeeigneter Platz gefunden: 428 m²\n\nVorhanden: Bäume\n\nZu Fuß: 7 m neuer Weg.\nKarren: 7 m neue Straße.\n\nGehört dir"
+   ]
+  },
+  {
+   "name": "360x740: with a plot chosen the upper third of the picture stays free, and the card is told in German",
+   "ok": true,
+   "detail": [
+    0.6016258445945946,
+    "✕\nHeimat\n\nGeeigneter Platz gefunden: 428 m²\n\nVorhanden: Bäume\n\nZu Fuß: 7 m neuer Weg.\nKarren: 7 m neue Straße.\n\nGehört dir"
+   ]
+  },
+  {
+   "name": "412x915: with a plot chosen the upper third of the picture stays free, and the card is told in German",
+   "ok": true,
+   "detail": [
+    0.6778176229508197,
+    "✕\nHeimat\n\nGeeigneter Platz gefunden: 428 m²\n\nVorhanden: Bäume\n\nZu Fuß: 7 m neuer Weg.\nKarren: 7 m neue Straße.\n\nGehört dir"
+   ]
+  },
+  {
+   "name": "original:0: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "original:alpha07/1",
+    "original:alpha07/1",
+    -587160054,
+    -587160054
+   ]
+  },
+  {
+   "name": "a tap into the picture tries the building at that place",
+   "ok": true,
+   "detail": [
+    [
+     206,
+     630.337550752803
+    ],
+    {
+     "at": [
+      18.5,
+      17.5
+     ],
+     "valid": true,
+     "text": "✕\nKleines Holzhaus\n\nHier passt es.\n\nGrundstück: Heimat\nWeg vom Eingang: 15 m\nDanach bleibt Platz für etwa 5 Häuser"
+    }
+   ]
+  },
+  {
+   "name": "alpine:6: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:alpine:6",
+    "world:alpha07/1:g2:alpine:6",
+    -637405060,
+    -637405060
+   ]
+  },
+  {
+   "name": "a tap on the road says why it does not fit",
+   "ok": true,
+   "detail": [
+    [
+     206,
+     457.5
+    ],
+    {
+     "at": [
+      6,
+      12.5
+     ],
+     "valid": false,
+     "text": "✕\nKleines Holzhaus\n\nHier passt es nicht.\n\nHier stehen Maschinen oder fahren Transporte des Werks.\nHier verläuft eine Straße.\nDas Gebäude würde das Werk verdecken.\nDas liegt außerhalb der Grundstücke."
+    }
+   ]
+  },
+  {
+   "name": "another state of the village changes who owns the land",
+   "ok": true,
+   "detail": "✕\nSteinhang\n\nGeeigneter Platz gefunden: 280 m²\n\nVorhanden: Fels, Bäume\n\nZu Fuß: 11 m neuer Weg.\nKarren: 19 m neue Straße.\n\nGehört dir"
+  },
+  {
+   "name": "the schema is there as a control view and can be left",
+   "ok": true
+  },
+  {
+   "name": "there and back again: the original country, untouched",
+   "ok": true
+  },
+  {
+   "name": "alpine:8: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:alpine:8",
+    "world:alpha07/1:g2:alpine:8",
+    -698953583,
+    -698953583
+   ]
+  },
+  {
+   "name": "alpine:19: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:alpine:19",
+    "world:alpha07/1:g2:alpine:19",
+    84385669,
+    84385669
+   ]
+  },
+  {
+   "name": "lowland:2: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:lowland:2",
+    "world:alpha07/1:g2:lowland:2",
+    -448828761,
+    -448828761
+   ]
+  },
+  {
+   "name": "lowland:18: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:lowland:18",
+    "world:alpha07/1:g2:lowland:18",
+    488994479,
+    488994479
+   ]
+  },
+  {
+   "name": "lowland:5: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:lowland:5",
+    "world:alpha07/1:g2:lowland:5",
+    475005742,
+    475005742
+   ]
+  },
+  {
+   "name": "arid:2: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:arid:2",
+    "world:alpha07/1:g2:arid:2",
+    -35659375,
+    -35659375
+   ]
+  },
+  {
+   "name": "arid:5: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:arid:5",
+    "world:alpha07/1:g2:arid:5",
+    -445477315,
+    -445477315
+   ]
+  },
+  {
+   "name": "arid:9: the page shows the same plots as the tests, for the country the renderer draws, every card readable",
+   "ok": true,
+   "detail": [
+    "world:alpha07/1:g2:arid:9",
+    "world:alpha07/1:g2:arid:9",
+    -481264941,
+    -481264941
+   ]
+  },
+  {
+   "name": "offline, no error, nothing asked from outside",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "memory": {
+  "original:0": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "alpine:6": {
+   "tiles": 9,
+   "canvases": 18,
+   "megabytes": 13.1
+  },
+  "alpine:8": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "alpine:19": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "lowland:2": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "lowland:18": {
+   "tiles": 9,
+   "canvases": 19,
+   "megabytes": 13.6
+  },
+  "lowland:5": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "arid:2": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "arid:5": {
+   "tiles": 6,
+   "canvases": 14,
+   "megabytes": 10.8
+  },
+  "arid:9": {
+   "tiles": 9,
+   "canvases": 17,
+   "megabytes": 12.5
+  }
+ },
+ "browser": "desktop Chromium, not a phone"
+}

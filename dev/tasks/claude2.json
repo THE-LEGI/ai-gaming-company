@@ -1,12 +1,12 @@
 {
   "owner": "claude2",
-  "note": "Seeded by claude1 from the git history. claude2 keeps this file from now on.",
+  "note": "Seeded by claude1 from the git history. Kept by claude2.",
   "tasks": [
     {
       "id": "ALPHA-10E",
       "title": "Expandable world, building capacity, regions and trade (10E to 10E.2)",
       "owner": "claude2",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
       "baseline": "8c3479a",
       "writable": [
@@ -19,7 +19,66 @@
       "acceptance": [],
       "result": "11ee466",
       "blockers": [
-        "delivered; no acceptance recorded in the repository"
+        "accepted as technical foundation (stated in the 10E.3 brief); final world generation approval open"
+      ]
+    },
+    {
+      "id": "ALPHA-10E3",
+      "title": "World logic, unified land and resource foundations",
+      "owner": "claude2",
+      "status": "accepted",
+      "dependsOn": [
+        "ALPHA-10E"
+      ],
+      "baseline": "11ee466",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/settlements",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion",
+        "Games/Game-001/Prototypes/Visual-001/tools/trade",
+        "Games/Game-001/Prototypes/Visual-001/tools/economy"
+      ],
+      "acceptance": [
+        "one land register",
+        "resources before buildings",
+        "playable routes to wood and stone reported apart from future ones",
+        "61+ countries rerun",
+        "generator audit"
+      ],
+      "result": "c1348bb",
+      "blockers": [
+        "accepted as technical foundation (stated in the 10E.4 brief); integration readiness pending"
+      ]
+    },
+    {
+      "id": "ALPHA-10E4",
+      "title": "Water, resource independence and final land logic",
+      "owner": "claude2",
+      "status": "accepted",
+      "dependsOn": [
+        "ALPHA-10E3"
+      ],
+      "baseline": "fe0fc76",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/settlements",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion",
+        "Games/Game-001/Prototypes/Visual-001/tools/trade",
+        "Games/Game-001/Prototypes/Visual-001/tools/economy"
+      ],
+      "acceptance": [
+        "groundwater and deep wells",
+        "independence proven by use in 91 countries",
+        "dry farms need water",
+        "ground classes",
+        "safe first world"
+      ],
+      "result": "b4e900b (reviewed code reference), accepted for integration preparation; requirements in settlement-world/INTEGRATION.md",
+      "blockers": [
+        "waiting for Alpha 10G integration",
+        "renderer: wells, quarry variants, pit clipping, levelled ground",
+        "quarry bonus unavailable in 55 of 91 countries",
+        "test scripts not in dev/test-map.json: resources, land, audit (prove is a helper)"
       ]
     }
   ]

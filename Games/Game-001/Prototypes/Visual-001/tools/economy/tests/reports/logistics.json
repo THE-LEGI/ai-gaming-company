@@ -1,0 +1,716 @@
+{
+ "title": "logistics",
+ "passed": 20,
+ "total": 20,
+ "checks": [
+  {
+   "name": "the best purchase depends on the situation: at least three different ones",
+   "ok": true,
+   "detail": [
+    "load",
+    "sawmill",
+    "load",
+    "vehicles",
+    "forestry"
+   ]
+  },
+  {
+   "name": "there is a situation in which \"Weiterer Wagen\" brings at least 5 percent",
+   "ok": true,
+   "detail": [
+    170,
+    null,
+    100,
+    892,
+    4
+   ]
+  },
+  {
+   "name": "there is a situation in which \"Größere Ladefläche\" brings at least 5 percent",
+   "ok": true,
+   "detail": [
+    311,
+    246,
+    283,
+    null,
+    -26
+   ]
+  },
+  {
+   "name": "there is a situation in which \"Laderampe\" brings at least 5 percent",
+   "ok": true,
+   "detail": [
+    30,
+    128,
+    0,
+    212,
+    28
+   ]
+  },
+  {
+   "name": "there is a situation in which \"Größerer Lagerplatz\" brings at least 5 percent",
+   "ok": true,
+   "detail": [
+    5,
+    -28,
+    0,
+    0,
+    165
+   ]
+  },
+  {
+   "name": "there is one for a larger sawmill as well",
+   "ok": true
+  },
+  {
+   "name": "there is one for a larger quarry as well",
+   "ok": true
+  },
+  {
+   "name": "and none is useful everywhere",
+   "ok": true,
+   "detail": [
+    [
+     "load311",
+     "vehicles170",
+     "handling30",
+     "yard5",
+     "forestry0",
+     "sawmill0",
+     "quarry0",
+     "mine0",
+     "smelter0"
+    ],
+    [
+     "sawmill392",
+     "quarry370",
+     "load246",
+     "handling128",
+     "forestry124",
+     "smelter0",
+     "yard-28",
+     "mine-48"
+    ],
+    [
+     "load283",
+     "vehicles100",
+     "handling0",
+     "yard0",
+     "forestry0",
+     "sawmill0",
+     "quarry0",
+     "mine0",
+     "smelter0"
+    ],
+    [
+     "vehicles892",
+     "handling212",
+     "yard0",
+     "forestry0",
+     "sawmill0",
+     "quarry0",
+     "mine0",
+     "smelter0"
+    ],
+    [
+     "forestry224",
+     "yard165",
+     "mine88",
+     "handling28",
+     "vehicles4",
+     "smelter2",
+     "sawmill0",
+     "quarry0",
+     "load-26"
+    ]
+   ]
+  },
+  {
+   "name": "an improvement costs once, works at once and ends at its highest level",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "name": "the figures shown are the figures that work: vehicles, load, ramp, yard",
+   "ok": true,
+   "detail": [
+    [
+     3,
+     5,
+     15,
+     120
+    ],
+    [
+     4,
+     8,
+     14,
+     180
+    ]
+   ]
+  },
+  {
+   "name": "improvements work with GameCore as well and are paid from its money",
+   "ok": true
+  },
+  {
+   "name": "a forecast changes nothing",
+   "ok": true
+  },
+  {
+   "name": "a forecast comes true: buy it, play it, count it",
+   "ok": true
+  },
+  {
+   "name": "planning ahead: the automatic mode puts material aside, and the building is finished sooner",
+   "ok": true,
+   "detail": [
+    252,
+    280
+   ]
+  },
+  {
+   "name": "priority: what stands first is finished clearly earlier",
+   "ok": true,
+   "detail": [
+    395,
+    723
+   ]
+  },
+  {
+   "name": "reasons: money, missing building, by hand, blocked roads, paused",
+   "ok": true,
+   "detail": [
+    [
+     "money"
+    ],
+    [
+     "by_hand",
+     "by_hand"
+    ],
+    [
+     "needs_building",
+     "money"
+    ],
+    [
+     "roads",
+     "roads"
+    ],
+    [
+     "project_paused"
+    ]
+   ]
+  },
+  {
+   "name": "reasons go back to the source: a paused forestry is found behind missing wood",
+   "ok": true,
+   "detail": [
+    {
+     "code": "input",
+     "facility": "sawmill",
+     "res": "wood",
+     "input": "logs"
+    },
+    {
+     "code": "paused",
+     "facility": "forestry",
+     "res": "logs"
+    },
+    {
+     "code": "vehicles",
+     "res": "logs"
+    }
+   ]
+  },
+  {
+   "name": "reasons: goods wait for vehicles",
+   "ok": true
+  },
+  {
+   "name": "a project that waits always has a reason (600 seconds, every second)",
+   "ok": true,
+   "detail": 1462
+  },
+  {
+   "name": "manual mode: a resource that is not given to building is named",
+   "ok": true
+  }
+ ],
+ "cases": {
+  "viel Produktion, wenige Wagen": {
+   "traffic": {
+    "busy": 96,
+    "waiting": 90,
+    "facilities": {
+     "forestry": {
+      "working": 42,
+      "no_input": 0,
+      "no_room": 58
+     },
+     "sawmill": {
+      "working": 0,
+      "no_input": 0,
+      "no_room": 100
+     },
+     "quarry": {
+      "working": 23,
+      "no_input": 0,
+      "no_room": 77
+     },
+     "mine": {
+      "working": 25,
+      "no_input": 0,
+      "no_room": 75
+     },
+     "smelter": {
+      "working": 12,
+      "no_input": 88,
+      "no_room": 0
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "load",
+     "cost": 12,
+     "gain": 311,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "vehicles",
+     "cost": 15,
+     "gain": 170,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "handling",
+     "cost": 13,
+     "gain": 30,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "yard",
+     "cost": 13,
+     "gain": 5,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "forestry",
+     "cost": 160,
+     "gain": 0,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "sawmill",
+     "cost": 200,
+     "gain": 0,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "quarry",
+     "cost": 240,
+     "gain": 0,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "mine",
+     "cost": 300,
+     "gain": 0,
+     "before": 640,
+     "sooner": null
+    },
+    {
+     "id": "smelter",
+     "cost": 800,
+     "gain": 0,
+     "before": 640,
+     "sooner": null
+    }
+   ]
+  },
+  "viele Wagen, kleine Betriebe": {
+   "traffic": {
+    "busy": 96,
+    "waiting": 52,
+    "facilities": {
+     "forestry": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "sawmill": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "quarry": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "mine": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "smelter": {
+      "working": 47,
+      "no_input": 53,
+      "no_room": 0
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "sawmill",
+     "cost": 25,
+     "gain": 392,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "quarry",
+     "cost": 30,
+     "gain": 370,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "load",
+     "cost": 22,
+     "gain": 246,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "handling",
+     "cost": 13,
+     "gain": 128,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "forestry",
+     "cost": 20,
+     "gain": 124,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "smelter",
+     "cost": 800,
+     "gain": 0,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "yard",
+     "cost": 13,
+     "gain": -28,
+     "before": 1664,
+     "sooner": null
+    },
+    {
+     "id": "mine",
+     "cost": 300,
+     "gain": -48,
+     "before": 1664,
+     "sooner": null
+    }
+   ]
+  },
+  "weiter Weg in die Region": {
+   "traffic": {
+    "busy": 97,
+    "waiting": 87,
+    "facilities": {
+     "forestry": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "sawmill": {
+      "working": 17,
+      "no_input": 0,
+      "no_room": 83
+     },
+     "quarry": {
+      "working": 27,
+      "no_input": 0,
+      "no_room": 73
+     },
+     "mine": {
+      "working": 17,
+      "no_input": 0,
+      "no_room": 83
+     },
+     "smelter": {
+      "working": 10,
+      "no_input": 90,
+      "no_room": 0
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "load",
+     "cost": 12,
+     "gain": 283,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "vehicles",
+     "cost": 27,
+     "gain": 100,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "handling",
+     "cost": 13,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "yard",
+     "cost": 13,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "forestry",
+     "cost": 20,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "sawmill",
+     "cost": 200,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "quarry",
+     "cost": 240,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "mine",
+     "cost": 300,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    },
+    {
+     "id": "smelter",
+     "cost": 800,
+     "gain": 0,
+     "before": 505,
+     "sooner": null
+    }
+   ]
+  },
+  "kurze Wege, volle Ladung": {
+   "traffic": {
+    "busy": 96,
+    "waiting": 88,
+    "facilities": {
+     "forestry": {
+      "working": 88,
+      "no_input": 0,
+      "no_room": 12
+     },
+     "sawmill": {
+      "working": 0,
+      "no_input": 100,
+      "no_room": 0
+     },
+     "quarry": {
+      "working": 53,
+      "no_input": 0,
+      "no_room": 47
+     },
+     "mine": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "smelter": {
+      "working": 42,
+      "no_input": 58,
+      "no_room": 0
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "vehicles",
+     "cost": 15,
+     "gain": 892,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "handling",
+     "cost": 13,
+     "gain": 212,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "yard",
+     "cost": 13,
+     "gain": 0,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "forestry",
+     "cost": 320,
+     "gain": 0,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "sawmill",
+     "cost": 400,
+     "gain": 0,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "quarry",
+     "cost": 480,
+     "gain": 0,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "mine",
+     "cost": 300,
+     "gain": 0,
+     "before": 2282,
+     "sooner": null
+    },
+    {
+     "id": "smelter",
+     "cost": 800,
+     "gain": 0,
+     "before": 2282,
+     "sooner": null
+    }
+   ]
+  },
+  "volles Lager, grosser Bau geplant": {
+   "traffic": {
+    "busy": 96,
+    "waiting": 77,
+    "facilities": {
+     "forestry": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "sawmill": {
+      "working": 0,
+      "no_input": 0,
+      "no_room": 100
+     },
+     "quarry": {
+      "working": 0,
+      "no_input": 0,
+      "no_room": 100
+     },
+     "mine": {
+      "working": 100,
+      "no_input": 0,
+      "no_room": 0
+     },
+     "smelter": {
+      "working": 40,
+      "no_input": 60,
+      "no_room": 0
+     }
+    }
+   },
+   "options": [
+    {
+     "id": "forestry",
+     "cost": 20,
+     "gain": 224,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "yard",
+     "cost": 13,
+     "gain": 165,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "mine",
+     "cost": 300,
+     "gain": 88,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "handling",
+     "cost": 13,
+     "gain": 28,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "vehicles",
+     "cost": 87,
+     "gain": 4,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "smelter",
+     "cost": 800,
+     "gain": 2,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "sawmill",
+     "cost": 100,
+     "gain": 0,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "quarry",
+     "cost": 120,
+     "gain": 0,
+     "before": 1466,
+     "sooner": null
+    },
+    {
+     "id": "load",
+     "cost": 39,
+     "gain": -26,
+     "before": 1466,
+     "sooner": null
+    }
+   ]
+  }
+ }
+}

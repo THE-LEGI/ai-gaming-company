@@ -1,0 +1,451 @@
+{
+ "title": "world",
+ "passed": 38,
+ "total": 38,
+ "checks": [
+  {
+   "name": "the original country and a generated one carry the identity the economy uses",
+   "ok": true,
+   "detail": [
+    "original:alpha07/1",
+    "world:alpha07/1:g2:alpine:6"
+   ]
+  },
+  {
+   "name": "a site with the record of another country is refused",
+   "ok": true
+  },
+  {
+   "name": "the plots of the village keep their own keys, the other identifiers are unique",
+   "ok": true,
+   "detail": [
+    "r1.lake",
+    "r1.field",
+    "r1.home",
+    "r1.quarry",
+    "r1.rail",
+    "r1.forest",
+    "r1.residential",
+    "r1.mountain"
+   ]
+  },
+  {
+   "name": "the iron works are the ones that stand there: no second mine, no building ground",
+   "ok": true
+  },
+  {
+   "name": "every square a carrier or the crane sweeps over belongs to the works",
+   "ok": true,
+   "detail": [
+    292,
+    0
+   ]
+  },
+  {
+   "name": "a good place answers with ground, entrance, way and what is left",
+   "ok": true,
+   "detail": {
+    "valid": true,
+    "type": "timber_house",
+    "at": [
+     18.5,
+     17.5
+    ],
+    "axis": "x",
+    "snapped": false,
+    "plot": "r1.home",
+    "occupied": {
+     "box": [
+      17.22,
+      16.55,
+      19.65,
+      18.5
+     ],
+     "yard": null,
+     "tiles": 4.74,
+     "height": 2.3
+    },
+    "entrance": {
+     "at": [
+      18.43,
+      19.05
+     ],
+     "side": "+y"
+    },
+    "connection": {
+     "kind": "foot",
+     "length": 7.71,
+     "pts": [
+      [
+       18.25,
+       19.25
+      ],
+      [
+       17.75,
+       19.25
+      ],
+      [
+       17.25,
+       18.75
+      ],
+      [
+       16.75,
+       18.75
+      ],
+      [
+       16.75,
+       12.75
+      ]
+     ],
+     "meets": [
+      16.75,
+      12.75
+     ],
+     "bridges": [],
+     "grade": 0.08,
+     "squares": [
+      19024,
+      19023,
+      18850,
+      18849,
+      18677,
+      18505,
+      18333,
+      18161,
+      17989,
+      17817,
+      17645,
+      17473,
+      17301,
+      17129,
+      16957,
+      16785
+     ]
+    },
+    "conflicts": [],
+    "clears": 0,
+    "provisional": false,
+    "remaining": {
+     "tiles": 101,
+     "houses": 5
+    }
+   }
+  },
+  {
+   "name": "positions snap to half tiles and say so",
+   "ok": true,
+   "detail": [
+    18.5,
+    17.5
+   ]
+  },
+  {
+   "name": "nothing on the main road",
+   "ok": true,
+   "detail": [
+    "works",
+    "road",
+    "hides_works",
+    "no_plot"
+   ]
+  },
+  {
+   "name": "nothing in the river",
+   "ok": true,
+   "detail": [
+    "water",
+    "no_plot"
+   ]
+  },
+  {
+   "name": "nothing in the yard of the works",
+   "ok": true,
+   "detail": [
+    "works",
+    "hides_works",
+    "no_plot",
+    "no_way"
+   ]
+  },
+  {
+   "name": "nothing in a house that stands there",
+   "ok": true,
+   "detail": [
+    "building",
+    "building",
+    "no_plot"
+   ]
+  },
+  {
+   "name": "nothing outside the country",
+   "ok": true,
+   "detail": [
+    "outside"
+   ]
+  },
+  {
+   "name": "no position, no answer",
+   "ok": true,
+   "detail": [
+    "no_position"
+   ]
+  },
+  {
+   "name": "unknown buildings are refused",
+   "ok": true,
+   "detail": [
+    "unknown_type"
+   ]
+  },
+  {
+   "name": "inherited names are not buildings",
+   "ok": true,
+   "detail": [
+    "unknown_type"
+   ]
+  },
+  {
+   "name": "a lookout does not belong on the fishing ground, a fishing hut not into the village (the rule of the village decides)",
+   "ok": true
+  },
+  {
+   "name": "a house on a steep slope is refused because of the slope",
+   "ok": true,
+   "detail": [
+    "slope",
+    "path",
+    "no_plot",
+    "no_way"
+   ]
+  },
+  {
+   "name": "checking changes nothing",
+   "ok": true
+  },
+  {
+   "name": "what was checked can be built",
+   "ok": true
+  },
+  {
+   "name": "nothing is built twice in one place",
+   "ok": true
+  },
+  {
+   "name": "two houses keep 40 cm between their walls, wherever the raster lies",
+   "ok": true,
+   "detail": [
+    [
+     [
+      2.5,
+      0
+     ],
+     [
+      "occupied",
+      "across_border"
+     ]
+    ],
+    [
+     [
+      -2.5,
+      0
+     ],
+     [
+      "occupied"
+     ]
+    ],
+    [
+     [
+      0,
+      2
+     ],
+     [
+      "occupied",
+      "blocks_way"
+     ]
+    ],
+    [
+     [
+      0,
+      -2
+     ],
+     [
+      "occupied",
+      "hides_works",
+      "across_border",
+      "no_way"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "the ground left becomes less",
+   "ok": true
+  },
+  {
+   "name": "all places offered for the village can be used together",
+   "ok": true,
+   "detail": [
+    5,
+    5
+   ]
+  },
+  {
+   "name": "a second building under the same name is refused, nothing changes",
+   "ok": true
+  },
+  {
+   "name": "saved and loaded in a fresh page: the same buildings in the same places",
+   "ok": true,
+   "detail": {
+    "ok": true
+   }
+  },
+  {
+   "name": "a save of another country is refused and nothing changes",
+   "ok": true
+  },
+  {
+   "name": "a damaged save is refused whole",
+   "ok": true
+  },
+  {
+   "name": "a building can be taken away again, the ground is free",
+   "ok": true
+  },
+  {
+   "name": "the hill lies across the river and can be walked to over the country's own bridge",
+   "ok": true,
+   "detail": 5.33
+  },
+  {
+   "name": "where a new bridge shortens the road for carts the plot names it; without it the road is longer or missing",
+   "ok": true,
+   "detail": {
+    "water": 2.5,
+    "without": [
+     true,
+     32.23,
+     0
+    ],
+    "with": [
+     true,
+     26.9,
+     1
+    ]
+   }
+  },
+  {
+   "name": "ownership comes from the village, plot by plot",
+   "ok": true,
+   "detail": [
+    [
+     "r1.lake",
+     "locked"
+    ],
+    [
+     "r1.field",
+     "locked"
+    ],
+    [
+     "r1.home",
+     "owned"
+    ],
+    [
+     "r1.quarry",
+     "locked"
+    ],
+    [
+     "r1.rail",
+     "locked"
+    ],
+    [
+     "r1.forest",
+     "locked"
+    ],
+    [
+     "r1.residential",
+     "candidate"
+    ],
+    [
+     "r1.mountain",
+     "locked"
+    ]
+   ]
+  },
+  {
+   "name": "more land after 40 minutes, and the same land in the country after saving and loading the village",
+   "ok": true,
+   "detail": [
+    "home,quarry,mountain",
+    "home,quarry,mountain"
+   ]
+  },
+  {
+   "name": "a village of another country is not joined",
+   "ok": true
+  },
+  {
+   "name": "building on land of somebody else is refused, on the own land not",
+   "ok": true
+  },
+  {
+   "name": "a dry country has no forest: the plot says so, keeps its identifier and names an outside way",
+   "ok": true,
+   "detail": "unavailable"
+  },
+  {
+   "name": "nobody can build on a plot that is not there",
+   "ok": true
+  },
+  {
+   "name": "missing room is measured, and an extension is either enough or says it is not",
+   "ok": true,
+   "detail": [
+    {
+     "tiles": 27,
+     "best": 33,
+     "least": 60
+    },
+    [
+     "role",
+     "side",
+     "pixels",
+     "added",
+     "plot"
+    ]
+   ]
+  },
+  {
+   "name": "every word for the player exists",
+   "ok": true,
+   "detail": [
+    "outside",
+    "works",
+    "water",
+    "road",
+    "path",
+    "building",
+    "landmark",
+    "slope",
+    "field",
+    "occupied",
+    "hides_works",
+    "no_plot",
+    "across_border",
+    "other_plot",
+    "wrong_land",
+    "not_owned",
+    "no_water",
+    "no_stone",
+    "no_trees",
+    "no_road",
+    "no_way",
+    "blocks_way",
+    "exists_already",
+    "unknown_type",
+    "no_position",
+    "bad_id"
+   ]
+  }
+ ]
+}

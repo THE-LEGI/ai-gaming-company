@@ -1,0 +1,90 @@
+{
+ "title": "fuzz",
+ "passed": 5,
+ "total": 5,
+ "checks": [
+  {
+   "name": "part 1: books right every second, nobody works twice, no home too full, nobody lost, loss bounded, refused commands change nothing, loaded games answer the same, a way back from every state",
+   "ok": true,
+   "detail": "FIGURES {\"figures\":{\"games\":10,\"commands\":1789,\"accepted\":1078,\"seconds\":9835,\"twins\":150,\"mostPeople\":29,\"longestWayBackMinutes\":12},\"kinds\":{\"plan\":47,\"limit\":62,\"protect\":83,\"town\":79,\"allocate\":87,\"region\":82,\"roads\":70,\"renew\":19,\"claim\":21,\"facility\":66,\"assist\":71,\"work\":88,\"policy\":82,\"improve\":55,\"cancel\":22,\"growth\":72,\"upgrade\":31,\"discard\":16,\"demolish\":14,\"begin\":5,\"pause\":3,\"relocate\":3}}\nfuzz1: 3/3\n"
+  },
+  {
+   "name": "part 2: books right every second, nobody works twice, no home too full, nobody lost, loss bounded, refused commands change nothing, loaded games answer the same, a way back from every state",
+   "ok": true,
+   "detail": "FIGURES {\"figures\":{\"games\":10,\"commands\":1744,\"accepted\":1036,\"seconds\":9312,\"twins\":146,\"mostPeople\":27,\"longestWayBackMinutes\":19},\"kinds\":{\"work\":86,\"assist\":83,\"town\":78,\"roads\":68,\"policy\":80,\"renew\":13,\"growth\":76,\"protect\":68,\"allocate\":89,\"improve\":45,\"limit\":75,\"claim\":15,\"demolish\":21,\"plan\":44,\"upgrade\":30,\"facility\":56,\"region\":76,\"cancel\":12,\"begin\":4,\"discard\":10,\"pause\":5,\"resume\":1,\"relocate\":1}}\nfuzz2: 3/3\n"
+  },
+  {
+   "name": "part 3: books right every second, nobody works twice, no home too full, nobody lost, loss bounded, refused commands change nothing, loaded games answer the same, a way back from every state",
+   "ok": true,
+   "detail": "FIGURES {\"figures\":{\"games\":10,\"commands\":1798,\"accepted\":1115,\"seconds\":9734,\"twins\":150,\"mostPeople\":28,\"longestWayBackMinutes\":16},\"kinds\":{\"growth\":82,\"region\":90,\"work\":96,\"protect\":91,\"policy\":64,\"plan\":63,\"demolish\":29,\"roads\":86,\"improve\":66,\"town\":76,\"assist\":70,\"allocate\":74,\"cancel\":13,\"facility\":60,\"relocate\":4,\"limit\":68,\"discard\":12,\"begin\":5,\"upgrade\":34,\"claim\":19,\"renew\":9,\"pause\":4}}\nfuzz3: 3/3\n"
+  },
+  {
+   "name": "part 4: books right every second, nobody works twice, no home too full, nobody lost, loss bounded, refused commands change nothing, loaded games answer the same, a way back from every state",
+   "ok": true,
+   "detail": "FIGURES {\"figures\":{\"games\":10,\"commands\":1785,\"accepted\":1082,\"seconds\":9770,\"twins\":149,\"mostPeople\":24,\"longestWayBackMinutes\":20},\"kinds\":{\"roads\":78,\"town\":76,\"assist\":62,\"facility\":68,\"allocate\":86,\"growth\":81,\"plan\":60,\"relocate\":4,\"protect\":56,\"work\":83,\"limit\":76,\"upgrade\":37,\"cancel\":26,\"demolish\":22,\"policy\":73,\"discard\":8,\"claim\":16,\"begin\":7,\"renew\":14,\"pause\":5,\"improve\":66,\"region\":76,\"resume\":2}}\nfuzz4: 3/3\n"
+  },
+  {
+   "name": "every command was accepted at least once",
+   "ok": true,
+   "detail": {
+    "plan": 214,
+    "limit": 281,
+    "protect": 298,
+    "town": 309,
+    "allocate": 336,
+    "region": 324,
+    "roads": 302,
+    "renew": 55,
+    "claim": 71,
+    "facility": 250,
+    "assist": 286,
+    "work": 353,
+    "policy": 299,
+    "improve": 232,
+    "cancel": 73,
+    "growth": 311,
+    "upgrade": 132,
+    "discard": 46,
+    "demolish": 86,
+    "begin": 21,
+    "pause": 17,
+    "relocate": 12,
+    "resume": 3
+   }
+  }
+ ],
+ "figures": {
+  "games": 40,
+  "commands": 7116,
+  "accepted": 4311,
+  "seconds": 38651,
+  "twins": 595,
+  "mostPeople": 29,
+  "longestWayBackMinutes": 20
+ },
+ "kinds": {
+  "plan": 214,
+  "limit": 281,
+  "protect": 298,
+  "town": 309,
+  "allocate": 336,
+  "region": 324,
+  "roads": 302,
+  "renew": 55,
+  "claim": 71,
+  "facility": 250,
+  "assist": 286,
+  "work": 353,
+  "policy": 299,
+  "improve": 232,
+  "cancel": 73,
+  "growth": 311,
+  "upgrade": 132,
+  "discard": 46,
+  "demolish": 86,
+  "begin": 21,
+  "pause": 17,
+  "relocate": 12,
+  "resume": 3
+ }
+}

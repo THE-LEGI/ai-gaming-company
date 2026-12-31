@@ -1,0 +1,251 @@
+{
+ "title": "reference",
+ "passed": 0,
+ "total": 0,
+ "checks": [],
+ "players": {
+  "geschickt": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": [],
+   "spread": [
+    20.5,
+    21,
+    21.2
+   ]
+  },
+  "normal": {
+   "steel": 20.6,
+   "steps": {
+    "sawmill": 2,
+    "bridge_wood": 6.6,
+    "quarry": 11.8,
+    "road_stone": 16.4,
+    "iron_mine": 20.3
+   },
+   "waits": {
+    "plan": 1.8,
+    "work": 7.2,
+    "material": 9.4,
+    "money": 2.3
+   },
+   "bought": [],
+   "spread": [
+    19.9,
+    20.3,
+    21.1
+   ]
+  },
+  "gemuetlich": {
+   "steel": 21.8,
+   "steps": {
+    "sawmill": 2.4,
+    "bridge_wood": 7,
+    "quarry": 12.1,
+    "road_stone": 17.1,
+    "iron_mine": 21.6
+   },
+   "waits": {
+    "plan": 5.2,
+    "work": 7.2,
+    "material": 7.4,
+    "money": 2
+   },
+   "bought": [],
+   "spread": [
+    20.6,
+    21.4,
+    22.9
+   ]
+  },
+  "passiv": {
+   "steel": 22.5,
+   "steps": {
+    "sawmill": 3.8,
+    "bridge_wood": 9.3,
+    "quarry": 14.2,
+    "road_stone": 18.9,
+    "iron_mine": 22.4
+   },
+   "waits": {
+    "plan": 9.1,
+    "work": 7.2,
+    "material": 6.2
+   },
+   "bought": [],
+   "spread": [
+    22.5,
+    25.2,
+    27.8
+   ]
+  }
+ },
+ "strategies": {
+  "ausgewogen": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "nurPlanen": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "nurAufpassen": {
+   "steel": 20.7,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.4
+   },
+   "waits": {
+    "plan": 0.9,
+    "work": 7.2,
+    "material": 10.9,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "verschwender": {
+   "steel": 20.7,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.4
+   },
+   "waits": {
+    "plan": 0.9,
+    "work": 7.2,
+    "material": 10.9,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "produktion": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "transport": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "lager": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "erstProduktion": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  },
+  "erstTransport": {
+   "steel": 20.9,
+   "steps": {
+    "sawmill": 1.8,
+    "bridge_wood": 6.3,
+    "quarry": 11.9,
+    "road_stone": 16.4,
+    "iron_mine": 20.7
+   },
+   "waits": {
+    "plan": 0.3,
+    "work": 7.2,
+    "material": 11.6,
+    "money": 1.8
+   },
+   "bought": []
+  }
+ },
+ "sources": "baseline 45f68af"
+}

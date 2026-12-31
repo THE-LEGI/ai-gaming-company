@@ -1,0 +1,120 @@
+{
+ "title": "preview",
+ "passed": 24,
+ "total": 24,
+ "checks": [
+  {
+   "name": "starts with wood as the goal",
+   "ok": true
+  },
+  {
+   "name": "the first building is begun with one press",
+   "ok": true
+  },
+  {
+   "name": "the sawmill gets finished",
+   "ok": true
+  },
+  {
+   "name": "deliveries and progress are shown",
+   "ok": true
+  },
+  {
+   "name": "a waiting building says why",
+   "ok": true
+  },
+  {
+   "name": "Ausbau: bottleneck, vehicles, prices and what a purchase brings",
+   "ok": true,
+   "detail": "Wo hakt es?\n\nEngpass: Transport. Ware liegt bereit, aber es ist kein Wagen frei.\n\nWagen im Einsatz\n86 %\n\n3 Wagen, bis 5 Stück je Fahrt. Ware wartete 69 % der Zeit auf einen Wagen.\n\nTransport und Lager\nWeiterer Wagen\nStufe 0\n\nMehr Fahrten zur gleichen Zeit. Hilft, wenn alle Wagen unterwegs sind.\n\n3 →"
+  },
+  {
+   "name": "a vehicle is bought with one press, at the price shown",
+   "ok": true
+  },
+  {
+   "name": "more than 100 percent is shown as wrong",
+   "ok": true
+  },
+  {
+   "name": "and refused in words",
+   "ok": true
+  },
+  {
+   "name": "100 percent is accepted",
+   "ok": true
+  },
+  {
+   "name": "the example of the brief can be set",
+   "ok": true
+  },
+  {
+   "name": "full stores and blocked transport: books right",
+   "ok": true
+  },
+  {
+   "name": "building can be stopped",
+   "ok": true
+  },
+  {
+   "name": "two hours away finish the house",
+   "ok": true
+  },
+  {
+   "name": "save and load inside the page",
+   "ok": true
+  },
+  {
+   "name": "a building gets a name",
+   "ok": true
+  },
+  {
+   "name": "demolished, half comes back",
+   "ok": true
+  },
+  {
+   "name": "the page goes on after a reload",
+   "ok": true
+  },
+  {
+   "name": "the save of the game is untouched",
+   "ok": true
+  },
+  {
+   "name": "a save of the preview from Alpha 10B opens",
+   "ok": true
+  },
+  {
+   "name": "320x568: nothing sticks out, buttons at least 44 px",
+   "ok": true,
+   "detail": {
+    "wide": 0,
+    "small": 0
+   }
+  },
+  {
+   "name": "390x844: nothing sticks out, buttons at least 44 px",
+   "ok": true,
+   "detail": {
+    "wide": 0,
+    "small": 0
+   }
+  },
+  {
+   "name": "844x390: nothing sticks out, buttons at least 44 px",
+   "ok": true,
+   "detail": {
+    "wide": 0,
+    "small": 0
+   }
+  },
+  {
+   "name": "no error, no request to the network",
+   "ok": true,
+   "detail": [
+    [],
+    []
+   ]
+  }
+ ]
+}

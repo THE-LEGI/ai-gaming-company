@@ -1,0 +1,256 @@
+{
+ "title": "corrections",
+ "passed": 5,
+ "total": 25,
+ "checks": [
+  {
+   "name": "steel, a whole game with twelve people: at the end of the mine nothing has been made and the milestone is open; it is met in the second the first steel comes out",
+   "ok": false,
+   "detail": {
+    "mine": 1496,
+    "first": 1526,
+    "early": 30,
+    "late": 0
+   }
+  },
+  {
+   "name": "steel, standalone: a furnace without ore, and one whose output has no room, does not count",
+   "ok": false,
+   "detail": [
+    true,
+    true,
+    null
+   ]
+  },
+  {
+   "name": "steel that was only given at the start does not count",
+   "ok": false
+  },
+  {
+   "name": "steel, once made, stays made: sold, used, thrown away, furnace demolished or paused, saved, loaded, two hours away",
+   "ok": true
+  },
+  {
+   "name": "steel made while the player is away counts at the return, the same as if watched",
+   "ok": true
+  },
+  {
+   "name": "an older save counts exactly when its books show made steel, and land that was bought already stays",
+   "ok": false
+  },
+  {
+   "name": "steel with GameCore: its own counter decides. Works that stand still make none; one whole unit is enough; selling everything changes nothing",
+   "ok": false,
+   "detail": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "steel with GameCore that really runs: open until its furnace has made the first unit, then met, also after loading",
+   "ok": false,
+   "detail": [
+    2,
+    2,
+    1
+   ]
+  },
+  {
+   "name": "access: heavy transport asks for exactly what the works of the plot asks for, so the two explanations cannot differ",
+   "ok": false
+  },
+  {
+   "name": "access, the other way: timber house, Nordwald, Waldsee, Steinhang without a bridge. No money for the Steinhang, heavy carts still need the bridge, and it is said so",
+   "ok": false,
+   "detail": "TypeError: X.before is not a function\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:20:404\n    at Object.test (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/economy/tests/kit.cjs:9:35)\n    at Object.<anonymous> (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Gam"
+  },
+  {
+   "name": "access, the direct way: closed without the bridge, free of charge with it, and then nothing is missing",
+   "ok": false,
+   "detail": "TypeError: X.before is not a function\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:22:289\n    at Object.test (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/economy/tests/kit.cjs:9:35)\n    at Object.<anonymous> (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Gam"
+  },
+  {
+   "name": "access: the finished bridge ends the restriction on land bought before; the works then shows none, planned, building, built",
+   "ok": false,
+   "detail": "TypeError: Cannot read properties of undefined (reading 'ok')\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:23:268\n    at Object.test (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/economy/tests/kit.cjs:9:35)\n    at Object.<anonymous> (/tmp/claude-0/s/959743554753/scra"
+  },
+  {
+   "name": "access: every state is the same after saving and loading, on both ways",
+   "ok": false,
+   "detail": "TypeError: X.access is not a function\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:24:235\n    at Array.map (<anonymous>)\n    at l (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:24:185)\n    at /tmp/claude-0/s/959743554753/scratchpad/ba"
+  },
+  {
+   "name": "access: in all 256 combinations of land and ways the sentences agree with the buttons",
+   "ok": false,
+   "detail": "TypeError: Cannot read properties of undefined (reading 'owned')\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:25:523\n    at Object.test (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/economy/tests/kit.cjs:9:35)\n    at Object.<anonymous> (/tmp/claude-0/s/959743554753/s"
+  },
+  {
+   "name": "advice: the picture of the review (stores empty, farm switched off, all houses full, too few workers): only the farm, not one word about a house",
+   "ok": false,
+   "detail": [
+    {
+     "id": "hungry",
+     "title": "Die Vorräte sind leer",
+     "text": "Die Bewohner helfen sich selbst mit Beeren und Nachbarn. Alle sind sicher, arbeiten aber etwas langsamer (15 %).",
+     "label": "Garten anlegen",
+     "do": {
+      "act": "planbegin",
+      "type": "garden"
+     }
+    },
+    "Alle Häuser sind belegt.",
+    "Baue ein weiteres Haus."
+   ]
+  },
+  {
+   "name": "advice: food, closed roads, workers and homes missing at once are named one after the other, each when the one before is solved; then it is quiet again",
+   "ok": false,
+   "detail": "TypeError: Cannot read properties of undefined (reading 'list')\n    at see (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:28:368)\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:28:572\n    at Object.test (/tmp/claude-0/s/959743554753/scr"
+  },
+  {
+   "name": "advice: food that is already being built and will be enough is not recommended a second time; too little of it is",
+   "ok": false,
+   "detail": [
+    null,
+    6,
+    null,
+    {
+     "id": "food",
+     "title": "Es wird mehr gegessen als geerntet",
+     "text": "Der Vorrat reicht noch etwa 3 Minuten.",
+     "label": "Garten anlegen",
+     "do": null
+    },
+    {
+     "id": "food",
+     "title": "Es wird mehr gegessen als geerntet",
+     "text": "Der Vorrat reicht noch etwa 3 Minuten.",
+     "label": "Garten anlegen",
+     "do": null
+    }
+   ]
+  },
+  {
+   "name": "advice: something planned or paused is no help on the way; a paused garden is offered for continuing",
+   "ok": false,
+   "detail": {
+    "id": "food",
+    "title": "Es wird mehr gegessen als geerntet",
+    "text": "Der Vorrat reicht noch etwa 3 Minuten.",
+    "label": "Garten anlegen",
+    "do": {
+     "act": "planbegin",
+     "type": "garden"
+    }
+   }
+  },
+  {
+   "name": "advice: with newcomers switched off, or at the limit, nobody is told to build a house, whatever is missing",
+   "ok": false,
+   "detail": "TypeError: Cannot read properties of undefined (reading 'list')\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:31:465\n    at Object.test (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/economy/tests/kit.cjs:9:35)\n    at Object.<anonymous> (/tmp/claude-0/s/959743554753/sc"
+  },
+  {
+   "name": "advice: everything can still be built, whatever is recommended",
+   "ok": true
+  },
+  {
+   "name": "advice: new land is named last, and named as soon as nothing else can be done",
+   "ok": true,
+   "detail": [
+    {
+     "id": "land",
+     "title": "Neues Land: Steinhang",
+     "text": "Für dein nächstes Ziel brauchst du dieses Gebiet. Bereit, kostet nichts.",
+     "label": "Auf der Karte zeigen",
+     "do": {
+      "act": "show",
+      "plot": "quarry"
+     }
+    },
+    {
+     "id": "shelter",
+     "title": "4 Bewohner ohne Haus",
+     "text": "Sie wohnen vorübergehend in der Notunterkunft. Sobald ein Haus frei ist, ziehen sie von selbst um.",
+     "label": "Holzhaus bauen",
+     "do": {
+      "act": "planbegin",
+      "type": "timber_house"
+     }
+    }
+   ]
+  },
+  {
+   "name": "recovery: empty, then food again; the farm is on, the advice follows and disappears, speed and people are back",
+   "ok": false,
+   "detail": [
+    "hungry:undefined"
+   ]
+  },
+  {
+   "name": "food: what is in store and what is produced are two sentences; both exact",
+   "ok": false,
+   "detail": "TypeError: X.reserves is not a function\n    at /tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/settlements/tests/corrections.cjs:35:125\n    at Object.test (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/Game-001/Prototypes/Visual-001/tools/economy/tests/kit.cjs:9:35)\n    at Object.<anonymous> (/tmp/claude-0/s/959743554753/scratchpad/base10d/Games/G"
+  },
+  {
+   "name": "food: the store lasts as long as the sentence says when nothing is harvested",
+   "ok": true,
+   "detail": [
+    400,
+    420
+   ]
+  },
+  {
+   "name": "whole games: at every look one readable recommendation, never a house while food is short or newcomers are off",
+   "ok": false,
+   "detail": [
+    [
+     "kleinesDorf",
+     140,
+     {
+      "id": "work",
+      "title": "Es fehlen Arbeitskräfte",
+      "text": "Sägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.",
+      "label": "Holzhaus bauen",
+      "do": {
+       "act": "planbegin",
+       "type": "timber_house"
+      }
+     },
+     "Erhöhe sie unter „Mehr“, wenn du mehr Menschen möchtest."
+    ],
+    [
+     "kleinesDorf",
+     145,
+     {
+      "id": "work",
+      "title": "Es fehlen Arbeitskräfte",
+      "text": "Sägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.",
+      "label": "Holzhaus bauen",
+      "do": {
+       "act": "planbegin",
+       "type": "timber_house"
+      }
+     },
+     "Erhöhe sie unter „Mehr“, wenn du mehr Menschen möchtest."
+    ],
+    [
+     "kleinesDorf",
+     150,
+     {
+      "id": "work",
+      "title": "Es fehlen Arbeitskräfte",
+      "text": "Sägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.",
+      "label": "Holzhaus bauen",
+      "do": {
+       "act": "planbegin",
+       "type": "timber_house"
+      }
+     },
+     "Erhöhe sie unter „Mehr“, wenn du mehr Menschen möchtest."
+    ]
+   ]
+  }
+ ]
+}

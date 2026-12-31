@@ -1,0 +1,505 @@
+{
+ "title": "extensions",
+ "byRole": {
+  "railway:no_level_strip": {
+   "missing": 13,
+   "helped": 4,
+   "pixels": [
+    360,
+    120,
+    360,
+    240
+   ]
+  },
+  "residential:too_small": {
+   "missing": 3,
+   "helped": 3,
+   "pixels": [
+    360,
+    120,
+    240
+   ]
+  },
+  "forestry:no_trees": {
+   "missing": 7,
+   "helped": 2,
+   "pixels": [
+    120,
+    240
+   ]
+  },
+  "fishing:no_water": {
+   "missing": 4,
+   "helped": 0,
+   "pixels": []
+  },
+  "agricultural:no_building": {
+   "missing": 8,
+   "helped": 3,
+   "pixels": [
+    240,
+    120,
+    240
+   ]
+  },
+  "railway:too_small": {
+   "missing": 1,
+   "helped": 1,
+   "pixels": [
+    360
+   ]
+  },
+  "railway:no_building": {
+   "missing": 3,
+   "helped": 3,
+   "pixels": [
+    120,
+    240,
+    240
+   ]
+  },
+  "fishing:too_small": {
+   "missing": 1,
+   "helped": 1,
+   "pixels": [
+    240
+   ]
+  },
+  "fishing:no_building": {
+   "missing": 1,
+   "helped": 0,
+   "pixels": []
+  },
+  "agricultural:too_small": {
+   "missing": 2,
+   "helped": 0,
+   "pixels": []
+  },
+  "fishing:no_ground": {
+   "missing": 1,
+   "helped": 0,
+   "pixels": []
+  },
+  "quarry:no_ground": {
+   "missing": 2,
+   "helped": 0,
+   "pixels": []
+  }
+ },
+ "cases": [
+  {
+   "biome": "alpine",
+   "seed": 1,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 1,
+   "role": "residential",
+   "reason": "too_small",
+   "side": "left",
+   "pixels": 360,
+   "added": 251
+  },
+  {
+   "biome": "lowland",
+   "seed": 2,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": "right",
+   "pixels": 360,
+   "added": 251
+  },
+  {
+   "biome": "lowland",
+   "seed": 2,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": "left",
+   "pixels": 120,
+   "added": 84
+  },
+  {
+   "biome": "arid",
+   "seed": 3,
+   "role": "fishing",
+   "reason": "no_water",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 3,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": "left",
+   "pixels": 240,
+   "added": 167
+  },
+  {
+   "biome": "arid",
+   "seed": 3,
+   "role": "railway",
+   "reason": "too_small",
+   "side": "around",
+   "pixels": 360,
+   "added": 1412
+  },
+  {
+   "biome": "arid",
+   "seed": 3,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 5,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 5,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 5,
+   "role": "residential",
+   "reason": "too_small",
+   "side": "top",
+   "pixels": 120,
+   "added": 128
+  },
+  {
+   "biome": "lowland",
+   "seed": 6,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": "top",
+   "pixels": 120,
+   "added": 128
+  },
+  {
+   "biome": "lowland",
+   "seed": 6,
+   "role": "railway",
+   "reason": "no_building",
+   "side": "top",
+   "pixels": 120,
+   "added": 128
+  },
+  {
+   "biome": "lowland",
+   "seed": 1,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": "top",
+   "pixels": 240,
+   "added": 256
+  },
+  {
+   "biome": "lowland",
+   "seed": 1,
+   "role": "railway",
+   "reason": "no_building",
+   "side": "left",
+   "pixels": 240,
+   "added": 167
+  },
+  {
+   "biome": "arid",
+   "seed": 2,
+   "role": "fishing",
+   "reason": "too_small",
+   "side": "left",
+   "pixels": 240,
+   "added": 167
+  },
+  {
+   "biome": "arid",
+   "seed": 2,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 2,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 4,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 4,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "lowland",
+   "seed": 5,
+   "role": "railway",
+   "reason": "no_building",
+   "side": "left",
+   "pixels": 240,
+   "added": 167
+  },
+  {
+   "biome": "arid",
+   "seed": 6,
+   "role": "fishing",
+   "reason": "no_water",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 6,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 6,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 1,
+   "role": "fishing",
+   "reason": "no_building",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 1,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 1,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 1,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 3,
+   "role": "agricultural",
+   "reason": "too_small",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 3,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "lowland",
+   "seed": 4,
+   "role": "fishing",
+   "reason": "no_ground",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "lowland",
+   "seed": 4,
+   "role": "quarry",
+   "reason": "no_ground",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "lowland",
+   "seed": 4,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": "top",
+   "pixels": 120,
+   "added": 128
+  },
+  {
+   "biome": "arid",
+   "seed": 5,
+   "role": "fishing",
+   "reason": "no_water",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 5,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 5,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": "bottom",
+   "pixels": 360,
+   "added": 384
+  },
+  {
+   "biome": "arid",
+   "seed": 5,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": "top",
+   "pixels": 240,
+   "added": 256
+  },
+  {
+   "biome": "alpine",
+   "seed": 2,
+   "role": "agricultural",
+   "reason": "too_small",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 2,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 2,
+   "role": "residential",
+   "reason": "too_small",
+   "side": "left",
+   "pixels": 240,
+   "added": 167
+  },
+  {
+   "biome": "lowland",
+   "seed": 3,
+   "role": "quarry",
+   "reason": "no_ground",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 4,
+   "role": "fishing",
+   "reason": "no_water",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 4,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "arid",
+   "seed": 4,
+   "role": "forestry",
+   "reason": "no_trees",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 6,
+   "role": "agricultural",
+   "reason": "no_building",
+   "side": null,
+   "pixels": null,
+   "added": null
+  },
+  {
+   "biome": "alpine",
+   "seed": 6,
+   "role": "railway",
+   "reason": "no_level_strip",
+   "side": "bottom",
+   "pixels": 240,
+   "added": 256
+  }
+ ]
+}

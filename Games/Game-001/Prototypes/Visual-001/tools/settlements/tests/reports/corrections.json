@@ -1,0 +1,362 @@
+{
+ "title": "corrections",
+ "passed": 25,
+ "total": 25,
+ "checks": [
+  {
+   "name": "steel, a whole game with twelve people: at the end of the mine nothing has been made and the milestone is open; it is met in the second the first steel comes out",
+   "ok": true,
+   "detail": {
+    "mine": 1496,
+    "first": 1526,
+    "early": 0,
+    "late": 0
+   }
+  },
+  {
+   "name": "steel, standalone: a furnace without ore, and one whose output has no room, does not count",
+   "ok": true,
+   "detail": [
+    false,
+    false,
+    null
+   ]
+  },
+  {
+   "name": "steel that was only given at the start does not count",
+   "ok": true
+  },
+  {
+   "name": "steel, once made, stays made: sold, used, thrown away, furnace demolished or paused, saved, loaded, two hours away",
+   "ok": true
+  },
+  {
+   "name": "steel made while the player is away counts at the return, the same as if watched",
+   "ok": true
+  },
+  {
+   "name": "an older save counts exactly when its books show made steel, and land that was bought already stays",
+   "ok": true
+  },
+  {
+   "name": "steel with GameCore: its own counter decides. Works that stand still make none; one whole unit is enough; selling everything changes nothing",
+   "ok": true,
+   "detail": [
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "steel with GameCore that really runs: open until its furnace has made the first unit, then met, also after loading",
+   "ok": true,
+   "detail": [
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "access: heavy transport asks for exactly what the works of the plot asks for, so the two explanations cannot differ",
+   "ok": true
+  },
+  {
+   "name": "access, the other way: timber house, Nordwald, Waldsee, Steinhang without a bridge. No money for the Steinhang, heavy carts still need the bridge, and it is said so",
+   "ok": true,
+   "detail": [
+    {
+     "ok": true,
+     "plot": "r1.forest",
+     "cost": 25
+    },
+    {
+     "ok": true,
+     "plot": "r1.lake",
+     "cost": 0
+    },
+    {
+     "ok": true,
+     "plot": "r1.quarry",
+     "cost": 0
+    },
+    "Zuerst die Holzbrücke über den Fluss bauen. Zu Fuß geht es auch über das Gebiet Waldsee, sobald es dir gehört",
+    "Zuerst die Holzbrücke über den Fluss bauen. Zu Fuß geht es auch über das Gebiet Waldsee, sobald es dir gehört",
+    "Zu Fuß erreichbar, du kannst es jetzt schon erwerben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Grundstück erworben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    {
+     "known": true,
+     "foot": true,
+     "owned": true,
+     "build": {
+      "ok": true,
+      "now": [
+       "sawmill",
+       "timber_house",
+       "garden"
+      ]
+     },
+     "heavy": {
+      "needed": true,
+      "ok": false,
+      "by": "bridge_wood",
+      "goods": "Stein"
+     },
+     "works": {
+      "type": "quarry",
+      "name": "Steinbruch",
+      "state": "none"
+     }
+    },
+    {
+     "ok": false,
+     "error": "locked",
+     "requires": [
+      "bridge_wood"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "access, the direct way: closed without the bridge, free of charge with it, and then nothing is missing",
+   "ok": true,
+   "detail": [
+    {
+     "ok": false,
+     "error": "no_access",
+     "missing": [
+      "bridge_wood"
+     ]
+    },
+    {
+     "known": true,
+     "foot": false,
+     "owned": false,
+     "build": {
+      "ok": false,
+      "now": []
+     },
+     "heavy": {
+      "needed": true,
+      "ok": false,
+      "by": "bridge_wood",
+      "goods": "Stein"
+     },
+     "works": {
+      "type": "quarry",
+      "name": "Steinbruch",
+      "state": "none"
+     }
+    },
+    {
+     "known": true,
+     "foot": true,
+     "owned": true,
+     "build": {
+      "ok": true,
+      "now": [
+       "sawmill",
+       "quarry",
+       "timber_house",
+       "garden"
+      ]
+     },
+     "heavy": {
+      "needed": true,
+      "ok": true,
+      "by": "bridge_wood",
+      "goods": "Stein"
+     },
+     "works": {
+      "type": "quarry",
+      "name": "Steinbruch",
+      "state": "none"
+     }
+    }
+   ]
+  },
+  {
+   "name": "access: the finished bridge ends the restriction on land bought before; the works then shows none, planned, building, built",
+   "ok": true,
+   "detail": [
+    "none",
+    "planned",
+    "building",
+    "built"
+   ]
+  },
+  {
+   "name": "access: every state is the same after saving and loading, on both ways",
+   "ok": true
+  },
+  {
+   "name": "access: in all 256 combinations of land and ways the sentences agree with the buttons",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "advice: the picture of the review (stores empty, farm switched off, all houses full, too few workers): only the farm, not one word about a house",
+   "ok": true,
+   "detail": [
+    {
+     "level": 1,
+     "id": "hungry",
+     "state": "act",
+     "do": {
+      "act": "facility",
+      "id": "farm",
+      "name": "Bauernhof"
+     },
+     "title": "Der Vorrat ist leer",
+     "text": "Alle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.",
+     "label": "Bauernhof wieder einschalten"
+    },
+    "Zurzeit zieht niemand zu, weil der Vorrat zu klein ist.",
+    "Das schadet dem Dorf nicht."
+   ]
+  },
+  {
+   "name": "advice: food, closed roads, workers and homes missing at once are named one after the other, each when the one before is solved; then it is quiet again",
+   "ok": true,
+   "detail": [
+    [
+     "hungry",
+     "blocked",
+     "work"
+    ],
+    [
+     "hungry",
+     "blocked",
+     "grow",
+     "transport"
+    ]
+   ]
+  },
+  {
+   "name": "advice: food that is already being built and will be enough is not recommended a second time; too little of it is",
+   "ok": true,
+   "detail": [
+    3,
+    6,
+    2,
+    {
+     "level": 1,
+     "id": "food",
+     "state": "act",
+     "do": {
+      "act": "facility",
+      "id": "farm",
+      "name": "Bauernhof"
+     },
+     "title": "Es wird mehr gegessen als geerntet",
+     "text": "Vorrat für 3 Minuten. Zurzeit wird keine Nahrung produziert, es sind aber 24. Bauernhof: Der Betrieb ist ausgeschaltet.",
+     "label": "Bauernhof wieder einschalten"
+    },
+    {
+     "level": 1,
+     "id": "food",
+     "state": "soon",
+     "do": null,
+     "title": "Es wird mehr gegessen als geerntet",
+     "text": "Vorrat für 3 Minuten. Zurzeit wird keine Nahrung produziert, es sind aber 24. Gemüsegarten: Der Bau läuft schon. Danach reicht die Produktion für 24 Einwohner."
+    }
+   ]
+  },
+  {
+   "name": "advice: something planned or paused is no help on the way; a paused garden is offered for continuing",
+   "ok": true,
+   "detail": {
+    "level": 1,
+    "id": "food",
+    "state": "act",
+    "do": {
+     "act": "resume",
+     "id": "p4",
+     "name": "Gemüsegarten"
+    },
+    "title": "Es wird mehr gegessen als geerntet",
+    "text": "Vorrat für 2 Minuten. Produktion reicht für 24 Einwohner, es sind aber 28. Gemüsegarten: Der Bau ist pausiert.",
+    "label": "Weiterbauen"
+   }
+  },
+  {
+   "name": "advice: with newcomers switched off, or at the limit, nobody is told to build a house, whatever is missing",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "advice: everything can still be built, whatever is recommended",
+   "ok": true
+  },
+  {
+   "name": "advice: new land is named last, and named as soon as nothing else can be done",
+   "ok": true,
+   "detail": [
+    {
+     "level": 6,
+     "id": "land",
+     "state": "free",
+     "do": {
+      "act": "show",
+      "plot": "quarry"
+     },
+     "plot": "quarry",
+     "title": "Neues Land: Steinhang",
+     "text": "Für dein nächstes Ziel brauchst du dieses Gebiet. Bereit, kostet nichts.",
+     "label": "Auf der Karte zeigen"
+    },
+    {
+     "level": 4,
+     "id": "shelter",
+     "state": "home",
+     "do": {
+      "act": "planbegin",
+      "type": "timber_house"
+     },
+     "title": "4 Bewohner ohne Haus",
+     "text": "Sie wohnen vorübergehend in der Notunterkunft. Sobald ein Haus frei ist, ziehen sie von selbst um.",
+     "label": "Holzhaus bauen"
+    }
+   ]
+  },
+  {
+   "name": "recovery: empty, then food again; the farm is on, the advice follows and disappears, speed and people are back",
+   "ok": true,
+   "detail": [
+    "hungry:back",
+    "recover:back",
+    "grow:home",
+    "transport:act"
+   ]
+  },
+  {
+   "name": "food: what is in store and what is produced are two sentences; both exact",
+   "ok": true,
+   "detail": [
+    "Vorrat für 6 Minuten",
+    "Produktion reicht für 24 Einwohner",
+    "Zurzeit wird keine Nahrung produziert",
+    "Der Vorrat ist leer"
+   ]
+  },
+  {
+   "name": "food: the store lasts as long as the sentence says when nothing is harvested",
+   "ok": true,
+   "detail": [
+    400,
+    420
+   ]
+  },
+  {
+   "name": "whole games: at every look one readable recommendation, never a house while food is short or newcomers are off",
+   "ok": true,
+   "detail": {
+    "grow": 142,
+    "work": 235,
+    "transport": 389,
+    "jobs": 99,
+    "land": 5
+   }
+  }
+ ]
+}

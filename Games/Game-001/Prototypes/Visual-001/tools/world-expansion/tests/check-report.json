@@ -1,0 +1,4328 @@
+{
+ "pass": 716,
+ "total": 716,
+ "countries": 31,
+ "supply": {
+  "original": {
+   "n": 1,
+   "local": 0,
+   "expansion": 1,
+   "trade": 0,
+   "goods": {
+    "iron": {
+     "works": 1,
+     "core": 0,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    },
+    "wood": {
+     "works": 0,
+     "core": 1,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    },
+    "stone": {
+     "works": 0,
+     "core": 1,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    },
+    "homes": {
+     "works": 0,
+     "core": 0,
+     "expansion": 1,
+     "import": 0,
+     "none": 0
+    },
+    "food": {
+     "works": 0,
+     "core": 1,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    }
+   },
+   "missing": {},
+   "bridged": 1
+  },
+  "alpine": {
+   "n": 10,
+   "local": 0,
+   "expansion": 6,
+   "trade": 4,
+   "goods": {
+    "iron": {
+     "works": 10,
+     "core": 0,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    },
+    "wood": {
+     "works": 0,
+     "core": 3,
+     "expansion": 6,
+     "import": 1,
+     "none": 0
+    },
+    "stone": {
+     "works": 0,
+     "core": 2,
+     "expansion": 6,
+     "import": 2,
+     "none": 0
+    },
+    "homes": {
+     "works": 0,
+     "core": 2,
+     "expansion": 7,
+     "import": 0,
+     "none": 1
+    },
+    "food": {
+     "works": 0,
+     "core": 10,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    }
+   },
+   "missing": {
+    "railway": 7,
+    "settlement": 2,
+    "forestry": 1,
+    "quarry": 2
+   },
+   "bridged": 1
+  },
+  "lowland": {
+   "n": 10,
+   "local": 0,
+   "expansion": 4,
+   "trade": 6,
+   "goods": {
+    "iron": {
+     "works": 10,
+     "core": 0,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    },
+    "wood": {
+     "works": 0,
+     "core": 3,
+     "expansion": 7,
+     "import": 0,
+     "none": 0
+    },
+    "stone": {
+     "works": 0,
+     "core": 0,
+     "expansion": 4,
+     "import": 6,
+     "none": 0
+    },
+    "homes": {
+     "works": 0,
+     "core": 4,
+     "expansion": 6,
+     "import": 0,
+     "none": 0
+    },
+    "food": {
+     "works": 0,
+     "core": 10,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    }
+   },
+   "missing": {
+    "quarry": 6,
+    "fishing": 1
+   },
+   "bridged": 1
+  },
+  "arid": {
+   "n": 10,
+   "local": 0,
+   "expansion": 1,
+   "trade": 9,
+   "goods": {
+    "iron": {
+     "works": 10,
+     "core": 0,
+     "expansion": 0,
+     "import": 0,
+     "none": 0
+    },
+    "wood": {
+     "works": 0,
+     "core": 0,
+     "expansion": 1,
+     "import": 9,
+     "none": 0
+    },
+    "stone": {
+     "works": 0,
+     "core": 3,
+     "expansion": 7,
+     "import": 0,
+     "none": 0
+    },
+    "homes": {
+     "works": 0,
+     "core": 3,
+     "expansion": 7,
+     "import": 0,
+     "none": 0
+    },
+    "food": {
+     "works": 0,
+     "core": 4,
+     "expansion": 5,
+     "import": 1,
+     "none": 0
+    }
+   },
+   "missing": {
+    "forestry": 9,
+    "fishing": 8,
+    "railway": 4,
+    "agricultural": 1
+   },
+   "bridged": 1
+  }
+ },
+ "tracks": {
+  "drawn": 109,
+  "none": 10
+ },
+ "savedBuildings": 136,
+ "ms": {
+  "median": 818,
+  "max": 1620
+ },
+ "heapMB": {
+  "median": 9.8,
+  "max": 33.5
+ },
+ "perCountry": [
+  {
+   "country": "original 0",
+   "ms": 1513,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "core",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 17,
+   "bridged": 1,
+   "unavailable": []
+  },
+  {
+   "country": "alpine 1",
+   "ms": 920,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 14,
+   "bridged": 0,
+   "unavailable": [
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "alpine 2",
+   "ms": 700,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "core",
+    "homes": "none",
+    "food": "core"
+   },
+   "buildings": 9,
+   "bridged": 1,
+   "unavailable": [
+    "settlement:no_building",
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "alpine 3",
+   "ms": 805,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": []
+  },
+  {
+   "country": "alpine 4",
+   "ms": 796,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 13,
+   "bridged": 0,
+   "unavailable": [
+    "railway:no_level_strip",
+    "forestry:no_building"
+   ]
+  },
+  {
+   "country": "alpine 5",
+   "ms": 740,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 12,
+   "bridged": 0,
+   "unavailable": []
+  },
+  {
+   "country": "alpine 6",
+   "ms": 655,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "import",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 14,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_building",
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "alpine 7",
+   "ms": 966,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "import",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 13,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_building",
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "alpine 8",
+   "ms": 775,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "core",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 15,
+   "bridged": 0,
+   "unavailable": [
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "alpine 9",
+   "ms": 767,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 12,
+   "bridged": 0,
+   "unavailable": [
+    "settlement:no_room_beside"
+   ]
+  },
+  {
+   "country": "alpine 10",
+   "ms": 823,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 15,
+   "bridged": 0,
+   "unavailable": [
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "lowland 1",
+   "ms": 1313,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "import",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_building"
+   ]
+  },
+  {
+   "country": "lowland 2",
+   "ms": 1277,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "import",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_building"
+   ]
+  },
+  {
+   "country": "lowland 3",
+   "ms": 1307,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "import",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_ground"
+   ]
+  },
+  {
+   "country": "lowland 4",
+   "ms": 747,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_ground"
+   ]
+  },
+  {
+   "country": "lowland 5",
+   "ms": 1232,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "import",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_building"
+   ]
+  },
+  {
+   "country": "lowland 6",
+   "ms": 886,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "core",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 17,
+   "bridged": 0,
+   "unavailable": []
+  },
+  {
+   "country": "lowland 7",
+   "ms": 1620,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "import",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 0,
+   "unavailable": [
+    "quarry:no_building"
+   ]
+  },
+  {
+   "country": "lowland 8",
+   "ms": 720,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 17,
+   "bridged": 0,
+   "unavailable": []
+  },
+  {
+   "country": "lowland 9",
+   "ms": 1496,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "import",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 16,
+   "bridged": 1,
+   "unavailable": [
+    "quarry:no_building"
+   ]
+  },
+  {
+   "country": "lowland 10",
+   "ms": 781,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 17,
+   "bridged": 0,
+   "unavailable": []
+  },
+  {
+   "country": "arid 1",
+   "ms": 1297,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "core",
+    "homes": "expansion",
+    "food": "expansion"
+   },
+   "buildings": 15,
+   "bridged": 0,
+   "unavailable": [
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 2",
+   "ms": 704,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 15,
+   "bridged": 1,
+   "unavailable": [
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 3",
+   "ms": 694,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "core",
+    "homes": "expansion",
+    "food": "expansion"
+   },
+   "buildings": 13,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "railway:no_level_strip",
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 4",
+   "ms": 813,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "core",
+    "homes": "core",
+    "food": "core"
+   },
+   "buildings": 14,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 5",
+   "ms": 666,
+   "level": "expansion",
+   "goods": {
+    "iron": "works",
+    "wood": "expansion",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "expansion"
+   },
+   "buildings": 13,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "railway:no_level_strip"
+   ]
+  },
+  {
+   "country": "arid 6",
+   "ms": 818,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 14,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "forestry:no_building"
+   ]
+  },
+  {
+   "country": "arid 7",
+   "ms": 1017,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "core"
+   },
+   "buildings": 14,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_ground",
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 8",
+   "ms": 824,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "core",
+    "food": "import"
+   },
+   "buildings": 11,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "agricultural:no_building",
+    "railway:no_level_strip",
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 9",
+   "ms": 688,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "expansion",
+    "food": "expansion"
+   },
+   "buildings": 13,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "railway:no_level_strip",
+    "forestry:no_trees"
+   ]
+  },
+  {
+   "country": "arid 10",
+   "ms": 820,
+   "level": "trade",
+   "goods": {
+    "iron": "works",
+    "wood": "import",
+    "stone": "expansion",
+    "homes": "core",
+    "food": "expansion"
+   },
+   "buildings": 14,
+   "bridged": 0,
+   "unavailable": [
+    "fishing:no_water",
+    "forestry:no_trees"
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "alpine: 10 seeds found",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "lowland: 10 seeds found",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "arid: 10 seeds found",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "name": "original 0: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "original 0: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "original 0: river continuous",
+   "ok": true,
+   "detail": "0.245"
+  },
+  {
+   "name": "original 0: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "original 0: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.098"
+  },
+  {
+   "name": "original 0: every continued way reaches the edge",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "original 0: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "original 0: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "original 0: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "original 0: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 1: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 1: river continuous",
+   "ok": true,
+   "detail": "0.123"
+  },
+  {
+   "name": "alpine 1: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 1: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.174"
+  },
+  {
+   "name": "alpine 1: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 1: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 1: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 1: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 1: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 2: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 2: river continuous",
+   "ok": true,
+   "detail": "0.268"
+  },
+  {
+   "name": "alpine 2: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 2: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.188"
+  },
+  {
+   "name": "alpine 2: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 2: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 2: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 2: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 2: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 3: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 3: river continuous",
+   "ok": true,
+   "detail": "0.216"
+  },
+  {
+   "name": "alpine 3: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 3: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.211"
+  },
+  {
+   "name": "alpine 3: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 3: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 3: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 3: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 3: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 4: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 4: river continuous",
+   "ok": true,
+   "detail": "0.258"
+  },
+  {
+   "name": "alpine 4: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 4: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.204"
+  },
+  {
+   "name": "alpine 4: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 4: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 4: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 4: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 4: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 5: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 5: river continuous",
+   "ok": true,
+   "detail": "0.239"
+  },
+  {
+   "name": "alpine 5: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 5: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.179"
+  },
+  {
+   "name": "alpine 5: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 5: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 5: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 5: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 5: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 6: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 6: river continuous",
+   "ok": true,
+   "detail": "0.141"
+  },
+  {
+   "name": "alpine 6: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 6: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.201"
+  },
+  {
+   "name": "alpine 6: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 6: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 6: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 6: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 6: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 7: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 7: river continuous",
+   "ok": true,
+   "detail": "0.101"
+  },
+  {
+   "name": "alpine 7: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 7: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.084"
+  },
+  {
+   "name": "alpine 7: every continued way reaches the edge",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "alpine 7: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 7: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 7: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 7: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 8: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 8: river continuous",
+   "ok": true,
+   "detail": "0.233"
+  },
+  {
+   "name": "alpine 8: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 8: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.208"
+  },
+  {
+   "name": "alpine 8: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 8: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 8: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 8: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 8: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 9: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 9: river continuous",
+   "ok": true,
+   "detail": "0.161"
+  },
+  {
+   "name": "alpine 9: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 9: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.181"
+  },
+  {
+   "name": "alpine 9: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "alpine 9: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 18/18"
+  },
+  {
+   "name": "alpine 9: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 9: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 9: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "alpine 10: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "alpine 10: river continuous",
+   "ok": true,
+   "detail": "0.171"
+  },
+  {
+   "name": "alpine 10: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "alpine 10: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.100"
+  },
+  {
+   "name": "alpine 10: every continued way reaches the edge",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "alpine 10: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "alpine 10: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "alpine 10: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "alpine 10: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 1: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 1: river continuous",
+   "ok": true,
+   "detail": "0.190"
+  },
+  {
+   "name": "lowland 1: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 1: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.077"
+  },
+  {
+   "name": "lowland 1: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 1: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "lowland 1: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 1: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 1: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 2: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 2: river continuous",
+   "ok": true,
+   "detail": "0.130"
+  },
+  {
+   "name": "lowland 2: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 2: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.044"
+  },
+  {
+   "name": "lowland 2: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 2: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 18/18"
+  },
+  {
+   "name": "lowland 2: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 2: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 2: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 3: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 3: river continuous",
+   "ok": true,
+   "detail": "0.207"
+  },
+  {
+   "name": "lowland 3: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 3: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.064"
+  },
+  {
+   "name": "lowland 3: every continued way reaches the edge",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "lowland 3: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 18/18"
+  },
+  {
+   "name": "lowland 3: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 3: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 3: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 4: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 4: river continuous",
+   "ok": true,
+   "detail": "0.215"
+  },
+  {
+   "name": "lowland 4: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 4: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.045"
+  },
+  {
+   "name": "lowland 4: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 4: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "lowland 4: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 4: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 4: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 5: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 5: river continuous",
+   "ok": true,
+   "detail": "0.225"
+  },
+  {
+   "name": "lowland 5: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 5: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.065"
+  },
+  {
+   "name": "lowland 5: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 5: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "lowland 5: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 5: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 5: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 6: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 6: river continuous",
+   "ok": true,
+   "detail": "0.181"
+  },
+  {
+   "name": "lowland 6: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 6: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.066"
+  },
+  {
+   "name": "lowland 6: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 6: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 18/18"
+  },
+  {
+   "name": "lowland 6: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 6: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 6: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 7: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 7: river continuous",
+   "ok": true,
+   "detail": "0.151"
+  },
+  {
+   "name": "lowland 7: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 7: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.083"
+  },
+  {
+   "name": "lowland 7: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 7: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 18/18"
+  },
+  {
+   "name": "lowland 7: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 7: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 7: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 8: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 8: river continuous",
+   "ok": true,
+   "detail": "0.216"
+  },
+  {
+   "name": "lowland 8: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 8: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.089"
+  },
+  {
+   "name": "lowland 8: every continued way reaches the edge",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "lowland 8: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "lowland 8: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 8: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 8: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 9: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 9: river continuous",
+   "ok": true,
+   "detail": "0.245"
+  },
+  {
+   "name": "lowland 9: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 9: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.055"
+  },
+  {
+   "name": "lowland 9: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "lowland 9: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 19/19"
+  },
+  {
+   "name": "lowland 9: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 9: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 9: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "lowland 10: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "lowland 10: river continuous",
+   "ok": true,
+   "detail": "0.188"
+  },
+  {
+   "name": "lowland 10: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "lowland 10: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.077"
+  },
+  {
+   "name": "lowland 10: every continued way reaches the edge",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "lowland 10: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 18/18"
+  },
+  {
+   "name": "lowland 10: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "lowland 10: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lowland 10: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 1: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 1: river continuous",
+   "ok": true,
+   "detail": "0.167"
+  },
+  {
+   "name": "arid 1: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 1: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.096"
+  },
+  {
+   "name": "arid 1: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 1: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 8/8"
+  },
+  {
+   "name": "arid 1: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 1: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 1: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 2: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 2: river continuous",
+   "ok": true,
+   "detail": "0.180"
+  },
+  {
+   "name": "arid 2: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 2: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.056"
+  },
+  {
+   "name": "arid 2: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 2: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 8/8"
+  },
+  {
+   "name": "arid 2: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 2: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 2: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 3: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 3: river continuous",
+   "ok": true,
+   "detail": "0.237"
+  },
+  {
+   "name": "arid 3: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 3: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.121"
+  },
+  {
+   "name": "arid 3: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 3: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 6/6"
+  },
+  {
+   "name": "arid 3: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 3: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 3: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 4: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 4: river continuous",
+   "ok": true,
+   "detail": "0.266"
+  },
+  {
+   "name": "arid 4: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 4: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.127"
+  },
+  {
+   "name": "arid 4: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 4: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 8/8"
+  },
+  {
+   "name": "arid 4: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 4: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 4: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 5: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 5: river continuous",
+   "ok": true,
+   "detail": "0.171"
+  },
+  {
+   "name": "arid 5: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 5: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.088"
+  },
+  {
+   "name": "arid 5: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 5: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 8/8"
+  },
+  {
+   "name": "arid 5: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 5: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 5: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 6: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 6: river continuous",
+   "ok": true,
+   "detail": "0.131"
+  },
+  {
+   "name": "arid 6: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 6: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.144"
+  },
+  {
+   "name": "arid 6: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 6: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 5/5"
+  },
+  {
+   "name": "arid 6: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 6: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 6: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 7: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 7: river continuous",
+   "ok": true,
+   "detail": "0.293"
+  },
+  {
+   "name": "arid 7: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 7: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.276"
+  },
+  {
+   "name": "arid 7: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 7: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 11/11"
+  },
+  {
+   "name": "arid 7: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 7: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 7: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 8: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 8: river continuous",
+   "ok": true,
+   "detail": "0.217"
+  },
+  {
+   "name": "arid 8: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 8: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.103"
+  },
+  {
+   "name": "arid 8: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 8: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 11/11"
+  },
+  {
+   "name": "arid 8: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 8: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 8: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 9: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 9: river continuous",
+   "ok": true,
+   "detail": "0.197"
+  },
+  {
+   "name": "arid 9: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 9: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.162"
+  },
+  {
+   "name": "arid 9: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 9: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 7/7"
+  },
+  {
+   "name": "arid 9: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 9: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 9: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: centre heights and river unchanged",
+   "ok": true,
+   "detail": "0 of 14490"
+  },
+  {
+   "name": "arid 10: centre objects, trees and stones kept in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: nothing new inside the centre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: old roads are the start of the new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: twice the width and height",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: no step where new land meets old",
+   "ok": true,
+   "detail": "0.000"
+  },
+  {
+   "name": "arid 10: river continuous",
+   "ok": true,
+   "detail": "0.264"
+  },
+  {
+   "name": "arid 10: the river bed stays below the water beyond the centre",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "arid 10: the continued ways have no steps",
+   "ok": true,
+   "detail": "0.202"
+  },
+  {
+   "name": "arid 10: every continued way reaches the edge",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "arid 10: same country, same chunks, in any order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: no doubled scenery, no repeated chunk",
+   "ok": true,
+   "detail": "0 9/9"
+  },
+  {
+   "name": "arid 10: no new landmark",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: plots of the old picture stay as they were",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: plot ids unique",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: every track is free over its width",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: buildings and lanes free of each other",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: every building has a way to its door or lane",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: drawings at full size",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: every offered plot holds its building",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: a save of the old picture loads in the wider one",
+   "ok": true,
+   "detail": "undefined undefined undefined"
+  },
+  {
+   "name": "arid 10: the way to steel is named",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "arid 10: corridors, protected areas and parcels",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

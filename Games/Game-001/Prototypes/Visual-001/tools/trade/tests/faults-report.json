@@ -1,0 +1,126 @@
+{
+ "noticed": 30,
+ "total": 30,
+ "faults": [
+  {
+   "name": "buying is free",
+   "noticed": true
+  },
+  {
+   "name": "delivery at once",
+   "noticed": true
+  },
+  {
+   "name": "closed roads do not matter",
+   "noticed": true
+  },
+  {
+   "name": "buying cheaper than selling",
+   "noticed": true
+  },
+  {
+   "name": "refund in full and more",
+   "noticed": true
+  },
+  {
+   "name": "the money set aside is spent",
+   "noticed": true
+  },
+  {
+   "name": "a delivery stays after unloading",
+   "noticed": true
+  },
+  {
+   "name": "no truck limit",
+   "noticed": true
+  },
+  {
+   "name": "forest where there is none",
+   "noticed": true
+  },
+  {
+   "name": "what the land lacks can be built",
+   "noticed": true
+  },
+  {
+   "name": "the stone step never counts",
+   "noticed": true
+  },
+  {
+   "name": "a double order passes the check",
+   "noticed": true
+  },
+  {
+   "name": "seen counts as owned",
+   "noticed": true
+  },
+  {
+   "name": "a site carries any number of works",
+   "noticed": true
+  },
+  {
+   "name": "a stopped quarry still counts",
+   "noticed": true
+  },
+  {
+   "name": "an owned site counts as production",
+   "noticed": true
+  },
+  {
+   "name": "own production does not end the import",
+   "noticed": true
+  },
+  {
+   "name": "land without a way",
+   "noticed": true
+  },
+  {
+   "name": "the way is free",
+   "noticed": true
+  },
+  {
+   "name": "an old game is joined whatever stands",
+   "noticed": true
+  },
+  {
+   "name": "the lucky roll is not kept apart from the first world",
+   "noticed": true
+  },
+  {
+   "name": "an unready pit counts",
+   "noticed": true
+  },
+  {
+   "name": "developing is free",
+   "noticed": true
+  },
+  {
+   "name": "a waiting time that is over at once",
+   "noticed": true
+  },
+  {
+   "name": "the delivery of an old save is lost",
+   "noticed": true
+  },
+  {
+   "name": "a legacy plot gets a location",
+   "noticed": true
+  },
+  {
+   "name": "planting without water",
+   "noticed": true
+  },
+  {
+   "name": "the well is free",
+   "noticed": true
+  },
+  {
+   "name": "the well needs no time",
+   "noticed": true
+  },
+  {
+   "name": "a damaged record brings bonuses",
+   "noticed": true
+  }
+ ]
+}

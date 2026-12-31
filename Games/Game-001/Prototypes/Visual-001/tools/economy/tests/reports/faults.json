@@ -1,0 +1,278 @@
+{
+ "title": "faults",
+ "passed": 37,
+ "total": 37,
+ "checks": [
+  {
+   "name": "the battery passes on the real sources",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "noticed: a sale does not take the goods away",
+   "ok": true,
+   "detail": [
+    "works 80: logs: there are 12, the books say 8",
+    "full: logs: there are 31, the books say 27"
+   ]
+  },
+  {
+   "name": "noticed: an arrival is booked twice",
+   "ok": true,
+   "detail": [
+    "works 20: ore: there are 20, the books say 10",
+    "more in a store than fits"
+   ]
+  },
+  {
+   "name": "noticed: goods stay in the store when they leave",
+   "ok": true,
+   "detail": [
+    "works 10: ore: there are 25, the books say 10",
+    "full: logs: there are 75, the books say -685"
+   ]
+  },
+  {
+   "name": "noticed: a load without room is thrown away",
+   "ok": true,
+   "detail": [
+    "the load still exists"
+   ]
+  },
+  {
+   "name": "noticed: a load without room is pressed in",
+   "ok": true,
+   "detail": [
+    "the load still exists"
+   ]
+  },
+  {
+   "name": "noticed: reserved goods count as free",
+   "ok": true,
+   "detail": [
+    "works 70: yard: 6 stone reserved, 3 there",
+    "starve: ledger: depart: store:yard has no 5 stone"
+   ]
+  },
+  {
+   "name": "noticed: a store promises room that a load on the way will take",
+   "ok": true,
+   "detail": [
+    "more in a store than fits"
+   ]
+  },
+  {
+   "name": "noticed: ordered more than a project needs (loads on the way forgotten)",
+   "ok": true,
+   "detail": [
+    "80 steel cost 320"
+   ]
+  },
+  {
+   "name": "noticed: ore for steel 1 to 1",
+   "ok": true,
+   "detail": [
+    "works 20: smelting: 5 to 5",
+    "full: smelting: 705 to 705"
+   ]
+  },
+  {
+   "name": "noticed: a batch gives its product but does not use its input",
+   "ok": true,
+   "detail": [
+    "works 10: timber: 0 used, the recipes need 2",
+    "full: timber: 0 used, the recipes need 299"
+   ]
+  },
+  {
+   "name": "noticed: work without material",
+   "ok": true,
+   "detail": [
+    "works: ledger: build: store:site.p2 has no 1 wood",
+    "cancel: ledger: build: store:site.p1 has no 1 wood"
+   ]
+  },
+  {
+   "name": "noticed: single units are built in without being taken",
+   "ok": true,
+   "detail": [
+    "works 400: stone: there are 46, the books say 47"
+   ]
+  },
+  {
+   "name": "noticed: cancelling gives everything back and the waste too",
+   "ok": true,
+   "detail": [
+    "cancel: p1 gave back too much wood",
+    "cancelled: p1 gave back too much wood"
+   ]
+  },
+  {
+   "name": "noticed: cancelling keeps the reservation",
+   "ok": true,
+   "detail": [
+    "blueprint gone without a claim"
+   ]
+  },
+  {
+   "name": "noticed: recovered goods appear in the store at once",
+   "ok": true,
+   "detail": [
+    "cancel: recovered goods jump to store:yard",
+    "cancelled: recovered goods jump to store:yard"
+   ]
+  },
+  {
+   "name": "noticed: a repeated command is carried out again",
+   "ok": true,
+   "detail": [
+    "one house planned"
+   ]
+  },
+  {
+   "name": "noticed: absence is granted twice",
+   "ok": true,
+   "detail": [
+    "once",
+    "not again after the clock went back"
+   ]
+  },
+  {
+   "name": "noticed: a clock set back moves the boundary back",
+   "ok": true,
+   "detail": [
+    "not again after the clock went back"
+   ]
+  },
+  {
+   "name": "noticed: frames are rounded to milliseconds",
+   "ok": true,
+   "detail": [
+    "a minute is a minute"
+   ]
+  },
+  {
+   "name": "noticed: the rest of a second is lost",
+   "ok": true,
+   "detail": [
+    "a minute is a minute"
+   ]
+  },
+  {
+   "name": "noticed: absence without a limit",
+   "ok": true,
+   "detail": [
+    "two hours"
+   ]
+  },
+  {
+   "name": "noticed: money for a building is not taken",
+   "ok": true,
+   "detail": [
+    "forestry paid"
+   ]
+  },
+  {
+   "name": "noticed: an improvement counts for every copy",
+   "ok": true,
+   "detail": [
+    "counted once"
+   ]
+  },
+  {
+   "name": "noticed: a demolished improvement goes on working",
+   "ok": true,
+   "detail": [
+    "slow again"
+   ]
+  },
+  {
+   "name": "noticed: shares above 100 are accepted",
+   "ok": true,
+   "detail": [
+    "110 refused"
+   ]
+  },
+  {
+   "name": "noticed: a save is taken without its checksum",
+   "ok": true,
+   "detail": [
+    "changed text refused"
+   ]
+  },
+  {
+   "name": "noticed: a save is taken without the books",
+   "ok": true,
+   "detail": [
+    "wood from nowhere refused"
+   ]
+  },
+  {
+   "name": "noticed: two slots, but always the newest is overwritten",
+   "ok": true,
+   "detail": [
+    "last save survives"
+   ]
+  },
+  {
+   "name": "noticed: GameCore: steel is taken but the sale is kept",
+   "ok": true,
+   "detail": [
+    "80 steel cost 320"
+   ]
+  },
+  {
+   "name": "noticed: GameCore: income stays in the lifetime total",
+   "ok": true,
+   "detail": [
+    "80 steel cost 320",
+    "no early achievement"
+   ]
+  },
+  {
+   "name": "noticed: GameCore looks at achievements before the steel is settled",
+   "ok": true,
+   "detail": [
+    "no early achievement"
+   ]
+  },
+  {
+   "name": "noticed: GameCore never looks at achievements",
+   "ok": true,
+   "detail": [
+    "but it comes when it is earned"
+   ]
+  },
+  {
+   "name": "noticed: what was sold can still be taken after the second",
+   "ok": true,
+   "detail": [
+    "GameCore: adapter: a second is open"
+   ]
+  },
+  {
+   "name": "noticed: GameCore: steel is noted but not taken",
+   "ok": true,
+   "detail": [
+    "taken from the stock",
+    "given back"
+   ]
+  },
+  {
+   "name": "noticed: GameCore: steel handed back is lost",
+   "ok": true,
+   "detail": [
+    "given back"
+   ]
+  },
+  {
+   "name": "noticed: a vehicle waits for ever behind a full pile",
+   "ok": true,
+   "detail": [
+    "houses stand",
+    "house has its wood"
+   ]
+  }
+ ],
+ "faults": 36
+}

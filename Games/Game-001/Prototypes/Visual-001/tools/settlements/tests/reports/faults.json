@@ -1,0 +1,384 @@
+{
+ "title": "faults",
+ "passed": 47,
+ "total": 47,
+ "checks": [
+  {
+   "name": "noticed: a worker is given away twice",
+   "ok": true,
+   "detail": [
+    "saves",
+    "saved and loaded: the same state, and it goes on the same for 20 minutes {\"ok\":false,\"reason\":\"damaged\",\"problems\":[\"settlements: more people at work than there"
+   ]
+  },
+  {
+   "name": "noticed: fixed places do not count",
+   "ok": true,
+   "detail": [
+    "village",
+    "fixed places: more than there are people is refused; fixed and automatic together never use anybody twice \"Error: second 120: worked twice\\n    at run (/home/us"
+   ]
+  },
+  {
+   "name": "noticed: priority is ignored",
+   "ok": true,
+   "detail": [
+    "village",
+    "priority decides who is short"
+   ]
+  },
+  {
+   "name": "noticed: newcomers without room",
+   "ok": true,
+   "detail": [
+    "saves",
+    "saved and loaded: the same state, and it goes on the same for 20 minutes {\"ok\":false,\"reason\":\"damaged\",\"problems\":[\"settlements: towns has a wrong value\"]}"
+   ]
+  },
+  {
+   "name": "noticed: a household larger than the free places",
+   "ok": true,
+   "detail": [
+    "village",
+    "nobody moves into a building that is not finished; afterwards they come one household at a time [3,4]"
+   ]
+  },
+  {
+   "name": "noticed: the pause is ignored",
+   "ok": true,
+   "detail": [
+    "village",
+    "growth paused: nobody comes, however good everything is; and it goes on afterwards"
+   ]
+  },
+  {
+   "name": "noticed: the limit is one too high",
+   "ok": true,
+   "detail": [
+    "village",
+    "limit: reached exactly, never passed, survives saving; a limit below the number sends nobody away 15"
+   ]
+  },
+  {
+   "name": "noticed: people arrive without food",
+   "ok": true,
+   "detail": [
+    "village",
+    "every reason why nobody comes is named [\"food\"]"
+   ]
+  },
+  {
+   "name": "noticed: meals cost nothing",
+   "ok": true,
+   "detail": [
+    "village",
+    "food is never made from nothing or counted twice: made + beginning = eaten + sold + there (1 hour) \"TypeError: Cannot read properties of undefined (reading 'veg"
+   ]
+  },
+  {
+   "name": "noticed: every meal is eaten twice",
+   "ok": true,
+   "detail": [
+    "village",
+    "people eat what the figures say: 12 people, 3 portions a minute {\"vegetables\":239}"
+   ]
+  },
+  {
+   "name": "noticed: hunger grows without end",
+   "ok": true,
+   "detail": [
+    "village",
+    "no food: people stop coming, everything gets slower by at most 15 percent, nobody leaves, and it recovers [-79,179,{\"stock\":0,\"minutes\":4,\"makes\":-7.43999999999"
+   ]
+  },
+  {
+   "name": "noticed: hunger grows while away",
+   "ok": true,
+   "detail": [
+    "village",
+    "time away: nobody is lost, hunger does not grow, building goes on [24,24,0,300,[]]"
+   ]
+  },
+  {
+   "name": "noticed: people can live in an unfinished home",
+   "ok": true,
+   "detail": [
+    "saves",
+    "saved and loaded: the same state, and it goes on the same for 20 minutes {\"ok\":false,\"reason\":\"damaged\",\"problems\":[\"h5 lives where nobody can live\"]}"
+   ]
+  },
+  {
+   "name": "noticed: the expected arrival is wrong",
+   "ok": true,
+   "detail": [
+    "village",
+    "the expected arrival comes true to the second [27,{\"ok\":true,\"stops\":[],\"size\":3,\"next\":43,\"speed\":70,\"open\":0}]"
+   ]
+  },
+  {
+   "name": "noticed: workers make no difference",
+   "ok": true,
+   "detail": [
+    "village",
+    "half the workers make 75 percent of the goods (counted over 1000 seconds), and one more of many matters less than the first [199,199]"
+   ]
+  },
+  {
+   "name": "noticed: no workers, but it works",
+   "ok": true,
+   "detail": [
+    "village",
+    "nobody at a place of work: it stands still and says so, and starts again \"working\""
+   ]
+  },
+  {
+   "name": "noticed: land is free",
+   "ok": true,
+   "detail": [
+    "village",
+    "buying is all or nothing, once: refused without money, paid once, never again, same command twice [{\"ok\":false,\"error\":\"not_ready\"},{\"ok\":true,\"plot\":\"r1.forest"
+   ]
+  },
+  {
+   "name": "noticed: land is paid again",
+   "ok": true,
+   "detail": [
+    "village",
+    "buying is all or nothing, once: refused without money, paid once, never again, same command twice [{\"ok\":false,\"error\":\"not_ready\"},{\"ok\":true,\"plot\":\"r1.forest"
+   ]
+  },
+  {
+   "name": "noticed: paid, but not owned",
+   "ok": true,
+   "detail": [
+    "village",
+    "buying is all or nothing, once: refused without money, paid once, never again, same command twice [{\"ok\":false,\"error\":\"not_ready\"},{\"ok\":true,\"plot\":\"r1.forest"
+   ]
+  },
+  {
+   "name": "noticed: the way does not matter",
+   "ok": true,
+   "detail": [
+    "village",
+    "a refused purchase changes nothing at all"
+   ]
+  },
+  {
+   "name": "noticed: conditions do not matter",
+   "ok": true,
+   "detail": [
+    "village",
+    "a refused purchase changes nothing at all"
+   ]
+  },
+  {
+   "name": "noticed: building on land of somebody else",
+   "ok": true,
+   "detail": [
+    "village",
+    "the bridge opens the way to the quarry; the quarry cannot be begun before the land is owned [{\"ok\":false,\"error\":\"no_access\",\"missing\":[\"bridge_wood\"]},{\"ok\":tr"
+   ]
+  },
+  {
+   "name": "noticed: a plot has endless room",
+   "ok": true,
+   "detail": [
+    "village",
+    "a plot has room for so much and no more"
+   ]
+  },
+  {
+   "name": "noticed: an occupied home is taken down without a word",
+   "ok": true,
+   "detail": [
+    "village",
+    "demolishing a home with people in it is refused with the number; with \"shelter\" nobody is lost and all move into the next free house {\"ok\":true}"
+   ]
+  },
+  {
+   "name": "noticed: another country takes the village over",
+   "ok": true,
+   "detail": [
+    "saves",
+    "another country never takes over a village: refused, nothing changed; the same one is fine [{\"ok\":true,\"world\":\"world:alpha07/1:g2:alpine:6\"},{\"ok\":true,\"world\""
+   ]
+  },
+  {
+   "name": "noticed: the bridge is not needed",
+   "ok": true,
+   "detail": [
+    "village",
+    "a refused purchase changes nothing at all"
+   ]
+  },
+  {
+   "name": "noticed: alternatives need everything",
+   "ok": true,
+   "detail": [
+    "village",
+    "the road opens the mountain: free with 18 people, else for money [false,{\"ok\":false,\"error\":\"not_ready\"},{\"ok\":false,\"error\":\"not_ready\"},{\"ok\":true,\"plot\":\"r1."
+   ]
+  },
+  {
+   "name": "noticed: the assistant spends the reserve",
+   "ok": true,
+   "detail": [
+    "village",
+    "the assistant leaves the reserve and the money for the plans of the player alone [1,2035,null]"
+   ]
+  },
+  {
+   "name": "noticed: the assistant uses protected land",
+   "ok": true,
+   "detail": [
+    "village",
+    "the assistant never buys land, never uses protected land, and stops at once [false,2,true]"
+   ]
+  },
+  {
+   "name": "noticed: the assistant cannot be stopped",
+   "ok": true,
+   "detail": [
+    "village",
+    "nobody moves into a building that is not finished; afterwards they come one household at a time [3,4]"
+   ]
+  },
+  {
+   "name": "noticed: the assistant waits for goods nobody sends",
+   "ok": true,
+   "detail": [
+    "village",
+    "the assistant does not wait for ever for goods that find no room in a full yard: people without a home get one [8,4,[{\"t\":15,\"what\":\"plan\",\"why\":\"shelter\",\"name"
+   ]
+  },
+  {
+   "name": "noticed: the assistant builds although nobody may come",
+   "ok": true,
+   "detail": [
+    "village",
+    "the assistant respects the limit and the pause of the player: no home for people who may not come"
+   ]
+  },
+  {
+   "name": "noticed: a save during a demolition is refused",
+   "ok": true,
+   "detail": [
+    "saves",
+    "saved in every second while homes are taken down and replaced: always readable [29,[\"p1: more work done than there is\"]]"
+   ]
+  },
+  {
+   "name": "noticed: an old save gets too few people",
+   "ok": true,
+   "detail": [
+    "saves",
+    "a save of 10B.1 opens: every building, every unit, all money still there; a village is added and nothing stands still [true,[\"forestry\",\"p3.0\",\"p53.0\",\"p128.0\","
+   ]
+  },
+  {
+   "name": "noticed: an old program opens the new save",
+   "ok": true,
+   "detail": [
+    "saves",
+    "a program without settlements leaves a save with a village alone"
+   ]
+  },
+  {
+   "name": "noticed: the finished iron mine counts as steel",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "steel, a whole game with twelve people: at the end of the mine nothing has been made and the milestone is open; it is met in the second the first steel comes ou"
+   ]
+  },
+  {
+   "name": "noticed: given steel counts as made",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "steel, standalone: a furnace without ore, and one whose output has no room, does not count [true,false,null]"
+   ]
+  },
+  {
+   "name": "noticed: with GameCore nobody looks at its counter",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "steel with GameCore: its own counter decides. Works that stand still make none; one whole unit is enough; selling everything changes nothing [false,false,false,"
+   ]
+  },
+  {
+   "name": "noticed: heavy carts need no bridge",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "access, the other way: timber house, Nordwald, Waldsee, Steinhang without a bridge. No money for the Steinhang, heavy carts still need the bridge, and it is sai"
+   ]
+  },
+  {
+   "name": "noticed: who may walk there may build there",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "access: in all 256 combinations of land and ways the sentences agree with the buttons [[0,\"forest\",\"levels\"],[0,\"field\",\"levels\"],[1,\"field\",\"levels\"],[1,\"lake\""
+   ]
+  },
+  {
+   "name": "noticed: the other way is not mentioned",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "access, the other way: timber house, Nordwald, Waldsee, Steinhang without a bridge. No money for the Steinhang, heavy carts still need the bridge, and it is sai"
+   ]
+  },
+  {
+   "name": "noticed: homes before food",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: the picture of the review (stores empty, farm switched off, all houses full, too few workers): only the farm, not one word about a house [{\"level\":4,\"id"
+   ]
+  },
+  {
+   "name": "noticed: food under construction is overlooked",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: food that is already being built and will be enough is not recommended a second time; too little of it is [3,6,2,{\"level\":1,\"id\":\"food\",\"state\":\"act\",\"d"
+   ]
+  },
+  {
+   "name": "noticed: any food under construction is enough",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: food that is already being built and will be enough is not recommended a second time; too little of it is [3,6,2,{\"level\":1,\"id\":\"food\",\"state\":\"soon\",\""
+   ]
+  },
+  {
+   "name": "noticed: homes are recommended although nobody may come",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "advice: with newcomers switched off, or at the limit, nobody is told to build a house, whatever is missing [[null,[{\"level\":3,\"id\":\"work\",\"state\":\"home\",\"do\":{\""
+   ]
+  },
+  {
+   "name": "noticed: a second advice below the first",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "whole games: at every look one readable recommendation, never a house while food is short or newcomers are off [[\"ausgewogen\",120,{\"level\":4,\"id\":\"grow\",\"state\""
+   ]
+  },
+  {
+   "name": "noticed: the store counts the harvest",
+   "ok": true,
+   "detail": [
+    "corrections",
+    "food: what is in store and what is produced are two sentences; both exact [\"Vorrat für 30 Minuten\",\"Produktion reicht für 24 Einwohner\",\"Zurzeit wird keine Nahr"
+   ]
+  }
+ ],
+ "faults": 47
+}

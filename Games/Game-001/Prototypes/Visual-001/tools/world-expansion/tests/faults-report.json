@@ -1,0 +1,46 @@
+{
+ "pass": 10,
+ "total": 10,
+ "results": [
+  {
+   "name": "the old country is not kept",
+   "caught": true
+  },
+  {
+   "name": "a step at the border",
+   "caught": true
+  },
+  {
+   "name": "new scenery inside the centre",
+   "caught": true
+  },
+  {
+   "name": "the frame is not twice as large",
+   "caught": true
+  },
+  {
+   "name": "the river jumps beyond the centre",
+   "caught": true
+  },
+  {
+   "name": "chunks depend on the order",
+   "caught": true
+  },
+  {
+   "name": "old plots are not kept",
+   "caught": true
+  },
+  {
+   "name": "a missing good is not named",
+   "caught": true
+  },
+  {
+   "name": "lanes are not kept free",
+   "caught": true
+  },
+  {
+   "name": "drawings are shrunk",
+   "caught": true
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "title": "browser",
+ "passed": 11,
+ "total": 11,
+ "checks": [
+  {
+   "name": "a new player begins",
+   "ok": true
+  },
+  {
+   "name": "saved, page loaded again: village, economy and GameCore as before",
+   "ok": true
+  },
+  {
+   "name": "full storage: the program is told, and after loading one whole save is there",
+   "ok": true,
+   "detail": [
+    "not_written",
+    "loaded"
+   ]
+  },
+  {
+   "name": "room again: saving goes on by itself, nothing is counted twice",
+   "ok": true
+  },
+  {
+   "name": "broken off between the two places: the newer whole save is taken after loading",
+   "ok": true,
+   "detail": "primary_not_written"
+  },
+  {
+   "name": "refused altogether: no crash, the game goes on, and saves when it may",
+   "ok": true,
+   "detail": [
+    {
+     "ok": false,
+     "reason": "not_written"
+    },
+    0,
+    true
+   ]
+  },
+  {
+   "name": "a save cut in half in the place of the game: restored from the own slot",
+   "ok": true
+  },
+  {
+   "name": "Alpha 08 opens the save, plays and writes: afterwards its progress and the village are together",
+   "ok": true,
+   "detail": [
+    [
+     "saved",
+     1392
+    ],
+    "rejoined"
+   ]
+  },
+  {
+   "name": "a common save of 10B.1 opens, gets a village and keeps its country",
+   "ok": true,
+   "detail": "loaded"
+  },
+  {
+   "name": "two tabs: the older one cannot overwrite the newer",
+   "ok": true
+  },
+  {
+   "name": "no error in the page",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "full": {
+  "reason": "not_written",
+  "afterReload": "loaded"
+ }
+}

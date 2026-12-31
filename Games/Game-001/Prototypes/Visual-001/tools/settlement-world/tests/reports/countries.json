@@ -1,0 +1,1613 @@
+{
+ "title": "countries",
+ "passed": 11,
+ "total": 11,
+ "checks": [
+  {
+   "name": "the original country and every seed asked for could be read",
+   "ok": true,
+   "detail": {
+    "read": 91,
+    "refused": []
+   }
+  },
+  {
+   "name": "every plot is free ground: no water, road, wall, works, carrier or crane, asked of the country itself",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every place offered for a building is free, level enough and hides no machine",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "built again from its record, a country gives the same plots and the same places",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "reading a country changes nothing in it",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "a plot is either real with a way to it, or says why it is not there and how large it would have to be",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "eight roles, eight identifiers",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "what a plot is there for has a place on it",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "every country has another identity and other plots",
+   "ok": true
+  },
+  {
+   "name": "the original country has room for all seven plots of the village",
+   "ok": true,
+   "detail": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "placed",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "name": "a place for the village itself in at least 28 of 30 of each kind",
+   "ok": true
+  }
+ ],
+ "table": {
+  "original": {
+   "countries": 1,
+   "states": {
+    "fishing": {
+     "placed": 1
+    },
+    "agricultural": {
+     "placed": 1
+    },
+    "settlement": {
+     "placed": 1
+    },
+    "quarry": {
+     "placed": 1
+    },
+    "railway": {
+     "placed": 1
+    },
+    "forestry": {
+     "placed": 1
+    },
+    "residential": {
+     "placed": 1
+    },
+    "iron": {
+     "existing": 1
+    }
+   },
+   "tiles": {
+    "visible": 2507,
+    "works": 291.3,
+    "water": 166,
+    "ways": 197,
+    "buildings": 127.8,
+    "landmarks": 97.5,
+    "steep": 95,
+    "fields": 186.3,
+    "free": 1346.3,
+    "view": 56.5,
+    "house": 1211.8,
+    "farm": 995.3
+   },
+   "good": 903,
+   "core": 6,
+   "plots": 656,
+   "ms": {
+    "median": 891,
+    "most": 891
+   },
+   "msSites": {
+    "median": 1753,
+    "most": 1753
+   }
+  },
+  "alpine": {
+   "countries": 30,
+   "states": {
+    "fishing": {
+     "placed": 17,
+     "small": 7,
+     "unavailable:no_building": 2,
+     "unavailable:no_ground": 2,
+     "unavailable:too_small": 2
+    },
+    "agricultural": {
+     "placed": 7,
+     "unavailable:too_small": 10,
+     "unavailable:no_building": 13
+    },
+    "settlement": {
+     "placed": 21,
+     "small": 8,
+     "unavailable:too_small": 1
+    },
+    "quarry": {
+     "placed": 26,
+     "unavailable:no_building": 2,
+     "unavailable:too_small": 1,
+     "unavailable:no_ground": 1
+    },
+    "railway": {
+     "unavailable:no_level_strip": 29,
+     "unavailable:too_small": 1
+    },
+    "forestry": {
+     "placed": 23,
+     "unavailable:too_small": 3,
+     "small": 1,
+     "unavailable:no_building": 3
+    },
+    "residential": {
+     "unavailable:too_small": 11,
+     "small": 15,
+     "placed": 4
+    },
+    "iron": {
+     "existing": 30
+    }
+   },
+   "tiles": {
+    "visible": 2487.4,
+    "works": 291.6,
+    "water": 176.6,
+    "ways": 216.3,
+    "buildings": 143.1,
+    "landmarks": 135.5,
+    "steep": 285.4,
+    "fields": 59.4,
+    "free": 1179.7,
+    "view": 46.4,
+    "house": 994.5,
+    "farm": 799.5
+   },
+   "good": 564.1,
+   "core": 1.9,
+   "plots": 340.7,
+   "ms": {
+    "median": 540,
+    "most": 1355
+   },
+   "msSites": {
+    "median": 288,
+    "most": 690
+   }
+  },
+  "lowland": {
+   "countries": 30,
+   "states": {
+    "fishing": {
+     "placed": 20,
+     "unavailable:no_ground": 1,
+     "small": 7,
+     "unavailable:too_small": 1,
+     "unavailable:no_building": 1
+    },
+    "agricultural": {
+     "unavailable:no_building": 8,
+     "placed": 22
+    },
+    "settlement": {
+     "placed": 26,
+     "small": 3,
+     "unavailable:too_small": 1
+    },
+    "quarry": {
+     "placed": 8,
+     "unavailable:no_ground": 14,
+     "unavailable:too_small": 5,
+     "unavailable:no_building": 3
+    },
+    "railway": {
+     "unavailable:no_building": 8,
+     "unavailable:no_level_strip": 5,
+     "small": 6,
+     "unavailable:too_small": 7,
+     "placed": 4
+    },
+    "forestry": {
+     "placed": 19,
+     "unavailable:no_trees": 3,
+     "small": 6,
+     "unavailable:too_small": 2
+    },
+    "residential": {
+     "small": 22,
+     "unavailable:too_small": 3,
+     "placed": 5
+    },
+    "iron": {
+     "existing": 30
+    }
+   },
+   "tiles": {
+    "visible": 2521.9,
+    "works": 291.7,
+    "water": 278.7,
+    "ways": 248.1,
+    "buildings": 159.8,
+    "landmarks": 143.7,
+    "steep": 6.7,
+    "fields": 158.1,
+    "free": 1235.2,
+    "view": 48.2,
+    "house": 1172.7,
+    "farm": 1132.2
+   },
+   "good": 762.5,
+   "core": 2.8,
+   "plots": 419.7,
+   "ms": {
+    "median": 618,
+    "most": 1240
+   },
+   "msSites": {
+    "median": 384,
+    "most": 1426
+   }
+  },
+  "arid": {
+   "countries": 30,
+   "states": {
+    "fishing": {
+     "unavailable:no_building": 3,
+     "unavailable:too_small": 3,
+     "unavailable:no_water": 17,
+     "unavailable:no_ground": 3,
+     "placed": 3,
+     "small": 1
+    },
+    "agricultural": {
+     "unavailable:no_building": 22,
+     "placed": 7,
+     "unavailable:too_small": 1
+    },
+    "settlement": {
+     "placed": 29,
+     "small": 1
+    },
+    "quarry": {
+     "placed": 28,
+     "unavailable:no_building": 2
+    },
+    "railway": {
+     "unavailable:no_level_strip": 27,
+     "unavailable:too_small": 3
+    },
+    "forestry": {
+     "unavailable:no_trees": 30
+    },
+    "residential": {
+     "placed": 24,
+     "small": 6
+    },
+    "iron": {
+     "existing": 30
+    }
+   },
+   "tiles": {
+    "visible": 2488.5,
+    "works": 291.7,
+    "water": 135.9,
+    "ways": 213.5,
+    "buildings": 155.2,
+    "landmarks": 107.3,
+    "steep": 247.3,
+    "fields": 27.1,
+    "free": 1310.6,
+    "view": 51.4,
+    "house": 1132.6,
+    "farm": 960.9
+   },
+   "good": 711.3,
+   "core": 2.9,
+   "plots": 302.4,
+   "ms": {
+    "median": 525,
+    "most": 1323
+   },
+   "msSites": {
+    "median": 273,
+    "most": 2060
+   }
+  }
+ },
+ "countries": [
+  {
+   "world": "world:alpha07/1:g2:alpine:1",
+   "sum": "dbd39567988c8d5d",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:2",
+   "sum": "2dbf8b6572053471",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:too_small",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:3",
+   "sum": "300a5bf0702b1bd5",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:too_small",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:4",
+   "sum": "f4158a5fbf1d3d26",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:5",
+   "sum": "4bc9754a3f21d636",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:6",
+   "sum": "e7efd449740008ed",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:7",
+   "sum": "ad15564f868319b5",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:8",
+   "sum": "15ab62922f434f66",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:9",
+   "sum": "0de8f5d5a6c2c431",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:10",
+   "sum": "d54f82fae94e19d7",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:11",
+   "sum": "89b7b5d15467d496",
+   "states": {
+    "fishing": "unavailable:no_building",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:12",
+   "sum": "278d822b9f430cc5",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:13",
+   "sum": "1359b7710def2ec2",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:too_small",
+    "settlement": "placed",
+    "quarry": "unavailable:no_building",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:too_small",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:14",
+   "sum": "4f62a8ce3d508c65",
+   "states": {
+    "fishing": "unavailable:no_ground",
+    "agricultural": "unavailable:too_small",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "small",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:15",
+   "sum": "5ab6c9dba3da2b15",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:too_small",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:16",
+   "sum": "52d00071bf6e7fdd",
+   "states": {
+    "fishing": "small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:too_small",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:17",
+   "sum": "4dd98145ad9217aa",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:too_small",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:18",
+   "sum": "6b627d328695a7e2",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:too_small",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:19",
+   "sum": "07362f74f5464344",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:20",
+   "sum": "926df47735ab7816",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:21",
+   "sum": "9209b39fef33e786",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:22",
+   "sum": "2c83425b1556baf9",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:23",
+   "sum": "5159ca0381e3d8c7",
+   "states": {
+    "fishing": "unavailable:no_ground",
+    "agricultural": "unavailable:too_small",
+    "settlement": "unavailable:too_small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:too_small",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:24",
+   "sum": "e387cc3d12bda021",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_building",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_building",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:25",
+   "sum": "27c20ece634e2fa0",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:26",
+   "sum": "45dc5550917b7227",
+   "states": {
+    "fishing": "unavailable:too_small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:27",
+   "sum": "c86df3bfef79be21",
+   "states": {
+    "fishing": "unavailable:too_small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:too_small",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:28",
+   "sum": "9195b80f4ace0e1e",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:too_small",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:too_small",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:29",
+   "sum": "b2794ae2ca4e5b35",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:too_small",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_building",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:alpine:30",
+   "sum": "dcefe17dcd409943",
+   "states": {
+    "fishing": "unavailable:no_building",
+    "agricultural": "placed",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_building",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:1",
+   "sum": "a51861c94df03e55",
+   "states": {
+    "fishing": "unavailable:no_building",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:2",
+   "sum": "ee3e4c30d86ca429",
+   "states": {
+    "fishing": "unavailable:too_small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:3",
+   "sum": "72a8d7c11458896d",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:too_small",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:4",
+   "sum": "3fdcf56aa2ad9ff2",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:5",
+   "sum": "c6ab395723dc1b27",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:6",
+   "sum": "82165306d9d30cac",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:7",
+   "sum": "8002792676f6fd8a",
+   "states": {
+    "fishing": "unavailable:no_ground",
+    "agricultural": "placed",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:8",
+   "sum": "9f6ccba36c3e4f1a",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:9",
+   "sum": "88c8e57b15a2a2cb",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:10",
+   "sum": "791f52d1e0199b10",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:11",
+   "sum": "3d3e4576e029be32",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:12",
+   "sum": "7dfe00b3e8314812",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:13",
+   "sum": "f3201478cdfa19f8",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:14",
+   "sum": "f1e7003d2be33b29",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:15",
+   "sum": "7a706f4a1ac880e3",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:too_small",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:16",
+   "sum": "bc46d1581fa6ca5b",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:too_small",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:17",
+   "sum": "6b6797b187794611",
+   "states": {
+    "fishing": "unavailable:too_small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:18",
+   "sum": "48e13a812b7d1513",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:19",
+   "sum": "d371b262713bba55",
+   "states": {
+    "fishing": "unavailable:too_small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "unavailable:no_building",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:20",
+   "sum": "20b8af76ea741466",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:21",
+   "sum": "6c9639ce1a5e1abe",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_building",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:22",
+   "sum": "6dfadfa212524566",
+   "states": {
+    "fishing": "unavailable:no_building",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:23",
+   "sum": "2e6db2ccafdd7c23",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:too_small",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:24",
+   "sum": "ba44b40627fe1b82",
+   "states": {
+    "fishing": "unavailable:no_ground",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:25",
+   "sum": "b75d7e034fe2d9e0",
+   "states": {
+    "fishing": "unavailable:no_building",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:26",
+   "sum": "89f77412fa180bf5",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:27",
+   "sum": "445b27121e58e05e",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:28",
+   "sum": "55543315d60a4f2b",
+   "states": {
+    "fishing": "unavailable:no_water",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:29",
+   "sum": "a3bb731a651ccdd0",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:arid:30",
+   "sum": "0ca354ac04657471",
+   "states": {
+    "fishing": "unavailable:no_ground",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:1",
+   "sum": "6dd04326c7ca0712",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_building",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:2",
+   "sum": "52142aac15e349c5",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:3",
+   "sum": "eb3123e0cc45ca53",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "small",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:4",
+   "sum": "24b76e3f13eb95f3",
+   "states": {
+    "fishing": "unavailable:no_ground",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:5",
+   "sum": "4cf2de45e483a284",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_building",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:6",
+   "sum": "5d4733f4dba1dc04",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_building",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:7",
+   "sum": "f54945b1c638bb7d",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:too_small",
+    "forestry": "small",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:8",
+   "sum": "cd84dde2949d39e2",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "small",
+    "forestry": "unavailable:too_small",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:9",
+   "sum": "2faa6d41028aa57d",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:no_building",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:10",
+   "sum": "8debb59258cf201a",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "small",
+    "quarry": "unavailable:too_small",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:11",
+   "sum": "3eb79c90d14bb3b9",
+   "states": {
+    "fishing": "small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:too_small",
+    "railway": "unavailable:no_building",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:12",
+   "sum": "cb280a3ea00889ec",
+   "states": {
+    "fishing": "small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:no_building",
+    "forestry": "unavailable:too_small",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:13",
+   "sum": "10729102891cd8c0",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "small",
+    "quarry": "unavailable:too_small",
+    "railway": "unavailable:too_small",
+    "forestry": "small",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:14",
+   "sum": "63edd34a59df1644",
+   "states": {
+    "fishing": "small",
+    "agricultural": "placed",
+    "settlement": "small",
+    "quarry": "placed",
+    "railway": "unavailable:no_building",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:15",
+   "sum": "d785929f68ba31f3",
+   "states": {
+    "fishing": "unavailable:too_small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "small",
+    "forestry": "small",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:16",
+   "sum": "aa5e7e2d842a4791",
+   "states": {
+    "fishing": "small",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "placed",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:17",
+   "sum": "bdb0bcab8f22f279",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:18",
+   "sum": "07e98652976227de",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_building",
+    "railway": "small",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:19",
+   "sum": "ea0ca5ad1df67c6d",
+   "states": {
+    "fishing": "unavailable:no_building",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "unavailable:no_building",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:20",
+   "sum": "8cec432323f37753",
+   "states": {
+    "fishing": "small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:too_small",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:21",
+   "sum": "175672c04dcf59bd",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "placed",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:22",
+   "sum": "7e384d7877466a1c",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "unavailable:no_level_strip",
+    "forestry": "small",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:23",
+   "sum": "72cf1b8bea5b2087",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_building",
+    "railway": "unavailable:too_small",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:24",
+   "sum": "4bbbcfbf2be2a421",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:too_small",
+    "railway": "unavailable:too_small",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:25",
+   "sum": "c6dfdf5f2a72e333",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "unavailable:too_small",
+    "quarry": "unavailable:no_building",
+    "railway": "unavailable:too_small",
+    "forestry": "placed",
+    "residential": "unavailable:too_small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:26",
+   "sum": "20755f47dab4f1a5",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "small",
+    "forestry": "small",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:27",
+   "sum": "665d24eb8bc0b199",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "unavailable:no_building",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "placed",
+    "forestry": "small",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:28",
+   "sum": "8fba988799075ff7",
+   "states": {
+    "fishing": "small",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "placed",
+    "forestry": "placed",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:29",
+   "sum": "6a7e2a81785148be",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:too_small",
+    "railway": "unavailable:too_small",
+    "forestry": "unavailable:no_trees",
+    "residential": "small",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "world:alpha07/1:g2:lowland:30",
+   "sum": "326666b9cf6a6984",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "unavailable:no_ground",
+    "railway": "small",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  },
+  {
+   "world": "original:alpha07/1",
+   "sum": "7302cf8b746cd623",
+   "states": {
+    "fishing": "placed",
+    "agricultural": "placed",
+    "settlement": "placed",
+    "quarry": "placed",
+    "railway": "placed",
+    "forestry": "placed",
+    "residential": "placed",
+    "iron": "existing"
+   }
+  }
+ ]
+}

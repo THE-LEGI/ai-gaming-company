@@ -1,0 +1,281 @@
+{
+ "title": "preview",
+ "passed": 57,
+ "total": 57,
+ "checks": [
+  {
+   "name": "320x568 beginning: people, food, satisfaction, one goal; no work, land or priority controls yet",
+   "ok": true
+  },
+  {
+   "name": "320x568 first shortage: one hint that names the reason and offers the remedy",
+   "ok": true,
+   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 7 Minuten\n\nProduktio"
+  },
+  {
+   "name": "320x568 the remedy is begun with one press and not offered again",
+   "ok": true
+  },
+  {
+   "name": "320x568 a new house: the next arrival is announced with time and number",
+   "ok": true,
+   "detail": "Waren warten auf einen Wagen\n\nEin weiterer Wagen bringt sie schneller ans Ziel.\n\nWagen kaufen (15 Geld)\nNeuhausen\nBewohner\n12\n16 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 6 Minuten\n\nProduktion reicht für"
+  },
+  {
+   "name": "320x568 map: seven areas can be chosen by touch and by keyboard",
+   "ok": true
+  },
+  {
+   "name": "320x568 map: every area at least 44 px",
+   "ok": true,
+   "detail": 64
+  },
+  {
+   "name": "320x568 map: a closed area says what is missing",
+   "ok": true,
+   "detail": "Zuerst die Straße mit Steinbelag bauen. Zu Fuß geht es auch über das Gebiet Bahntal, sobald es dir gehört"
+  },
+  {
+   "name": "320x568 map: bought with one press, at the price shown",
+   "ok": true,
+   "detail": [
+    432,
+    0
+   ]
+  },
+  {
+   "name": "320x568 reasons for the satisfaction in words, food by the minute",
+   "ok": true
+  },
+  {
+   "name": "320x568 an occupied house: warning with the number of people, and a way back",
+   "ok": true
+  },
+  {
+   "name": "320x568 keeping it changes nothing",
+   "ok": true
+  },
+  {
+   "name": "320x568 cozy: every decision with its reason",
+   "ok": true,
+   "detail": "Spielweise\nNormal\nGemütlich\n\nEin Helfer kümmert sich um Häuser und Nahrung. Er bezahlt wie du, nimmt nur übriges Material und kauft kein Land. Du kannst jederzeit wechseln, nichts geht verloren.\n\nHäuser bauen\nNahrung sichern\nGeldreserve für dich: 30\n− +\nWas der Helfer getan hat\n\nBau begonnen: Kleines Holzhaus – Material und Geld waren übrig\n\nGeplant: Kleines Holzhaus – weil fast alle Häuser belegt sind\n\nGröße des Dorfes\nZuzug erlaubt\nHöchstens: keine Grenze\n− +\n\nDein Dorf darf klein bleiben, sol"
+  },
+  {
+   "name": "320x568 nothing sticks out, every button at least 44 px",
+   "ok": true
+  },
+  {
+   "name": "320x568 after loading the page: limit, mode and land still there",
+   "ok": true
+  },
+  {
+   "name": "360x740 beginning: people, food, satisfaction, one goal; no work, land or priority controls yet",
+   "ok": true
+  },
+  {
+   "name": "360x740 first shortage: one hint that names the reason and offers the remedy",
+   "ok": true,
+   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 7 Minuten\n\nProduktio"
+  },
+  {
+   "name": "360x740 the remedy is begun with one press and not offered again",
+   "ok": true
+  },
+  {
+   "name": "360x740 a new house: the next arrival is announced with time and number",
+   "ok": true,
+   "detail": "Waren warten auf einen Wagen\n\nEin weiterer Wagen bringt sie schneller ans Ziel.\n\nWagen kaufen (15 Geld)\nNeuhausen\nBewohner\n12\n16 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 6 Minuten\n\nProduktion reicht für"
+  },
+  {
+   "name": "360x740 map: seven areas can be chosen by touch and by keyboard",
+   "ok": true
+  },
+  {
+   "name": "360x740 map: every area at least 44 px",
+   "ok": true,
+   "detail": 72
+  },
+  {
+   "name": "360x740 map: a closed area says what is missing",
+   "ok": true,
+   "detail": "Zuerst die Straße mit Steinbelag bauen. Zu Fuß geht es auch über das Gebiet Bahntal, sobald es dir gehört"
+  },
+  {
+   "name": "360x740 map: bought with one press, at the price shown",
+   "ok": true,
+   "detail": [
+    432,
+    0
+   ]
+  },
+  {
+   "name": "360x740 reasons for the satisfaction in words, food by the minute",
+   "ok": true
+  },
+  {
+   "name": "360x740 an occupied house: warning with the number of people, and a way back",
+   "ok": true
+  },
+  {
+   "name": "360x740 keeping it changes nothing",
+   "ok": true
+  },
+  {
+   "name": "360x740 cozy: every decision with its reason",
+   "ok": true,
+   "detail": "Spielweise\nNormal\nGemütlich\n\nEin Helfer kümmert sich um Häuser und Nahrung. Er bezahlt wie du, nimmt nur übriges Material und kauft kein Land. Du kannst jederzeit wechseln, nichts geht verloren.\n\nHäuser bauen\nNahrung sichern\nGeldreserve für dich: 30\n− +\nWas der Helfer getan hat\n\nBau begonnen: Kleines Holzhaus – Material und Geld waren übrig\n\nGeplant: Kleines Holzhaus – weil fast alle Häuser belegt sind\n\nGröße des Dorfes\nZuzug erlaubt\nHöchstens: keine Grenze\n− +\n\nDein Dorf darf klein bleiben, sol"
+  },
+  {
+   "name": "360x740 nothing sticks out, every button at least 44 px",
+   "ok": true
+  },
+  {
+   "name": "360x740 after loading the page: limit, mode and land still there",
+   "ok": true
+  },
+  {
+   "name": "412x915 beginning: people, food, satisfaction, one goal; no work, land or priority controls yet",
+   "ok": true
+  },
+  {
+   "name": "412x915 first shortage: one hint that names the reason and offers the remedy",
+   "ok": true,
+   "detail": "Es fehlen Arbeitskräfte\n\nSägewerk arbeitet langsamer. Mit einem weiteren Haus kommen neue Bewohner.\n\nHolzhaus bauen\nNeuhausen\nBewohner\n12\n12 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 7 Minuten\n\nProduktio"
+  },
+  {
+   "name": "412x915 the remedy is begun with one press and not offered again",
+   "ok": true
+  },
+  {
+   "name": "412x915 a new house: the next arrival is announced with time and number",
+   "ok": true,
+   "detail": "Waren warten auf einen Wagen\n\nEin weiterer Wagen bringt sie schneller ans Ziel.\n\nWagen kaufen (15 Geld)\nNeuhausen\nBewohner\n12\n16 Plätze\nStimmung\n70\nvon 100\n\nVorrat für 6 Minuten\n\nProduktion reicht für"
+  },
+  {
+   "name": "412x915 map: seven areas can be chosen by touch and by keyboard",
+   "ok": true
+  },
+  {
+   "name": "412x915 map: every area at least 44 px",
+   "ok": true,
+   "detail": 83
+  },
+  {
+   "name": "412x915 map: a closed area says what is missing",
+   "ok": true,
+   "detail": "Zuerst die Straße mit Steinbelag bauen. Zu Fuß geht es auch über das Gebiet Bahntal, sobald es dir gehört"
+  },
+  {
+   "name": "412x915 map: bought with one press, at the price shown",
+   "ok": true,
+   "detail": [
+    432,
+    0
+   ]
+  },
+  {
+   "name": "412x915 reasons for the satisfaction in words, food by the minute",
+   "ok": true
+  },
+  {
+   "name": "412x915 an occupied house: warning with the number of people, and a way back",
+   "ok": true
+  },
+  {
+   "name": "412x915 keeping it changes nothing",
+   "ok": true
+  },
+  {
+   "name": "412x915 cozy: every decision with its reason",
+   "ok": true,
+   "detail": "Spielweise\nNormal\nGemütlich\n\nEin Helfer kümmert sich um Häuser und Nahrung. Er bezahlt wie du, nimmt nur übriges Material und kauft kein Land. Du kannst jederzeit wechseln, nichts geht verloren.\n\nHäuser bauen\nNahrung sichern\nGeldreserve für dich: 30\n− +\nWas der Helfer getan hat\n\nBau begonnen: Kleines Holzhaus – Material und Geld waren übrig\n\nGeplant: Kleines Holzhaus – weil fast alle Häuser belegt sind\n\nGröße des Dorfes\nZuzug erlaubt\nHöchstens: keine Grenze\n− +\n\nDein Dorf darf klein bleiben, sol"
+  },
+  {
+   "name": "412x915 nothing sticks out, every button at least 44 px",
+   "ok": true
+  },
+  {
+   "name": "412x915 after loading the page: limit, mode and land still there",
+   "ok": true
+  },
+  {
+   "name": "empty stores: calm words, nobody is in danger, a way out",
+   "ok": true,
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.\n\nBauernhof wieder einschalten\nNeuhausen\nBewohner\n"
+  },
+  {
+   "name": "empty stores: one recommendation, the farm; not a word about building a house beside it",
+   "ok": true,
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Bauernhof: Der Betrieb ist ausgeschaltet.\n\nBauernhof wieder einschalten\nNeuhausen\nBewohner\n24\n24 Plätze\nStimmung\n50\nvon 100\n\nDer Vorrat ist leer\n\nZurzeit wird keine Nahrung produziert\n\n24 leben hier.\n\nZurzeit zieht niemand zu, weil der Vorrat zu klein ist.\n\nDas schadet dem Dorf nicht.\n\nDein"
+  },
+  {
+   "name": "empty stores: one press on the recommendation and food grows again; the notice says so",
+   "ok": true,
+   "detail": "Der Vorrat ist leer\n\nAlle sind sicher und helfen sich mit Beeren und Nachbarn, arbeiten aber 15 % langsamer. Es wird schon wieder genug geerntet, der Nachschub ist unterwegs."
+  },
+  {
+   "name": "Steinhang without the bridge: bought on foot, and the same sentence everywhere about the bridge that heavy carts need",
+   "ok": true,
+   "detail": [
+    "Zu Fuß erreichbar, du kannst es jetzt schon erwerben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Grundstück erworben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Grundstück erworben. Für schwere Steintransporte wird noch eine Holzbrücke benötigt.",
+    "Erkundet: ja\nZu Fuß: erreichbar\nGrundstück: gehört dir\nBauen: erlaubt\nSchwere Transporte: es fehlt noch eine Holzbrücke\nSteinbruch: erst möglich mit einer Holzbrücke"
+   ]
+  },
+  {
+   "name": "Steinhang: fits the screen",
+   "ok": true
+  },
+  {
+   "name": "Steinhang with the bridge: no restriction is named any more",
+   "ok": true
+  },
+  {
+   "name": "two hours away: nobody lost, books right",
+   "ok": true
+  },
+  {
+   "name": "a cut text is refused, nothing changed",
+   "ok": true
+  },
+  {
+   "name": "the whole text brings the state back",
+   "ok": true
+  },
+  {
+   "name": "a save of 10B.1 can be brought in",
+   "ok": true,
+   "detail": "Spielstand geladen."
+  },
+  {
+   "name": "storage full: said in words, with a way out",
+   "ok": true
+  },
+  {
+   "name": "storage back: the notice is gone",
+   "ok": true
+  },
+  {
+   "name": "the save of the game is neither read nor changed",
+   "ok": true,
+   "detail": [
+    "ef-settlements-preview.a",
+    "ef-settlements-preview.b",
+    "ef-alpha-save"
+   ]
+  },
+  {
+   "name": "it runs by itself, one clock",
+   "ok": true
+  },
+  {
+   "name": "no error, no request to the network",
+   "ok": true,
+   "detail": [
+    [],
+    []
+   ]
+  }
+ ]
+}
