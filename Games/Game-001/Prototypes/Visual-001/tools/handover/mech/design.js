@@ -139,6 +139,15 @@
     const hopF = { c: [PF[0] - 0.35, YA], z0: 0.44, z1: 0.74, h0: 0.15, h1: 0.4, cap: 5 };
     hopF.slots = frustumSlots(hopF.c, hopF.z0, hopF.z1, hopF.h0, hopF.h1, LUMP, hopF.cap);
     hopF.open = { x: [hopF.c[0] - hopF.h1, hopF.c[0] + hopF.h1], y: [YA - hopF.h1, YA + hopF.h1], z: hopF.z1 };
+    // ALPHA 09A (K-051): what the ore in the charging hopper really lies on. In the foot of the hopper stands a square tube for one lump, open below; four plates
+    // slope from its mouth to the hopper walls. Two blades on one slide let one lump out per stroke: the lower one is the floor of the tube, the upper one enters
+    // between the lump in the tube and the next one. 'tube': half width, centre (0.05 towards the elevator, as far as the foot of the hopper allows: a falling lump is out of the way of the blade sooner),
+    // height of the mouth; 'top': height at which the plates meet the walls. Blades as [x0, x1, z0, z1] against the hopper centre with the slide at home (g = 0);
+    // the slide moves by 'stroke' towards -x. The upper blade holds (hold: its edge is that far past the axis) before the lower one begins to open.
+    hopF.tube = { half: 0.08, c: [hopF.c[0], YA - 0.05], mouth: 0.575, top: 0.7 }; hopF.mu = 0.08; hopF.muLump = 0.08;
+    hopF.gate = { stroke: 0.25, rate: 5, acc: 40, nudge: 0.36, soft: 2, patience: 30, y: 0.085, lower: [-0.08, 0.175, hopF.z0 - 0.012, hopF.z0], upper: [0.08, 0.53, 0.571, 0.583],
+      // side bars from the lower blade to the carriage, the carriage outside the hopper wall that joins both blades, its bracket, and the cylinder on the frame of the hopper that pushes and pulls it
+      bar: 0.02, carriage: [0.53, 0.56], cyl: { min: [hopF.c[0] - 0.09, YA + 0.195, 0.365], max: [hopF.c[0] + 0.2, YA + 0.245, 0.415] } };
     const ex = PF[0] - 0.35 + 0.11 + 0.06, ey = PF[1] + 2.3, er = 0.11, eb = 0.06, eTail = 0.14, eHead = wall + 1.3;
     const eLoop = 2 * (eHead - eTail) + 2 * Math.PI * er, eN = Math.round(eLoop / 0.45);
     const elev = { x: ex, y: ey, r: er, bucketOut: eb, zTail: eTail, zHead: eHead, loop: eLoop, n: eN, pitch: eLoop / eN, speed: 0.7, acc: 4.0, brake: 6.0, release: 95 * Math.PI / 180, releaseSlow: 135 * Math.PI / 180,
@@ -165,7 +174,7 @@
     const FC = [AX, hatch.y], fTop = Math.max(hatch.z - 0.78, 1.95), perUnit = ING.lx * ING.ly * ING.h * (1 + ING.taper) / 2 / fur.perIngot;       // volume of one unit of melt (six units fill one ingot)
     const smelt = { c: FC, rOut: 0.5, rShaft: 0.3, rWell: 0.24, zFoot: fur.plinth, zHearth: 1.12, zFloor: 1.32, zGrate: 1.6, zBed: 1.7, zTop: fTop,       // outer radius; clear radius of the shaft and of the hearth; heights: foot, bottom plate, hearth floor, grate, top of the bed, top plate
       // charging: inner chute as [x0, z0, x1, z1, friction] in the plane y = hatch.y; funnel [radius below, radius at the rim]; double flap: two leaves hinged along x at y = c -+ r
-      chute: { seg: [hatch.x, hatch.z, hatch.x + 0.49, Math.max(hatch.z - 0.30, fTop + 0.36), 0.30], half: 0.15, cheek: 0.12 }, funnel: { r0: 0.17, r1: 0.33, z0: fTop + 0.02, z1: fTop + 0.24 }, flap: { r: 0.17, z: fTop + 0.02, max: 80 * Math.PI / 180, rate: 5 },
+      chute: { seg: [hatch.x, hatch.z, hatch.x + 0.49, Math.max(hatch.z - 0.30, fTop + 0.36), 0.30], half: 0.15, cheek: 0.12 }, funnel: { r0: 0.17, r1: 0.33, z0: fTop + 0.02, z1: fTop + 0.24 }, flap: { r: 0.17, z: fTop + 0.02, max: Math.min(80 * Math.PI / 180, Math.asin(Math.min(1, (fTop + 0.02 - 1.7 - 2 * LUMP - 0.004) / 0.17))), rate: 5, acc: 40 },       // the leaves open to 80 degrees; in the lowest shaft (stage 1) only so far that their edges stay above a lump on the bed
       // forehearth: box with a pool [x0, x1, y0, y1] at the level of the hearth; stopper rod in it, lifted by a lever on a post
       fore: { min: [AX - 0.18, FC[1] + 0.45, 1.12], max: [AX + 0.18, fur.tapHole[1], 1.58], pool: [AX - 0.09, AX + 0.09, FC[1] + 0.42, fur.tapHole[1] - 0.09] },
       stopper: { x: AX, y: fur.tapHole[1] - 0.15, seat: 1.32, lift: 0.1, r: 0.022, top: 1.9, pivot: [AX - 0.38, fur.tapHole[1] - 0.15, 1.94], drive: [AX - 0.6, fur.tapHole[1] - 0.15] },
@@ -175,7 +184,12 @@
       flue: { from: [AX + 0.4, FC[1] - 0.3, fTop - 0.27], to: [fur.chimney.x - fur.chimney.half, fur.chimney.y + 0.2, fTop - 0.12], r: 0.1 },       // hot gas from the shaft into the foot of the chimney, which stands on the floor
       bay: { x: fur.body.min[0], y: [FC[1] + 0.26, FC[1] + 1.0], z: [0.45, 2.15] },       // opening in the west wall towards elevator and charging hopper
       // process: seconds in which a cold lump is heated to melting and in which it then melts away (at full heat), temperatures, mass of one falling drop (units)
-      heatTime: 4, meltTime: 4, tMelt: 1390, tHold: 1000, drop: 0.1, perUnit };
+      heatTime: 3.5, meltTime: 3.5, tMelt: 1390, tHold: 1000, drop: 0.1, perUnit,
+      tOre: 25, tBath: 1490, tTap: 1150, tFlow: 1250, lining: 2,       // ore at the hatch; what the hearth is heated towards; below tTap the metal does not run, above tFlow it does again; heat kept in the lining of the hearth (as units of melt)
+      // feed: most units in the furnace and on their way to it; units per second at each speed (what the plant melted before ALPHA 09A, by stage of the furnace: a longer elevator is a slower
+      // plant), with a stock of 'burst' units for filling up; seconds the blast stays on when there is nothing to do
+      charge: 11.9, pace: [[0.337, 0.417, 0.452, 0.452], [0.349, 0.412, 0.456, 0.456], [0.332, 0.41, 0.445, 0.445], [0.34, 0.386, 0.437, 0.437], [0.321, 0.38, 0.414, 0.414]][kf], burst: 8, linger: 20,
+      mu: { bed: 0.25, wall: 0.3, flap: 0.25, lump: 0.12 }, fan: { c: [fur.body.max[0] + 0.2, PF[1] + 0.725, 0.42], r: 0.12, speed: 12, up: 1.8, down: 2.2, damper: 1.4 } };
     smelt.area = Math.PI * smelt.rWell * smelt.rWell + (smelt.fore.pool[1] - smelt.fore.pool[0]) * (smelt.fore.pool[3] - smelt.fore.pool[2] - 0.05);       // surface of hearth and forehearth together
     smelt.level = units => smelt.zFloor + units * perUnit / smelt.area;       // height of the melt: the volume that leaves the hearth is the volume that fills the mould
     // ---------------- pig casting machine: endless chain of moulds ----------------
@@ -192,7 +206,7 @@
         [hopM.c[0] - 0.07, 0.75, hopM.c[0] + 0.22, 0.615, 0.30], [hopM.c[0] - 0.07, 0.75, hopM.c[0] - 0.07, 0.80, 0.3],   // 1 loading spoon, 2 its back plate
         [bB[0] + 0.35, bB[1] + 0.5, bB[0] + 0.35, bB[1] + 0.03, 0.3], [bB[0] + 0.35, bB[1] + 0.03, hopF.open.x[1] - 0.02, hopF.z1, 0.3]          // 3 impact plate, 4 return plate of the hood
       ] },
-      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.5], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor, boot end plate
+      B: { axis: 'y', x: hopF.c[0], segs: [[YA + 0.13, hopF.z0 - 0.025, ey + 0.16, 0.10, 0.30], [ey - 0.08, 0.10, ey + 0.16, 0.10, 0.42], [ey - 0.08, 0.10, ey - 0.08, 0.45, 0.3]] },   // feed chute into the elevator boot, boot floor (ALPHA 09A: friction 0.42, was 0.5: a lump leaves the feed gate lower on the chute, is slower and must still reach its bucket), boot end plate
       C: { axis: 'x', y: ey, segs: [[ex + 0.245, eHead - 0.16, hatch.x, hatch.z, 0.30], [ex + 0.55, eHead + 0.42, hatch.x, hatch.z + 0.3, 0.3]] },                             // discharge chute to the hatch and its cover
       D: { axis: 'y', x: AX, segs: [[cast.y1 - 0.02, 0.44, cast.y1 + 0.50, tz, 0.30], [cast.y1 + 0.50, tz, ty + 0.19, tz, 0.45], [ty + 0.125 + 0.06, tz, ty + 0.125 + 0.06, tz + 0.2, 0.3]] }   // slide plate, table surface, side guard
     };
@@ -229,7 +243,7 @@
     truck.lane = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? truck.y + off * (1 - smooth((u - a + L) / L)) : u > b ? truck.y + off * smooth((u - b) / L) : truck.y; };
     truck.laneSlope = u => { const a = truck.lay[0], b = truck.lay[1], L = truck.blend, off = truck.mainY - truck.y; return u < a ? -off * dsmooth((u - a + L) / L) / L : u > b ? off * dsmooth((u - b) / L) / L : 0; };
     // Sense of every drawn wheel: drawn angle = sense x stored travel angle. One drawing rule for all renderers (wheelPoint below).
-    const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, gearMid: 1, coupling: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1 };
+    const sense = { sheave1: 1, sheave2: 1, drum: 1, motor: 1, brake: 1, gearMid: 1, coupling: 1, pulley: -1, idler: -1, elevHead: -1, elevTail: -1, castHead: -1, castTail: -1, roller: -1, craneWheel: -1, craneDrum: 1, truckFront: -1, truckRear: -1, tub: -1, fan: 1, damper: 1 };
     return { GRAV, LUMP, ING, YA, plots: { mine: PM, furnace: PF, depot: PD }, stages: [km, kf, kd], hoist, tip, hopM, belt, hopF, elev, hatch, fur, smelt, cast, table, planes, depot, crane, truck,
       sense, site: { lat: 47.45, lon: 11.2, tz: 'Europe/Berlin', name: 'Alpental (Beispielstandort)' }, ambient: 20, pourTemp: 1450, cool: { mould: 0.004, spray: 0.0115, air: 0.006 }, tempo: [0.6, 1, 1.3, 1.3], batch: [1, 1, 2, 10], tangent };
   }
