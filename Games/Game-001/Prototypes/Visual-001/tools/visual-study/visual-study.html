@@ -3455,7 +3455,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
       const s = env.sun, dl = env.daylight, cl = env.cloud, low = clamp(1 - s.el / 0.45, 0, 1), sunI = dl * (1 - 0.8 * cl) * (1 - 0.6 * env.fog), mo = env.moon.el > 0 ? env.moon.lit * 0.1 * (1 - cl) : 0;
       const amb = 0.4 + mo + 0.3 * dl + 0.3 * dl * cl, L = s.el > 0.03 ? s.dir : (env.moon.el > 0.03 ? env.moon.dir : [0.4, 0.5, 0.76]);
       lightK = { sunI: s.el > 0.03 ? sunI : mo * 1.5, amb, L, lz: Math.max(0.32, L[2]), sunC: [1, lerp(0.96, 0.72, low), lerp(0.88, 0.46, low)], ambC: [lerp(0.5, 0.84, dl), lerp(0.58, 0.9, dl), lerp(0.86, 1, dl)],
-        sky: [Math.round(lerp(18, lerp(150, 120, cl), dl) + 70 * env.twilight * (1 - cl)), Math.round(lerp(24, lerp(190, 132, cl), dl) + 20 * env.twilight), Math.round(lerp(46, lerp(226, 146, cl), dl))], dark: env.dark, shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };
+        sky: [Math.round(lerp(18, lerp(150, 120, cl), dl) + 70 * env.twilight * (1 - cl)), Math.round(lerp(24, lerp(190, 132, cl), dl) + 20 * env.twilight), Math.round(lerp(46, lerp(226, 146, cl), dl))], dark: env.dark, shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) }; if (globalThis.VSNight) VSNight(lightK, env);
     }
     const lit = (rgb, n, em) => { if (em) return rgb; const k = lightK, d = n ? Math.max(0, n[0] * k.L[0] + n[1] * k.L[1] + n[2] * k.L[2]) : 0.55; return [rgb[0] * (k.amb * k.ambC[0] + k.sunI * d * k.sunC[0]), rgb[1] * (k.amb * k.ambC[1] + k.sunI * d * k.sunC[1]), rgb[2] * (k.amb * k.ambC[2] + k.sunI * d * k.sunC[2])]; };
     // Colour as text for the canvas. The same few hundred colours come back in every picture, so their texts are kept instead of being written anew.
@@ -3791,7 +3791,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     const hopperFront = h => { const q = (hw, z) => [[h.c[0] - hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] - hw, z], [h.c[0] + hw, h.c[1] + hw, z], [h.c[0] - hw, h.c[1] + hw, z]], a = q(h.h0, h.z0), b = q(h.h1, h.z1), st = MAT[C.C1]; poly(g, [a[1], a[2], b[2], b[1]], col(st, [0.8, 0, -0.6].map((v, i) => i === 2 ? 0.3 : v))); poly(g, [a[3], a[2], b[2], b[3]], col(st.map(v => v * 0.92), [0, 0.9, 0.3])); line(g, [b[0], b[1], b[2], b[3]], css(lit(st.map(v => v * 1.4), NZ)), Math.max(1, 2.4 * sc), true); line(g, [a[2], b[2]], 'rgba(0,0,0,.3)', 1); };
     const hotRGB = T => { const s = [[380, [120, 40, 30]], [520, [176, 46, 26]], [750, [255, 104, 38]], [1000, [255, 178, 70]], [1450, [255, 244, 190]]]; let i = 1; while (i < s.length - 1 && T > s[i][0]) i++; const a = s[i - 1], b = s[i], t = clamp((T - a[0]) / (b[0] - a[0]), 0, 1); return a[1].map((v, k) => v + (b[1][k] - v) * t); };
     // additive light: lamps, hot metal, fire, signal lamps, headlights
-    const glows = []; function glow(p, r, c, a) { if (!(api.shell && api.shell.hides(p))) glows.push([p, r, c, a]); }
+    const glows = []; function glow(p, r, c, a) { if (!(api.shell && api.shell.hides(p))) glows.push([p, r, c, a * (globalThis.VSGlow || 1)]); }
     function flushGlows() { g.globalCompositeOperation = 'lighter'; for (const [p, r, c, a] of glows) { const q = P(p), R = r * 60 * sc; if (q[0] < -R || q[0] > CW + R || q[1] < -R || q[1] > CH + R) continue; const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.globalAlpha = a; gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], R, 0, TAU); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; glows.length = 0; }
     // ALPHA 08C: one allowance per picture for all that is only prepared beside it (ground, pictures of the mine, still parts of the buildings, moving plants), so that no picture has
     // to pay for several of them at once. used: milliseconds of this picture so far, most: its allowance (that of the ground, landview.js), mine: the part of it that the pictures of the mine took (TAKEN: they have no turn now),
@@ -7012,6 +7012,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // ------------------------------------------------------------------ quarry
   // ALPHA 10F.1: the terrain that belongs to a quarry, local tiles. hill: how far it reaches behind, to the sides and forward; pit: opening, depth, ramp cut
   const VARIANTS = { hill: { back: 3.6, side: 1.9, front: 2.4 }, pit: { a0: 0.2, a1: 4.8, b0: -0.05, b1: 3.14, depth: 0.95, ramp: -2.4, r0: 0.75, r1: 1.65, back: 0.9 } };
+  // ground a quarry variant needs beyond its plot, as a rectangle in local tiles [a0, b0, a1, b1] (w x d: the plot)
+  const variantGround = (variant, w, d) => variant === 'hill' ? [-VARIANTS.hill.side, -VARIANTS.hill.back, w + VARIANTS.hill.side, Math.max(d, VARIANTS.hill.front)] : variant === 'pit' ? [VARIANTS.pit.ramp, VARIANTS.pit.b0 - 0.25, w, d] : [0, 0, w, d];
   const SLOTS = [1.55, 2.3, 3.05], BLOCK = [0.66, 0.42, 0.42], MAST = [3.6, 2.7], TROLLEY_A = [3.45, 4.5], TRACK_B = 3.4;
   const trackZ = a => 0.12 + 0.55 * clamp((a - 3.75) / 0.7, 0, 1);
   function quarry(u, n, stage, stock, orders) {
@@ -7076,7 +7078,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const POSE = { forestry: 0.66, sawmill: 0.45, quarry: 0.44 };
   const posed = (type, stage, work) => { const T = cycleOf(type, stage); return (Math.floor(work / T) + POSE[type]) * T; };
 
-  const api = { VARIANTS, at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
+  const api = { VARIANTS, variantGround, at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIProcess = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -7587,10 +7589,13 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       G.face([[PIT.a0, PIT.b0 + 0.02, -0.16], [PIT.a1, PIT.b0 + 0.02, -0.16], [PIT.a1, PIT.b0 + 0.02, 0], [PIT.a0, PIT.b0 + 0.02, 0]], soil, NB);
       G.face([[PIT.a0 + 0.004, PIT.b0, -0.16], [PIT.a0 + 0.004, PIT.r0, -0.16], [PIT.a0 + 0.004, PIT.r0, 0], [PIT.a0 + 0.004, PIT.b0, 0]], mul(soil, 0.84), NA);
       strata(G, PIT.a0, PIT.a1, PIT.b0 + 0.06, [-0.74, -0.5, -0.28]);
-      // entrance ramp: a cut that goes down from the ground to the floor
-      G.face([[PIT.ramp, PIT.r0, 0], [PIT.a0 + 0.3, PIT.r0, -d], [PIT.a0 + 0.3, PIT.r1, -d], [PIT.ramp, PIT.r1, 0]], mul(pal.earth, 1.04), [0.33, 0, 0.94]);
+      // entrance ramp: a cut that goes down from the ground to the floor, darker the deeper it is
+      const run = k => [lerp(PIT.ramp, PIT.a0 + 0.3, k), -d * k];
+      for (let i = 0; i < 6; i++) { const [a, z] = run(i / 6), [a2, z2] = run((i + 1) / 6); G.face([[a, PIT.r0, z], [a2, PIT.r0, z2], [a2, PIT.r1, z2], [a, PIT.r1, z]], mul(pal.earth, 0.96 - 0.055 * i), [0.33, 0, 0.94]); }
       G.face([[PIT.ramp, PIT.r0, 0], [PIT.a0 + 0.3, PIT.r0, -d], [PIT.a0, PIT.r0, 0]], mul(soil, 0.9), NB);
-      for (let i = 1; i < 11; i++) { const a = lerp(PIT.ramp, PIT.a0 + 0.3, i / 11), z = -d * i / 11; G.line([[a, PIT.r0 + 0.06, z + 0.01], [a, PIT.r1 - 0.06, z + 0.01]], G.col(mul(pal.timber, 0.75), NZ), 2.4); }
+      strata(G, PIT.a0 - 0.7, PIT.a0, PIT.r0 + 0.02, [-0.14]);
+      G.soft(0.3, () => { for (let i = 1; i < 11; i++) { const [a, z] = run(i / 11); G.line([[a, PIT.r0 + 0.08, z + 0.01], [a, PIT.r1 - 0.08, z + 0.01]], G.col(mul(pal.timber, 0.62), NZ), 1.8); } });
+      G.line([[PIT.ramp, PIT.r0, 0.004], [PIT.a0, PIT.r0, 0.004]], G.col(mul(D.grass, 0.8), NZ), 3.4);
       for (let i = 0; i < 90; i++) { const q = G.px([lerp(PIT.a0 + 0.1, PIT.a1 - 0.1, hash(711, i)), lerp(PIT.b0 + 0.1, PIT.b1 - 0.1, hash(712, i)), -d + 0.012]); G.c.fillStyle = G.col(mul(pal.rock, hash(713, i) < 0.5 ? 0.8 : 1.15), NZ, 0.85); G.c.fillRect(q[0], q[1], G.lw(3.4), G.lw(2.2)); }
     });
     // the edge: turf lip, loose stones and a guard rail where people walk
@@ -7740,7 +7745,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   }
   function dustCloud(G, p, k) { const c = G.c; for (let i = 0; i < 9; i++) { const q = G.px([p[0] + (hash(96, i) - 0.5) * 0.8 * (0.5 + k), p[1] + (hash(97, i) - 0.5) * 0.4, p[2] + hash(98, i) * 0.35 * (1.2 - k * 0.4)]); c.fillStyle = G.K.css(G.K.dim([206, 190, 166]), +(0.3 * k).toFixed(3)); c.beginPath(); c.arc(q[0], q[1], G.lw(8 + 12 * hash(99, i)), 0, TAU); c.fill(); } }
   const lights = D => [[[1.14, D.variant === 'pit' ? PIT.b1 + 0.14 : 3.05, D.stage === 1 ? 1.11 : 1.26], 2.3, '#ffc070', 0.75], [[6.04, 4.15, D.stage === 1 ? 1.11 : 1.21], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.65]].concat(D.stage > 1 ? [[[1.05, 4.3, 0.5], 1.0, '#ffbc6a', 0.45]] : []);
-  (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights };
+  (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights, hillZ, crest };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>// EFEI adapter: makes the three buildings part of the landscape of the existing world renderer, without changing it.
@@ -7837,6 +7842,20 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   if (typeof module !== 'undefined' && module.exports) module.exports = root.EFEI;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
+<script>// The planting rules that follow from the audit, as pure functions (same input, same output). The study page shows them; the
+// generators stay untouched - taking them over is the owner's of those files (see RECOMMENDATIONS.md).
+(function (root) {
+  'use strict';
+  const inField = (f, x, y, m) => { const c = Math.cos(-(f.a || 0)), s = Math.sin(-(f.a || 0)), dx = x - f.x, dy = y - f.y, u = dx * c - dy * s, v = dx * s + dy * c; return u > -m && v > -m && u < f.w + m && v < f.d + m; };
+  // height of the overland wire as landview.js draws it, at the share u of a span
+  const wireZ = u => 1.78 - 0.22 * Math.sin(Math.PI * u);
+  const underWire = (t, poles, z) => { for (let i = 1; i < poles.length; i++) { const a = poles[i - 1], b = poles[i], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; if (l > 144) continue; const u = Math.max(0, Math.min(1, ((t.x - a[0]) * dx + (t.y - a[1]) * dy) / l)); if (Math.hypot(t.x - a[0] - u * dx, t.y - a[1] - u * dy) < 0.55 && z + t.h > wireZ(u) - 0.1) return true; } return false; };
+  // trees and bushes that may stay: none in a cultivated field, none that reaches into the overland wire
+  function keepGreen(list, fields, poles, height) { return list.filter(t => !fields.some(f => inField(f, t.x, t.y, 0.25)) && !underWire(t, poles, t.z !== undefined ? t.z : height(t.x, t.y))); }
+  const api = { inField, wireZ, underWire, keepGreen };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VSRules = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
 <script>// ALPHA 10F-A study: three vegetation states over the same ground. Pure and deterministic: the same input gives the same trees.
 // A: the trees and shrubs of the game, unchanged. B: mixed ages in stands, larger mature trees, more shrubs.
 // C: tall closed forest with natural clearings. Heights in tiles (1 tile = 2 m): conifers up to about 11 m, broadleaved up to about 9 m.
@@ -7884,7 +7903,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const PLOTS = { forestry: { x: 4.2, y: 13.5 }, sawmill: { x: 11.3, y: 14.2 }, quarry: { x: 18.4, y: 13.5 } };
   // ALPHA 10F.1: the old quarry stands beside the works road as before; the two new ones own their terrain and stand further out
   const QUARRY = { old: { x: 18.4, y: 13.5 }, hill: { x: 21, y: 17.4 }, pit: { x: 21.4, y: 16.6 } };
-  const SPEC = EFEISpec, make = (type, at, variant) => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.' + (variant || 'study'), stage: 2, region: 'alpine', variant,
+  // 10F.1: the same scene in another biome (#biome=lowland|arid), for comparison pictures
+  const BIOME = (location.hash.match(/biome=(lowland|arid)/) || [0, 'alpine'])[1];
+  const SPEC = EFEISpec, make = (type, at, variant) => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.' + (variant || 'study'), stage: 2, region: BIOME, variant,
     // the track leaves the plot east of the hill's flank before it turns to the road
     access: variant === 'old' || !variant ? { x: at.x + SPEC.BUILDINGS[type].footprint.w + 0.25, y: 12.65 } : { path: [[at.x + 6.45, at.y + 4.75], [at.x + 9, at.y + 4.75], [at.x + 9, 12.65]] } }, at));
   const quarries = { old: make('quarry', QUARRY.old, 'old'), hill: make('quarry', QUARRY.hill, 'hill'), pit: make('quarry', QUARRY.pit, 'pit') };
@@ -7896,7 +7917,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const taken = (x, y, m, n) => areas.some(o => { const V = EFEIProcess.VARIANTS, left = o.v === 'hill' ? V.hill.side : o.v === 'pit' ? -V.pit.ramp : 0.9, far = o.v === 'hill' ? o.y - V.hill.back - 0.4 : 12.7; return x > o.x - Math.max(0.9, left) && x < o.x + o.f.w + m && y > far && y < o.y + o.f.d + n; });
   const study = window.VSStudy = { objs, quarries, quarry: chosen, base: null };
   const siteCreate = EFSite.create;
-  EFSite.create = (D, o) => { const site = siteCreate(D, o);
+  EFSite.create = (D, o) => { const site = siteCreate(D, Object.assign({}, o, { biome: BIOME }));
     site.trees = site.trees.filter(t => !taken(t.x, t.y, 3.6, 3.6));
     site.land.objects = site.land.objects.filter(q => !taken(q.x, q.y, 1.4, 1.2)).concat(objs);
     // what a taller tree must not cover: the works, the three plots and every building of the country
@@ -8049,8 +8070,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // the page decodes its pictures before it starts
   if (!window.EFWorldPage) { setTimeout(begin, 30); return; }
   const P = window.EFWorldPage, V = window.VSStudy, hash = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(p => p.split('=')));
-  const CAMS = { A: 1, B: 0.85, C: 0.7, D: 0.55, E: 0.4 }, TIMES = { day: 11, night: 23.5 };
-  const ui = { cam: CAMS[hash.cam] ? hash.cam : 'A', veg: ['A', 'B', 'C'].includes(hash.veg) ? hash.veg : 'A', t: TIMES[hash.t] ? hash.t : 'day', hud: hash.hud === '0' ? 0 : 1, run: hash.run === '0' ? 0 : 1, quarry: V.quarry };
+  const CAMS = { A: 1, B: 0.85, C: 0.7, D: 0.55, E: 0.4, F: 2, G: 3 }, TIMES = { day: 11, night: 23.5 };
+  const ui = { cam: CAMS[hash.cam] ? hash.cam : innerWidth < 380 ? 'B' : 'C', veg: ['A', 'B', 'C'].includes(hash.veg) ? hash.veg : 'B',       // the recommended direction of 10F.1
+    t: TIMES[hash.t] ? hash.t : 'day', hud: hash.hud === '0' ? 0 : 1, run: hash.run === '0' ? 0 : 1, quarry: V.quarry, night: hash.night === 'old' ? 'old' : 'new', logic: hash.logic === 'old' ? 'old' : 'new' };
   const cv = document.getElementById('cv'), R = () => P.R; let site = V.base.site, last = 0, key = '';
   // the page asks its camera for the view in every step: the study answers with the chosen distance around the centre of the screen
   // `ref` is the framing of the game at its normal start. It is kept, so the distances stay exact whatever the renderer frames later.
@@ -8072,14 +8094,21 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function vegetation() {
     const B = V.base, land = B.site, free = (x, y) => !land.land.blocked(x, y) && land.roadDist(x, y) > 0.5 && !VSVegetation.hidden(B.keep, x, y, 0.6) && !B.keep.some(k => x > k[0] && x < k[2] && y > k[1] && y < k[3]);
     const v = VSVegetation.vary(ui.veg, { trees: B.trees, shrubs: B.shrubs, keep: B.keep, free, height: land.height, water: (x, y) => land.land.inWater(x, y, 0) });
+    // 10F.1: the planting rules of the audit (fields and the wire kept free) and two more flower meadows by the works
+    if (ui.logic === 'new') { const poles = land.props.powerPoles; v.trees = VSRules.keepGreen(v.trees, land.fields, poles, land.height); v.shrubs = VSRules.keepGreen(v.shrubs, land.fields, poles, land.height); }
+    const L = land.land; meadows = meadows || L.meadows.slice(); L.meadows.length = 0; L.meadows.push(...meadows, ...(ui.logic === 'new' ? [[0.5, 15.5, 2.6, 1.6], [27.5, 20.5, 2.8, 1.7], [1.5, 21.5, 2.2, 1.4]] : []));
     site = Object.assign(Object.create(Object.getPrototypeOf(land)), land, { trees: v.trees, shrubs: v.shrubs }); R().setSite(site); }
+  let meadows = null;
+  // the night of 10F.1: a little more and cooler sky light, so that ground, roads and water stay readable; calmer halos
+  window.VSNight = (k, env) => { if (ui.night !== 'new') return; const n = env.dark; if (n <= 0) return; k.amb += 0.2 * n; k.ambC = [k.ambC[0] * (1 + 0.04 * n), k.ambC[1] * (1 + 0.2 * n), k.ambC[2] * (1 + 0.3 * n)]; };
+  const glow = () => { window.VSGlow = ui.night === 'new' && ui.t === 'night' ? 0.72 : 1; };
   // the game writes its clock line only every 15th step: take 15 standing steps so that the line shows the new time at once
   // another quarry: only that one object changes; the other buildings, the plant and the people stay as they are
   function quarry() { const next = V.quarries[ui.quarry], old = V.objs[2]; next.ei.work = old.ei.work; V.objs[2] = next; const list = V.base.site.land.objects; list[list.indexOf(old)] = next; R().setSite(site); }
-  function time() { P.env.setClock(TIMES[ui.t]); P.env.step(0, P.S.t); R().land.invalidate(); for (let i = 0; i < 15; i++) P.frame(0); }
+  function time() { glow(); P.env.setClock(TIMES[ui.t]); P.env.step(0, P.S.t); R().land.invalidate(); for (let i = 0; i < 15; i++) P.frame(0); }
   function chrome() { document.body.classList.toggle('obs', !ui.hud); }
   function set(p) {
-    for (const k in p) { if (ui[k] === p[k]) continue; ui[k] = p[k]; if (k === 'veg') vegetation(); else if (k === 't') time(); else if (k === 'quarry') quarry(); else if (k === 'hud') chrome(); }
+    for (const k in p) { if (ui[k] === p[k]) continue; ui[k] = p[k]; if (k === 'veg' || k === 'logic') vegetation(); else if (k === 't' || k === 'night') time(); else if (k === 'quarry') quarry(); else if (k === 'hud') chrome(); }
     mark(); still(); }
   // the camera of the study: what it shows and how large an adult is in it
   function measure() { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, z = CAMS[ui.cam], sc = ref.sc * z, adult = EFEIScale.DIMS.adult;
@@ -8095,10 +8124,12 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const groups = [], panel = document.getElementById('vsp');
   function group(title, key, options) { const row = document.createElement('div'); row.innerHTML = '<small>' + title + '</small>'; for (const [label, value] of options) { const b = document.createElement('button'); b.textContent = label; b.dataset.k = key; b.dataset.v = value; b.onclick = () => set({ [key]: value }); row.appendChild(b); groups.push(b); } panel.appendChild(row); }
   function mark() { for (const b of groups) b.classList.toggle('on', String(ui[b.dataset.k]) === b.dataset.v); }
-  group('Kamera', 'cam', Object.entries(CAMS).map(([k, z]) => [k + ' ' + Math.round(z * 100) + ' %', k]));
+  group('Kamera', 'cam', Object.entries(CAMS).map(([k, z]) => [(z > 1 ? 'nah ' : '') + Math.round(z * 100) + ' %', k]));
   group('Natur', 'veg', [['A heute', 'A'], ['B gemischt', 'B'], ['C Miniaturwelt', 'C']]);
   group('Steinbruch', 'quarry', [['bisher', 'old'], ['Hang', 'hill'], ['Grube', 'pit']]);
   group('Zeit', 't', [['Tag', 'day'], ['Nacht', 'night']]);
+  group('Nacht', 'night', [['bisher', 'old'], ['neu', 'new']]);
+  group('Weltlogik', 'logic', [['bisher', 'old'], ['korrigiert', 'new']]);
   group('Oberfläche', 'hud', [['normal', 1], ['Vollbild', 0]]);
   group('Ablauf', 'run', [['läuft', 1], ['Pause', 0]]);
   const note = document.createElement('div'); note.innerHTML = '<small>Vergleichsstudie. Forst, Sägewerk und Steinbruch sind hier zur Ansicht aufgestellt, im Spiel werden sie noch nicht gebaut.</small>'; panel.appendChild(note);
@@ -8108,7 +8139,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   // start: a settled plant, the same for every picture
   for (let i = 0; i < 2400; i++) P.S.step(); P.people.step(2, P.env); P.env.step(0, P.S.t);
   for (const o of V.objs) for (let i = 0; i < 260; i++) EFEI.step(o, 0.05);       // 13 s into the first cycle
-  widen(); if (ui.veg !== 'A') vegetation(); time(); chrome(); mark(); still();
+  widen(); vegetation(); time();       // the planting rules apply to every nature variant chrome(); mark(); still();
   window.VSPage = { ui, set, measure, memory, still, step(dt, n) { for (let i = 0; i < n; i++) picture(dt); }, get site() { return site; } };
   requestAnimationFrame(tick);
 })();

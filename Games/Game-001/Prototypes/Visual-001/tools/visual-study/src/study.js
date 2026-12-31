@@ -5,8 +5,9 @@
   // the page decodes its pictures before it starts
   if (!window.EFWorldPage) { setTimeout(begin, 30); return; }
   const P = window.EFWorldPage, V = window.VSStudy, hash = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(p => p.split('=')));
-  const CAMS = { A: 1, B: 0.85, C: 0.7, D: 0.55, E: 0.4 }, TIMES = { day: 11, night: 23.5 };
-  const ui = { cam: CAMS[hash.cam] ? hash.cam : 'A', veg: ['A', 'B', 'C'].includes(hash.veg) ? hash.veg : 'A', t: TIMES[hash.t] ? hash.t : 'day', hud: hash.hud === '0' ? 0 : 1, run: hash.run === '0' ? 0 : 1, quarry: V.quarry };
+  const CAMS = { A: 1, B: 0.85, C: 0.7, D: 0.55, E: 0.4, F: 2, G: 3 }, TIMES = { day: 11, night: 23.5 };
+  const ui = { cam: CAMS[hash.cam] ? hash.cam : innerWidth < 380 ? 'B' : 'C', veg: ['A', 'B', 'C'].includes(hash.veg) ? hash.veg : 'B',       // the recommended direction of 10F.1
+    t: TIMES[hash.t] ? hash.t : 'day', hud: hash.hud === '0' ? 0 : 1, run: hash.run === '0' ? 0 : 1, quarry: V.quarry, night: hash.night === 'old' ? 'old' : 'new', logic: hash.logic === 'old' ? 'old' : 'new' };
   const cv = document.getElementById('cv'), R = () => P.R; let site = V.base.site, last = 0, key = '';
   // the page asks its camera for the view in every step: the study answers with the chosen distance around the centre of the screen
   // `ref` is the framing of the game at its normal start. It is kept, so the distances stay exact whatever the renderer frames later.
@@ -28,14 +29,21 @@
   function vegetation() {
     const B = V.base, land = B.site, free = (x, y) => !land.land.blocked(x, y) && land.roadDist(x, y) > 0.5 && !VSVegetation.hidden(B.keep, x, y, 0.6) && !B.keep.some(k => x > k[0] && x < k[2] && y > k[1] && y < k[3]);
     const v = VSVegetation.vary(ui.veg, { trees: B.trees, shrubs: B.shrubs, keep: B.keep, free, height: land.height, water: (x, y) => land.land.inWater(x, y, 0) });
+    // 10F.1: the planting rules of the audit (fields and the wire kept free) and two more flower meadows by the works
+    if (ui.logic === 'new') { const poles = land.props.powerPoles; v.trees = VSRules.keepGreen(v.trees, land.fields, poles, land.height); v.shrubs = VSRules.keepGreen(v.shrubs, land.fields, poles, land.height); }
+    const L = land.land; meadows = meadows || L.meadows.slice(); L.meadows.length = 0; L.meadows.push(...meadows, ...(ui.logic === 'new' ? [[0.5, 15.5, 2.6, 1.6], [27.5, 20.5, 2.8, 1.7], [1.5, 21.5, 2.2, 1.4]] : []));
     site = Object.assign(Object.create(Object.getPrototypeOf(land)), land, { trees: v.trees, shrubs: v.shrubs }); R().setSite(site); }
+  let meadows = null;
+  // the night of 10F.1: a little more and cooler sky light, so that ground, roads and water stay readable; calmer halos
+  window.VSNight = (k, env) => { if (ui.night !== 'new') return; const n = env.dark; if (n <= 0) return; k.amb += 0.2 * n; k.ambC = [k.ambC[0] * (1 + 0.04 * n), k.ambC[1] * (1 + 0.2 * n), k.ambC[2] * (1 + 0.3 * n)]; };
+  const glow = () => { window.VSGlow = ui.night === 'new' && ui.t === 'night' ? 0.72 : 1; };
   // the game writes its clock line only every 15th step: take 15 standing steps so that the line shows the new time at once
   // another quarry: only that one object changes; the other buildings, the plant and the people stay as they are
   function quarry() { const next = V.quarries[ui.quarry], old = V.objs[2]; next.ei.work = old.ei.work; V.objs[2] = next; const list = V.base.site.land.objects; list[list.indexOf(old)] = next; R().setSite(site); }
-  function time() { P.env.setClock(TIMES[ui.t]); P.env.step(0, P.S.t); R().land.invalidate(); for (let i = 0; i < 15; i++) P.frame(0); }
+  function time() { glow(); P.env.setClock(TIMES[ui.t]); P.env.step(0, P.S.t); R().land.invalidate(); for (let i = 0; i < 15; i++) P.frame(0); }
   function chrome() { document.body.classList.toggle('obs', !ui.hud); }
   function set(p) {
-    for (const k in p) { if (ui[k] === p[k]) continue; ui[k] = p[k]; if (k === 'veg') vegetation(); else if (k === 't') time(); else if (k === 'quarry') quarry(); else if (k === 'hud') chrome(); }
+    for (const k in p) { if (ui[k] === p[k]) continue; ui[k] = p[k]; if (k === 'veg' || k === 'logic') vegetation(); else if (k === 't' || k === 'night') time(); else if (k === 'quarry') quarry(); else if (k === 'hud') chrome(); }
     mark(); still(); }
   // the camera of the study: what it shows and how large an adult is in it
   function measure() { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, z = CAMS[ui.cam], sc = ref.sc * z, adult = EFEIScale.DIMS.adult;
@@ -51,10 +59,12 @@
   const groups = [], panel = document.getElementById('vsp');
   function group(title, key, options) { const row = document.createElement('div'); row.innerHTML = '<small>' + title + '</small>'; for (const [label, value] of options) { const b = document.createElement('button'); b.textContent = label; b.dataset.k = key; b.dataset.v = value; b.onclick = () => set({ [key]: value }); row.appendChild(b); groups.push(b); } panel.appendChild(row); }
   function mark() { for (const b of groups) b.classList.toggle('on', String(ui[b.dataset.k]) === b.dataset.v); }
-  group('Kamera', 'cam', Object.entries(CAMS).map(([k, z]) => [k + ' ' + Math.round(z * 100) + ' %', k]));
+  group('Kamera', 'cam', Object.entries(CAMS).map(([k, z]) => [(z > 1 ? 'nah ' : '') + Math.round(z * 100) + ' %', k]));
   group('Natur', 'veg', [['A heute', 'A'], ['B gemischt', 'B'], ['C Miniaturwelt', 'C']]);
   group('Steinbruch', 'quarry', [['bisher', 'old'], ['Hang', 'hill'], ['Grube', 'pit']]);
   group('Zeit', 't', [['Tag', 'day'], ['Nacht', 'night']]);
+  group('Nacht', 'night', [['bisher', 'old'], ['neu', 'new']]);
+  group('Weltlogik', 'logic', [['bisher', 'old'], ['korrigiert', 'new']]);
   group('Oberfläche', 'hud', [['normal', 1], ['Vollbild', 0]]);
   group('Ablauf', 'run', [['läuft', 1], ['Pause', 0]]);
   const note = document.createElement('div'); note.innerHTML = '<small>Vergleichsstudie. Forst, Sägewerk und Steinbruch sind hier zur Ansicht aufgestellt, im Spiel werden sie noch nicht gebaut.</small>'; panel.appendChild(note);
@@ -64,7 +74,7 @@
   // start: a settled plant, the same for every picture
   for (let i = 0; i < 2400; i++) P.S.step(); P.people.step(2, P.env); P.env.step(0, P.S.t);
   for (const o of V.objs) for (let i = 0; i < 260; i++) EFEI.step(o, 0.05);       // 13 s into the first cycle
-  widen(); if (ui.veg !== 'A') vegetation(); time(); chrome(); mark(); still();
+  widen(); vegetation(); time();       // the planting rules apply to every nature variant chrome(); mark(); still();
   window.VSPage = { ui, set, measure, memory, still, step(dt, n) { for (let i = 0; i < n; i++) picture(dt); }, get site() { return site; } };
   requestAnimationFrame(tick);
 })();

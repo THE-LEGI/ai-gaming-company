@@ -91,3 +91,21 @@ Each picture carries one letter at the right edge.
 | screens/small/j.jpg | 320x568 | C | A | night | normal |
 | screens/small/k.jpg | 320x568 | E | A | day | normal |
 | screens/small/l.jpg | 320x568 | E | A | night | normal |
+
+## ALPHA 10F.1
+
+Page start: camera 70 % (85 % below 380 px width), nature B with its tall trees, quarry on its hill, new night, planting rules on.
+The panel "Studie" also switches quarry (old / hill / pit), night (old / new), world logic (old / corrected) and inspection at 200 and 300 %.
+`#biome=lowland|arid` builds the same scene in another biome. Pictures: `node tests/evidence2.cjs` -> `evidence/10f1/`:
+
+| Pictures | Content |
+|---|---|
+| a, b, c | old quarry, hill, pit (close; each stands where the study places it) |
+| d, e / f, g | hill and pit at 70 % / 40 % |
+| h | people, door and machines at one scale |
+| i, j, k | 70 % with nature B; small screen 85 %; 40 % |
+| l, m, n | day; old night; new night (same camera and state) |
+| o, p / q, r | lowland before and after the planting rules, close and at 70 % |
+| s, t | lowland and arid |
+
+Night, halos and planting rules exist in this study page only (`build.cjs` adds two hooks to its copy of the renderer).

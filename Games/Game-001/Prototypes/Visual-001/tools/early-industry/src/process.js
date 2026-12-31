@@ -146,6 +146,8 @@
   // ------------------------------------------------------------------ quarry
   // ALPHA 10F.1: the terrain that belongs to a quarry, local tiles. hill: how far it reaches behind, to the sides and forward; pit: opening, depth, ramp cut
   const VARIANTS = { hill: { back: 3.6, side: 1.9, front: 2.4 }, pit: { a0: 0.2, a1: 4.8, b0: -0.05, b1: 3.14, depth: 0.95, ramp: -2.4, r0: 0.75, r1: 1.65, back: 0.9 } };
+  // ground a quarry variant needs beyond its plot, as a rectangle in local tiles [a0, b0, a1, b1] (w x d: the plot)
+  const variantGround = (variant, w, d) => variant === 'hill' ? [-VARIANTS.hill.side, -VARIANTS.hill.back, w + VARIANTS.hill.side, Math.max(d, VARIANTS.hill.front)] : variant === 'pit' ? [VARIANTS.pit.ramp, VARIANTS.pit.b0 - 0.25, w, d] : [0, 0, w, d];
   const SLOTS = [1.55, 2.3, 3.05], BLOCK = [0.66, 0.42, 0.42], MAST = [3.6, 2.7], TROLLEY_A = [3.45, 4.5], TRACK_B = 3.4;
   const trackZ = a => 0.12 + 0.55 * clamp((a - 3.75) / 0.7, 0, 1);
   function quarry(u, n, stage, stock, orders) {
@@ -210,6 +212,6 @@
   const POSE = { forestry: 0.66, sawmill: 0.45, quarry: 0.44 };
   const posed = (type, stage, work) => { const T = cycleOf(type, stage); return (Math.floor(work / T) + POSE[type]) * T; };
 
-  const api = { VARIANTS, at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
+  const api = { VARIANTS, variantGround, at, advance, status, effectiveMode, stored, drive, DRIVE, atRest, cycleOf, marks, posed, MARKS, stackSlot, deckSlot, boardSlot, spin, speedOf, sm, clamp, lerp, ease, seg, SPOTS, BAY, LOG_R, LOG_L, SLOG_L, SLOG_R, LINE_B, TABLE_Z, SAW_A, BED_Z, SLOTS, BLOCK, MAST, TRACK_B, TROLLEY_A, trackZ };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIProcess = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,37 @@
+{
+ "environment": "headless desktop Chromium, 412x915 CSS; not a phone measurement",
+ "rows": [
+  {
+   "quarry": "old",
+   "t": "day",
+   "medianMs": 11.2,
+   "p95Ms": 23.5,
+   "groundMB": 20,
+   "buildingsMB": 0.4
+  },
+  {
+   "quarry": "hill",
+   "t": "day",
+   "medianMs": 12.5,
+   "p95Ms": 19.9,
+   "groundMB": 20,
+   "buildingsMB": 0.4
+  },
+  {
+   "quarry": "pit",
+   "t": "day",
+   "medianMs": 11.7,
+   "p95Ms": 21.1,
+   "groundMB": 20,
+   "buildingsMB": 0.4
+  },
+  {
+   "quarry": "hill",
+   "t": "night",
+   "medianMs": 11.9,
+   "p95Ms": 23.9,
+   "groundMB": 27.6,
+   "buildingsMB": 0.4
+  }
+ ]
+}

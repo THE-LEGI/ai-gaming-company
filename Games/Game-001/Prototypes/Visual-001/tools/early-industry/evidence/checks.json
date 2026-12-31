@@ -299,56 +299,56 @@
      "view": "desktop 1280x720, all three",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 18,
-      "p95Ms": 22.5
+      "medianMs": 18.2,
+      "p95Ms": 25.8
      },
-     "buildingsMsPerFrame": 6.4,
+     "buildingsMsPerFrame": 6.6,
      "keptPicturesMB": 3.99,
      "without": {
-      "medianMs": 7.1,
-      "p95Ms": 9.1
+      "medianMs": 6.8,
+      "p95Ms": 8.3
      }
     },
     {
      "view": "desktop 1280x720, sawmill inspected",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 16.5,
-      "p95Ms": 23.2
+      "medianMs": 21.2,
+      "p95Ms": 25.4
      },
-     "buildingsMsPerFrame": 9.4,
+     "buildingsMsPerFrame": 11.4,
      "keptPicturesMB": 16.72,
      "without": {
-      "medianMs": 3.4,
-      "p95Ms": 5.2
+      "medianMs": 3.7,
+      "p95Ms": 5.8
      }
     },
     {
      "view": "phone size 412x915 @2, one building",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 16.7,
-      "p95Ms": 21.1
+      "medianMs": 15,
+      "p95Ms": 18.3
      },
-     "buildingsMsPerFrame": 5.3,
+     "buildingsMsPerFrame": 4.9,
      "keptPicturesMB": 5.45,
      "without": {
-      "medianMs": 10.6,
-      "p95Ms": 13.5
+      "medianMs": 7.1,
+      "p95Ms": 10.2
      }
     },
     {
      "view": "phone size 412x915 @2, all three",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 19.3,
-      "p95Ms": 26
+      "medianMs": 15.8,
+      "p95Ms": 20.9
      },
-     "buildingsMsPerFrame": 4.7,
+     "buildingsMsPerFrame": 3.9,
      "keptPicturesMB": 1.31,
      "without": {
-      "medianMs": 10.1,
-      "p95Ms": 14.7
+      "medianMs": 9.9,
+      "p95Ms": 12.8
      }
     }
    ]

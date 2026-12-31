@@ -68,10 +68,13 @@
       G.face([[PIT.a0, PIT.b0 + 0.02, -0.16], [PIT.a1, PIT.b0 + 0.02, -0.16], [PIT.a1, PIT.b0 + 0.02, 0], [PIT.a0, PIT.b0 + 0.02, 0]], soil, NB);
       G.face([[PIT.a0 + 0.004, PIT.b0, -0.16], [PIT.a0 + 0.004, PIT.r0, -0.16], [PIT.a0 + 0.004, PIT.r0, 0], [PIT.a0 + 0.004, PIT.b0, 0]], mul(soil, 0.84), NA);
       strata(G, PIT.a0, PIT.a1, PIT.b0 + 0.06, [-0.74, -0.5, -0.28]);
-      // entrance ramp: a cut that goes down from the ground to the floor
-      G.face([[PIT.ramp, PIT.r0, 0], [PIT.a0 + 0.3, PIT.r0, -d], [PIT.a0 + 0.3, PIT.r1, -d], [PIT.ramp, PIT.r1, 0]], mul(pal.earth, 1.04), [0.33, 0, 0.94]);
+      // entrance ramp: a cut that goes down from the ground to the floor, darker the deeper it is
+      const run = k => [lerp(PIT.ramp, PIT.a0 + 0.3, k), -d * k];
+      for (let i = 0; i < 6; i++) { const [a, z] = run(i / 6), [a2, z2] = run((i + 1) / 6); G.face([[a, PIT.r0, z], [a2, PIT.r0, z2], [a2, PIT.r1, z2], [a, PIT.r1, z]], mul(pal.earth, 0.96 - 0.055 * i), [0.33, 0, 0.94]); }
       G.face([[PIT.ramp, PIT.r0, 0], [PIT.a0 + 0.3, PIT.r0, -d], [PIT.a0, PIT.r0, 0]], mul(soil, 0.9), NB);
-      for (let i = 1; i < 11; i++) { const a = lerp(PIT.ramp, PIT.a0 + 0.3, i / 11), z = -d * i / 11; G.line([[a, PIT.r0 + 0.06, z + 0.01], [a, PIT.r1 - 0.06, z + 0.01]], G.col(mul(pal.timber, 0.75), NZ), 2.4); }
+      strata(G, PIT.a0 - 0.7, PIT.a0, PIT.r0 + 0.02, [-0.14]);
+      G.soft(0.3, () => { for (let i = 1; i < 11; i++) { const [a, z] = run(i / 11); G.line([[a, PIT.r0 + 0.08, z + 0.01], [a, PIT.r1 - 0.08, z + 0.01]], G.col(mul(pal.timber, 0.62), NZ), 1.8); } });
+      G.line([[PIT.ramp, PIT.r0, 0.004], [PIT.a0, PIT.r0, 0.004]], G.col(mul(D.grass, 0.8), NZ), 3.4);
       for (let i = 0; i < 90; i++) { const q = G.px([lerp(PIT.a0 + 0.1, PIT.a1 - 0.1, hash(711, i)), lerp(PIT.b0 + 0.1, PIT.b1 - 0.1, hash(712, i)), -d + 0.012]); G.c.fillStyle = G.col(mul(pal.rock, hash(713, i) < 0.5 ? 0.8 : 1.15), NZ, 0.85); G.c.fillRect(q[0], q[1], G.lw(3.4), G.lw(2.2)); }
     });
     // the edge: turf lip, loose stones and a guard rail where people walk
@@ -221,5 +224,5 @@
   }
   function dustCloud(G, p, k) { const c = G.c; for (let i = 0; i < 9; i++) { const q = G.px([p[0] + (hash(96, i) - 0.5) * 0.8 * (0.5 + k), p[1] + (hash(97, i) - 0.5) * 0.4, p[2] + hash(98, i) * 0.35 * (1.2 - k * 0.4)]); c.fillStyle = G.K.css(G.K.dim([206, 190, 166]), +(0.3 * k).toFixed(3)); c.beginPath(); c.arc(q[0], q[1], G.lw(8 + 12 * hash(99, i)), 0, TAU); c.fill(); } }
   const lights = D => [[[1.14, D.variant === 'pit' ? PIT.b1 + 0.14 : 3.05, D.stage === 1 ? 1.11 : 1.26], 2.3, '#ffc070', 0.75], [[6.04, 4.15, D.stage === 1 ? 1.11 : 1.21], D.stage === 3 ? 2.7 : 2.0, D.stage === 3 ? '#e8f2ff' : '#ffc070', 0.65]].concat(D.stage > 1 ? [[[1.05, 4.3, 0.5], 1.0, '#ffbc6a', 0.45]] : []);
-  (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights };
+  (root.EFEIBuildings = root.EFEIBuildings || {}).quarry = { back, live, lights, hillZ, crest };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
