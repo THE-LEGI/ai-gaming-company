@@ -1,6 +1,6 @@
 {
   "owner": "claude2",
-  "note": "Seeded by claude1 from the git history. claude2 keeps this file from now on.",
+  "note": "Seeded by claude1 from the git history. Kept by claude2.",
   "tasks": [
     {
       "id": "ALPHA-10E",
@@ -19,7 +19,7 @@
       "acceptance": [],
       "result": "11ee466",
       "blockers": [
-        "delivered; no acceptance recorded in the repository"
+        "10E.1 provisionally accepted (as stated in the 10E.2 brief); 10E.2 delivered 2026-12-31 at 11ee466, review not yet received"
       ]
     }
   ]
