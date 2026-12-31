@@ -1,0 +1,214 @@
+{
+ "title": "time",
+ "passed": 33,
+ "total": 33,
+ "checks": [
+  {
+   "name": "ten minutes at 30 Hz: the same economy to the last field",
+   "ok": true,
+   "detail": 599.9999999999999
+  },
+  {
+   "name": "ten minutes at 60 Hz: the same economy to the last field",
+   "ok": true,
+   "detail": 600.0000000000009
+  },
+  {
+   "name": "ten minutes at 90 Hz: the same economy to the last field",
+   "ok": true,
+   "detail": 599.9999999999991
+  },
+  {
+   "name": "ten minutes at 120 Hz: the same economy to the last field",
+   "ok": true,
+   "detail": 599.9999999999994
+  },
+  {
+   "name": "ten minutes at 144 Hz: the same economy to the last field",
+   "ok": true,
+   "detail": 599.9999999999985
+  },
+  {
+   "name": "ten minutes at 240 Hz: the same economy to the last field",
+   "ok": true,
+   "detail": 599.9999999999986
+  },
+  {
+   "name": "irregular frames, 20 random series: difference to the supplied time below a microsecond",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "milliseconds of performance.now, as a browser gives them",
+   "ok": true
+  },
+  {
+   "name": "one large step equals many small ones",
+   "ok": true
+  },
+  {
+   "name": "no drift: ten million frames",
+   "ok": true,
+   "detail": -1.7462298274040222e-10
+  },
+  {
+   "name": "saved and loaded in the middle of a second, at every tenth frame: nothing lost, nothing gained",
+   "ok": true
+  },
+  {
+   "name": "the same with GameCore",
+   "ok": true
+  },
+  {
+   "name": "nonsense as time does nothing",
+   "ok": true
+  },
+  {
+   "name": "absence 60, 30, 60 credits 60, 0, 0 (standalone)",
+   "ok": true,
+   "detail": [
+    60,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "absence 60, 30, 60 credits 60, 0, 0 (GameCore)",
+   "ok": true,
+   "detail": [
+    60,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "absence 60, 30, 90 credits 60, 0, 30 (standalone)",
+   "ok": true,
+   "detail": [
+    60,
+    0,
+    30
+   ]
+  },
+  {
+   "name": "absence 60, 30, 90 credits 60, 0, 30 (GameCore)",
+   "ok": true,
+   "detail": [
+    60,
+    0,
+    30
+   ]
+  },
+  {
+   "name": "absence -500, 0, 10 credits 0, 0, 10 (standalone)",
+   "ok": true,
+   "detail": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "name": "absence -500, 0, 10 credits 0, 0, 10 (GameCore)",
+   "ok": true,
+   "detail": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "name": "absence 100, 100, 100 credits 100, 0, 0 (standalone)",
+   "ok": true,
+   "detail": [
+    100,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "absence 100, 100, 100 credits 100, 0, 0 (GameCore)",
+   "ok": true,
+   "detail": [
+    100,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "absence 7700, 100, 7700, 7800 credits 7200, 0, 0, 100 (standalone)",
+   "ok": true,
+   "detail": [
+    7200,
+    0,
+    0,
+    100
+   ]
+  },
+  {
+   "name": "absence 7700, 100, 7700, 7800 credits 7200, 0, 0, 100 (GameCore)",
+   "ok": true,
+   "detail": [
+    7200,
+    0,
+    0,
+    100
+   ]
+  },
+  {
+   "name": "clock set back, saved and loaded in between: GameCore moves its own moment back, the economy does not",
+   "ok": true,
+   "detail": 61000
+  },
+  {
+   "name": "time that was played is not credited again as absence",
+   "ok": true
+  },
+  {
+   "name": "parts of a second of many short absences add up",
+   "ok": true
+  },
+  {
+   "name": "long absence with a building that is paused, one that lacks steel and blocked roads: nothing lost, nothing double, and it goes on after",
+   "ok": true,
+   "detail": [
+    7200,
+    [
+     "p1",
+     "p2"
+    ]
+   ]
+  },
+  {
+   "name": "absence in ten pieces is the same as in one",
+   "ok": true
+  },
+  {
+   "name": "achievements: over 400 seconds none is there before the income that is really kept",
+   "ok": true,
+   "detail": 12
+  },
+  {
+   "name": "an achievement that was earned stays, whatever is refunded, cancelled or given back later",
+   "ok": true
+  },
+  {
+   "name": "lifetime income never falls",
+   "ok": true
+  },
+  {
+   "name": "sales of wood and stone count as income, refunds do not",
+   "ok": true,
+   "detail": [
+    485,
+    485
+   ]
+  },
+  {
+   "name": "the same as a GameCore that never sells the steel for construction",
+   "ok": true,
+   "detail": 80
+  }
+ ],
+ "toleranceSeconds": 0.000001
+}

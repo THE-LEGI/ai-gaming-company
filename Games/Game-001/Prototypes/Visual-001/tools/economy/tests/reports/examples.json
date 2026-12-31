@@ -11,12 +11,12 @@
     "needs": {
      "wood": 50
     },
-    "work": 90,
-    "minutes": 5.1,
+    "work": 72,
+    "minutes": 7.7,
     "effect": {
      "road": [
-      11,
-      9
+      15,
+      14
      ],
      "load": [
       5,
@@ -38,12 +38,12 @@
     "needs": {
      "stone": 40
     },
-    "work": 90,
-    "minutes": 4.6,
+    "work": 72,
+    "minutes": 6.4,
     "effect": {
      "road": [
-      11,
-      8
+      15,
+      12
      ],
      "load": [
       5,
@@ -66,12 +66,12 @@
      "wood": 40,
      "stone": 20
     },
-    "work": 120,
-    "minutes": 5,
+    "work": 96,
+    "minutes": 7,
     "effect": {
      "road": [
-      11,
-      11
+      15,
+      15
      ],
      "load": [
       5,
@@ -94,12 +94,12 @@
      "wood": 50,
      "stone": 30
     },
-    "work": 100,
-    "minutes": 5.3,
+    "work": 80,
+    "minutes": 8.3,
     "effect": {
      "road": [
-      11,
-      11
+      15,
+      15
      ],
      "load": [
       5,
@@ -123,12 +123,12 @@
      "stone": 40,
      "steel": 40
     },
-    "work": 120,
-    "minutes": 8.1,
+    "work": 96,
+    "minutes": 10.5,
     "effect": {
      "road": [
-      15,
-      15
+      18,
+      18
      ],
      "load": [
       5,
@@ -151,12 +151,12 @@
      "stone": 50,
      "steel": 80
     },
-    "work": 180,
-    "minutes": 12.8,
+    "work": 144,
+    "minutes": 21.7,
     "effect": {
      "road": [
-      45,
-      23
+      44,
+      25
      ],
      "load": [
       5,
@@ -177,12 +177,12 @@
    "needs": {
     "wood": 50
    },
-   "work": 90,
-   "minutes": 5.1,
+   "work": 72,
+   "minutes": 7.7,
    "effect": {
     "road": [
-     11,
-     9
+     15,
+     14
     ],
     "load": [
      5,
@@ -200,12 +200,12 @@
    "needs": {
     "stone": 40
    },
-   "work": 90,
-   "minutes": 4.6,
+   "work": 72,
+   "minutes": 6.4,
    "effect": {
     "road": [
-     11,
-     8
+     15,
+     12
     ],
     "load": [
      5,
@@ -224,12 +224,12 @@
     "wood": 40,
     "stone": 20
    },
-   "work": 120,
-   "minutes": 5,
+   "work": 96,
+   "minutes": 7,
    "effect": {
     "road": [
-     11,
-     11
+     15,
+     15
     ],
     "load": [
      5,
@@ -248,12 +248,12 @@
     "wood": 50,
     "stone": 30
    },
-   "work": 100,
-   "minutes": 5.3,
+   "work": 80,
+   "minutes": 8.3,
    "effect": {
     "road": [
-     11,
-     11
+     15,
+     15
     ],
     "load": [
      5,
@@ -273,12 +273,12 @@
     "stone": 40,
     "steel": 40
    },
-   "work": 120,
-   "minutes": 8.1,
+   "work": 96,
+   "minutes": 10.5,
    "effect": {
     "road": [
-     15,
-     15
+     18,
+     18
     ],
     "load": [
      5,
@@ -297,12 +297,12 @@
     "stone": 50,
     "steel": 80
    },
-   "work": 180,
-   "minutes": 12.8,
+   "work": 144,
+   "minutes": 21.7,
    "effect": {
     "road": [
-     45,
-     23
+     44,
+     25
     ],
     "load": [
      5,

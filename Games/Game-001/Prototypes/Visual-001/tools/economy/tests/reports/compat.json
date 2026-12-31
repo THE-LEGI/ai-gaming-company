@@ -44,8 +44,8 @@
    "name": "wood and stone sold: only money and total earned differ, by exactly that amount",
    "ok": true,
    "detail": [
-    915,
-    915
+    1295,
+    1295
    ]
   },
   {
@@ -92,19 +92,18 @@
    "name": "a new player: the steelworks stand still until the mine is reopened, then they run",
    "ok": true,
    "detail": {
-    "steel": 1258,
+    "steel": 1154,
     "at": {
-     "sawmill": 121,
-     "bridge_wood": 393,
-     "quarry": 718,
-     "road_stone": 986,
-     "iron_mine": 1257
+     "sawmill": 123,
+     "bridge_wood": 481,
+     "quarry": 702,
+     "road_stone": 1035,
+     "iron_mine": 1153
     },
     "waits": {
-     "plan": 93,
-     "work": 430,
-     "material": 635,
-     "money": 100
+     "plan": 95,
+     "work": 343,
+     "material": 716
     }
    }
   },
@@ -129,11 +128,10 @@
     "counted": 7200,
     "cap": 7200,
     "capped": false,
-    "money": 118565,
+    "money": 120845,
     "change": {
-     "timber": 1,
-     "logs": 71,
-     "wood": 77,
+     "logs": 74,
+     "wood": 79,
      "stone": 78
     },
     "completed": [
@@ -141,13 +139,8 @@
     ],
     "stopped": [
      {
-      "id": "sawmill",
-      "name": "Sägewerk",
-      "status": "no_room"
-     },
-     {
-      "id": "quarry",
-      "name": "Steinbruch",
+      "id": "forestry",
+      "name": "Forstbetrieb",
       "status": "no_room"
      }
     ]

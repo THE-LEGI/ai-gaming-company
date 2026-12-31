@@ -1,7 +1,7 @@
 {
  "title": "faults",
- "passed": 30,
- "total": 30,
+ "passed": 37,
+ "total": 37,
  "checks": [
   {
    "name": "the battery passes on the real sources",
@@ -12,15 +12,15 @@
    "name": "noticed: a sale does not take the goods away",
    "ok": true,
    "detail": [
-    "works 50: steel: there are 17, the books say 12",
-    "full: logs: there are 32, the books say 26"
+    "works 80: logs: there are 12, the books say 8",
+    "full: logs: there are 31, the books say 27"
    ]
   },
   {
    "name": "noticed: an arrival is booked twice",
    "ok": true,
    "detail": [
-    "works 10: ore: there are 9, the books say 4",
+    "works 20: ore: there are 20, the books say 10",
     "more in a store than fits"
    ]
   },
@@ -28,8 +28,8 @@
    "name": "noticed: goods stay in the store when they leave",
    "ok": true,
    "detail": [
-    "works 10: ore: there are 29, the books say 4",
-    "full: logs: there are 101, the books say -859"
+    "works 10: ore: there are 25, the books say 10",
+    "full: logs: there are 75, the books say -685"
    ]
   },
   {
@@ -50,7 +50,7 @@
    "name": "noticed: reserved goods count as free",
    "ok": true,
    "detail": [
-    "works 60: yard: 20 stone reserved, 5 there",
+    "works 70: yard: 6 stone reserved, 3 there",
     "starve: ledger: depart: store:yard has no 5 stone"
    ]
   },
@@ -72,8 +72,8 @@
    "name": "noticed: ore for steel 1 to 1",
    "ok": true,
    "detail": [
-    "works 10: smelting: 3 to 3",
-    "full: smelting: 1126 to 1126"
+    "works 20: smelting: 5 to 5",
+    "full: smelting: 705 to 705"
    ]
   },
   {
@@ -88,14 +88,15 @@
    "name": "noticed: work without material",
    "ok": true,
    "detail": [
-    "fault does not fit: work without material"
+    "works: ledger: build: store:site.p2 has no 1 wood",
+    "cancel: ledger: build: store:site.p1 has no 1 wood"
    ]
   },
   {
    "name": "noticed: single units are built in without being taken",
    "ok": true,
    "detail": [
-    "works 270: stone: there are 48, the books say 49"
+    "works 400: stone: there are 46, the books say 47"
    ]
   },
   {
@@ -132,7 +133,29 @@
    "name": "noticed: absence is granted twice",
    "ok": true,
    "detail": [
-    "once"
+    "once",
+    "not again after the clock went back"
+   ]
+  },
+  {
+   "name": "noticed: a clock set back moves the boundary back",
+   "ok": true,
+   "detail": [
+    "not again after the clock went back"
+   ]
+  },
+  {
+   "name": "noticed: frames are rounded to milliseconds",
+   "ok": true,
+   "detail": [
+    "a minute is a minute"
+   ]
+  },
+  {
+   "name": "noticed: the rest of a second is lost",
+   "ok": true,
+   "detail": [
+    "a minute is a minute"
    ]
   },
   {
@@ -199,6 +222,35 @@
    ]
   },
   {
+   "name": "noticed: GameCore: income stays in the lifetime total",
+   "ok": true,
+   "detail": [
+    "80 steel cost 320",
+    "no early achievement"
+   ]
+  },
+  {
+   "name": "noticed: GameCore looks at achievements before the steel is settled",
+   "ok": true,
+   "detail": [
+    "no early achievement"
+   ]
+  },
+  {
+   "name": "noticed: GameCore never looks at achievements",
+   "ok": true,
+   "detail": [
+    "but it comes when it is earned"
+   ]
+  },
+  {
+   "name": "noticed: what was sold can still be taken after the second",
+   "ok": true,
+   "detail": [
+    "GameCore: adapter: a second is open"
+   ]
+  },
+  {
    "name": "noticed: GameCore: steel is noted but not taken",
    "ok": true,
    "detail": [
@@ -222,5 +274,5 @@
    ]
   }
  ],
- "faults": 29
+ "faults": 36
 }

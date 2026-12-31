@@ -1,0 +1,43 @@
+{
+ "title": "performance",
+ "passed": 3,
+ "total": 3,
+ "checks": [
+  {
+   "name": "a second of the economy below 1 ms, with 100 buildings below 5 ms",
+   "ok": true,
+   "detail": {
+    "secondMs": 0.02,
+    "second100BuildingsMs": 0.55,
+    "facilities": 55,
+    "frameWithoutSecondUs": 0.08,
+    "absence8hMs": 385.62,
+    "viewMs": 0.04,
+    "forecast300sMs": 7.59,
+    "saveAndCheckMs": 0.34,
+    "saveBytes": 8341,
+    "save100BuildingsBytes": 72590
+   }
+  },
+  {
+   "name": "8 hours of absence below 3 seconds",
+   "ok": true
+  },
+  {
+   "name": "one forecast below 100 ms",
+   "ok": true
+  }
+ ],
+ "figures": {
+  "secondMs": 0.02,
+  "second100BuildingsMs": 0.55,
+  "facilities": 55,
+  "frameWithoutSecondUs": 0.08,
+  "absence8hMs": 385.62,
+  "viewMs": 0.04,
+  "forecast300sMs": 7.59,
+  "saveAndCheckMs": 0.34,
+  "saveBytes": 8341,
+  "save100BuildingsBytes": 72590
+ }
+}

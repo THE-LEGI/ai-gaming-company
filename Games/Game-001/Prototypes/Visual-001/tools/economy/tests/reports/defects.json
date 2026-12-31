@@ -1,0 +1,66 @@
+{
+ "title": "defects",
+ "passed": 4,
+ "total": 4,
+ "checks": [
+  {
+   "name": "1. sixty seconds are sixty seconds at 30, 60, 90, 120 and 144 Hz",
+   "ok": true,
+   "detail": {
+    "30": 60,
+    "60": 60,
+    "90": 60,
+    "120": 60,
+    "144": 60
+   }
+  },
+  {
+   "name": "2. a time that was credited is not credited again after the clock went back",
+   "ok": true,
+   "detail": {
+    "standalone": [
+     60,
+     0,
+     0
+    ],
+    "gamecore": [
+     60,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "3. no achievement from money that is not there",
+   "ok": true,
+   "detail": {
+    "totalEarned": 9992,
+    "newAchievements": []
+   }
+  },
+  {
+   "name": "4. a command gives the same answer before and after loading",
+   "ok": true,
+   "detail": {
+    "before": [
+     {
+      "ok": true,
+      "got": 0,
+      "ordered": 1
+     },
+     5016,
+     5016
+    ],
+    "after": [
+     {
+      "ok": true,
+      "got": 0,
+      "ordered": 1
+     },
+     5016
+    ]
+   }
+  }
+ ],
+ "sources": "current"
+}

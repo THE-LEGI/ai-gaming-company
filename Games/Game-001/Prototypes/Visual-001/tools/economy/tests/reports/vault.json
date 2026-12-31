@@ -1,0 +1,183 @@
+{
+ "title": "vault",
+ "passed": 29,
+ "total": 29,
+ "checks": [
+  {
+   "name": "a new game, saved and loaded: everything is there again",
+   "ok": true
+  },
+  {
+   "name": "an Alpha save from before the economy is adopted, with all its progress",
+   "ok": true
+  },
+  {
+   "name": "Alpha 08 opens a save with an economy, plays and saves: the save of the game has lost the economy, our slot has not",
+   "ok": true
+  },
+  {
+   "name": "back in the new program: progress of the old one AND the buildings, steel counted once",
+   "ok": true,
+   "detail": "rejoined"
+  },
+  {
+   "name": "time the old program has counted is not credited again",
+   "ok": true
+  },
+  {
+   "name": "Alpha 08 opened several times, thirty saves: our slots stay",
+   "ok": true
+  },
+  {
+   "name": "\"Neu anfangen\" in Alpha 08 is respected; the old world is put aside, not thrown away",
+   "ok": true,
+   "detail": "reset"
+  },
+  {
+   "name": "the write broke off before the save of the game: the next start takes our slot; nothing is doubled",
+   "ok": true,
+   "detail": [
+    "primary_not_written",
+    "restored"
+   ]
+  },
+  {
+   "name": "the same, and then Alpha 08 goes on from the save before: the program asks instead of joining what does not belong together",
+   "ok": true,
+   "detail": {
+    "ok": false,
+    "how": "choice",
+    "why": "unsure",
+    "options": [
+     {
+      "id": "primary",
+      "economy": false,
+      "revision": {
+       "game": "game1",
+       "generation": 0,
+       "number": 3
+      },
+      "facts": {
+       "earned": 3520,
+       "steel": 960
+      }
+     },
+     {
+      "id": "vault",
+      "economy": true,
+      "revision": {
+       "game": "game1",
+       "generation": 0,
+       "number": 2
+      },
+      "facts": {
+       "earned": 2560,
+       "steel": 720
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "storage fails after 0 writes: one whole save is always left",
+   "ok": true
+  },
+  {
+   "name": "storage fails after 1 writes: one whole save is always left",
+   "ok": true
+  },
+  {
+   "name": "storage fails after 2 writes: one whole save is always left",
+   "ok": true
+  },
+  {
+   "name": "a decision keeps the other side",
+   "ok": true
+  },
+  {
+   "name": "the save of the game is destroyed: our slot opens, the broken text is kept",
+   "ok": true
+  },
+  {
+   "name": "both slots destroyed: the save of the game opens",
+   "ok": true
+  },
+  {
+   "name": "economy destroyed in both slots and gone from the save of the game: the program asks, it does not quietly start a new works",
+   "ok": true,
+   "detail": {
+    "ok": false,
+    "how": "choice",
+    "why": "slots_damaged",
+    "options": [
+     {
+      "id": "primary",
+      "economy": false,
+      "revision": {
+       "game": "game1",
+       "generation": 0,
+       "number": 2
+      },
+      "facts": {
+       "earned": 1680,
+       "steel": 500
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a slot of a newer program: nothing is written",
+   "ok": true
+  },
+  {
+   "name": "two windows: the one that is behind cannot overwrite",
+   "ok": true
+  },
+  {
+   "name": "nothing is written before load()",
+   "ok": true
+  },
+  {
+   "name": "reset: a new game wins against every old copy, the old one is put aside",
+   "ok": true
+  },
+  {
+   "name": "import: the kept text comes back whole and wins; the present one is put aside; importing twice doubles nothing",
+   "ok": true
+  },
+  {
+   "name": "import of nonsense changes nothing",
+   "ok": true
+  },
+  {
+   "name": "schema 1, standalone: opens, nothing in the books has changed, and it can be played on",
+   "ok": true
+  },
+  {
+   "name": "schema 1 inside a GameCore save: opens, both parts belong together",
+   "ok": true
+  },
+  {
+   "name": "after 3000 buildings built and taken down the save stays far below the limit",
+   "ok": true,
+   "detail": 77286
+  },
+  {
+   "name": "a save that would be too large is refused before anything is written",
+   "ok": true
+  },
+  {
+   "name": "identity of a country: the same only with generator, layout, biome and seed; the hand-made one has its own",
+   "ok": true
+  },
+  {
+   "name": "the position of a player never gets into the save",
+   "ok": true
+  },
+  {
+   "name": "the country is fixed once something is planned at a point of it, and comes back with the save",
+   "ok": true
+  }
+ ]
+}

@@ -34,7 +34,7 @@
   {
    "name": "steel chain: 2 ore for 1 steel, exactly",
    "ok": true,
-   "detail": 98
+   "detail": 67
   },
   {
    "name": "no input: the facility waits and starts again",
@@ -124,17 +124,17 @@
    "ok": true,
    "detail": {
     "got": {
-     "sell": 29.9,
+     "sell": 30,
      "store": 15,
-     "build": 24.8,
-     "process": 20.1,
-     "export": 10.2
+     "build": 24.9,
+     "process": 20.2,
+     "export": 9.9
     },
     "real": {
      "store": 190,
      "sold": 380
     },
-    "all": 1270
+    "all": 1265
    }
   },
   {
@@ -142,19 +142,20 @@
    "ok": true,
    "detail": [
     {
-     "stone": 26
+     "stone": 22
     },
     {
-     "steel": 145,
-     "logs": 58,
-     "wood": 169,
-     "stone": 175
+     "steel": 260,
+     "logs": 119,
+     "wood": 242,
+     "stone": 192
     }
    ]
   },
   {
    "name": "a destination without demand passes its share on as set (overflow to sale)",
-   "ok": true
+   "ok": true,
+   "detail": 49
   },
   {
    "name": "a destination without demand and no overflow: goods wait, none is destroyed",
@@ -280,8 +281,8 @@
     "priority": 3,
     "auto": true,
     "cost": 0,
-    "work": 90,
-    "done": 40,
+    "work": 72,
+    "done": 32,
     "percent": 44,
     "phase": "structure",
     "phaseName": "Träger",
@@ -300,6 +301,7 @@
      "wood": {
       "needed": 50,
       "reserved": 0,
+      "ordered": 0,
       "transit": 0,
       "site": 0,
       "consumed": 20,
@@ -321,8 +323,8 @@
    "name": "higher priority is served first",
    "ok": true,
    "detail": [
-    9,
-    120
+    7,
+    96
    ]
   },
   {
@@ -382,15 +384,15 @@
      "facility",
      "crew",
      "departed_site",
-     "arrived_site",
      "phase_donesurvey",
+     "arrived_site",
      "returned",
-     "departed",
-     "phase_doneprepare",
-     "arrived",
      "construction_paused",
      "construction_resumed",
+     "phase_doneprepare",
+     "departed",
      "phase_donefoundation",
+     "arrived",
      "phase_donestructure",
      "phase_donewalls",
      "phase_doneequipment",
@@ -494,6 +496,7 @@
     "wood": {
      "needed": 30,
      "reserved": 0,
+     "ordered": 0,
      "transit": 0,
      "site": 0,
      "consumed": 30,
@@ -503,6 +506,7 @@
     "stone": {
      "needed": 25,
      "reserved": 0,
+     "ordered": 0,
      "transit": 0,
      "site": 0,
      "consumed": 25,
@@ -519,7 +523,7 @@
    "name": "a load that finds no room is brought elsewhere or waits; it is never dropped",
    "ok": true,
    "detail": {
-    "id": "s5",
+    "id": "s6",
     "res": "stone",
     "n": 4,
     "from": "at.quarry",
@@ -530,8 +534,8 @@
     },
     "state": "waits",
     "left": 0,
-    "total": 11,
-    "back": 11,
+    "total": 15,
+    "back": 15,
     "held": false
    }
   },
@@ -539,10 +543,10 @@
    "name": "improvements shorten journeys; the same one never counts twice; without it the old time is back",
    "ok": true,
    "detail": [
-    11,
-    8,
-    8,
-    11
+    15,
+    12,
+    12,
+    15
    ]
   },
   {
@@ -591,33 +595,32 @@
     "counted": 7200,
     "cap": 7200,
     "capped": true,
-    "money": 5803,
+    "money": 6023,
     "change": {
-     "timber": 1,
-     "logs": 63,
-     "ore": 64,
-     "wood": 65,
-     "stone": 60,
-     "steel": 80
+     "logs": 55,
+     "ore": 61,
+     "wood": 63,
+     "stone": 72,
+     "steel": 72
     },
     "completed": [
      "p1"
     ],
     "stopped": [
      {
-      "id": "sawmill",
-      "name": "Sägewerk",
+      "id": "forestry",
+      "name": "Forstbetrieb",
       "status": "no_room"
      },
      {
-      "id": "quarry",
-      "name": "Steinbruch",
+      "id": "mine",
+      "name": "Bergwerk",
       "status": "no_room"
      },
      {
       "id": "smelter",
       "name": "Schmelzofen",
-      "status": "no_room"
+      "status": "no_input"
      }
     ]
    }
@@ -634,19 +637,24 @@
     "counted": 7200,
     "cap": 7200,
     "capped": false,
-    "money": 5475,
+    "money": 4778,
     "change": {
-     "logs": 56,
-     "ore": 81,
-     "wood": 56,
-     "stone": 74,
-     "steel": 45
+     "logs": 54,
+     "ore": 85,
+     "wood": 50,
+     "stone": 76,
+     "steel": 50
     },
     "completed": [],
     "stopped": [
      {
       "id": "forestry",
       "name": "Forstbetrieb",
+      "status": "no_room"
+     },
+     {
+      "id": "sawmill",
+      "name": "Sägewerk",
       "status": "no_room"
      },
      {
@@ -683,7 +691,7 @@
    "name": "forged with a valid checksum, refused: more goods than the books",
    "ok": true,
    "detail": [
-    "wood: there are 9, the books say 8"
+    "wood: there are 11, the books say 10"
    ]
   },
   {
@@ -739,7 +747,7 @@
    "name": "forged with a valid checksum, refused: a claim on goods that are not there",
    "ok": true,
    "detail": [
-    "yard: 500 steel reserved, 5 there",
+    "yard: 500 steel reserved, 0 there",
     "p1: 500 steel for a need of 0"
    ]
   },
@@ -756,6 +764,7 @@
    "name": "forged with a valid checksum, refused: progress without material",
    "ok": true,
    "detail": [
+    "p1: more work done than there is",
     "p1: work and built-in wood do not fit",
     "p1: work and built-in stone do not fit"
    ]
@@ -806,7 +815,6 @@
    "name": "forged with a valid checksum, refused: a full store beyond its capacity",
    "ok": true,
    "detail": [
-    "yard holds too much steel",
     "yard holds too much wood",
     "yard is over its capacity"
    ]

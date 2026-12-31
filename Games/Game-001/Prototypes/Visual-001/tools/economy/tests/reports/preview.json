@@ -1,7 +1,7 @@
 {
  "title": "preview",
- "passed": 20,
- "total": 20,
+ "passed": 24,
+ "total": 24,
  "checks": [
   {
    "name": "starts with wood as the goal",
@@ -17,6 +17,19 @@
   },
   {
    "name": "deliveries and progress are shown",
+   "ok": true
+  },
+  {
+   "name": "a waiting building says why",
+   "ok": true
+  },
+  {
+   "name": "Ausbau: bottleneck, vehicles, prices and what a purchase brings",
+   "ok": true,
+   "detail": "Wo hakt es?\n\nEngpass: Transport. Ware liegt bereit, aber es ist kein Wagen frei.\n\nWagen im Einsatz\n86 %\n\n3 Wagen, bis 5 Stück je Fahrt. Ware wartete 69 % der Zeit auf einen Wagen.\n\nTransport und Lager\nWeiterer Wagen\nStufe 0\n\nMehr Fahrten zur gleichen Zeit. Hilft, wenn alle Wagen unterwegs sind.\n\n3 →"
+  },
+  {
+   "name": "a vehicle is bought with one press, at the price shown",
    "ok": true
   },
   {
@@ -65,6 +78,10 @@
   },
   {
    "name": "the save of the game is untouched",
+   "ok": true
+  },
+  {
+   "name": "a save of the preview from Alpha 10B opens",
    "ok": true
   },
   {

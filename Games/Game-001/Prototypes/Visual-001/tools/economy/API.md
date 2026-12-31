@@ -13,11 +13,13 @@ eco.advance(1);                                       // seconds; fractions are 
 | On `eco` | |
 |---|---|
 | `run(name, args, id)` | `{ ok: true, … }` or `{ ok: false, error, … }`; a refused command changes nothing |
-| `advance(seconds)` | returns the whole seconds that were calculated |
-| `absence(now)` | time away, once: `{ away, counted, cap, capped, money, change, completed, stopped }` |
+| `advance(seconds)` | any length; returns the whole seconds that were calculated |
+| `seen(now)` | to be called while the game runs: time up to `now` is counted. Never moves back |
+| `absence(now)` | time away, once, also if the clock was set back: `{ away, counted, cap, capped, money, change, completed, stopped }` |
 | `view()` | everything for a screen: resources, stores, facilities, projects, vehicles, blueprints. A copy except `history`; do not change it |
 | `on(f)` | events; returns a function that ends it |
 | `audit()` | `[]` when every unit is accounted for |
+| `fork()` | an independent copy, GameCore part included, to look ahead |
 | `journal()` | the last 60 bookings: `[number, second, kind, resource, amount, from, to]` |
 | `state()` | the state itself, for `save.js` and tests. Never change it from outside |
 
@@ -27,7 +29,7 @@ eco.advance(1);                                       // seconds; fractions are 
 | `plan` | `type, name?, at?, priority? 1–5, auto?` | a blueprint: costs, reserves and moves nothing |
 | `begin` | `project` | takes the money, opens the site. `locked`, `no_money` |
 | `reserve` / `release` | `project` | claims what lies free in the stores / gives it up |
-| `contribute` | `project, res, n` | by hand; gives what is free, up to `n` and up to the need |
+| `contribute` | `project, res, n` | by hand; `{ got, ordered }`. `got`: free goods, up to `n` and up to the need. `ordered`: steel that is not there yet and is taken from the next seconds of the smelter, before the automatic share. Pausing or releasing ends the order |
 | `auto` | `project, on` | whether the project helps itself |
 | `pause` / `resume` | `project` | a pause frees reservations; goods on the site stay |
 | `priority` | `project, value` | 5 is served first |
@@ -38,6 +40,8 @@ eco.advance(1);                                       // seconds; fractions are 
 | `allocate` | `res?, shares?, overflow?, mode?` | see below |
 | `facility` | `id, paused` | a batch that was begun stays |
 | `upgrade` | `id` | one more line |
+| `improve` | `what: vehicles/load/handling/yard` | see "Improvements". `highest_level`, `no_money` |
+| `world` | `record` | which country this is (INTEGRATION.md). `world_fixed` once something is planned at a point of another one |
 | `contract` | `res, need, reward` | isolated demand for goods; contracts of GameCore stay in GameCore |
 | `region`, `roads` | `open` | region reachable / transport possible |
 | `discard` | `store, res, n` | the only way to throw something away, booked as waste |
@@ -70,6 +74,20 @@ Phases (`catalog.PHASES`) give for each step the share of the work and, separate
 
 ## Events
 `planned, construction_started, departed, arrived, returned, no_room, diverted, phase_done (phase: foundation …), crew (workforce at work or gone), construction_paused, construction_resumed, completed, clearing, cancelled, emptying, demolition_started, gone, facility, upgraded, allocation, contract_done, transport_blocked, transport_open`. Each has `n`, `t`, `type`. For an animation of a delivery: `departed` … `arrived` carry the shipment. Events are not saved.
+
+## Improvements
+Four for the whole works, each with levels, a rising price and one figure it changes (`catalog.IMPROVEMENTS`); `view().improvements` has `now`, `next`, `cost`, `level`, `purpose`. They add to upgrades of facilities, roads, bridges and warehouses.
+
+## Insight (reads only)
+| `E.insight` | |
+|---|---|
+| `why(eco, project)` | reasons for waiting, nearest first: `[{ code, res?, facility?, input?, … }]`. Codes: `project_paused, needs_building, money, ready, clearing, crew, roads, on_the_way, arrived, by_hand, no_maker, steel_share, share, paused, vehicles, nature, input, goes_elsewhere, rate` |
+| `traffic(state)` | last one to two minutes in percent: vehicles busy, time in which goods waited for a vehicle, each facility working / without input / full |
+| `options(eco)` | everything that can be bought |
+| `forecast(eco, option, seconds)` | plays ahead in two copies, with and without it: `{ gain, sooner, project }`. About 8 ms for 300 seconds in a small works |
+| `advice(eco, seconds)` | the useful ones, best for the price first |
+
+`gain` counts money and goods in stores, on sites and in buildings. Goods that nobody drives away do not count.
 
 ## Transport provider
 `{ quote(S, C, from, to, res) → { capacity, seconds, back } }`. The simple one uses straight distances. A later one with real roads and vehicles answers the same question, and must give the same answer for the same state. Improvements are worked out from the projects that stand; one `key` counts once, and a demolished one stops at once.

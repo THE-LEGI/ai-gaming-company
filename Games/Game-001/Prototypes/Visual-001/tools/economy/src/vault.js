@@ -1,0 +1,49 @@
+// Endless Factory - economy: one save for GameCore, economy and country, and a second place an older program does not know.
+//
+// The save of the game (`primary`, for example ef-alpha-save) carries the economy inside its own text. An older program reads that text, passes over what
+// it does not know and writes it back WITHOUT the economy. Therefore every save is first written, whole, into one of two slots of our own (`name`.a / .b).
+// load() compares both and says what happened. Where it cannot know, it asks ('choice') and nothing is written until decide().
+//   o: { storage: { getItem, setItem }, primary, name, Saves: Development/web/saves.js, usable(text): can GameCore read it }
+// Revisions are those of saves.js: game (a random name), generation (the last "Neu anfangen"), number (counts the saves).
+(function (root) {
+  'use strict';
+  const req = (n, f) => root[n] || require(f), Save = req('EFEcoSave', './save.js'), MAX_TEXT = 200000, FORMAT = 'ef-combined', SCHEMA = 1;        // MAX_TEXT: limit of saves.js and alpha08/store.js
+  function make(o) { const keys = [o.name + '.a', o.name + '.b'], OK = o.name + '.ok', ASIDE = o.name + '.aside'; let pending = 'not_loaded', last = null, options = null;
+    const get = k => { try { const t = o.storage.getItem(k); return t === undefined ? null : t; } catch (e) { return null; } }, put = (k, t) => { try { o.storage.setItem(k, t); return o.storage.getItem(k) === t; } catch (e) { return false; } };
+    const rev = t => o.Saves.revisionOf(t), facts = t => { try { const r = JSON.parse(t); return { earned: +r.totalEarned || 0, steel: +(r.company && r.company.steelMade) || 0 }; } catch (e) { return { earned: 0, steel: 0 }; } }, order = (a, b) => a.generation - b.generation || (a.game === b.game ? a.number - b.number : 0);
+    // a slot: whole, readable, with an economy that passes every check
+    function slot(k) { const t = get(k); if (t === null) return null; let r; try { r = JSON.parse(t); } catch (e) { return { key: k, bad: 'unreadable' }; } if (!r || r.format !== FORMAT) return { key: k, bad: 'unreadable' }; if (r.schema > SCHEMA) return { key: k, bad: 'newer' }; if (typeof r.text !== 'string' || r.sum !== Save.sum(r.text) || !o.usable(r.text)) return { key: k, bad: 'damaged' }; const e = Save.unpack(r.text), v = rev(r.text); return !e.ok ? { key: k, bad: e.reason } : !v ? { key: k, bad: 'damaged' } : { key: k, text: r.text, state: e.state, revision: v }; }
+    const slots = () => keys.map(slot).filter(Boolean), best = l => l.filter(s => !s.bad).sort((a, b) => order(b.revision, a.revision))[0] || null;
+    // keeps a text for good under a name that is free; never twice the same
+    function aside(text) { if (text === null) return true; for (let i = 0; i < 50; i++) { const k = ASIDE + (i ? '.' + i : ''), t = get(k); if (t === text) return true; if (t === null) return put(k, text); } return false; }
+    const done = r => { pending = null; options = null; last = r.revision || null; return Object.assign({ ok: true }, r); };
+    const ask = (why, l) => { pending = 'undecided'; options = l; return { ok: false, how: 'choice', why, options: l.map(q => ({ id: q.id, economy: !!q.state, revision: q.revision, facts: facts(q.text) })) }; };
+    // how: 'new', 'loaded', 'adopt' (a save from before the economy: start 'works'), 'restored' (from our own slot), 'rejoined' (an older program went on playing: its GameCore with our economy),
+    //      'reset' (the player began anew elsewhere), 'choice', 'blocked' (written by a newer program)
+    function load() { const text = get(o.primary), all = slots(), top = best(all), good = text !== null && o.usable(text), eco = good ? Save.unpack(text) : null, p = good ? { id: 'primary', text, state: eco.ok ? eco.state : null, revision: rev(text) } : null, v = top && { id: 'vault', text: top.text, state: top.state, revision: top.revision };
+      if (all.some(s => s.bad === 'newer') || eco && eco.reason === 'newer') { pending = 'newer'; return { ok: false, how: 'blocked', why: 'newer' }; }
+      if (!p && !v) { if (text !== null || all.length) { pending = 'undecided'; options = []; return { ok: false, how: 'choice', why: 'unreadable', options: [] }; } return done({ how: 'new', text: null, state: null }); }
+      if (!p) { aside(text); return done(Object.assign({}, v, { how: 'restored' })); }
+      if (eco.ok) { if (!v || !p.revision) return done(Object.assign({}, p, { how: 'loaded' })); if (p.revision.generation === v.revision.generation && p.revision.game !== v.revision.game) return ask('other_game', [p, v]); const d = order(p.revision, v.revision); if (d < 0) aside(text); return done(d < 0 ? Object.assign({}, v, { how: 'restored' }) : Object.assign({}, p, { how: 'loaded' })); }
+      if (eco.reason !== 'none') { if (v && p.revision && p.revision.game === v.revision.game && order(v.revision, p.revision) >= 0) { aside(text); return done(Object.assign({}, v, { how: 'restored' })); } return ask('economy_damaged', v ? [p, v] : [p]); }
+      if (!v) return all.length ? ask('slots_damaged', [p]) : done(Object.assign({}, p, { how: 'adopt' }));
+      if (!p.revision) return ask('no_revision', [p, v]); if (p.revision.generation > v.revision.generation) { aside(v.text); return done(Object.assign({}, p, { how: 'reset' })); } if (p.revision.game !== v.revision.game) return ask('other_game', [p, v]);
+      // Same game, economy gone. Its GameCore can only be joined to our economy if it went on from exactly the save the economy belongs to: then the steel that
+      // was handed over is already missing there. The mark `.ok` says that this save had reached the primary place.
+      if (order(p.revision, v.revision) <= 0) { aside(text); return done(Object.assign({}, v, { how: 'restored' })); } const a = facts(p.text), b = facts(v.text); if (get(OK) !== v.revision.game + ':' + v.revision.generation + ':' + v.revision.number || a.earned < b.earned || a.steel < b.steel) return ask('unsure', [p, v]);
+      return done({ how: 'rejoined', text: p.text, state: v.state, revision: p.revision }); }
+    // after 'choice'. id 'primary' or 'vault'; everything else is kept aside first. With 'primary' and no economy there, state is null (start 'works').
+    function decide(id) { if (pending !== 'undecided') return { ok: false, how: 'nothing_to_decide' }; const q = options.find(q => q.id === id); if (!q) return { ok: false, how: 'unknown' }; const other = [get(o.primary), ...keys.map(get)]; if (!other.every(aside)) return { ok: false, how: 'no_room' }; return done(Object.assign({}, q, { how: 'decided' })); }
+    // coreText: the text of the game, stamped by saves.js. Order: own slot, primary, mark. Whatever breaks off, one whole save is left.
+    //   write: false leaves the primary place to the store of the game, which must write exactly the returned text and then call confirm(text)
+    function save(coreText, state, how) { if (pending) return { ok: false, reason: pending }; const r = rev(coreText); if (!r) return { ok: false, reason: 'no_revision' }; const text = Save.pack(coreText, state); if (text.length > MAX_TEXT) return { ok: false, reason: 'too_large', length: text.length }; const all = slots(); if (all.some(s => s.bad === 'newer')) return { ok: false, reason: 'newer' }; const top = best(all); if (top && !(how && how.reset)) { const d = order(top.revision, r); if (d > 0 || top.revision.generation === r.generation && top.revision.game !== r.game) return { ok: false, reason: 'stale' }; }
+      const key = top ? keys[1 - keys.indexOf(top.key)] : keys[0], rec = JSON.stringify({ format: FORMAT, schema: SCHEMA, sum: Save.sum(text), text }); if (!put(key, rec)) return { ok: false, reason: 'not_written' }; last = r; if (how && how.write === false) return { ok: true, text }; if (!put(o.primary, text)) return { ok: false, reason: 'primary_not_written', text }; confirm(text); return { ok: true, text }; }
+    function confirm(text) { const r = rev(text); return !!r && put(OK, r.game + ':' + r.generation + ':' + r.number); }
+    // "Neu anfangen": the last save is put aside, then the new game (coreText stamped with Saves.afterReset) takes both places
+    function reset(coreText, state) { if (pending === 'newer') return { ok: false, reason: 'newer' }; const top = best(slots()), now = get(o.primary); if (!aside(top ? top.text : null) || !aside(now)) return { ok: false, reason: 'no_room' }; pending = null; return save(coreText, state, { reset: true }); }
+    // a text the player kept: the whole thing or nothing. It becomes the next save of this game, so no older copy wins against it; what was there is put aside.
+    function bring(text) { if (typeof text !== 'string' || text.length > MAX_TEXT || !o.usable(text)) return { ok: false, reason: 'unreadable' }; const e = Save.unpack(text); if (!e.ok && e.reason !== 'none') return { ok: false, reason: e.reason, problems: e.problems }; if (pending === 'newer') return { ok: false, reason: 'newer' }; const top = best(slots()), now = get(o.primary); if (!aside(top ? top.text : null) || !aside(now)) return { ok: false, reason: 'no_room' }; const cur = [top && top.revision, now && rev(now), last].filter(Boolean).sort((a, b) => order(b, a))[0], own = rev(text) || o.Saves.first(0), r = cur ? { game: cur.game, generation: cur.generation, number: cur.number + 1 } : own; pending = null; options = null; last = r; return { ok: true, how: e.ok ? 'imported' : 'adopt', text: o.Saves.stamp(text, r), state: e.ok ? e.state : null, revision: r }; }
+    return { load, decide, save, confirm, reset, bring, aside: () => { const l = []; for (let i = 0; i < 50; i++) { const t = get(ASIDE + (i ? '.' + i : '')); if (t !== null) l.push(t); } return l; } }; }
+  const api = { make, MAX_TEXT };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEcoVault = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

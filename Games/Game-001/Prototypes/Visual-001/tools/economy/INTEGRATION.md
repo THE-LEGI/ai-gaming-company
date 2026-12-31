@@ -10,24 +10,25 @@ Checked against GameCore 8.1 (`Development/web/game-core.js`), Alpha 08A (`641bc
 
 There is no second balance. With an adapter the module has no purse (a save with one is refused) and no own mine or smelter. `core-adapter.js` is the only file that touches a GameCore state.
 
-**Steel.** GameCore sells its steel in the second in which it is made. The adapter therefore takes steel from the stock, and what is missing from the sales of that same second, for exactly the money they brought, also in `totalEarned`. The result is the same as if the depot had not sold it. Automatic: at most half of the steel made, and only while a project lacks it. Contracts come first: what is held back for one is never touched.
+**Steel.** GameCore makes and sells steel in the same second (`step`). The adapter runs `step`, decides how much steel buildings get, works the sale out again from the figures *before* the second as if that steel had never reached the depot, and only then calls `updateCompany`, which looks at stages and achievements. So money that is not really earned is never seen. The result equals a GameCore that holds the steel back itself (tested against one patched in memory). Automatic: at most half of the steel made, and only while a project lacks it. Contracts come first: what is held back for one is never touched.
 
 **Compatibility mode.** With the adapter and an idle economy, GameCore is identical to the last byte after an hour, also with purchases, research and a contract. This is tested.
 
-**Money from wood and stone** goes into `money` and `totalEarned`, so it counts for the achievements about earnings. *Decision needed*: if they are to stay "steel only", GameCore needs a second counter.
+**What counts as income (decided by the owner).** Real sales of wood, stone and logs count for `totalEarned` and so for the achievements about earnings. Refunds, cancelled projects and returned material do not. An achievement once earned stays.
 
 ## Changes that would be needed, by owner
 ### GameCore (`Development/web/game-core.js`)
-1. *Recommended:* `holdForConstruction(state, share)` beside the holding back for contracts, and a function to withdraw it. Then the taking back of sales in the adapter goes away; only that file changes.
+None is strictly required: `step`, `updateCompany`, `offlineCap` and `steelPrice` are public.
+1. *Smallest useful change, one line:* in `step`, let the depot sell `Math.min(state.steel - reserved, …)` with an amount given by the caller, for example `step(state, dt, reserved)`. Then the adapter no longer works out the sale again; only that file changes.
 2. *Recommended:* a condition "steelworks open" for new games. Today the module does not advance GameCore until the old mine is reopened, so purchase buttons, `mineByHand` and the figures of `flows()` must be hidden by the screen until then.
 3. *Optional:* `deserialize` drops fields it does not know. The economy lies beside the state, so this does no harm, but the store must carry it (below).
 
 ### Alpha 08 (`alpha08/model.js`, `store.js`, `ui.js`)
 1. The clock: `eco.advance(dt)` **instead of** `g.simulate(dt)`. The module advances GameCore itself. Both together would count the time twice.
-2. Absence: `eco.absence(now)` **instead of** `g.applyOffline(state, now)`. It uses the limit of GameCore (2 to 8 hours by research) and sets its `lastSeen`. A save from before version 3 (`fromOldVersion`) must be passed through `applyOffline` once first, because of its old limit.
-3. Saving: put `raw.economy = record` in the same place where `raw.alpha` is added, so both are **one text and one write** (`save.pack`, `save.unpack`). Two separate records could lose or double steel when a write breaks off.
+2. Absence: `eco.absence(now)` **instead of** `g.applyOffline(state, now)`, and `eco.seen(now)` **instead of** `s.lastSeen = now` while the game runs. It uses the limit of GameCore (2 to 8 hours by research) and sets its `lastSeen`. The moment up to which time was credited lies in the economy and never moves back, although GameCore moves its own back when it loads. A save from before version 3 (`fromOldVersion`) must be passed through `applyOffline` once first, because of its old limit.
+3. Saving: put `raw.economy = record` in the same place where `raw.alpha` is added, so both are **one text and one write** (`save.pack`, `save.unpack`). Two separate records could lose or double steel when a write breaks off. Around it `vault.js` keeps two whole copies of its own (SAVE_FORMAT.md). Smallest way: `const r = vault.save(coreText, eco.state(), { write: false })`, the store writes exactly `r.text`, then `vault.confirm(r.text)`.
 4. Replacing the state (`replace`): call `adapter.use(state)` and open the matching economy part.
-5. "Neu anfangen": both parts together.
+5. "Neu anfangen": both parts together, `vault.reset`. Import: `vault.bring`.
 6. Contracts for wood and stone: the module has a destination `contract`; the offers belong to GameCore, whose contracts today know ore and steel only.
 
 ### Landscape (Alpha 08C and the generator)
@@ -39,9 +40,20 @@ A project has a place: a name from `catalog.PLACES`, or `{ x, y, ref }` in world
 | without an economy (every save up to today) | `unpack` says `none`. `make({ start: 'works', core })`: everything of GameCore stays, chapters 1 to 3 count as done, a forestry, a sawmill, a quarry and an empty yard are added. Nothing is taken or recalculated |
 | with an economy | both parts are opened |
 | economy damaged | refused with the reason; the steel factory still opens. Keep the text as it is, ask the player, do not overwrite silently |
-| opened by an older program and saved again | that program drops the economy. Buildings and steel already handed over are then lost; the steel factory is not. Do not go back to an older version after release |
+| opened by an older program and saved again | that program drops the economy from the common text. Our own copy stays; on the next start its buildings are joined with the money and steel the old program has made since (`rejoined`) |
 
 No step is destructive: the old text stays valid for GameCore the whole time.
+
+## Country and places
+The landscape of Alpha 08C (checked at `ad2a4aa`) is kept **outside** the save, in `ef-alpha-landscape`. A building at a point of country A must not appear in country B. Therefore the economy carries the identity itself:
+
+- `eco.run('world', { record })` with the record of 08C (`schema, generator, layout, biome, seed, locationId?`), or `null` for the original country. Kept in the state as `world`, with `id` such as `world:alpha07/1:g2:alpine:6`. Generator and layout belong to the identity: another generator makes another country from the same seed. A position of the player is never taken over.
+- Until something is planned at `{ x, y }` the country may be changed freely. After that `world_fixed`.
+- At the start: `world.compare(eco.state().world, record)` gives `same`, `other` (offer the country of the save, do not move buildings), `unknown` (set it) or `unreadable`.
+- The setting outside the save may stay as a wish for a **new** game. For a running game the save decides.
+- A new version of the generator must keep the old one, or give a migration of places by their `ref`.
+
+*Request to the owner of 08C:* call `world` after choosing a country, and compare before drawing buildings. No format of 08C changes.
 
 ## Prepared for later (design only, nothing of it is built)
 | System | What exists | What is missing |
@@ -53,6 +65,6 @@ No step is destructive: the old text stays valid for GameCore the whole time.
 | Several factories, other countries | stores and facilities are separate by identifier, totals are only added up | one economy per country with the same source, and a transfer that is booked out of one and into the other under one identifier. GameCore knows one works only |
 | Names | `rename`, kept in the save and the history | names for regions and roads |
 | Environment | a forest that is cut and grows back (400 trees, one every 4 seconds, 600 at most) | a value per region that is worked out from what stands and goes back by itself when it is removed; noise, water, planted trees |
-| Permanent history | `history`: built and demolished, with name, place and time, up to 5000 | a chronicle on screen; for more entries a separate record |
+| Permanent history | `history`: built and demolished, with name, place and time, the last 500 | a chronicle on screen; for more entries a separate record |
 | Renovation | phases "restore", `demolish` with own recovery | a project on an existing project (`target`), so that the old one stays until the new one begins |
 | Ecology of machines, power | – | see "Electricity" in API.md |
