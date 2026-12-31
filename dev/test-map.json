@@ -1096,7 +1096,8 @@
    "tools/handover/world/regionalart/tests/memory.cjs",
    "tools/handover/world/regionalart/tests/speed.cjs",
    "tools/visual-study/tests/evidence2.cjs",
-   "tools/early-industry/environment/tests/pictures.cjs"
+   "tools/early-industry/environment/tests/pictures.cjs",
+   "alpha10/tests/pictures.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"

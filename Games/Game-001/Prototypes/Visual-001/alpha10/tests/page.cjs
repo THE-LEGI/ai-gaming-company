@@ -21,4 +21,22 @@ async function open(o = {}) {
   t.press = act => page.evaluate(a => { for (const d of document.querySelectorAll('#village details')) d.open = true; const b = document.querySelector('#village button[data-v="' + a + '"]'); if (b) b.click(); return !!b }, act)
   return t
 }
-module.exports = { open, PAGE, START }
+// what a player would press next: the last button of an open question, a building that waits, the next step, the land for it, what the line under the goal asks
+const step = () => {
+  const $ = id => document.getElementById(id), v = $('village')
+  if (!$('dialog').hidden) ($('dlgNo').hidden ? $('dlgYes') : $('dlgNo')).click()
+  if (v.hidden) $('villageTab').click()
+  for (const d of v.querySelectorAll('details')) d.open = true
+  const goal = $('objective').textContent, hint = $('hint').textContent, btn = [...v.querySelectorAll('button[data-v]')].map(x => ({ x, act: x.dataset.v }))
+  const has = a => btn.find(q => q.act === a), row = q => q.x.closest('.vrow').textContent, land = re => btn.find(q => /^(access|acquire|develop|well):/.test(q.act) && re.test(row(q)))
+  const word = goal.match(/Sägewerk|Holzbrücke|Steinbruch|Steinstraße|Eisenbergwerk/), type = { 'Sägewerk': 'sawmill', 'Holzbrücke': 'bridge_wood', 'Steinbruch': 'quarry', 'Steinstraße': 'road_stone', 'Eisenbergwerk': 'iron_mine' }[word && word[0]]
+  let q = btn.find(q => q.act.startsWith('begin:')) || (type && has('build:' + type))
+  if (!q && type === 'quarry' && !v.textContent.includes('Steinbruch ·')) q = land(/Stein|Tiefbruch/)
+  const plot = hint.match(/Gebiet „([^“]+)“/); if (plot) q = btn.find(q => q.act.startsWith('claim:') && row(q).includes(plot[1]))
+  if (!q && /unter „Handel“/.test(hint)) q = !v.textContent.includes('Unterwegs') && has('import:stone')
+  if (!q && /Steinvorkommen|erschlossenes Vorkommen/.test(hint + $('message').textContent)) q = land(/Stein|Tiefbruch/)
+  if (q) q.x.click()
+  return { goal, hint: hint.slice(0, 140), pressed: q ? q.act : null }
+}
+
+module.exports = { open, step, PAGE, START }
