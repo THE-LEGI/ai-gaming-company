@@ -46,6 +46,11 @@
   ];
   // ---- what lies outside the plot: vehicles are visible from 1.6 tiles before to 2.5 tiles after it, on their lane (they fade there)
   for (const id in BUILDINGS) { const B = BUILDINGS[id], lanes = [['front', B.access.lane.b]].concat(B.access.rear ? [['rear', B.access.rear.b]] : []);
+    // machine-readable lanes: where they are on the plot, which way vehicles drive, and whether they are needed
+    B.access.sideMeaning = 'deprecated: the direction in which the road lies in the preview (world -y); not where a lane is';
+    B.access.lanes = lanes.map(([name, b]) => ({ id: name + '_lane', edge: b > B.footprint.d / 2 ? '+b' : '-b', b, halfWidth: 0.35, travel: '+a', entry: [-1.6, b], exit: [+(B.footprint.w + 2.5).toFixed(2), b], required: true,
+      carries: id === 'sawmill' ? (name === 'rear' ? 'logs in' : 'boards out') : 'output out' }));
+    B.access.connection = { suppliedBy: 'host', field: 'o.ei.access', trackStart: [B.footprint.w + 0.25, B.access.lane.b], none: 'no track is drawn without host data' };
     B.external = lanes.map(([name, b]) => ({ id: name + '_lane', what: 'vehicle movement', a0: -1.6, a1: B.footprint.w + 2.5, b0: +(b - 0.35).toFixed(2), b1: +(b + 0.35).toFixed(2), h: 1.2, outside: { before: 1.6, after: 2.5 } })); }
   // ---- local geometry for the host's people, vehicles and depth sorting (no character system here).
   // occluders stand in front of what has a smaller a+b than their `depth`; background surfaces are always behind a person in the plot.

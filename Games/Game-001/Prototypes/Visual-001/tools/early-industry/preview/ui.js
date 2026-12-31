@@ -12,7 +12,7 @@
   const cv = $('cv'); let S, site, env, people, R, cam, acc = 0, last = 0, keys = '';
   // b=scale: the size reference plot with the door demonstration instead of the three buildings
   const SCALE = hash.b === 'scale' && window.EFEIScaleScene, specOf = o => SPEC.BUILDINGS[o.ei.type] || EFEIScaleScene.spec;
-  const objs = SCALE ? [EFEIScaleScene.object({ x: 10.5, y: 13.6, region: ui.r })] : SPEC.IDS.map(type => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.preview', stage: ui.s, region: ui.r }, PLOTS[type])));
+  const objs = SCALE ? [EFEIScaleScene.object({ x: 10.5, y: 13.6, region: ui.r })] : SPEC.IDS.map(type => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.preview', stage: ui.s, region: ui.r, access: { x: PLOTS[type].x + SPEC.BUILDINGS[type].footprint.w + 0.25, y: 12.65 } }, PLOTS[type])));
   if (hash.work !== undefined) for (const o of objs) o.ei.work = +hash.work;
   EFEI.register(); if (SCALE) { EFEIScaleScene.register(); ui.b = 'all'; objs[0].ei.diag = ui.diag; }
   // keep the three plots and their access strips free of the shared trees and decorations: only in this picture, nothing shared is changed

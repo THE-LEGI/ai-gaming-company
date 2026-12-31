@@ -46,6 +46,10 @@ for (const type of SPEC.IDS) { const B = SPEC.BUILDINGS[type], bad = [];
   check(type + ': visible vehicles stay inside the documented external envelopes', !bad.length, bad.slice(0, 3));
   check(type + ': footprint unchanged from 10A', JSON.stringify([B.footprint.w, B.footprint.d]) === JSON.stringify(type === 'forestry' ? [6, 5] : [6.2, 5.2]));
   check(type + ': walkable areas lie in the plot and occluders carry a depth', B.local.walkable.every(q => q.a0 >= 0 && q.b0 >= 0 && q.a1 <= B.footprint.w && q.b1 <= B.footprint.d) && B.local.occluders.every(q => q.depth > 0)); }
+// ---- host-supplied track: nothing without data, a given path exactly, lanes described
+{ global.EFEIProcess = P; const A = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'adapter.js'), 'utf8');
+  check('adapter holds no preview road coordinate', !/12\.65|PREVIEW_ROAD/.test(A));
+  for (const type of SPEC.IDS) { const L = SPEC.BUILDINGS[type].access.lanes; check(type + ': lanes are machine readable and required', L.length === (type === 'sawmill' ? 2 : 1) && L.every(l => l.required && l.travel === '+a' && (l.edge === '+b' || l.edge === '-b') && l.entry[0] < 0 && l.exit[0] > SPEC.BUILDINGS[type].footprint.w)); } }
 const failed = out.filter(r => !r.ok);
 if (require.main === module) { console.log(failed.map(r => 'FAIL ' + r.name + ' ' + JSON.stringify(r.detail)).join('\n')); console.log(out.length - failed.length, 'passed,', failed.length, 'failed'); process.exit(failed.length ? 1 : 0); }
 module.exports = out;

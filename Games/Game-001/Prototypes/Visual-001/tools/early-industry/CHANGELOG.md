@@ -1,4 +1,9 @@
 # Changelog
+## ALPHA 10A.2
+- Fixed: arms of standing, walking and sitting people were crossed (each shoulder was joined to the other hand).
+- New figure drawing with fixed bone lengths, fuller body, hands, face and work clothes; bending towards work; carry pose. Physical sizes unchanged. Some work positions moved closer to their target.
+- Access: host path or point; no preview fallback; machine-readable lanes. Sawmill keeps two required lanes.
+- Kept pictures limited to 48 MB; off-screen pieces skipped.
 ## ALPHA 10A.1
 - Scale: shared dimensions (`scale-spec.js`, WORLD_SCALE.md); doors 1.40 → 2.16 m, eaves 1.84 → 2.50 m; windows, lamps, rails (0.68 → 1.04 m), lean-tos, lorry cab (1.76 → 2.40 m), traction-engine wheels (1.2 → 1.7 m). New figure of about 5.75 heads, 1.62–1.88 m, without minimum pixel sizes. Scale reference scene with door demonstration.
 - Sawmill drive: one mechanism for pulley, crank and saw; fixed-length rod; belt direction corrected; bearings and supports.

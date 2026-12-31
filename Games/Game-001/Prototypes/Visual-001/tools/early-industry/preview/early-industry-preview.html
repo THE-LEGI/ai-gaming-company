@@ -6666,6 +6666,147 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIScale = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
+<script>// EFEI figure (ALPHA 10A.2): one person of real size. rig() is pure geometry (joints in tiles, testable); draw() paints it.
+// Sides are fixed: sides[0] is the body's side -1, sides[1] is +1, along n = dir turned by 90 degrees. A shoulder only ever gets its own hand.
+'use strict';
+(function (root) {
+  const SC = root.EFEIScale || require('./scale-spec.js'), TAU = Math.PI * 2;
+  const add = (a, b, k) => [a[0] + b[0] * (k === undefined ? 1 : k), a[1] + b[1] * (k === undefined ? 1 : k), a[2] + b[2] * (k === undefined ? 1 : k)];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(a[0], a[1], a[2]), mix = (a, b, q) => add(a, sub(b, a), q);
+  // two bones from a towards b: the end is kept within reach and the joint bends towards `bend`; bone lengths never change
+  function limb(a, b, l1, l2, bend) {
+    let v = sub(b, a), d = len(v) || 1e-6; const u = [v[0] / d, v[1] / d, v[2] / d], D = Math.max(Math.abs(l1 - l2) + 1e-4, Math.min(l1 + l2 - 1e-4, d)), end = add(a, u, D);
+    const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), dot = bend[0] * u[0] + bend[1] * u[1] + bend[2] * u[2];
+    let p = add(bend, u, -dot); const pl = len(p) || 1; p = [p[0] / pl, p[1] / pl, p[2] / pl];
+    return { joint: add(add(a, u, x), p, h), end };
+  }
+  const TWO = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'];
+  // p: the feet (sitting: under the seat), w: { pose, dir, aim, dist, work }, look: { h, build }
+  function rig(p, w, look) {
+    const x = p[0], y = p[1], z = p[2] || 0, B = SC.body(SC.DIMS.adult * (look.h || 1)), k = look.build || 1;
+    const dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
+    const n = [-dir[1], dir[0]], F = [dir[0], dir[1], 0], N = [n[0], n[1], 0], UP = [0, 0, 1];
+    const pose = w.pose || 'stand', walk = pose === 'walk', sit = pose === 'sit', work = TWO.includes(pose) && !!w.aim, ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, act = w.work || 0;
+    // the body bends towards a target the arms do not reach: the back tilts forward (up to 65 degrees) and the knees give
+    const T = B.shoulder - B.hip, arm = B.upperArm + B.foreArm, baseZ = sit ? z + SC.DIMS.seat + 0.04 : z + B.hip + bob;
+    let tilt = work ? 0.1 : walk ? 0.02 : 0;
+    if (work) { const far = a => { const c = [x + dir[0] * T * Math.sin(a), y + dir[1] * T * Math.sin(a), baseZ - 0.13 * a + T * Math.cos(a)]; return Math.hypot(w.aim[0] - c[0], w.aim[1] - c[1], w.aim[2] - c[2]); };
+      while (tilt < 1.12 && far(tilt) > arm * 0.9 && far(tilt + 0.04) < far(tilt)) tilt += 0.04; }
+    const hipZ = baseZ - (work ? 0.13 * tilt : 0), hip = [x, y, hipZ];
+    const breathe = work ? 0.015 * Math.sin(act) : 0, lean = Math.sin(tilt + breathe);
+    const chest = [x + dir[0] * T * lean, y + dir[1] * T * lean, hipZ + T * Math.cos(tilt + breathe)];
+    const H = B.headZ - B.shoulder, nod = tilt * 0.45, head = [chest[0] + dir[0] * H * Math.sin(nod), chest[1] + dir[1] * H * Math.sin(nod), chest[2] + H * Math.cos(nod)];
+    const sides = [-1, 1].map(side => {
+      const hp = add(hip, N, 0.05 * k * side), shoulder = add(add(chest, N, 0.092 * k * side), UP, -0.025);
+      let foot, knee;
+      if (sit) { knee = add(add(hp, F, B.hip * 0.47), N, 0.004 * side); foot = [knee[0], knee[1], z + 0.025]; }
+      else {
+        // standing: one foot a little forward and the feet apart; walking: the legs swing against each other, the forward one lifts
+        const f = walk ? 0.13 * sw * side : work ? (0.05 + 0.05 * tilt) * side : side > 0 ? 0.022 : -0.008;
+        foot = [x + n[0] * 0.062 * k * side + dir[0] * f, y + n[1] * 0.062 * k * side + dir[1] * f, z + 0.025 + (walk && sw * side > 0 ? 0.04 * sw * side : 0)];
+        const L = (B.hip - 0.02) / 2, l = limb(hp, foot, L, L, add(F, N, 0.12 * side)); knee = l.joint; foot = l.end;
+      }
+      return { side, hip: hp, knee, foot, shoulder };
+    });
+    // where each hand wants to be
+    const reach = arm, hang = (s, fwd) => add(add(add(s.shoulder, N, 0.012 * s.side), F, fwd), UP, -reach * 0.955);
+    let want; let contact = [];
+    if (sit) want = sides.map(s => [x + n[0] * 0.075 * s.side + dir[0] * 0.21, y + n[1] * 0.075 * s.side + dir[1] * 0.21, z + SC.DIMS.table + 0.02]);
+    else if (pose === 'open' && w.aim) { const at = (w.aim[0] - x) * n[0] + (w.aim[1] - y) * n[1] < -0.02 ? 0 : 1; want = sides.map((s, i) => i === at ? w.aim : hang(s, 0.012)); contact = [at]; }
+    else if (pose === 'signal') want = [hang(sides[0], 0.012), add(add(sides[1].shoulder, N, 0.07), UP, 0.27 + 0.03 * Math.sin(act * 0.6))];
+    else if (pose === 'carry') want = sides.map(s => [x + dir[0] * 0.15 + n[0] * 0.095 * s.side, y + dir[1] * 0.15 + n[1] * 0.095 * s.side, hipZ + 0.1]);
+    else if (work) { const m = 0.07 * Math.sin(act), q = Math.max(0, Math.sin(act));
+      want = sides.map(s => { let t = add(w.aim, N, 0.045 * s.side);
+        if (pose === 'saw') t = add(t, F, m); else if (pose === 'chop' || pose === 'hammer') t = add(t, UP, 0.34 * q - (s.side > 0 ? 0 : 0.04)); else t = add(t, UP, s.side > 0 ? m * 0.4 : 0);
+        return t; }); contact = [0, 1]; }
+    else want = sides.map(s => hang(s, walk ? -0.12 * sw * s.side + 0.015 : 0.012));       // arms swing against the legs
+    let gap = 0;
+    sides.forEach((s, i) => { const bend = add(add([0, 0, -0.25], N, 0.55 * s.side), F, -0.75), l = limb(s.shoulder, want[i], B.upperArm, B.foreArm, bend); s.elbow = l.joint; s.hand = l.end; if (contact.includes(i)) gap = Math.max(gap, len(sub(want[i], l.end))); });
+    return { B, k, dir, n, pose, hip, chest, head, sides, gap, reach };
+  }
+  // paint a rig with the module's pen G. Returns the two hand points [side -1, side +1].
+  function draw(G, p, w, look) {
+    const R_ = rig(p, w, look), { B, k, dir, n, hip, chest, head, sides } = R_, Kit = root.EFEIKit, { NB, NZ, mul } = Kit, c = G.c, s = G.K.sc, x = p[0], y = p[1];
+    const skin = look.skin || [208, 168, 138], hair = look.hair || [92, 66, 44], shirt = look.shirt, legs = look.legs, boot = [56, 42, 32];
+    const R = B.headR * 73.485 * s, full = R >= 3.6, facing = dir[0] + dir[1] > -0.25, viewer = (n[0] + n[1]) > 0 ? 1 : -1;       // viewer: the side of the body nearer to us
+    const P = q => G.px(q), wd = v => v * s * k, pose = R_.pose;
+    const C = (rgb, m, nb) => G.col(mul(rgb, m === undefined ? 1 : m), nb === undefined ? NB : nb);
+    // a soft body part: the hull around circles [point, radius in source px]
+    const edged = R >= 7;       // outlines only when close: at normal zoom they hardly show and cost a second pass
+    const blob = (parts, fill, edge) => {
+      c.beginPath();
+      const two = parts.length === 2 && (() => { const a = P(parts[0][0]), b = P(parts[1][0]), r1 = Math.max(0.45, wd(parts[0][1])), r2 = Math.max(0.45, wd(parts[1][1])), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+        if (d <= Math.abs(r1 - r2) + 0.01) { c.arc(r1 > r2 ? a[0] : b[0], r1 > r2 ? a[1] : b[1], Math.max(r1, r2), 0, TAU); return true; }
+        const g = Math.atan2(dy, dx), t = Math.acos((r1 - r2) / d); c.arc(a[0], a[1], r1, g + t, g - t + TAU); c.arc(b[0], b[1], r2, g - t, g + t); return true; })();       // two circles: drawn as they are
+      if (!two) {
+        const pts = []; for (const [q, r] of parts) { const o = P(q), rr = Math.max(0.45, wd(r)); for (let i = 0; i < 8; i++) pts.push([o[0] + Math.cos(i / 8 * TAU) * rr, o[1] + Math.sin(i / 8 * TAU) * rr]); }
+        pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const half = list => { const h = []; for (const q of list) { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+        half(pts).concat(half(pts.slice().reverse())).forEach((q, i) => { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); }
+      c.closePath(); c.fillStyle = fill; c.fill();
+      if (edge && edged) { c.strokeStyle = edge; c.lineWidth = Math.max(0.35, 0.34 * s); c.stroke(); }
+    };
+    const seg = (pts, style, v) => { c.beginPath(); pts.forEach((q, i) => { const o = P(q); if (i) c.lineTo(o[0], o[1]); else c.moveTo(o[0], o[1]); }); c.strokeStyle = style; c.lineWidth = v; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
+    const leg = l => { const m = l.side === viewer ? 1 : 0.84, toe = [l.foot[0] + dir[0] * 0.062, l.foot[1] + dir[1] * 0.062, l.foot[2] - 0.008];
+      blob([[l.hip, 3.5], [l.knee, 2.5]], C(legs, m), C(legs, 0.7)); blob([[l.knee, 2.5], [l.foot, 1.9]], C(legs, m), C(legs, 0.7));
+      blob([[[l.foot[0], l.foot[1], l.foot[2] + 0.008], 2.3], [[l.foot[0], l.foot[1], l.foot[2] - 0.012], 2.1], [toe, 1.8]], C(boot, m), C(boot, 0.6)); };
+    const arm = a => { const m = a.side === viewer ? 1 : 0.8, cuff = mix(a.elbow, a.hand, 0.82);
+      blob([[a.shoulder, 2.9], [a.elbow, 2.05]], C(shirt, m), C(shirt, 0.68)); blob([[a.elbow, 2.05], [cuff, 1.5]], C(shirt, m * 0.94), C(shirt, 0.68));
+      blob([[cuff, 1.05], [a.hand, 1.1]], C(skin, m * 0.95));
+      const down = sub(a.hand, a.elbow), l = len(down) || 1, tip = add(a.hand, down, 0.028 / l);
+      blob([[a.hand, 1.55], [tip, 1.15]], C(skin, m), C(skin, 0.82));
+      if (full && R > 7) { const th = add(add(a.hand, [n[0], n[1], 0], -0.018 * a.side), [dir[0], dir[1], 0], 0.014); blob([[a.hand, 0.8], [th, 0.65]], C(skin, m * 0.9), C(skin, 0.82)); } };
+    const hands = () => [sides[0].hand, sides[1].hand];
+    G.foot(x, y, 0.1, 0.1, 0.42);
+    if (!full) {       // distant: silhouette, clothing colours, hat
+      for (const l of sides) { seg([l.hip, l.knee, l.foot], C(legs, l.side === viewer ? 1 : 0.84), wd(4.6)); }
+      for (const a of sides) seg([a.shoulder, a.elbow, a.hand], C(shirt, a.side === viewer ? 0.95 : 0.8), wd(3));
+      seg([hip, chest], C(look.vest || shirt), wd(9.5));
+      const h = P(head); c.fillStyle = G.col(facing ? skin : hair, null); c.beginPath(); c.arc(h[0], h[1], R, 0, TAU); c.fill();
+      if (look.hat) { c.fillStyle = C(look.hat, 1, NZ); c.beginPath(); c.ellipse(h[0], h[1] - R * 0.45, R * 1.2, R * 0.6, 0, Math.PI, TAU); c.fill(); }
+      return hands();
+    }
+    const far = sides[viewer > 0 ? 0 : 1], near = sides[viewer > 0 ? 1 : 0];
+    leg(far); leg(near);
+    const behind = !facing && !['stand', 'walk', 'signal'].includes(pose);       // hands in front of a body seen from behind
+    arm(far); if (behind) arm(near);
+    // torso: shoulders, a narrower waist, hips
+    const [l0, l1] = sides, waist = q => add(mix(hip, chest, 0.34), [n[0], n[1], 0], 0.052 * k * q);
+    blob([[l0.hip, 3.4], [l1.hip, 3.4], [waist(-1), 2.2], [waist(1), 2.2]], C(legs), C(legs, 0.7));
+    const top = q => add(add(chest, [n[0], n[1], 0], 0.068 * k * q), [0, 0, 1], -0.035);
+    const belt = q => add(mix(hip, chest, 0.14), [n[0], n[1], 0], 0.052 * k * q);
+    blob([[top(-1), 3.6], [top(1), 3.6], [waist(-1), 2.7], [waist(1), 2.7], [belt(-1), 2.5], [belt(1), 2.5]], C(shirt), C(shirt, 0.68));
+    const front = q => add(q, [dir[0], dir[1], 0], facing ? 0.035 : -0.035);
+    if (look.vest) { blob([[front(add(top(-1), [0, 0, 1], -0.015)), 2.6], [front(add(top(1), [0, 0, 1], -0.015)), 2.6], [front(belt(-1)), 2.1], [front(belt(1)), 2.1]], C(look.vest), C(look.vest, 0.6));
+      G.soft(0.55, () => seg([front(add(waist(-1), [0, 0, 1], 0.03)), front(add(waist(1), [0, 0, 1], 0.03))], 'rgba(236,240,230,.9)', wd(1.8))); }
+    else if (look.apron && facing) { blob([[front(add(waist(-0.75), [0, 0, 1], 0.07)), 1.4], [front(add(waist(0.75), [0, 0, 1], 0.07)), 1.4], [front(add(belt(-1), [0, 0, 1], -0.12)), 1.8], [front(add(belt(1), [0, 0, 1], -0.12)), 1.8]], C(look.apron), C(look.apron, 0.6));
+      for (const q of [-0.75, 0.75]) seg([front(add(waist(q), [0, 0, 1], 0.08)), add(top(q * 0.7), [0, 0, 1], 0.03)], C(look.apron, 0.75), wd(1)); }
+    else for (const q of [-0.6, 0.6]) seg([front(belt(q)), front(add(top(q), [0, 0, 1], 0.02))], C([70, 50, 36]), wd(0.75));       // braces
+    seg([belt(-1), belt(1)], C([60, 44, 32]), wd(1.5));
+    if (!behind) arm(near);
+    // neck, head, ears, hair, face, hat
+    blob([[chest, 2.1], [[head[0], head[1], head[2] - B.headR * 0.8], 1.8]], C(skin, 0.86));
+    if (facing) blob([[add(chest, [dir[0], dir[1], 0], 0.03), 1.2], [add(add(chest, [n[0], n[1], 0], 0.035), [0, 0, 1], 0.012), 0.9], [add(add(chest, [n[0], n[1], 0], -0.035), [0, 0, 1], 0.012), 0.9]], C(skin, 0.95));       // open collar
+    const h = P(head), sx = (dir[0] - dir[1]) * R * 0.3, E = (ox, oy, rx, ry, a0, a1, fill) => { c.fillStyle = fill; c.beginPath(); c.ellipse(h[0] + ox * R, h[1] + oy * R, rx * R, ry * R, 0, a0 || 0, a1 || TAU); c.fill(); };
+    for (const e of [-1, 1]) if (e * sx <= 0.05 * R) E(e * 0.86, 0.08, 0.17, 0.24, 0, 0, G.col(mul(skin, 0.9), null));
+    E(0, 0, 0.86, 1, 0, 0, G.col(skin, null));
+    E(0, 0.32, 0.66, 0.66, 0, Math.PI, G.col(skin, null));
+    if (facing) { E(-sx / R * 0.55, -0.34, 0.95, 0.74, Math.PI * 0.95, Math.PI * 2.05, C(hair)); if (Math.abs(sx) > 0.15 * R) E(-Math.sign(sx) * 0.72, -0.08, 0.17, 0.42, 0, 0, C(hair));       // sideburn on the side turned away from the nose
+      G.soft(0.9, () => { const ink = G.col([52, 36, 30], null); for (const e of [-1, 1]) { E(sx / R + e * 0.3, 0.04, 0.1, 0.11, 0, 0, ink); if (R > 7) E(sx / R + e * 0.3, -0.17, 0.14, 0.035, 0, 0, G.col(mul(hair, 0.8), null)); }
+        if (R > 8) { c.strokeStyle = G.col(mul(skin, 0.8), null); c.lineWidth = R * 0.06; c.beginPath(); c.moveTo(h[0] + sx * 1.25, h[1] + R * 0.08); c.lineTo(h[0] + sx * 1.55, h[1] + R * 0.34); c.lineTo(h[0] + sx * 1.15, h[1] + R * 0.37); c.stroke(); }
+        c.strokeStyle = G.col([150, 90, 78], null); c.lineWidth = Math.max(0.5, R * 0.08); c.beginPath(); c.moveTo(h[0] + sx - R * 0.2, h[1] + R * 0.58); c.quadraticCurveTo(h[0] + sx, h[1] + R * 0.64, h[0] + sx + R * 0.2, h[1] + R * 0.57); c.stroke(); }); }
+    else E(0, -0.04, 0.93, 0.98, 0, 0, C(hair));
+    if (look.hat) { E(0, -0.46, 0.98, 0.72, Math.PI, TAU, C(look.hat, 1, NZ)); E(sx / R * 0.6, -0.46, 1.28, 0.24, 0, 0, C(look.hat, 0.9, NZ)); E(0, -0.66, 0.96, 0.16, 0, 0, C(look.hat, 0.7, NZ)); }
+    // tools, held where the hands really are
+    const mid = mix(sides[0].hand, sides[1].hand, 0.5);
+    if (pose === 'chop' || pose === 'hammer') { const e = [mid[0] + dir[0] * 0.16, mid[1] + dir[1] * 0.16, mid[2] + 0.04]; G.line([mid, e], G.col([150, 112, 72], NB), 2.4); G.line([[e[0], e[1], e[2] + 0.04], [e[0], e[1], e[2] - 0.04]], G.col([92, 98, 106], NB), 5); }
+    if (pose === 'shovel' || pose === 'push') { const e = [mid[0] + dir[0] * 0.14, mid[1] + dir[1] * 0.14, Math.max((p[2] || 0) + 0.04, mid[2] - 0.34)]; G.line([mid, e], G.col([150, 112, 72], NB), 2.4); G.line([e, [e[0] + dir[0] * 0.07, e[1] + dir[1] * 0.07, e[2]]], G.col([96, 102, 110], NB), 4.6); }
+    return hands();
+  }
+  const api = { rig, draw, limb };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEIFigure = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
 <script>// EFEI spec: footprints, ports, envelopes and cycle timing of the three early-industry buildings (ALPHA 10A).
 // Local tiles: a to the lower right (world +x), b to the lower left (world +y), z up; 1 tile = 2 m. Origin = back corner of the plot.
 // Plain data, no drawing. `node preview/build.cjs` writes it out as footprints.json for the settlement module.
@@ -6714,6 +6855,11 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   ];
   // ---- what lies outside the plot: vehicles are visible from 1.6 tiles before to 2.5 tiles after it, on their lane (they fade there)
   for (const id in BUILDINGS) { const B = BUILDINGS[id], lanes = [['front', B.access.lane.b]].concat(B.access.rear ? [['rear', B.access.rear.b]] : []);
+    // machine-readable lanes: where they are on the plot, which way vehicles drive, and whether they are needed
+    B.access.sideMeaning = 'deprecated: the direction in which the road lies in the preview (world -y); not where a lane is';
+    B.access.lanes = lanes.map(([name, b]) => ({ id: name + '_lane', edge: b > B.footprint.d / 2 ? '+b' : '-b', b, halfWidth: 0.35, travel: '+a', entry: [-1.6, b], exit: [+(B.footprint.w + 2.5).toFixed(2), b], required: true,
+      carries: id === 'sawmill' ? (name === 'rear' ? 'logs in' : 'boards out') : 'output out' }));
+    B.access.connection = { suppliedBy: 'host', field: 'o.ei.access', trackStart: [B.footprint.w + 0.25, B.access.lane.b], none: 'no track is drawn without host data' };
     B.external = lanes.map(([name, b]) => ({ id: name + '_lane', what: 'vehicle movement', a0: -1.6, a1: B.footprint.w + 2.5, b0: +(b - 0.35).toFixed(2), b1: +(b + 0.35).toFixed(2), h: 1.2, outside: { before: 1.6, after: 2.5 } })); }
   // ---- local geometry for the host's people, vehicles and depth sorting (no character system here).
   // occluders stand in front of what has a smaller a+b than their `depth`; background surfaces are always behind a person in the plot.
@@ -6796,8 +6942,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     let hook = !collect ? [BAY[0], top.b, 1.35] : track(u, [[0.5, [BAY[0], top.b, 1.35]], [0.54, [BAY[0], top.b, 1.35]], [0.58, [BAY[0], top.b, grabZ]], [0.608, [BAY[0], top.b, 1.22 + LOG_R]], [0.642, [BAY[0], ROAD_B, 1.22 + LOG_R]], [0.672, [BAY[0], ROAD_B, BED_Z + 2 * LOG_R]], [0.692, [BAY[0], ROAD_B, 1.35]], [0.729, [BAY[1], top.b, 1.35]], [0.753, [BAY[1], top.b, grabZ]], [0.781, [BAY[1], top.b, 1.22 + LOG_R]], [0.815, [BAY[1], ROAD_B, 1.22 + LOG_R]], [0.845, [BAY[1], ROAD_B, BED_Z + 2 * LOG_R]], [0.87, [BAY[1], ROAD_B, 1.35]], [0.95, [BAY[0], top.b, 1.35]]]);
     for (const l of logs) if (l.place === 'hoist') hook = [l.p[0] + LOG_L / 2, l.p[1], l.p[2] + LOG_R];
     const carrying = logs.some(l => l.place === 'hoist');
-    const mouth = [spot[0] + 0.02, spot[1] + 0.3, 0];
-    const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.05, spot[1] + 0.32, 0]], [0.675, [spot[0] + 0.05, spot[1] + 0.32, 0]], [0.765, [4.55, 1.55, 0]]],
+    const mouth = [spot[0] + 0.02, spot[1] + 0.21, 0];
+    const feller = worker(u, [[0, [4.55, 1.55, 0]], [0.08, mouth], [0.22, mouth], [0.245, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.295, [spot[0] - 0.3, spot[1] + 0.45, 0]], [0.335, [spot[0] + 1.9, spot[1] + 0.34, 0]], [0.375, [spot[0] + 1.25, spot[1] + 0.34, 0]], [0.425, [spot[0] + 1.22, spot[1] + 0.34, 0]], [0.475, [3.75, 2.2, 0]], [0.555, [3.75, 2.2, 0]], [0.625, [spot[0] + 0.03, spot[1] + 0.17, 0]], [0.675, [spot[0] + 0.03, spot[1] + 0.17, 0]], [0.765, [4.55, 1.55, 0]]],
       [[0.08, 0.22, 'saw', [spot[0], spot[1], 0.3]], [0.335, 0.375, 'chop', [spot[0] + 1.5, spot[1], 0.2]], [0.375, 0.425, 'saw', [spot[0] + 1.22, spot[1], 0.2]], [0.625, 0.675, 'plant', [spot[0], spot[1], 0.1]]]);
     const helper = worker(u, [[0, [3.8, 3.0, 0]], [0.4, [3.8, 3.0, 0]], [0.43, [3.7, 2.55, 0]], [0.515, [3.7, 2.9, 0]], [0.55, [3.7, 3.0, 0]], [0.59, [3.85, 3.85, 0]], [0.84, [3.85, 3.85, 0]], [0.9, [3.8, 3.0, 0]]], [[0.43, 0.58, 'push', logs.length ? [3.4, logs[logs.length - 1].p[1], 0.4] : null]].concat(collect ? [[0.58, 0.84, 'signal', [hook[0], hook[1], hook[2]]]] : []));
     return { forest, felled, logs, wagon, hoist: { bridge, hook, carrying }, workers: [feller, helper], base,
@@ -6896,9 +7042,9 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const wagon = collect && u > 0.63 && u < 1 ? { p: track(u, cartKeys), dist: dist(cartKeys)(u), moving: moving(u, cartKeys), load: taken, fade: fadeAt(track(u, cartKeys)[0], SPEC.BUILDINGS.quarry) } : null;
     const T = SPEC.BUILDINGS.quarry.cycleSeconds[stage - 1], on = 0.6, off = 0.84, ramp = 0.04, per = spin(1, on, off, ramp) * T;
     const engine = { angle: (n * per + spin(u, on, off, ramp) * T) * 3, power: speedOf(u, on, off, ramp) };
-    const foreman = worker(u, [[0, [1.1, 2.7, 0]], [0.08, [slotA + 0.2, faceB + 0.3, 0]], [0.24, [slotA + 0.2, faceB + 0.3, 0]], [0.265, [slotA - 0.22, faceB + 0.45, 0]], [0.32, [slotA - 0.22, faceB + 0.45, 0]], [0.36, [slotA - 0.12, faceB + 1.05, 0]], [0.38, [slotA - 0.12, faceB + 1.05, 0]], [0.46, [1.1, 2.7, 0]]],
+    const foreman = worker(u, [[0, [1.1, 2.7, 0]], [0.08, [slotA + 0.25, faceB + 0.19, 0]], [0.24, [slotA + 0.25, faceB + 0.19, 0]], [0.265, [slotA - 0.14, faceB + 0.38, 0]], [0.32, [slotA - 0.14, faceB + 0.38, 0]], [0.36, [slotA - 0.07, faceB + 0.93, 0]], [0.38, [slotA - 0.07, faceB + 0.93, 0]], [0.46, [1.1, 2.7, 0]]],
       [[0.08, 0.24, 'hammer', [slotA + 0.34, faceB, 0.45]], [0.24, 0.32, 'push', [slotA, faceB + 0.3, 0.3]], [0.33, 0.38, 'reach', [out[0], out[1] + 0.2, 0.5]]]);
-    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.0, 4.3, 0]], [0.91, [4.0, 4.3, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.55, 4.1, 0.25]]] : []));
+    const pusher = worker(u, [[0, [2.95, 3.55, 0]], [0.54, [2.95, 3.55, 0]], [0.62, [4.0, 3.75, 0]], [0.7, [4.0, 3.75, 0]], [0.73, [3.6, 3.9, 0]], [0.82, [4.34, 4.22, 0]], [0.91, [4.34, 4.22, 0]], [0.99, [2.95, 3.55, 0]]], [[0.54, 0.66, 'push', [ta - 0.35, TRACK_B, 0.5]]].concat(collect ? [[0.83, 0.91, 'shovel', [4.55, 4.1, 0.25]]] : []));
     return { i, row, recess, faceB, block, slotA, drill: ease(u, 0.09, 0.22), crack: ease(u, 0.14, 0.24), striking: u > 0.085 && u < 0.235, tip, hookZ, hooked: place === 'hoist', trolley, engine, made, taken, pile: clamp(base + 0.22 * made - 0.22 * taken, 0, 1.3), waste: 0.6, wagon, workers: [foreman, pusher],
       dust: u > 0.24 && u < 0.33 ? Math.sin(seg(u, 0.24, 0.33) * Math.PI) : 0, phase: phase(u, [[0.08, 'Weg zur Wand'], [0.24, 'Bohren und Keilen'], [0.32, 'Block lösen'], [0.53, 'Heben'], [0.62, 'Lore zum Brecher'], [0.67, 'Aufgeben'], [0.82, 'Brechen'], [0.92, 'Verladen'], [1, 'Abfahrt']]) };
   }
@@ -7002,53 +7148,8 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
         G.face([[x0 + a, y0, z], [x0 + a, y0 + b, z], t[2], t[1]], mul(rgb, 0.96), NA); G.face([[x0, y0 + b, z], [x0 + a, y0 + b, z], t[2], t[3]], rgb, NB); G.face(t, mul(rgb, 1.04), NZ);
         G.soft(0.36, () => { G.line([t[3], t[2], t[1]], G.hi(.28, '255,246,226'), 1), G.line([[x0 + a, y0 + b, z], t[2]], 'rgba(30,24,20,.34)', 1); });
       },
-      // a person of real size (EFEIScale): about 5.75 heads tall, 1.76 m for an average adult. p: the feet (or, sitting, the seat foot point).
-      // look: { shirt, legs, hat, h (height factor), build, skin, hair, apron, vest }. No minimum pixel sizes for head or body.
-      person(p, w, look) {
-        const SC = root.EFEIScale, x = p[0], y = p[1], z = p[2] || 0, B = SC.body(SC.DIMS.adult * (look.h || 1)), k = look.build || 1, skin = look.skin || [208, 168, 138], hair = look.hair || [92, 66, 44];
-        const dir = w.dir ? (() => { const l = Math.hypot(w.dir[0], w.dir[1]) || 1; return [w.dir[0] / l, w.dir[1] / l]; })() : w.aim ? (() => { const d = [w.aim[0] - x, w.aim[1] - y], l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; })() : [0.7, 0.7];
-        const walk = w.pose === 'walk', sit = w.pose === 'sit', ph = (w.dist || 0) / 0.36 * Math.PI, sw = walk ? Math.sin(ph) : 0, bob = walk ? 0.012 * Math.abs(sw) : 0, work = ['saw', 'chop', 'hammer', 'push', 'shovel', 'plant', 'reach'].includes(w.pose), low = w.pose === 'plant' ? 0.16 : w.pose === 'shovel' || w.pose === 'saw' ? 0.06 : 0;
-        const act = w.work || 0, lean = work ? 0.08 + 0.02 * Math.sin(act) : 0, hipZ = sit ? z + SC.DIMS.seat + 0.04 : z + B.hip + bob - low * 0.6;
-        const hip = [x, y, hipZ], sh = [x + dir[0] * lean, y + dir[1] * lean, hipZ + (B.shoulder - B.hip) - low * 0.4], head = [sh[0] + dir[0] * lean * 0.4, sh[1] + dir[1] * lean * 0.4, sh[2] + (B.headZ - B.shoulder)];
-        const nx = -dir[1], ny = dir[0], R = B.headR * 73.485 * s, wd = v => v * s * k;       // across the body; widths in picture pixels
-        const seg = (pts, style, v) => { c.beginPath(); pts.forEach((q, i) => { const P = px(q); if (i) c.lineTo(P[0], P[1]); else c.moveTo(P[0], P[1]); }); c.strokeStyle = style; c.lineWidth = v; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
-        G.foot(x, y, 0.1, 0.1, 0.42);
-        for (const side of [-1, 1]) { const o = 0.05 * k * side; let f, knee;
-          if (sit) { knee = [x + nx * o + dir[0] * 0.2, y + ny * o + dir[1] * 0.2, hipZ]; f = [knee[0], knee[1], z]; }
-          else { f = [x + nx * o + dir[0] * 0.12 * sw * side, y + ny * o + dir[1] * 0.12 * sw * side, z + (walk && sw * side > 0 ? 0.035 * Math.abs(sw) : 0)]; knee = [(hip[0] + nx * o * 0.6 + f[0]) / 2 + dir[0] * (0.025 + low * 0.5), (hip[1] + ny * o * 0.6 + f[1]) / 2 + dir[1] * (0.025 + low * 0.5), (hipZ + f[2]) / 2]; }
-          seg([[hip[0] + nx * o * 0.6, hip[1] + ny * o * 0.6, hipZ], knee, [f[0], f[1], f[2] + 0.02]], col(side < 0 ? mul(look.legs, 0.85) : look.legs, NB), wd(5.6));
-          seg([[f[0], f[1], f[2] + 0.015], [f[0] + dir[0] * 0.07, f[1] + dir[1] * 0.07, f[2] + 0.015]], col([58, 44, 34], NB), wd(4.2)); }
-        // hands: towards the task point, never farther than the arm reaches; else they swing or hang
-        const reach = B.upperArm + B.foreArm; let hands;
-        if (w.aim && (work || w.pose === 'open')) { const d = [w.aim[0] - sh[0], w.aim[1] - sh[1], w.aim[2] - sh[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, r = Math.min(reach, l), tp = [sh[0] + d[0] / l * r, sh[1] + d[1] / l * r, sh[2] + d[2] / l * r], m = w.pose === 'open' ? 0 : 0.07 * Math.sin(act);
-          if (w.pose === 'open') hands = [tp, [sh[0] - nx * 0.11, sh[1] - ny * 0.11, sh[2] - reach * 0.9]];
-          else if (w.pose === 'saw') hands = [[tp[0] + dir[0] * m, tp[1] + dir[1] * m, tp[2]], [tp[0] + dir[0] * m, tp[1] + dir[1] * m, tp[2] - 0.03]];
-          else if (w.pose === 'chop' || w.pose === 'hammer') { const q = Math.max(0, Math.sin(act)); hands = [[tp[0], tp[1], tp[2] + 0.34 * q], [tp[0], tp[1], tp[2] + 0.3 * q]]; }
-          else hands = [[tp[0] + nx * 0.05, tp[1] + ny * 0.05, tp[2] + m * 0.4], [tp[0] - nx * 0.05, tp[1] - ny * 0.05, tp[2]]]; }
-        else if (w.pose === 'signal') hands = [[sh[0] + 0.03, sh[1], sh[2] + 0.28 + 0.03 * Math.sin(act * 0.6)], [sh[0] - nx * 0.1, sh[1] - ny * 0.1, sh[2] - reach * 0.9]];
-        else if (sit) hands = [-1, 1].map(side => [x + nx * 0.07 * side + dir[0] * 0.2, y + ny * 0.07 * side + dir[1] * 0.2, z + SC.DIMS.table + 0.015]);
-        else hands = [-1, 1].map(side => [sh[0] + nx * 0.125 * k * side - dir[0] * 0.11 * sw * side, sh[1] + ny * 0.125 * k * side - dir[1] * 0.11 * sw * side, sh[2] - reach * 0.92 + 0.03 * Math.abs(sw)]);
-        const arm = (h, side) => { const root_ = [sh[0] + nx * 0.075 * k * side, sh[1] + ny * 0.075 * k * side, sh[2] - 0.02], el = [(root_[0] + h[0]) / 2 + nx * 0.035 * side - dir[0] * 0.03, (root_[1] + h[1]) / 2 + ny * 0.035 * side - dir[1] * 0.03, (root_[2] + h[2]) / 2 - 0.02];
-          seg([root_, el], col(mul(look.shirt, side < 0 ? 0.8 : 0.95), NB), wd(4)); seg([el, h], col(mul(look.shirt, side < 0 ? 0.74 : 0.88), NB), wd(3.3)); const P = px(h); c.fillStyle = col(skin, NB); c.beginPath(); c.arc(P[0], P[1], wd(2), 0, TAU); c.fill(); };
-        const far = (nx + ny) > 0 ? -1 : 1; arm(hands[far < 0 ? 1 : 0] || hands[0], far);
-        // torso: broader at the shoulders than at the hips
-        seg([hip, [hip[0], hip[1], hip[2] + 0.05]], col(look.legs, NB), wd(9)); seg([[hip[0], hip[1], hip[2] + 0.07], [sh[0], sh[1], sh[2] - 0.03]], col(look.shirt, NB), wd(10.5));
-        seg([[sh[0] + nx * 0.055 * k, sh[1] + ny * 0.055 * k, sh[2] - 0.035], [sh[0] - nx * 0.055 * k, sh[1] - ny * 0.055 * k, sh[2] - 0.035]], col(mul(look.shirt, 1.1), NZ), wd(5.4));
-        if (look.apron && dir[0] + dir[1] > -0.3) { const o = [dir[0] * 0.045, dir[1] * 0.045]; seg([[sh[0] + o[0], sh[1] + o[1], sh[2] - 0.12], [hip[0] + o[0], hip[1] + o[1], hip[2] - 0.1]], col(look.apron, NB), wd(7)); }
-        if (look.vest) seg([[hip[0], hip[1], hip[2] + 0.2], [sh[0], sh[1], sh[2] - 0.04]], col(look.vest, NB), wd(7.5));
-        G.soft(0.55, () => { seg([[hip[0] + nx * 0.06 * k, hip[1] + ny * 0.06 * k, hip[2] + 0.055], [hip[0] - nx * 0.06 * k, hip[1] - ny * 0.06 * k, hip[2] + 0.055]], col([66, 48, 34], NB), wd(2)); if (look.vest) seg([[sh[0] + nx * 0.05, sh[1] + ny * 0.05, sh[2] - 0.13], [sh[0] - nx * 0.05, sh[1] - ny * 0.05, sh[2] - 0.13]], 'rgba(236,240,230,.85)', wd(2)); });
-        arm(hands[far < 0 ? 0 : 1] || hands[0], -far);
-        // neck, head, hair, face and hat
-        seg([[sh[0], sh[1], sh[2]], [head[0], head[1], head[2] - B.headR]], col(mul(skin, 0.85), NB), wd(3.6));
-        const h = px(head), facing = dir[0] + dir[1] > -0.25, sx = (dir[0] - dir[1]) * R * 0.3;
-        c.fillStyle = col(skin, null); c.beginPath(); c.ellipse(h[0], h[1], R * 0.92, R, 0, 0, TAU); c.fill();
-        c.fillStyle = col(hair, NB); c.beginPath(); if (facing) c.ellipse(h[0] - sx * 0.5, h[1] - R * 0.3, R * 0.98, R * 0.78, 0, Math.PI * 0.95, Math.PI * 2.05); else c.ellipse(h[0], h[1] - R * 0.04, R, R * 1.02, 0, 0, TAU); c.fill();
-        if (facing) G.soft(0.9, () => { c.fillStyle = col([52, 36, 30], null); for (const e of [-1, 1]) { c.beginPath(); c.arc(h[0] + sx + e * R * 0.3, h[1] + R * 0.02, Math.max(0.5, R * 0.1), 0, TAU); c.fill(); } c.strokeStyle = col(mul(skin, 0.7), null); c.lineWidth = Math.max(0.5, R * 0.1); c.beginPath(); c.moveTo(h[0] + sx * 1.3, h[1] + R * 0.12); c.lineTo(h[0] + sx * 1.6, h[1] + R * 0.32); c.moveTo(h[0] + sx - R * 0.2, h[1] + R * 0.55); c.lineTo(h[0] + sx + R * 0.2, h[1] + R * 0.55); c.stroke(); });
-        if (look.hat) { c.fillStyle = col(look.hat, NZ); c.beginPath(); c.ellipse(h[0], h[1] - R * 0.42, R * 1.12, R * 0.78, 0, Math.PI, TAU); c.fill(); c.beginPath(); c.ellipse(h[0] + sx * 0.6, h[1] - R * 0.42, R * 1.25, R * 0.24, 0, 0, TAU); c.fill(); }
-        if (w.pose === 'chop' || w.pose === 'hammer') { const hd = hands[0], e = [hd[0] + dir[0] * 0.16, hd[1] + dir[1] * 0.16, hd[2] + 0.04]; G.line([hd, e], col([150, 112, 72], NB), 2.4); G.line([[e[0], e[1], e[2] + 0.04], [e[0], e[1], e[2] - 0.04]], col([92, 98, 106], NB), 5); }
-        if (w.pose === 'shovel' || w.pose === 'push') { const hd = hands[0], e = [hd[0] + dir[0] * 0.14, hd[1] + dir[1] * 0.14, Math.max(z + 0.04, hd[2] - 0.34)]; G.line([hd, e], col([150, 112, 72], NB), 2.4); G.line([e, [e[0] + dir[0] * 0.07, e[1] + dir[1] * 0.07, e[2]]], col([96, 102, 110], NB), 4.6); }
-        return hands;
-      },
+      // a person of real size: see figure.js. p: the feet (sitting: under the seat). Returns the two hand points [side -1, side +1].
+      person(p, w, look) { return root.EFEIFigure.draw(G, p, w, look); },
       // draught horse facing +a; `dist`: distance walked (legs), `moving`
       horse(p, dist, moving, alpha) {
         const x = p[0], y = p[1], coat = [128, 88, 58], dark = [66, 46, 34], ph = dist / 0.5 * Math.PI, nod = moving ? 0.02 * Math.sin(ph * 2) : 0;
@@ -7079,10 +7180,12 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const strip = (a0, b0, a1, b1, rgb) => G.face([[a0, b0, 0.008], [a1, b0, 0.008], [a1, b1, 0.008], [a0, b1, 0.008]], rgb, NZ);
     const paved = D.stage === 3, road = paved ? [128, 126, 122] : mix(pal.earth, [112, 92, 66], 0.35);
     strip(-0.3, lane.b - lane.halfWidth, w + 0.55, lane.b + lane.halfWidth, road); 
-    // the way to the host's access point: along b beside the plot, then along a
-    const x = w + 0.25, turn = link && Math.abs(link[0] - x) > 0.05;
-    if (link) { strip(x - 0.3, Math.min(link[1], lane.b - lane.halfWidth), x + 0.3, Math.max(link[1], lane.b + lane.halfWidth), road); if (turn) strip(Math.min(link[0], x - 0.3), link[1] - 0.3, Math.max(link[0], x + 0.3), link[1] + 0.3, road); }
-    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [x, lane.b + o, 0.012]].concat(link ? [[x + o, link[1] + (link[1] < lane.b ? 0.1 : -0.1), 0.012]] : []), G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } }
+    // the host's track, segment by segment (adapter accessOf); nothing is drawn without one
+    const x = w + 0.25;
+    if (link) for (let i = 1; i < link.length; i++) { const [a, b] = [link[i - 1], link[i]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * 0.3, ny = dx / l * 0.3, ex = dx / l * 0.3, ey = dy / l * 0.3;
+      G.face([[a[0] - ex + nx, a[1] - ey + ny, 0.008], [b[0] + ex + nx, b[1] + ey + ny, 0.008], [b[0] + ex - nx, b[1] + ey - ny, 0.008], [a[0] - ex - nx, a[1] - ey - ny, 0.008]], road, NZ); }
+    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [x, lane.b + o, 0.012]], G.col(mul(pal.earth, 0.66), NZ, 0.45), 4);
+      if (link) for (let i = 1; i < link.length; i++) { const [a, b] = [link[i - 1], link[i]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * o, ny = dx / l * o; G.line([[a[0] + nx, a[1] + ny, 0.012], [b[0] + nx, b[1] + ny, 0.012]], G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } } }
     else { for (let a = 0; a < w; a += 0.6) G.line([[a, lane.b - lane.halfWidth, 0.012], [a, lane.b + lane.halfWidth, 0.012]], 'rgba(40,40,40,.22)', 1); G.line([[-0.3, lane.b - lane.halfWidth, 0.014], [w - 0.05, lane.b - lane.halfWidth, 0.014]], G.col([214, 180, 70], NZ, 0.9), 2.4); }
     for (const k in spec.solids) { if (k === 'face' || k === 'line' || k === 'gantry') continue; const q = spec.solids[k]; for (const [m, al] of [[0.3, 0.16], [0.17, 0.2], [0.06, 0.26]]) { const x0 = q.a0 - m, x1 = q.a1 + m, y0 = q.b0 - m, y1 = q.b1 + m, r = 0.22; G.face([[x0 + r, y0, 0.01], [x1 - r, y0, 0.01], [x1, y0 + r, 0.01], [x1, y1 - r, 0.01], [x1 - r, y1, 0.01], [x0 + r, y1, 0.01], [x0, y1 - r, 0.01], [x0, y0 + r, 0.01]], mul(pal.earth, 0.74), NZ, al); } }
     G.soft(0.3, () => { for (let i = 0; i < 90; i++) { const a = hash(sd + 1, i) * w, b = hash(sd + 2, i) * d, q = G.px([a, b, 0.012]); c.fillStyle = G.col(hash(sd + 3, i) < 0.5 ? mul(pal.earth, 0.72) : mul(pal.stone, 1.05), NZ, 0.75); c.fillRect(q[0], q[1], G.lw(3), G.lw(1.8)); } });
@@ -7573,10 +7676,16 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 'use strict';
 (function (root) {
   const SPEC = root.EFEISpec, PR = root.EFEIProcess, Kit = root.EFEIKit, Common = root.EFEICommon, B = root.EFEIBuildings;
-  const PREVIEW_ROAD_Y = 12.65;       // fallback only: south edge of the main road of the preview country, used when the host gives no access point
-  // o.ei.access: { x, y } world point where the plot joins a road or path; false: draw no path; not set: the preview fallback
-  const accessOf = o => { const a = o.ei.access, w = SPEC.BUILDINGS[o.ei.type].footprint.w; return a === false ? null : a && isFinite(a.x) && isFinite(a.y) ? [a.x - o.x, a.y - o.y] : [w + 0.25, Math.min(-0.4, PREVIEW_ROAD_Y - o.y)]; };
+  // The track from the plot to the road is the host's: the module never invents one (no fallback).
+  // o.ei.access: { path: [[x, y], ...] } world points, drawn exactly as given; or { x, y }, one world point, joined by an L from
+  // the east end of the front lane (first along y, then along x); false or not set: no track. Returns local points or null.
+  const accessOf = o => { const a = o.ei.access, S = SPEC.BUILDINGS[o.ei.type], ok = q => q && isFinite(q[0]) && isFinite(q[1]);
+    if (!a) return null;
+    if (a.path) return a.path.length > 1 && a.path.every(ok) ? a.path.map(q => [q[0] - o.x, q[1] - o.y]) : null;
+    if (!isFinite(a.x) || !isFinite(a.y)) return null;
+    const x = S.footprint.w + 0.25, p = [a.x - o.x, a.y - o.y], pts = [[x, S.access.lane.b], [x, p[1]]]; if (Math.abs(p[0] - x) > 0.05) pts.push(p); return pts; };
   const GRASS = { alpine: [104, 130, 76], lowland: [112, 140, 72], arid: [172, 150, 104] };
+  const CACHE_LIMIT = 48e6;
   const cache = new Map(); let bytes = 0, builds = 0, cacheOn = true;
   const seedOf = id => { let h = 7; for (const ch of String(id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; return h % 9973; };
 
@@ -7615,8 +7724,12 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const P0 = K.P(at), xs = [], ys = []; const bx = bounds || [-0.3, -0.1, 0, spec.footprint.w + 0.3, spec.footprint.d + 0.3, spec.height + 0.2]; for (const a of [bx[0], bx[3]]) for (const b of [bx[1], bx[4]]) for (const z of [bx[2], bx[5]]) { const q = K.P([o.x + a, o.y + b, (o.z || 0) + z]); xs.push(q[0]); ys.push(q[1]); }
     const x0 = Math.floor(Math.min(...xs)) - 2, y0 = Math.floor(Math.min(...ys)) - 2, w = Math.ceil(Math.max(...xs)) - x0 + 2, h = Math.ceil(Math.max(...ys)) - y0 + 2;
     if (w * h > 3.2e6) return direct();       // very close up: paint it, rather than keep a large picture
+    // a piece that lies outside the screen is neither painted nor kept
+    if (g.getTransform && g.canvas) { const T = g.getTransform(), X = [], Y = []; for (const [u, v] of [[x0, y0], [x0 + w, y0], [x0, y0 + h], [x0 + w, y0 + h]]) { X.push(T.a * u + T.c * v + T.e); Y.push(T.b * u + T.d * v + T.f); }
+      if (Math.max(...X) < 0 || Math.max(...Y) < 0 || Math.min(...X) > g.canvas.width || Math.min(...Y) > g.canvas.height) return; }
     const L = K.lightK, key = [o.ei.stage, o.ei.region, K.sc.toFixed(4), (K.dusk || 0).toFixed(2), L.amb.toFixed(2), L.sunI.toFixed(2), L.L[0].toFixed(2), L.ambC[2].toFixed(2), (K.env.snowCover || 0).toFixed(2), w, h, extra || ''].join('|'), id = o.id + '.' + part;
     let c = cache.get(id);
+    if (!c && bytes + w * h * 4 > CACHE_LIMIT) return direct();       // the kept pictures stay within a fixed amount of memory
     if (!c || c.key !== key) { if (c) { bytes -= c.cv.width * c.cv.height * 4; } const cv = c ? c.cv : new root.OffscreenCanvas(1, 1); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, -x0, -y0); x.lineJoin = x.lineCap = 'round'; paint(Kit.pen(K, x, at), details(o, K)); c = { cv, key, dx: x0 - P0[0], dy: y0 - P0[1] }; cache.set(id, c); bytes += w * h * 4; builds++; }
     g.save(); g.globalAlpha *= alpha; g.drawImage(c.cv, Math.round(P0[0] + c.dx), Math.round(P0[1] + c.dy)); g.restore();
   }
@@ -7637,7 +7750,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function register() {
     const A = root.EFLandArt = root.EFLandArt || {};
     for (const type of SPEC.IDS) { const spec = SPEC.BUILDINGS[type], w = spec.footprint.w, d = spec.footprint.d;
-      A['ei_' + type] = { box: o => { const l = accessOf(o) || [0, 0]; return [o.x + Math.min(-0.4, l[0] - 0.4), o.y + Math.min(-0.4, l[1]), o.x + Math.max(w + 0.9, l[0] + 0.4), o.y + Math.max(d + 0.35, l[1]), spec.height]; }, draw, live,
+      A['ei_' + type] = { box: o => { const l = accessOf(o) || [], xs = l.map(q => q[0]), ys = l.map(q => q[1]); return [o.x + Math.min(-0.4, ...xs.map(v => v - 0.4)), o.y + Math.min(-0.4, ...ys.map(v => v - 0.4)), o.x + Math.max(w + 0.9, ...xs.map(v => v + 0.4)), o.y + Math.max(d + 0.35, ...ys.map(v => v + 0.4)), spec.height]; }, draw, live,
         liveBox: o => [o.x - 1.6, o.y, o.x + w + 2.5, o.y + d + 0.1, (o.z || 0) + 0.02, (o.z || 0) + spec.height],
         lights: o => B[type].lights({ stage: o.ei.stage, inspect: o.ei.inspect }).map(l => [local(o, l[0]), l[1], l[2], l[3] * (o.ei.mode === 'paused' ? 0.7 : 1)]) }; }
     return Object.keys(A).filter(k => k.startsWith('ei_'));
@@ -7668,7 +7781,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const open = 1.75 * (sm((u - 2.7) / 0.8) - sm((u - 6.0) / 0.8) + sm((u - 7.6) / 0.8) - sm((u - 10.0) / 0.8));
     const hinge = DOOR_A - d.door.w / 2, handle = [hinge + (d.door.w - 0.08) * Math.cos(open), b1 - (d.door.w - 0.08) * Math.sin(open), d.door.handle];
     // the hand is on the handle only while the arm can really reach it
-    const B = SC.body(D0.adult * SC.PEOPLE[0].h), touching = ((u > 2.2 && u < 3.0) || (u > 10.0 && u < 11.0)) && Math.hypot(handle[0] - DOOR_A, handle[1] - b, handle[2] - B.shoulder) <= (B.upperArm + B.foreArm) * 0.99;
+    const touching = ((u > 2.2 && u < 3.0) || (u > 10.0 && u < 11.0)) && root.EFEIFigure.rig([DOOR_A, b, 0], { pose: 'open', aim: handle }, SC.PEOPLE[0]).gap < 0.02;
     return { u, p: [DOOR_A, b, 0], pose: touching ? 'open' : walking ? 'walk' : 'stand', aim: touching ? handle : null, dir: touching ? null : [0, dir], dist, open, handle, inside: b < b1, width: d.door.w, height: d.door.h };
   }
   function doorway(G, D, m) {
@@ -7702,6 +7815,12 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // people of different height and build
     const clothes = D.looks;
     [[3.0, 1.9], [3.55, 1.9], [4.1, 1.9], [4.65, 1.9]].forEach((q, i) => { const look = OLD() ? clothes[i % 2] : Object.assign({}, clothes[i % 2], SC.PEOPLE[i], i === 2 ? { vest: [226, 134, 46], hat: [232, 190, 60] } : {}); G.person([q[0], q[1], 0], { pose: 'stand', dir: i === 3 ? [-0.2, -1] : [0.5, 0.8] }, look); });
+    // carrying a board (walks one way with it, back without), walking, and working a lever at the machine
+    const trip = (t / 5) % 2, go = trip < 1 ? trip : 2 - trip, ca = 0.55 + 1.75 * go, look = i => Object.assign({}, clothes[i % 2], OLD() ? {} : SC.PEOPLE[i]);
+    const h = G.person([ca, 2.25, 0], { pose: trip < 1 ? (OLD() ? 'walk' : 'carry') : 'walk', dir: [trip < 1 ? 1 : -1, 0], dist: 1.75 * go }, look(1));
+    if (trip < 1 && h) { const m = [(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2, (h[0][2] + h[1][2]) / 2]; G.box(m[0] - 0.05, m[1] - 0.34, m[2], m[0] + 0.05, m[1] + 0.34, m[2] + 0.05, [184, 140, 84]); }
+    G.line([[5.9, 1.25, 0.18], [5.9, 1.5, 0.55]], G.col([60, 62, 68], NB), 2.8);
+    G.person([5.9, 1.78, 0], { pose: 'reach', aim: [5.9, 1.5, 0.55], work: t * 2 }, look(2));
     // stairs up to a platform with a railing
     for (let i = 0; i < 6; i++) G.box(6.7 - 0.14 * (i + 1) - 0.001, 2.0, 0, 6.7 - 0.14 * i, 2.7, D0.stairRise * (6 - i), [150, 112, 76]);
     for (const a of [6.0, 6.7]) G.line([[a, 2.72, a > 6.5 ? 0.09 : 0.54], [a, 2.72, (a > 6.5 ? 0.09 : 0.54) + d.rail]], G.col([70, 100, 124], NB), 2.6); G.line([[6.0, 2.72, 0.54 + d.rail], [6.7, 2.72, 0.09 + d.rail]], G.col([70, 100, 124], NB), 2.6);
@@ -7749,7 +7868,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const cv = $('cv'); let S, site, env, people, R, cam, acc = 0, last = 0, keys = '';
   // b=scale: the size reference plot with the door demonstration instead of the three buildings
   const SCALE = hash.b === 'scale' && window.EFEIScaleScene, specOf = o => SPEC.BUILDINGS[o.ei.type] || EFEIScaleScene.spec;
-  const objs = SCALE ? [EFEIScaleScene.object({ x: 10.5, y: 13.6, region: ui.r })] : SPEC.IDS.map(type => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.preview', stage: ui.s, region: ui.r }, PLOTS[type])));
+  const objs = SCALE ? [EFEIScaleScene.object({ x: 10.5, y: 13.6, region: ui.r })] : SPEC.IDS.map(type => EFEI.object(type, Object.assign({ id: 'ei.' + type + '.preview', stage: ui.s, region: ui.r, access: { x: PLOTS[type].x + SPEC.BUILDINGS[type].footprint.w + 0.25, y: 12.65 } }, PLOTS[type])));
   if (hash.work !== undefined) for (const o of objs) o.ei.work = +hash.work;
   EFEI.register(); if (SCALE) { EFEIScaleScene.register(); ui.b = 'all'; objs[0].ei.diag = ui.diag; }
   // keep the three plots and their access strips free of the shared trees and decorations: only in this picture, nothing shared is changed

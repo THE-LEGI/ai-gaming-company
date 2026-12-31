@@ -17,7 +17,7 @@
     const open = 1.75 * (sm((u - 2.7) / 0.8) - sm((u - 6.0) / 0.8) + sm((u - 7.6) / 0.8) - sm((u - 10.0) / 0.8));
     const hinge = DOOR_A - d.door.w / 2, handle = [hinge + (d.door.w - 0.08) * Math.cos(open), b1 - (d.door.w - 0.08) * Math.sin(open), d.door.handle];
     // the hand is on the handle only while the arm can really reach it
-    const B = SC.body(D0.adult * SC.PEOPLE[0].h), touching = ((u > 2.2 && u < 3.0) || (u > 10.0 && u < 11.0)) && Math.hypot(handle[0] - DOOR_A, handle[1] - b, handle[2] - B.shoulder) <= (B.upperArm + B.foreArm) * 0.99;
+    const touching = ((u > 2.2 && u < 3.0) || (u > 10.0 && u < 11.0)) && root.EFEIFigure.rig([DOOR_A, b, 0], { pose: 'open', aim: handle }, SC.PEOPLE[0]).gap < 0.02;
     return { u, p: [DOOR_A, b, 0], pose: touching ? 'open' : walking ? 'walk' : 'stand', aim: touching ? handle : null, dir: touching ? null : [0, dir], dist, open, handle, inside: b < b1, width: d.door.w, height: d.door.h };
   }
   function doorway(G, D, m) {
@@ -51,6 +51,12 @@
     // people of different height and build
     const clothes = D.looks;
     [[3.0, 1.9], [3.55, 1.9], [4.1, 1.9], [4.65, 1.9]].forEach((q, i) => { const look = OLD() ? clothes[i % 2] : Object.assign({}, clothes[i % 2], SC.PEOPLE[i], i === 2 ? { vest: [226, 134, 46], hat: [232, 190, 60] } : {}); G.person([q[0], q[1], 0], { pose: 'stand', dir: i === 3 ? [-0.2, -1] : [0.5, 0.8] }, look); });
+    // carrying a board (walks one way with it, back without), walking, and working a lever at the machine
+    const trip = (t / 5) % 2, go = trip < 1 ? trip : 2 - trip, ca = 0.55 + 1.75 * go, look = i => Object.assign({}, clothes[i % 2], OLD() ? {} : SC.PEOPLE[i]);
+    const h = G.person([ca, 2.25, 0], { pose: trip < 1 ? (OLD() ? 'walk' : 'carry') : 'walk', dir: [trip < 1 ? 1 : -1, 0], dist: 1.75 * go }, look(1));
+    if (trip < 1 && h) { const m = [(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2, (h[0][2] + h[1][2]) / 2]; G.box(m[0] - 0.05, m[1] - 0.34, m[2], m[0] + 0.05, m[1] + 0.34, m[2] + 0.05, [184, 140, 84]); }
+    G.line([[5.9, 1.25, 0.18], [5.9, 1.5, 0.55]], G.col([60, 62, 68], NB), 2.8);
+    G.person([5.9, 1.78, 0], { pose: 'reach', aim: [5.9, 1.5, 0.55], work: t * 2 }, look(2));
     // stairs up to a platform with a railing
     for (let i = 0; i < 6; i++) G.box(6.7 - 0.14 * (i + 1) - 0.001, 2.0, 0, 6.7 - 0.14 * i, 2.7, D0.stairRise * (6 - i), [150, 112, 76]);
     for (const a of [6.0, 6.7]) G.line([[a, 2.72, a > 6.5 ? 0.09 : 0.54], [a, 2.72, (a > 6.5 ? 0.09 : 0.54) + d.rail]], G.col([70, 100, 124], NB), 2.6); G.line([[6.0, 2.72, 0.54 + d.rail], [6.7, 2.72, 0.09 + d.rail]], G.col([70, 100, 124], NB), 2.6);

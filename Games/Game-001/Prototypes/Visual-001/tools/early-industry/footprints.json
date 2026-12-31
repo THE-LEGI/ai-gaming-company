@@ -50,7 +50,36 @@
     "exit": [
      6,
      4.35
-    ]
+    ],
+    "sideMeaning": "deprecated: the direction in which the road lies in the preview (world -y); not where a lane is",
+    "lanes": [
+     {
+      "id": "front_lane",
+      "edge": "+b",
+      "b": 4.35,
+      "halfWidth": 0.35,
+      "travel": "+a",
+      "entry": [
+       -1.6,
+       4.35
+      ],
+      "exit": [
+       8.5,
+       4.35
+      ],
+      "required": true,
+      "carries": "output out"
+     }
+    ],
+    "connection": {
+     "suppliedBy": "host",
+     "field": "o.ei.access",
+     "trackStart": [
+      6.25,
+      4.35
+     ],
+     "none": "no track is drawn without host data"
+    }
    },
    "entrances": [
     {
@@ -298,6 +327,52 @@
       6.2,
       0.4
      ]
+    },
+    "sideMeaning": "deprecated: the direction in which the road lies in the preview (world -y); not where a lane is",
+    "lanes": [
+     {
+      "id": "front_lane",
+      "edge": "+b",
+      "b": 4.75,
+      "halfWidth": 0.35,
+      "travel": "+a",
+      "entry": [
+       -1.6,
+       4.75
+      ],
+      "exit": [
+       8.7,
+       4.75
+      ],
+      "required": true,
+      "carries": "boards out"
+     },
+     {
+      "id": "rear_lane",
+      "edge": "-b",
+      "b": 0.4,
+      "halfWidth": 0.35,
+      "travel": "+a",
+      "entry": [
+       -1.6,
+       0.4
+      ],
+      "exit": [
+       8.7,
+       0.4
+      ],
+      "required": true,
+      "carries": "logs in"
+     }
+    ],
+    "connection": {
+     "suppliedBy": "host",
+     "field": "o.ei.access",
+     "trackStart": [
+      6.45,
+      4.75
+     ],
+     "none": "no track is drawn without host data"
     }
    },
    "entrances": [
@@ -603,7 +678,36 @@
     "exit": [
      6.2,
      4.75
-    ]
+    ],
+    "sideMeaning": "deprecated: the direction in which the road lies in the preview (world -y); not where a lane is",
+    "lanes": [
+     {
+      "id": "front_lane",
+      "edge": "+b",
+      "b": 4.75,
+      "halfWidth": 0.35,
+      "travel": "+a",
+      "entry": [
+       -1.6,
+       4.75
+      ],
+      "exit": [
+       8.7,
+       4.75
+      ],
+      "required": true,
+      "carries": "output out"
+     }
+    ],
+    "connection": {
+     "suppliedBy": "host",
+     "field": "o.ei.access",
+     "trackStart": [
+      6.45,
+      4.75
+     ],
+     "none": "no track is drawn without host data"
+    }
    },
    "entrances": [
     {

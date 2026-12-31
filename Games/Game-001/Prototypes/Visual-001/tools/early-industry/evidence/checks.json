@@ -111,8 +111,8 @@
      "sawmill.load0": 0.133,
      "sawmill.load1": 0.131,
      "sawmill.load2": 0.133,
-     "quarry.worker0": 0.078,
-     "quarry.worker1": 0.043,
+     "quarry.worker0": 0.081,
+     "quarry.worker1": 0.052,
      "quarry.tip": 0.101,
      "quarry.trolley": 0.045,
      "quarry.block": 0.091,
@@ -286,9 +286,9 @@
     "after": {
      "keptPictures": 0,
      "keptBytes": 0,
-     "builds": 1709
+     "builds": 1704
     },
-    "heapMB": 48.065185546875
+    "heapMB": 61.03515625
    }
   },
   {
@@ -299,56 +299,56 @@
      "view": "desktop 1280x720, all three",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 15.9,
-      "p95Ms": 19.9
+      "medianMs": 17.3,
+      "p95Ms": 20.5
      },
-     "buildingsMsPerFrame": 4.9,
+     "buildingsMsPerFrame": 6,
      "keptPicturesMB": 3.99,
      "without": {
-      "medianMs": 6.7,
-      "p95Ms": 8.3
+      "medianMs": 7.2,
+      "p95Ms": 11.6
      }
     },
     {
      "view": "desktop 1280x720, sawmill inspected",
      "pixels": "1280x720",
      "with": {
-      "medianMs": 11,
-      "p95Ms": 13.6
+      "medianMs": 14.5,
+      "p95Ms": 17.1
      },
-     "buildingsMsPerFrame": 5.8,
-     "keptPicturesMB": 23.85,
+     "buildingsMsPerFrame": 7.7,
+     "keptPicturesMB": 16.72,
      "without": {
-      "medianMs": 3.2,
-      "p95Ms": 5.7
+      "medianMs": 3.3,
+      "p95Ms": 5
      }
     },
     {
      "view": "phone size 412x915 @2, one building",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 14.3,
-      "p95Ms": 19.6
+      "medianMs": 16.3,
+      "p95Ms": 19.5
      },
-     "buildingsMsPerFrame": 4.2,
-     "keptPicturesMB": 6.32,
+     "buildingsMsPerFrame": 5.2,
+     "keptPicturesMB": 5.45,
      "without": {
-      "medianMs": 6.9,
-      "p95Ms": 9.5
+      "medianMs": 7.2,
+      "p95Ms": 8.8
      }
     },
     {
      "view": "phone size 412x915 @2, all three",
      "pixels": "618x1373",
      "with": {
-      "medianMs": 16.5,
-      "p95Ms": 22.4
+      "medianMs": 15.8,
+      "p95Ms": 18.5
      },
-     "buildingsMsPerFrame": 4.2,
+     "buildingsMsPerFrame": 3.8,
      "keptPicturesMB": 1.31,
      "without": {
-      "medianMs": 10.6,
-      "p95Ms": 19.5
+      "medianMs": 9.3,
+      "p95Ms": 11.1
      }
     }
    ]

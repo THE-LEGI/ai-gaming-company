@@ -10,10 +10,12 @@
     const strip = (a0, b0, a1, b1, rgb) => G.face([[a0, b0, 0.008], [a1, b0, 0.008], [a1, b1, 0.008], [a0, b1, 0.008]], rgb, NZ);
     const paved = D.stage === 3, road = paved ? [128, 126, 122] : mix(pal.earth, [112, 92, 66], 0.35);
     strip(-0.3, lane.b - lane.halfWidth, w + 0.55, lane.b + lane.halfWidth, road); 
-    // the way to the host's access point: along b beside the plot, then along a
-    const x = w + 0.25, turn = link && Math.abs(link[0] - x) > 0.05;
-    if (link) { strip(x - 0.3, Math.min(link[1], lane.b - lane.halfWidth), x + 0.3, Math.max(link[1], lane.b + lane.halfWidth), road); if (turn) strip(Math.min(link[0], x - 0.3), link[1] - 0.3, Math.max(link[0], x + 0.3), link[1] + 0.3, road); }
-    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [x, lane.b + o, 0.012]].concat(link ? [[x + o, link[1] + (link[1] < lane.b ? 0.1 : -0.1), 0.012]] : []), G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } }
+    // the host's track, segment by segment (adapter accessOf); nothing is drawn without one
+    const x = w + 0.25;
+    if (link) for (let i = 1; i < link.length; i++) { const [a, b] = [link[i - 1], link[i]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * 0.3, ny = dx / l * 0.3, ex = dx / l * 0.3, ey = dy / l * 0.3;
+      G.face([[a[0] - ex + nx, a[1] - ey + ny, 0.008], [b[0] + ex + nx, b[1] + ey + ny, 0.008], [b[0] + ex - nx, b[1] + ey - ny, 0.008], [a[0] - ex - nx, a[1] - ey - ny, 0.008]], road, NZ); }
+    if (!paved) { for (const o of [-0.17, 0.17]) { G.line([[-0.2, lane.b + o, 0.012], [x, lane.b + o, 0.012]], G.col(mul(pal.earth, 0.66), NZ, 0.45), 4);
+      if (link) for (let i = 1; i < link.length; i++) { const [a, b] = [link[i - 1], link[i]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * o, ny = dx / l * o; G.line([[a[0] + nx, a[1] + ny, 0.012], [b[0] + nx, b[1] + ny, 0.012]], G.col(mul(pal.earth, 0.66), NZ, 0.45), 4); } } }
     else { for (let a = 0; a < w; a += 0.6) G.line([[a, lane.b - lane.halfWidth, 0.012], [a, lane.b + lane.halfWidth, 0.012]], 'rgba(40,40,40,.22)', 1); G.line([[-0.3, lane.b - lane.halfWidth, 0.014], [w - 0.05, lane.b - lane.halfWidth, 0.014]], G.col([214, 180, 70], NZ, 0.9), 2.4); }
     for (const k in spec.solids) { if (k === 'face' || k === 'line' || k === 'gantry') continue; const q = spec.solids[k]; for (const [m, al] of [[0.3, 0.16], [0.17, 0.2], [0.06, 0.26]]) { const x0 = q.a0 - m, x1 = q.a1 + m, y0 = q.b0 - m, y1 = q.b1 + m, r = 0.22; G.face([[x0 + r, y0, 0.01], [x1 - r, y0, 0.01], [x1, y0 + r, 0.01], [x1, y1 - r, 0.01], [x1 - r, y1, 0.01], [x0 + r, y1, 0.01], [x0, y1 - r, 0.01], [x0, y0 + r, 0.01]], mul(pal.earth, 0.74), NZ, al); } }
     G.soft(0.3, () => { for (let i = 0; i < 90; i++) { const a = hash(sd + 1, i) * w, b = hash(sd + 2, i) * d, q = G.px([a, b, 0.012]); c.fillStyle = G.col(hash(sd + 3, i) < 0.5 ? mul(pal.earth, 0.72) : mul(pal.stone, 1.05), NZ, 0.75); c.fillRect(q[0], q[1], G.lw(3), G.lw(1.8)); } });

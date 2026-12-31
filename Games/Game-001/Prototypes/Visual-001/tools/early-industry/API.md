@@ -9,3 +9,6 @@
 
 ## ALPHA 10A.1
 `EFEI.status(o)`, `o.ei.orders`, `o.ei.access`, `EFEIProcess.drive(stage, angle)`, `EFEIScale` (dimensions, body proportions). `Kit.person` draws to real size; poses include `sit` and `open` (hand towards `aim`).
+
+## ALPHA 10A.2
+`EFEIFigure.rig(p, w, look)` returns joints (pure); `draw(G, p, w, look)` paints and returns the hands `[side −1, side +1]`. Poses: stand, walk, sit, carry, signal, open, saw, chop, hammer, push, shovel, plant, reach. `o.ei.access`: `{path}`, `{x, y}`, false or unset (no track). `SPEC.BUILDINGS[id].access.lanes`, `.connection`.

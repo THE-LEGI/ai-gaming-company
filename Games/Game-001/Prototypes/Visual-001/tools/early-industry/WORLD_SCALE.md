@@ -25,6 +25,8 @@ Headwear and equipment are added on top (hat about 0.08 m). Exceptions: historic
 ## Character proportions (style B)
 About 5.75 heads tall (head 0.306 m at 1.76 m), shoulder at about 0.78 H, hip 0.48 H, upper arm 0.17 H, forearm and hand 0.20 H. Height 0.92–1.07 × average, width 0.94–1.10. Trade shown by clothing: apron (sawyer, mason), vest and hard hat (stage 3), tool in the hands. Face: eyes, nose, mouth; visible only when zoomed in.
 
+Figure (`src/figure.js`): fixed bone lengths; each shoulder has its own hand (sides −1 and +1); the back tilts up to 65° towards a low or far target; seen small (head radius under 3.6 px) only silhouette, clothing colours and hat are drawn, outlines from 7 px. Final artwork is provisional.
+
 ## Contact points and clearance
 - Feet on the supporting surface (z of the position). Seated: hips at seat height, hands at table height.
 - A hand reaches at most upper arm + forearm from the shoulder. A handle is held only while in reach.
@@ -51,7 +53,7 @@ Reference scene objects (preview only, plot 7 × 5 tiles, `#b=scale`):
 | scale.vehicle | stage-3 lorry | cab roof 2.4 | 0.5,4.5 | ground |
 
 ## Validation
-`node tests/scale.cjs` (dimensions, door and lean-to clearance for all stages, door demonstration, workers not inside houses). Visual: `evidence/scale/` at 100 / 200 / 300 %, before and after.
+`node tests/scale.cjs` (dimensions, door and lean-to clearance for all stages, door demonstration, workers not inside houses). Visual: `evidence/scale/` at 100 / 200 / 300 %, before and after; `evidence/workers/`. `node tests/figure.cjs` checks arms, bone lengths and contacts.
 
 ## Found in other modules (not changed; for Claude 1)
 | Where | Now | Note |
@@ -62,4 +64,9 @@ Reference scene objects (preview only, plot 7 × 5 tiles, `#b=scale`):
 | `world/scene.js` `person()` | head centre 0.86 × build tiles, about 1.8–2.0 m with helmet; schematic body | adopt this body or scale by 0.92 |
 | `world` default door in the regional kit (`kit.js` `door`) | 0.70 tiles = 1.40 m | raise the default |
 
-Checking other regional buildings' eaves and windows after raising doors is needed; not done here.
+Remaining corrections there, for Claude 1:
+1. Raise the regional default door to 1.08 tiles and the listed doors with it.
+2. After that, raise eaves to at least 1.25 tiles where a door needs it, and move windows to a sill of about 0.48.
+3. Widen and raise gates that carts use to at least 1.2 × 1.35 tiles.
+4. Use one figure for all modules (`figure.js` can be called with any pen that offers `px`, `col`, `line`, `foot`, `soft`), or scale the works' figure by about 0.92.
+Not measured here: eaves, windows, fences and vehicles of the other modules.

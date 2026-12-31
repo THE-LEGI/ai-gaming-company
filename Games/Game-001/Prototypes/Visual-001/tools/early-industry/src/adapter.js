@@ -4,10 +4,16 @@
 'use strict';
 (function (root) {
   const SPEC = root.EFEISpec, PR = root.EFEIProcess, Kit = root.EFEIKit, Common = root.EFEICommon, B = root.EFEIBuildings;
-  const PREVIEW_ROAD_Y = 12.65;       // fallback only: south edge of the main road of the preview country, used when the host gives no access point
-  // o.ei.access: { x, y } world point where the plot joins a road or path; false: draw no path; not set: the preview fallback
-  const accessOf = o => { const a = o.ei.access, w = SPEC.BUILDINGS[o.ei.type].footprint.w; return a === false ? null : a && isFinite(a.x) && isFinite(a.y) ? [a.x - o.x, a.y - o.y] : [w + 0.25, Math.min(-0.4, PREVIEW_ROAD_Y - o.y)]; };
+  // The track from the plot to the road is the host's: the module never invents one (no fallback).
+  // o.ei.access: { path: [[x, y], ...] } world points, drawn exactly as given; or { x, y }, one world point, joined by an L from
+  // the east end of the front lane (first along y, then along x); false or not set: no track. Returns local points or null.
+  const accessOf = o => { const a = o.ei.access, S = SPEC.BUILDINGS[o.ei.type], ok = q => q && isFinite(q[0]) && isFinite(q[1]);
+    if (!a) return null;
+    if (a.path) return a.path.length > 1 && a.path.every(ok) ? a.path.map(q => [q[0] - o.x, q[1] - o.y]) : null;
+    if (!isFinite(a.x) || !isFinite(a.y)) return null;
+    const x = S.footprint.w + 0.25, p = [a.x - o.x, a.y - o.y], pts = [[x, S.access.lane.b], [x, p[1]]]; if (Math.abs(p[0] - x) > 0.05) pts.push(p); return pts; };
   const GRASS = { alpine: [104, 130, 76], lowland: [112, 140, 72], arid: [172, 150, 104] };
+  const CACHE_LIMIT = 48e6;
   const cache = new Map(); let bytes = 0, builds = 0, cacheOn = true;
   const seedOf = id => { let h = 7; for (const ch of String(id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; return h % 9973; };
 
@@ -46,8 +52,12 @@
     const P0 = K.P(at), xs = [], ys = []; const bx = bounds || [-0.3, -0.1, 0, spec.footprint.w + 0.3, spec.footprint.d + 0.3, spec.height + 0.2]; for (const a of [bx[0], bx[3]]) for (const b of [bx[1], bx[4]]) for (const z of [bx[2], bx[5]]) { const q = K.P([o.x + a, o.y + b, (o.z || 0) + z]); xs.push(q[0]); ys.push(q[1]); }
     const x0 = Math.floor(Math.min(...xs)) - 2, y0 = Math.floor(Math.min(...ys)) - 2, w = Math.ceil(Math.max(...xs)) - x0 + 2, h = Math.ceil(Math.max(...ys)) - y0 + 2;
     if (w * h > 3.2e6) return direct();       // very close up: paint it, rather than keep a large picture
+    // a piece that lies outside the screen is neither painted nor kept
+    if (g.getTransform && g.canvas) { const T = g.getTransform(), X = [], Y = []; for (const [u, v] of [[x0, y0], [x0 + w, y0], [x0, y0 + h], [x0 + w, y0 + h]]) { X.push(T.a * u + T.c * v + T.e); Y.push(T.b * u + T.d * v + T.f); }
+      if (Math.max(...X) < 0 || Math.max(...Y) < 0 || Math.min(...X) > g.canvas.width || Math.min(...Y) > g.canvas.height) return; }
     const L = K.lightK, key = [o.ei.stage, o.ei.region, K.sc.toFixed(4), (K.dusk || 0).toFixed(2), L.amb.toFixed(2), L.sunI.toFixed(2), L.L[0].toFixed(2), L.ambC[2].toFixed(2), (K.env.snowCover || 0).toFixed(2), w, h, extra || ''].join('|'), id = o.id + '.' + part;
     let c = cache.get(id);
+    if (!c && bytes + w * h * 4 > CACHE_LIMIT) return direct();       // the kept pictures stay within a fixed amount of memory
     if (!c || c.key !== key) { if (c) { bytes -= c.cv.width * c.cv.height * 4; } const cv = c ? c.cv : new root.OffscreenCanvas(1, 1); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, -x0, -y0); x.lineJoin = x.lineCap = 'round'; paint(Kit.pen(K, x, at), details(o, K)); c = { cv, key, dx: x0 - P0[0], dy: y0 - P0[1] }; cache.set(id, c); bytes += w * h * 4; builds++; }
     g.save(); g.globalAlpha *= alpha; g.drawImage(c.cv, Math.round(P0[0] + c.dx), Math.round(P0[1] + c.dy)); g.restore();
   }
@@ -68,7 +78,7 @@
   function register() {
     const A = root.EFLandArt = root.EFLandArt || {};
     for (const type of SPEC.IDS) { const spec = SPEC.BUILDINGS[type], w = spec.footprint.w, d = spec.footprint.d;
-      A['ei_' + type] = { box: o => { const l = accessOf(o) || [0, 0]; return [o.x + Math.min(-0.4, l[0] - 0.4), o.y + Math.min(-0.4, l[1]), o.x + Math.max(w + 0.9, l[0] + 0.4), o.y + Math.max(d + 0.35, l[1]), spec.height]; }, draw, live,
+      A['ei_' + type] = { box: o => { const l = accessOf(o) || [], xs = l.map(q => q[0]), ys = l.map(q => q[1]); return [o.x + Math.min(-0.4, ...xs.map(v => v - 0.4)), o.y + Math.min(-0.4, ...ys.map(v => v - 0.4)), o.x + Math.max(w + 0.9, ...xs.map(v => v + 0.4)), o.y + Math.max(d + 0.35, ...ys.map(v => v + 0.4)), spec.height]; }, draw, live,
         liveBox: o => [o.x - 1.6, o.y, o.x + w + 2.5, o.y + d + 0.1, (o.z || 0) + 0.02, (o.z || 0) + spec.height],
         lights: o => B[type].lights({ stage: o.ei.stage, inspect: o.ei.inspect }).map(l => [local(o, l[0]), l[1], l[2], l[3] * (o.ei.mode === 'paused' ? 0.7 : 1)]) }; }
     return Object.keys(A).filter(k => k.startsWith('ei_'));

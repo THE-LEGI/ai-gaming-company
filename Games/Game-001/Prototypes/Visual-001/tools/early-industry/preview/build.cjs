@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const DIR = path.join(__dirname, '..'), HAND = path.join(DIR, '..', 'handover');
-const SRC = ['scale-spec.js', 'spec.js', 'process.js', 'kit.js', 'common.js', 'forestry.js', 'sawmill.js', 'quarry.js', 'adapter.js', 'scale.js'];
+const SRC = ['scale-spec.js', 'figure.js', 'spec.js', 'process.js', 'kit.js', 'common.js', 'forestry.js', 'sawmill.js', 'quarry.js', 'adapter.js', 'scale.js'];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'efei-')), world = path.join(tmp, 'world.html');
 cp.execFileSync(process.execPath, [path.join(HAND, 'build.js'), '--world', world]);
 const page = fs.readFileSync(world, 'utf8'); fs.rmSync(tmp, { recursive: true, force: true });
@@ -13,7 +13,7 @@ const scripts = []; { const re = /<script>([\s\S]*?)<\/script>/g; let m; while (
 const shared = scripts.filter(s => !/const \$ = id => document\.getElementById\(id\), hash = /.test(s) && !/^\s*window\.EFRegistryPack/.test(s));
 if (shared.length !== scripts.length - 2) throw new Error('world page has changed: expected to drop exactly two scripts, dropped ' + (scripts.length - shared.length));
 // EI_SRC / EI_OUT: build the same scene over an older state of src/ for before-and-after pictures
-const own = SRC.map(f => fs.readFileSync(f.startsWith('scale') || !process.env.EI_SRC ? path.join(DIR, 'src', f) : path.join(process.env.EI_SRC, f), 'utf8')), ctl = fs.readFileSync(path.join(__dirname, 'ui.js'), 'utf8');
+const own = SRC.map(f => fs.readFileSync(f.startsWith('scale') || f === 'figure.js' || !process.env.EI_SRC ? path.join(DIR, 'src', f) : path.join(process.env.EI_SRC, f), 'utf8')), ctl = fs.readFileSync(path.join(__dirname, 'ui.js'), 'utf8');
 const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Endless Factory – Frühindustrie (ALPHA 10A, Vorschau)</title>
 <style>

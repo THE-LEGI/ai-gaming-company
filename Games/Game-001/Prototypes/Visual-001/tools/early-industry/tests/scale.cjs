@@ -3,7 +3,7 @@
 const path = require('path'), src = f => require(path.join(__dirname, '..', 'src', f));
 const SC = src('scale-spec.js'); global.EFEIScale = SC;
 const PR = src('process.js'), SPEC = src('spec.js'); global.EFEIKit = { REAL: true };
-const SCENE = src('scale.js');
+const FIG = src('figure.js'); global.EFEIFigure = FIG; const SCENE = src('scale.js');
 let pass = 0, fail = 0; const ok = (name, c, info) => { if (c) pass++; else { fail++; console.log('FAIL', name, info === undefined ? '' : info); } };
 const D = SC.DIMS, m = v => +(v * SC.M).toFixed(3), HAT = 0.04;       // tiles a hat adds above the head
 const tallest = Math.max(...SC.PEOPLE.map(p => p.h)) * D.adult, shortest = Math.min(...SC.PEOPLE.map(p => p.h)) * D.adult;
@@ -22,7 +22,7 @@ ok('handle within reach', D.door.handle < SC.body(shortest).shoulder && D.door.h
 let prev = null, crossed = 0, maxStep = 0; const b1 = SCENE.HOUSE.b1, half = 0.12;
 for (let t = 0; t <= SCENE.T; t += 1 / 60) { const f = SCENE.demo(t);
   if (prev) { maxStep = Math.max(maxStep, Math.abs(f.p[1] - prev.p[1])); if ((f.p[1] - b1) * (prev.p[1] - b1) < 0) { crossed++; ok('door open when crossing', f.open > 1.2, [t.toFixed(2), f.open]); ok('crosses inside the opening', Math.abs(f.p[0] - SCENE.DOOR_A) + half < f.width / 2); } }
-  if (f.aim) { const B = SC.body(D.adult * SC.PEOPLE[0].h), dist = Math.hypot(f.aim[0] - f.p[0], f.aim[1] - f.p[1], f.aim[2] - B.shoulder); if (dist > B.upperArm + B.foreArm + 0.01) { ok('hand reaches the handle', false, [t.toFixed(2), dist]); break; } }
+  if (f.aim) { const g = FIG.rig(f.p, { pose: 'open', aim: f.aim }, SC.PEOPLE[0]).gap; if (g > 0.02) { ok('hand reaches the handle', false, [t.toFixed(2), g]); break; } }
   // the swinging leaf may not pass through the person standing outside or inside
   if (f.open > 0.02 && f.open < 1.7) { const hinge = SCENE.DOOR_A - f.width / 2; if (f.p[1] < b1 - 0.02) { const ang = Math.atan2(b1 - f.p[1], f.p[0] - hinge), r = Math.hypot(f.p[0] - hinge, b1 - f.p[1]); if (r < f.width && Math.abs(ang - f.open) < 0.08) { ok('leaf clear of the person', false, [t.toFixed(2), ang, f.open]); break; } } }
   prev = f; }

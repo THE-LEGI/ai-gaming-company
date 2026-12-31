@@ -1,8 +1,8 @@
-// Old against new under identical conditions. node tests/perf.cjs <old preview.html> [new preview.html]  -> evidence/perf-10a1.json
+// Old against new under identical conditions. node tests/perf.cjs <old preview.html> [new preview.html]  -> evidence/perf-10a2.json
 // Headless desktop Chromium, not a phone. Each frame is flushed by reading one pixel. Runs alternate old/new; samples are pooled.
 'use strict';
 const path = require('path'), fs = require('fs'), cp = require('child_process'), { chromium } = require('playwright');
-const DIR = path.join(__dirname, '..'), PAGES = { '10A': path.resolve(process.argv[2]), '10A.1': path.resolve(process.argv[3] || path.join(DIR, 'preview', 'early-industry-preview.html')) };
+const DIR = path.join(__dirname, '..'), PAGES = { '10A.1': path.resolve(process.argv[2]), '10A.2': path.resolve(process.argv[3] || path.join(DIR, 'preview', 'early-industry-preview.html')) };
 const VIEWS = [['all three 1280x720', 1280, 720, 1, 'b=all'], ['forestry 1280x720', 1280, 720, 1, 'b=forestry'], ['sawmill 1280x720', 1280, 720, 1, 'b=sawmill'], ['quarry 1280x720', 1280, 720, 1, 'b=quarry'], ['all three 412x915 @2', 412, 915, 2, 'b=all'], ['no buildings 1280x720', 1280, 720, 1, 'b=all&empty=1']];
 const q = (a, p) => +a[Math.min(a.length - 1, Math.floor(p * a.length))].toFixed(1);
 const rss = () => { try { return +(cp.execSync("ps -eo rss,args | grep -- '--type=renderer' | grep -v grep | awk '{s+=$1} END {print s}'").toString() / 1024).toFixed(0); } catch (e) { return null; } };
@@ -19,5 +19,5 @@ const rss = () => { try { return +(cp.execSync("ps -eo rss,args | grep -- '--typ
       const x = acc[name] || (acc[name] = { a: [], kept: 0, heap: 0, rss: 0 }); x.a.push(...r.a); x.kept = Math.max(x.kept, r.kept); x.heap = Math.max(x.heap, r.heap); x.rss = Math.max(x.rss, rss() || 0); await br.close(); }
     const row = { view: label }; for (const [name, x] of Object.entries(acc)) { x.a.sort((p, r) => p - r); row[name] = { medianMs: q(x.a, 0.5), p95Ms: q(x.a, 0.95), longestMs: q(x.a, 1), keptPicturesPeakMB: +x.kept.toFixed(2), jsHeapPeakMB: +x.heap.toFixed(1), rendererRssMB: x.rss }; }
     out.push(row); console.log(JSON.stringify(row)); }
-  fs.writeFileSync(path.join(DIR, 'evidence', 'perf-10a1.json'), JSON.stringify({ frames: 900, note: 'headless desktop Chromium; renderer RSS sampled at the end of a run', rows: out }, null, 1) + '\n');
+  fs.writeFileSync(path.join(DIR, 'evidence', 'perf-10a2.json'), JSON.stringify({ frames: 900, note: 'headless desktop Chromium; renderer RSS sampled at the end of a run', rows: out }, null, 1) + '\n');
 })();

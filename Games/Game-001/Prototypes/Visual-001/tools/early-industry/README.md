@@ -15,4 +15,7 @@ Art and animation of three buildings for the existing world renderer. Baseline: 
 | `evidence/video` | one production cycle per building, stage 1, real speed |
 
 ## ALPHA 10A.1
-See CHANGELOG.md. Tests: `node tests/check.cjs`, `regress.cjs`, `scale.cjs`; `perf.cjs <old.html>`. Scale: WORLD_SCALE.md; preview `#b=scale` (diag=1 for labels). `evidence/screens` and cycle videos are still ALPHA 10A.
+See CHANGELOG.md. Tests: `node tests/check.cjs`, `regress.cjs`, `scale.cjs`; `perf.cjs <old.html>`. Scale: WORLD_SCALE.md; preview `#b=scale` (diag=1 for labels).
+
+## ALPHA 10A.2
+Figure in `src/figure.js` (`node tests/figure.cjs`); close views of workers in `evidence/workers` (a standing, b the same with the 10A.1 figure, c walking, d carrying, e at a machine, f at the entrance, g normal zoom); screens and cycle videos re-recorded. Access and lanes: INTEGRATION.md.
