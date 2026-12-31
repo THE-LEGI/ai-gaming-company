@@ -24,11 +24,12 @@ References: **A** = the owner's assignment "Development Framework 1.1" (2026-12-
 | GD-013 | Grounded realism with mysterious discoveries. | visuals, story | V 5 | - |
 | GD-014 | Normal and Cozy playstyles; automation is optional; nature, population limits and small settlements are allowed choices. | economy, settlements | V 6 | - |
 | GD-015 | Physical consistency, warm atmosphere, intuitive controls, progressive complexity; playable foundations before polish. | all | V 7 | - |
+| GD-016 | World clock: 185 real minutes per game day, 30 real days per game year, 7.5 real days per season. About 233.5 game days per year are intended. Every new world starts in spring (GD-001). Not implemented yet. | time, world | owner, 2026-12-31 | GD-P01 |
 
 ## Proposed, not confirmed
 | ID | Proposal | Module | Reference | Note |
 |---|---|---|---|---|
-| GD-P01 | World clock: 185 real minutes per day, 30 real days per year. | time | A | These figures give about 233.5 days per year; to be checked before it is confirmed. |
+| GD-P01 | World clock: 185 real minutes per day, 30 real days per year. | time | A | Superseded: confirmed by the owner on 2026-12-31 as GD-016. |
 | GD-P02 | A separate, optional fantasy mode. | modes | V 5 | "may be considered later" |
 
 Not listed yet: economy and settlement decisions given to claude2 in its assignments; claude2 reports them with their source.

@@ -382,7 +382,7 @@
   },
   {
    "id": "trade:countries",
-   "cmd": "node tests/countries.cjs",
+   "cmd": "node tests/countries.cjs ../../../../../../dev/logs/trade-countries.json",
    "cwd": "tools/trade",
    "slow": true
   },

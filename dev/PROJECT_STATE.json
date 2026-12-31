@@ -44,7 +44,7 @@
         "branch": "feature/alpha09a-smelting",
         "head": "b87901a",
         "owner": "claude1",
-        "state": "delivered, not reviewed"
+        "state": "delivered, in final review"
       },
       {
         "branch": "feature/alpha09b-dynamic-lod",
@@ -78,7 +78,7 @@
       },
       {
         "branch": "feature/alpha10f-visual-study",
-        "head": "d5467c7",
+        "head": "c42655c",
         "owner": "claude3",
         "state": "not integrated"
       }
