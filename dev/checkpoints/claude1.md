@@ -1,12 +1,11 @@
 # Recovery summary: claude1 (integration)
 
     Date (UTC):      2026-12-31
-    Task:            ALPHA-09A final review preparation (no integration)
-    Branch, baseline: review commit b87901a786ac304def5c0b3bfe8a5dce02bf9656 on feature/alpha09a-smelting, baseline ad2a4aa
-    Last step done:  review report given; framework 1.1 recorded as accepted, GD-016 recorded
+    Task:            ALPHA-09A.1 final corrections before integration (delivered for review)
+    Branch, baseline: feature/alpha09a-smelting, baseline b87901a, sources 753f568
+    Last step done:  full regression recorded (V/alpha09/evidence09a1/regression.md), pushed
     Remaining steps: wait for review; owner phone test. No integration and no merge into main without assignment.
-    Relevant files:  on the 09A branch, V/alpha09/README.md, V/alpha09/evidence09a/, V/docs/KNOWN_ISSUES.md (K-109..K-118), V/docs/SMELTER.md
-    Open decisions:  owner: approve 09A; K-118 option (open furnace only after a swipe); merge framework into main
-    Tests completed: 09A results reused (not repeated). Trial merge b87901a + 10E 52fba26 + 10F c42655c: no conflicts;
-                     claude2/claude3 suites passed there (trade:countries rerun with its report path); 10F pages rebuilt and checked.
-    Next action:     on an integration assignment, first fix the commits of 10E and 10F and the footprint version
+    Relevant files:  V/alpha09/evidence09a1/, V/docs/INTEGRATION_10G.md, V/docs/KNOWN_ISSUES.md (K-116..K-119)
+    Open decisions:  owner: approve 09A.1; how to widen the country (INTEGRATION_10G 2); merge framework into main
+    Tests completed: 66 of 67 suites passed; mine.browser passed after its command was corrected
+    Next action:     on an integration assignment, first fix the commits of 10E and 10F

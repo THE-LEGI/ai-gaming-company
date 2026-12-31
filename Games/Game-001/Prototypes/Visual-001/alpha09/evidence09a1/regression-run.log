@@ -1,0 +1,162 @@
+recommended suites (90):
+  sim.test
+  tub.check
+  gates.check
+  audit.flow
+  smelter.check
+  mine.check  (slow)
+  physics.check  (slow)
+  loading.check  (slow, run alone)
+  registry.check
+  audit.world
+  audit.world.play
+  audit.landscape
+  camera.check  (slow, run alone)
+  vessel.browser  (slow)
+  hall.browser  (slow)
+  furnace.browser  (slow)
+  inside.browser  (slow)
+  panning.browser  (slow)
+  depot.browser  (slow)
+  mine.browser  (slow)
+  progress.browser  (slow)
+  upgrade.browser  (slow)
+  landscape.browser  (slow)
+  land.browser  (slow)
+  biomes.browser  (slow, run alone)
+  lod.browser  (slow)
+  progress.ui.browser  (slow)
+  lod.check
+  ui.check
+  store.check
+  same.check
+  preview.check
+  progress.check
+  contracts.check
+  company.check
+  income.check
+  max.check
+  landscape.check
+  landscape.ui.check
+  land.check
+  procgen  (slow)
+  regionalart  (slow)
+  lod.unit
+  economy:all
+  settlements:all  (slow)
+  settlement-world:world
+  settlement-world:countries  (slow)
+  settlement-world:faults
+  world-expansion:check
+  world-expansion:faults
+  world-expansion:compat
+  trade:check
+  trade:region
+  trade:faults
+  trade:countries  (slow)
+  early-industry:check
+  early-industry:regress
+  early-industry:scale
+  visual-study:check
+  check
+  progress.ui.check
+  browser  (slow)
+  company.browser  (slow)
+  contracts.browser  (slow)
+  design.browser  (slow)
+  explore.browser  (slow)
+  gameplay  (slow)
+  river.browser  (slow)
+  world-expansion:migrate
+  trade:preview  (slow)
+  settlement-world:preview  (slow)
+  tests:mine.browser  (slow)
+  gates.browser  (slow)
+  mechanism.check  (slow)
+  audit.legacy  (slow)
+  structure.check  (slow)
+  world.check  (slow, run alone)
+  visual.check  (slow, run alone)
+  camera.regression
+  early-industry:continuity
+  early-industry:figure
+  procgen.browser  (slow)
+  lod.preview  (slow)
+  upgrade.browser@320x568  (slow)
+  upgrade.browser@360x640  (slow)
+  upgrade.browser@360x740  (slow)
+  framework
+  route
+  early-industry:variants
+  world-logic-audit:check
+PASS sim.test 0s
+PASS tub.check 102s
+PASS gates.check 28s
+PASS audit.flow 26s
+PASS smelter.check 37s
+PASS mine.check 370s
+PASS physics.check 425s
+PASS loading.check 1154s
+PASS registry.check 31s
+PASS audit.world 27s
+PASS audit.world.play 32s
+PASS audit.landscape 228s
+PASS camera.check 566s
+PASS vessel.browser 18s
+PASS hall.browser 17s
+PASS furnace.browser 91s
+PASS inside.browser 253s
+PASS panning.browser 71s
+PASS depot.browser 154s
+FAIL mine.browser 60s  FAIL page.waitForFunction: Timeout 60000ms exceeded.  [dev/logs/mine.browser.log]
+PASS progress.browser 86s
+PASS upgrade.browser 19s
+PASS landscape.browser 112s
+PASS land.browser 42s
+PASS biomes.browser 172s
+PASS lod.browser 177s
+PASS progress.ui.browser 550s
+PASS lod.check 1s
+PASS ui.check 1s
+PASS store.check 0s
+PASS same.check 26s
+PASS preview.check 1s
+PASS progress.check 0s
+PASS contracts.check 1s
+PASS company.check 1s
+PASS income.check 4s
+PASS max.check 0s
+PASS landscape.check 3s
+PASS landscape.ui.check 1s
+PASS land.check 1s
+PASS procgen 37s
+PASS regionalart 43s
+PASS lod.unit 32s
+PASS check 0s
+PASS progress.ui.check 1s
+PASS browser 156s
+PASS company.browser 42s
+PASS contracts.browser 117s
+PASS design.browser 212s
+PASS explore.browser 356s
+PASS gameplay 207s
+PASS river.browser 27s
+PASS tests:mine.browser 130s
+PASS gates.browser 207s
+PASS mechanism.check 18s
+PASS audit.legacy 196s
+PASS structure.check 4s
+PASS world.check 290s
+PASS visual.check 54s
+PASS camera.regression 0s
+PASS procgen.browser 13s
+PASS lod.preview 32s
+PASS upgrade.browser@320x568 19s
+PASS upgrade.browser@360x640 19s
+PASS upgrade.browser@360x740 19s
+PASS framework 5s
+PASS route 0s
+not on this branch, therefore not tested: economy:all, settlements:all, settlement-world:world, settlement-world:countries, settlement-world:faults, world-expansion:check, world-expansion:faults, world-expansion:compat, trade:check, trade:region, trade:faults, trade:countries, early-industry:check, early-industry:regress, early-industry:scale, visual-study:check, world-expansion:migrate, trade:preview, settlement-world:preview, early-industry:continuity, early-industry:figure, early-industry:variants, world-logic-audit:check
+67 run, 1 failed, 0 not run.
+- 1 suite(s) failed or missing
+RESULT: FAIL

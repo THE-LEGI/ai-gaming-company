@@ -1,0 +1,14 @@
+ok every look has its four pictures, together at most 250 kB  [1: 143910, 20: 171914, 60: 176576, 80: 172554 bytes]
+ok five looks: moving parts, ropes on drum, sheaves, cage and counterweight, hoses (limit 1.5 source px)  [1: 1.08, 20: 0.75, 40: 0.26, 60: 0.40, 80: 0.50 px; 16 instants each, phases ramBack unseat down below up wait ramOut tip tipBack]
+ok five looks: one recipe (93 steps), the same number of parts, occluder layers and drawings at every instant, no layer missing
+ok planted faults are caught: an occluder layer taken out of look 1, the building shifted by 4 px  [1 missing, 4.0 px]
+ok cage window (45 %), hopper mouth (20 %), sheaves (30 %) stay open in every look; a planted board is caught  [1: 44.2 %, 20: 42.9 %, 60: 43.4 %, 80: 43.5 %]
+ok no dark seams where the cover layers are cut (at most 5 of 255 off the still picture); a planted seam is caught  [1: 4.3, 20: 4.1, 60: 3.2, 80: 4.7]
+ok 16 small parts are painted inside their boxes; at least 70 % of each can be seen (50 % of what lies on the ground, later parts cross it); a shifted box is caught  [furthest 2.9 px of 6.5, least seen drain 57 %, lightning 74 %, fan_duct 75 %]
+ok 6 standing parts keep 0.2 tiles from every way and stand in no machine; a part on the way is caught  [fire_buckets 0.73, lube 0.82, fan 0.76, fire_point 0.80, fan_silent 0.70, belt_scale 0.52]
+ok overview: conversions through all looks, decoded pictures of the mine at most 48 MiB, only the shown look is kept  [most 32.0 MiB, after each 14.2 / 18.7 / 14.6 / 16.5 / 13.2 MiB]
+   overview, work until a look can be shown: 20: 19 ms in 5 frames, longest 7.4 ms, conversion waits 7 frames; 40: 46 ms in 10 frames, longest 7.5 ms, conversion waits 12 frames; 60: 8 ms in 4 frames, longest 4.2 ms, conversion waits 6 frames; 80: 10 ms in 4 frames, longest 5.0 ms, conversion waits 7 frames; 1: 12 ms in 5 frames, longest 5.8 ms, conversion waits 0 frames
+ok close: conversions through all looks, decoded pictures of the mine at most 48 MiB, only the shown look is kept  [most 43.3 MiB, after each 23.4 / 24.8 / 23.5 / 27.4 / 21.7 MiB]
+   close, work until a look can be shown: 20: 16 ms in 6 frames, longest 6.9 ms, conversion waits 7 frames; 40: 43 ms in 10 frames, longest 8.1 ms, conversion waits 11 frames; 60: 9 ms in 5 frames, longest 4.2 ms, conversion waits 7 frames; 80: 12 ms in 5 frames, longest 4.6 ms, conversion waits 7 frames; 1: 17 ms in 7 frames, longest 7.1 ms, conversion waits 0 frames
+ok without ui.look only the mine of Alpha 07 exists
+11 checks passed

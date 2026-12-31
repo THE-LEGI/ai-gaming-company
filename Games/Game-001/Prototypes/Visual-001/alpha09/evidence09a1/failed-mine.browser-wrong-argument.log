@@ -1,0 +1,2 @@
+ok every look has its four pictures, together at most 250 kB  [1: 143910, 20: 171914, 60: 176576, 80: 172554 bytes]
+FAIL page.waitForFunction: Timeout 60000ms exceeded.

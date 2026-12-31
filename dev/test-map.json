@@ -179,7 +179,7 @@
   },
   {
    "id": "mine.browser",
-   "cmd": "node mine.browser.cjs EF-Alpha09.html",
+   "cmd": "node mine.browser.cjs",
    "cwd": "alpha09",
    "slow": true,
    "build": [
