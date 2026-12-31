@@ -636,6 +636,11 @@
    "id": "framework",
    "cmd": "node --test dev/tests/framework.test.mjs",
    "top": true
+  },
+  {
+   "id": "route",
+   "cmd": "node route.cjs",
+   "cwd": "alpha09"
   }
  ],
  "modules": [
@@ -754,7 +759,8 @@
     "alpha0*/*.html",
     "alpha0*/*.css",
     "alpha0*/build.py",
-    "alpha0*/page.cjs"
+    "alpha0*/page.cjs",
+    "alpha0*/standin.cjs"
    ],
    "tests": [
     "ui.check",
@@ -774,7 +780,8 @@
     "company.browser",
     "contracts.browser",
     "design.browser",
-    "gameplay"
+    "gameplay",
+    "route"
    ]
   },
   {
