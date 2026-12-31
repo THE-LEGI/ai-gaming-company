@@ -8,7 +8,7 @@ Actions answer `{ ok }` or `{ ok: false, error }`. `day` = whole game days since
 
 | Call | Does |
 |---|---|
-| `populate([{ key, size, workers, home }], { day, birthplace })` | synchronises households: moves residents with their home, adds, lets the surplus leave (never deletes); `workers` = adults of working age (18-64) required; answers `added, left, moved, short` |
+| `populate([{ key, size, workers, home }], { day, birthplace })` | synchronises households: moves residents with their home, adds, lets the surplus leave (never deletes); `workers` = adults of working age (18-64) required; answers `added, left, moved, short, held`; a minor leaves only with a parent (or an adult), `held` = people who had to stay; leavers keep the address they left from |
 | `addHousehold({ home })`, `addResident({ household, day, age, gender, family, culture, birthplace })` | by hand |
 | `relate(type, a, b)`, `unrelate(type, a, b)` | `parent` (a of b), `partner`, `friend`; siblings and children are derived |
 | `view(id, { now, season })` | the whole resident, with character and appearance |

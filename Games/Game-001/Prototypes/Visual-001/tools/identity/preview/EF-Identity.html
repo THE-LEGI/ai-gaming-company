@@ -160,7 +160,7 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
   }
 
   // a resident is stored without what it does not have: that halves a large save
-  const blank = () => ({ birthplace: null, parents: [], partner: null, friends: [], job: null, jobSince: null, xp: {}, places: [], wish: null, favorite: false, memories: [], left: null, died: null });
+  const blank = () => ({ birthplace: null, parents: [], partner: null, friends: [], job: null, jobSince: null, xp: {}, places: [], wish: null, favorite: false, memories: [], left: null, leftHome: null, died: null });
   const thin = (k, v) => { if (!v || typeof v !== 'object' || !v.born && v.born !== 0) return v; const b = blank(), o = {}; for (const [n, x] of Object.entries(v)) if (!(n in b) || JSON.stringify(x) !== JSON.stringify(b[n])) o[n] = x; return o; };
 
   function make(data) {
@@ -242,34 +242,45 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
 
     function view(id, o) {
       const p = person(id); if (!p) return null; const years = age(id), c = P.character(D.seed, id);
-      return Object.assign({ id, name: fullName(id), first: p.first, family: p.family, renamed: !!p.as, gender: p.gender, age: years, birthDate: birthDate(id), left: p.left, home: D.households[p.household].home, household: p.household, birthplace: p.birthplace,
+      return Object.assign({ id, name: fullName(id), first: p.first, family: p.family, renamed: !!p.as, gender: p.gender, age: years, birthDate: birthDate(id), left: p.left, home: p.left === null ? D.households[p.household].home : p.leftHome, household: p.household, birthplace: p.birthplace,
         job: p.job, experience: Object.assign({}, p.xp), favorite: p.favorite, parents: p.parents.slice(), children: children(id), siblings: siblings(id), partner: p.partner, friends: p.friends.slice(), favoritePlaces: p.places.slice(),
         wishFulfilled: p.wish, memories: memories(id), appearance: P.appearance(D.seed, p, { age: years, season: (o && o.season) || C.season((o && o.day) || 0) }) }, c);
     }
 
-    // Somebody moves out of a household: kept with name, family and memories.
-    function depart(hh, id, day) { hh.members = hh.members.filter(m => m !== id); D.people[id].left = day; remember('departed', id + '/' + day, day, [id]); }
-    // Who goes when a household shrinks: the newest who can, without leaving a child alone or too few of working age.
-    function leaving(hh, workers) {
-      const list = hh.members.slice().reverse(), adults = hh.members.filter(m => age(m) >= 18).length, minors = hh.members.length - adults, able = hh.members.filter(working).length;
-      const childSafe = m => age(m) < 18 || adults > 1 || !minors, workSafe = m => !working(m) || able > workers;
-      return list.find(m => childSafe(m) && workSafe(m)) || list.find(childSafe) || list[0];
+    // Somebody moves out: kept with name, family, memories and the address left from.
+    function depart(hh, id, day) { hh.members = hh.members.filter(m => m !== id); Object.assign(D.people[id], { left: day, leftHome: hh.home }); remember('departed', id + '/' + day, day, [id]); }
+    // Who goes when a household shrinks by `many`. A minor only goes along with a parent living there (with any adult, having none there),
+    // and no minor stays without an adult. As few minors as possible; workers stay where they can; newest first. null = not possible.
+    function leaving(hh, many, workers) {
+      const newest = hh.members.slice().reverse(), adults = newest.filter(m => age(m) >= 18), minors = newest.filter(m => age(m) < 18);
+      if (many === newest.length) return newest;
+      for (let m = 0; m <= Math.min(many, minors.length); m++) {
+        const a = many - m; if (a > adults.length || (m && !a) || (minors.length > m && a >= adults.length)) continue;
+        let spare = hh.members.filter(working).length - workers;
+        const parent = x => m > 0 && minors.some(c => D.people[c].parents.includes(x));
+        const out = adults.slice().sort((x, y) => parent(y) - parent(x) || working(x) - working(y)).slice(0, a);
+        const along = minors.filter(c => { const ps = D.people[c].parents.filter(q => hh.members.includes(q)); return !ps.length || ps.some(q => out.includes(q)); });
+        if (along.length >= m) return out.concat(along.slice(0, m));
+      }
+      return null;
     }
     // Gives the game's households (which know only numbers) their people. list: [{ key, size, workers, home }]; key is the game's household id.
     // Moves them with their household, adds who is missing and lets the surplus leave; nobody is ever deleted. `short`: workers for whom
     // the household has no adult of working age (ages do not change).
     function populate(list, o) {
-      o = o || {}; const day = o.day || 0; let added = 0, left = 0, moved = 0, short = 0;
+      o = o || {}; const day = o.day || 0; let added = 0, left = 0, moved = 0, short = 0, held = 0;
       for (const h of list) {
         if (!ref(h.key) || h.key === null || !int(h.size, 0, 40) || (h.home !== undefined && !ref(h.home))) continue;
         const workers = int(h.workers, 0, 40) ? Math.min(h.workers, h.size) : 0;
         let hh = byKey.get(h.key);
         if (!hh) { hh = D.households[addHousehold({ home: h.home === undefined ? null : h.home }).id]; hh.key = h.key; byKey.set(h.key, hh); }
-        else if (h.home !== undefined && h.home !== hh.home) {
+        // first who leaves, from the old address; then the household moves
+        let many = hh.members.length - h.size, going = null; while (many > 0 && !(going = leaving(hh, many, workers))) { many--; held++; }
+        if (going) for (const id of going) { depart(hh, id, day); left++; }
+        if (h.home !== undefined && h.home !== hh.home) {
           hh.home = h.home; moved++;
           if (h.home !== null) for (const id of hh.members) remember('relocated', hh.id + '/' + day + '/' + R.hash(h.home), day, [id]);
         }
-        while (hh.members.length > h.size) { depart(hh, leaving(hh, workers), day); left++; }
         const r = R.stream(D.seed, 'household', h.key);
         while (hh.members.length < h.size) {
           const n = hh.members.length, head = n ? D.people[hh.members[0]] : null, other = n > 1 ? D.people[hh.members[1]] : null, couple = head && head.partner && other && head.partner === other.id;
@@ -286,7 +297,7 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
         }
         short += Math.max(0, workers - hh.members.filter(working).length);
       }
-      return ok({ added, left, moved, short });
+      return ok({ added, left, moved, short, held });
     }
 
     // every contradiction in the stored data, as text; empty means consistent

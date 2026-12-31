@@ -46,6 +46,19 @@ t('workers: at least as many adults of working age as the household has workers,
   return eq([bad, q.added, q.short], [[], 0, kids]); });
 t('GD-016: 185 minutes a day, 30 days a year, spring first; no 360-day year', () => { const C = Id.Calendar; return eq([C.MINUTES_PER_DAY, C.MINUTES_PER_YEAR, C.year(233), C.year(234), C.season(0), C.season(58), C.season(59), C.season(117), C.season(176), C.season(234), C.date(0)], [185, 43200, 0, 1, 'spring', 'spring', 'summer', 'autumn', 'winter', 'spring', { year: 0, season: 'spring', day: 1 }]); });
 t('a new world is in spring and nobody ages or dies, whatever the mode', () => { const R = Id.create('s', { mode: 'natural' }); sync(R, 2, 'h'); return eq([R.view('r1').appearance.season, R.age('r1', 100000), R.person('r1').died], ['spring', R.age('r1', 0), null]); });
+// ---- ALPHA 11A.2
+t('those who left keep the address they left from, through later moves and reload', () => { let R = Id.create('seed1'); sync(R, 4, 'home.a', { day: 1, workers: 2 }); sync(R, 2, 'home.b', { day: 3 }); sync(R, 2, 'home.c', { day: 4 }); R = Id.load(R.save()).registry;
+  const v = R.ids().map(i => R.view(i)), gone = v.filter(p => p.left !== null), stay = v.filter(p => p.left === null);
+  return eq([gone.map(p => p.home), stay.map(p => p.home), gone.some(p => p.memories.some(m => m.type === 'relocated')), stay.map(p => p.memories.filter(m => m.type === 'relocated').length), R.check()], [['home.a', 'home.a'], ['home.c', 'home.c'], false, [2, 2], []]); });
+t('a minor leaves only together with a parent (or an adult, having none there); no child stays without an adult', () => { const bad = [];
+  for (let n = 0; n < 200; n++) { let R = Id.create('minor' + n); const size = 2 + n % 6, to = n % size; sync(R, size, 'home.a'); const home = R.ids(); const q = R.populate([{ key: 'one', size: to, home: 'home.b' }], { day: 3 }); R = Id.load(R.save()).registry;
+    const v = home.map(i => R.view(i)), gone = v.filter(p => p.left !== null), stay = v.filter(p => p.left === null), minor = p => p.age < 18;
+    const alone = gone.filter(minor).some(k => { const parents = k.parents.filter(x => home.includes(x)); return parents.length ? !gone.some(a => parents.includes(a.id)) : !gone.some(a => !minor(a)); });
+    if (alone || (stay.some(minor) && !stay.some(a => !minor(a))) || stay.length !== to + q.held || q.left !== gone.length) bad.push(n); }
+  return eq(bad, []); });
+t('where nobody can leave without leaving a child alone, they stay and it is reported', () => { const R = Id.create('one-parent'), h = R.addHousehold({ home: 'home.a' }).id; R.data.households[h].key = 'p'; const S = Id.load(R.save()).registry, a = S.addResident({ household: h, age: 35 }).id, k = [8, 6].map(age => S.addResident({ household: h, age }).id); for (const c of k) S.relate('parent', a, c);
+  const q = S.populate([{ key: 'p', size: 2, home: 'home.a' }]), all = S.populate([{ key: 'p', size: 0, home: 'home.a' }]);
+  return eq([q.left, q.held, all.left, all.held, S.check()], [0, 1, 3, 0, []]); });
 t('a save of schema 1 is converted keeping ids, ages, names and families; what cannot be read is refused', () => { const file = fs.readFileSync(path.join(__dirname, 'save-v1.json'), 'utf8').trim(), old = JSON.parse(file), L = Id.load(file); if (!L.ok) return L; const R = L.registry;
   const same = Object.values(old.people).every(p => { const q = R.view(p.id); return q.age === Math.floor((p.since - p.born) / 360) && q.first === p.first && q.household === p.household && String(q.parents) === String(p.parents || []); });
   const two = R.save(), broken = JSON.parse(two); broken.people.r1.partner = 'r999';
