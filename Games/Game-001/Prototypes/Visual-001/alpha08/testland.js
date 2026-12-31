@@ -49,11 +49,12 @@ const alphaLand=(()=>{
     say(s.ok?'Bilder fehlen: Du siehst die Landschaft ohne die regionalen Zeichnungen.':'Landschaft geht gerade nicht. Du siehst die Originalwelt, dein Fortschritt bleibt.',5200)       // two lines at most on the narrowest screen: the picture stays free
    }else{if(now.problem){now.problem=undefined;keep()}if(old)say(name(s.shown,s.seed))}
    render()}
+  const WHY={record:'Die gespeicherte Angabe ist unlesbar.',missing:'Ein Teil des Programms fehlt.',layout:'Sie gehört zu einem anderen Werk.',config:'Diese Angabe gibt es nicht.',version:'Sie stammt aus einer anderen Version.',invalid:'Mit dieser Nummer kam nichts Brauchbares heraus.',error:'Beim Bauen ist ein Fehler aufgetreten.'}
   function render(){
    for(const k of Object.keys(NAME))press('land-'+k,k===pick);$('landSeedRow').hidden=pick==='original'
    $('landSeed').setAttribute('aria-invalid',String(!!note));press('art-on',now.art);press('art-off',!now.art);for(const q of QUALITY)press('quality-'+q,q===(now.quality||'STANDARD'))
    const shown=state?name(state.shown,state.seed):'wird geladen …';set($('landNow'),'Zu sehen: '+shown)
-   set($('landNote'),note||(state&&state.reason?(state.ok?'Ohne regionale Zeichnungen':'Die gewählte Landschaft ging nicht')+' (Grund: '+state.reason+').':''))}
+   set($('landNote'),note||(state&&state.reason?(state.ok?'Ohne regionale Zeichnungen: ':'Die gewählte Landschaft ging nicht: ')+(WHY[state.reason]||'Beim Zeichnen ist ein Fehler aufgetreten.'):''))}
   return {answer,render,busy:()=>!!wait,message:()=>({efWorld:{n:now.n,record:now.record,art:now.art},...(now.quality?{efQuality:now.quality}:{})})}
  }
  return {start,connect}

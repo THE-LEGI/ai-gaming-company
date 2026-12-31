@@ -8,7 +8,7 @@ generated countries of 08B.1 (`tools/handover/world/procgen/`) and the regional 
 **Test landscape.** Settings, section "Testlandschaft" (only for trying out): original world, alpine, lowland or arid country, a number (seed) of
 one's own or another one, apply, back to the original world, regional drawings on or off, picture quality. Money, goods, machines, research, contracts,
 company and achievements are not touched. The choice is kept in the browser under `ef-alpha-landscape`, never in the save. Without a choice the page shows
-the hand-made country of Alpha 07, pixel for pixel as in 08A; an Alpha 07 save simply goes on.
+the hand-made country of Alpha 07, pixel for pixel as in 08A on a fresh page (after journeys see K-107); an Alpha 07 save simply goes on.
 
 | Part | Where |
 |---|---|
@@ -26,12 +26,12 @@ without regional art when only a drawing failed; a short message says so, the re
 
     node landscape.check.cjs                                # choice, fallback, log (Node)
     node landscape.ui.check.cjs                             # section of the settings, messages, record (Node)
-    NODE_PATH=... node landscape.browser.cjs                # the same with taps in the browser (PART=choose|state|wait|rest|fail|memory|save, W=320x568|...)
+    NODE_PATH=... node landscape.browser.cjs                # the same with taps in the browser (PART=choose|state|wait|rest|light|fail|memory|save, W=320x568|...)
     NODE_PATH=... node biomes.browser.cjs                   # building stages in all generated countries
     NODE_PATH=... node measure08c.cjs                       # times and memory (idle machine)
     NODE_PATH=... node landscape.pictures.cjs <folder>; node landscape.record.cjs <file.mp4>       # evidence
 
-Results and pictures: `evidence08c/`. Decisions: D-062 to D-071 in `../docs/DESIGN_DECISIONS.md`; known limits in `../docs/KNOWN_ISSUES.md`. The page as delivered with 08A: commit `641bcc3`.
+Results and pictures: `evidence08c/`. Decisions: D-062 to D-075 in `../docs/DESIGN_DECISIONS.md`; known limits in `../docs/KNOWN_ISSUES.md`. The page as delivered with 08A: commit `641bcc3`.
 
 # ALPHA 08A - building progression and production animation
 

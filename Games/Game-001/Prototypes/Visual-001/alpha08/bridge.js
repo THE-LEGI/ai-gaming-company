@@ -27,25 +27,27 @@
  }
  // another section covers the picture: its frames wait and go on where they were
  if(raf)window.requestAnimationFrame=f=>paused?(held.push(f),0):raf(f)
- // A new light under another section is painted a little per picture, so that this section answers at once. Who comes back earlier finds the
- // picture dark for that moment; `turn`: only the last order goes on, at most about 10 s.
+ // A new light under another section is painted a little per picture, so that this section answers at once. Who comes back earlier gets the rest
+ // in one longer picture. Until then nothing can be seen: the picture is taken away without fading, and under the settings already, because the
+ // message that the player is back comes one or two pictures late. `turn`: only the last order goes on, at most 10 s.
  let turn=0,veiled=false
- const veil=on=>{if(on!==veiled){veiled=on;document.getElementById('cv').classList.toggle('dim',on)}}
- const cover=E=>{const mine=++turn;let n=0
+ const veil=on=>{if(on!==veiled){veiled=on;const cv=document.getElementById('cv');cv.style.transition=on?'none':'';cv.classList.toggle('dim',on)}}
+ const cover=E=>{const mine=++turn,end=performance.now()+1e4;let n=0;veil(true)
   const go=()=>{
    if(mine!==turn)return
-   const ready=++n>600||n>2&&E.R.land.settled()
-   if(paused){E.frame(0);if(ready&&n>45)return veil(false)}else{veil(!ready);if(ready)return}
+   const ready=++n>2&&(E.R.land.settled()||performance.now()>end)
+   if(!paused){if(!ready)E.still();return veil(false)}
+   veil(!ready);E.frame(0);if(ready&&n>45)return
    raf(go)}
-  raf?raf(go):E.still()}
+  raf(go)}
  function daylight(E,want){
   const env=E.env,cv=document.getElementById('cv'),goal=want==='auto'?EFEnv.civil(E.S.D.site.tz,Date.now()).h:HOURS[want]
-  const set=()=>{env.setClock(goal);if(paused&&look)cover(E);else E.still()},off=Math.abs((env.localCivilTime.h-goal+36)%24-12)
+  const set=()=>{env.setClock(goal);if(paused&&look&&raf)cover(E);else E.still()},off=Math.abs((env.localCivilTime.h-goal+36)%24-12)
   if(look!==want){
    const first=!look;if(first)set();look=want
    if(first);else if(paused||off<.1||E.R.ui.reduceMotion)set()
    else{cv.classList.add('dim');setTimeout(()=>{set();cv.classList.remove('dim')},360)}
-  }else if(off>.1&&!cv.classList.contains('dim')){env.setClock(goal);if(paused)cover(E)}       // the running game shows it as soon as it is painted beside its pictures
+  }else if(off>.1&&!cv.classList.contains('dim'))set()
   // a cosy night: the lamps stay warm and the plant stays readable
   const b=Math.round(env.dark*20)/20
   if(b!==bright){bright=b;cv.style.filter=b?'contrast('+(1-.05*b)+') brightness('+(1+.5*b)+') sepia('+.28*b+') saturate('+(1+.15*b)+')':'';document.body.classList.toggle('night',b>.5)}

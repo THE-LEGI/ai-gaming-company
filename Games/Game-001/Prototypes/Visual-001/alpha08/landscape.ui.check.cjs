@@ -43,7 +43,7 @@ const ok=(n,r,art=true)=>({n,shown:r?r.biome:'original',seed:r?r.seed:null,ok:tr
 
 {const m=new Map(),P=start(m);P.loop();P.answer(ok(0,null));P.run();P.click('settings');P.click('land-lowland');P.click('landApply');P.run();const r=P.world().record,cash=P.text('cash')
  P.answer({n:1,shown:'original',seed:null,ok:false,art:false,wantsArt:true,reason:'invalid',problems:['no way through'],diagnostics:{seed:2}});P.run();assert.equal(P.get('loading').hidden,true);assert.match(P.text('message'),/Originalwelt/);assert.match(P.text('message'),/Fortschritt/);assert.equal(P.text('cash'),cash)
- assert.deepEqual(P.kept().record,J(r),'the request is kept');assert.equal(P.kept().problem.reason,'invalid');assert.deepEqual(P.kept().problem.problems,['no way through']);P.click('settings');P.loop();assert.match(P.text('landNow'),/Originalwelt/);assert.match(P.text('landNote'),/invalid/)
+ assert.deepEqual(P.kept().record,J(r),'the request is kept');assert.equal(P.kept().problem.reason,'invalid');assert.deepEqual(P.kept().problem.problems,['no way through']);P.click('settings');P.loop();assert.match(P.text('landNow'),/Originalwelt/);assert.equal(P.text('landNote'),'Die gewählte Landschaft ging nicht: Mit dieser Nummer kam nichts Brauchbares heraus.')
  P.click('landApply');P.run();P.answer({n:2,shown:'lowland',seed:2,ok:true,art:false,wantsArt:true,reason:'art',problems:['view: no drawing'],diagnostics:null});P.run();assert.match(P.text('message'),/[Zz]eichnung/);assert.equal(P.kept().problem.reason,'art')
  P.click('settings');P.click('landApply');P.run();P.answer(ok(3,r));assert.equal(P.kept().problem,undefined,'solved');done('a landscape that cannot be shown: short message, progress and request kept, reason recorded')}
 

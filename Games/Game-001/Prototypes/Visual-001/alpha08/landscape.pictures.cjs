@@ -14,7 +14,7 @@ const letter=(p,t)=>p.evaluate(t=>{document.getElementById('letter')?.remove();i
   const going=async()=>{const t=await world('()=>E.S.t');for(let i=0;i<50;i++){await run(.1);if(await world('()=>E.S.t')>t+.05)return;await real(40)}throw new Error('the picture stands still')}
   const load=async n=>{await tap('import');await p.fill('#dlgCode',G.serialize(game(n)));await run(.7);await $('dlgYes').tap();await run(1);await $('factory').tap();await going();await run(5)},light=async l=>{await tap('settings');await tap('theme-'+l);await $('factory').tap();await going();await run(2.5)}
   const country=async id=>{await tap('settings');await $('land-'+id).tap();await $('landApply').tap();for(let i=0;i<80;i++){await run(.1);await real(25);if(await world('id=>E.landscape.shown===id',id)&&await $('loading').isHidden())break}if(await world('()=>E.landscape.shown')!==id)throw new Error(id+' is not shown');await run(6)}
-  const settled=async()=>{for(let i=0;i<40&&await world('()=>!!(E.R.land.view.gaps||E.R.land.job)');i++)await run(.2)}
+  const settled=async()=>{for(let i=0;i<40&&await world('()=>!E.R.land.settled()||F.document.getElementById("cv").classList.contains("dim")');i++)await run(.2)}
   const shot=async(name,l)=>{await settled();await run(.4);await letter(p,l||name[0]);await p.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:86});await letter(p,null);console.log(name)}
   return {c,p,$,tap,row,run,world,load,light,country,shot,going}}
  const biome=(id,l,extra)=>async()=>{const X=await open(412,915);await X.light('day');await X.load([1,1,1]);await X.country(id);await X.shot(l[0]);await X.load([80,80,80]);await X.shot(l[1]);await X.light('night');await X.shot(l[2]);if(extra){await X.light('day');await extra(X)}await X.c.close()}
