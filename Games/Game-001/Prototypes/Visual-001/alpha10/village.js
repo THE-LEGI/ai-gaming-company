@@ -26,15 +26,43 @@ function alphaVillage(o) {
     if (game.steelworks()) return { title: 'Das Eisenwerk läuft', text: 'Baue dein Dorf und die Stahlproduktion weiter aus.', p: 1 }
     const done = lib.Progression.CHAPTERS.flatMap(c => c.steps), k = done.filter(game.finished).length
     const hint = v && lib.Text.hint(v, step)
+    // stone that nothing in the country breaks yet: said first, the general word "nobody makes it" would leave the player without a way
+    const starved = step && !game.view().facilities.some(f => f.def === 'quarry' && !f.paused) && game.view().projects.find(p => p.status === 'active' && p.res.stone && p.res.stone.missing > 0 && !p.res.stone.transit)
+    const ordered = (game.trade().orders || []).some(q => q.res === 'stone')
+    if (starved && !ordered) return { title: (BUILD[starved.type] || starved.name) + ': Baustein fehlt', text: 'Bestelle ihn unter „Handel“ – oder erschließe ein Steinvorkommen unter „Land“ und baue einen Steinbruch.', p: k / done.length, type: step.step }
     if (hint && hint.level <= 3) return { title: hint.title, text: hint.text, p: k / done.length }
     if (!step) return { title: 'Weiter so', text: '', p: 1 }
+    const ground = needed(step.step, v)
     const view = game.view(), type = step.step, b = view.blueprints.find(x => x.type === type), project = view.projects.find(p => p.type === type && !['done', 'gone'].includes(p.status))
     const name = BUILD[type] || b.name + ' bauen'
-    if (project) { const reasons = lib.Insight.why(eco, project.id); return { title: name + ': ' + project.percent + ' %', text: reasons.length ? (WAIT[reasons[0].code] || '') + (reasons[0].res ? ' (' + (NAME[reasons[0].res] || reasons[0].res) + ')' : '') : 'Die Bauleute arbeiten.', p: (k + project.percent / 100) / done.length, type } }
+    if (ground) return { title: 'Nächster Schritt: ' + name, text: 'Zuerst brauchst du das Gebiet „' + ground.name + '“. ' + lib.Text.plot(ground) + '. Du findest es unter „Land“.', p: k / done.length, type, plot: ground.key }
+    if (project) {
+      const reasons = lib.Insight.why(eco, project.id), r = reasons[0]
+      let text = r ? (WAIT[r.code] || '') + (r.res ? ' (' + (NAME[r.res] || r.res) + ')' : '') : 'Die Bauleute arbeiten.'
+      if (r && r.code === 'money') text = 'Es fehlt Geld. Deine Betriebe verkaufen, was übrig ist.'
+      return { title: name + ': ' + project.percent + ' %', text, p: (k + project.percent / 100) / done.length, type }
+    }
     const needs = Object.entries(b.needs).map(([r, q]) => q + ' ' + (NAME[r] || r)).join(', ')
     return { title: 'Nächster Schritt: ' + name, text: 'Braucht ' + needs + '. Tippe unter „Bauen“ auf den Knopf; das Material wird geliefert, sobald es da ist.', p: k / done.length, type }
   }
 
+  // the area of the village a step stands on, as long as it is not the player's
+  function needed(type, v) {
+    const land = v && lib.Content.LAND[type]
+    if (!land) return null
+    if (v.plots.some(p => p.owned && lib.Land.PLOTS[p.key].kinds[0] === land[0])) return null
+    return v.plots.find(p => !p.owned && lib.Land.PLOTS[p.key].kinds[0] === land[0]) || null
+  }
+  // the areas of the village around the works, bought as a whole
+  function areas(v) {
+    if (!v) return ''
+    const next = lib.Progression.now(game.eco)
+    return v.plots.filter(p => !p.owned && p.key !== 'home' && (p.free || p.access && p.access.near || next && needed(next.step, v) === p)).map(p => {
+      const open = p.needs.ok && p.access.ok
+      const note = lib.Text.plot(p) + (p.needs.ok ? '.' : '. Es fehlt: ' + lib.Text.needs(p.needs).filter(q => !q.ok).map(q => q.text).join(', ') + '.')
+      return row('Gebiet ' + p.name, note, open ? button('claim:' + p.key, p.price ? 'Kaufen · ' + p.price : 'Nehmen', 'can') : '', p.key)
+    }).join('')
+  }
   function stocks(view, v) {
     const items = ['logs', 'wood', 'stone', 'vegetables', 'steel'].filter(r => view.res[r] && (view.res[r].stock || r !== 'steel' && r !== 'stone'))
     return '<div class="vstock">' + items.map(r => '<span><b>' + n(view.res[r].stock) + '</b><small>' + NAME[r] + '</small></span>').join('') +
@@ -96,7 +124,7 @@ function alphaVillage(o) {
     if (!game.ready()) return
     const view = game.view(), v = game.settlement()
     const html = stocks(view, v) + card('Baustellen', projects(view)) + card('Bauen', offers(view)) + card('Betriebe', works(view)) +
-      '<div class="card">' + more('people', 'Bewohner', people(v)) + more('land', 'Land', land()) + more('trade', 'Handel', trade()) + '</div>'
+      '<div class="card">' + more('people', 'Bewohner', people(v)) + more('land', 'Land', areas(v) + land()) + more('trade', 'Handel', trade()) + '</div>'
     if (html === shown) return
     shown = html
     const el = $('village')
@@ -112,7 +140,7 @@ function alphaVillage(o) {
   // ---- buttons
   function run(name, args, good) {
     const r = game.run(name, args)
-    say(r.ok ? good || 'Erledigt.' : why(r.error))
+    say(r.ok ? good || 'Erledigt.' : why(r.error) + (r.error === 'no_land' ? ' Unter „Land“ kannst du es kaufen.' : ''))
     if (r.ok) save()
     shown = ''; o.refresh()
     return r
@@ -135,6 +163,7 @@ function alphaVillage(o) {
     if (a === 'upgrade') return run('upgrade', { facility: v }, 'Ausgebaut.')
     if (a === 'on' || a === 'off') return run('facility', { id: v, paused: a === 'off' })
     if (a === 'show') return o.show(v)
+    if (a === 'claim') return run('claim', { plot: v }, 'Das Gebiet gehört dir.')
     if (a === 'access') return run('region_access', { site: v }, 'Der Weg ist gebaut.')
     if (a === 'acquire') return run('region_acquire', { site: v }, 'Das Land gehört dir.')
     if (a === 'develop') return run('region_develop', { site: v }, 'Die Arbeiten beginnen.')

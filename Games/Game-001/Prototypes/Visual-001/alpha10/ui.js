@@ -8,7 +8,7 @@
  const store=alphaStore(g,Saves,env),extra=()=>({played:Math.round(played),qty,raw:one.ready()?one.save():unread10})
  // ALPHA 10G: one game. `one` is the economy joined to GameCore; `unread10` keeps a village part that could not be read, untouched
  const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld})
- let unread10=null,pictured=false,waiting10=null,starting=false
+ let unread10=null,pictured=false,waiting10=null,starting=false,wasEarly=false
  const world10=()=>$('world').contentWindow.EF10World
  const spot=(type,standing)=>{try{return world10().spot(type,standing||[])}catch(e){return null}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
@@ -72,7 +72,7 @@
   saved=how;if(how==='saved')savedAt=new Date();status()
  }
  let game=0       // counts the games shown here: a loaded or new one is not an upgrade of the one before
- function take(state,e){game++;told=null;settle();m.replace(state);one.drop();unread10=null;village.reset()
+ function take(state,e){game++;told=null;wasEarly=false;settle();m.replace(state);one.drop();unread10=null;village.reset()
   if(e.raw){const got=one.load(e.raw);if(got.ok){if(land)land.show(one.country())}else unread10=e.raw}
   known=[...s.company.achievements];awards=[];unread=[];stage=s.company.stage;played=e.played;qty=e.qty;lastTick=Date.now();if(built)make(mode)}
  // a second window of the page is further: go on with its game instead of overwriting it
@@ -337,7 +337,7 @@
  const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(one.ready()&&!one.steelworks()?'village':shop)},
   world:record=>dialog('Neue Welt beginnen?','Dein jetziger Spielstand in dieser Testversion wird ersetzt. Sichere ihn vorher als Code, wenn du ihn behalten willst.',{no:['Abbrechen'],yes:['Neu beginnen',()=>{fresh(g.newState(Date.now()),{played:0,qty:1},record);say('Neue Welt.')}]})})
  const village=alphaVillage({$,game:one,say:v=>say(v),dialog,save:()=>save(),spot:type=>spot(type,one.items(spot)),refresh:()=>render(),
-  show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
+  show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight,Content:EFSetContent,Land:EFSetLand}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
  // never the counts of a game that is not loaded yet
  function send(){
   if(!loaded&&!waiting10)return
@@ -440,8 +440,10 @@
   set($('objective'),obj);stepNow=stepText||'';set($('step'),(stepText||n+' / 5').replace(' erfüllt',''));$('progress').value=p;set($('hint'),h);guided=n>5
   for(const k of [1,10,'max'])$('qty-'+k).setAttribute('aria-pressed',String(k===qty))
   const early=one.ready()&&!one.steelworks();document.body.classList.toggle('early',early)
+  if(wasEarly&&one.ready()&&!early)dialog('Das Eisenwerk läuft!','Bergwerk, Ofen und Lager sind wieder offen. Unter „Fabrik“ baust du sie aus.',{yes:['Ansehen',()=>{make('buy')}],no:['Später']})
+  wasEarly=early
   if(early&&(SHOP.includes(mode)||['research','contracts','company'].includes(mode)))return make('village')
-  if(one.ready()&&(mode==='village'||early)){const next=village.goal();set($('objective'),next.title);set($('hint'),next.text);set($('step'),'');stepNow='';$('progress').value=next.p;guided=false}
+  if(one.ready()&&early){const next=village.goal();set($('objective'),next.title);set($('hint'),next.text);set($('step'),'');stepNow='';$('progress').value=next.p;guided=false}
   if(mode==='village')village.render()
   else if(SHOP.includes(mode)){const slow=g.bottleneck(s);for(const row of cards)if(!row.held)renderCard(row,base,slow)}
   else if(mode==='research'){for(const row of techs)if(!row.held)renderTech(row,base)}
