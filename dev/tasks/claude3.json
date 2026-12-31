@@ -49,6 +49,21 @@
       "acceptance": [],
       "result": "1abc34e",
       "blockers": []
+    },
+    {
+      "id": "ALPHA-10F.2",
+      "title": "Missing environment assets: wells, irrigated forest, tree stages, harvest, earthworks",
+      "owner": "claude3",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "6a3d2f8",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+        "dev/tasks/claude3.json"
+      ],
+      "acceptance": [],
+      "result": null,
+      "blockers": []
     }
   ]
 }
