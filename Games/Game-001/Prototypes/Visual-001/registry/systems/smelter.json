@@ -1,0 +1,4690 @@
+{
+ "system": "smelter",
+ "title": {
+  "de": "Ofen-Innenraum",
+  "en": "Inside of the furnace"
+ },
+ "version": 1,
+ "records": [
+  {
+   "id": "furnace.smelt",
+   "class": "assembly",
+   "de": "Schachtofen im Ofenhaus",
+   "en": "shaft furnace in the furnace house",
+   "function": "Melts the ore lumps and taps the metal into the runner.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js",
+     "tools/handover/mech/smelter.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt",
+   "anchor": "[D.smelt.c ? D.smelt.c[0] : 9, D.smelt.c ? D.smelt.c[1] : 3.6, 1.6]"
+  },
+  {
+   "id": "furnace.hall",
+   "class": "assembly",
+   "de": "Innenraum der Ofenhalle",
+   "en": "inside of the furnace hall",
+   "function": "Floor, far walls, blast, exhaust, controls and lamps around the furnace.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "anchor": "[9,3.6,0.2]"
+  },
+  {
+   "id": "furnace.smelt.foundation",
+   "class": "part_type",
+   "de": "Ofensockel",
+   "en": "furnace foundation",
+   "function": "Carries the furnace; its height gives the runner its fall.",
+   "notes": "DE: Trägt den Ofen; die Höhe gibt der Gießrinne ihr Gefälle.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace plinth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,0.65]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.42,
+     3.02,
+     0.18
+    ],
+    "max": [
+     9.58,
+     4.18,
+     1.12
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.hearth",
+   "class": "part_type",
+   "de": "Herd",
+   "en": "hearth",
+   "function": "Collects the molten metal below the grate.",
+   "notes": "DE: Sammelt das geschmolzene Metall unter dem Rost.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.foundation",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,1.36]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.488,
+     3.088,
+     1.12
+    ],
+    "max": [
+     9.512,
+     4.112,
+     1.6
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.shaft",
+   "class": "part_type",
+   "de": "Ofenschacht mit Auskleidung",
+   "en": "shaft with lining",
+   "function": "Keeps bed and heat together: shell outside, insulation, refractory inside.",
+   "notes": "DE: Hält Glut und Hitze zusammen: außen Mantel, dann Dämmung, innen feuerfeste Steine.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.hearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,1.9775]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.488,
+     3.088,
+     1.565
+    ],
+    "max": [
+     9.512,
+     4.112,
+     2.39
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.ash_door",
+   "class": "part_type",
+   "de": "Aschetür",
+   "en": "ash door",
+   "function": "Opening in the foundation for raking out.",
+   "notes": "DE: Öffnung im Sockel zum Ausräumen.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "furnace.smelt.foundation",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.325,3.925,0.66]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.13,
+     3.73,
+     0.53
+    ],
+    "max": [
+     9.52,
+     4.12,
+     0.79
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.gauge",
+   "class": "part_type",
+   "de": "Ofenthermometer am Mantel",
+   "en": "thermometer on the shell",
+   "function": "Shows the heat in the furnace; its tube sits in the shell.",
+   "notes": "DE: Zeigt die Hitze im Ofen; der Fühler steckt im Mantel.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 3 of 5",
+   "supports": "furnace.smelt.hearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.5,3.765,1.235]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.4,
+     3.65,
+     1.12
+    ],
+    "max": [
+     9.6,
+     3.88,
+     1.35
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.cooling",
+   "class": "part_type",
+   "de": "Kühlwasserring",
+   "en": "cooling water ring",
+   "function": "Cools the wall at the height of the melt.",
+   "notes": "DE: Kühlt die Wand auf der Höhe des flüssigen Metalls.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 4 of 5",
+   "supports": "furnace.smelt.hearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.26,3.67,0.755]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.88,
+     3.18,
+     0.18
+    ],
+    "max": [
+     9.64,
+     4.16,
+     1.33
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.sensors",
+   "class": "part_type",
+   "de": "Temperaturfühler mit Kabel",
+   "en": "temperature sensors with cable",
+   "function": "Measure the hearth at two places for the control.",
+   "notes": "DE: Messen den Herd an zwei Stellen für die Steuerung.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "furnace.smelt.hearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.36,3.88,0.8]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.18,
+     3.68,
+     0.28
+    ],
+    "max": [
+     9.54,
+     4.08,
+     1.32
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.grate",
+   "class": "part_type",
+   "de": "Rost",
+   "en": "grate",
+   "function": "Carries the glowing bed; blast passes up, metal drips through.",
+   "notes": "DE: Trägt das Glutbett; Wind strömt hinauf, Metall tropft hindurch.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.hearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,1.5825]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.7,
+     3.3,
+     1.565
+    ],
+    "max": [
+     9.3,
+     3.9,
+     1.6
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.bed",
+   "class": "part_type",
+   "de": "Glutbett",
+   "en": "glowing bed",
+   "function": "Heats the ore until it melts.",
+   "notes": "DE: Erhitzt das Erz, bis es schmilzt.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.grate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,1.67]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.69,
+     3.29,
+     1.6
+    ],
+    "max": [
+     9.31,
+     3.91,
+     1.74
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.flames",
+   "class": "part_type",
+   "de": "Flammen",
+   "en": "flames",
+   "function": "Show how strong the blast is.",
+   "notes": "DE: Zeigen, wie stark der Wind bläst.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.bed",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,1.905]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.7,
+     3.3,
+     1.65
+    ],
+    "max": [
+     9.3,
+     3.9,
+     2.16
+    ]
+   },
+   "drive": "blast of the fan",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.melt",
+   "class": "part_type",
+   "de": "Flüssiges Metall in Herd und Vorherd",
+   "en": "molten metal in hearth and forehearth",
+   "function": "Stands equally high in both, which are joined by the passage.",
+   "notes": "DE: Steht in beiden gleich hoch, weil sie durch den Durchlass verbunden sind.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.hearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.912,1.3618]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.76,
+     3.36,
+     1.284
+    ],
+    "max": [
+     9.24,
+     4.464,
+     1.4397
+    ]
+   },
+   "drive": "gravity",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.drops",
+   "class": "part_type",
+   "de": "Metalltropfen",
+   "en": "drops of metal",
+   "function": "Fall from the melting ore through the grate.",
+   "notes": "DE: Fallen vom schmelzenden Erz durch den Rost.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.grate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,1.5]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.71,
+     3.31,
+     1.32
+    ],
+    "max": [
+     9.29,
+     3.89,
+     1.68
+    ]
+   },
+   "drive": "gravity",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.top_plate",
+   "class": "part_type",
+   "de": "Deckplatte",
+   "en": "top plate",
+   "function": "Closes the shaft at the top and carries the funnel.",
+   "notes": "DE: Schließt den Schacht oben und trägt den Trichter.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.shaft",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,2.405]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.5,
+     3.1,
+     2.39
+    ],
+    "max": [
+     9.5,
+     4.1,
+     2.42
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.funnel",
+   "class": "part_type",
+   "de": "Einfülltrichter",
+   "en": "charging funnel",
+   "function": "Guides the lump to the middle.",
+   "notes": "DE: Führt den Erzbrocken in die Mitte.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,2.534]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.646,
+     3.246,
+     2.408
+    ],
+    "max": [
+     9.354,
+     3.954,
+     2.66
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.flap",
+   "class": "part_type",
+   "de": "Doppelklappe",
+   "en": "double flap",
+   "function": "Lets the lump pass and keeps the heat in the shaft.",
+   "notes": "DE: Lässt den Brocken durch und hält die Hitze im Schacht.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.funnel",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.6,2.355]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.8,
+     3.4,
+     2.25
+    ],
+    "max": [
+     9.2,
+     3.8,
+     2.46
+    ]
+   },
+   "drive": "flap drive",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.flap_drive_0",
+   "class": "part_type",
+   "de": "Klappenhebel mit Gewicht und Seil",
+   "en": "flap lever with weight and rope",
+   "function": "The weight keeps the flap shut, the rope opens it.",
+   "notes": "DE: Das Gewicht hält die Klappe zu, der Seilzug öffnet sie.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 1 of 5",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.325,3.54,1.82]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.07,
+     3.24,
+     1
+    ],
+    "max": [
+     9.58,
+     3.84,
+     2.64
+    ]
+   },
+   "drive": "hand lever at the hearth",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.flap_drive_1",
+   "class": "part_type",
+   "de": "Klappenhebel mit Gewicht und Stange",
+   "en": "flap lever with weight and rod",
+   "function": "The weight keeps the flap shut, the rod opens it.",
+   "notes": "DE: Das Gewicht hält die Klappe zu, die Stange öffnet sie.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.325,3.54,1.82]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.07,
+     3.24,
+     1
+    ],
+    "max": [
+     9.58,
+     3.84,
+     2.64
+    ]
+   },
+   "drive": "hand lever at the hearth",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.flap_drive_2",
+   "class": "part_type",
+   "de": "Druckluftzylinder der Klappe",
+   "en": "air cylinder of the flap",
+   "function": "Moves both leaves together.",
+   "notes": "DE: Bewegt beide Klappenflügel gemeinsam.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 3 of 5",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.325,3.42,2.22]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.07,
+     3.24,
+     1.8
+    ],
+    "max": [
+     9.58,
+     3.6,
+     2.64
+    ]
+   },
+   "drive": "compressed air",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.flap_drive_3",
+   "class": "part_type",
+   "de": "Hydraulikzylinder der Klappe",
+   "en": "hydraulic cylinder of the flap",
+   "function": "Moves both leaves together.",
+   "notes": "DE: Bewegt beide Klappenflügel gemeinsam.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 4 of 5",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.325,3.42,1.97]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.07,
+     3.24,
+     1.3
+    ],
+    "max": [
+     9.58,
+     3.6,
+     2.64
+    ]
+   },
+   "drive": "oil pressure from the hose",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.flap_drive_4",
+   "class": "part_type",
+   "de": "Elektroantrieb der Klappe",
+   "en": "electric actuator of the flap",
+   "function": "Moves both leaves together and reports their position.",
+   "notes": "DE: Bewegt beide Klappenflügel gemeinsam und meldet ihre Stellung.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 5 of 5",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.325,3.42,1.94]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.07,
+     3.24,
+     1.24
+    ],
+    "max": [
+     9.58,
+     3.6,
+     2.64
+    ]
+   },
+   "drive": "electric motor in its housing",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.chute",
+   "class": "part_type",
+   "de": "Innere Rutsche",
+   "en": "inner chute",
+   "function": "Brings the ore from the roof hatch to the funnel.",
+   "notes": "DE: Bringt das Erz von der Dachluke zum Trichter.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.chute_posts, furnace.smelt.chute_legs",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.395,3.6,3.0975]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.15,
+     3.44,
+     2.865
+    ],
+    "max": [
+     8.64,
+     3.76,
+     3.33
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.chute_posts",
+   "class": "part_type",
+   "de": "Pfosten der Rutsche",
+   "en": "posts of the chute",
+   "function": "Carry the chute from the floor of the hall.",
+   "notes": "DE: Tragen die Rutsche vom Hallenboden aus.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 1, 2 of 5",
+   "supports": "furnace plinth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1, 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.32,3.6,1.69]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.18,
+     3.36,
+     0.18
+    ],
+    "max": [
+     8.46,
+     3.84,
+     3.2
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.chute_legs",
+   "class": "part_type",
+   "de": "Stützen und Wandarme der Rutsche",
+   "en": "legs and wall brackets of the chute",
+   "function": "Carry the chute on the top plate and on the wall of the hall.",
+   "notes": "DE: Tragen die Rutsche auf der Deckplatte und an der Hallenwand.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 3, 4, 5 of 5",
+   "supports": "furnace.smelt.top_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.265,3.6,2.81]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     3.43,
+     2.42
+    ],
+    "max": [
+     8.63,
+     3.77,
+     3.2
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.forehearth_pier",
+   "class": "part_type",
+   "de": "Unterbau des Vorherds",
+   "en": "support of the forehearth",
+   "function": "Carries the forehearth.",
+   "notes": "DE: Trägt den Vorherd.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace plinth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,4.24,0.65]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.8,
+     4.02,
+     0.18
+    ],
+    "max": [
+     9.2,
+     4.46,
+     1.12
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.forehearth",
+   "class": "part_type",
+   "de": "Vorherd",
+   "en": "forehearth",
+   "function": "Chamber in front of the hearth; it holds the outlet.",
+   "notes": "DE: Vorkammer des Herds; hier sitzt der Auslauf.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.forehearth_pier",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,4.145,1.36]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.82,
+     3.84,
+     1.12
+    ],
+    "max": [
+     9.18,
+     4.45,
+     1.6
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.tap_block",
+   "class": "part_type",
+   "de": "Abstichblock",
+   "en": "tap block",
+   "function": "Frames the tap hole and holds the runner.",
+   "notes": "DE: Fasst das Abstichloch ein und hält die Gießrinne.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.forehearth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,4.4545,1.33]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.865,
+     4.445,
+     1.19
+    ],
+    "max": [
+     9.135,
+     4.464,
+     1.47
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.stopper",
+   "class": "part_type",
+   "de": "Stopfenstange",
+   "en": "stopper rod",
+   "function": "Closes the outlet in the forehearth.",
+   "notes": "DE: Verschließt den Auslauf im Vorherd.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.stopper_lever",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,4.3,1.672]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.96,
+     4.27,
+     1.284
+    ],
+    "max": [
+     9.04,
+     4.33,
+     2.06
+    ]
+   },
+   "drive": "stopper lever",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stopper_lever",
+   "class": "part_type",
+   "de": "Stopfenhebel",
+   "en": "stopper lever",
+   "function": "Lifts the stopper rod when an empty mould waits.",
+   "notes": "DE: Hebt die Stopfenstange, wenn eine leere Form wartet.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.stopper_post",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.625,4.3,1.96]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.21,
+     4.27,
+     1.84
+    ],
+    "max": [
+     9.04,
+     4.33,
+     2.08
+    ]
+   },
+   "drive": "stopper drive",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stopper_post",
+   "class": "part_type",
+   "de": "Lagerpfosten des Stopfenhebels",
+   "en": "post of the stopper lever",
+   "function": "Carries the pivot of the lever and the foot of its drive.",
+   "notes": "DE: Trägt das Drehlager des Hebels und den Fuß des Antriebs.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace plinth",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.57,4.3,1.0775]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.34,
+     4.235,
+     0.18
+    ],
+    "max": [
+     8.8,
+     4.365,
+     1.975
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.stopper_drive_0",
+   "class": "part_type",
+   "de": "Gegengewicht und Handgriff",
+   "en": "counterweight and handle",
+   "function": "The stone balances the weight of the rod.",
+   "notes": "DE: Der Stein gleicht das Gewicht der Stange aus.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 1 of 5",
+   "supports": "furnace.smelt.stopper_lever",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.37,4.29,1.64]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.21,
+     4.22,
+     1.28
+    ],
+    "max": [
+     8.53,
+     4.36,
+     2
+    ]
+   },
+   "drive": "by hand",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stopper_drive_1",
+   "class": "part_type",
+   "de": "Handhebel mit Zugstange",
+   "en": "hand lever with rod",
+   "function": "Moves the stopper from the floor.",
+   "notes": "DE: Bewegt den Stopfen vom Boden aus.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "furnace.smelt.stopper_post",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.435,4.41,1.275]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.34,
+     4.22,
+     0.55
+    ],
+    "max": [
+     8.53,
+     4.6,
+     2
+    ]
+   },
+   "drive": "by hand",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stopper_drive_2",
+   "class": "part_type",
+   "de": "Druckluftzylinder des Stopfens",
+   "en": "air cylinder of the stopper",
+   "function": "Lifts and lowers the stopper.",
+   "notes": "DE: Hebt und senkt den Stopfen.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 3 of 5",
+   "supports": "furnace.smelt.stopper_post",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.435,4.29,1.59]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.34,
+     4.22,
+     1.18
+    ],
+    "max": [
+     8.53,
+     4.36,
+     2
+    ]
+   },
+   "drive": "compressed air",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stopper_drive_3",
+   "class": "part_type",
+   "de": "Hydraulikzylinder mit Hitzeblech",
+   "en": "hydraulic cylinder with heat shield",
+   "function": "Lifts and lowers the stopper; the plate protects the hoses.",
+   "notes": "DE: Hebt und senkt den Stopfen; das Blech schützt die Schläuche.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 4 of 5",
+   "supports": "furnace.smelt.stopper_post",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.39,4.31,1.09]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.25,
+     4.22,
+     0.18
+    ],
+    "max": [
+     8.53,
+     4.4,
+     2
+    ]
+   },
+   "drive": "oil pressure from the hose",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stopper_drive_4",
+   "class": "part_type",
+   "de": "Elektroantrieb des Stopfens",
+   "en": "electric actuator of the stopper",
+   "function": "Lifts and lowers the stopper exactly and reports its position.",
+   "notes": "DE: Hebt und senkt den Stopfen genau und meldet die Stellung.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "look 5 of 5",
+   "supports": "furnace.smelt.stopper_post",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.42,4.31,1.09]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.31,
+     4.22,
+     0.18
+    ],
+    "max": [
+     8.53,
+     4.4,
+     2
+    ]
+   },
+   "drive": "electric motor in its housing",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.runner_trestle",
+   "class": "part_type",
+   "de": "Bock der Gießrinne",
+   "en": "trestle of the runner",
+   "function": "Carries the runner in front of the mouth; its arm holds the end above the moulds.",
+   "notes": "DE: Trägt die Gießrinne vor dem Ofenmund; der Arm hält das Ende über den Formen.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "ground",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,5.105,0.635]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.85,
+     4.89,
+     0
+    ],
+    "max": [
+     9.15,
+     5.32,
+     1.27
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.runner",
+   "class": "part_type",
+   "de": "Gießrinne",
+   "en": "casting runner",
+   "function": "Leads the metal downhill from the tap hole to the mould.",
+   "notes": "DE: Leitet das Metall mit Gefälle vom Abstich zur Form.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.runner_trestle",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,5.0175,1.295]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.885,
+     4.45,
+     1.18
+    ],
+    "max": [
+     9.115,
+     5.585,
+     1.41
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.runner_covers",
+   "class": "part_type",
+   "de": "Rinnenabdeckungen",
+   "en": "runner covers",
+   "function": "Keep the metal hot; an opening for inspection stays between them.",
+   "notes": "DE: Halten das Metall heiß; dazwischen bleibt eine Öffnung zum Prüfen.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.fixed",
+   "stage": "look 4, 5 of 5",
+   "supports": "furnace.smelt.runner",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,4.955,1.39]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.895,
+     4.55,
+     1.31
+    ],
+    "max": [
+     9.105,
+     5.36,
+     1.47
+    ]
+   }
+  },
+  {
+   "id": "furnace.smelt.runner_metal",
+   "class": "part_type",
+   "de": "Metall in der Rinne",
+   "en": "metal in the runner",
+   "function": "Flows to the mould.",
+   "notes": "DE: Fließt zur Form.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.runner",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,5.0125,1.31]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.924,
+     4.44,
+     1.23
+    ],
+    "max": [
+     9.076,
+     5.585,
+     1.39
+    ]
+   },
+   "drive": "gravity",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.smelt.stream",
+   "class": "part_type",
+   "de": "Gießstrahl",
+   "en": "falling stream",
+   "function": "Falls from the end of the runner onto the metal in the mould.",
+   "notes": "DE: Fällt vom Rinnenende auf das Metall in der Form.",
+   "owner": "furnace.smelt",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "furnace.smelt.runner",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/vessel.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,5.5525,1.145]",
+   "tests": [
+    "alpha09/vessel.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.94,
+     5.51,
+     1.02
+    ],
+    "max": [
+     9.06,
+     5.595,
+     1.27
+    ]
+   },
+   "drive": "gravity",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.sand_bed",
+   "class": "part_type",
+   "de": "Sandbett",
+   "en": "sand bed",
+   "function": "Dry sand below forehearth and runner catches splashes, so that the floor does not burst.",
+   "notes": "DE: Trockener Sand unter Vorherd und Rinne fängt Spritzer auf, ohne dass der Boden platzt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,4.29,0.186]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.72,
+     4.02,
+     0.18
+    ],
+    "max": [
+     9.28,
+     4.56,
+     0.192
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.drain",
+   "class": "part_type",
+   "de": "Bodenrinne",
+   "en": "floor drain",
+   "function": "Keeps rain water from the opening in the wall away from the furnace: water must never meet the melt.",
+   "notes": "DE: Hält Regenwasser aus der Wandöffnung vom Ofen fern: Wasser darf nie an die Schmelze.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.04,4.23,0.186]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.98,
+     3.84,
+     0.18
+    ],
+    "max": [
+     8.1,
+     4.62,
+     0.192
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.marking",
+   "class": "part_type",
+   "de": "Sicherheitsmarkierung",
+   "en": "safety marking",
+   "function": "Shows the area that must stay clear while tapping.",
+   "notes": "DE: Zeigt den Bereich, der beim Abstich frei bleiben muss.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3, 4, 5 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.98,3.76,0.183]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.2,
+     2.92,
+     0.18
+    ],
+    "max": [
+     9.76,
+     4.6,
+     0.186
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.wall_plate",
+   "class": "part_type",
+   "de": "Mauerkrone",
+   "en": "wall plate",
+   "function": "Spreads the load of the roof over the wall.",
+   "notes": "DE: Verteilt die Last des Daches auf die Mauer.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.85,3,2.95]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     2.4
+    ],
+    "max": [
+     11.8,
+     4.7,
+     3.5
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.rafters",
+   "class": "part_type",
+   "de": "Dachbalken (Stümpfe)",
+   "en": "roof beams (cut)",
+   "function": "Carry the roof; cut off in the inside view.",
+   "notes": "DE: Tragen das Dach; in der Innenansicht abgeschnitten.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.wall_plate",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.425,2.175,2.94]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     2.4
+    ],
+    "max": [
+     10.95,
+     3.05,
+     3.48
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.pillars",
+   "class": "part_type",
+   "de": "Wandpfeiler",
+   "en": "wall pillars",
+   "function": "Lead the weight of the roof beams into the floor.",
+   "notes": "DE: Leiten das Gewicht der Dachbalken in den Boden.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.435,2.185,1.76]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     0.18
+    ],
+    "max": [
+     10.97,
+     3.07,
+     3.34
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.chimney_base",
+   "class": "part_type",
+   "de": "Kaminfundament",
+   "en": "chimney foundation",
+   "function": "Carries the weight of the chimney.",
+   "notes": "DE: Trägt das Gewicht des Kamins.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,2.85,0.26]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.5,
+     2.4,
+     0.18
+    ],
+    "max": [
+     10.4,
+     3.3,
+     0.34
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.chimney_foot",
+   "class": "part_type",
+   "de": "Kaminfuß",
+   "en": "chimney foot",
+   "function": "Lowest part of the chimney; stands on the floor and takes in the exhaust gas.",
+   "notes": "DE: Unterster Teil des Kamins; steht auf dem Boden und nimmt das Abgas auf.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1, 2, 3, 4 of 5",
+   "supports": "furnace.hall.chimney_base",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1, 2, 3, 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,2.85,1.07]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.6,
+     2.5,
+     0.34
+    ],
+    "max": [
+     10.3,
+     3.2,
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.stack_foot",
+   "class": "part_type",
+   "de": "Kaminfuß aus Stahl",
+   "en": "steel chimney foot",
+   "function": "Insulated steel tube; stands on the foundation and takes in the exhaust gas.",
+   "notes": "DE: Isoliertes Stahlrohr; steht auf dem Fundament und nimmt das Abgas auf.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "furnace.hall.chimney_base",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,2.85,1.07]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.57,
+     2.47,
+     0.34
+    ],
+    "max": [
+     10.33,
+     3.23,
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.chimney_corbel",
+   "class": "part_type",
+   "de": "Kragstein",
+   "en": "corbel course",
+   "function": "Wider course of stone on which the chimney rests in the roof.",
+   "notes": "DE: Breitere Steinlage, auf der der Kamin im Dach aufsitzt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "furnace.hall.chimney_foot",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,2.85,1.73]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.54,
+     2.44,
+     1.66
+    ],
+    "max": [
+     10.36,
+     3.26,
+     1.8
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.clean_out",
+   "class": "part_type",
+   "de": "Rußklappe",
+   "en": "clean-out door",
+   "function": "Soot and fly ash are taken out of the chimney here.",
+   "notes": "DE: Hier werden Ruß und Flugasche aus dem Kamin geholt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.85,3.205,0.51]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.72,
+     3.14,
+     0.38
+    ],
+    "max": [
+     9.98,
+     3.27,
+     0.64
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.flue",
+   "class": "part_type",
+   "de": "Abgasrohr zum Kamin",
+   "en": "flue",
+   "function": "Leads the hot gas from the shaft, rising, into the chimney.",
+   "notes": "DE: Führt das heiße Abgas aus dem Schacht steigend in den Kamin.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.51,3.17,2.22]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.36,
+     2.98,
+     2.02
+    ],
+    "max": [
+     9.66,
+     3.36,
+     2.42
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.flue_arm",
+   "class": "part_type",
+   "de": "Rohrstütze",
+   "en": "flue support",
+   "function": "Carries the flue so that it does not hang on the furnace.",
+   "notes": "DE: Trägt das Abgasrohr, damit es nicht am Ofen hängt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.55,3.17,1.985]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.46,
+     3.1,
+     1.84
+    ],
+    "max": [
+     9.64,
+     3.24,
+     2.13
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.recuperator",
+   "class": "part_type",
+   "de": "Wärmetauscher",
+   "en": "recuperator",
+   "function": "The gas first falls through tubes in the chimney foot and then rises; on its way it preheats the blast.",
+   "notes": "DE: Das Abgas fällt erst durch Rohre im Kaminfuß und steigt dann auf; dabei wärmt es den Wind vor.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4 of 5",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,2.85,1.02]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.55,
+     2.45,
+     0.72
+    ],
+    "max": [
+     10.35,
+     3.25,
+     1.32
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.recuperator_drum",
+   "class": "part_type",
+   "de": "Wärmetauscher, isoliert",
+   "en": "insulated recuperator",
+   "function": "Preheats the blast with the exhaust gas; the insulation keeps the heat in the process.",
+   "notes": "DE: Wärmt den Wind mit dem Abgas vor; die Dämmung hält die Wärme im Prozess.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,2.85,1.02]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.51,
+     2.41,
+     0.72
+    ],
+    "max": [
+     10.39,
+     3.29,
+     1.32
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.preheat_pipes",
+   "class": "part_type",
+   "de": "Leitungen zum Wärmetauscher",
+   "en": "pipes to the recuperator",
+   "function": "Cold blast in, warm blast back into the main.",
+   "notes": "DE: Kalter Wind hinein, warmer Wind zurück in die Windleitung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4, 5 of 5",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.5675,3.075,0.81]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.335,
+     2.65,
+     0.42
+    ],
+    "max": [
+     10.8,
+     3.5,
+     1.2
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.bellows",
+   "class": "part_type",
+   "de": "Blasebalg",
+   "en": "bellows",
+   "function": "Presses air into the blast duct.",
+   "notes": "DE: Drückt Luft in den Windkanal.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 1 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.35,2.025,0.51]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11,
+     1.78,
+     0.18
+    ],
+    "max": [
+     11.7,
+     2.27,
+     0.84
+    ]
+   },
+   "drive": "crank shaft through a connecting rod",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.crank_stand",
+   "class": "part_type",
+   "de": "Kurbelbock",
+   "en": "crank stand",
+   "function": "Carries the shaft that comes through the east wall from the drive.",
+   "notes": "DE: Trägt die Welle, die durch die Ostwand vom Antrieb kommt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.76,2.025,0.94]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11.72,
+     1.76,
+     0.18
+    ],
+    "max": [
+     11.8,
+     2.29,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.crank",
+   "class": "part_type",
+   "de": "Kurbel mit Schubstange",
+   "en": "crank with rod",
+   "function": "Lifts and lowers the upper board of the bellows.",
+   "notes": "DE: Hebt und senkt das obere Brett des Blasebalgs.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 1 of 5",
+   "supports": "furnace.hall.crank_stand",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.685,2.025,1.145]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11.63,
+     1.86,
+     0.5
+    ],
+    "max": [
+     11.74,
+     2.19,
+     1.79
+    ]
+   },
+   "drive": "shaft from the drive outside the east wall",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.belt_fan",
+   "class": "part_type",
+   "de": "Gebläse mit Riemenantrieb",
+   "en": "belt-driven fan",
+   "function": "Makes the blast for the bed.",
+   "notes": "DE: Erzeugt den Wind für die Glut.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.32,2.05,0.56]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11,
+     1.88,
+     0.18
+    ],
+    "max": [
+     11.64,
+     2.22,
+     0.94
+    ]
+   },
+   "drive": "flat belt from the motor on the north wall",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.fan_motor",
+   "class": "part_type",
+   "de": "Elektromotor auf Konsole",
+   "en": "electric motor on a bracket",
+   "function": "Drives the fan through the belt; high up it is safe from embers and dust.",
+   "notes": "DE: Treibt das Gebläse über den Riemen an; oben ist er vor Glut und Staub geschützt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "north wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.32,1.55,1.46]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11.14,
+     1.3,
+     1.2
+    ],
+    "max": [
+     11.5,
+     1.8,
+     1.72
+    ]
+   },
+   "drive": "electric",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.drive_belt",
+   "class": "part_type",
+   "de": "Flachriemen",
+   "en": "flat belt",
+   "function": "Carries the turning from the motor to the fan.",
+   "notes": "DE: Überträgt die Drehung vom Motor auf das Gebläse.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "furnace.hall.fan_motor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.32,1.84,1.1]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11.2,
+     1.8,
+     0.5
+    ],
+    "max": [
+     11.44,
+     1.88,
+     1.7
+    ]
+   },
+   "drive": "pulley of the motor",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.fan",
+   "class": "part_type",
+   "de": "Elektrisches Gebläse",
+   "en": "electric fan",
+   "function": "Makes the blast for the ring and the bed.",
+   "notes": "DE: Erzeugt den Wind für Düsenring und Glut.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 3, 4 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.32,1.91,0.56]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11,
+     1.6,
+     0.18
+    ],
+    "max": [
+     11.64,
+     2.22,
+     0.94
+    ]
+   },
+   "drive": "flanged electric motor",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.fan_rack",
+   "class": "part_type",
+   "de": "Gebläsegestell",
+   "en": "fan rack",
+   "function": "Carries the second fan above the first.",
+   "notes": "DE: Trägt das zweite Gebläse über dem ersten.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.32,1.92,0.61]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.94,
+     1.56,
+     0.18
+    ],
+    "max": [
+     11.7,
+     2.28,
+     1.04
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.fan_2",
+   "class": "part_type",
+   "de": "Zweites Gebläse",
+   "en": "second fan",
+   "function": "Helps at full power and takes over while the first one is serviced.",
+   "notes": "DE: Hilft bei voller Leistung und springt ein, wenn das erste gewartet wird.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 4 of 5",
+   "supports": "furnace.hall.fan_rack",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.32,1.91,1.4]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11,
+     1.6,
+     1.04
+    ],
+    "max": [
+     11.64,
+     2.22,
+     1.76
+    ]
+   },
+   "drive": "flanged electric motor",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.fan_drop",
+   "class": "part_type",
+   "de": "Fallrohr",
+   "en": "down pipe",
+   "function": "Leads the blast of the second fan into the main.",
+   "notes": "DE: Führt den Wind des zweiten Gebläses in die Windleitung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4 of 5",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.03,2.025,0.89]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.96,
+     1.955,
+     0.42
+    ],
+    "max": [
+     11.1,
+     2.095,
+     1.36
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.fan_cabin",
+   "class": "part_type",
+   "de": "Gebläse in Schallschutzhaube",
+   "en": "fan in a sound-proof hood",
+   "function": "Controls the blast by its speed and stays quiet.",
+   "notes": "DE: Regelt den Wind über die Drehzahl und bleibt dabei leise.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 5 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.34,2.01,0.71]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.98,
+     1.62,
+     0.18
+    ],
+    "max": [
+     11.7,
+     2.4,
+     1.24
+    ]
+   },
+   "drive": "speed-controlled motor inside the hood",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.air_filter",
+   "class": "part_type",
+   "de": "Ansaugfilter",
+   "en": "intake filter",
+   "function": "Keeps dust out of the fan.",
+   "notes": "DE: Hält Staub aus dem Gebläse.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "furnace.hall.fan_cabin",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[11.34,1.98,1.48]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     11.18,
+     1.82,
+     1.24
+    ],
+    "max": [
+     11.5,
+     2.14,
+     1.72
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.blast_main",
+   "class": "part_type",
+   "de": "Windleitung",
+   "en": "blast main",
+   "function": "Brings the blast from the fan along the floor and up to the ring.",
+   "notes": "DE: Bringt den Wind vom Gebläse über Boden und Steigrohr zum Düsenring.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.main_saddles",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.3,2.7625,0.96]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.56,
+     1.94,
+     0.335
+    ],
+    "max": [
+     11.04,
+     3.585,
+     1.585
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.main_saddles",
+   "class": "part_type",
+   "de": "Rohrsättel",
+   "en": "pipe saddles",
+   "function": "Hold the main above the floor so that it stays dry.",
+   "notes": "DE: Halten die Windleitung über dem Boden, damit sie trocken bleibt.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.75,2.975,0.275]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.65,
+     2.42,
+     0.18
+    ],
+    "max": [
+     10.85,
+     3.53,
+     0.37
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.main_arm",
+   "class": "part_type",
+   "de": "Rohrkonsole",
+   "en": "pipe bracket",
+   "function": "Carries the upper main on the chimney.",
+   "notes": "DE: Trägt die obere Windleitung am Kamin.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.015,3.365,1.385]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.98,
+     3.2,
+     1.33
+    ],
+    "max": [
+     10.05,
+     3.53,
+     1.44
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.blast_ring",
+   "class": "part_type",
+   "de": "Düsenring",
+   "en": "blast ring",
+   "function": "Spreads the blast evenly over all tuyeres; it is open in front of the forehearth.",
+   "notes": "DE: Verteilt den Wind gleichmäßig auf alle Düsen; vor dem Vorherd ist er offen.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.ring_arms",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.0014,3.5697,1.5]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.3448,
+     2.9436,
+     1.445
+    ],
+    "max": [
+     9.6581,
+     4.1958,
+     1.555
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.ring_arms",
+   "class": "part_type",
+   "de": "Ringhalter",
+   "en": "ring brackets",
+   "function": "Carry the ring on the shell of the furnace.",
+   "notes": "DE: Tragen den Düsenring am Ofenmantel.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "vessel",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.9646,3.5799,1.43]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.4004,
+     3.0004,
+     1.4
+    ],
+    "max": [
+     9.5288,
+     4.1593,
+     1.46
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.tuyeres",
+   "class": "part_type",
+   "de": "Winddüsen",
+   "en": "tuyeres",
+   "function": "Blow the air below the grate.",
+   "notes": "DE: Blasen den Wind unter den Rost.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.blast_ring",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.7273,3.494,1.49]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.3723,
+     2.9723,
+     1.44
+    ],
+    "max": [
+     9.0823,
+     4.0157,
+     1.54
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.sights",
+   "class": "part_type",
+   "de": "Schaulöcher",
+   "en": "peep sights",
+   "function": "The glass at the end of the tuyere shows how bright the bed is.",
+   "notes": "DE: Durch das Glas am Ende der Düse sieht man, wie hell die Glut ist.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.blast_ring",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.5643,3.9037,1.5]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.3764,
+     3.6208,
+     1.45
+    ],
+    "max": [
+     9.7523,
+     4.1866,
+     1.55
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.damper",
+   "class": "part_type",
+   "de": "Windklappe",
+   "en": "blast damper",
+   "function": "Throttles the blast.",
+   "notes": "DE: Drosselt den Wind.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.2,3.5,1.5075]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.11,
+     3.385,
+     1.385
+    ],
+    "max": [
+     10.29,
+     3.615,
+     1.63
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.damper_slide",
+   "class": "part_type",
+   "de": "Holzschieber",
+   "en": "wooden slide",
+   "function": "The further it is pulled out, the more air flows through the duct.",
+   "notes": "DE: Je weiter er herausgezogen ist, desto mehr Wind strömt durch den Kanal.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 1 of 5",
+   "supports": "furnace.hall.damper",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.2,3.5,1.74]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.17,
+     3.41,
+     1.56
+    ],
+    "max": [
+     10.23,
+     3.59,
+     1.92
+    ]
+   },
+   "drive": "by hand at the handle",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.damper_lever",
+   "class": "part_type",
+   "de": "Klappenhebel mit Zugkette",
+   "en": "damper lever with chain",
+   "function": "Upright the damper is shut, level it is open.",
+   "notes": "DE: Oben ist die Klappe zu, waagerecht ist sie offen.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "furnace.hall.damper",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.29,3.64,1.36]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.15,
+     3.6,
+     1
+    ],
+    "max": [
+     10.43,
+     3.68,
+     1.72
+    ]
+   },
+   "drive": "by hand with the chain",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.damper_cylinder",
+   "class": "part_type",
+   "de": "Druckluftzylinder der Klappe",
+   "en": "pneumatic cylinder of the damper",
+   "function": "Sets the damper from the desk.",
+   "notes": "DE: Stellt die Windklappe vom Pult aus.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 3 of 5",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.405,3.63,1.6]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.15,
+     3.58,
+     1.46
+    ],
+    "max": [
+     10.66,
+     3.68,
+     1.74
+    ]
+   },
+   "drive": "compressed air",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.damper_actuator",
+   "class": "part_type",
+   "de": "Elektrischer Stellantrieb",
+   "en": "electric actuator",
+   "function": "Sets the damper by the measured value.",
+   "notes": "DE: Stellt die Windklappe nach dem Messwert.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 4 of 5",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.405,3.64,1.61]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.15,
+     3.58,
+     1.46
+    ],
+    "max": [
+     10.66,
+     3.7,
+     1.76
+    ]
+   },
+   "drive": "electric motor with spindle",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.damper_servo",
+   "class": "part_type",
+   "de": "Drehantrieb mit Stellungsanzeige",
+   "en": "rotary actuator with position mark",
+   "function": "Controls the blast; the mark shows the position of the damper.",
+   "notes": "DE: Regelt den Wind; der Zeiger zeigt die Stellung der Klappe.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 5 of 5",
+   "supports": "furnace.hall.damper",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.205,3.675,1.51]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.11,
+     3.6,
+     1.4
+    ],
+    "max": [
+     10.3,
+     3.75,
+     1.62
+    ]
+   },
+   "drive": "electric motor in the housing",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.duct_sensors",
+   "class": "part_type",
+   "de": "Messköpfe",
+   "en": "duct sensors",
+   "function": "Measure amount and temperature of the blast.",
+   "notes": "DE: Messen Menge und Temperatur des Windes.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.14,3.5,1.655]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.8,
+     3.47,
+     1.57
+    ],
+    "max": [
+     10.48,
+     3.53,
+     1.74
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.charcoal",
+   "class": "part_type",
+   "de": "Korb mit Holzkohle",
+   "en": "basket of charcoal",
+   "function": "Store for the bed on the grate.",
+   "notes": "DE: Vorrat für die Glut auf dem Rost.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.98,4.12,0.37]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.8,
+     3.94,
+     0.18
+    ],
+    "max": [
+     10.16,
+     4.3,
+     0.56
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.coke_bin",
+   "class": "part_type",
+   "de": "Kokskasten",
+   "en": "coke bin",
+   "function": "Store for the bed on the grate; coke burns hotter than charcoal.",
+   "notes": "DE: Vorrat für die Glut auf dem Rost; Koks brennt heißer als Holzkohle.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.99,4.11,0.4]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.76,
+     3.9,
+     0.18
+    ],
+    "max": [
+     10.22,
+     4.32,
+     0.62
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.shovel",
+   "class": "part_type",
+   "de": "Schaufel",
+   "en": "shovel",
+   "function": "For adding charcoal.",
+   "notes": "DE: Zum Nachlegen von Holzkohle.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "furnace.hall.charcoal",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.05,4.12,0.73]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.96,
+     4.02,
+     0.42
+    ],
+    "max": [
+     10.14,
+     4.22,
+     1.04
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.coke_fork",
+   "class": "part_type",
+   "de": "Koksgabel",
+   "en": "coke fork",
+   "function": "Lets the dust fall through and takes only the coke.",
+   "notes": "DE: Lässt Staub durchfallen und nimmt nur den Koks auf.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "furnace.hall.coke_bin",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.04,4.09,0.77]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.98,
+     0.44
+    ],
+    "max": [
+     10.14,
+     4.2,
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.gas_station",
+   "class": "part_type",
+   "de": "Gasregelstrecke",
+   "en": "gas valve station",
+   "function": "Controls the gas pressure and shuts the gas off at a fault; heats the bed on the grate.",
+   "notes": "DE: Regelt den Gasdruck und sperrt das Gas bei einer Störung ab; heizt die Glut auf dem Rost.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3, 4, 5 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.92,4.2,0.58]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.78,
+     4.02,
+     0.18
+    ],
+    "max": [
+     10.06,
+     4.38,
+     0.98
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.gas_feed",
+   "class": "part_type",
+   "de": "Gaszuleitung",
+   "en": "gas feed pipe",
+   "function": "Comes through the foot of the wall from the gas line on the house.",
+   "notes": "DE: Kommt durch den Mauerfuß von der Gasleitung am Haus.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3, 4, 5 of 5",
+   "supports": "furnace.hall.gas_station",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.95,4.47,0.28]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.92,
+     4.34,
+     0.24
+    ],
+    "max": [
+     9.98,
+     4.6,
+     0.32
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.gas_riser",
+   "class": "part_type",
+   "de": "Gasleitung zum Brennerring",
+   "en": "gas pipe to the burner ring",
+   "function": "Leads the controlled gas to the burners.",
+   "notes": "DE: Führt das geregelte Gas zu den Brennern.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3, 4, 5 of 5",
+   "supports": "furnace.hall.gas_station",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.67,4.1,1.145]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.36,
+     4.07,
+     0.9
+    ],
+    "max": [
+     9.98,
+     4.13,
+     1.39
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.gas_ring",
+   "class": "part_type",
+   "de": "Brennerring",
+   "en": "burner ring",
+   "function": "Mixes gas into the blast at every tuyere.",
+   "notes": "DE: Mischt an jeder Düse Gas in den Wind.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3, 4, 5 of 5",
+   "supports": "furnace.hall.ring_arms",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.0014,3.5697,1.36]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.3679,
+     2.9667,
+     1.338
+    ],
+    "max": [
+     9.635,
+     4.1727,
+     1.382
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.chalk_board",
+   "class": "part_type",
+   "de": "Kreidetafel",
+   "en": "chalk board",
+   "function": "The smelter counts the tappings here with chalk strokes.",
+   "notes": "DE: Der Schmelzer zählt hier mit Strichen die Abstiche.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.15,3.2125,0.94]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.02,
+     3.2,
+     0.78
+    ],
+    "max": [
+     10.28,
+     3.225,
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.pressure_gauge",
+   "class": "part_type",
+   "de": "Winddruckmesser",
+   "en": "blast pressure gauge",
+   "function": "Shows the pressure in the blast main.",
+   "notes": "DE: Zeigt den Druck in der Windleitung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 2 of 5",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.16,3.23,0.92]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.04,
+     3.2,
+     0.8
+    ],
+    "max": [
+     10.28,
+     3.26,
+     1.04
+    ]
+   },
+   "drive": "pressure of the blast",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.gauge_line",
+   "class": "part_type",
+   "de": "Messleitung",
+   "en": "impulse line",
+   "function": "Connects the main with the gauge.",
+   "notes": "DE: Verbindet die Windleitung mit dem Druckmesser.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "furnace.hall.pressure_gauge",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.26,3.35,1.245]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.14,
+     3.2,
+     1.04
+    ],
+    "max": [
+     10.38,
+     3.5,
+     1.45
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.tap_bell",
+   "class": "part_type",
+   "de": "Abstichglocke",
+   "en": "tapping bell",
+   "function": "Warns everybody before the furnace is tapped.",
+   "notes": "DE: Warnt alle, bevor der Ofen abgestochen wird.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "chimney",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.71,3.28,0.95]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.63,
+     3.2,
+     0.8
+    ],
+    "max": [
+     9.79,
+     3.36,
+     1.1
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.desk",
+   "class": "part_type",
+   "de": "Steuerpult",
+   "en": "control desk",
+   "function": "Switches for fan, damper and stopper.",
+   "notes": "DE: Schalter für Gebläse, Klappe und Stopfen.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.22,3.75,0.42]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.64,
+     0.18
+    ],
+    "max": [
+     10.5,
+     3.86,
+     0.66
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.gauge_board",
+   "class": "part_type",
+   "de": "Instrumententafel",
+   "en": "gauge board",
+   "function": "Three needles: heat, melt in the hearth, blast.",
+   "notes": "DE: Drei Zeiger: Hitze, Schmelze im Herd, Wind.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 3 of 5",
+   "supports": "furnace.hall.desk",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.22,3.67,0.89]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.64,
+     0.66
+    ],
+    "max": [
+     10.5,
+     3.7,
+     1.12
+    ]
+   },
+   "drive": "readings of the furnace",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.switch_desk",
+   "class": "part_type",
+   "de": "Schaltpult",
+   "en": "switch desk",
+   "function": "Controls fans, recuperator, damper and stopper.",
+   "notes": "DE: Steuert Gebläse, Wärmetauscher, Klappe und Stopfen.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.22,3.75,0.42]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.64,
+     0.18
+    ],
+    "max": [
+     10.5,
+     3.86,
+     0.66
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.bar_board",
+   "class": "part_type",
+   "de": "Leuchtbandtafel",
+   "en": "bar display board",
+   "function": "Three lit columns: heat, melt in the hearth, blast.",
+   "notes": "DE: Drei Leuchtbänder: Hitze, Schmelze im Herd, Wind.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 4 of 5",
+   "supports": "furnace.hall.switch_desk",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.22,3.67,0.91]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.64,
+     0.66
+    ],
+    "max": [
+     10.5,
+     3.7,
+     1.16
+    ]
+   },
+   "drive": "readings of the furnace",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.control_desk",
+   "class": "part_type",
+   "de": "Leitpult",
+   "en": "control desk",
+   "function": "Local operating place; the control room outside sees the same values.",
+   "notes": "DE: Örtlicher Bedienplatz; der Leitstand draußen sieht dieselben Werte.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.22,3.76,0.4]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.64,
+     0.18
+    ],
+    "max": [
+     10.5,
+     3.88,
+     0.62
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.screens",
+   "class": "part_type",
+   "de": "Bildschirme",
+   "en": "screens",
+   "function": "Show heat, melt in the hearth and blast.",
+   "notes": "DE: Zeigen Hitze, Schmelze im Herd und Wind.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 5 of 5",
+   "supports": "furnace.hall.control_desk",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.22,3.69,0.89]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.94,
+     3.66,
+     0.62
+    ],
+    "max": [
+     10.5,
+     3.72,
+     1.16
+    ]
+   },
+   "drive": "readings of the furnace",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.switch_box",
+   "class": "part_type",
+   "de": "Motorschalter",
+   "en": "motor switch",
+   "function": "Switches the fan motor on and off.",
+   "notes": "DE: Schaltet den Gebläsemotor ein und aus.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2, 3 of 5",
+   "supports": "north wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2, 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.81,1.345,1.31]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     10.42,
+     1.3,
+     1
+    ],
+    "max": [
+     11.2,
+     1.39,
+     1.62
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.cabinets",
+   "class": "part_type",
+   "de": "Schaltschränke",
+   "en": "switch cabinets",
+   "function": "Power and control for fans, damper, stopper and ventilation.",
+   "notes": "DE: Strom und Steuerung für Gebläse, Klappe, Stopfen und Lüfter.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4, 5 of 5",
+   "supports": "floor",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.89,1.45,0.66]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.56,
+     1.32,
+     0.18
+    ],
+    "max": [
+     10.22,
+     1.58,
+     1.14
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.cable_run",
+   "class": "part_type",
+   "de": "Kabelbahn",
+   "en": "cable run",
+   "function": "Leads the cables from the cabinets to fans and lamps.",
+   "notes": "DE: Führt die Kabel von den Schränken zu Gebläse und Lampen.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4, 5 of 5",
+   "supports": "north wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4, 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[10.55,1.36,1.41]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.7,
+     1.3,
+     1.14
+    ],
+    "max": [
+     11.4,
+     1.42,
+     1.68
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.smoke_hole",
+   "class": "part_type",
+   "de": "Rauchöffnung",
+   "en": "smoke hole",
+   "function": "Lets smoke and heat out below the roof.",
+   "notes": "DE: Lässt Rauch und Hitze unter dem Dach hinaus.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "west wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[7.925,2.39,2.52]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     2.16,
+     2.3
+    ],
+    "max": [
+     7.95,
+     2.62,
+     2.74
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.louvre",
+   "class": "part_type",
+   "de": "Lüftungsgitter",
+   "en": "louvre",
+   "function": "Lets hot air out and keeps the rain outside.",
+   "notes": "DE: Lässt heiße Luft hinaus und hält den Regen draußen.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "west wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[7.925,2.39,2.52]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     2.16,
+     2.3
+    ],
+    "max": [
+     7.95,
+     2.62,
+     2.74
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.wall_fan",
+   "class": "part_type",
+   "de": "Wandlüfter",
+   "en": "wall fan",
+   "function": "Draws smoke and hot air out of the hall.",
+   "notes": "DE: Zieht Rauch und heiße Luft aus der Halle.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 3, 4 of 5",
+   "supports": "west wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 3, 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[7.945,2.39,2.52]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     2.14,
+     2.28
+    ],
+    "max": [
+     7.99,
+     2.64,
+     2.76
+    ]
+   },
+   "drive": "motor in the hub",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.vent_unit",
+   "class": "part_type",
+   "de": "Geregelter Hallenlüfter",
+   "en": "controlled hall ventilator",
+   "function": "Draws off the warm air; runs together with the fan.",
+   "notes": "DE: Saugt die warme Luft ab; läuft mit dem Gebläse.",
+   "owner": "furnace.hall",
+   "extends": "def.world.moving",
+   "stage": "look 5 of 5",
+   "supports": "west wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[7.96,2.39,2.51]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     2.1,
+     2.24
+    ],
+    "max": [
+     8.02,
+     2.68,
+     2.78
+    ]
+   },
+   "drive": "speed-controlled motor in the hub",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.hall.oil_lamps",
+   "class": "part_type",
+   "de": "Öllampen",
+   "en": "oil lamps",
+   "function": "Light the furnace, the desk and the opening in the wall.",
+   "notes": "DE: Beleuchten Ofen, Pult und Wandöffnung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 1 of 5",
+   "supports": "walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 1 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.8,2.22]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     1.94
+    ],
+    "max": [
+     10.1,
+     4.3,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.bulb_lamps",
+   "class": "part_type",
+   "de": "Glühlampen",
+   "en": "bulb lamps",
+   "function": "Light the furnace, the desk and the opening in the wall.",
+   "notes": "DE: Beleuchten Ofen, Pult und Wandöffnung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 2 of 5",
+   "supports": "walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 2 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.8,2.22]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     1.94
+    ],
+    "max": [
+     10.1,
+     4.3,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.factory_lamps",
+   "class": "part_type",
+   "de": "Werkstattlampen",
+   "en": "factory lamps",
+   "function": "Light the furnace, the desk and the opening in the wall.",
+   "notes": "DE: Beleuchten Ofen, Pult und Wandöffnung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 3 of 5",
+   "supports": "walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 3 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.8,2.22]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     1.94
+    ],
+    "max": [
+     10.1,
+     4.3,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.tube_lamps",
+   "class": "part_type",
+   "de": "Leuchtstoffröhren",
+   "en": "tube lamps",
+   "function": "Light the furnace, the desk and the opening in the wall.",
+   "notes": "DE: Beleuchten Ofen, Pult und Wandöffnung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 4 of 5",
+   "supports": "walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 4 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.16,2.87,2.22]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     1.94
+    ],
+    "max": [
+     10.42,
+     4.44,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.led_lamps",
+   "class": "part_type",
+   "de": "LED-Strahler",
+   "en": "LED lamps",
+   "function": "Light the furnace, the desk and the opening in the wall.",
+   "notes": "DE: Beleuchten Ofen, Pult und Wandöffnung.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "look 5 of 5",
+   "supports": "walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; look 5 of 5",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.09,2.8,2.22]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     7.9,
+     1.3,
+     1.94
+    ],
+    "max": [
+     10.28,
+     4.3,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "furnace.hall.desk_lamp",
+   "class": "part_type",
+   "de": "Hängelampe am Windrohr",
+   "en": "lamp on the blast main",
+   "function": "Lights the clean-out door and the desk.",
+   "notes": "DE: Beleuchtet Rußklappe und Pult.",
+   "owner": "furnace.hall",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.hall.blast_main",
+   "source": {
+    "paths": [
+     "tools/handover/world/smelter/hall.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9.75,3.5,1.28]",
+   "tests": [
+    "alpha09/hall.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     9.68,
+     3.43,
+     1.12
+    ],
+    "max": [
+     9.82,
+     3.57,
+     1.44
+    ]
+   }
+  },
+  {
+   "id": "furnace.gate.tube",
+   "class": "part_type",
+   "de": "Einlaufrohr des Trichters",
+   "en": "charging tube of the hopper",
+   "function": "Holds exactly one lump ready for charging.",
+   "notes": "DE: Hält genau einen Brocken vor der Aufgabe bereit.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "elevator hopper",
+   "source": {
+    "paths": [
+     "tools/handover/mech/draw.js feedGate()",
+     "tools/handover/mech/sim.js S.feedGatePose()"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.4,1.6]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.6,
+     2,
+     1
+    ],
+    "max": [
+     9.4,
+     2.8,
+     2.2
+    ]
+   }
+  },
+  {
+   "id": "furnace.gate.slides",
+   "class": "part_type",
+   "de": "Aufgabeschieber",
+   "en": "feed gate slides",
+   "function": "Releases the lumps one at a time.",
+   "notes": "DE: Gibt die Brocken einzeln frei.",
+   "owner": "furnace",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "elevator hopper side bars",
+   "source": {
+    "paths": [
+     "tools/handover/mech/draw.js feedGate()",
+     "tools/handover/mech/sim.js S.feedGatePose()"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.4,1.6]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.6,
+     2,
+     1
+    ],
+    "max": [
+     9.4,
+     2.8,
+     2.2
+    ]
+   },
+   "drive": "cylinder under the hopper",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.gate.carriage",
+   "class": "part_type",
+   "de": "Schlitten des Aufgabeschiebers",
+   "en": "carriage of the feed gate",
+   "function": "Guides the slide on a straight line.",
+   "notes": "DE: Führt den Schieber gerade.",
+   "owner": "furnace",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "elevator hopper",
+   "source": {
+    "paths": [
+     "tools/handover/mech/draw.js feedGate()",
+     "tools/handover/mech/sim.js S.feedGatePose()"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.4,1.6]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.6,
+     2,
+     1
+    ],
+    "max": [
+     9.4,
+     2.8,
+     2.2
+    ]
+   },
+   "drive": "cylinder rod",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.gate.cylinder",
+   "class": "part_type",
+   "de": "Zylinder des Aufgabeschiebers mit Stange",
+   "en": "feed gate cylinder with rod",
+   "function": "Moves the slide.",
+   "notes": "DE: Bewegt den Schieber.",
+   "owner": "furnace",
+   "extends": "def.world.moving",
+   "stage": "all five looks",
+   "supports": "bracket at the hopper",
+   "source": {
+    "paths": [
+     "tools/handover/mech/draw.js feedGate()",
+     "tools/handover/mech/sim.js S.feedGatePose()"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt, S.smelt (mech/smelter.js)",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.4,1.6]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.6,
+     2,
+     1
+    ],
+    "max": [
+     9.4,
+     2.8,
+     2.2
+    ]
+   },
+   "drive": "S.feedGate",
+   "limits": "between its end states, clamped by the simulation (docs/SMELTER.md)"
+  },
+  {
+   "id": "furnace.gate.bracket",
+   "class": "part_type",
+   "de": "Zylinderhalter",
+   "en": "cylinder bracket",
+   "function": "Carries the cylinder.",
+   "notes": "DE: Trägt den Zylinder.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "elevator hopper",
+   "source": {
+    "paths": [
+     "tools/handover/mech/draw.js feedGate()",
+     "tools/handover/mech/sim.js S.feedGatePose()"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,2.4,1.6]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.6,
+     2,
+     1
+    ],
+    "max": [
+     9.4,
+     2.8,
+     2.2
+    ]
+   }
+  },
+  {
+   "id": "furnace.hatch_carrier",
+   "class": "part_type",
+   "de": "Träger der Dachklappe",
+   "en": "carrier of the roof chute and hatch",
+   "function": "Carries chute, hatch frame and flap from the west wall while the roof is gone.",
+   "notes": "DE: Trägt Rutsche, Lukenrahmen und Klappe an der Westwand, wenn das Dach weg ist.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "west wall of the furnace house",
+   "source": {
+    "paths": [
+     "tools/handover/world/shell/furnace.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.5,3.6,2.5]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.2,
+     3.2,
+     2.2
+    ],
+    "max": [
+     8.8,
+     4,
+     2.8
+    ]
+   }
+  },
+  {
+   "id": "furnace.bay",
+   "class": "part_type",
+   "de": "Öffnung in der Westwand mit Sturz und Leibungen",
+   "en": "opening in the west wall with lintel and jambs",
+   "function": "Lets the hall meet the elevator without a wall in the way.",
+   "notes": "DE: Verbindet Ofenhaus und Aufzug ohne Wand im Weg.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "furnace.wall",
+   "source": {
+    "paths": [
+     "tools/handover/world/shell/furnace.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[8.15,3.6,1.09]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8,
+     3,
+     0.18
+    ],
+    "max": [
+     8.3,
+     4.2,
+     2
+    ]
+   }
+  },
+  {
+   "id": "furnace.work_lights",
+   "class": "part_type",
+   "de": "Zwei Arbeitsleuchten im Ofenhaus",
+   "en": "two work lights inside the furnace house",
+   "function": "Keep the inside readable at night.",
+   "notes": "DE: Halten den Innenraum bei Nacht lesbar.",
+   "owner": "furnace",
+   "extends": "def.world.fixed",
+   "stage": "all five looks",
+   "supports": "far walls",
+   "source": {
+    "paths": [
+     "tools/handover/world/shell/furnace.js"
+    ],
+    "keys": []
+   },
+   "runtime_key": "design.smelt",
+   "visibility": "only while the furnace is opened for inspection; all five looks",
+   "depth": "painter order of world/shell/furnace.js opened()",
+   "anchor": "[9,3.15,1.9]",
+   "tests": [
+    "alpha09/inside.browser.cjs"
+   ],
+   "status": "approximated",
+   "bounds": {
+    "min": [
+     8.3,
+     3.1,
+     1.8
+    ],
+    "max": [
+     9.7,
+     3.2,
+     2
+    ]
+   }
+  }
+ ]
+}

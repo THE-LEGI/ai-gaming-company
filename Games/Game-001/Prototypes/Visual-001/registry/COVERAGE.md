@@ -27,8 +27,9 @@ No validation error.
 | W land | 60 | 5 | 21 | 26 | 1 | 3 | 4 |  |  |  | 60 |  | 47 | 0 |
 | B looks | 118 | 4 | 109 |  |  | 2 | 2 | 1 |  |  | 118 |  | 0 | 70 |
 | R countries | 95 | 3 | 86 |  |  | 1 | 4 | 1 |  |  | 95 |  | 0 | 0 |
+| H smelter | 122 | 2 | 120 |  |  |  |  |  |  | 120 | 2 |  | 122 | 1388 |
 
-Totals: 762 records, 54 shared definitions, 16 material IDs, 819 minted instances of the level-40 mine, 1588 IDs in the ledger (`LOCK.json`), 7 retired.
+Totals: 884 records, 54 shared definitions, 16 material IDs, 819 minted instances of the level-40 mine, 1710 IDs in the ledger (`LOCK.json`), 7 retired.
 
 ## Level-40 mine: reconciliation with the delivered inventory (model 006.2)
 
@@ -279,6 +280,7 @@ A field marked unknown is an honest gap, not an error. Systems mapped from the c
 | W land | 0 of 60 | 0 | 60 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 | B looks | 19 of 118 | 70 | 118 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 | R countries | 0 of 95 | 0 | 95 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
+| H smelter | 122 of 122 | 1388 | 2 | dimensions, bounds, supports, joints, limits, contacts, gaps, depth rules: not measured (see the audit of the system) |
 
 Unresolved IDs: none.
 

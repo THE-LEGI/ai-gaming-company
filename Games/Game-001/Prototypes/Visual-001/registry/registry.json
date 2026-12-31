@@ -23,6 +23,7 @@
   {"id": "legacy", "code": "L", "file": "systems/legacy.json"},
   {"id": "land", "code": "W", "file": "systems/land.json", "site": {"land": true, "seed": 1000}},
   {"id": "looks", "code": "B", "file": "systems/looks.json"},
-  {"id": "countries", "code": "R", "file": "systems/countries.json"}
+  {"id": "countries", "code": "R", "file": "systems/countries.json"},
+  {"id": "smelter", "code": "H", "file": "systems/smelter.json"}
  ]
 }

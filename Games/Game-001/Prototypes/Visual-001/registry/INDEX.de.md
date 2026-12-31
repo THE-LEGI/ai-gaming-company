@@ -844,3 +844,130 @@ Erzeugt von `tools/registry/build.js` aus `registry/`. Nicht von Hand ändern. N
 | R-094 | `regional.crop` | Feldfrucht | Teiletyp | Regionale Zeichnungen |  | offen |
 | R-095 | `regional.wind` | Wind in den Pflanzen | Effekt | Regionale Zeichnungen |  | offen |
 
+## H · Ofen-Innenraum (`smelter`)
+
+| Nr. | ID | Name | Art | gehört zu | Anzahl | Status |
+|---|---|---|---|---|---|---|
+| H-001 | `furnace.smelt` | Schachtofen im Ofenhaus | Baugruppe | Schmelzofen |  | offen |
+| H-002 | `furnace.hall` | Innenraum der Ofenhalle | Baugruppe | Schmelzofen |  | offen |
+| H-003 | `furnace.smelt.foundation` | Ofensockel | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-004 | `furnace.smelt.hearth` | Herd | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-005 | `furnace.smelt.shaft` | Ofenschacht mit Auskleidung | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-006 | `furnace.smelt.ash_door` | Aschetür | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-007 | `furnace.smelt.gauge` | Ofenthermometer am Mantel | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-008 | `furnace.smelt.cooling` | Kühlwasserring | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-009 | `furnace.smelt.sensors` | Temperaturfühler mit Kabel | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-010 | `furnace.smelt.grate` | Rost | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-011 | `furnace.smelt.bed` | Glutbett | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-012 | `furnace.smelt.flames` | Flammen | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-013 | `furnace.smelt.melt` | Flüssiges Metall in Herd und Vorherd | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-014 | `furnace.smelt.drops` | Metalltropfen | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-015 | `furnace.smelt.top_plate` | Deckplatte | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-016 | `furnace.smelt.funnel` | Einfülltrichter | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-017 | `furnace.smelt.flap` | Doppelklappe | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-018 | `furnace.smelt.flap_drive_0` | Klappenhebel mit Gewicht und Seil | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-019 | `furnace.smelt.flap_drive_1` | Klappenhebel mit Gewicht und Stange | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-020 | `furnace.smelt.flap_drive_2` | Druckluftzylinder der Klappe | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-021 | `furnace.smelt.flap_drive_3` | Hydraulikzylinder der Klappe | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-022 | `furnace.smelt.flap_drive_4` | Elektroantrieb der Klappe | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-023 | `furnace.smelt.chute` | Innere Rutsche | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-024 | `furnace.smelt.chute_posts` | Pfosten der Rutsche | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-025 | `furnace.smelt.chute_legs` | Stützen und Wandarme der Rutsche | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-026 | `furnace.smelt.forehearth_pier` | Unterbau des Vorherds | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-027 | `furnace.smelt.forehearth` | Vorherd | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-028 | `furnace.smelt.tap_block` | Abstichblock | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-029 | `furnace.smelt.stopper` | Stopfenstange | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-030 | `furnace.smelt.stopper_lever` | Stopfenhebel | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-031 | `furnace.smelt.stopper_post` | Lagerpfosten des Stopfenhebels | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-032 | `furnace.smelt.stopper_drive_0` | Gegengewicht und Handgriff | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-033 | `furnace.smelt.stopper_drive_1` | Handhebel mit Zugstange | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-034 | `furnace.smelt.stopper_drive_2` | Druckluftzylinder des Stopfens | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-035 | `furnace.smelt.stopper_drive_3` | Hydraulikzylinder mit Hitzeblech | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-036 | `furnace.smelt.stopper_drive_4` | Elektroantrieb des Stopfens | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-037 | `furnace.smelt.runner_trestle` | Bock der Gießrinne | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-038 | `furnace.smelt.runner` | Gießrinne | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-039 | `furnace.smelt.runner_covers` | Rinnenabdeckungen | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-040 | `furnace.smelt.runner_metal` | Metall in der Rinne | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-041 | `furnace.smelt.stream` | Gießstrahl | Teiletyp | Schachtofen im Ofenhaus |  | angenähert |
+| H-042 | `furnace.hall.sand_bed` | Sandbett | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-043 | `furnace.hall.drain` | Bodenrinne | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-044 | `furnace.hall.marking` | Sicherheitsmarkierung | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-045 | `furnace.hall.wall_plate` | Mauerkrone | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-046 | `furnace.hall.rafters` | Dachbalken (Stümpfe) | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-047 | `furnace.hall.pillars` | Wandpfeiler | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-048 | `furnace.hall.chimney_base` | Kaminfundament | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-049 | `furnace.hall.chimney_foot` | Kaminfuß | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-050 | `furnace.hall.stack_foot` | Kaminfuß aus Stahl | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-051 | `furnace.hall.chimney_corbel` | Kragstein | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-052 | `furnace.hall.clean_out` | Rußklappe | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-053 | `furnace.hall.flue` | Abgasrohr zum Kamin | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-054 | `furnace.hall.flue_arm` | Rohrstütze | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-055 | `furnace.hall.recuperator` | Wärmetauscher | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-056 | `furnace.hall.recuperator_drum` | Wärmetauscher, isoliert | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-057 | `furnace.hall.preheat_pipes` | Leitungen zum Wärmetauscher | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-058 | `furnace.hall.bellows` | Blasebalg | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-059 | `furnace.hall.crank_stand` | Kurbelbock | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-060 | `furnace.hall.crank` | Kurbel mit Schubstange | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-061 | `furnace.hall.belt_fan` | Gebläse mit Riemenantrieb | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-062 | `furnace.hall.fan_motor` | Elektromotor auf Konsole | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-063 | `furnace.hall.drive_belt` | Flachriemen | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-064 | `furnace.hall.fan` | Elektrisches Gebläse | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-065 | `furnace.hall.fan_rack` | Gebläsegestell | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-066 | `furnace.hall.fan_2` | Zweites Gebläse | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-067 | `furnace.hall.fan_drop` | Fallrohr | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-068 | `furnace.hall.fan_cabin` | Gebläse in Schallschutzhaube | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-069 | `furnace.hall.air_filter` | Ansaugfilter | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-070 | `furnace.hall.blast_main` | Windleitung | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-071 | `furnace.hall.main_saddles` | Rohrsättel | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-072 | `furnace.hall.main_arm` | Rohrkonsole | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-073 | `furnace.hall.blast_ring` | Düsenring | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-074 | `furnace.hall.ring_arms` | Ringhalter | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-075 | `furnace.hall.tuyeres` | Winddüsen | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-076 | `furnace.hall.sights` | Schaulöcher | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-077 | `furnace.hall.damper` | Windklappe | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-078 | `furnace.hall.damper_slide` | Holzschieber | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-079 | `furnace.hall.damper_lever` | Klappenhebel mit Zugkette | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-080 | `furnace.hall.damper_cylinder` | Druckluftzylinder der Klappe | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-081 | `furnace.hall.damper_actuator` | Elektrischer Stellantrieb | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-082 | `furnace.hall.damper_servo` | Drehantrieb mit Stellungsanzeige | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-083 | `furnace.hall.duct_sensors` | Messköpfe | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-084 | `furnace.hall.charcoal` | Korb mit Holzkohle | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-085 | `furnace.hall.coke_bin` | Kokskasten | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-086 | `furnace.hall.shovel` | Schaufel | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-087 | `furnace.hall.coke_fork` | Koksgabel | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-088 | `furnace.hall.gas_station` | Gasregelstrecke | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-089 | `furnace.hall.gas_feed` | Gaszuleitung | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-090 | `furnace.hall.gas_riser` | Gasleitung zum Brennerring | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-091 | `furnace.hall.gas_ring` | Brennerring | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-092 | `furnace.hall.chalk_board` | Kreidetafel | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-093 | `furnace.hall.pressure_gauge` | Winddruckmesser | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-094 | `furnace.hall.gauge_line` | Messleitung | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-095 | `furnace.hall.tap_bell` | Abstichglocke | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-096 | `furnace.hall.desk` | Steuerpult | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-097 | `furnace.hall.gauge_board` | Instrumententafel | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-098 | `furnace.hall.switch_desk` | Schaltpult | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-099 | `furnace.hall.bar_board` | Leuchtbandtafel | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-100 | `furnace.hall.control_desk` | Leitpult | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-101 | `furnace.hall.screens` | Bildschirme | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-102 | `furnace.hall.switch_box` | Motorschalter | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-103 | `furnace.hall.cabinets` | Schaltschränke | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-104 | `furnace.hall.cable_run` | Kabelbahn | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-105 | `furnace.hall.smoke_hole` | Rauchöffnung | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-106 | `furnace.hall.louvre` | Lüftungsgitter | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-107 | `furnace.hall.wall_fan` | Wandlüfter | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-108 | `furnace.hall.vent_unit` | Geregelter Hallenlüfter | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-109 | `furnace.hall.oil_lamps` | Öllampen | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-110 | `furnace.hall.bulb_lamps` | Glühlampen | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-111 | `furnace.hall.factory_lamps` | Werkstattlampen | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-112 | `furnace.hall.tube_lamps` | Leuchtstoffröhren | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-113 | `furnace.hall.led_lamps` | LED-Strahler | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-114 | `furnace.hall.desk_lamp` | Hängelampe am Windrohr | Teiletyp | Innenraum der Ofenhalle |  | angenähert |
+| H-115 | `furnace.gate.tube` | Einlaufrohr des Trichters | Teiletyp | Schmelzofen |  | angenähert |
+| H-116 | `furnace.gate.slides` | Aufgabeschieber | Teiletyp | Schmelzofen |  | angenähert |
+| H-117 | `furnace.gate.carriage` | Schlitten des Aufgabeschiebers | Teiletyp | Schmelzofen |  | angenähert |
+| H-118 | `furnace.gate.cylinder` | Zylinder des Aufgabeschiebers mit Stange | Teiletyp | Schmelzofen |  | angenähert |
+| H-119 | `furnace.gate.bracket` | Zylinderhalter | Teiletyp | Schmelzofen |  | angenähert |
+| H-120 | `furnace.hatch_carrier` | Träger der Dachklappe | Teiletyp | Schmelzofen |  | angenähert |
+| H-121 | `furnace.bay` | Öffnung in der Westwand mit Sturz und Leibungen | Teiletyp | Schmelzofen |  | angenähert |
+| H-122 | `furnace.work_lights` | Zwei Arbeitsleuchten im Ofenhaus | Teiletyp | Schmelzofen |  | angenähert |
+
