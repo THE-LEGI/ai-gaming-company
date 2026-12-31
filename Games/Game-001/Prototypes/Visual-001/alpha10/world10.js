@@ -1,0 +1,162 @@
+// ALPHA 10G, inside the world page: the wide country of Alpha 10E and the player's buildings in it. Nothing here keeps money, goods or
+// time of the game: the page around tells what stands where and in which state (items), this file finds places and draws.
+//   item: { key, type, at: [x, y] (middle of the plot), variant, levelled, view: 'works' | 'site' | 'plan' | 'forest' | 'well' | 'earth',
+//           progress 0..1, mode, input, output 0..1, collect, deliver, level, hours, harvested, irrigated, depth: 'shallow' | 'deep' }
+(() => {
+  'use strict'
+  const W = window
+  const identity = record => (W.EFEcoWorld.identity(record) || W.EFEcoWorld.ORIGINAL).id
+  const footprints = () => W.EF10_FOOTPRINTS
+  const EFFECTS = { forestry: 'forestry', sawmill: 'sawmill', quarry: 'quarry' }
+  // drawings of the country that stand for a building of the game; every one of them is a stand-in until it has its own (docs: PLACEHOLDERS)
+  const STAND_IN = { timber_house: { type: 'house', look: 0, wall: 'ochre', roof: 'brown' }, house: { type: 'house', look: 1 }, brick_house: { type: 'house', look: 3, wall: 'brick' },
+    apartment: { type: 'house', look: 2, wall: 'white' }, farm: { type: 'barn' }, windmill: { type: 'windmill' }, warehouse: { type: 'barn', wall: 'brick' }, granary: { type: 'barn' },
+    bakery: { type: 'house', look: 3, wall: 'brick' }, watermill: { type: 'house', look: 2 }, fishing_hut: { type: 'house', look: 0 }, station: { type: 'barn' }, tower: { type: 'ef10_tower' }, garden: { type: 'ef10_field' }, grain_field: { type: 'ef10_field' } }
+  let items = [], shape = '', mine = [], cache = null, land = null, region = null, onPick = null, speed = 1
+
+  // ---- sizes, read from the same tables the placement uses
+  const size = type => { const TY = W.EFWorldFootprints.table(footprints()), f = TY[type]
+    if (f && f.real) return [f.box[0], f.box[1], f.box[2]]
+    const s = W.EFWorldFootprints.size(type, W.EF10_CATALOG, 'x', TY); return s ? [s.box[2] - s.box[0], s.box[3] - s.box[1], s.h] : [2.4, 2, 2] }
+  const rect = it => { const [w, d] = size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
+  // the ground a thing needs free: a quarry its whole variant ground, the drawn works their lanes before and behind
+  const cleared = it => { const r = rect(it)
+    if (it.type === 'quarry' && it.variant) { const v = footprints().quarryVariants.find(q => q.variant === it.variant); if (v) return [r[0] + v.ground[0] - 1.6, r[1] + v.ground[1], r[0] + v.ground[2] + 2.5, r[1] + v.ground[3]] }
+    return EFFECTS[it.type] ? [r[0] - 1.6, r[1] - 0.2, r[2] + 2.5, r[3] + 0.3] : [r[0] - 0.4, r[1] - 0.4, r[2] + 0.4, r[3] + 0.4] }
+
+  // ---- one object per item for the landscape
+  const groundAt = (site, r) => { let z = 1e9; for (const x of [r[0], (r[0] + r[2]) / 2, r[2]]) for (const y of [r[1], (r[1] + r[3]) / 2, r[3]]) z = Math.min(z, site.height(x, y)); return Math.max(0, z) }
+  let look = 'alpine'       // the clothes of the country: its biome, the hand-made country is the alpine one
+  function object(site, it) {
+    const r = rect(it), z = groundAt(site, r), region = look, id = it.key, box = { x: r[0], y: r[1], w: r[2] - r[0], d: r[3] - r[1], h: size(it.type)[2] }
+    if (it.view === 'works' && EFFECTS[it.type]) return W.EFEI.object(it.type, { x: r[0], y: r[1], z, id, stage: stageOf(it), region, variant: it.variant || undefined, access: false })
+    if (it.view === 'well') return W.EFEnvAssets.object(it.depth === 'deep' ? 'deepwell' : 'well', { id, x: it.at[0], y: it.at[1], z: groundAt(site, [it.at[0], it.at[1], it.at[0], it.at[1]]), region, state: { progress: it.progress } })
+    if (it.view === 'forest') return W.EFEnvAssets.object('forest', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { hours: it.hours || 0, harvested: it.harvested || 0, irrigated: !!it.irrigated } })
+    if (it.view === 'earth') return W.EFEnvAssets.object('earthwork', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { kind: it.variant === 'pit' ? 'excavate' : 'level', progress: it.progress, active: it.progress < 1 } })
+    if (it.view === 'works' && STAND_IN[it.type]) { const a = STAND_IN[it.type]
+      if (a.type.startsWith('ef10_')) return { type: a.type, x: box.x, y: box.y, z, id, ef: { w: box.w, d: box.d, h: box.h, progress: 1 } }
+      return { type: a.type, x: it.at[0], y: it.at[1], z, id, look: a.look, wall: a.wall, roof: a.roof, axis: 'x', s: (String(id).length % 7) / 7 } }
+    return { type: 'ef10_site', x: box.x, y: box.y, z, id, ef: { w: box.w, d: box.d, h: box.h, progress: it.view === 'plan' ? -1 : it.progress || 0 } }
+  }
+  const stageOf = it => Math.max(1, Math.min(3, 1 + Math.floor((it.level || 0) / 2)))
+
+  // ---- what changes without building the view anew
+  function update(o, it) {
+    if (o.ei) { o.ei.mode = it.mode || 'running'; o.ei.stock = { input: it.input || 0, output: it.output || 0 }; o.ei.orders = { collect: !!it.collect, deliver: !!it.deliver }; o.ei.stand = it.stand === undefined ? 1 : it.stand }
+    else if (o.env) Object.assign(o.env, it.view === 'forest' ? { hours: it.hours || 0, harvested: it.harvested || 0 } : { progress: it.progress })
+    else if (o.ef) o.ef.progress = it.view === 'plan' ? -1 : it.view === 'site' ? it.progress || 0 : 1
+  }
+  const shapeOf = list => list.map(i => [i.key, i.type, i.view, i.at.map(v => v.toFixed(1)).join(','), i.variant || '', i.view === 'works' ? stageOf(i) : '', i.depth || ''].join(':')).join(';')
+
+  // ---- the wide country, with the buildings in it
+  function widen(plan, record) {
+    const world = identity(record)
+    if (!cache || cache.plan !== plan || cache.world !== world) cache = { plan, world, land: W.EFWorldExpansion.expand(plan, { world, factor: 2 }) }
+    return cache.land
+  }
+  function site(plan, record) {
+    look = ({ alpine: 'alpine', arid: 'arid', lowland: 'lowland' })[record && record.biome] || 'alpine'
+    const X = widen(plan, record), base = X.site, boxes = items.map(cleared), free = (x, y, m) => !boxes.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m)
+    mine = items.map(it => { const o = object(base, it); o.efKey = it.key; update(o, it); return o })
+    const out = Object.assign({}, base, { trees: base.trees.filter(t => free(t.x, t.y, 0.6)) })
+    for (const k of ['shrubs', 'rocks', 'tufts', 'flowers']) if (Array.isArray(base[k])) out[k] = base[k].filter(t => free(t.x === undefined ? t[0] : t.x, t.y === undefined ? t[1] : t.y, 0.2))
+    if (base.land) out.land = Object.assign({}, base.land, { objects: base.land.objects.filter(o => o.x === undefined || o.y === undefined || free(o.x, o.y, 0.1)).concat(mine) })
+    land = out
+    return out
+  }
+  function rebuild() {
+    const E = W.EFWorldPage
+    if (!E || !E.R || !E.R.land) return
+    E.R.setSite(site(E.site, E.landscape && E.landscape.record)); E.cam.region = E.R.land.region(); E.R.setCam(E.cam.get(), E.cam.target()); E.still()
+  }
+  function set(list, pace) {
+    speed = pace === undefined ? speed : pace
+    if (!Array.isArray(list)) return
+    items = list
+    const next = shapeOf(list)
+    if (next !== shape) { shape = next; rebuild(); return }
+    const by = new Map(list.map(i => [i.key, i]))
+    for (const o of mine) { const it = by.get(o.efKey); if (it) update(o, it) }
+  }
+
+  // ---- places. The region of the country (Alpha 10E.4) is worked out once for a new game; a later building gets a free spot once and keeps it.
+  function settled() {
+    const E = W.EFWorldPage, plan = E.site, record = E.landscape && E.landscape.record || null, world = identity(record)
+    if (!region || region.world !== world) {
+      const X = W.EFWidened.widen({ site: plan, record, areas: W.EFProcGen.factory().factory.areas, catalog: W.EF10_CATALOG, footprints: footprints(), factor: 2 })
+      region = { world, X }
+    }
+    return region
+  }
+  function regionOf(biome) { const q = settled(); if (!q.region) q.region = q.X.region(biome); return q.region }
+  // a free place for a building of the village: the plot it is meant for first, standing buildings of the player are kept
+  function spot(type, standing) {
+    const q = settled(), P = W.EFWorldPlace.create(q.X.wide.ground, q.X.wide.found, { catalog: W.EF10_CATALOG, footprints: footprints() })
+    const taken = (standing || []).map(rect), hits = b => taken.some(r => b[0] < r[2] + 0.8 && b[2] > r[0] - 0.8 && b[1] < r[3] + 0.8 && b[3] > r[1] - 0.8)
+    const plots = q.X.wide.plots.filter(p => p.number).sort((a, b) => (/home|residential/.test(a.id) ? 0 : 1) - (/home|residential/.test(b.id) ? 0 : 1))
+    for (const any of [false, true]) for (const p of plots) {
+      let list = []; try { list = P.spots(p.id, [type], { any: true, most: 40 }) } catch (e) { list = [] }
+      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b)) return { x: c[0], y: c[1], plot: p.id } }
+    }
+    return null
+  }
+
+  // ---- a finger on a building: the drawn outline of its box on the screen
+  function pick(px, py) {
+    const E = W.EFWorldPage, c = E.cam.get()
+    let best = null, depth = -1e9
+    for (const it of items) {
+      const r = rect(it), z = groundAt(land || E.site, r), h = Math.max(1, size(it.type)[2]), pts = []
+      for (const x of [r[0], r[2]]) for (const y of [r[1], r[3]]) for (const q of [z, z + h]) { const p = E.R.P([x, y, q]); pts.push([p[0] * c.z + c.tx, p[1] * c.z + c.ty]) }
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), d = r[0] + r[1] + r[2] + r[3]
+      if (px >= Math.min(...xs) && px <= Math.max(...xs) && py >= Math.min(...ys) && py <= Math.max(...ys) && d > depth) { best = it.key; depth = d }
+    }
+    return best
+  }
+  // where a thing is on the screen, for tests and for "show me"
+  function screenOf(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return null; const c = E.cam.get(), p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it))]); return [p[0] * c.z + c.tx, p[1] * c.z + c.ty] }
+  function goto(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return false; const p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it)) + 0.8]); E.cam.animateTo({ z: 1, tx: E.cam.w / 2 - p[0], ty: E.cam.h / 2 - p[1] }, 0.6); if (document.hidden) E.still(); return true }
+
+  // ---- the drawn works run on the pace of the picture, not on the quantities of the game
+  let last = 0
+  function frame(now) {
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now
+    if (dt) for (const o of mine) { if (o.ei) W.EFEI.step(o, dt * speed); else if (o.env) o.env.t = (o.env.t || 0) + dt * speed }
+    W.requestAnimationFrame(frame)
+  }
+
+  // ---- stand-in pictures: a building site, a look-out tower, a field. Simple solids at the real size.
+  const face = (c, K, pts, rgb, n) => K.poly(c, pts, K.col(rgb, n))
+  function solid(c, K, x0, y0, x1, y1, z0, z1, rgb) {
+    face(c, K, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], rgb, [0, 1, 0])
+    face(c, K, [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], rgb, [1, 0, 0])
+    face(c, K, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, K.NZ)
+  }
+  const ART = {
+    ef10_site: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, Math.max(1.2, o.ef.h)],
+      draw(c, o, K) { const { w, d } = o.ef, z = (o.z || 0) + 0.02; face(c, K, [[o.x, o.y, z], [o.x + w, o.y, z], [o.x + w, o.y + d, z], [o.x, o.y + d, z]], [150, 124, 92], K.NZ) },
+      live(c, o, K) { const { w, d, h, progress } = o.ef, z = (o.z || 0) + 0.03, x0 = o.x + w * 0.1, x1 = o.x + w * 0.9, y0 = o.y + d * 0.12, y1 = o.y + d * 0.85, post = [128, 92, 60]
+        const stake = (x, y, t) => solid(c, K, x - 0.04, y - 0.04, x + 0.04, y + 0.04, z, z + t, post)
+        if (progress < 0) { for (const x of [x0, x1]) for (const y of [y0, y1]) stake(x, y, 0.45); c.save(); c.strokeStyle = 'rgba(232,210,140,0.95)'; c.lineWidth = Math.max(1, K.sc * 3); c.beginPath(); [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]].forEach((p, i) => { const q = K.P([p[0], p[1], z + 0.4]); c[i ? 'lineTo' : 'moveTo'](q[0], q[1]) }); c.stroke(); c.restore(); return }
+        solid(c, K, x0, y0, x1, y1, z, z + 0.14, [132, 128, 120])                                                                          // the foundation
+        const rise = Math.max(0, (progress - 0.3) / 0.55) * h * 0.72
+        for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1]]) stake(x, y, Math.max(0.3, rise + 0.3))
+        if (rise > 0.05) { solid(c, K, x0, y0, x1, y0 + 0.16, z + 0.14, z + 0.14 + rise, [176, 150, 112]); solid(c, K, x0, y0, x0 + 0.16, y1, z + 0.14, z + 0.14 + rise * 0.9, [164, 138, 102]) }
+        if (progress > 0.85) solid(c, K, x0, y0, x1, y1, z + 0.14 + rise, z + 0.3 + rise, [150, 84, 62])
+        stake(x1, y1, Math.max(0.3, rise * 0.7 + 0.3))
+        for (let i = 0; i < 3; i++) solid(c, K, o.x + 0.1, o.y + d - 0.5 + i * 0.12, o.x + 0.9, o.y + d - 0.4 + i * 0.12, z, z + 0.1 + (1 - Math.min(1, progress)) * 0.2, [172, 128, 80])       // material
+      } },
+    ef10_tower: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, 4.2],
+      draw(c, o, K) { const cx = o.x + o.ef.w / 2, cy = o.y + o.ef.d / 2, z = o.z || 0; solid(c, K, cx - 0.45, cy - 0.45, cx + 0.45, cy + 0.45, z, z + 3, [150, 112, 76]); solid(c, K, cx - 0.65, cy - 0.65, cx + 0.65, cy + 0.65, z + 3, z + 3.2, [120, 90, 64]); solid(c, K, cx - 0.5, cy - 0.5, cx + 0.5, cy + 0.5, z + 3.75, z + 4.05, [150, 84, 62]) } },
+    ef10_field: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, 0.4],
+      draw(c, o, K) { const { w, d } = o.ef, z = (o.z || 0) + 0.02; face(c, K, [[o.x, o.y, z], [o.x + w, o.y, z], [o.x + w, o.y + d, z], [o.x, o.y + d, z]], [128, 100, 66], K.NZ); for (let y = o.y + 0.35; y < o.y + d - 0.2; y += 0.55) solid(c, K, o.x + 0.2, y, o.x + w - 0.2, y + 0.18, z, z + 0.16, [116, 150, 70]) } }
+  }
+
+  function start(o) {
+    onPick = o && o.onPick
+    Object.assign(W.EFLandArt = W.EFLandArt || {}, ART)
+    W.EFEI.register(); W.EFEnvAssets.register()
+    W.requestAnimationFrame(frame)
+  }
+  W.EF10World = { start, set, site, regionOf, spot, pick, screenOf, goto, rect, size, state: () => ({ items: items.length, objects: mine.map(o => o.type), shape }) }
+})()
