@@ -1,0 +1,456 @@
+[
+ {
+  "country": "original 0",
+  "provisional": [],
+  "real": [
+   "settlement"
+  ],
+  "wide": [],
+  "capacity": {
+   "core": {
+    "world": "original:alpha07/1",
+    "tiles": {
+     "visible": 2507,
+     "works": 291.25,
+     "water": 166,
+     "ways": 197,
+     "buildings": 127.75,
+     "landmarks": 97.5,
+     "steep": 95,
+     "fields": 186.25,
+     "free": 1346.25,
+     "view": 56.5,
+     "house": 1211.75,
+     "farm": 995.25
+    },
+    "patches": [
+     543,
+     116,
+     104,
+     75,
+     45,
+     20,
+     16,
+     15
+    ],
+    "good": 903,
+    "plots": 598,
+    "placed": 6,
+    "core": 6,
+    "missing": [
+     "settlement"
+    ]
+   },
+   "wide": {
+    "world": "original:alpha07/1",
+    "tiles": {
+     "visible": 10500.5,
+     "works": 295.75,
+     "water": 333,
+     "ways": 384.5,
+     "buildings": 131,
+     "landmarks": 98,
+     "steep": 2269.75,
+     "fields": 212.75,
+     "free": 6775.75,
+     "view": 56.5,
+     "house": 5904.75,
+     "farm": 4400.75
+    },
+    "patches": [
+     2828,
+     726,
+     467,
+     313,
+     175,
+     125,
+     104,
+     55,
+     45,
+     32,
+     20,
+     18,
+     12,
+     11,
+     10,
+     10,
+     10,
+     9
+    ],
+    "good": 4908,
+    "plots": 1209,
+    "placed": 11,
+    "core": 40,
+    "missing": []
+   }
+  }
+ },
+ {
+  "country": "alpine 6",
+  "provisional": [
+   "agricultural",
+   "railway"
+  ],
+  "real": [
+   "agricultural",
+   "settlement",
+   "quarry",
+   "railway"
+  ],
+  "wide": [
+   "quarry",
+   "railway"
+  ],
+  "capacity": {
+   "core": {
+    "world": "world:alpha07/1:g2:alpine:6",
+    "tiles": {
+     "visible": 2470,
+     "works": 292,
+     "water": 183,
+     "ways": 177.25,
+     "buildings": 147.25,
+     "landmarks": 138,
+     "steep": 238.5,
+     "fields": 54.25,
+     "free": 1239.75,
+     "view": 42,
+     "house": 1021.75,
+     "farm": 793.25
+    },
+    "patches": [
+     161,
+     88,
+     80,
+     77,
+     70,
+     60,
+     24,
+     23,
+     22,
+     19,
+     18,
+     14,
+     9
+    ],
+    "good": 642,
+    "plots": 192,
+    "placed": 3,
+    "core": 1,
+    "missing": [
+     "agricultural",
+     "settlement",
+     "quarry",
+     "railway"
+    ]
+   },
+   "wide": {
+    "world": "world:alpha07/1:g2:alpine:6",
+    "tiles": {
+     "visible": 10066.75,
+     "works": 296.5,
+     "water": 368,
+     "ways": 430.5,
+     "buildings": 147.25,
+     "landmarks": 144.75,
+     "steep": 3021.25,
+     "fields": 54.5,
+     "free": 5604,
+     "view": 42,
+     "house": 4295.5,
+     "farm": 2658
+    },
+    "patches": [
+     530,
+     300,
+     275,
+     254,
+     206,
+     194,
+     160,
+     155,
+     81,
+     80,
+     74,
+     70,
+     69,
+     65,
+     60,
+     60,
+     47,
+     38,
+     33,
+     32,
+     32,
+     24,
+     23,
+     21,
+     18,
+     16,
+     14,
+     13,
+     12,
+     12,
+     12,
+     11,
+     11,
+     11,
+     9,
+     9,
+     9
+    ],
+    "good": 2901,
+    "plots": 679,
+    "placed": 7,
+    "core": 14,
+    "missing": [
+     "quarry",
+     "railway"
+    ]
+   }
+  }
+ },
+ {
+  "country": "lowland 2",
+  "provisional": [
+   "railway",
+   "forestry"
+  ],
+  "real": [
+   "quarry",
+   "railway",
+   "forestry"
+  ],
+  "wide": [
+   "quarry"
+  ],
+  "capacity": {
+   "core": {
+    "world": "world:alpha07/1:g2:lowland:2",
+    "tiles": {
+     "visible": 2507,
+     "works": 290.5,
+     "water": 295.75,
+     "ways": 221.5,
+     "buildings": 184,
+     "landmarks": 134.75,
+     "steep": 0,
+     "fields": 142.25,
+     "free": 1238.25,
+     "view": 47.5,
+     "house": 1190.75,
+     "farm": 1151.75
+    },
+    "patches": [
+     447,
+     95,
+     75,
+     59,
+     26,
+     25,
+     21,
+     20,
+     18,
+     17,
+     17,
+     16,
+     16,
+     14,
+     14,
+     9,
+     9
+    ],
+    "good": 786,
+    "plots": 401,
+    "placed": 4,
+    "core": 4,
+    "missing": [
+     "quarry",
+     "railway",
+     "forestry"
+    ]
+   },
+   "wide": {
+    "world": "world:alpha07/1:g2:lowland:2",
+    "tiles": {
+     "visible": 10294.25,
+     "works": 297.25,
+     "water": 639.75,
+     "ways": 482,
+     "buildings": 184.25,
+     "landmarks": 134.75,
+     "steep": 164.75,
+     "fields": 145,
+     "free": 8246.5,
+     "view": 47.5,
+     "house": 8079.25,
+     "farm": 7569.5
+    },
+    "patches": [
+     2720,
+     2251,
+     1184,
+     461,
+     443,
+     306,
+     59,
+     26,
+     20,
+     17,
+     16,
+     9,
+     9
+    ],
+    "good": 7470,
+    "plots": 1097,
+    "placed": 10,
+    "core": 65,
+    "missing": [
+     "quarry"
+    ]
+   }
+  }
+ },
+ {
+  "country": "arid 5",
+  "provisional": [
+   "fishing",
+   "agricultural",
+   "railway",
+   "forestry"
+  ],
+  "real": [
+   "fishing",
+   "agricultural",
+   "settlement",
+   "quarry",
+   "railway",
+   "forestry"
+  ],
+  "wide": [
+   "fishing",
+   "railway",
+   "forestry"
+  ],
+  "capacity": {
+   "core": {
+    "world": "world:alpha07/1:g2:arid:5",
+    "tiles": {
+     "visible": 2503.5,
+     "works": 292,
+     "water": 129.75,
+     "ways": 211.25,
+     "buildings": 200.75,
+     "landmarks": 122.75,
+     "steep": 308,
+     "fields": 28.5,
+     "free": 1210.5,
+     "view": 38.75,
+     "house": 1008.5,
+     "farm": 804.75
+    },
+    "patches": [
+     249,
+     93,
+     45,
+     34,
+     32,
+     19,
+     16,
+     16,
+     15,
+     14,
+     14,
+     11,
+     10,
+     10
+    ],
+    "good": 472,
+    "plots": 107,
+    "placed": 1,
+    "core": 2,
+    "missing": [
+     "fishing",
+     "agricultural",
+     "settlement",
+     "quarry",
+     "railway",
+     "forestry"
+    ]
+   },
+   "wide": {
+    "world": "world:alpha07/1:g2:arid:5",
+    "tiles": {
+     "visible": 10249.75,
+     "works": 296.5,
+     "water": 266.75,
+     "ways": 440.75,
+     "buildings": 203.5,
+     "landmarks": 123.5,
+     "steep": 2349.25,
+     "fields": 28.5,
+     "free": 6541,
+     "view": 38.75,
+     "house": 5276.5,
+     "farm": 3666.75
+    },
+    "patches": [
+     504,
+     494,
+     314,
+     280,
+     232,
+     211,
+     195,
+     191,
+     123,
+     104,
+     93,
+     77,
+     71,
+     54,
+     48,
+     46,
+     46,
+     45,
+     44,
+     43,
+     39,
+     33,
+     30,
+     29,
+     26,
+     26,
+     24,
+     20,
+     19,
+     18,
+     18,
+     17,
+     16,
+     15,
+     14,
+     14,
+     14,
+     13,
+     13,
+     13,
+     12,
+     11,
+     10,
+     10,
+     9
+    ],
+    "good": 3497,
+    "plots": 708,
+    "placed": 6,
+    "core": 18,
+    "missing": [
+     "fishing",
+     "railway",
+     "forestry"
+    ]
+   }
+  }
+ }
+]

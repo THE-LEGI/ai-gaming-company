@@ -51,3 +51,7 @@ no_road, no_way, blocks_way, hides_works, no_water, no_stone, no_trees, exists_a
 
 `save()` gives `{ schema: 1, world, plots, row: [...] }`, only what was chosen. `load(d)` is all or nothing: wrong format, another country, another plot
 version or a building that no longer fits refuses the whole save and leaves the present buildings. Ownership stays in the village save (`join`).
+
+## ALPHA 10E
+
+`open` also takes `footprints`, `keep`, `outer`, `more` (world-expansion/API.md). Without them nothing changes.

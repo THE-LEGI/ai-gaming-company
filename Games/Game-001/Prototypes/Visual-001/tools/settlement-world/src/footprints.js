@@ -15,7 +15,13 @@
   // Works that the country already shows: the mine, the furnace and the warehouse of the game. They are not built a second time.
   const EXISTING = { iron_mine: 'the mine and the furnace of the game stand there already', rail: 'a line, not a building: see roads and the corridor of the railway plot', bridge_wood: 'a crossing: placement.road', road_stone: 'a road: placement.road', rail_bridge: 'a crossing of the railway' };
   // [x0, y0, x1, y1] around the origin, axis 'y' turns it by 90 degrees; the same rule as EFProcGenCatalog.box
-  function size(type, catalog, axis) { const f = TYPES[type]; if (!f) return null; const t = f.art && catalog.T[f.art], b = t ? t.box : [-f.box[0] / 2, -f.box[1] / 2, f.box[0] / 2, f.box[1] / 2]; return { box: axis === 'y' ? [b[1], b[0], b[3], b[2]] : b.slice(), h: t ? t.h : f.box[2] }; }
-  const api = { TYPES, EXISTING, size };
+  function size(type, catalog, axis, types) { const f = (types || TYPES)[type]; if (!f) return null; const t = f.art && catalog.T[f.art], b = t ? t.box : [-f.box[0] / 2, -f.box[1] / 2, f.box[0] / 2, f.box[1] / 2]; return { box: axis === 'y' ? [b[1], b[0], b[3], b[2]] : b.slice(), h: t ? t.h : f.box[2] }; }
+  // Real drawings (Alpha 10A, early-industry/footprints.json), read and never changed. A drawing has one orientation; its origin is the back corner of the plot;
+  // carts drive through along one or two lanes (b = distance from the back edge) and run on a little beyond both ends while they fade.
+  const APRON = 2.5, LANE = 0.45;
+  function real(data) { const out = {}; for (const id of Object.keys(data.buildings)) { const b = data.buildings[id]; if (!TYPES[id]) continue; const f = b.footprint, a = b.access;
+      out[id] = Object.assign({}, TYPES[id], { box: [f.w, f.d, b.height], yard: null, provisional: false, real: true, cart: true, lanes: [a.lane.b].concat(a.rear ? [a.rear.b] : []), doors: b.entrances.map(e => e.at.slice()), flatFrom: b.solids && b.solids.face ? b.solids.face.b1 : 0 }); } return out; }
+  const table = data => data ? Object.assign({}, TYPES, real(data)) : TYPES;
+  const api = { TYPES, EXISTING, size, real, table, APRON, LANE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldFootprints = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

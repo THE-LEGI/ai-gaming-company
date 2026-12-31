@@ -50,7 +50,7 @@
     // ---- the lay of the land, what can be seen, what the ground is made of
     const cover = plan ? plan.terrain.cover : null; for (let k = 0; k < N; k++) { const i = k % nx, j = Math.floor(k / nx), [x, y] = mid(k), h = (a, b) => H[Math.min(ny, Math.max(0, j + b)) * (nx + 1) + Math.min(nx, Math.max(0, i + a))]; let lo = 1e9, hi = -1e9; for (const p of [[0, 0], [2, 0], [0, 2], [2, 2], [1, 1], [-1, 1], [1, -1]]) { const z = h(p[0], p[1]); lo = Math.min(lo, z); hi = Math.max(hi, z); } lie[k] = hi - lo;
       const X = (x - y) * 60, Y = (x + y) * 30 - site.height(x, y) * 73.485, R = land.RECT, W = o.widen || [0, 0, 0, 0]; if (X > R.x0 + 45 - W[0] && X < R.x1 - 45 + W[2] && Y > R.y0 + 45 - W[1] && Y < R.y1 - 45 + W[3]) seen[k] = 1; else if (code[k] === IS.FREE || code[k] === IS.FIELD) code[k] = IS.OUT;
-      if (cover ? cover[Math.min(cover.length - 1, Math.round(y - plan.terrain.y0))][Math.min(cover[0].length - 1, Math.round(x - plan.terrain.x0))] === 'r' : lie[k] > LAY.steep && site.height(x, y) > 0.5) stone[k] = 1;
+      const row = cover && cover[Math.round(y - plan.terrain.y0)], cv = row && row[Math.round(x - plan.terrain.x0)]; if (cv ? cv === 'r' : lie[k] > LAY.steep && site.height(x, y) > 0.5) stone[k] = 1;       // beyond the old country (world-expansion) the slope says it
       if (code[k] === IS.FREE && lie[k] > LAY.steep) code[k] = IS.STEEP; }
     for (const t of site.trees) { const k = idx(t.x, t.y); if (k >= 0) wood[k] = Math.min(255, wood[k] + 1); }
     // Something of height h in front of the works would cover it (the picture is seen from one side). hides: the first height in tiles that does.

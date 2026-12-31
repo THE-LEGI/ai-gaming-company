@@ -10,7 +10,7 @@ const ONLY = process.env.ONLY, LIST = [
   F('src/route', 'carts drive through walls', 'g.solid[k] && (!g.way[k]', 'false && (!g.way[k]'),
   F('src/route', 'water costs nothing and no bridge', 'if (g.wet[k]) return', 'if (false) return'),
   F('src/route', 'carts cross the yard on foot paths', 'c === IS.WORKS && g.way[k] < r.way', 'c === IS.WORKS && !g.way[k]'),
-  F('src/place', 'floor not measured', 'hi - lo > Gr.FLOOR', 'hi - lo > 99'),
+  F('src/place', 'floor not measured', 'low && hi - lo > Gr.FLOOR', 'low && hi - lo > 99'),
   F('src/place', 'buildings in one another', "if (over(s.box, b.shape.box, GAP)) bad('occupied', { id });", ''),
   F('src/place', 'save of another country taken', "if (d.world !== g.world) return { ok: false, reason: 'other_world' };", ''),
   F('src/place', 'owner not asked', "bad('not_owned')", 'void 0'),
