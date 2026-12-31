@@ -1,0 +1,17 @@
+PASS choose — every landscape chosen by finger and painted; settings fit 360x740
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+PASS light — painted under the settings in small steps, the same picture, never seen half
+PASS fail — generator, adapter, drawing and record: the works stay, the country of Alpha 07 or the same one without regional art, request and reason kept
+[{"round":0,"heap":16.9,"n":16,"mb":9.8,"land":9.7},{"round":1,"heap":18.1,"n":16,"mb":9.8,"land":9.7},{"round":2,"heap":18,"n":15,"mb":9.2,"land":9.1},{"round":3,"heap":18.5,"n":29,"mb":11.2,"land":8.6}]
+AssertionError [ERR_ASSERTION]: pictures pile up [{"round":0,"heap":16.9,"n":16,"mb":9.8,"land":9.7},{"round":1,"heap":18.1,"n":16,"mb":9.8,"land":9.7},{"round":2,"heap":18,"n":15,"mb":9.2,"land":9.1},{"round":3,"heap":18.5,"n":29,"mb":11.2,"land":8.6}]
+    at memory (alpha08/landscape.browser.cjs:76:138)
+    at async alpha08/landscape.browser.cjs:81:62 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

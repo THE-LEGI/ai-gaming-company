@@ -1,0 +1,5 @@
+  largest difference between the first pictures and the last: 5
+  first picture after 1492 ms, 26 pictures seen, all with the looks of the save
+AssertionError [ERR_ASSERTION]: another picture was seen first: 49,49,49,48,48,47,47,46,46,41,39,35,29,27,24,20,15,13,9,6,3,2,2,3,2,0
+    at first (alpha08/progress.ui.browser.cjs:127:228)
+    at async alpha08/progress.ui.browser.cjs:128:119

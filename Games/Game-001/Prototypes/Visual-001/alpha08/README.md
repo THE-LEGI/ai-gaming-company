@@ -28,10 +28,11 @@ without regional art when only a drawing failed; a short message says so, the re
     node landscape.ui.check.cjs                             # section of the settings, messages, record (Node)
     NODE_PATH=... node landscape.browser.cjs                # the same with taps in the browser (PART=choose|state|wait|rest|light|fail|memory|save, W=320x568|...)
     NODE_PATH=... node biomes.browser.cjs                   # building stages in all generated countries
+    NODE_PATH=... node upgrade.browser.cjs                  # a game played in the real page of Alpha 07 goes on in this one, and back; start without a network
     NODE_PATH=... node measure08c.cjs                       # times and memory (idle machine)
     NODE_PATH=... node landscape.pictures.cjs <folder>; node landscape.record.cjs <file.mp4>       # evidence
 
-Results and pictures: `evidence08c/`. Decisions: D-062 to D-075 in `../docs/DESIGN_DECISIONS.md`; known limits in `../docs/KNOWN_ISSUES.md`. The page as delivered with 08A: commit `641bcc3`.
+Results, measurements, pictures a to n and a recording: `evidence08c/`; runs that failed on the way, with their causes: `evidence08c/failed/`. Decisions: D-062 to D-075 in `../docs/DESIGN_DECISIONS.md`; known limits in `../docs/KNOWN_ISSUES.md`. The page as delivered with 08A: commit `641bcc3`.
 
 # ALPHA 08A - building progression and production animation
 

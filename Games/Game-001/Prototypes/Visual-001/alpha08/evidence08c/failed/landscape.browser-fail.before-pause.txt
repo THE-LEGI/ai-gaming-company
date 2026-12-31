@@ -1,0 +1,41 @@
+locator.tap: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#land-lowland')[22m
+[2m    - locator resolved to <button id="land-lowland" aria-pressed="true">Flachland</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m      - waiting 100ms[22m
+[2m    55 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying tap action[22m
+[2m       - waiting 500ms[22m
+
+    at Object.choose (alpha08/landscape.browser.cjs:13:85)
+    at async broken (alpha08/landscape.browser.cjs:48:118)
+    at async fail (alpha08/landscape.browser.cjs:51:3)
+    at async alpha08/landscape.browser.cjs:70:62 {
+  log: [
+    "  - waiting for locator('#land-lowland')",
+    '    - locator resolved to <button id="land-lowland" aria-pressed="true">Flachland</button>',
+    '  - attempting tap action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying tap action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying tap action',
+    '      - waiting 100ms',
+    '    55 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying tap action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}

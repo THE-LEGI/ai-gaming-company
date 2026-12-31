@@ -1,0 +1,478 @@
+ALPHA 08C test results, 2026-12-31 (headless Chromium / Node in the build container; no physical device)
+Tested file: EF-Alpha08.html, 3049702 bytes, sha256 b7847a5bf982fcad7eb322ca5bfdb068f350cda85b29f052ab731a66ce32510a
+
+== node progress.check.cjs
+ok five milestones at 1, 20, 40, 60 and 80 machines
+ok every building has a name for each stage in both languages
+ok a building develops on its own
+ok the animation factor: 1.08 to 1.24 by stage, never above 1.28, never falling, led by the least developed building
+ok the next improvement of a building is named with its count, and there is none after the last
+ok what a purchase changes: the reached stage or the added parts, in one message also over several milestones
+ok 94 parts: own identifier, name, purpose, range of counts, box
+ok smaller improvements lie between the milestones
+ok standing parts rest on the ground or on something that is there at the same time
+ok solid parts of the ground floor do not stand in each other
+10 checks passed
+
+== node progress.ui.check.cjs
+PASS 1 — names and lists of parts are in the page
+PASS 2 — icon, stage, next improvement and explanation of every card, 15 different icons
+PASS 3 — messages at milestones, small steps and jumps, shortened where the window is low; none for speed upgrades
+PASS 4 — nothing announced after loading, importing, starting anew
+
+== node same.check.cjs
+PASS 1 — GameCore, saves, model and store are the same text in both pages
+PASS 2 — 40 random games of 400 steps end in the same state (11146 machines and levels bought, up to 81.040.953.494 earned)
+PASS 3 — 260 steps on the whole page (53 purchases, 4 researches, 3 contracts): same figures, same save
+
+== node land.check.cjs
+  site without the country: 43d80e166a431241
+PASS 1 — 3835 x 2505 design pixels: 120 % left, 100 % centre, 120 % right; the site of before is unchanged
+PASS 2 — all rules hold: roads, water, buildings, trees, bridges, slopes, ground to every edge
+PASS 3 — 14 ends of roads and paths lead to something; both bridges stand on dry banks over water
+PASS 4 — landmarks on both sides; 51 % of the country is open, 15 % dense wood
+PASS 5 — 12 planted faults, each found by its rule
+
+== node income.check.cjs
+PASS 1 — 291 factories: lasting income, sales from stock and contract reservation add up to what GameCore pays now
+PASS 2 — the page shows the lasting income first and names the reason when less or more comes in: {"none":142,"contract":68,"stock":81}
+PASS 3 — purchase, message and income line speak of the same lasting figure
+PASS 4 — more is from stock, less is for the contract; a rounding rest shows nothing; the strip changes with the stock
+PASS 5 — amounts in words, no message over the explanation, goals name the lasting income
+
+== node preview.check.cjs
+PASS 1 — 864 offers: count, production before and after, income, price and colour as GameCore books them
+PASS 2 — Bergwerk, 9 Maschinen, 108 → 120 Erz/s, +1 for 52; after the purchase 120 is the production
+PASS 3 — day and night share all token names; lowest contrast of text 5.8:1
+PASS 4 — automatic light with a dead band, own choice, stored apart from the save
+PASS 5 — sections open one at a time, the picture rests behind them, full screen ends with them
+
+== node company.check.cjs
+PASS 1 — all four stages: name, next stage, requirements with GameCore values, reached stages, completed state
+PASS 2 — every single requirement of every stage holds it back, is shown as open and is what the guidance names
+PASS 3 — reservations and spent money do not lower the progress
+PASS 4 — twelve achievements: open, reached, counted per group, kept for good
+PASS 5 — stage message once, stored as seen, never over a dialog; Escape only closes the goal
+PASS 6 — achievements are announced once and grouped; silent after reload, import and reset
+PASS 7 — introduction, then one steady open requirement, then achievements and contracts
+PASS 8 — Alpha 04 save unchanged; progress by production, purchase, research, contract and absence
+
+== node contracts.check.cjs
+PASS 1 — locked before the laboratory, with the way to research
+PASS 2 — six offers with quantity, reward, normal sale and points as GameCore gives them
+PASS 3 — shown terms are booked, one contract at a time, partial delivery
+PASS 4 — reservation none / 50 % / 100 %, stored at once, totals add up, lower income is explained
+PASS 5 — cancelling asks first and returns delivered and reserved goods exactly
+PASS 6 — paid exactly once, no payment or acceptance by a double tap, rank and bonus as in GameCore
+PASS 7 — an open contract survives reload; offline production follows the reservation, nothing is delivered or paid
+PASS 8 — Alpha 03 save goes on unchanged; save code carries the contract; reset clears it
+PASS 9 — all six offers book their own current terms; a double tap presses nothing else
+PASS 10 — ore contracts are counted and explained like steel
+PASS 11 — reset clears rank and points; an open dialog is not replaced by the welcome-back summary
+PASS 12 — five- and six-digit amounts are short above the picture and complete in the contract
+
+== node max.check.cjs
+PASS Max books the shown offer (1 mine for 12), not the bigger one the newer money would allow
+PASS the same for speed upgrades; a used or no longer payable offer books nothing
+
+== node check.cjs
+PASS 1 — costs, first minute, previews, no free purchase
+PASS 2 — sustained rates 4, 4, 6, 8 and goal progression
+PASS 3 — ten research entries, requirements, three upgrade types
+PASS 4 — no duplicate credit for a two-minute return
+PASS 5 — bulk ×10 and Max equal the single core purchases in 60 cases; previews change nothing; no partial ×10
+PASS 6 — research step text matches what completes it
+PASS 7 — packed scripts, UI actions with DOM stand-in, quantity buttons, bridge, return. No browser rendering tested.
+
+== node ui.check.cjs
+PASS 1 — purchase and research stored at once, periodic save, time and state belong together
+PASS 2 — reload restores money, machines, upgrade, research, growth and play time; offline production with summary
+PASS 3 — no double credit after reload, pagehide or repeated switching
+PASS 4 — at most 2 hours without research, 4 with the laboratory
+PASS 5 — a window that is behind takes over the newer game
+PASS 6 — reset needs the confirmation and survives a reload
+PASS 7 — save code export and import; a wrong code changes nothing
+PASS 8 — an unreadable save is not overwritten; without storage the game says it is temporary and runs
+PASS 9 — production keys untouched, only ef-alpha- names used
+PASS 10 — the back gesture leaves the full screen once, answers a question first, leaves no watcher; without CloseWatcher as before
+PASS 11 — an Alpha 07 game goes on: money, machines, levels, research, contract, company, played time, light and framing kept; and back again
+
+== node landscape.check.cjs
+ok no record: the country of Alpha 07 itself, the generator is not asked
+ok alpine: generated once, art on and off without building it again, plan unchanged, works unchanged
+ok lowland: generated once, art on and off without building it again, plan unchanged, works unchanged
+ok arid: generated once, art on and off without building it again, plan unchanged, works unchanged
+ok generated alpine 1000 is another country than the hand-made one
+ok 15 unusable requests: country of Alpha 07, request kept, reason and problems named
+ok failed generation, failed adapter, missing module: country of Alpha 07
+ok a passing error is not remembered, a country that cannot be built is
+ok missing regional drawing: same country without it; still failing: country of Alpha 07; short log
+
+== node landscape.ui.check.cjs
+PASS a game without a landscape record shows the original world and stores nothing
+PASS three landscapes and back: sent once each, kept under a key of its own, money and save untouched
+PASS only whole numbers from 0 to 4294967295 are taken; another number can be drawn
+PASS the enter key builds, a refused number is marked, the focus is not lost
+PASS the text of the building country stands until its own answer; quick orders build one country
+PASS the choice is there again after the next start; art and quality act at once
+PASS a landscape that cannot be shown: short message, progress and request kept, reason recorded
+PASS an unreadable or foreign record harms nothing; without storage the choice holds until the page closes
+
+== node --test store.check.cjs
+# Subtest: a new phone: nothing stored until the first write, then only Alpha names
+# Subtest: money, resources, machines, upgrades, research and settings come back
+# Subtest: an interrupted or destroyed save is taken from the backup copy, the text is kept
+# Subtest: unreadable and no copy: nothing is overwritten until the player decides
+# Subtest: a save with a broken value is repaired, the original is kept
+# Subtest: reset: nothing from before comes back, not from the copy either
+# Subtest: two open windows: the one that is behind does not overwrite
+# Subtest: no storage at all: the game is told and nothing throws
+# Subtest: storage full: the copy still carries the game
+# Subtest: save code: complete codes are read, anything else is refused
+# Subtest: a page reload with a handover: the later of the two saves wins, without a recovery note
+# tests 11
+# pass 11
+# fail 0
+
+== generator (tools/handover/world/procgen)
+make-contract.cjs: the frozen contract equals the modules at all five stages
+tests_browser.check.cjs: ALL PASS
+tests_plan.check.cjs: ALL PASS 10
+tests_safe.check.cjs: ALL PASS 8
+tests_seeds.check.cjs_120: ALL PASS 360 worlds
+
+== regional art (tools/handover/world/regionalart)
+check: 45 of 45 passed
+memory: {"biome":"lowland","seed":2,"art":false,"level":"STANDARD","peak":0,"trees":0,"made":0,"rounds":[{"canvas":0,"engine":74.1,"heap":16.2},{"canvas":0,"engine":58.9,"heap":17.1},{"canvas":0,"engine":61.2,"heap":17.1},{"canvas":0,"engine":61.2,"heap":17.8},{"canvas":0,"engine":61.2,"heap":18.5}],"after_
+safety: 57 of 57 passed
+
+== node browser.cjs
+320x568: exit 0
+PASS 320x568
+360x640: exit 0
+PASS 360x640
+360x740: exit 0
+PASS 360x740
+412x915: exit 0
+PASS 412x915
+
+== node progress.ui.browser.cjs
+320x568: exit 0
+PASS 320x568
+360x640: exit 0
+PASS 360x640
+360x740: exit 0
+PASS 360x740 (calm motion: no conversion, the message stays)
+412x915: exit 0
+PASS 412x915
+
+== node explore.browser.cjs
+320x568: exit 0
+PASS 320x568 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 59.3 MB
+360x640: exit 0
+PASS 360x640 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 58.8 MB
+360x740: exit 0
+PASS 360x740 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 59.9 MB
+412x915: exit 0
+PASS 412x915 — both framings, limited view around the works, exploration to every edge without a gap, zoom and inspection, way back, production and contract, camera restored, nothing bought; tile memory at most 59.3 MB
+
+== node design.browser.cjs
+320x568: exit 0
+PASS 320x568
+360x640: exit 0
+PASS 360x640
+360x740: exit 0
+PASS 360x740
+412x915: exit 0
+PASS 412x915
+
+== node contracts.browser.cjs
+320x568: exit 0
+PASS 320x568
+360x640: exit 0
+PASS 360x640
+360x740: exit 0
+PASS 360x740
+412x915: exit 0
+PASS 412x915
+
+== node company.browser.cjs
+320x568: exit 0
+PASS 320x568
+360x640: exit 0
+PASS 360x640
+360x740: exit 0
+PASS 360x740
+412x915: exit 0
+PASS 412x915
+
+== node landscape.browser.cjs
+320x568: exit 0
+PASS choose — every landscape chosen by finger and painted; settings fit 320x568
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+PASS light — painted under the settings in small steps, the same picture, never seen half
+PASS fail — generator, adapter, drawing and record: the works stay, the country of Alpha 07 or the same one without regional art, request and reason kept
+PASS memory — twelve changes of the landscape: nothing piles up
+PASS save — the landscape is there again after a reload, beside the save and not in it
+360x640: exit 0
+PASS choose — every landscape chosen by finger and painted; settings fit 360x640
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+PASS light — painted under the settings in small steps, the same picture, never seen half
+PASS fail — generator, adapter, drawing and record: the works stay, the country of Alpha 07 or the same one without regional art, request and reason kept
+PASS memory — twelve changes of the landscape: nothing piles up
+PASS save — the landscape is there again after a reload, beside the save and not in it
+360x740: exit 0
+PASS choose — every landscape chosen by finger and painted; settings fit 360x740
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+PASS light — painted under the settings in small steps, the same picture, never seen half
+PASS fail — generator, adapter, drawing and record: the works stay, the country of Alpha 07 or the same one without regional art, request and reason kept
+PASS memory — twelve changes of the landscape: nothing piles up
+PASS save — the landscape is there again after a reload, beside the save and not in it
+412x915: exit 0
+PASS choose — every landscape chosen by finger and painted; settings fit 412x915
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+PASS light — painted under the settings in small steps, the same picture, never seen half
+PASS fail — generator, adapter, drawing and record: the works stay, the country of Alpha 07 or the same one without regional art, request and reason kept
+PASS memory — twelve changes of the landscape: nothing piles up
+PASS save — the landscape is there again after a reload, beside the save and not in it
+
+== node gameplay.cjs
+320x568: exit 0
+PASS 320x568 world {"t":369.0499999998287,"count":{},"spilled":0}
+360x640: exit 0
+PASS 360x640 world {"t":369.0499999998287,"count":{},"spilled":0}
+360x740: exit 0
+PASS 360x740 world {"t":369.0499999998287,"count":{},"spilled":0}
+412x915: exit 0
+PASS 412x915 world {"t":369.0499999998287,"count":{},"spilled":0}
+
+== node progress.browser.cjs, every part as its own run at 412x915
+PASS change — one conversion for 1 to 85 machines, machines keep running, none after loading, with reduced motion only the name
+PASS halves — new lamps are dark until they are built, a purchase during a conversion never shows an older look, unreadable pictures end it
+PASS light — at the start of a conversion nothing new shines (15,0,2 pixels), smoke from the old chimney at 4.57, no light without a lamp, none through the warehouse, no streaks on the roof
+PASS mechanic — in front of the headframe in 171 pictures at the winding engine
+{"speed":0,"counts":"1/1/1","factor":1.08,"conveyor":1.08,"hoist":1.08}
+{"speed":0,"counts":"20/20/20","factor":1.12,"conveyor":1.12,"hoist":1.12}
+{"speed":0,"counts":"40/40/40","factor":1.1599,"conveyor":1.16,"hoist":1.16}
+{"speed":0,"counts":"60/60/60","factor":1.2,"conveyor":1.2,"hoist":1.2}
+{"speed":0,"counts":"80/80/80","factor":1.24,"conveyor":1.24,"hoist":1.24}
+{"speed":0,"counts":"120/120/120","factor":1.28,"conveyor":1.28,"hoist":1.28}
+{"speed":0,"counts":"500/500/7","factor":1.08,"conveyor":1.08,"hoist":1.08}
+{"speed":3,"counts":"80/80/80","factor":1.24,"conveyor":1.24,"hoist":1.24}
+{"speed":3,"counts":"120/120/120","factor":1.28,"conveyor":1.28,"hoist":1.28}
+PASS pace — machine clock 1.08 to 1.28 times that of Alpha 07, daylight, wind and people unchanged
+PASS signs — three names and three signs at once, none over another, all inside the picture (3 sizes)
+PASS still — pictures from bitmaps like painted ones at 1,45,85,120 machines: at most 51 values differ by more than 2 (most 10); at most 5.9 MiB
+PASS trace — 20 states over 150 machine seconds equal to Alpha 07 while six purchases changed the buildings
+
+== node mine.browser.cjs, every part as its own run at 412x915
+ok every look has its four pictures, together at most 250 kB  [1: 143910, 20: 171914, 60: 176576, 80: 172554 bytes]
+ok five looks: moving parts, ropes on drum, sheaves, cage and counterweight, hoses (limit 1.5 source px)  [1: 0.99, 20: 0.99, 40: 1.16, 60: 0.83, 80: 0.59 px; 16 instants each, phases ramBack unseat down below up wait ramOut tip tipBack]
+ok five looks: one recipe (93 steps), the same number of parts, occluder layers and drawings at every instant, no layer missing
+ok planted faults are caught: an occluder layer taken out of look 1, the building shifted by 4 px  [1 missing, 4.0 px]
+ok cage window (45 %), hopper mouth (20 %), sheaves (30 %) stay open in every look; a planted board is caught  [1: 44.2 %, 20: 42.9 %, 60: 43.4 %, 80: 43.5 %]
+ok no dark seams where the cover layers are cut (at most 5 of 255 off the still picture); a planted seam is caught  [1: 4.3, 20: 4.1, 60: 3.2, 80: 4.7]
+ok 16 small parts are painted inside their boxes; at least 70 % of each can be seen (50 % of what lies on the ground, later parts cross it); a shifted box is caught  [furthest 2.9 px of 6.5, least seen drain 57 %, lightning 74 %, fan_duct 75 %]
+ok 6 standing parts keep 0.2 tiles from every way and stand in no machine; a part on the way is caught  [fire_buckets 0.73, lube 0.82, fan 0.76, fire_point 0.80, fan_silent 0.70, belt_scale 0.52]
+ok overview: conversions through all looks, decoded pictures of the mine at most 48 MiB, only the shown look is kept  [most 32.6 MiB, after each 14.2 / 18.7 / 14.6 / 16.5 / 13.2 MiB]
+ok close: conversions through all looks, decoded pictures of the mine at most 48 MiB, only the shown look is kept  [most 43.3 MiB, after each 23.4 / 24.8 / 23.5 / 27.4 / 21.7 MiB]
+ok without ui.look only the mine of Alpha 07 exists
+11 checks passed
+
+== node furnace.browser.cjs, every part as its own run at 412x915
+PASS boxes — 38 parts drawn, each inside its box; planted drawing outside caught (1096 pixels). Smallest: warning_light 55, pit_light 277, tool_rack 470, temp_display 482
+PASS change — 19 conversions by day, at night, in snow and in rain
+PASS layers — near walls and roof left out in six looks: floor and far walls seen, every layer alone, closed again without a trace
+PASS time
+PASS visible — chute end, hatch, spout and burning mouth free in 20 looks (1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100, 200); at least 6 of 8 marks at the chute and 6 of 6 at the spout compared; two planted covers caught
+
+== node depot.browser.cjs, every part as its own run at 412x915
+PASS change — still picture in every look, stock complete while the hall opens and in 806 frames of the conversions
+PASS lamps
+PASS night — nothing of the inner north side shines through the closed roof; a planted light cloud is caught
+PASS outline — nothing sticks out of wall, roof and parts; a planted corner over the eave is caught
+PASS parts — each part follows L.has(), is seen and stays in its box; a displaced box is caught
+PASS plan — 40 parts clear of crane, loads, lorry, standing places and routes; five planted faults caught
+PASS stock — ingots, tongs and crane as in Alpha 07 in every look and sub-step, closed and open; a planted wall across the portal is caught
+PASS time
+
+== node land.browser.cjs, every part as its own run at 412x915
+{"out":[],"bad":0,"n":2859,"layers":0,"sheep":5,"mill":true,"rail":true}
+PASS depth — 2859 overlapping pairs painted from back to front; the railing covers the van
+{"blank":0,"frames":380,"most":25.6,"mixed":0,"swaps":1,"gaps":0,"end":{"tiles":19,"canvases":35,"megabytes":25.6},"key":true}
+PASS light — 380 frames while moving, zooming and changing the light: none with an empty place; at most 25.6 MB of kept pictures (one canvas pixel per CSS pixel)
+PASS memory — 44 places along the river, zoom 1 to 3, two canvas pixels per CSS pixel: at most 52.4 MB kept
+{"first":0,"seen":79,"missing":[],"lost":0,"works":false}
+PASS road — the arriving carrier is painted in all 79 looks with the works out of sight
+PASS simulation — 45 s give the same state with the works in and out of sight
+{"blurred":0,"gaps":0}
+{"first":13,"last":54,"most":15}
+{"frames":104,"built":26,"places":50}
+PASS slow — zooming in four steps: 0 blurred frames; exploration opens tile by tile; a new light on 1280 x 800 after 104 slow frames, 26 tiles built
+{"cut":[],"worst":37,"shots":6,"jump":0,"again":10,"village":9}
+PASS tiles — 6 places by day and in the low evening sun: nothing cut at the edge of a tile (at most 37 pixels differ); 10 things painted again per frame in the village
+{"out":[],"T":1050.0000000001405,"taken":6,"given":6,"rounds":12,"yields":6.2,"least":21.256540484291808,"leastVan":0.41293635882842417,"trips":6}
+PASS vehicles — 1050 s, 6 trips: no jump, no meeting, nothing appears or vanishes inside the country
+
+== node river.browser.cjs, every part as its own run at 412x915
+PASS river — no streak, foam or reflection on anything in front of the water, left, middle and right, zoom 1 to 3, day and night
+{"rock":12,"shrub":7,"log":2,"cut":[]}
+PASS shadows — 21 rocks, bushes and logs across tile borders at high zoom, none cut
+PASS signaller — behind the carrier while it drives past his post
+
+== node landscape.browser.cjs, every part as its own run at 412x915
+PASS choose — every landscape chosen by finger and painted; settings fit 412x915
+PASS fail — generator, adapter, drawing and record: the works stay, the country of Alpha 07 or the same one without regional art, request and reason kept
+PASS light — painted under the settings in small steps, the same picture, never seen half
+PASS memory — twelve changes of the landscape: nothing piles up
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+PASS save — the landscape is there again after a reload, beside the save and not in it
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+
+== node biomes.browser.cjs, every part as its own run at 412x915
+{"w":"alpine:6","calm":"system","n":0,"places":6,"time":12.50000000000002,"types":"rowboat,sheep,campfire,duck,house,cabin,windmill,deer,lookout"}
+{"w":"lowland:2","calm":"system","n":0,"places":2,"time":4.16666666666668,"types":"house,sheep,duck,campfire,cabin,windmill,deer"}
+{"w":"arid:5","calm":"system","n":0,"places":2,"time":4.1666666666666075,"types":"lookout,house,cabin,sheep"}
+{"w":"alpine:6","calm":"game","n":0,"places":6,"time":0,"types":"rowboat,sheep,campfire,duck,house,cabin,windmill,deer,lookout"}
+{"w":"lowland:2","calm":"game","n":0,"places":2,"time":0,"types":"house,sheep,duck,campfire,cabin,windmill,deer"}
+{"w":"arid:5","calm":"game","n":0,"places":2,"time":0,"types":"lookout,house,cabin,sheep"}
+{"w":"alpine:6","calm":"","n":10789,"places":6,"moved":["rowboat 7518","campfire 4648","house 10789","cabin 3287","deer 4005","lookout 4943"],"time":12.50000000000002,"types":"rowboat,sheep,campfire,duck,house,cabin,windmill,deer,lookout"}
+{"w":"lowland:2","calm":"","n":2888,"places":2,"moved":["house 2886","deer 2888"],"time":4.16666666666668,"types":"house,sheep,duck,campfire,cabin,windmill,deer"}
+{"w":"arid:5","calm":"","n":2721,"places":2,"moved":["house 460","cabin 2721"],"time":4.1666666666666075,"types":"lookout,house,cabin,sheep"}
+PASS calm — 20 places in 3 countries stand still for 2 s with reduced motion (setting of the system or of the game) and move without it
+PASS change — 81 pictures of 9 conversions in 3 countries: the works as in Alpha 07, no empty place, nothing over them, a change of country keeps the conversion; none with reduced motion
+{"w":"alpine:6","things":7112,"parts":141,"near":{"building":[0.38,"tuft at 7.9 / 0.9"],"main road":[0.11,"tuft at -24.4 / 11.4"]},"bad":[],"n":0}
+{"w":"lowland:2","things":7807,"parts":141,"near":{"building":[0.92,"tuft at 9.7 / 0.3"],"main road":[0.1,"tuft at 15.1 / 13.3"]},"bad":[],"n":0}
+{"w":"arid:5","things":5338,"parts":141,"near":{"building":[0.45,"tuft at 7.7 / 0.8"],"main road":[0.11,"rock at 26.2 / 13.5"]},"bad":[],"n":0}
+{"w":"alpine:2","things":6825,"parts":141,"near":{"building":[0.9,"tree at -0.3 / 1.8"],"main road":[0.1,"tuft at 15.1 / 13.3"]},"bad":[],"n":0}
+{"w":"alpine:3","things":7421,"parts":141,"near":{"building":[0.46,"tuft at 8.3 / 0.8"],"main road":[0.12,"tuft at 37.6 / 11.4"]},"bad":[],"n":0}
+{"w":"lowland:4","things":7666,"parts":141,"near":{"building":[0.72,"tree at 11.8 / 0.5"],"main road":[0.1,"tuft at -27.1 / 11.4"]},"bad":[],"n":0}
+{"w":"lowland:5","things":7837,"parts":141,"near":{"building":[0.45,"tuft at 7.7 / 0.8"],"main road":[0.13,"tuft at 51.8 / 11.4"]},"bad":[],"n":0}
+{"w":"arid:1","things":4594,"parts":141,"near":{"building":[0.77,"tuft at 0.1 / 6.9"],"main road":[0.21,"tuft at 3.2 / 13.4"]},"bad":[],"n":0}
+{"w":"arid:6","things":5330,"parts":141,"near":{"building":[0.38,"tuft at 7.9 / 0.9"],"main road":[0.11,"tuft at -24.4 / 11.4"]},"bad":[],"n":0}
+PASS free — 9 countries, 59930 points of trees, stones, houses, fences, fields and ways: none in one of 141 boxes of the works, on the yard, under the crane, in the loading lane or on the main road
+{"w":"original","ingots":8,"drawn":34,"owners":"ingot flight,ingot mould,ingot store,ingot table,ingot tong,ingot truck,ore belt,ore boot,ore bucket,ore flight,ore hopF,ore hopM,ore tub","steps":49756,"t":414.63333333312056,"alarms":{},"state":1813}
+{"w":"alpine:6","ingots":8,"drawn":34,"owners":"ingot flight,ingot mould,ingot store,ingot table,ingot tong,ingot truck,ore belt,ore boot,ore bucket,ore flight,ore hopF,ore hopM,ore tub","steps":49756,"t":414.63333333312056,"alarms":{},"state":1813}
+{"w":"lowland:2","ingots":8,"drawn":34,"owners":"ingot flight,ingot mould,ingot store,ingot table,ingot tong,ingot truck,ore belt,ore boot,ore bucket,ore flight,ore hopF,ore hopM,ore tub","steps":49756,"t":414.63333333312056,"alarms":{},"state":1813}
+{"w":"arid:5","ingots":8,"drawn":34,"owners":"ingot flight,ingot mould,ingot store,ingot table,ingot tong,ingot truck,ore belt,ore boot,ore bucket,ore flight,ore hopF,ore hopM,ore tub","steps":49756,"t":414.63333333312056,"alarms":{},"state":1813}
+PASS goods — from the first ore to a loaded carrier that drives away (415 machine seconds, 8 ingots): no alarm, same state as in Alpha 07 in 3 countries
+{"w":"alpine:6","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":4789,"off":0,"what":"","floor":0.08279999999999932,"rules":[]}
+{"w":"lowland:2","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":4166,"off":6.938893903907228e-18,"what":"shrub 27.649 0.378","floor":0.06405911999999982,"rules":[]}
+{"w":"arid:5","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":3095,"off":1.734723475976807e-18,"what":"shrub 39.742 8.918","floor":0.21679999999999935,"rules":[]}
+{"w":"alpine:2","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":4725,"off":0,"what":"","floor":0.21823999999999888,"rules":[]}
+{"w":"alpine:3","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":4831,"off":0,"what":"","floor":0.11099999999999999,"rules":[]}
+{"w":"lowland:4","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":3959,"off":5.551115123125783e-17,"what":"shrub 13.835 27.583","floor":0.15289960000000058,"rules":[]}
+{"w":"lowland:5","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":4496,"off":2.7755575615628914e-17,"what":"tree -5.138 21.897","floor":0.04734250000000004,"rules":[]}
+{"w":"arid:1","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":2851,"off":5.551115123125783e-17,"what":"shrub 15.328 -8.585","floor":0.026386516000000082,"rules":[]}
+{"w":"arid:6","points":5205,"yard":0,"other":0,"old":0.005967608530722237,"stand":2770,"off":0,"what":"","floor":0.16735822799999978,"rules":[]}
+PASS ground — 9 countries: yard, crane zone, loading lane and main road level at 5205 points as in Alpha 07; trees, stones and houses stand on their ground
+PASS inside — 36 close pictures (mine, furnace, depot; three counts; 3 countries and Alpha 07): mine and depot open, the same inside, nothing in front (the furnace has no inside yet)
+{"w":"original","art":true,"h":12,"dark":0,"works":114.44856604220843,"land":154.23437249913707,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":0}
+{"w":"original","art":true,"h":19.6,"dark":0,"works":102.18534793429332,"land":85.53388962378969,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":0}
+{"w":"original","art":true,"h":23,"dark":1,"works":92.88400451581957,"land":40.60660954175033,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":17264}
+{"w":"alpine:6","art":true,"h":12,"dark":0,"works":114.44822567192176,"land":148.47703272266696,"differ":{"n":1,"most":3,"at":[72,190]},"shine":0,"house":"cabin","lit":0}
+{"w":"alpine:6","art":true,"h":19.6,"dark":0,"works":102.18534793429332,"land":83.18083869364513,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"cabin","lit":0}
+{"w":"alpine:6","art":true,"h":23,"dark":1,"works":92.88400451581957,"land":41.022080718889114,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"cabin","lit":1511}
+{"w":"alpine:6","art":false,"h":12,"dark":0,"works":114.44822567192176,"land":146.43646325938136,"differ":{"n":1,"most":3,"at":[72,190]},"shine":0,"house":"cabin","lit":0}
+{"w":"alpine:6","art":false,"h":19.6,"dark":0,"works":102.18534793429332,"land":82.74470177757043,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"cabin","lit":0}
+{"w":"alpine:6","art":false,"h":23,"dark":1,"works":92.88400451581957,"land":40.589414201029115,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"cabin","lit":2522}
+{"w":"lowland:2","art":true,"h":12,"dark":0,"works":114.44822567192176,"land":153.67141224899936,"differ":{"n":1,"most":3,"at":[72,190]},"shine":0,"house":"house","lit":0}
+{"w":"lowland:2","art":true,"h":19.6,"dark":0,"works":102.18534793429332,"land":90.52548334022478,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":0}
+{"w":"lowland:2","art":true,"h":23,"dark":1,"works":92.88400451581957,"land":41.63643982044809,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":6446}
+{"w":"lowland:2","art":false,"h":12,"dark":0,"works":114.44822567192176,"land":152.25712101913308,"differ":{"n":1,"most":3,"at":[72,190]},"shine":0,"house":"house","lit":0}
+{"w":"lowland:2","art":false,"h":19.6,"dark":0,"works":102.18534793429332,"land":90.41546085158996,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":0}
+{"w":"lowland:2","art":false,"h":23,"dark":1,"works":92.88400451581957,"land":41.40298471434126,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":1877}
+{"w":"arid:5","art":true,"h":12,"dark":0,"works":114.44822567192176,"land":186.3252371110048,"differ":{"n":1,"most":3,"at":[72,190]},"shine":0,"house":"house","lit":0}
+{"w":"arid:5","art":true,"h":19.6,"dark":0,"works":102.18534793429332,"land":102.21350880523306,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":0}
+{"w":"arid:5","art":true,"h":23,"dark":1,"works":92.88400451581957,"land":46.75512239280559,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":15270}
+{"w":"arid:5","art":false,"h":12,"dark":0,"works":114.44822567192176,"land":184.98061460365582,"differ":{"n":1,"most":3,"at":[72,190]},"shine":0,"house":"house","lit":0}
+{"w":"arid:5","art":false,"h":19.6,"dark":0,"works":102.18534793429332,"land":100.94447490693439,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":0}
+{"w":"arid:5","art":false,"h":23,"dark":1,"works":92.88400451581957,"land":46.55891983499805,"differ":{"n":0,"most":0,"at":null},"shine":0,"house":"house","lit":10525}
+PASS light — 21 pictures at 12, 19.6 and 23 h with and without regional art: works as in Alpha 07, the country gets dark with them, lit windows at night, none over the works
+PASS order — 5 living things stand behind the works and never over them (65 pictures by day and at night); 34247 pairs of the country painted from back to front
+PASS pace — 1/1/1 at 1.0 and 120/120/120 at 1.28 with the same time steps in 3 countries: the works run 1.28 times as fast; time, weather, daylight, clock of the wildlife and camera are the same in all 240 frames
+{"left":5,"top":14,"right":65}
+PASS seen — 90 pictures (9 countries, framing A and B, five counts): works as in Alpha 07 (at most 0 points of an edge differ), nothing in front of them, nothing cut (free to the edge: 5 left, 14 above, 65 right); the same on 320x190, 412x860, 860x412
+
+== registry
+countries.json agrees with the drawings (95 records)
+ok: 762 records, 819 instances, 141 runtime keys, 0 errors (check only)
+42 of 42 checks passed
+
+== older suites, run on the final sources as page WITHOUT ui.look (the kind of page they were written for)
+sim.test.js: pass 8, fail 0
+camera.regression.cjs: pass 7, fail 0
+structure.check.js: 12 of 12 checks passed
+mine.check.js: 21 of 21 checks passed in 687 s  (trace and monitors, 20 runs of 600 s 409 s; continuity 0 s; order of the cycle 10 s; emergency stop, full hopper, restart 133 s; change of stage 98 s; faults 26 s; ropes, hoses, slide gate, tub load, determinism 10 s)
+gates.check.js: 28 of 28 checks passed
+visual.check.js: visual check passed
+audit.world.js: 82 of 82 checks passed in 30 s.
+world.check.js: world check passed (69 checks)
+audit.landscape.js: passed - 87 checks, 319 s
+mine.browser.js: 65/65 checks passed, 0 failed, 150 s (headless desktop browser)
+gates.browser.js: 32 of 32 checks passed in 261 s (headless desktop browser)
+audit.legacy.js: 35 of 35 checks passed (planted faults included: each of them must make its check fail)
+camera.check.js: camera checks passed (93 checks)
+
+== gates.browser.js --only ropes, repeated (K-072, K-092)
+30 further runs, two at a time while other tests ran (load 4.7 to 7.3): 30 of 30 passed, 17 checks each. Two full runs of gates.browser.js, the second on the final sources: 32 of 32 checks each.
+Before the correction of the check: Alpha 08A 2 failures in 12 runs, Alpha 06 state 1 in 11; forced (a delay between the pictures of one instant) 9 of 9, after the correction 0 of 4.
+
+== node upgrade.browser.cjs (the owner's preview is exchanged: Alpha 07, 08C, Alpha 07)
+412x915 exit 0
+320x568 exit 0
+360x640 exit 0
+360x740 exit 0
+-- 320x568
+from Alpha 07 to 08C: 3.3 s, earned 1377, by the rules 1377
+five changes of the landscape: 11.8 s, earned 4889, by the rules 4889
+back in Alpha 07: 2.4 s, earned 980, by the rules 980
+PASS upgrade 320x568 — a game of Alpha 07 goes on in 08C, in every landscape and again in Alpha 07; nothing earned twice; starts without a network
+-- 360x640
+from Alpha 07 to 08C: 3.6 s, earned 1500, by the rules 1500
+five changes of the landscape: 12.4 s, earned 5154, by the rules 5155
+back in Alpha 07: 2.6 s, earned 1078, by the rules 1078
+PASS upgrade 360x640 — a game of Alpha 07 goes on in 08C, in every landscape and again in Alpha 07; nothing earned twice; starts without a network
+-- 360x740
+from Alpha 07 to 08C: 3.6 s, earned 1480, by the rules 1480
+five changes of the landscape: 12.3 s, earned 5130, by the rules 5130
+back in Alpha 07: 3.1 s, earned 1299, by the rules 1299
+PASS upgrade 360x740 — a game of Alpha 07 goes on in 08C, in every landscape and again in Alpha 07; nothing earned twice; starts without a network
+-- 412x915
+from Alpha 07 to 08C: 2.8 s, earned 1169, by the rules 1169
+five changes of the landscape: 10.5 s, earned 4382, by the rules 4382
+back in Alpha 07: 2.3 s, earned 971, by the rules 971
+PASS upgrade 412x915 — a game of Alpha 07 goes on in 08C, in every landscape and again in Alpha 07; nothing earned twice; starts without a network
+
+== part memory of landscape.browser.cjs with the corrected check
+-- 320x568
+[{"round":0,"heap":18,"n":12,"mb":8,"land":8},{"round":1,"heap":18.1,"n":12,"mb":8,"land":8},{"round":2,"heap":19.2,"n":12,"mb":8,"land":8},{"round":3,"heap":19.3,"n":12,"mb":8,"land":8}]
+PASS memory — twelve changes of the landscape: nothing piles up
+-- 360x640
+[{"round":0,"heap":17.5,"n":12,"mb":8,"land":8},{"round":1,"heap":18.1,"n":12,"mb":8,"land":8},{"round":2,"heap":18.4,"n":12,"mb":8,"land":8},{"round":3,"heap":18.6,"n":12,"mb":8,"land":8}]
+PASS memory — twelve changes of the landscape: nothing piles up
+-- 360x740
+[{"round":0,"heap":17.8,"n":15,"mb":9.7,"land":9.7},{"round":1,"heap":18.2,"n":15,"mb":9.7,"land":9.7},{"round":2,"heap":18.9,"n":15,"mb":9.7,"land":9.7},{"round":3,"heap":18.5,"n":15,"mb":9.7,"land":9.7}]
+PASS memory — twelve changes of the landscape: nothing piles up
+-- 412x915
+[{"round":0,"heap":17.6,"n":20,"mb":11.4,"land":11.4},{"round":1,"heap":18.7,"n":20,"mb":11.4,"land":11.4},{"round":2,"heap":18.8,"n":20,"mb":11.4,"land":11.4},{"round":3,"heap":18.9,"n":20,"mb":11.4,"land":11.4}]
+PASS memory — twelve changes of the landscape: nothing piles up
+
+== original country, 45 views on fresh pages, against the accepted page of 08A
+fresh 15 views, 0 differ
+fresh 15 views, 0 differ
+fresh 15 views, 0 differ
+
+== notes
+- landscape.browser.cjs at 360x740 failed once in the final round (part memory). Cause and correction of the check: failed/README.md. The log above is the complete second run; part memory was then run again at all four sizes with the corrected check: 4 of 4 pass, and a page with a planted leak fails.
+- The older suites ran on the final sources, after the last change of any file under tools/handover.
+- camera.check.js and all measurements ran alone on the computer; everything else ran with up to four browsers at a time.

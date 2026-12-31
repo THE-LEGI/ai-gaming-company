@@ -1,0 +1,14 @@
+PASS choose — every landscape chosen by finger and painted; settings fit 320x568
+PASS state — works, people, light and progress go on; asked for once per order, whatever is touched
+PASS wait — the text covers the whole work, quick orders build one country
+PASS rest — switched under the settings: no empty picture, nothing made anew without need, a failure is caught there too
+AssertionError [ERR_ASSERTION]: a half painted light was seen [[true,false],[false,false],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[false,true],[true,true],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[false,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false],[true,false]]
+    at light (alpha08/landscape.browser.cjs:54:383)
+    at async alpha08/landscape.browser.cjs:80:62 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

@@ -1,14 +1,14 @@
 ---
 title: "ALPHA 08C — integration and playable review build"
 id: ALPHA-08C
-status: IN PROGRESS
+status: READY FOR REVIEW
 approval: assigned 2026-12-30
 dependencies: ALPHA-08A (641bcc3), ALPHA-08B.1 (55e7ae0), ALPHA-08D.1 (ab665bc); base bf36916
 tags: [endless-factory, task, alpha]
 ---
 # ALPHA 08C
 
-Status: **IN PROGRESS**. Prototype only, nothing published. Branch `feature/alpha08c-integration`, started from exactly `641bcc3cbc8c900c174a157f84555718fb6e68df`; `ab665bc9fdec4b1f0cd344ff86c82303da6afb0f` is merged into it (merge commit `722242e`) and brings `55e7ae04eb8008f113d84edc8cbe15d661cc2883` along. `main` is unchanged at `bf36916` until the owner has approved.
+Status: **READY FOR REVIEW** (2026-12-31). Prototype only, nothing published. Branch `feature/alpha08c-integration`, started from exactly `641bcc3cbc8c900c174a157f84555718fb6e68df`; `ab665bc9fdec4b1f0cd344ff86c82303da6afb0f` is merged into it (merge commit `722242e`) and brings `55e7ae04eb8008f113d84edc8cbe15d661cc2883` along. `main` is unchanged at `bf36916` until the owner has approved.
 
 One playable page holds the exploration of Alpha 07, the building progression of 08A, the generated countries of 08B.1 and the regional art of 08D.1. The settings have a section **Testlandschaft** (prototype only) to change between Originalwelt, Alpen, Flachland and Trockengebiet.
 
@@ -22,7 +22,7 @@ Deliverable: `alpha08/EF-Alpha08.html`, described in `alpha08/README.md`; pictur
 | Generated countries (08B.1), regional art (08D.1) | `tools/handover/world/procgen/`, `tools/handover/world/regionalart/` |
 | One time allowance for prepared pictures | `K.work` in `render.js`; `landview.js`, `mine3d.js`, `shell.js`, `regionalart.js` |
 | Records in the object register | system `countries` (letter R), written by `tools/registry/countries.js` |
-| Tests | `alpha08/landscape.check.cjs`, `landscape.ui.check.cjs`, `landscape.browser.cjs`, `biomes.browser.cjs`, `measure08c.cjs` |
+| Tests | `alpha08/landscape.check.cjs`, `landscape.ui.check.cjs`, `landscape.browser.cjs`, `biomes.browser.cjs`, `upgrade.browser.cjs`, `measure08c.cjs` |
 
 Decisions: D-062 to D-075 in [[DESIGN_DECISIONS]]. Known limits: K-092 and following in [[KNOWN_ISSUES]]. Plan for the levels of detail: [[LOD_ARCHITECTURE]].
 

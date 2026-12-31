@@ -1,0 +1,2 @@
+30 further runs, two at a time while other tests ran (load 4.7 to 7.3): 30 of 30 passed, 17 checks each. Two full runs of gates.browser.js, the second on the final sources: 32 of 32 checks each.
+Before the correction of the check: Alpha 08A 2 failures in 12 runs, Alpha 06 state 1 in 11; forced (a delay between the pictures of one instant) 9 of 9, after the correction 0 of 4.
