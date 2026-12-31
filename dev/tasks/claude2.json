@@ -100,7 +100,7 @@
         "100/1000/10000 residents",
         "German offline preview"
       ],
-      "result": "tools/identity on feature/alpha11a-resident-identity",
+      "result": "tools/identity; 11A.1 corrections (relocation, departures, GD-016 clock, workers)",
       "blockers": [
         "not integrated; test scripts not in dev/test-map.json"
       ]

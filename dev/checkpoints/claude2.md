@@ -10,3 +10,4 @@
 ## ALPHA 11A (branch feature/alpha11a-resident-identity, from 469441d)
 - Delivered for review in `Games/Game-001/Prototypes/Visual-001/tools/identity/`. Stop. Not integrated; 10G untouched.
 - Unmapped tests: identity/tests/check.cjs, preview.cjs, perf.cjs.
+- 11A.1 (baseline 3c59318): relocation, departures, GD-016 clock (save schema 2), workers. Delivered for review.

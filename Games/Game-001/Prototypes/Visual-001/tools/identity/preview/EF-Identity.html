@@ -28,6 +28,22 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdRng = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+// The world clock (decision GD-016): 185 real minutes a game day, 30 real days a game year, 7.5 real days a season.
+// A year is 43,200 minutes, about 233.5 game days, so years and seasons do not begin on whole days. Every world starts in spring.
+// `day` everywhere = whole game days since the world was founded.
+(function (root) {
+  const MINUTES_PER_DAY = 185, MINUTES_PER_YEAR = 30 * 24 * 60, SEASONS = ['spring', 'summer', 'autumn', 'winter'], MINUTES_PER_SEASON = MINUTES_PER_YEAR / 4;
+  const year = day => Math.floor(day * MINUTES_PER_DAY / MINUTES_PER_YEAR);
+  const season = day => SEASONS[((Math.floor(day * MINUTES_PER_DAY / MINUTES_PER_SEASON) % 4) + 4) % 4];
+  const firstDay = (k, length) => Math.ceil(k * length / MINUTES_PER_DAY);          // first day of year or season number k
+  const date = day => { const k = Math.floor(day * MINUTES_PER_DAY / MINUTES_PER_SEASON); return { year: year(day), season: season(day), day: day - firstDay(k, MINUTES_PER_SEASON) + 1 }; };
+  const years = (from, to) => Math.floor((to - from) * MINUTES_PER_DAY / MINUTES_PER_YEAR);
+  // a birth day that is exactly `age` full years before `day`; part = 0..1 of the year already gone since the last birthday
+  const born = (day, age, part) => { const lo = firstDay(age, MINUTES_PER_YEAR), hi = firstDay(age + 1, MINUTES_PER_YEAR) - 1; return day - Math.min(hi, lo + Math.floor(part * (hi - lo + 1))); };
+  const api = { MINUTES_PER_DAY, MINUTES_PER_YEAR, SEASONS, year, season, date, years, born };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdCalendar = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 // Naming cultures. A culture is chosen for a world or a household, never derived from the biome. Names that were given are stored
 // with their owner, so a culture's lists may grow without renaming anybody.
 (function (root) {
@@ -81,7 +97,7 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
 // needs a new generation, never an edit here (tests/check.cjs holds a sample that notices it).
 (function (root) {
   const R = typeof module !== 'undefined' && module.exports ? require('./rng.js') : root.EFIdRng;
-  const GEN = 1, YEAR = 360;                                          // days of a settlement year: 12 months of 30
+  const GEN = 1;
   const TRAITS = ['curious', 'cautious', 'adventurous', 'creative', 'sociable', 'helpful', 'nature_loving', 'ambitious', 'home_loving', 'dreamy', 'patient', 'independent'];
   const CLASH = [['cautious', 'adventurous'], ['adventurous', 'home_loving'], ['ambitious', 'dreamy'], ['sociable', 'independent']];
   const INTERESTS = { reading: ['curious', 'dreamy'], gardening: ['nature_loving', 'patient'], cooking: ['home_loving', 'helpful'], music: ['creative', 'sociable'], woodwork: ['creative', 'patient'],
@@ -119,17 +135,18 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
     return { ageGroup: ageGroup(age), height, heightTiles: Math.round(height / 2 * 1000) / 1000, heightFactor: Math.round(height / BASE * 1000) / 1000, headsTall: age >= 18 ? 5.75 : Math.round((4 + 1.75 * age / 18) * 100) / 100,
       build, skin, hair: { color: age >= greyAt ? GREY[r.int(0, 1)] : hair, style }, clothing: { color: R.stream(seed, p.id, 'cloth', season).pick(CLOTH[season]), layer: season === 'winter' ? 'coat' : season === 'summer' ? 'light' : 'jacket', work: p.job && age >= 16 ? WORK[p.job] : null }, accessory: extra, season };
   }
-  const api = { GEN, YEAR, TRAITS, CLASH, INTERESTS: Object.keys(INTERESTS), JOBS: Object.keys(JOBS), WISHES: Object.keys(WISHES), character, appearance, ageGroup };
+  const api = { GEN, TRAITS, CLASH, INTERESTS: Object.keys(INTERESTS), JOBS: Object.keys(JOBS), WISHES: Object.keys(WISHES), character, appearance, ageGroup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdPerson = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 // The stored part of identity: who exists, their names, families, homes, work, memories, favourites and renamed places.
 // Ids are counters and never reused; nothing here depends on the size of the world.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, R = node ? require('./rng.js') : root.EFIdRng, N = node ? require('./names.js') : root.EFIdNames, P = node ? require('./person.js') : root.EFIdPerson;
-  const SCHEMA = 1, Y = P.YEAR, MEMORY_MOST = 24;
+  const node = typeof module !== 'undefined' && module.exports, R = node ? require('./rng.js') : root.EFIdRng, N = node ? require('./names.js') : root.EFIdNames, P = node ? require('./person.js') : root.EFIdPerson, C = node ? require('./calendar.js') : root.EFIdCalendar;
+  const SCHEMA = 2, MEMORY_MOST = 24;
   // memory kinds; "keep" ones are never dropped when a person's list is full
-  const MEMORIES = { moved_in: { keep: true }, built: {}, expedition: {}, discovery: {}, career: { keep: true }, family: { keep: true }, wish: { keep: true } };
+  const MEMORIES = { moved_in: { keep: true }, built: {}, expedition: {}, discovery: {}, career: { keep: true }, family: { keep: true }, wish: { keep: true }, relocated: {}, departed: { keep: true } };
+  // a later game mode may want aging and natural death: the mode is kept with the save, but this version acts on neither
   const MODES = { still: { aging: false, death: false }, natural: { aging: true, death: true } };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -155,9 +172,10 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
     const children = id => (kids.get(id) || []).slice();
     const siblings = id => { const p = person(id); if (!p) return []; const out = new Set(); for (const q of p.parents) for (const k of children(q)) if (k !== id) out.add(k); return [...out]; };
     const rules = () => MODES[D.mode];
-    // with aging off a resident keeps the age it arrived with
-    const age = (id, now) => { const p = person(id); return Math.max(0, Math.floor(((rules().aging ? now : p.since) - p.born) / Y)); };
-    const birthDate = id => { const b = person(id).born, year = Math.floor(b / Y), day = b - year * Y; return { year, month: Math.floor(day / 30) + 1, day: day % 30 + 1 }; };
+    // nobody ages yet: a resident keeps the age it arrived with
+    const age = id => { const p = person(id); return Math.max(0, C.years(p.born, p.since)); };
+    const birthDate = id => C.date(person(id).born);
+    const working = id => { const a = age(id); return a >= 18 && a < 65; };
 
     function addHousehold(o) { o = o || {}; const home = o.home === undefined ? null : o.home; if (!ref(home)) return fail('bad_reference'); const id = 'h' + D.next.h++; D.households[id] = { id, home, members: [] }; return ok({ id }); }
     // o: { household, day, age?, gender?, family?, culture?, birthplace?, parents? }
@@ -168,7 +186,7 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
       if (!['f', 'm', 'x'].includes(gender) || !int(years, 0, 110) || (o.family !== undefined && !text(o.family))) return fail('bad_argument');
       let first = N.first(culture, gender, r); const taken = new Set(hh.members.map(m => D.people[m].first));
       for (let i = 0; i < 12 && taken.has(first); i++) first = N.first(culture, gender, r);
-      const p = Object.assign({ id, gen: P.GEN, culture, first, family: o.family || N.family(culture, r), gender, born: day - years * Y - r.int(0, Y - 1), since: day, household: hh.id }, blank(), { birthplace });
+      const p = Object.assign({ id, gen: P.GEN, culture, first, family: o.family || N.family(culture, r), gender, born: C.born(day, years, r()), since: day, household: hh.id }, blank(), { birthplace });
       D.next.r++; D.people[id] = p; hh.members.push(id);
       return ok({ id });
     }
@@ -176,11 +194,11 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
     function relate(type, a, b) {
       const x = person(a), y = person(b); if (!x || !y) return fail('unknown_person'); if (a === b) return fail('same_person');
       if (type === 'parent') {                                        // a is a parent of b
-        if (y.parents.includes(a)) return ok({ already: true }); if (y.parents.length >= 2) return fail('two_parents'); if (y.born - x.born < 16 * Y) return fail('too_young'); if (x.partner === b) return fail('partners');
+        if (y.parents.includes(a)) return ok({ already: true }); if (y.parents.length >= 2) return fail('two_parents'); if (C.years(x.born, y.born) < 16) return fail('too_young'); if (x.partner === b) return fail('partners');
         y.parents.push(a); link(b, a); return ok();
       }
       if (type === 'partner') {
-        if (x.partner === b) return ok({ already: true }); if (x.partner || y.partner) return fail('has_partner'); if (x.since - x.born < 18 * Y || y.since - y.born < 18 * Y) return fail('too_young'); if (related(a, b)) return fail('family');
+        if (x.partner === b) return ok({ already: true }); if (x.partner || y.partner) return fail('has_partner'); if (age(a) < 18 || age(b) < 18) return fail('too_young'); if (related(a, b)) return fail('family');
         x.partner = b; y.partner = a; return ok();
       }
       if (type === 'friend') { if (x.friends.includes(b)) return ok({ already: true }); x.friends.push(b); y.friends.push(a); return ok(); }
@@ -201,7 +219,7 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
     }
     const memories = id => person(id).memories.map(k => Object.assign({ id: k }, D.events[k])).sort((a, b) => a.day - b.day || (a.id < b.id ? -1 : 1));
 
-    function setJob(id, job, day) { const p = person(id); if (!p) return fail('unknown_person'); if (job !== null && !P.JOBS.includes(job)) return fail('unknown_job'); if (job && age(id, day) < 16) return fail('too_young'); p.job = job; p.jobSince = job ? day : null; return ok(); }
+    function setJob(id, job, day) { const p = person(id); if (!p) return fail('unknown_person'); if (job !== null && !P.JOBS.includes(job)) return fail('unknown_job'); if (job && age(id) < 16) return fail('too_young'); p.job = job; p.jobSince = job ? day : null; return ok(); }
     function addExperience(id, job, days) { const p = person(id); if (!p) return fail('unknown_person'); if (!P.JOBS.includes(job) || !(days > 0 && days < 1e7)) return fail('bad_argument'); p.xp[job] = (p.xp[job] || 0) + days; return ok(); }
     function favorite(id, on) { const p = person(id); if (!p) return fail('unknown_person'); p.favorite = !!on; return ok(); }
     function likePlace(id, place) { const p = person(id); if (!p) return fail('unknown_person'); if (!ref(place) || place === null) return fail('bad_reference'); if (!p.places.includes(place)) p.places = p.places.concat(place).slice(-5); return ok(); }
@@ -223,35 +241,52 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
     function renamePlace(kind, placeId, name) { const e = D.places[kind + ':' + placeId]; if (!e) return fail('unknown_place'); if (name === null) { delete e.custom; return ok(); } if (!text(name)) return fail('bad_name'); e.custom = name.trim(); return ok(); }
 
     function view(id, o) {
-      const p = person(id); if (!p) return null; const now = (o && o.now) || p.since, years = age(id, now), c = P.character(D.seed, id);
-      return Object.assign({ id, name: fullName(id), first: p.first, family: p.family, renamed: !!p.as, gender: p.gender, age: years, birthDate: birthDate(id), home: D.households[p.household].home, household: p.household, birthplace: p.birthplace,
+      const p = person(id); if (!p) return null; const years = age(id), c = P.character(D.seed, id);
+      return Object.assign({ id, name: fullName(id), first: p.first, family: p.family, renamed: !!p.as, gender: p.gender, age: years, birthDate: birthDate(id), left: p.left, home: D.households[p.household].home, household: p.household, birthplace: p.birthplace,
         job: p.job, experience: Object.assign({}, p.xp), favorite: p.favorite, parents: p.parents.slice(), children: children(id), siblings: siblings(id), partner: p.partner, friends: p.friends.slice(), favoritePlaces: p.places.slice(),
-        wishFulfilled: p.wish, memories: memories(id), appearance: P.appearance(D.seed, p, { age: years, season: o && o.season }) }, c);
+        wishFulfilled: p.wish, memories: memories(id), appearance: P.appearance(D.seed, p, { age: years, season: (o && o.season) || C.season((o && o.day) || 0) }) }, c);
     }
 
+    // Somebody moves out of a household: kept with name, family and memories.
+    function depart(hh, id, day) { hh.members = hh.members.filter(m => m !== id); D.people[id].left = day; remember('departed', id + '/' + day, day, [id]); }
+    // Who goes when a household shrinks: the newest who can, without leaving a child alone or too few of working age.
+    function leaving(hh, workers) {
+      const list = hh.members.slice().reverse(), adults = hh.members.filter(m => age(m) >= 18).length, minors = hh.members.length - adults, able = hh.members.filter(working).length;
+      const childSafe = m => age(m) < 18 || adults > 1 || !minors, workSafe = m => !working(m) || able > workers;
+      return list.find(m => childSafe(m) && workSafe(m)) || list.find(childSafe) || list[0];
+    }
     // Gives the game's households (which know only numbers) their people. list: [{ key, size, workers, home }]; key is the game's household id.
-    // Adds what is missing, never removes and never changes anybody who exists.
+    // Moves them with their household, adds who is missing and lets the surplus leave; nobody is ever deleted. `short`: workers for whom
+    // the household has no adult of working age (ages do not change).
     function populate(list, o) {
-      o = o || {}; const day = o.day || 0; let added = 0;
+      o = o || {}; const day = o.day || 0; let added = 0, left = 0, moved = 0, short = 0;
       for (const h of list) {
-        if (!ref(h.key) || h.key === null || !int(h.size, 0, 40)) continue;
+        if (!ref(h.key) || h.key === null || !int(h.size, 0, 40) || (h.home !== undefined && !ref(h.home))) continue;
+        const workers = int(h.workers, 0, 40) ? Math.min(h.workers, h.size) : 0;
         let hh = byKey.get(h.key);
         if (!hh) { hh = D.households[addHousehold({ home: h.home === undefined ? null : h.home }).id]; hh.key = h.key; byKey.set(h.key, hh); }
+        else if (h.home !== undefined && h.home !== hh.home) {
+          hh.home = h.home; moved++;
+          if (h.home !== null) for (const id of hh.members) remember('relocated', hh.id + '/' + day + '/' + R.hash(h.home), day, [id]);
+        }
+        while (hh.members.length > h.size) { depart(hh, leaving(hh, workers), day); left++; }
         const r = R.stream(D.seed, 'household', h.key);
         while (hh.members.length < h.size) {
           const n = hh.members.length, head = n ? D.people[hh.members[0]] : null, other = n > 1 ? D.people[hh.members[1]] : null, couple = head && head.partner && other && head.partner === other.id;
+          const need = workers - hh.members.filter(working).length, must = need >= h.size - n;          // every remaining place has to be a worker
           let opts = { household: hh.id, day, birthplace: o.birthplace === undefined ? null : o.birthplace };
           if (!n) opts.age = r.int(22, 55);
-          else if (n === 1 && (h.size > 2 ? r() < 0.8 : r() < 0.55)) opts.age = Math.max(20, age(head.id, day) + r.int(-6, 6));
-          else if (couple && Math.min(age(head.id, day), age(other.id, day)) >= 20) { const young = Math.min(age(head.id, day), age(other.id, day)); opts.age = r.int(0, Math.min(17, young - 18)); opts.family = head.family; }
+          else if (n === 1 && (h.size > 2 ? r() < 0.8 : r() < 0.55)) opts.age = Math.min(must ? 64 : 110, Math.max(20, age(head.id) + r.int(-6, 6)));
+          else if (!must && couple && Math.min(age(head.id), age(other.id)) >= 20) { const young = Math.min(age(head.id), age(other.id)); opts.age = r.int(0, Math.min(17, young - 18)); opts.family = head.family; }
           else opts.age = r.int(18, 60);
           const id = addResident(opts).id, p = D.people[id]; added++;
-          if (n === 1 && h.size > 1 && opts.age >= 20 && Math.abs(opts.age - age(head.id, day)) <= 6) { if (relate('partner', head.id, id).ok) p.family = r() < 0.5 ? head.family : p.family; }
-          else if (couple && p.family === head.family && opts.age < 18) { relate('parent', head.id, id); relate('parent', other.id, id); p.birthplace = opts.birthplace; }
+          if (n === 1 && h.size > 1 && opts.age >= 20 && Math.abs(opts.age - age(head.id)) <= 6) { if (relate('partner', head.id, id).ok) p.family = r() < 0.5 ? head.family : p.family; }
+          else if (couple && p.family === head.family && opts.age < 18) { relate('parent', head.id, id); relate('parent', other.id, id); }
           remember('moved_in', hh.id + '/' + day, day, [id]);
         }
+        short += Math.max(0, workers - hh.members.filter(working).length);
       }
-      return ok({ added });
+      return ok({ added, left, moved, short });
     }
 
     // every contradiction in the stored data, as text; empty means consistent
@@ -259,8 +294,8 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
       const out = [], bad = (id, m) => out.push(id + ': ' + m), seen = new Set();
       for (const [key, p] of Object.entries(D.people)) {
         if (p.id !== key || seen.has(p.id) || +p.id.slice(1) >= D.next.r) bad(key, 'id'); seen.add(p.id);
-        const hh = D.households[p.household]; if (!hh || !hh.members.includes(p.id)) bad(key, 'household');
-        if (p.parents.length > 2 || new Set(p.parents).size !== p.parents.length || !p.parents.every(q => person(q) && D.people[q].born <= p.born - 16 * Y)) bad(key, 'parents');
+        const hh = D.households[p.household]; if (!hh || hh.members.includes(p.id) !== (p.left === null)) bad(key, 'household');
+        if (p.parents.length > 2 || new Set(p.parents).size !== p.parents.length || !p.parents.every(q => person(q) && C.years(D.people[q].born, p.born) >= 16)) bad(key, 'parents');
         if (p.partner && (!person(p.partner) || D.people[p.partner].partner !== p.id || related(p.id, p.partner))) bad(key, 'partner');
         if (!p.friends.every(q => person(q) && q !== p.id && D.people[q].friends.includes(p.id)) || new Set(p.friends).size !== p.friends.length) bad(key, 'friends');
         if (!p.memories.every(m => own(D.events, m)) || new Set(p.memories).size !== p.memories.length || p.memories.length > MEMORY_MOST) bad(key, 'memories');
@@ -274,13 +309,15 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
   }
 
   const create = (seed, o) => make(empty(seed, o));
+  // schema 1 counted years of 360 days: the age at arrival is kept, the birth day is set on the world clock. Days of events stay.
+  function fromSchema1(d) { for (const p of Object.values(d.people)) { const y = (p.since - p.born) / 360; p.born = C.born(p.since, Math.max(0, Math.floor(y)), y - Math.floor(y)); } d.schema = 2; }
   // never regenerates: what cannot be read is reported, and the caller keeps the text
   function load(saved) {
     let d; try { d = typeof saved === 'string' ? JSON.parse(saved) : JSON.parse(JSON.stringify(saved)); } catch (e) { return fail('damaged'); }
     if (!d || typeof d !== 'object' || !Number.isInteger(d.schema)) return fail('damaged'); if (d.schema > SCHEMA) return fail('newer_save');
     const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
-    if (d.schema !== SCHEMA || typeof d.seed !== 'string' || !own(MODES, d.mode) || !obj(d.next) || !obj(d.people) || !obj(d.households) || !obj(d.events) || !obj(d.places)) return fail('damaged');
-    let api; try { for (const k of Object.keys(d.people)) { const q = d.people[k]; for (const [n, x] of Object.entries(blank())) if (!(n in q)) q[n] = x; } api = make(d); if (api.check().length) return fail('damaged'); } catch (e) { return fail('damaged'); }
+    if ((d.schema !== SCHEMA && d.schema !== 1) || typeof d.seed !== 'string' || !own(MODES, d.mode) || !obj(d.next) || !obj(d.people) || !obj(d.households) || !obj(d.events) || !obj(d.places)) return fail('damaged');
+    let api; try { for (const k of Object.keys(d.people)) { const q = d.people[k]; for (const [n, x] of Object.entries(blank())) if (!(n in q)) q[n] = x; } if (d.schema === 1) fromSchema1(d); api = make(d); if (api.check().length) return fail('damaged'); } catch (e) { return fail('damaged'); }
     return ok({ registry: api });
   }
   const api = { SCHEMA, MEMORY_MOST, MODES, MEMORIES: Object.keys(MEMORIES), create, load };
@@ -297,7 +334,7 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
     coat: 'Mantel', jacket: 'Jacke', light: 'leichte Kleidung', none: 'nichts', scarf: 'Schal', hat: 'Hut', cap: 'Mütze', glasses: 'Brille', kerchief: 'Halstuch', satchel: 'Umhängetasche', ribbon: 'Band',
     apron: 'Schürze', felling_jacket: 'Forstjacke', leather_apron: 'Lederschürze', dust_apron: 'Staubschürze', tool_belt: 'Werkzeuggürtel', helmet: 'Helm', heat_apron: 'Hitzeschürze', oilskin: 'Ölzeug', shoulder_strap: 'Tragegurt',
     spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter', settlement: 'Siedlung', river: 'Fluss', lake: 'See', forest: 'Wald', mountain: 'Berg', valley: 'Tal', region: 'Region', ruin: 'Ruine', discovery: 'Entdeckung' };
-  const MEM = { moved_in: 'In die Siedlung gezogen', built: 'Beim Bau geholfen', expedition: 'Auf Erkundung gewesen', discovery: 'Etwas entdeckt', career: 'Beruflicher Schritt', family: 'Familienereignis', wish: 'Ein Wunsch ging in Erfüllung' };
+  const MEM = { moved_in: 'In die Siedlung gezogen', relocated: 'In ein neues Zuhause gezogen', departed: 'Aus dem Haushalt ausgezogen', built: 'Beim Bau geholfen', expedition: 'Auf Erkundung gewesen', discovery: 'Etwas entdeckt', career: 'Beruflicher Schritt', family: 'Familienereignis', wish: 'Ein Wunsch ging in Erfüllung' };
   const t = k => DE[k] || k; let R, open = null;
   function make() {
     R = Id.create($('seed').value.trim() || 'Morgental', { culture: $('culture').value }); open = null;
@@ -311,11 +348,11 @@ input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;pad
   const rel = (label, ids) => ids.length ? `<p>${label}: <span class="row">${ids.map(link).join('')}</span></p>` : '';
   function draw() {
     const season = $('season').value;
-    $('list').innerHTML = R.ids().map(id => { const v = R.view(id, { season }); return `<button class="who" data-open="${id}"><span class="dot" style="background:${v.appearance.skin}"></span><span class="dot" style="background:${v.appearance.clothing.color}"></span>${v.favorite ? '★ ' : ''}${esc(v.name)} <span class="m">${v.age} J. · Haus ${esc(v.home.split('.')[1])}</span></button>`; }).join('');
+    $('list').innerHTML = R.ids().map(id => { const v = R.view(id, { season }); if (v.left !== null) return ''; return `<button class="who" data-open="${id}"><span class="dot" style="background:${v.appearance.skin}"></span><span class="dot" style="background:${v.appearance.clothing.color}"></span>${v.favorite ? '★ ' : ''}${esc(v.name)} <span class="m">${v.age} J. · Haus ${esc(v.home.split('.')[1])}</span></button>`; }).join('');
     $('places').innerHTML = Object.entries(R.data.places).map(([id, p]) => `<div class="card row"><span class="m">${t(p.kind)}</span> <b>${esc(p.custom || p.name)}</b> <button data-place="${id}">Umbenennen</button></div>`).join('');
     if (!open) { $('detail').innerHTML = ''; return; }
     const v = R.view(open, { season }), a = v.appearance, born = v.birthDate, year = born.year;
-    $('detail').innerHTML = `<div class="card"><h2>${esc(v.name)}</h2><p class="m">${t(v.gender)} · ${v.age} Jahre (${t(a.ageGroup)}) · geboren am ${born.day}.${born.month}., Jahr ${year} · aus ${esc(R.place('settlement', 's1'))}</p>
+    $('detail').innerHTML = `<div class="card"><h2>${esc(v.name)}</h2><p class="m">${t(v.gender)} · ${v.age} Jahre (${t(a.ageGroup)}) · geboren am ${born.day}. Tag im ${t(born.season)}, Jahr ${year} · aus ${esc(R.place('settlement', 's1'))}</p>
       <p>Wesen: ${v.traits.map(t).join(', ')}</p><p>Interessen: ${v.interests.map(t).join(', ')}</p><p>Begabt für: ${v.talents.map(t).join(', ')}</p><p>Arbeit: ${v.job ? t(v.job) : 'keine'}</p>
       <p>Wunsch: ${v.wish ? t(v.wish) + (v.wishFulfilled === null ? '' : ' (erfüllt)') : 'keiner'}</p>
       <p>Aussehen: ${a.height.toFixed(2).replace('.', ',')} m, Haare ${t(a.hair.style)} <span class="dot" style="background:${a.hair.color}"></span>, ${t(a.clothing.layer)}${a.clothing.work ? ', ' + t(a.clothing.work) : ''}, Zubehör: ${t(a.accessory)}</p>

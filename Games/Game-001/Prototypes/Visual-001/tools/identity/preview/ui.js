@@ -8,7 +8,7 @@
     coat: 'Mantel', jacket: 'Jacke', light: 'leichte Kleidung', none: 'nichts', scarf: 'Schal', hat: 'Hut', cap: 'Mütze', glasses: 'Brille', kerchief: 'Halstuch', satchel: 'Umhängetasche', ribbon: 'Band',
     apron: 'Schürze', felling_jacket: 'Forstjacke', leather_apron: 'Lederschürze', dust_apron: 'Staubschürze', tool_belt: 'Werkzeuggürtel', helmet: 'Helm', heat_apron: 'Hitzeschürze', oilskin: 'Ölzeug', shoulder_strap: 'Tragegurt',
     spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter', settlement: 'Siedlung', river: 'Fluss', lake: 'See', forest: 'Wald', mountain: 'Berg', valley: 'Tal', region: 'Region', ruin: 'Ruine', discovery: 'Entdeckung' };
-  const MEM = { moved_in: 'In die Siedlung gezogen', built: 'Beim Bau geholfen', expedition: 'Auf Erkundung gewesen', discovery: 'Etwas entdeckt', career: 'Beruflicher Schritt', family: 'Familienereignis', wish: 'Ein Wunsch ging in Erfüllung' };
+  const MEM = { moved_in: 'In die Siedlung gezogen', relocated: 'In ein neues Zuhause gezogen', departed: 'Aus dem Haushalt ausgezogen', built: 'Beim Bau geholfen', expedition: 'Auf Erkundung gewesen', discovery: 'Etwas entdeckt', career: 'Beruflicher Schritt', family: 'Familienereignis', wish: 'Ein Wunsch ging in Erfüllung' };
   const t = k => DE[k] || k; let R, open = null;
   function make() {
     R = Id.create($('seed').value.trim() || 'Morgental', { culture: $('culture').value }); open = null;
@@ -22,11 +22,11 @@
   const rel = (label, ids) => ids.length ? `<p>${label}: <span class="row">${ids.map(link).join('')}</span></p>` : '';
   function draw() {
     const season = $('season').value;
-    $('list').innerHTML = R.ids().map(id => { const v = R.view(id, { season }); return `<button class="who" data-open="${id}"><span class="dot" style="background:${v.appearance.skin}"></span><span class="dot" style="background:${v.appearance.clothing.color}"></span>${v.favorite ? '★ ' : ''}${esc(v.name)} <span class="m">${v.age} J. · Haus ${esc(v.home.split('.')[1])}</span></button>`; }).join('');
+    $('list').innerHTML = R.ids().map(id => { const v = R.view(id, { season }); if (v.left !== null) return ''; return `<button class="who" data-open="${id}"><span class="dot" style="background:${v.appearance.skin}"></span><span class="dot" style="background:${v.appearance.clothing.color}"></span>${v.favorite ? '★ ' : ''}${esc(v.name)} <span class="m">${v.age} J. · Haus ${esc(v.home.split('.')[1])}</span></button>`; }).join('');
     $('places').innerHTML = Object.entries(R.data.places).map(([id, p]) => `<div class="card row"><span class="m">${t(p.kind)}</span> <b>${esc(p.custom || p.name)}</b> <button data-place="${id}">Umbenennen</button></div>`).join('');
     if (!open) { $('detail').innerHTML = ''; return; }
     const v = R.view(open, { season }), a = v.appearance, born = v.birthDate, year = born.year;
-    $('detail').innerHTML = `<div class="card"><h2>${esc(v.name)}</h2><p class="m">${t(v.gender)} · ${v.age} Jahre (${t(a.ageGroup)}) · geboren am ${born.day}.${born.month}., Jahr ${year} · aus ${esc(R.place('settlement', 's1'))}</p>
+    $('detail').innerHTML = `<div class="card"><h2>${esc(v.name)}</h2><p class="m">${t(v.gender)} · ${v.age} Jahre (${t(a.ageGroup)}) · geboren am ${born.day}. Tag im ${t(born.season)}, Jahr ${year} · aus ${esc(R.place('settlement', 's1'))}</p>
       <p>Wesen: ${v.traits.map(t).join(', ')}</p><p>Interessen: ${v.interests.map(t).join(', ')}</p><p>Begabt für: ${v.talents.map(t).join(', ')}</p><p>Arbeit: ${v.job ? t(v.job) : 'keine'}</p>
       <p>Wunsch: ${v.wish ? t(v.wish) + (v.wishFulfilled === null ? '' : ' (erfüllt)') : 'keiner'}</p>
       <p>Aussehen: ${a.height.toFixed(2).replace('.', ',')} m, Haare ${t(a.hair.style)} <span class="dot" style="background:${a.hair.color}"></span>, ${t(a.clothing.layer)}${a.clothing.work ? ', ' + t(a.clothing.work) : ''}, Zubehör: ${t(a.accessory)}</p>

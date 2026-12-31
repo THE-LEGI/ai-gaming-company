@@ -3,7 +3,7 @@
 // needs a new generation, never an edit here (tests/check.cjs holds a sample that notices it).
 (function (root) {
   const R = typeof module !== 'undefined' && module.exports ? require('./rng.js') : root.EFIdRng;
-  const GEN = 1, YEAR = 360;                                          // days of a settlement year: 12 months of 30
+  const GEN = 1;
   const TRAITS = ['curious', 'cautious', 'adventurous', 'creative', 'sociable', 'helpful', 'nature_loving', 'ambitious', 'home_loving', 'dreamy', 'patient', 'independent'];
   const CLASH = [['cautious', 'adventurous'], ['adventurous', 'home_loving'], ['ambitious', 'dreamy'], ['sociable', 'independent']];
   const INTERESTS = { reading: ['curious', 'dreamy'], gardening: ['nature_loving', 'patient'], cooking: ['home_loving', 'helpful'], music: ['creative', 'sociable'], woodwork: ['creative', 'patient'],
@@ -41,6 +41,6 @@
     return { ageGroup: ageGroup(age), height, heightTiles: Math.round(height / 2 * 1000) / 1000, heightFactor: Math.round(height / BASE * 1000) / 1000, headsTall: age >= 18 ? 5.75 : Math.round((4 + 1.75 * age / 18) * 100) / 100,
       build, skin, hair: { color: age >= greyAt ? GREY[r.int(0, 1)] : hair, style }, clothing: { color: R.stream(seed, p.id, 'cloth', season).pick(CLOTH[season]), layer: season === 'winter' ? 'coat' : season === 'summer' ? 'light' : 'jacket', work: p.job && age >= 16 ? WORK[p.job] : null }, accessory: extra, season };
   }
-  const api = { GEN, YEAR, TRAITS, CLASH, INTERESTS: Object.keys(INTERESTS), JOBS: Object.keys(JOBS), WISHES: Object.keys(WISHES), character, appearance, ageGroup };
+  const api = { GEN, TRAITS, CLASH, INTERESTS: Object.keys(INTERESTS), JOBS: Object.keys(JOBS), WISHES: Object.keys(WISHES), character, appearance, ageGroup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdPerson = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
