@@ -1,0 +1,37 @@
+// Run only against trusted project files. Evaluates the packaged update adapter, and an isolated game model with a stub economy.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const {execFileSync}=require('node:child_process')
+const [apk,page]=process.argv.slice(2)
+const host=execFileSync('unzip',['-p',apk,'assets/index.html'],{encoding:'utf8',maxBuffer:16000000})
+const game=fs.readFileSync(page,'utf8')
+const scripts=html=>[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1])
+const adapter=scripts(host).find(t=>t.includes('const AlphaChannel ='))
+assert(adapter,'update adapter missing')
+const channel=vm.runInNewContext(adapter+'\nAlphaChannel',{}, {timeout:1000})
+const previous='ef-alpha10',slot=previous+'-0123456789abcdef01234567'
+const updated=channel.prepare(game,slot)
+assert(updated.includes("NAME='"+slot+"'"))
+const parts=scripts(updated)
+assert(parts.length>=10)
+parts.forEach((s,i)=>new vm.Script(s,{filename:'candidate-'+i+'.js'}))
+assert.equal(updated.split('window.saveForAlphaUpdate=').length,2)
+assert.throws(()=>channel.prepare(game.replace("NAME='ef-alpha10'","NAME='wrong'"),slot))
+console.log('PASS Android update adapter and syntax')
+const model=parts.find(s=>s.includes('function alphaGame('))
+const village=parts.find(s=>s.includes('function alphaVillage('))
+const ui=parts.find(s=>s.includes('const one=alphaGame('))
+assert(model && village && ui)
+assert(model.includes('iron_mine')&&model.includes('g10.identity')&&model.includes('g10.clock'))
+assert(ui.includes('one.steelworks()')&&ui.includes('village.render('))
+assert(updated.includes('id="factory"')&&updated.includes('id="village"'))
+console.log('PASS 11D integration hooks')
+// Expose the private economy variable in memory only. Do not edit the game or its saves.
+const seam='let eco = null,'
+assert.equal(model.split(seam).length,2)
+const factory=vm.runInNewContext(model.replace(seam,'let eco = libs.testEco,')+'\nalphaGame',{}, {timeout:1000})
+const plans=[{type:'sawmill',finished:true},{type:'iron_mine',finished:false}]
+const joined=factory({}, {}, {testEco:{view:()=>({blueprints:plans})}})
+assert.equal(joined.steelworks(),false,'sawmill alone should keep the factory locked')
+plans[1].finished=true
+assert.equal(joined.steelworks(),true,'completed mine should open the factory')
+console.log('PASS factory unlock predicate with simulated project states')
