@@ -57,6 +57,8 @@
     const hides = (x, y, h) => { for (let d = 0.2; d <= h * ZX + 0.01; d += 0.2) for (const p of site.keepVisible) if (inPoly(p, x - d, y - d)) return true; return false; }; each(-2, -2, 34, 24, (k, x, y) => { if (hides(x, y, 2.6)) high[k] = 1; });
     const g = { identity: id, world: id.id, STEP, x0, y0, nx, ny, N, code, way, deck, wet, seen, lie, high, stone, gravel, surf, wood, solid, idx, mid, each, hides, height: site.height, riverAt: site.river.c, riverHalf: site.river.half, dry: !!site.river.seasonalBed, things, trees: site.trees, bounds: site.bounds, rect: land.RECT, works: worksPoly, plan: null };
     // ---- still water, by country: where one can fish. A bed that is dry most of the year is none.
+    // the height at the middle of a square is asked for again and again by the quarry search: kept once asked (x, y are that middle)
+    const heights = new Float64Array(N).fill(NaN); g.heightAt = (k, x, y) => { let v = heights[k]; if (v !== v) heights[k] = v = site.height(x, y); return v; };
     g.inWater = (x, y) => wetAt(x, y, 0);          // the water itself, not its squares
     g.still = plan ? plan.water.lakes.filter(l => l.kind !== 'pan').map(l => [l.x, l.y]) : [land.lake.c]; g.lakeAt = (x, y) => land.lake.q(x, y); g.network = network(g); g.fields = {}; return g; }
 
