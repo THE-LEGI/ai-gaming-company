@@ -104,6 +104,32 @@
       "blockers": [
         "not integrated; test scripts not in dev/test-map.json"
       ]
+    },
+    {
+      "id": "ALPHA-11B",
+      "title": "Exploration and expeditions",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [
+        "ALPHA-11A"
+      ],
+      "baseline": "537b13c",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/exploration/",
+        "dev/tasks/claude2.json",
+        "dev/checkpoints/claude2.md"
+      ],
+      "acceptance": [
+        "states",
+        "expeditions with residents",
+        "offline and save/load",
+        "no deadlocks",
+        "German preview"
+      ],
+      "result": "tools/exploration on feature/alpha11b-exploration",
+      "blockers": [
+        "not integrated; test scripts not in dev/test-map.json"
+      ]
     }
   ]
 }

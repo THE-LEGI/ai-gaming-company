@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Erkundung</title>
+<style>
+:root{--bg:#0c3033;--panel:#153e40;--raised:#215052;--line:#2f5e5d;--text:#fff1d5;--muted:#c3d2c4;--btn:#f5b640;--ink:#33210a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}h1{font-size:18px}h2{font-size:16px;margin:18px 0 8px}.m{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;padding:4px 10px;background:var(--raised);color:var(--text);max-width:100%}button{font-weight:650;cursor:pointer}button.go{background:var(--btn);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.who{width:100%;text-align:left;margin:0 0 6px}.dot{display:inline-block;width:16px;height:16px;border-radius:8px;vertical-align:middle;margin-right:4px}
+</style></head><body><main>
+<style>.map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.map button{min-height:60px;padding:2px;font-size:10.5px;overflow-wrap:anywhere}.map .unknown{opacity:.55}.map .owned{outline:2px solid #f5b640}.map .accessible{outline:2px solid #77dfb2}.map .discovered{outline:2px dashed #ffb27a}.map .sel{background:var(--btn);color:var(--ink)}label{display:inline-flex;gap:4px;align-items:center;min-height:44px;margin-right:8px}input[type=number]{width:90px}</style></head><body><main>
+<h1>Erkundung</h1><p class="m">Demonstration mit Beispieldaten; Vorräte und Geld sind frei erfunden.</p>
+<div class="row"><span id="clock"></span><button data-wait="1">+1 Stunde</button><button data-wait="8">+8 Stunden</button><button id="mode"></button></div>
+<h2>Karte</h2><div class="map" id="map"></div><p class="m">Gold: eigen · grün: zugänglich · gestrichelt: entdeckt · blass: unbekannt</p>
+<div class="card" id="prep"></div><h2>Unterwegs</h2><div id="away"></div><h2>Berichte</h2><div id="reports"></div>
+</main>
+<script>
+/*SCRIPTS*/
+</script></body></html>

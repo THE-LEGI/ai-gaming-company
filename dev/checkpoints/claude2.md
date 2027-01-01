@@ -12,3 +12,6 @@
 - Unmapped tests: identity/tests/check.cjs, preview.cjs, perf.cjs.
 - 11A.1 (baseline 3c59318): relocation, departures, GD-016 clock (save schema 2), workers. Delivered for review.
 - 11A.2 (baseline 1251ef3): leavers keep their address; minors never leave alone. Delivered for review.
+
+## ALPHA 11B (branch feature/alpha11b-exploration, from 537b13c)
+- tools/exploration delivered for review. Stop. Not integrated. Unmapped: exploration/tests/check.cjs, preview.cjs.
