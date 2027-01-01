@@ -22,3 +22,8 @@
 - New game until playable 37.7 -> 27.2 s, longest freeze 24.5 -> 14.6 s (emulation); saved game unchanged. 19/19 suites, integrity.cjs, rule.cjs passed.
 - Open: tools/economy/PERFORMANCE_10G4.md. Integration by Claude 1 (integration/alpha11d1-usability).
 - Alpha 12 (coordination/alpha12, not merged): claude2 owns W1-W6.
+
+## Alpha 12 (plan on coordination/alpha12)
+- W1 measured (tools/economy/PERFORMANCE_10G4.md). W2: 10G.4 is the fix made; catch-up after time away not improved (tried, no gain).
+- W3 areas with neighbours (world-expansion/src/geography.js). W4, W5 on feature/alpha12-expedition-supplies (exploration/src/supplies.js).
+- Open for the owner: equipment prices; do absent residents still eat at home. W6 waits for I5.
