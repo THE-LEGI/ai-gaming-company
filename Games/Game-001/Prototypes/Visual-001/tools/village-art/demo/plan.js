@@ -14,6 +14,15 @@
       views.real_homes = [15, 17.6, 2.4]; views.real_shore = [-1.6, 17.2, 2.6]; views.real_station = [-16, 4, 2.2]; views.village = views.real_homes;
       return { objects, views, clear };
     }
+    // 'slope': two homes on uneven ground of the test world (the painted hill), seated the way the host would without levelling
+    if (layout === 'slope') {
+      const R = site.land.RECT, spots = [];
+      for (let x = -30; x < 40; x += 0.5) for (let y = -34; y < 40; y += 0.5) { const X = (x - y) * 60, Y = (x + y) * 30; if (X < R.x0 + 500 || X > R.x1 - 500 || Y < R.y0 + 500 || Y > R.y1 - 500 || site.roadDist(x, y) < 4) continue;
+        const h = []; for (let i = -1.25; i <= 1.33; i += 0.4) for (let j = -0.9; j <= 1.5; j += 0.4) { if (site.land.inWater(x + i, y + j)) h.push(99); else h.push(site.height(x + i, y + j)); } const f = Math.max(...h) - Math.min(...h); if (f > 0.22 && f < 0.3) spots.push([x, y]); }
+      if (!spots.length) throw new Error('no sloped place');
+      const a = spots[spots.length >> 1]; add('house', a[0], a[1]); clear.push([a[0] - 3, a[1] - 3, a[0] + 8, a[1] + 8]); views.slope = [a[0], a[1] + 0.3, 3.6];
+      return { objects, views, clear, seat: true };
+    }
     // the works road runs along y = 12.3 and a branch near x = 22: every parcel keeps off both
     if (layout === 'single') {
       // one building alone, so that nothing hides it
@@ -38,17 +47,17 @@
     }
     // watermill (axis 'y': its wheel side faces +y) and fishing hut: at real water that passes the placement check, nearest the wish
     const water = (x, y) => !site.land.inWater(x, y) ? null : Math.abs(y - site.river.c(x)) <= site.river.half(x) + 0.1 ? 'flowing' : 'still', R = site.land.RECT;
-    const put = (type, axis, wish, x0, x1, y0, y1) => {
+    const put = (type, axis, wish, x0, x1, y0, y1, state) => {
       const others = objects.map((q, i) => EFVillage.object(q[0], Object.assign({ id: 'plan.' + i, x: q[1], y: q[2] }, q[3]))), list = [];
       for (let x = x0; x <= x1; x += 0.2) for (let y = y0; y <= y1; y += 0.05) list.push([(x - wish[0]) ** 2 + (y - wish[1]) ** 2, +x.toFixed(2), +y.toFixed(2)]);
       list.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
       const world = { water, height: site.height, roadDist: site.roadDist, others };
-      const at = list.find(([, x, y]) => (x - y) * 60 > R.x0 + 120 && (x + y) * 30 > R.y0 + 120 && !EFVillage.check(EFVillage.object(type, { id: 'try', x, y, axis }), world).length);
+      const at = list.find(([, x, y]) => (x - y) * 60 > R.x0 + 120 && (x + y) * 30 > R.y0 + 120 && !EFVillage.check(EFVillage.object(type, { id: 'try', x, y, axis, state }), world).length);
       if (!at) throw new Error('no place at water for ' + type);
-      add(type, at[1], at[2], { axis }); clear.push([at[1] - 2, at[2] - 2, at[1] + 4, at[2] + 3.5]); return at.slice(1);
+      add(type, at[1], at[2], { axis, state }); clear.push([at[1] - 2, at[2] - 2, at[1] + 4, at[2] + 3.5]); return at.slice(1);
     };
     const m = put('watermill', 'y', [5, -4], -14, 16, -10, 0); views.mill = [m[0], m[1], 3];
-    const h = put('fishing_hut', 'x', [1.5, 17.4], -8, 8, 11, 23); views.shore = [h[0] - 0.5, h[1] - 0.2, 2.8];
+    const kind = hash.shore, h = kind === 'river' ? put('fishing_hut', 'x', [9, -8], -14, 22, -16, 4, { shore: kind }) : put('fishing_hut', 'x', [1.5, 17.4], -8, 8, 11, 23, kind ? { shore: kind } : null); views.shore = [h[0] - 0.5, h[1] - 0.2, 2.8];
     return { objects, views, clear };
   };
   root.VillageGallery = GALLERY; root.VillageWet = WET;

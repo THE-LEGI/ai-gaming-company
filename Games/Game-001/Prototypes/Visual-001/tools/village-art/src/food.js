@@ -87,18 +87,26 @@
       V.chimney(G, -0.6, -0.65, 1.4, 1.9, c.pal); cover(G, c, b, P.ze, P.zr); openings(G, c);
       // trodden way from the -a edge past the door to the boardwalk: dry ground, nothing stands on it
       V.path(G, [-0.98, 0.05], [0.36, 0.05], 0.18, c.pal, c.seed);
-      // boardwalk down to the jetty, posts reaching into the water
-      for (const x of [0.4, 0.74]) for (const y of [0.24, 0.62, 0.96]) G.line([[x, y, -0.28], [x, y, 0.1]], G.col(mul(c.pal.wood, 0.8), NB), G.lw(5));
-      for (let y = 0.02; y < 0.94; y += 0.115) G.box(0.34, y, 0.08, 0.8, y + 0.1, 0.12, mul(c.pal.plank, 0.9 + 0.18 * hash(c.seed, y * 40 | 0)));
-      G.line([[0.36, 0.92, 0.12], [0.36, 0.92, 0.36]], G.col(c.pal.wood, NB), G.lw(5));
+      // boardwalk down to the jetty, posts reaching into the water; a net store on dry ground has racks there instead
+      const kind = c.e.shore || 'lake';
+      if (kind === 'store') { for (const y of [0.52, 0.86]) { for (const x of [-0.6, 0.6]) G.line([[x, y, 0], [x, y, 0.62]], G.col(c.pal.wood, NB), G.lw(3)); G.line([[-0.6, y, 0.62], [0.6, y, 0.62]], G.col(c.pal.wood, NB), G.lw(2.4));
+          for (let i = 0; i < 7; i++) { const x = -0.5 + i * 0.165; G.line([[x, y, 0.62], [x, y, 0.42]], 'rgba(90,80,66,.8)', G.lw(1)); dot(G, [x, y, 0.38], 0.04, [168, 170, 168]); } } }
+      else { const end = kind === 'lake' ? 0.94 : 0.82;
+        for (const x of [0.4, 0.74]) for (const y of kind === 'lake' ? [0.24, 0.62, 0.96] : [0.66, 0.82]) G.line([[x, y, -0.28], [x, y, 0.1]], G.col(mul(c.pal.wood, 0.8), NB), G.lw(5));
+        for (let y = 0.02; y < end; y += 0.115) G.box(0.34, y, 0.08, 0.8, y + 0.1, 0.12, mul(c.pal.plank, 0.9 + 0.18 * hash(c.seed, y * 40 | 0)));
+        G.line([[0.36, end - 0.02, 0.12], [0.36, end - 0.02, 0.36]], G.col(c.pal.wood, NB), G.lw(5)); }
       // net drying on a rail and rods at the wall
       for (const x of [0.48, 0.92]) G.line([[x, -0.72, 0], [x, -0.72, 0.8]], G.col(c.pal.wood, NB), G.lw(3)); G.line([[0.48, -0.72, 0.8], [0.92, -0.72, 0.8]], G.col(c.pal.wood, NB), G.lw(3));
       for (let i = 0; i <= 5; i++) { const x = 0.48 + i * 0.088; G.line([[x, -0.72, 0.8], [x + 0.05, -0.7, 0.24]], 'rgba(86,96,92,.8)', G.lw(1)); G.line([[0.48, -0.72, 0.78 - i * 0.11], [0.92, -0.72, 0.74 - i * 0.1]], 'rgba(86,96,92,.6)', G.lw(1)); }
       for (const y of [-0.34, -0.26]) G.line([[0.34, y, 0], [0.25, y + 0.03, 1.2]], G.col([160, 128, 84], NB), G.lw(1.6));
       V.barrel(G, 0.74, -0.34, c.pal); V.crate(G, 0.5, -0.24, 0.2, c.pal, c.seed); for (let i = 0; i < 3; i++) dot(G, [0.46 + i * 0.05, -0.22, 0.22], 0.03, [178, 192, 200]); },
-    move(G, c) { const y = 0.6, bob = c.e.reducedMotion ? 0 : 0.02 * Math.sin(c.t * 1.4), x = -0.12, hull = [[x - 0.22, y - 0.28, 0.02], [x, y - 0.42, 0.04], [x + 0.2, y - 0.28, 0.02], [x + 0.2, y + 0.24, 0.02], [x, y + 0.38, 0.04], [x - 0.22, y + 0.24, 0.02]].map(p => [p[0], p[1], p[2] + bob - 0.08]);
-      G.face(hull, [120, 76, 52], NB); G.face(hull.map(p => [lerp(p[0], x, 0.22), lerp(p[1], y, 0.18), p[2] + 0.07]), [168, 122, 82], NZ); G.line(hull.concat([hull[0]]).map(p => [p[0], p[1], p[2] + 0.07]), G.col([92, 58, 42], NZ), G.lw(3.4));
-      G.line([[x - 0.18, y, 0.04 + bob], [x + 0.16, y, 0.04 + bob]], G.col(c.pal.plank, NZ), G.lw(4)); G.line([[x + 0.18, y + 0.1, 0.02 + bob], [0.36, 0.92, 0.3]], G.col([190, 170, 130], NB), G.lw(1.2)); } });
+    move(G, c) { const kind = c.e.shore || 'lake'; if (kind === 'store') return;
+      // the boat: lengthwise out from the bank on a lake shore with room, else along the bank
+      const along = kind !== 'lake', bob = c.e.reducedMotion ? 0 : 0.02 * Math.sin(c.t * 1.4), cx = along ? -0.08 : -0.12, cy = along ? 0.83 : 0.6;
+      const put = (u, v, z) => along ? [cx + v, cy - u * 0.75, z] : [cx + u, cy + v, z];
+      const ring = [[-0.22, -0.28, 0.02], [0, -0.42, 0.04], [0.2, -0.28, 0.02], [0.2, 0.24, 0.02], [0, 0.38, 0.04], [-0.22, 0.24, 0.02]], hull = ring.map(p => put(p[0], p[1], p[2] + bob - 0.08));
+      G.face(hull, [120, 76, 52], NB); G.face(ring.map(p => put(p[0] * 0.78, p[1] * 0.82, p[2] + bob - 0.01)), [168, 122, 82], NZ); G.line(hull.concat([hull[0]]).map(p => [p[0], p[1], p[2] + 0.07]), G.col([92, 58, 42], NZ), G.lw(3.4));
+      G.line([put(-0.18, 0, 0.04 + bob), put(0.16, 0, 0.04 + bob)], G.col(c.pal.plank, NZ), G.lw(4)); G.line([put(0.14, along ? 0.34 : 0.1, 0.02 + bob), [0.36, along ? 0.8 : 0.92, 0.3]], G.col([190, 170, 130], NB), G.lw(1.2)); } });
 
   // ---- garden: raised vegetable beds inside a low fence with a gate
   Vg.add('garden', { phase: 2, box: [-1.5, -1.5, 1.5, 1.5], height: 1.15, provisionalHeight: 0.4, animated: ['butterflies'],
@@ -136,7 +144,7 @@
   Vg.add('windmill', { phase: 2, box: [-0.98, -0.98, 0.98, 1.06], height: 5.3, provisionalHeight: 5.65, cart: true, reach: 0.85, animated: ['sails', 'windows'],
     plan() { return { doors: [{ s: 'A', c: 0.74, u: 0.04, z: 0.2, rgb: [118, 80, 54] }], windows: [win('B', 0.72, -0.18, 1.25, 0.24, 0.32), win('A', 0.63, -0.05, 2.15, 0.22, 0.3)], lamps: [[0.82, 0.42, 1.1]], notice: [0, 0, 4.9] }; },
     draw(G, c) { const pal = c.pal, wall = dry(c) ? [232, 214, 184] : c.region === 'lowland' ? pal.brick : pal.plaster, n = 8, ring = (r, z) => Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n * TAU; return [r * Math.cos(t), r * Math.sin(t), z]; });
-      V.ground(G, [-0.94, -0.94, 0.94, 1.02], pal.earth, 0.55); G.cast(-0.7, -0.7, 0.7, 0.7, 3.4, 0.7); G.foot(0.1, 0.1, 0.85, 0.85, 0.22);
+      V.ground(G, [-0.94, -0.94, 0.94, 1.02], pal.earth, 0.55); G.cast(-0.7, -0.7, 0.7, 0.7, 3.4, 0.7); G.foot(0.1, 0.1, 0.85, 0.85, 0.22); V.foundation(G, [6.5, 7.5, 0.5, 1.5, 2.5].map(k => ring(0.93, 0)[Math.floor(k)]), pal);
       const band = (r0, z0, r1, z1, rgb) => { const A = ring(r0, z0), B = ring(r1, z1); for (let i = 0; i < n; i++) { const j = (i + 1) % n, t = (i + 1) / n * TAU, nx = Math.cos(t), ny = Math.sin(t); if (nx + ny > -0.2) G.face([A[i], A[j], B[j], B[i]], rgb, [nx, ny, 0]); } };
       band(0.88, 0, 0.84, 0.75, pal.stone); G.face(ring(0.84, 0.75), pal.stone, NZ); band(0.8, 0.75, 0.62, 3.05, wall);
       G.soft(0.3, () => { for (let z = 0.16; z < 0.75; z += 0.18) G.line(ring(0.88 - z * 0.05, z).slice(6).concat(ring(0.88 - z * 0.05, z).slice(0, 4)), 'rgba(40,30,24,.3)', G.lw(1.4)); for (let z = 1.0; z < 3.0; z += 0.22) { const r = 0.8 - (z - 0.75) * 0.078, q = ring(r, z); G.line(q.slice(6).concat(q.slice(0, 4)), 'rgba(40,30,24,.18)', G.lw(1)); } });

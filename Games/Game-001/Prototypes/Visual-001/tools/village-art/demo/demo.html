@@ -8154,7 +8154,18 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // shade under what sits on top
     for (const [s, c, u0, u1] of [['A', b[2], b[1], b[3]], ['B', b[3], b[0], b[2]]]) quad(G, s, c, u0, u1, z1 - 0.09, z1, [30, 22, 20], 0.005, 0.18);
   }
-  const plinth = (G, b, h, pal, seed) => { for (const [s, c, u0, u1] of [['A', b[2] + 0.02, b[1] - 0.02, b[3] + 0.02], ['B', b[3] + 0.02, b[0] - 0.02, b[2] + 0.02]]) surface(G, s, c, u0, u1, 0, h, 'stone', pal.stone, seed); G.face([[b[0] - 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[3] + 0.02, h], [b[0] - 0.02, b[3] + 0.02, h]], mul(pal.stone, 1.08), NZ); };
+  // foundation course: a small stone ledge round the foot of a wall, carried down to the ground where it falls away.
+  // pts: the foot line on the visible sides (local [a, b]), each piece with its outward normal; G.drop(a, b): how far the ground lies below z = 0
+  const LEDGE = 0.07, OUT = 0.06;
+  function foundation(G, pts, pal) {
+    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l, 0], k = Math.max(1, Math.ceil(l / 0.25));
+      const at = j => [p[0] + dx * j / k, p[1] + dy * j / k], low = j => -(G.drop ? G.drop(...at(j)) : 0);
+      for (let j = 0; j < k; j++) { const a = at(j), b = at(j + 1); G.face([[a[0], a[1], low(j)], [b[0], b[1], low(j + 1)], [b[0], b[1], LEDGE], [a[0], a[1], LEDGE]], mul(pal.stone, j % 2 ? 0.8 : 0.86), n);
+        G.face([[a[0], a[1], LEDGE], [b[0], b[1], LEDGE], [b[0] - n[0] * OUT, b[1] - n[1] * OUT, LEDGE], [a[0] - n[0] * OUT, a[1] - n[1] * OUT, LEDGE]], mul(pal.stone, 1.12), NZ); } }
+  }
+  // the visible foot line of a rectangle [a0, b0, a1, b1]: along +a, then along +b (its outward normals follow from the direction)
+  const footLine = (b, o) => { o = o === undefined ? OUT : o; return [[b[2] + o, b[1] - o], [b[2] + o, b[3] + o], [b[0] - o, b[3] + o]]; };
+  const plinth = (G, b, h, pal, seed) => { foundation(G, footLine(b), pal); for (const [s, c, u0, u1] of [['A', b[2] + 0.02, b[1] - 0.02, b[3] + 0.02], ['B', b[3] + 0.02, b[0] - 0.02, b[2] + 0.02]]) surface(G, s, c, u0, u1, 0, h, 'stone', pal.stone, seed); G.face([[b[0] - 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[3] + 0.02, h], [b[0] - 0.02, b[3] + 0.02, h]], mul(pal.stone, 1.08), NZ); };
 
   // settled snow as the renderer reports it (kept pictures are painted anew when it starts or ends)
   const snowOn = G => G.K && G.K.env && G.K.env.snowCover > 0.05 ? Math.min(0.92, G.K.env.snowCover * 1.2) : 0;
@@ -8239,7 +8250,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function crate(G, x, y, s, pal, seed) { G.foot(x, y, s, s, 0.24); G.box(x - s / 2, y - s / 2, 0, x + s / 2, y + s / 2, s, mul(pal.plank, 0.9 + 0.2 * hash(seed, 1))); G.soft(0.36, () => { G.line([[x + s / 2, y - s / 2, 0], [x + s / 2, y + s / 2, s]], G.col(pal.wood, NA), G.lw(1.6)); G.line([[x - s / 2, y + s / 2, 0], [x + s / 2, y + s / 2, s]], G.col(pal.wood, NB), G.lw(1.6)); }); }
   function sack(G, x, y, z, rgb) { rgb = mul(rgb, 0.78); G.foot(x, y, 0.1, 0.1, z ? 0 : 0.22); dot(G, [x, y, z + 0.09], 0.11, rgb); dot(G, [x, y, z + 0.17], 0.075, mul(rgb, 1.08)); dot(G, [x, y, z + 0.24], 0.03, mul(rgb, 0.7)); }
 
-  const api = { DOOR, DOOR_W, STOREY, REGION, region, pick, on, quad, seg, surface, walls, plinth, roof, flatRoof, window: window_, glass, door, chimney, smoke, plant, laundry, ground, path, fence, barrel, crate, sack, dot, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
+  const api = { DOOR, DOOR_W, STOREY, REGION, region, pick, on, quad, seg, surface, walls, plinth, foundation, footLine, LEDGE, roof, flatRoof, window: window_, glass, door, chimney, smoke, plant, laundry, ground, path, fence, barrel, crate, sack, dot, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
   root.EFVillageKit = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -8264,9 +8275,24 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function footprint(o) { const b = TYPES[o.type.slice(3)].box; return o.axis === 'y' ? [o.x + b[1], o.y + b[0], o.x + b[3], o.y + b[2]] : [o.x + b[0], o.y + b[1], o.x + b[2], o.y + b[3]]; }
   // the pen of this object; a mirrored building swaps a and b, which keeps the painting order (same depth a + b)
   function pen(K, c, o) {
+    const G = penFor(K, c, o); G.drop = (a, b) => dropAt(o.env && o.env.base, a, b); return G;
+  }
+  function penFor(K, c, o) {
     if (o.axis !== 'y') return Kit.pen(K, c, [o.x, o.y, o.z]);
     const M = Object.create(K); Object.defineProperty(M, 'sc', { get: () => K.sc }); M.P = p => K.P([o.x + (p[1] - o.y), o.y + (p[0] - o.x), p[2]]); M.lit = (rgb, n) => K.lit(rgb, n && [n[1], n[0], n[2]]);
     return Kit.pen(M, c, [o.x, o.y, o.z]);
+  }
+  // ---- standing on real ground. The host owns the terrain and levels it (claude2); this only seats the drawing so that it neither
+  // floats nor sinks on what is left over: z = the highest ground under the parcel, the foundation course reaches down to the rest.
+  const DEEPEST = 0.3, GRID = 0.25;
+  function dropAt(B, a, b) { if (!B) return 0; const i = Math.max(0, Math.min(B.nx - 1, Math.round((a - B.a0) / GRID))), j = Math.max(0, Math.min(B.ny - 1, Math.round((b - B.b0) / GRID))); return B.d[j * B.nx + i]; }
+  function seat(o, height) {
+    const box = TYPES[o.type.slice(3)].box, a0 = box[0] - 0.1, b0 = box[1] - 0.1, nx = Math.ceil((box[2] + 0.1 - a0) / GRID) + 1, ny = Math.ceil((box[3] + 0.1 - b0) / GRID) + 1, h = [];
+    const at = (a, b) => o.axis === 'y' ? height(o.x + b, o.y + a) : height(o.x + a, o.y + b), clampA = a => V.clamp(a, box[0], box[2]), clampB = b => V.clamp(b, box[1], box[3]);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) h.push(at(clampA(a0 + i * GRID), clampB(b0 + j * GRID)));
+    const z = Math.max(...h), fall = z - Math.min(...h);
+    o.z = z; o.env.base = { a0, b0, nx, ny, d: h.map(v => +Math.min(DEEPEST, z - v).toFixed(3)) };
+    return { z, fall: +fall.toFixed(3), needsLevelling: fall > DEEPEST };
   }
   const lightness = K => V.clamp((K.env.dark - 0.18) / 0.3, 0, 1);
   function paint(K, c, o) { const ctx = context(o), G = pen(K, c, o); c.save(); c.lineJoin = c.lineCap = 'round'; ctx.T.draw(G, ctx); c.restore(); }
@@ -8293,13 +8319,23 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     // mill: 10G.3 asks for water along the whole side (a 0.5..1.3, b -1.3..1.3), which no bank of the test world gives; here: under the wheel
     watermill: { wet: [[0.67, -0.8, 0.97, 0.8]], dry: [[-1.3, -1.3, 0.4, 1.3]], walk: [[-0.72, 0.75], [-0.72, 1.3]] } };
   const samples = r => { const out = [], nx = Math.max(1, Math.ceil((r[2] - r[0]) / 0.25)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / 0.25)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) out.push([r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny]); return out; };
+  // other shores, without any made water. lake: the jetty above. short: the water begins farther out, the boat lies along the bank.
+  // river: the same short landing in running water. store: no water within reach, a net store with drying racks and no boat.
+  const LANDING = { wet: [[-0.5, 0.66, 0.8, 1]], dry: SHORE.fishing_hut.dry, walk: SHORE.fishing_hut.walk };
+  const HUTS = { lake: Object.assign({ needs: 'still' }, SHORE.fishing_hut), short: Object.assign({ needs: 'still' }, LANDING), river: Object.assign({ needs: 'flowing' }, LANDING),
+    store: { needs: null, wet: [], dry: SHORE.fishing_hut.dry.concat([[-0.34, 0.24, 0.8, 1]]), walk: SHORE.fishing_hut.walk } };
+  const shoreOf = o => o.type === 'vl_fishing_hut' ? HUTS[o.env && o.env.shore] || HUTS.lake : SHORE[o.type.slice(3)];
+  // the fishing hut that suits this ground, without moving it: the first variant and turning that passes the check
+  function fit(o, world) { for (const shore of ['lake', 'short', 'river', 'store']) for (const axis of ['x', 'y']) {
+      const t = Object.assign({}, o, { axis, env: Object.assign({}, o.env, { shore }) }); if (!check(t, { water: world.water }).length) return { shore, axis }; }
+    return null; }
   // what the parcel and the world must offer; water(x, y) -> 'flowing' | 'still' | null
   function check(o, world) {
     const T = TYPES[o.type.slice(3)], ctx = context(o), out = [], P = ctx.plan, f = footprint(o);
     const at = p => o.axis === 'y' ? [o.x + p[1], o.y + p[0]] : [o.x + p[0], o.y + p[1]];
-    const S = SHORE[o.type.slice(3)], water = p => world && world.water ? world.water(...at(p)) : null;
+    const S = shoreOf(o), need = S && S.needs !== undefined ? S.needs : T.needs, water = p => world && world.water ? world.water(...at(p)) : null;
     if (S) { const name = o.type.slice(3);
-      if (!S.wet.every(r => samples(r).every(p => water(p) === T.needs))) out.push(name + ' needs ' + T.needs + ' water under its whole ' + (T.needs === 'flowing' ? 'wheel side' : 'jetty'));
+      if (!S.wet.every(r => samples(r).every(p => water(p) === need))) out.push(name + ' needs ' + need + ' water under its whole ' + (name === 'watermill' ? 'wheel side' : 'jetty'));
       if (S.dry.some(r => samples(r).some(water))) out.push(name + ' foundation stands in water');
       if (S.walk.some((p, i) => i && samples([0, 0, 1, 0]).some(([k]) => water([S.walk[i - 1][0] + (p[0] - S.walk[i - 1][0]) * k, S.walk[i - 1][1] + (p[1] - S.walk[i - 1][1]) * k])))) out.push(name + ' way to the door runs through water'); }
     for (const other of (world && world.others) || []) { if (other === o) continue; const g = footprint(other); if (f[0] < g[2] - 1e-6 && g[0] < f[2] - 1e-6 && f[1] < g[3] - 1e-6 && g[1] < f[3] - 1e-6) out.push('overlaps ' + other.id); }
@@ -8314,11 +8350,11 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   function sprite(K, c, o) {
     const L = K.lightK; if (typeof OffscreenCanvas === 'undefined' || !c.drawImage || !L || !L.L) return false;
     const T = TYPES[o.type.slice(3)], f = footprint(o), z = o.z || 0, sx = -L.L[0] / L.lz * T.height, sy = -L.L[1] / L.lz * T.height, m = 40 * K.sc + 4;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]]) for (const p of [[x, y, z - 0.4], [x, y, z + T.height + 0.2], L.shadowA > 0.02 ? [x + sx, y + sy, z] : [x, y, z]]) { const q = K.P(p); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]]) for (const p of [[x, y, z - 0.4 - DEEPEST], [x, y, z + T.height + 0.2], L.shadowA > 0.02 ? [x + sx, y + sy, z] : [x, y, z]]) { const q = K.P(p); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
     const at = K.P([o.x, o.y, z]), ax = Math.floor(at[0]), ay = Math.floor(at[1]), dx = ax - Math.ceil(at[0] - x0 + m), dy = ay - Math.ceil(at[1] - y0 + m), W = Math.ceil(x1 + m) - dx + 1, H = Math.ceil(y1 + m) - dy + 1;
     if (!(W > 0 && H > 0) || W * H > LARGEST) return false;
     const light = n => K.lit([200, 150, 100], n).map(v => Math.round(v / 3)).join();
-    const key = [o.id, o.type, o.axis, o.x, o.y, o.env.region, o.env.growth, K.sc.toFixed(4), (at[0] - ax).toFixed(1), (at[1] - ay).toFixed(1), light([1, 0, 0]), light([0, 0, 1]), K.env.dark.toFixed(1), (K.env.snowCover || 0).toFixed(1), (L.shadowA || 0).toFixed(1), Math.round(sx * 5), Math.round(sy * 5)].join('|');
+    const key = [o.id, o.type, o.axis, o.x, o.y, z, o.env.region, o.env.growth, o.env.shore, o.env.rail && [!!o.env.rail.west, !!o.env.rail.east], o.env.base && o.env.base.d.join(), K.sc.toFixed(4), (at[0] - ax).toFixed(1), (at[1] - ay).toFixed(1), light([1, 0, 0]), light([0, 0, 1]), K.env.dark.toFixed(1), (K.env.snowCover || 0).toFixed(1), (L.shadowA || 0).toFixed(1), Math.round(sx * 5), Math.round(sy * 5)].join('|');
     let s = kept.get(key);
     if (s) { hits++; kept.delete(key); kept.set(key, s); }
     else { misses++; s = new OffscreenCanvas(W, H); const M = Object.create(K); Object.defineProperty(M, 'sc', { get: () => K.sc }); M.P = p => { const q = K.P(p); return [q[0] - dx, q[1] - dy]; };
@@ -8341,7 +8377,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     return { type, phase: T.phase, footprint: T.box, height: T.height, provisionalHeight: T.provisionalHeight, cartAccess: T.cart, needsWater: T.needs, occupants: T.occupants,
       entrances: (P.doors || []).map(d => ({ at: V.on(d.s, d.c, d.u, d.z || 0).map(v => +v.toFixed(2)), widthM: +((d.w || V.DOOR_W) * 2).toFixed(2), heightM: +((d.h || V.DOOR) * 2).toFixed(2) })),
       windows: (P.windows || []).length, animated: T.animated || [], airReach: T.reach || 0 }; };
-  const api = { SHORE, memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
+  const api = { SHORE, HUTS, fit, seat, DEEPEST, memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
   root.EFVillage = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -8512,18 +8548,26 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       V.chimney(G, -0.6, -0.65, 1.4, 1.9, c.pal); cover(G, c, b, P.ze, P.zr); openings(G, c);
       // trodden way from the -a edge past the door to the boardwalk: dry ground, nothing stands on it
       V.path(G, [-0.98, 0.05], [0.36, 0.05], 0.18, c.pal, c.seed);
-      // boardwalk down to the jetty, posts reaching into the water
-      for (const x of [0.4, 0.74]) for (const y of [0.24, 0.62, 0.96]) G.line([[x, y, -0.28], [x, y, 0.1]], G.col(mul(c.pal.wood, 0.8), NB), G.lw(5));
-      for (let y = 0.02; y < 0.94; y += 0.115) G.box(0.34, y, 0.08, 0.8, y + 0.1, 0.12, mul(c.pal.plank, 0.9 + 0.18 * hash(c.seed, y * 40 | 0)));
-      G.line([[0.36, 0.92, 0.12], [0.36, 0.92, 0.36]], G.col(c.pal.wood, NB), G.lw(5));
+      // boardwalk down to the jetty, posts reaching into the water; a net store on dry ground has racks there instead
+      const kind = c.e.shore || 'lake';
+      if (kind === 'store') { for (const y of [0.52, 0.86]) { for (const x of [-0.6, 0.6]) G.line([[x, y, 0], [x, y, 0.62]], G.col(c.pal.wood, NB), G.lw(3)); G.line([[-0.6, y, 0.62], [0.6, y, 0.62]], G.col(c.pal.wood, NB), G.lw(2.4));
+          for (let i = 0; i < 7; i++) { const x = -0.5 + i * 0.165; G.line([[x, y, 0.62], [x, y, 0.42]], 'rgba(90,80,66,.8)', G.lw(1)); dot(G, [x, y, 0.38], 0.04, [168, 170, 168]); } } }
+      else { const end = kind === 'lake' ? 0.94 : 0.82;
+        for (const x of [0.4, 0.74]) for (const y of kind === 'lake' ? [0.24, 0.62, 0.96] : [0.66, 0.82]) G.line([[x, y, -0.28], [x, y, 0.1]], G.col(mul(c.pal.wood, 0.8), NB), G.lw(5));
+        for (let y = 0.02; y < end; y += 0.115) G.box(0.34, y, 0.08, 0.8, y + 0.1, 0.12, mul(c.pal.plank, 0.9 + 0.18 * hash(c.seed, y * 40 | 0)));
+        G.line([[0.36, end - 0.02, 0.12], [0.36, end - 0.02, 0.36]], G.col(c.pal.wood, NB), G.lw(5)); }
       // net drying on a rail and rods at the wall
       for (const x of [0.48, 0.92]) G.line([[x, -0.72, 0], [x, -0.72, 0.8]], G.col(c.pal.wood, NB), G.lw(3)); G.line([[0.48, -0.72, 0.8], [0.92, -0.72, 0.8]], G.col(c.pal.wood, NB), G.lw(3));
       for (let i = 0; i <= 5; i++) { const x = 0.48 + i * 0.088; G.line([[x, -0.72, 0.8], [x + 0.05, -0.7, 0.24]], 'rgba(86,96,92,.8)', G.lw(1)); G.line([[0.48, -0.72, 0.78 - i * 0.11], [0.92, -0.72, 0.74 - i * 0.1]], 'rgba(86,96,92,.6)', G.lw(1)); }
       for (const y of [-0.34, -0.26]) G.line([[0.34, y, 0], [0.25, y + 0.03, 1.2]], G.col([160, 128, 84], NB), G.lw(1.6));
       V.barrel(G, 0.74, -0.34, c.pal); V.crate(G, 0.5, -0.24, 0.2, c.pal, c.seed); for (let i = 0; i < 3; i++) dot(G, [0.46 + i * 0.05, -0.22, 0.22], 0.03, [178, 192, 200]); },
-    move(G, c) { const y = 0.6, bob = c.e.reducedMotion ? 0 : 0.02 * Math.sin(c.t * 1.4), x = -0.12, hull = [[x - 0.22, y - 0.28, 0.02], [x, y - 0.42, 0.04], [x + 0.2, y - 0.28, 0.02], [x + 0.2, y + 0.24, 0.02], [x, y + 0.38, 0.04], [x - 0.22, y + 0.24, 0.02]].map(p => [p[0], p[1], p[2] + bob - 0.08]);
-      G.face(hull, [120, 76, 52], NB); G.face(hull.map(p => [lerp(p[0], x, 0.22), lerp(p[1], y, 0.18), p[2] + 0.07]), [168, 122, 82], NZ); G.line(hull.concat([hull[0]]).map(p => [p[0], p[1], p[2] + 0.07]), G.col([92, 58, 42], NZ), G.lw(3.4));
-      G.line([[x - 0.18, y, 0.04 + bob], [x + 0.16, y, 0.04 + bob]], G.col(c.pal.plank, NZ), G.lw(4)); G.line([[x + 0.18, y + 0.1, 0.02 + bob], [0.36, 0.92, 0.3]], G.col([190, 170, 130], NB), G.lw(1.2)); } });
+    move(G, c) { const kind = c.e.shore || 'lake'; if (kind === 'store') return;
+      // the boat: lengthwise out from the bank on a lake shore with room, else along the bank
+      const along = kind !== 'lake', bob = c.e.reducedMotion ? 0 : 0.02 * Math.sin(c.t * 1.4), cx = along ? -0.08 : -0.12, cy = along ? 0.83 : 0.6;
+      const put = (u, v, z) => along ? [cx + v, cy - u * 0.75, z] : [cx + u, cy + v, z];
+      const ring = [[-0.22, -0.28, 0.02], [0, -0.42, 0.04], [0.2, -0.28, 0.02], [0.2, 0.24, 0.02], [0, 0.38, 0.04], [-0.22, 0.24, 0.02]], hull = ring.map(p => put(p[0], p[1], p[2] + bob - 0.08));
+      G.face(hull, [120, 76, 52], NB); G.face(ring.map(p => put(p[0] * 0.78, p[1] * 0.82, p[2] + bob - 0.01)), [168, 122, 82], NZ); G.line(hull.concat([hull[0]]).map(p => [p[0], p[1], p[2] + 0.07]), G.col([92, 58, 42], NZ), G.lw(3.4));
+      G.line([put(-0.18, 0, 0.04 + bob), put(0.16, 0, 0.04 + bob)], G.col(c.pal.plank, NZ), G.lw(4)); G.line([put(0.14, along ? 0.34 : 0.1, 0.02 + bob), [0.36, along ? 0.8 : 0.92, 0.3]], G.col([190, 170, 130], NB), G.lw(1.2)); } });
 
   // ---- garden: raised vegetable beds inside a low fence with a gate
   Vg.add('garden', { phase: 2, box: [-1.5, -1.5, 1.5, 1.5], height: 1.15, provisionalHeight: 0.4, animated: ['butterflies'],
@@ -8561,7 +8605,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   Vg.add('windmill', { phase: 2, box: [-0.98, -0.98, 0.98, 1.06], height: 5.3, provisionalHeight: 5.65, cart: true, reach: 0.85, animated: ['sails', 'windows'],
     plan() { return { doors: [{ s: 'A', c: 0.74, u: 0.04, z: 0.2, rgb: [118, 80, 54] }], windows: [win('B', 0.72, -0.18, 1.25, 0.24, 0.32), win('A', 0.63, -0.05, 2.15, 0.22, 0.3)], lamps: [[0.82, 0.42, 1.1]], notice: [0, 0, 4.9] }; },
     draw(G, c) { const pal = c.pal, wall = dry(c) ? [232, 214, 184] : c.region === 'lowland' ? pal.brick : pal.plaster, n = 8, ring = (r, z) => Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n * TAU; return [r * Math.cos(t), r * Math.sin(t), z]; });
-      V.ground(G, [-0.94, -0.94, 0.94, 1.02], pal.earth, 0.55); G.cast(-0.7, -0.7, 0.7, 0.7, 3.4, 0.7); G.foot(0.1, 0.1, 0.85, 0.85, 0.22);
+      V.ground(G, [-0.94, -0.94, 0.94, 1.02], pal.earth, 0.55); G.cast(-0.7, -0.7, 0.7, 0.7, 3.4, 0.7); G.foot(0.1, 0.1, 0.85, 0.85, 0.22); V.foundation(G, [6.5, 7.5, 0.5, 1.5, 2.5].map(k => ring(0.93, 0)[Math.floor(k)]), pal);
       const band = (r0, z0, r1, z1, rgb) => { const A = ring(r0, z0), B = ring(r1, z1); for (let i = 0; i < n; i++) { const j = (i + 1) % n, t = (i + 1) / n * TAU, nx = Math.cos(t), ny = Math.sin(t); if (nx + ny > -0.2) G.face([A[i], A[j], B[j], B[i]], rgb, [nx, ny, 0]); } };
       band(0.88, 0, 0.84, 0.75, pal.stone); G.face(ring(0.84, 0.75), pal.stone, NZ); band(0.8, 0.75, 0.62, 3.05, wall);
       G.soft(0.3, () => { for (let z = 0.16; z < 0.75; z += 0.18) G.line(ring(0.88 - z * 0.05, z).slice(6).concat(ring(0.88 - z * 0.05, z).slice(0, 4)), 'rgba(40,30,24,.3)', G.lw(1.4)); for (let z = 1.0; z < 3.0; z += 0.22) { const r = 0.8 - (z - 0.75) * 0.078, q = ring(r, z); G.line(q.slice(6).concat(q.slice(0, 4)), 'rgba(40,30,24,.18)', G.lw(1)); } });
@@ -8600,7 +8644,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       cover(G, c, b, P.ze, P.zr);
       for (const w of P.windows) V.window(G, w, c.pal, c.seed); for (const d of P.doors) V.door(G, Object.assign({}, d, { z: P.floor }), c.pal);
       // loading dock at cart-bed height, ramp at the side
-      G.box(-1.85, 0.62, 0, 1.25, 1.12, P.floor, c.pal.stone, mul(c.pal.plank, 0.95));
+      V.foundation(G, V.footLine([-1.85, 0.62, 1.25, 1.12], 0.03), c.pal); G.box(-1.85, 0.62, 0, 1.25, 1.12, P.floor, c.pal.stone, mul(c.pal.plank, 0.95));
       G.soft(0.3, () => { for (let x = -1.7; x < 1.2; x += 0.2) G.line([[x, 0.64, P.floor + 0.003], [x, 1.1, P.floor + 0.003]], G.col(mul(c.pal.plank, 0.7), NZ), G.lw(1.2)); });
       G.face([[1.25, 0.64, P.floor], [1.85, 0.64, 0.01], [1.85, 1.1, 0.01], [1.25, 1.1, P.floor]], mul(c.pal.plank, 0.88), [0.5, 0, 0.87]); G.face([[1.25, 1.1, 0], [1.85, 1.1, 0], [1.25, 1.1, P.floor]], mul(c.pal.stone, 0.85), NB);
       // hatch under the gable edge with hoist arm
@@ -8614,7 +8658,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   Vg.add('granary', { phase: 3, box: [-1.2, -1.2, 1.2, 1.2], height: 2.75, provisionalHeight: 2.4, cart: true, animated: ['birds'],
     plan() { const body = [-0.92, -0.92, 0.72, 0.52], floor = 0.5; return { body, floor, ze: 1.7, zr: 2.45, doors: [{ s: 'B', c: 0.52, u: -0.1, z: floor, h: 1.08, rgb: [106, 74, 52] }], windows: [], lamps: [[0.3, 0.62, 1.35]], notice: [-0.1, -0.2, 2.8] }; },
     draw(G, c) { const P = c.plan, b = P.body; V.ground(G, [-1.16, -1.16, 1.16, 1.16], c.pal.earth, 0.5); G.cast(b[0], b[1], b[2], b[3], 2.0, 0.8);
-      for (const x of [b[0] + 0.14, (b[0] + b[2]) / 2, b[2] - 0.14]) for (const y of [b[1] + 0.14, b[3] - 0.14]) { G.box(x - 0.09, y - 0.09, 0, x + 0.09, y + 0.09, 0.34, c.pal.stone); G.box(x - 0.16, y - 0.16, 0.34, x + 0.16, y + 0.16, 0.42, c.pal.stone, mul(c.pal.stone, 1.14)); }
+      for (const x of [b[0] + 0.14, (b[0] + b[2]) / 2, b[2] - 0.14]) for (const y of [b[1] + 0.14, b[3] - 0.14]) { V.foundation(G, V.footLine([x - 0.1, y - 0.1, x + 0.1, y + 0.1], 0.02), c.pal); G.box(x - 0.09, y - 0.09, 0, x + 0.09, y + 0.09, 0.34, c.pal.stone); G.box(x - 0.16, y - 0.16, 0.34, x + 0.16, y + 0.16, 0.42, c.pal.stone, mul(c.pal.stone, 1.14)); }
       G.box(b[0], b[1], 0.42, b[2], b[3], P.floor, c.pal.wood);
       V.walls(G, b, P.floor, P.ze, dry(c) ? 'plaster' : 'board', dry(c) ? c.pal.plaster : c.pal.plank, c.seed, c.pal);
       for (const u of [-0.72, 0.5]) V.quad(G, 'B', b[3], u - 0.08, u + 0.08, 1.35, 1.46, [50, 36, 28], 0.01);
@@ -8626,34 +8670,45 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       V.sack(G, 0.86, 0.5, 0, [214, 196, 160]); V.sack(G, 0.9, 0.26, 0, [202, 184, 150]); V.sack(G, 0.88, 0.38, 0.2, [208, 190, 156]); V.barrel(G, -0.96, 0.92, c.pal); },
     move(G, c) { if (c.e.reducedMotion || G.K.env.dark > 0.3) return; for (let i = 0; i < 3; i++) { const x = 0.5 + i * 0.22, y = 0.85 + 0.12 * (i % 2), peck = Math.max(0, Math.sin(c.t * 2.6 + i * 2)); G.foot(x, y, 0.04, 0.04, 0.2); dot(G, [x, y, 0.06], 0.04, [118, 100, 88]); dot(G, [x + 0.045, y, 0.1 - 0.06 * peck], 0.022, [96, 84, 76]); } } });
 
-  // ---- station: house, covered platform at boarding height, track bed with two rails through the whole parcel, signal; the track leaves at both short sides
-  const TRACK = { y: 0.92, gauge: 0.72 };
+  // ---- station: the way in is on the +b side (road or footway): entrance building at the front left, a ramp up to the platform at the
+  // front right, the track behind the platform, so nobody crosses it. Without a rail line (o.env.rail) the track ends at buffer stops.
+  const TRACK = { y: -0.92, gauge: 0.72, end: 2.86 };
   Vg.add('station', { phase: 3, box: [-3, -1.5, 3, 1.5], height: 3.0, provisionalHeight: 2.0, cart: true, animated: ['signal', 'clock', 'passengers', 'windows'],
-    plan() { const body = [-2.5, -1.35, -0.55, -0.35], floor = 0.24;
-      return { body, floor, ze: 1.7, zr: 2.3, track: TRACK, doors: [{ s: 'B', c: -0.35, u: -1.55, z: floor, w: 0.62, rgb: [62, 96, 112] }],
-        windows: [win('B', -0.35, -2.16, 0.74, 0.32, 0.46), win('B', -0.35, -0.94, 0.74, 0.32, 0.46), win('A', -0.55, -0.85, 0.74, 0.3, 0.46)], chimneys: [], lamps: [[0.5, 0.18, 1.5], [2.2, 0.18, 1.5], [-1.2, -0.22, 1.35]], notice: [-1.5, -0.8, 2.75] }; },
-    draw(G, c) { const P = c.plan, b = P.body, pal = c.pal, T = TRACK; V.ground(G, [-2.96, -1.46, 2.96, 0.4], pal.stone, 0.5);
-      shell(G, c, b, P.floor, P.ze, dry(c) ? 'plaster' : 'timber', pick([pal.plaster, [222, 196, 144]], c.seed, 4)); cover(G, c, b, P.ze, P.zr); openings(G, c);
-      // platform with a stone edge and a yellow-less pale edge stripe, ramp at the road side
-      G.box(-2.6, -0.35, 0, 2.6, 0.42, P.floor, pal.stone, mul(pal.stone, 1.12)); G.line([[-2.6, 0.38, P.floor + 0.004], [2.6, 0.38, P.floor + 0.004]], G.col([236, 232, 218], NZ), G.lw(2.6));
-      G.face([[2.6, -0.35, P.floor], [2.96, -0.35, 0.01], [2.96, 0.3, 0.01], [2.6, 0.3, P.floor]], mul(pal.stone, 1.02), [0.55, 0, 0.83]);
-      // waiting roof on posts
-      for (const x of [0.05, 1.3, 2.4]) G.beam([x, -0.16, P.floor], [x, -0.16, 1.62], pal.wood, G.lw(5));
-      G.face([[-0.2, -0.5, 1.78], [2.6, -0.5, 1.78], [2.6, 0.3, 1.56], [-0.2, 0.3, 1.56]], dry(c) ? [190, 150, 98] : pick(pal.roof, c.seed, 1), [0, 0.27, 0.96]); G.line([[-0.2, 0.3, 1.52], [2.6, 0.3, 1.52]], G.col(pal.trim, NB), G.lw(3.4));
-      // bench, luggage, clock post
-      for (const x of [0.5, 1.75]) { G.box(x, -0.16, 0.38, x + 0.6, 0, 0.43, pal.plank); G.box(x, -0.2, 0.43, x + 0.6, -0.16, 0.66, pal.plank); for (const dx of [0.05, 0.55]) G.line([[x + dx, -0.08, P.floor], [x + dx, -0.08, 0.38]], G.col(pal.wood, NB), G.lw(3)); }
-      G.box(1.38, 0.02, P.floor, 1.6, 0.16, 0.38, [140, 92, 60]); G.box(1.42, 0.03, 0.38, 1.56, 0.15, 0.48, [96, 110, 124]);
-      // track: ballast, sleepers, rails
-      V.ground(G, [-3, T.y - 0.52, 3, T.y + 0.52], [128, 118, 108], 1);
-      G.soft(0.24, () => { for (let i = 0; i < 260; i++) dot(G, [-2.96 + hash(5, i) * 5.92, T.y - 0.46 + hash(7, i) * 0.92, 0.012], 0.025, mul([132, 122, 112], 0.75 + 0.5 * hash(9, i))); });
-      for (let x = -2.9; x < 2.95; x += 0.24) G.box(x, T.y - 0.44, 0, x + 0.1, T.y + 0.44, 0.04, [96, 70, 52]);
-      for (const dy of [-T.gauge / 2, T.gauge / 2]) { G.line([[-3, T.y + dy, 0.07], [3, T.y + dy, 0.07]], G.col([74, 70, 70], NB), G.lw(4)); G.line([[-3, T.y + dy, 0.09], [3, T.y + dy, 0.09]], G.col([196, 200, 208], NZ), G.lw(1.8)); }
+    plan() { const body = [-2.5, 0.4, -0.55, 1.28], floor = 0.24;
+      return { body, floor, ze: 1.7, zr: 2.3, track: TRACK, ramp: [2.1, 0.35, 2.7, 1.15], doors: [{ s: 'B', c: 1.28, u: -1.55, z: floor, w: 0.62, rgb: [62, 96, 112] }],
+        windows: [win('B', 1.28, -2.16, 0.74, 0.32, 0.46), win('B', 1.28, -0.94, 0.74, 0.32, 0.46), win('A', -0.55, 0.84, 0.74, 0.3, 0.46)], chimneys: [], lamps: [[0.5, -0.18, 1.5], [2.2, -0.18, 1.5], [-1.2, 1.4, 1.35]], notice: [-1.5, 0.8, 2.75] }; },
+    draw(G, c) { const P = c.plan, b = P.body, pal = c.pal, T = TRACK, rail = c.e.rail || {}, x0 = rail.west ? -3 : -T.end, x1 = rail.east ? 3 : T.end, R = P.ramp;
+      V.ground(G, [-2.96, -0.35, 2.96, 1.46], pal.stone, 0.5);
+      // track behind the platform: ballast, sleepers, rails
+      V.ground(G, [x0, T.y - 0.52, x1, T.y + 0.52], [128, 118, 108], 1);
+      G.soft(0.24, () => { for (let i = 0; i < 260; i++) dot(G, [x0 + 0.04 + hash(5, i) * (x1 - x0 - 0.08), T.y - 0.46 + hash(7, i) * 0.92, 0.012], 0.025, mul([132, 122, 112], 0.75 + 0.5 * hash(9, i))); });
+      for (let x = x0 + 0.1; x < x1 - 0.05; x += 0.24) G.box(x, T.y - 0.44, 0, x + 0.1, T.y + 0.44, 0.04, [96, 70, 52]);
+      for (const dy of [-T.gauge / 2, T.gauge / 2]) { G.line([[x0, T.y + dy, 0.07], [x1, T.y + dy, 0.07]], G.col([74, 70, 70], NB), G.lw(4)); G.line([[x0, T.y + dy, 0.09], [x1, T.y + dy, 0.09]], G.col([196, 200, 208], NZ), G.lw(1.8)); }
+      // buffer stops where no line goes on
+      for (const [x, open] of [[x0, rail.west], [x1, rail.east]]) if (!open) { for (const dy of [-T.gauge / 2, T.gauge / 2]) { G.box(x - 0.07, T.y + dy - 0.05, 0, x + 0.07, T.y + dy + 0.05, 0.38, [92, 66, 48]); }
+        G.box(x - 0.05, T.y - 0.48, 0.26, x + 0.05, T.y + 0.48, 0.4, [188, 66, 52], [226, 220, 208]); }
       // signal mast at the far end, beyond the platform
-      G.box(-2.82, 0.2, 0, -2.7, 0.32, 0.1, pal.stone); G.line([[-2.76, 0.26, 0.1], [-2.76, 0.26, 2.2]], G.col([92, 96, 100], NB), G.lw(5)); V.plant(G, [-0.3, -0.4, P.floor], 0.13, pal, c.seed, [214, 72, 64]); V.plant(G, [-2.78, -1.2, 0], 0.2, pal, c.seed + 3); },
+      G.box(-2.82, -0.32, 0, -2.7, -0.2, 0.1, pal.stone); G.line([[-2.76, -0.26, 0.1], [-2.76, -0.26, 2.2]], G.col([92, 96, 100], NB), G.lw(5));
+      // platform with its pale edge along the track
+      V.foundation(G, V.footLine([-2.6, -0.42, 2.6, 0.35], 0.03), pal);
+      G.box(-2.6, -0.42, 0, 2.6, 0.35, P.floor, pal.stone, mul(pal.stone, 1.12)); G.line([[-2.6, -0.38, P.floor + 0.004], [2.6, -0.38, P.floor + 0.004]], G.col([236, 232, 218], NZ), G.lw(2.6));
+      // waiting roof on posts
+      for (const x of [0.05, 1.3, 2.4]) G.beam([x, -0.2, P.floor], [x, -0.2, 1.62], pal.wood, G.lw(5));
+      G.face([[-0.2, -0.46, 1.78], [2.6, -0.46, 1.78], [2.6, 0.3, 1.56], [-0.2, 0.3, 1.56]], dry(c) ? [190, 150, 98] : pick(pal.roof, c.seed, 1), [0, 0.27, 0.96]); G.line([[-0.2, 0.3, 1.52], [2.6, 0.3, 1.52]], G.col(pal.trim, NB), G.lw(3.4));
+      // bench and luggage on the platform
+      for (const x of [0.5, 1.75]) { G.box(x, -0.2, 0.38, x + 0.6, -0.04, 0.43, pal.plank); G.box(x, -0.24, 0.43, x + 0.6, -0.2, 0.66, pal.plank); for (const dx of [0.05, 0.55]) G.line([[x + dx, -0.12, P.floor], [x + dx, -0.12, 0.38]], G.col(pal.wood, NB), G.lw(3)); }
+      G.box(1.38, 0.02, P.floor, 1.6, 0.16, 0.38, [140, 92, 60]); G.box(1.42, 0.03, 0.38, 1.56, 0.15, 0.48, [96, 110, 124]);
+      // ramp from the road side up to the platform, with a hand rail
+      G.face([[R[0], R[1], P.floor], [R[2], R[1], P.floor], [R[2], R[3], 0.01], [R[0], R[3], 0.01]], mul(pal.stone, 1.06), [0, 0.3, 0.95]); G.face([[R[2], R[1], P.floor], [R[2], R[3], 0.01], [R[2], R[1], 0]], mul(pal.stone, 0.82), NA);
+      G.line([[R[2], R[1], P.floor + 0.42], [R[2], R[3], 0.43]], G.col(pal.wood, NA), G.lw(2.4)); for (const k of [0, 0.5, 1]) G.line([[R[2], lerp(R[1], R[3], k), lerp(P.floor, 0.01, k)], [R[2], lerp(R[1], R[3], k), lerp(P.floor, 0.01, k) + 0.42]], G.col(pal.wood, NA), G.lw(2.4));
+      V.path(G, [(R[0] + R[2]) / 2, R[3]], [(R[0] + R[2]) / 2, 1.48], 0.56, pal, c.seed); V.path(G, [-1.55, 1.3], [-1.55, 1.48], 0.6, pal, c.seed + 1); V.path(G, [0.3, 0.4], [0.3, 1.48], 0.8, pal, c.seed + 2);     // where the world's way arrives
+      // entrance building in front of the platform
+      shell(G, c, b, P.floor, P.ze, dry(c) ? 'plaster' : 'timber', pick([pal.plaster, [222, 196, 144]], c.seed, 4)); cover(G, c, b, P.ze, P.zr); openings(G, c);
+      V.plant(G, [-0.3, 1.36, 0], 0.16, pal, c.seed, [214, 72, 64]); V.plant(G, [-2.76, 1.22, 0], 0.18, pal, c.seed + 3); },
     move(G, c) { const P = c.plan, go = c.active;
       // signal arm: raised for a running line, level for a closed one
-      const a = go ? 0.75 : 0; G.beam([-2.76, 0.26, 2.1], [-2.76 + 0.48 * Math.cos(a), 0.26, 2.1 + 0.48 * Math.sin(a)], [188, 66, 52], G.lw(6)); dot(G, [-2.76, 0.28, 2.1], 0.04, [236, 232, 218]); dot(G, [-2.76, 0.3, 1.92], 0.045, go ? [110, 200, 120] : [222, 84, 60]);
-      // station clock on the house wall
+      const a = go ? 0.75 : 0; G.beam([-2.76, -0.26, 2.1], [-2.76 + 0.48 * Math.cos(a), -0.26, 2.1 + 0.48 * Math.sin(a)], [188, 66, 52], G.lw(6)); dot(G, [-2.76, -0.24, 2.1], 0.04, [236, 232, 218]); dot(G, [-2.76, -0.22, 1.92], 0.045, go ? [110, 200, 120] : [222, 84, 60]);
+      // station clock above the entrance
       const cx = -1.55, cz = 1.55, y = P.body[3] + 0.02, t = c.t / 30; G.face(G.ring([cx, y, cz], 0.15, 'b', 14), [238, 234, 220], NB); G.line(G.ring([cx, y, cz], 0.15, 'b', 14), G.col([62, 60, 66], NB), G.lw(2.4), true);
       G.line([[cx, y + 0.01, cz], [cx + 0.11 * Math.sin(t), y + 0.01, cz + 0.11 * Math.cos(t)]], G.col([50, 46, 50], NB), G.lw(1.6)); G.line([[cx, y + 0.01, cz], [cx + 0.07 * Math.sin(t / 12), y + 0.01, cz + 0.07 * Math.cos(t / 12)]], G.col([50, 46, 50], NB), G.lw(2.2));
       // people waiting while the station works
@@ -8663,7 +8718,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   Vg.add('tower', { phase: 3, box: [-0.8, -0.8, 0.8, 0.9], height: 5.4, provisionalHeight: 5.4, animated: ['flag'],
     plan() { return { doors: [{ s: 'B', c: 0.5, u: 0, z: 0, w: 0.52 }], windows: [], lamps: [[0.52, 0.52, 3.75]], notice: [0, 0, 5.2] }; },
     draw(G, c) { const pal = c.pal, wood = pal.wood, deck = 3.4, r = z => lerp(0.62, 0.46, z / deck); V.ground(G, [-0.76, -0.76, 0.76, 0.86], pal.earth, 0.55); G.cast(-0.5, -0.5, 0.5, 0.5, 3.6, 0.6); V.path(G, [0, 0.6], [0, 0.88], 0.5, pal, c.seed);
-      for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) G.box(x * 0.62 - 0.1, y * 0.62 - 0.1, 0, x * 0.62 + 0.1, y * 0.62 + 0.1, 0.24, pal.stone);
+      for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { V.foundation(G, V.footLine([x * 0.62 - 0.1, y * 0.62 - 0.1, x * 0.62 + 0.1, y * 0.62 + 0.1], 0.02), pal); G.box(x * 0.62 - 0.1, y * 0.62 - 0.1, 0, x * 0.62 + 0.1, y * 0.62 + 0.1, 0.24, pal.stone); }
       const leg = (x, y) => G.beam([x * r(0.24), y * r(0.24), 0.24], [x * r(deck), y * r(deck), deck], wood, G.lw(7)); leg(-1, -1);
       const brace = (p, q) => G.beam(p, q, mul(wood, 1.1), G.lw(3));
       // back bracing first, then stair, then the front faces
@@ -8699,6 +8754,15 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       views.real_homes = [15, 17.6, 2.4]; views.real_shore = [-1.6, 17.2, 2.6]; views.real_station = [-16, 4, 2.2]; views.village = views.real_homes;
       return { objects, views, clear };
     }
+    // 'slope': two homes on uneven ground of the test world (the painted hill), seated the way the host would without levelling
+    if (layout === 'slope') {
+      const R = site.land.RECT, spots = [];
+      for (let x = -30; x < 40; x += 0.5) for (let y = -34; y < 40; y += 0.5) { const X = (x - y) * 60, Y = (x + y) * 30; if (X < R.x0 + 500 || X > R.x1 - 500 || Y < R.y0 + 500 || Y > R.y1 - 500 || site.roadDist(x, y) < 4) continue;
+        const h = []; for (let i = -1.25; i <= 1.33; i += 0.4) for (let j = -0.9; j <= 1.5; j += 0.4) { if (site.land.inWater(x + i, y + j)) h.push(99); else h.push(site.height(x + i, y + j)); } const f = Math.max(...h) - Math.min(...h); if (f > 0.22 && f < 0.3) spots.push([x, y]); }
+      if (!spots.length) throw new Error('no sloped place');
+      const a = spots[spots.length >> 1]; add('house', a[0], a[1]); clear.push([a[0] - 3, a[1] - 3, a[0] + 8, a[1] + 8]); views.slope = [a[0], a[1] + 0.3, 3.6];
+      return { objects, views, clear, seat: true };
+    }
     // the works road runs along y = 12.3 and a branch near x = 22: every parcel keeps off both
     if (layout === 'single') {
       // one building alone, so that nothing hides it
@@ -8723,17 +8787,17 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     }
     // watermill (axis 'y': its wheel side faces +y) and fishing hut: at real water that passes the placement check, nearest the wish
     const water = (x, y) => !site.land.inWater(x, y) ? null : Math.abs(y - site.river.c(x)) <= site.river.half(x) + 0.1 ? 'flowing' : 'still', R = site.land.RECT;
-    const put = (type, axis, wish, x0, x1, y0, y1) => {
+    const put = (type, axis, wish, x0, x1, y0, y1, state) => {
       const others = objects.map((q, i) => EFVillage.object(q[0], Object.assign({ id: 'plan.' + i, x: q[1], y: q[2] }, q[3]))), list = [];
       for (let x = x0; x <= x1; x += 0.2) for (let y = y0; y <= y1; y += 0.05) list.push([(x - wish[0]) ** 2 + (y - wish[1]) ** 2, +x.toFixed(2), +y.toFixed(2)]);
       list.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
       const world = { water, height: site.height, roadDist: site.roadDist, others };
-      const at = list.find(([, x, y]) => (x - y) * 60 > R.x0 + 120 && (x + y) * 30 > R.y0 + 120 && !EFVillage.check(EFVillage.object(type, { id: 'try', x, y, axis }), world).length);
+      const at = list.find(([, x, y]) => (x - y) * 60 > R.x0 + 120 && (x + y) * 30 > R.y0 + 120 && !EFVillage.check(EFVillage.object(type, { id: 'try', x, y, axis, state }), world).length);
       if (!at) throw new Error('no place at water for ' + type);
-      add(type, at[1], at[2], { axis }); clear.push([at[1] - 2, at[2] - 2, at[1] + 4, at[2] + 3.5]); return at.slice(1);
+      add(type, at[1], at[2], { axis, state }); clear.push([at[1] - 2, at[2] - 2, at[1] + 4, at[2] + 3.5]); return at.slice(1);
     };
     const m = put('watermill', 'y', [5, -4], -14, 16, -10, 0); views.mill = [m[0], m[1], 3];
-    const h = put('fishing_hut', 'x', [1.5, 17.4], -8, 8, 11, 23); views.shore = [h[0] - 0.5, h[1] - 0.2, 2.8];
+    const kind = hash.shore, h = kind === 'river' ? put('fishing_hut', 'x', [9, -8], -14, 22, -16, 4, { shore: kind }) : put('fishing_hut', 'x', [1.5, 17.4], -8, 8, 11, 23, kind ? { shore: kind } : null); views.shore = [h[0] - 0.5, h[1] - 0.2, 2.8];
     return { objects, views, clear };
   };
   root.VillageGallery = GALLERY; root.VillageWet = WET;
@@ -8747,6 +8811,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const create = EFSite.create;
   EFSite.create = (D, opt) => { const site = create(D, Object.assign({}, opt, { biome: BIOME }));
     const plan = root.VillagePlan(site, hash), objs = plan.objects.filter(q => EFVillage.TYPES[q[0]]).map(([type, x, y, extra]) => EFVillage.object(type, Object.assign({ id: 'vl.' + type + '.' + x + '.' + y, x, y, region: BIOME, state: Object.assign({ occupied: 1, active: true }, extra && extra.state) }, extra && extra.axis ? { axis: extra.axis } : null)));
+    if (plan.seat && EFVillage.seat) objs.forEach(o => EFVillage.seat(o, site.height)); else if (plan.seat) objs.forEach(o => { o.z = site.height(o.x, o.y); });
     EFVillage.register();
     const inside = (p, x, y) => x > p[0] && x < p[2] && y > p[1] && y < p[3], near = (x, y, m) => objs.some(o => { const f = EFVillage.footprint(o); return x > f[0] - m && x < f[2] + m && y > f[1] - m && y < f[3] + m; });
     site.trees = site.trees.filter(t => !near(t.x, t.y, 0.9) && !plan.clear.some(c => inside(c, t.x, t.y))); site.shrubs = (site.shrubs || []).filter(t => !near(t.x, t.y, 0.6) && !plan.clear.some(c => inside(c, t.x, t.y)));

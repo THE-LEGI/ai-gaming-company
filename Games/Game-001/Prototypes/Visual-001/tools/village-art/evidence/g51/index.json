@@ -1,0 +1,57 @@
+[
+ {
+  "letter": "a",
+  "shows": "station, before",
+  "time": "day"
+ },
+ {
+  "letter": "b",
+  "shows": "station, after",
+  "time": "day"
+ },
+ {
+  "letter": "c",
+  "shows": "station at night, before",
+  "time": "night"
+ },
+ {
+  "letter": "d",
+  "shows": "station at night, after",
+  "time": "night"
+ },
+ {
+  "letter": "e",
+  "shows": "house and hill, before",
+  "time": "day"
+ },
+ {
+  "letter": "f",
+  "shows": "house and hill, after",
+  "time": "day"
+ },
+ {
+  "letter": "g",
+  "shows": "fishing hut on the lake, before",
+  "time": "day"
+ },
+ {
+  "letter": "h",
+  "shows": "fishing hut on the lake, after",
+  "time": "day"
+ },
+ {
+  "letter": "i",
+  "shows": "hut, water farther out",
+  "time": "day"
+ },
+ {
+  "letter": "j",
+  "shows": "hut on the river",
+  "time": "day"
+ },
+ {
+  "letter": "k",
+  "shows": "no water: net store",
+  "time": "day"
+ }
+]

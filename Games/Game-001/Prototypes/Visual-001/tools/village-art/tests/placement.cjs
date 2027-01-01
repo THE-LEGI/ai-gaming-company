@@ -25,7 +25,7 @@ const ROUTES = {
   windmill: P => { const d = P.doors[0]; return [[d.c, d.u, d.z], [0.98, d.u, 0]]; },
   warehouse: P => [[P.doors[0].u, 0.62, P.floor], [P.doors[0].u, 0.74, P.floor], [1.25, 0.74, P.floor], [1.85, 0.74, 0], [2, 0.74, 0]],
   granary: P => { const d = P.doors[0]; return [[d.u, d.c, d.z], [d.u, 0.6, d.z], [d.u, 1.15, 0], [d.u, 1.2, 0]]; },
-  station: P => { const d = P.doors[0]; return [[d.u, d.c, d.z], [d.u, 0.26, d.z], [2.6, 0.26, d.z], [2.96, 0.26, 0], [3, 0.26, 0]]; },
+  station: P => { const d = P.doors[0]; return [[d.u, d.c, d.z], [d.u, 1.4, 0], [0.3, 1.4, 0], [0.3, 1.5, 0]]; },
   tower: () => [[0, 0.5, 0], [0, 0.9, 0]],
   garden: () => [[0, 1.42, 0], [0, 1.5, 0]],
   grain_field: null
@@ -35,7 +35,7 @@ const EXTRA = {
   fishing_hut: { note: 'the front is water: connect from the -a side; no path is drawn there' },
   windmill: { note: 'the door faces +a; no path is drawn' },
   warehouse: { note: 'one route for both doors along the dock; a cart stands outside the +b edge, only 0.38 tiles from the dock' },
-  station: { note: 'leave along the platform ramp at +a; the track lies in front (+b) and must not be used as a footway' },
+  station: { note: 'one access at the middle of the +b edge (a 0.3), from there to the entrance building and to the ramp; the track lies behind (-b)', platformRoute: [[2.4, 0.1, 0.24], [2.4, 0.35, 0.24], [2.4, 1.15, 0], [2.4, 1.5, 0]] },
   tower: { note: 'the stair starts inside the legs' }, garden: { note: 'gate into the beds' }, grain_field: { note: 'no entrance: the field may be entered from any side' }
 };
 const crosses = (p, q, r, s) => { const side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); return side(p, q, r) * side(p, q, s) < 0 && side(r, s, p) * side(r, s, q) < 0; };

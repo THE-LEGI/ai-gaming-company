@@ -32,3 +32,5 @@ Die Belegung, Meldungen und Arbeitszustände in der Vorschau sind erfunden.
 ## Decisions taken
 Footprints are claude2's, unchanged. Door 2.16 m, storey 2.6 m. Art heights replace the provisional parcel heights.
 The apartment has two full floors and an attic floor. Regions change materials and roof form (flat roofs in dry country).
+
+G5.1 before/after pictures: `evidence/g51/` (`index.json`), made by `node tests/compare.cjs <old demo.html>`.

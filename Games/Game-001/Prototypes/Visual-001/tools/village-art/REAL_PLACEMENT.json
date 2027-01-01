@@ -1,5 +1,20 @@
 {
- "source": "settlement-world and world-expansion at eee4943",
+ "source": "settlement-world and world-expansion of the given export",
+ "g51": {
+  "huts": 61,
+  "hutsLakeDrawingFits": 24,
+  "hutVariant": {
+   "lake": 24,
+   "store": 37
+  },
+  "seated": 978,
+  "worstSunkBefore": 0.425,
+  "worstFloatBefore": 0.364,
+  "worstGapAfter": 0.246,
+  "needLevelling": 280,
+  "sunkOver5cmBefore": 902,
+  "floatOver5cmBefore": 738
+ },
  "countries": 91,
  "types": {
   "timber_house": {
@@ -71,11 +86,10 @@
    "placed": 54,
    "countries": 54,
    "problems": {
-    "their way starts more than 1 tile from the door side": 54,
     "ground not level": 19
    },
    "maxSlopeTiles": 0.402,
-   "maxDoorGapTiles": 3.39
+   "maxDoorGapTiles": 0.75
   },
   "tower": {
    "placed": 0

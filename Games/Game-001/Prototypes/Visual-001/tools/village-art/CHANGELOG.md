@@ -1,4 +1,9 @@
 # Changelog
+
+## Alpha 12 G5.1
+- Stone foundation course round every building, carried down to uneven ground (`EFVillage.seat`).
+- Fishing hut: shore variants `lake`, `short`, `river`, `store` (`EFVillage.fit`); no made water.
+- Station rebuilt: access on the +b (road) side, track behind the platform, buffer stops where no line goes on.
 ## 11H-A (first version)
 - Phase 1 residential, phase 2 food and agriculture, phase 3 storage and infrastructure.
 - Placement check (level ground, overlap, road, water), roof snow, sprite cache for repaints.
