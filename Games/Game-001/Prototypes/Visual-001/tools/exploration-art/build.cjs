@@ -9,12 +9,21 @@ let page = fs.readFileSync(world, 'utf8'); fs.rmSync(tmp, { recursive: true, for
 const read = (d, f) => '<script>' + fs.readFileSync(path.join(d, f), 'utf8').replace(/<\/script/g, '<\\/script') + '</script>';
 const re = /<script>([\s\S]*?)<\/script>/g; let m, ctl = null; while ((m = re.exec(page))) if (/const \$ = id => document\.getElementById\(id\), hash = /.test(m[1])) ctl = { at: m.index, end: m.index + m[0].length };
 if (!ctl) throw new Error('world page has changed: page controller not found');
-const before = ['scale-spec.js', 'figure.js', 'kit.js'].map(f => read(SRC, f)).concat(['fog.js', 'markers.js', 'demo.js'].map(f => read(__dirname, f)));
+const before = ['scale-spec.js', 'figure.js', 'kit.js'].map(f => read(SRC, f)).concat(['mist.js', 'visibility.js', 'markers.js', 'demo.js'].map(f => read(__dirname, f)));
 page = page.slice(0, ctl.at) + before.join('\n') + '\n' + page.slice(ctl.at, ctl.end) + '\n' + read(__dirname, 'control.js') + page.slice(ctl.end);
 // demo only: the hook for the night accepted with 10F.1
 const NIGHT = 'dark: env.dark, shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };';
 if (!page.includes(NIGHT)) throw new Error('night patch point missing');
 page = page.replace(NIGHT, NIGHT + ' { const n = env.dark; lightK.amb += 0.2 * n; lightK.ambC = [lightK.ambC[0] * (1 + 0.04 * n), lightK.ambC[1] * (1 + 0.2 * n), lightK.ambC[2] * (1 + 0.3 * n)]; }');
-page = page.replace(/<title>[^<]*<\/title>/, '<title>Endless Factory – Erkundungsnebel 11C</title>');
+// Demo only: the hooks in the renderer that correct ground mist needs (integration request, see README.md). Each must match once.
+const hook = (from, to) => { if (page.split(from).length !== 2) throw new Error('renderer has changed, hook not found once: ' + from); page = page.replace(from, () => to); };
+hook('function* standing(c, fc, sn, fs, tint) {', 'root.EFMistScene = { things, site, K, get pen() { return pen; }, within: (v, f) => I.withView(v, f) };\n    function* standing(c, fc, sn, fs, tint) {');
+hook('const cc = a.front ? fc : c, seen = onView(a.r);', 'if (a.o && root.EFMistHide && root.EFMistHide(a.o)) continue; const cc = a.front ? fc : c, seen = onView(a.r);');
+hook("for (const l of live) { if (l.front !== south || l.o.type === 'birds') continue;", "for (const l of live) { if (l.front !== south || l.o.type === 'birds' || (root.EFMistHide && root.EFMistHide(l.o))) continue;");
+hook('for (const e of lamps) { const o = e.o; if (', 'for (const e of lamps) { const o = e.o; if ((root.EFMistHide && root.EFMistHide(o)) || ');
+hook('const car = () => { const v = cars[ci++],', 'const car = () => { if (root.EFMistAt && root.EFMistAt(cars[ci].o.x, cars[ci].o.y)) { ci++; return; } const v = cars[ci++],');
+hook('if (R.seasonalBed && Math.abs(q) > 0.3) continue;', 'if ((R.seasonalBed && Math.abs(q) > 0.3) || (root.EFMistAt && root.EFMistAt(x, y))) continue;');
+hook('function lakeLive(g) { if (', 'function lakeLive(g) { if ((root.EFMistAt && root.EFMistAt(-5, 20)) || ');
+page = page.replace(/<title>[^<]*<\/title>/, '<title>Endless Factory – Bodennebel 11C.1</title>');
 fs.writeFileSync(path.join(__dirname, 'demo.html'), page);
 console.log('demo.html', (page.length / 1048576).toFixed(2), 'MB');

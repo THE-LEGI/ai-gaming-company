@@ -1,174 +1,170 @@
 {
  "environment": "headless desktop Chromium, not a phone",
- "pixels": {
+ "checks": {
   "A": {
-   "explored": 0,
-   "unexplored": 248
+   "samplesOnWorks": 54,
+   "maxOnWorks": 0,
+   "shareOfScreenMisted": 0.295
   },
   "B": {
-   "explored": 0,
-   "unexplored": 252
+   "samplesOnWorks": 54,
+   "maxOnWorks": 0,
+   "shareOfScreenMisted": 0.347
   },
   "C": {
-   "explored": 0,
-   "unexplored": 249
+   "samplesOnWorks": 54,
+   "maxOnWorks": 0,
+   "shareOfScreenMisted": 0.379
   }
  },
- "overlayTiming": [
+ "timing": [
   {
    "style": "A",
-   "view": "far",
-   "medianMs": 6,
-   "p95Ms": 6.3
-  },
-  {
-   "style": "A",
-   "view": "mid",
-   "medianMs": 5.6,
-   "p95Ms": 6.2
+   "frameMedianMs": 7.4,
+   "frameP95Ms": 7.9,
+   "cameraBuildMedianMs": 93,
+   "cameraBuildMaxMs": 154
   },
   {
    "style": "B",
-   "view": "far",
-   "medianMs": 5.4,
-   "p95Ms": 6.1
-  },
-  {
-   "style": "B",
-   "view": "mid",
-   "medianMs": 4.7,
-   "p95Ms": 5.3
+   "frameMedianMs": 7.5,
+   "frameP95Ms": 7.8,
+   "cameraBuildMedianMs": 43,
+   "cameraBuildMaxMs": 177
   },
   {
    "style": "C",
-   "view": "far",
-   "medianMs": 11.4,
-   "p95Ms": 12
-  },
-  {
-   "style": "C",
-   "view": "mid",
-   "medianMs": 8.4,
-   "p95Ms": 9
+   "frameMedianMs": 7.3,
+   "frameP95Ms": 7.7,
+   "cameraBuildMedianMs": 43,
+   "cameraBuildMaxMs": 155
   }
  ],
  "images": [
   {
    "letter": "a",
-   "biome": "alpine",
    "style": "A",
-   "view": "mid",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "view": "industry",
+   "time": "day"
   },
   {
    "letter": "b",
-   "biome": "alpine",
    "style": "B",
-   "view": "mid",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "view": "industry",
+   "time": "day"
   },
   {
    "letter": "c",
-   "biome": "alpine",
    "style": "C",
-   "view": "mid",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "view": "industry",
+   "time": "day"
   },
   {
    "letter": "d",
-   "biome": "alpine",
    "style": "A",
-   "view": "mid",
-   "t": "night",
-   "time": 2,
-   "reveal": null
+   "view": "forest",
+   "time": "day"
   },
   {
    "letter": "e",
-   "biome": "alpine",
    "style": "B",
-   "view": "mid",
-   "t": "night",
-   "time": 2,
-   "reveal": null
+   "view": "forest",
+   "time": "day"
   },
   {
    "letter": "f",
-   "biome": "alpine",
    "style": "C",
-   "view": "mid",
-   "t": "night",
-   "time": 2,
-   "reveal": null
+   "view": "forest",
+   "time": "day"
   },
   {
    "letter": "g",
-   "biome": "alpine",
-   "style": "C",
-   "view": "edge",
-   "t": "day",
-   "time": 2,
-   "reveal": 0.35
+   "style": "A",
+   "view": "river",
+   "time": "day"
   },
   {
    "letter": "h",
-   "biome": "alpine",
-   "style": "C",
-   "view": "edge",
-   "t": "day",
-   "time": 2,
-   "reveal": 0.8
+   "style": "B",
+   "view": "river",
+   "time": "day"
   },
   {
    "letter": "i",
-   "biome": "alpine",
-   "style": "B",
-   "view": "near",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "style": "C",
+   "view": "river",
+   "time": "day"
   },
   {
    "letter": "j",
-   "biome": "alpine",
-   "style": "C",
-   "view": "homes",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "style": "A",
+   "view": "industry",
+   "time": "night"
   },
   {
    "letter": "k",
-   "biome": "alpine",
-   "style": "A",
-   "view": "secret",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "style": "B",
+   "view": "industry",
+   "time": "night"
   },
   {
    "letter": "l",
-   "biome": "alpine",
-   "style": "B",
-   "view": "far",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "style": "C",
+   "view": "industry",
+   "time": "night"
   },
   {
    "letter": "m",
-   "biome": "arid",
+   "style": "A",
+   "view": "far",
+   "time": "day"
+  },
+  {
+   "letter": "n",
+   "style": "B",
+   "view": "far",
+   "time": "day"
+  },
+  {
+   "letter": "o",
    "style": "C",
-   "view": "mid",
-   "t": "day",
-   "time": 2,
-   "reveal": null
+   "view": "far",
+   "time": "day"
+  },
+  {
+   "letter": "p",
+   "style": "A",
+   "view": "near",
+   "time": "day"
+  },
+  {
+   "letter": "q",
+   "style": "B",
+   "view": "near",
+   "time": "day"
+  },
+  {
+   "letter": "r",
+   "style": "C",
+   "view": "near",
+   "time": "day"
+  }
+ ],
+ "videos": [
+  {
+   "letter": "s",
+   "style": "A",
+   "shows": "drift and clearing along the expedition route"
+  },
+  {
+   "letter": "t",
+   "style": "B",
+   "shows": "drift and clearing along the expedition route"
+  },
+  {
+   "letter": "u",
+   "style": "C",
+   "shows": "drift and clearing along the expedition route"
   }
  ]
 }

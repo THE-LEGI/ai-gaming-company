@@ -79,6 +79,23 @@
       "acceptance": [],
       "result": "e4b9181",
       "blockers": []
+    },
+    {
+      "id": "ALPHA-11C.1",
+      "title": "Natural ground fog (replaces the 11C cloud design)",
+      "owner": "claude3",
+      "status": "review",
+      "dependsOn": [
+        "ALPHA-11C"
+      ],
+      "baseline": "77d7bb9",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
+        "dev/tasks/claude3.json"
+      ],
+      "acceptance": [],
+      "result": null,
+      "blockers": []
     }
   ]
 }

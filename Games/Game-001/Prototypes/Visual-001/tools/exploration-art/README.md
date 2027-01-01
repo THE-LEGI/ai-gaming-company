@@ -1,40 +1,49 @@
-# Exploration art (ALPHA 11C)
+# Exploration art (ALPHA 11C.1): natural ground mist
 
-Visual prototype only: fog over unexplored land and markers. An **overlay canvas above the game's picture**; the shared renderer,
-simulation and saves are untouched. No gameplay: the host supplies everything. Open `demo.html` (offline, German). Its
-expeditions, discoveries and homes are invented example data.
+Replaces the rejected 11C cloud overlay. Low mist lies on the terrain in world space: trunks fade, crowns and roofs stand out,
+nearer things hide farther mist. No gameplay; explored areas, time and darkness are supplied. Open `demo.html` (offline,
+German). Routes, discoveries and homes are invented example data.
 
-## Use
-Load `fog.js`, `markers.js` (figures also need early-industry `scale-spec.js`, `figure.js`, `kit.js`).
+## How it works
+1. `visibility.js`, once per camera position: a small picture (half the CSS resolution) that holds, per pixel, the visible ground
+   place and the height above it. Terrain comes from `site.height`, silhouettes from the renderer's own `draw` functions in its
+   depth order.
+2. `mist.js`, every frame: strength = unknown ground x height falloff x drifting irregular noise; thinner on hills.
 
-    const fog = EFFog.create({ bounds: { x0, y0, x1, y1 }, seed });          // tiles; larger than every explored area
-    const view = { sc, ox, oy, z, tx, ty, w, h };                             // renderer base + camera, canvas px (see control.js)
-    fog.draw(ctx, view, { areas, style: 'A'|'B'|'C', t, dark, reducedMotion });
-    EFExplore.draw(ctx, view, state, (x, y) => fog.knowledge(x, y, state), canvasPxPerCssPx);
+    const mist = EFMist.create({ bounds, seed, height: site.height });
+    const buffer = EFMistVisibility.build(mist, w, h, { sc, ox, oy });        // on camera change
+    mist.draw(ctx, buffer, { areas, style: 'A'|'B'|'C', t, dark, reducedMotion }, canvasW, canvasH);
+    EFExplore.draw(ctx, view, state, known, dpr);                             // markers, unchanged from 11C
 
-| state | content |
-|---|---|
-| `areas` | `{x, y, r, progress?}`; progress 0..1 while being discovered |
-| `groups` | `{id, way: [[x,y],..], progress, returning?, size?}` |
-| `discoveries` | `{id, x, y, kind: 'resource'|'settlement'|other, fresh?}`; shown on known land only |
-| `mysteries` | `{id, x, y}`; shown on unknown land only. Extra fields are never drawn. Rarity is the host's decision |
-| `homes` | `{id, x, y, z?, kind: 'news'|'return'|'wish'}`; known land only |
-
-Detail: `EFExplore.lodOf`: far = pins only, mid = figures and pin, near = figures. Reduced motion: no drift, bob, walking or ring;
-a discovery fades in instead of growing.
+`areas`: `{x, y, r, progress?}` (explored place) or `{way: [[x,y],..], r, progress}` (what a group has seen along its route).
 
 ## Styles
-- **A, dark mist:** strong contrast and mystery; heavy, and nearly black at night.
-- **B, drawn map:** reads clearly as "not yet surveyed", cheapest; least alive. Its signs are random, never the real land.
-- **C, clouds (recommended):** cozy and alive, matches the art; bright by day, most draw time.
+A light morning mist (reaches ~1.3 m), B ground fog (~2.3 m, **recommended**), C dense (~4 m, faint veil above; hides far
+trees strongly, roads and rivers nearly disappear).
 
-## Limitations
-- Overlay on flat ground: terrain height is ignored, and tall objects near a border can be covered, or stick out, wrongly.
-  Correct occlusion needs the renderer to skip objects on unknown land or draw the fog in depth order (claude1).
-- Areas are circles with noisy edges; a cell-based explored set (10E) needs an adapter.
-- Hidden objects are only covered (96.5–99 % opaque), not withheld from the picture.
-- Expedition ways are straight segments as supplied; no path finding, no terrain or water check. Marker taps are not handled.
-- Not integrated; no phone test. Desktop overlay time per frame at 412x700 CSS px, scale 2: 5–12 ms (`evidence/results.json`).
+## Integration requirements for Claude 1
+`build.cjs` adds these to the **built demo page only** (each must match once, otherwise the build fails):
+
+| place | need |
+|---|---|
+| `landview.js` before `standing()` | expose `things` (sorted), `pen`, `site`, `withView` (`EFMistScene`) |
+| `landview.js` `standing`, `live` loop, `lights`, `car` | skip buildings and resources whose place is unknown |
+| `render.js` `water` ripples, `landview.js` `lakeLive` | no glints on unknown water |
+| host | `land.invalidate()` when the set of hidden objects changes |
+
+For the game, instead of the patches:
+- a renderer call that yields the visibility picture (best as a further tile layer, built like `snow`);
+- silhouettes of the works (drawn by `shell`/`bay` passes). Here they are cut out as softened `EFProgress.BOX` volumes, so
+  explored land around the works must cover them;
+- silhouettes of moving things (lorries, vans, people, animals): here they get the mist of the ground behind them;
+- the bridge and power lines are not in the picture as raised things.
+
+## Other limitations
+Not integrated, no phone test. Up to ~2 px fringe at silhouettes. Camera change costs a rebuild (desktop: median 40–95 ms,
+up to 180 ms); while moving, the last picture is shifted and scaled, so edges lag. Nature (trees, bushes) stays visible in
+unknown land; boulders count as resources and are hidden. Circles and routes are not yet adapted to 10E cells.
 
 ## Build and test
-`node build.cjs`; `node tests/check.cjs`; `node tests/pictures.cjs` (pictures a–m and pixel checks).
+`node build.cjs`; `node tests/check.cjs`; `node tests/pictures.cjs` (needs ffmpeg). Evidence: `a`–`r` stills, three per scene
+in the order A, B, C with identical camera (industry, forest, river, industry at night, far, near); `s`, `t`, `u` moving A, B, C;
+`results.json` pixel checks and timings.

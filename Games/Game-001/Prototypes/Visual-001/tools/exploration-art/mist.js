@@ -1,0 +1,82 @@
+// ALPHA 11C.1 ground mist. Low mist that lies on the terrain in world space. For every screen pixel the host's renderer tells once
+// per camera position WHAT is visible there (ground place and height above ground); the mist is then computed per frame from that.
+// So crowns and roofs stand out of it, nearer things hide farther mist, and nothing is drawn as a cloud in front of the world.
+// No game state, no clock: explored areas, time, darkness and style are supplied.
+(function (root) {
+  'use strict';
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const hash = (a, b, s) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function noise(x, y, s) { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j); return lerp(lerp(hash(i, j, s), hash(i + 1, j, s), u), lerp(hash(i, j + 1, s), hash(i + 1, j + 1, s), u), v) * 2 - 1; }
+  const wobble = (x, y, s) => noise(x / 5, y / 5, s) * 1.9 + noise(x / 1.9, y / 1.9, s + 1) * 0.8 + noise(x / 0.8, y / 0.8, s + 2) * 0.25;
+  const SOFT = 3;       // width of the transition, tiles
+  // distance from a place to the walked part of a route
+  function toRoute(x, y, way, progress) {
+    let total = 0; const len = []; for (let i = 1; i < way.length; i++) { len.push(Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1])); total += len[i - 1]; }
+    let left = clamp(progress, 0, 1) * total, best = Infinity;
+    for (let i = 0; i < len.length && left > 0; i++) { const a = way[i], b = way[i + 1], cut = Math.min(1, left / (len[i] || 1)); left -= len[i];
+      const dx = (b[0] - a[0]) * cut, dy = (b[1] - a[1]) * cut, l2 = dx * dx + dy * dy, t = l2 ? clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l2, 0, 1) : 0;
+      best = Math.min(best, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t)); }
+    return best;
+  }
+  // areas: {x, y, r, progress?} an explored (or opening) place; {way, r, progress} what a group has seen along its route so far.
+  // 0 unexplored .. 1 explored
+  function knowledge(x, y, areas, seed, w) {
+    let k = 0; if (w === undefined) w = wobble(x, y, seed || 1);
+    for (const a of areas) {
+      let v;
+      if (a.way) v = a.progress > 0 ? smooth((a.r + w * 0.6 - toRoute(x, y, a.way, a.progress)) / SOFT + 0.5) : 0;
+      else { const p = a.progress === undefined ? 1 : clamp(a.progress, 0, 1); if (p <= 0) continue; v = smooth((a.r * (0.2 + 0.8 * smooth(p)) + w * Math.min(1, a.r / 5) - Math.hypot(x - a.x, y - a.y)) / SOFT + 0.5) * Math.min(1, p * 2); }
+      if (v > k) k = v; if (k >= 1) break;
+    }
+    return k;
+  }
+
+  // top: height (tiles, 1 = 2 m) at which the mist has thinned out; cover: its strength on the ground; rest: veil left above top
+  const STYLES = {
+    A: { name: 'Leichter Morgennebel', cover: 0.46, top: 0.65, rest: 0, grain: 0.45 },
+    B: { name: 'Bodennebel', cover: 0.76, top: 1.15, rest: 0.02, grain: 0.36 },
+    C: { name: 'Dichter Nebel', cover: 0.96, top: 2.0, rest: 0.12, grain: 0.2 }
+  };
+  const DAY = [226, 218, 200], NIGHT = [74, 90, 118];
+  const Z_MAX = 4;       // height code: blue channel 0..255 = 0..Z_MAX tiles
+
+  function create(opt) {
+    const B = opt.bounds, seed = opt.seed || 1, PER = 2, nx = Math.ceil((B.x1 - B.x0) * PER) + 1, ny = Math.ceil((B.y1 - B.y0) * PER) + 1;
+    const K = new Float32Array(nx * ny), W = new Float32Array(nx * ny), LOW = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = B.x0 + i / PER, y = B.y0 + j / PER, n = j * nx + i; W[n] = wobble(x, y, seed);
+      LOW[n] = 1 - 0.28 * smooth((opt.height ? Math.max(0, opt.height(x, y)) : 0) / 2.2); }       // mist pools in low ground, thins on the hills
+    // irregular density: a wrapping tile of noise, 8 samples per tile
+    const T = 256, N = new Float32Array(T * T); const wrap = (x, y, p, s) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j), h = (a, b) => hash(((a % p) + p) % p, ((b % p) + p) % p, s); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v) * 2 - 1; };
+    for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) N[j * T + i] = wrap(i / 32, j / 32, 8, seed + 9) * 0.65 + wrap(i / 13, j / 13, Math.round(T / 13), seed + 10) * 0.25 + wrap(i / 4, j / 4, 64, seed + 11) * 0.1;
+    let key = null, grids = 0, out = null;
+    function prepare(areas) { const k = JSON.stringify(areas); if (k === key) return; key = k; grids++;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = knowledge(B.x0 + i / PER, B.y0 + j / PER, areas, seed, W[j * nx + i]); }
+    const sample = (G, x, y) => { const u = clamp((x - B.x0) * PER, 0, nx - 1.001), v = clamp((y - B.y0) * PER, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * nx + i; return lerp(lerp(G[n], G[n + 1], a), lerp(G[n + nx], G[n + nx + 1], a), b); };
+    const grain = (u, v) => { const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, x0 = i & 255, x1 = (i + 1) & 255, y0 = (j & 255) * T, y1 = ((j + 1) & 255) * T; return lerp(lerp(N[y0 + x0], N[y0 + x1], a), lerp(N[y1 + x0], N[y1 + x1], a), b); };
+    // strength of the mist 0..1 at ground place x, y, z tiles above the ground, at time t
+    function density(x, y, z, style, t) {
+      const S = STYLES[style] || STYLES.B, known = sample(K, x, y); if (known >= 0.999) return 0;
+      // drift runs along x - y: on the screen that is horizontal
+      const d = t * 0.22, n = grain((x - d) * 8, (y + d) * 8), n2 = grain((x + d * 0.6) * 3 + 37, (y - d * 0.6) * 3 + 91);
+      const ground = smooth((1 - known) * (1 + 0.35 * n2)), high = 1 - smooth((z - S.top * 0.12) / (S.top * (0.9 + 0.35 * n)));
+      return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * sample(LOW, x, y), 0, ground > 0 ? 0.97 : 0);
+    }
+    // buf: RGBA of the visibility picture (R, G: ground place inside bounds, B: height). Writes the mist picture into dst (RGBA).
+    function shade(buf, dst, state, frame) {
+      prepare(state.areas); const t = state.reducedMotion ? 0 : state.t || 0, dark = clamp(state.dark || 0, 0, 1), style = state.style;
+      const r = lerp(DAY[0], NIGHT[0], dark), g = lerp(DAY[1], NIGHT[1], dark), b = lerp(DAY[2], NIGHT[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
+      for (let i = 0; i < buf.length; i += 4) { const a = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t);
+        dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = a * 255; }
+    }
+    function draw(ctx, buffer, state, w, h) {
+      if (!out || out.width !== buffer.width || out.height !== buffer.height) { out = document.createElement('canvas'); out.width = buffer.width; out.height = buffer.height; out.img = out.getContext('2d').createImageData(out.width, out.height); }
+      shade(buffer.data, out.img.data, state, buffer.frame); out.getContext('2d').putImageData(out.img, 0, 0);
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(out, 0, 0, w, h); ctx.restore();
+    }
+    // the ground place as two bytes, within the frame of one visibility picture (a small frame: fine steps)
+    const code = (x, y, f) => { f = f || B; return [Math.round(clamp((x - f.x0) / (f.x1 - f.x0), 0, 1) * 255), Math.round(clamp((y - f.y0) / (f.y1 - f.y0), 0, 1) * 255)]; };
+    return { draw, shade, density, code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bounds: B };
+  }
+  const api = { create, knowledge, toRoute, STYLES, Z_MAX, DAY, NIGHT };
+  root.EFMist = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
