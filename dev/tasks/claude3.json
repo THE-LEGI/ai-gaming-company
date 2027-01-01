@@ -67,7 +67,7 @@
     },
     {
       "id": "ALPHA-11C",
-      "title": "Exploration fog visual foundation",
+      "title": "Exploration fog visual foundation (cloud design rejected by owner; replaced by 11C.1)",
       "owner": "claude3",
       "status": "review",
       "dependsOn": [],
@@ -84,7 +84,7 @@
       "id": "ALPHA-11C.1",
       "title": "Natural ground fog (replaces the 11C cloud design)",
       "owner": "claude3",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [
         "ALPHA-11C"
       ],
@@ -93,7 +93,17 @@
         "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
         "dev/tasks/claude3.json"
       ],
-      "acceptance": [],
+      "acceptance": [
+        "Owner 2026-12-31 review: ground mist approved as visual foundation; final design is dynamic fog D from A, B, C. Implementation during shared renderer integration.",
+        "D: A at exploration boundaries, B over normal unexplored land, C in distant unexplored regions; smooth transitions by world distance, independent of zoom.",
+        "D: local density variation about +-15 to 25 %; denser in valleys, forests, near water; thinner on high and exposed ground.",
+        "D: day a slightly darker warm neutral grey, night a deeper blue-grey; drifting patches and irregular clearings; no walls, repetition or cloud shapes.",
+        "D: elevated silhouettes, terrain depth and visibility preserved; undiscovered buildings, resources and special discoveries hidden independently; reduced motion and performance respected.",
+        "Integration: correct silhouettes for moving people, vehicles, bridges, power lines and industrial buildings.",
+        "Integration: use real exploration cells and expedition routes.",
+        "Integration: remove the camera rebuild stalls (up to 180 ms on desktop).",
+        "Integration: compatible with the shared rendering pipeline and dynamic LOD."
+      ],
       "result": "f72ee2e",
       "blockers": []
     }
