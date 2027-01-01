@@ -64,6 +64,22 @@
       "acceptance": [],
       "result": "83a471a",
       "blockers": []
+    },
+    {
+      "id": "ALPHA-11H-A",
+      "title": "Village architecture and living environment",
+      "owner": "claude3",
+      "status": "in_progress",
+      "dependsOn": [],
+      "baseline": "2810227",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+        "dev/tasks/claude3.json",
+        "dev/checkpoints/claude3.md"
+      ],
+      "acceptance": [],
+      "result": null,
+      "blockers": []
     }
   ]
 }

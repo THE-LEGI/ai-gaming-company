@@ -1,0 +1,70 @@
+// Village art: registry of the buildings. A building is {box, height, plan(ctx), draw(G, ctx), move?(G, ctx)}:
+//   draw: everything that stands still (kept in the renderer's ground tiles); move: only what moves or changes with the host's state.
+// o.env (all supplied by the host, nothing is kept here): region, occupied 0..1, active, t, notify ('news'|'return'|'wish'), reducedMotion.
+(function (root) {
+  'use strict';
+  const V = root.EFVillageKit || require('./kit.js'), Kit = root.EFEIKit || require('../../early-industry/src/kit.js');
+  const TYPES = {};
+  function add(type, def) { TYPES[type] = Object.assign({ phase: 1, box: [-1, -1, 1, 1], height: 2, cart: false, needs: null, occupants: 0 }, def); }
+  const seedOf = id => { let h = 7; for (const ch of String(id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0; return h % 9973; };
+  function context(o) { const T = TYPES[o.type.slice(3)], e = o.env || {}, region = V.region(e.region), seed = seedOf(o.id);
+    const ctx = { o, T, e, region, pal: V.REGION[region], seed, t: e.reducedMotion ? 0 : e.t || 0, occupied: e.occupied === undefined ? 1 : V.clamp(e.occupied, 0, 1), active: !!e.active };
+    ctx.plan = T.plan ? T.plan(ctx) : {}; return ctx; }
+  function object(type, opt) {
+    if (!TYPES[type]) throw new Error('unknown village building ' + type);
+    if (!opt || !opt.id) throw new Error('a building needs a stable id');
+    return { type: 'vl_' + type, id: opt.id, x: opt.x || 0, y: opt.y || 0, z: opt.z || 0, axis: opt.axis === 'y' ? 'y' : 'x', env: Object.assign({}, opt.state, { region: V.region(opt.region) }) };
+  }
+  // footprint on the ground, as the parcel has it; axis 'y' mirrors the building (the rule of EFProcGenCatalog.box)
+  function footprint(o) { const b = TYPES[o.type.slice(3)].box; return o.axis === 'y' ? [o.x + b[1], o.y + b[0], o.x + b[3], o.y + b[2]] : [o.x + b[0], o.y + b[1], o.x + b[2], o.y + b[3]]; }
+  // the pen of this object; a mirrored building swaps a and b, which keeps the painting order (same depth a + b)
+  function pen(K, c, o) {
+    if (o.axis !== 'y') return Kit.pen(K, c, [o.x, o.y, o.z]);
+    const M = Object.create(K); Object.defineProperty(M, 'sc', { get: () => K.sc }); M.P = p => K.P([o.x + (p[1] - o.y), o.y + (p[0] - o.x), p[2]]); M.lit = (rgb, n) => K.lit(rgb, n && [n[1], n[0], n[2]]);
+    return Kit.pen(M, c, [o.x, o.y, o.z]);
+  }
+  const lightness = K => V.clamp((K.env.dark - 0.18) / 0.3, 0, 1);
+  function paint(K, c, o) { const ctx = context(o), G = pen(K, c, o); c.save(); c.lineJoin = c.lineCap = 'round'; ctx.T.draw(G, ctx); c.restore(); }
+  function paintLive(K, g, o) {
+    const ctx = context(o), G = pen(K, g, o), dark = lightness(K), P = ctx.plan; g.save(); g.lineJoin = g.lineCap = 'round';
+    // windows: as many are lit as the home is occupied; which ones stays the same for a building
+    if (dark > 0) (P.windows || []).forEach((w, i) => { if (ctx.occupied > 0 && V.hash(ctx.seed, i + 60) < ctx.occupied * 0.9 + (i === 0 ? 1 : 0)) V.glass(G, w, dark); });
+    for (const [i, p] of (P.smoke || []).entries()) V.smoke(G, p, ctx.t, ctx.T.occupants ? (ctx.occupied > 0 ? 1 : 0) : (ctx.active ? 1 : 0), ctx.seed + i);
+    if (ctx.T.move) ctx.T.move(G, ctx);
+    if (ctx.e.notify && P.notice) notice(G, K, P.notice, ctx.e.notify, ctx.e.reducedMotion ? 0 : ctx.t);
+    g.restore();
+  }
+  const NOTICE = { news: [224, 158, 52], return: [84, 164, 104], wish: [88, 138, 204] };
+  function notice(G, K, p, kind, t) { const c = G.c, q = G.px([p[0], p[1], p[2] + 0.06 * Math.sin(t * 2.2)]), r = Math.max(7, 13 * G.s), col = NOTICE[kind] || NOTICE.news;
+    c.fillStyle = 'rgb(' + col.join() + ')'; c.strokeStyle = '#fff6e4'; c.lineWidth = Math.max(1, r * 0.17); c.beginPath(); c.moveTo(q[0], q[1]); c.bezierCurveTo(q[0] - r * 0.3, q[1] - r, q[0] - r, q[1] - r * 1.3, q[0] - r, q[1] - r * 2.1); c.arc(q[0], q[1] - r * 2.1, r, Math.PI, 0); c.bezierCurveTo(q[0] + r, q[1] - r * 1.3, q[0] + r * 0.3, q[1] - r, q[0], q[1]); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fff6e4'; const y = q[1] - r * 2.1; c.beginPath(); if (kind === 'return') { c.moveTo(q[0] - r * 0.55, y); c.lineTo(q[0] + r * 0.1, y - r * 0.5); c.lineTo(q[0] + r * 0.1, y + r * 0.5); c.closePath(); c.fill(); c.fillRect(q[0], y - r * 0.17, r * 0.55, r * 0.34); }
+    else if (kind === 'wish') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.26 : 0.62; c[i ? 'lineTo' : 'moveTo'](q[0] + Math.cos(a) * k * r, y + Math.sin(a) * k * r); } c.fill(); }
+    else { c.moveTo(q[0] - r * 0.55, y); c.lineTo(q[0], y - r * 0.55); c.lineTo(q[0] + r * 0.55, y); c.lineTo(q[0] + r * 0.38, y); c.lineTo(q[0] + r * 0.38, y + r * 0.48); c.lineTo(q[0] - r * 0.38, y + r * 0.48); c.lineTo(q[0] - r * 0.38, y); c.closePath(); c.fill(); } }
+  function lights(o) { const ctx = context(o), dark = ctx.occupied > 0 || ctx.active, mirror = p => o.axis === 'y' ? [o.x + p[1], o.y + p[0], o.z + p[2]] : [o.x + p[0], o.y + p[1], o.z + p[2]];
+    return dark ? (ctx.plan.lamps || []).map(p => [mirror(p), 1.1, '#ffbe6e', 0.62]) : []; }
+  // what the parcel and the world must offer; water(x, y) -> 'flowing' | 'still' | null
+  function check(o, world) {
+    const T = TYPES[o.type.slice(3)], ctx = context(o), out = [], P = ctx.plan, f = footprint(o);
+    const at = p => o.axis === 'y' ? [o.x + p[1], o.y + p[0]] : [o.x + p[0], o.y + p[1]];
+    if (T.needs) { const p = P.water && at(P.water), w = p && world && world.water ? world.water(p[0], p[1]) : null; if (w !== T.needs) out.push(o.type.slice(3) + ' needs ' + T.needs + ' water at its ' + (T.needs === 'flowing' ? 'wheel' : 'jetty') + ', found ' + (w || 'none')); }
+    for (const other of (world && world.others) || []) { if (other === o) continue; const g = footprint(other); if (f[0] < g[2] - 1e-6 && g[0] < f[2] - 1e-6 && f[1] < g[3] - 1e-6 && g[1] < f[3] - 1e-6) out.push('overlaps ' + other.id); }
+    if (world && world.height) { const h = [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]].filter(p => !(world.water && world.water(p[0], p[1]))).map(p => world.height(p[0], p[1])); if (h.length && Math.max(...h) - Math.min(...h) > 0.15) out.push('ground not level: ' + (Math.max(...h) - Math.min(...h)).toFixed(2) + ' tiles'); }
+    return out;
+  }
+  function register() {
+    const A = root.EFLandArt = root.EFLandArt || {};
+    for (const [type, T] of Object.entries(TYPES)) A['vl_' + type] = {
+      box: o => { const f = footprint(o); return [f[0], f[1], f[2], f[3], T.height]; },
+      draw: (c, o, K) => { if (!(K && K.contact && K.snow === true)) paint(K, c, o); },
+      live: (g, o, K) => paintLive(K, g, o),
+      liveBox: o => { const f = footprint(o); return [f[0] - 0.4, f[1] - 0.4, f[2] + 0.4, f[3] + 0.4, (o.z || 0) - 0.6, (o.z || 0) + T.height + 1.4]; },
+      lights };
+    return Object.keys(TYPES);
+  }
+  const record = type => { const T = TYPES[type], o = object(type, { id: 'record.' + type }), P = context(o).plan;
+    return { type, phase: T.phase, footprint: T.box, height: T.height, provisionalHeight: T.provisionalHeight, cartAccess: T.cart, needsWater: T.needs, occupants: T.occupants,
+      entrances: (P.doors || []).map(d => ({ at: V.on(d.s, d.c, d.u, d.z || 0).map(v => +v.toFixed(2)), widthM: +((d.w || V.DOOR_W) * 2).toFixed(2), heightM: +((d.h || V.DOOR) * 2).toFixed(2) })),
+      windows: (P.windows || []).length, animated: T.animated || [] }; };
+  const api = { add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
+  root.EFVillage = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
