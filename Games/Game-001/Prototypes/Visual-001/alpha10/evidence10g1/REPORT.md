@@ -16,7 +16,8 @@
    mine3d: locked works; land.js, procgen/core.js: two exact shortcuts), `docs/`, `dev/`. Published game, saves, signing and
    workflows untouched. `main` unchanged.
 7. **Evidence:** a-m `.jpg` and `play.webm` here (desktop Chromium, not a phone).
-8. **Tests:** see `regression.md`. New suites: `alpha10:ground.check` (water classes and wells over 30 dry countries),
+8. **Tests:** full regression 101 of 102, one FAILED (`progress.ui.browser` on the Alpha 09 page, K-132, also on the baseline);
+   see `regression.md`. New suites: `alpha10:ground.check` (water classes and wells over 30 dry countries),
    `alpha10:logic.browser` (ten countries at three ages: buildings, water, roads, slopes, quarry ground, further placements, van
    way, screenshots on request), `alpha10:journey.check` (whole games, Normal and Cozy, four kinds of start, saving, 8 h away,
    exploits, empty till). Measurements (not suites): `tests/pace.cjs`, `tests/perf.cjs`.
@@ -51,7 +52,7 @@
     2. K-127: generator places too close (38 pairs in 91 countries).
     3. K-129: trade rule off in the joined game.
     4. K-121: stand-in drawings. K-125: camera and night as text patches in `build.py`.
-    5. K-130: old comparisons not usable for 10G. K-128, K-122: cosmetic.
+    5. K-132: one unstable Alpha 09 check. K-130: old comparisons not usable for 10G. K-128, K-122: cosmetic.
     UNVERIFIED: any real phone; the `lod` parts art, switch, place, ui against 10G.
 14. **Recommendation:** use 10G.1 as the base for further integration. Before a phone release of it: a phone test (K-126,
     K-131). Next integration step: residents, see `../../docs/INTEGRATION_11.md`. Merging into `main` needs the owner's approval.
