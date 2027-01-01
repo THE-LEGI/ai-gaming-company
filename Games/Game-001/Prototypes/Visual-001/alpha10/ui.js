@@ -350,7 +350,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   if(!loaded&&!waiting10)return
   const open=!one.ready()||one.steelworks(),items=one.ready()?one.items(spot):[]
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
-  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode),efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
+  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
  // ---- machines and research
  // The offer of a button is fixed when it is shown; pressing books exactly that or nothing.
