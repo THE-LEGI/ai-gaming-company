@@ -3,18 +3,48 @@
  "views": {
   "village": {
    "frameMs": {
-    "median": 6.5,
-    "p95": 97.2
+    "queued": {
+     "median": 5.8,
+     "p95": 88.7,
+     "max": 92.9,
+     "mean": 12.7
+    },
+    "flushed": {
+     "median": 13.6,
+     "p95": 18.8,
+     "max": 22.7,
+     "mean": 14.17
+    }
    },
    "frameMsWithoutMovingParts": {
-    "median": 6,
-    "p95": 104
+    "queued": {
+     "median": 4.6,
+     "p95": 95.7,
+     "max": 104.6,
+     "mean": 10.95
+    },
+    "flushed": {
+     "median": 12.2,
+     "p95": 13.6,
+     "max": 20.9,
+     "mean": 12.45
+    }
    },
    "frameMsWithoutBuildings": {
-    "median": 4.6,
-    "p95": 101.5
+    "queued": {
+     "median": 4.7,
+     "p95": 100.4,
+     "max": 103.9,
+     "mean": 11.3
+    },
+    "flushed": {
+     "median": 10.9,
+     "p95": 12.5,
+     "max": 38,
+     "mean": 11.23
+    }
    },
-   "movingPartsMsPerFrame": 3.32,
+   "movingPartsMsPerFrame": 1.94,
    "keptPictures": {
     "tiles": 9,
     "canvases": 20,
@@ -22,42 +52,72 @@
    },
    "buildingSprites": {
     "sprites": 99,
-    "megabytes": 8.5,
-    "hits": 4176,
+    "megabytes": 8.6,
+    "hits": 8202,
     "misses": 99
    },
    "staticPaintMsPerCall": {
     "bakery": 0.02,
     "timber_house": 0.02,
-    "brick_house": 0.02,
-    "apartment": 0.03,
-    "house": 0.03,
+    "brick_house": 0.01,
+    "apartment": 0.02,
+    "house": 0.02,
     "station": 0.02,
-    "watermill": 0.37,
-    "grain_field": 3.38,
-    "windmill": 0.32,
-    "fishing_hut": 0.63,
-    "garden": 0.83,
-    "warehouse": 0.86,
+    "watermill": 0.31,
+    "grain_field": 3.18,
+    "windmill": 0.24,
+    "fishing_hut": 0.67,
+    "garden": 0.73,
+    "warehouse": 0.83,
     "granary": 0.34,
     "tower": 0.53,
-    "farm": 1
+    "farm": 0.9
    }
   },
   "farm": {
    "frameMs": {
-    "median": 6.1,
-    "p95": 7.9
+    "queued": {
+     "median": 6.4,
+     "p95": 9.4,
+     "max": 108.8,
+     "mean": 9.32
+    },
+    "flushed": {
+     "median": 10.8,
+     "p95": 18.7,
+     "max": 25.3,
+     "mean": 11.63
+    }
    },
    "frameMsWithoutMovingParts": {
-    "median": 6.7,
-    "p95": 13.2
+    "queued": {
+     "median": 5.8,
+     "p95": 8,
+     "max": 111.2,
+     "mean": 8.85
+    },
+    "flushed": {
+     "median": 9.2,
+     "p95": 11.7,
+     "max": 16.6,
+     "mean": 9.5
+    }
    },
    "frameMsWithoutBuildings": {
-    "median": 5.5,
-    "p95": 9.2
+    "queued": {
+     "median": 5.9,
+     "p95": 10,
+     "max": 115.9,
+     "mean": 8.93
+    },
+    "flushed": {
+     "median": 8.4,
+     "p95": 9.4,
+     "max": 10.2,
+     "mean": 8.52
+    }
    },
-   "movingPartsMsPerFrame": 0.29,
+   "movingPartsMsPerFrame": 0.28,
    "keptPictures": {
     "tiles": 9,
     "canvases": 19,
@@ -66,68 +126,98 @@
    "buildingSprites": {
     "sprites": 90,
     "megabytes": 8.7,
-    "hits": 2424,
+    "hits": 4523,
     "misses": 90
    },
    "staticPaintMsPerCall": {
     "farm": 0.03,
     "windmill": 0.01,
     "fishing_hut": 0.02,
-    "garden": 0.02,
-    "warehouse": 0.97,
-    "granary": 0.55,
-    "brick_house": 0.75,
-    "timber_house": 0.63,
-    "tower": 0.4,
-    "grain_field": 1.39,
-    "watermill": 0.7,
-    "house": 0.79,
-    "apartment": 1,
-    "bakery": 0.85,
-    "station": 2.6
+    "garden": 0.01,
+    "warehouse": 1,
+    "granary": 0.6,
+    "brick_house": 0.77,
+    "timber_house": 0.6,
+    "tower": 0.35,
+    "grain_field": 1.5,
+    "watermill": 0.6,
+    "house": 0.92,
+    "apartment": 1.2,
+    "bakery": 1.15,
+    "station": 2.2
    }
   },
   "far": {
    "frameMs": {
-    "median": 4.8,
-    "p95": 88.8
+    "queued": {
+     "median": 4.9,
+     "p95": 90,
+     "max": 93.2,
+     "mean": 12.49
+    },
+    "flushed": {
+     "median": 13.5,
+     "p95": 19.1,
+     "max": 24.3,
+     "mean": 14.15
+    }
    },
    "frameMsWithoutMovingParts": {
-    "median": 4.7,
-    "p95": 100.8
+    "queued": {
+     "median": 3.9,
+     "p95": 104,
+     "max": 114.5,
+     "mean": 10.99
+    },
+    "flushed": {
+     "median": 12.4,
+     "p95": 15.3,
+     "max": 19.5,
+     "mean": 12.73
+    }
    },
    "frameMsWithoutBuildings": {
-    "median": 3.4,
-    "p95": 104.8
+    "queued": {
+     "median": 3.8,
+     "p95": 105.8,
+     "max": 117.7,
+     "mean": 11.08
+    },
+    "flushed": {
+     "median": 10.4,
+     "p95": 11.5,
+     "max": 13.9,
+     "mean": 10.39
+    }
    },
-   "movingPartsMsPerFrame": 2.61,
+   "movingPartsMsPerFrame": 1.8,
    "keptPictures": {
     "tiles": 12,
     "canvases": 27,
     "megabytes": 21.1
    },
    "buildingSprites": {
-    "sprites": 100,
-    "megabytes": 8.3,
-    "hits": 6387,
-    "misses": 100
+    "sprites": 102,
+    "megabytes": 8.4,
+    "hits": 12495,
+    "misses": 102
    },
    "staticPaintMsPerCall": {
-    "granary": 0.03,
+    "granary": 0.04,
     "brick_house": 0.01,
     "timber_house": 0.02,
     "watermill": 0.01,
     "tower": 0.01,
     "apartment": 0.02,
-    "bakery": 0.02,
+    "bakery": 0.01,
     "house": 0.02,
-    "warehouse": 1.09,
-    "grain_field": 1.97,
-    "farm": 0.35,
-    "windmill": 0.3,
-    "fishing_hut": 0.52,
-    "garden": 0.68,
-    "station": 0.93
+    "warehouse": 0.77,
+    "grain_field": 1.99,
+    "farm": 0.39,
+    "windmill": 0.2,
+    "fishing_hut": 0.5,
+    "garden": 0.67,
+    "station": 0.87
    }
   }
  },

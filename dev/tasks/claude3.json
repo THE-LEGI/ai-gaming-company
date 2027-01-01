@@ -69,7 +69,7 @@
       "id": "ALPHA-11H-A",
       "title": "Village architecture and living environment",
       "owner": "claude3",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [],
       "baseline": "2810227",
       "writable": [
@@ -80,7 +80,7 @@
       "acceptance": [],
       "result": "dd26b77",
       "blockers": [
-        "delivered, waiting for review"
+        "accepted provisionally; integration requirements open (tools/village-art/INTEGRATION.md); paused"
       ]
     }
   ]
