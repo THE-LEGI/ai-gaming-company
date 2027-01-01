@@ -109,6 +109,35 @@
         "host must call inspect/conflicts for buildings it places",
         "tests not in dev/test-map.json: settlement-world/tests/integrity.cjs, trade/tests/rule.cjs"
       ]
+    },
+    {
+      "id": "ALPHA-10G3",
+      "title": "Water placement and functional footprints",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [
+        "ALPHA-10G2"
+      ],
+      "baseline": "3ba587b",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world/",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion/",
+        "dev/tasks/claude2.json",
+        "dev/checkpoints/claude2.md"
+      ],
+      "acceptance": [
+        "reusable shoreline validation",
+        "no other building in water",
+        "121 countries keep steel and independence",
+        "no parcel conflicts",
+        "no required site removed"
+      ],
+      "result": "f8878ac on feature/alpha10g2-world-integrity; 32 of 80 fishing sites at the water",
+      "blockers": [
+        "art: fishing_hut route at b 0.32 crosses the required water; barrel on the corrected route",
+        "29 fishing sites have river only, 19 lake sites are blocked by existing features",
+        "host must use shoreCheck when placing hut or water mill"
+      ]
     }
   ]
 }

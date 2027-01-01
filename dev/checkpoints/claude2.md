@@ -12,3 +12,8 @@
 - K-129: trade rule uses GameCore money. Joined first steel median 22.9 -> 21.7 min, arid 26.4 -> 17.9; 91/91 before, 121/121 after independent.
 - Village art 1e821f1 checks in `EFWorldSites.inspect/conflicts`; fishing water rule cannot be met (decision needed). Geography: world-expansion/src/geography.js.
 - 24/24 recommended suites passed (INCOMPLETE only for unmapped integrity.cjs, rule.cjs, run separately and passed). Alpha10 page not rebuilt in the branch. Stop.
+
+## ALPHA 10G.3 (same branch, from 3ba587b), delivered for review
+- `EFWorldSites.SHORE/shoreCheck/shoreFind` (village-art 1e821f1). New games move the fishing hut to the shore: 32/80; 29 river only, 19 lake shore taken. Those stay as before.
+- 121 countries: 0 conflicting pairs, wood and stone sites everywhere, 121/121 steel and independent, first steel per country unchanged. Water mill has a valid place in 27 of 81 river countries.
+- 17/17 recommended suites, integrity.cjs and rule.cjs passed (INCOMPLETE only for the unmapped two). Art correction: settlement-world/KNOWN_ISSUES.md. Stop.
