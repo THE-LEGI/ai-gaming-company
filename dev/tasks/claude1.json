@@ -167,6 +167,29 @@
         "review by owner and ChatGPT",
         "phone test by the owner"
       ]
+    },
+    {
+      "id": "ALPHA-11D.1",
+      "title": "Usability, integration and performance (Alpha 12 I1, I2, I3)",
+      "owner": "claude1",
+      "status": "in_progress",
+      "dependsOn": [
+        "ALPHA-11D"
+      ],
+      "baseline": "e43092b",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10",
+        "Games/Game-001/Prototypes/Visual-001/docs",
+        "dev",
+        ".claude/rules",
+        "CLAUDE.md"
+      ],
+      "acceptance": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d1/REPORT.md",
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d1/regression.md"
+      ],
+      "result": null,
+      "blockers": []
     }
   ]
 }
