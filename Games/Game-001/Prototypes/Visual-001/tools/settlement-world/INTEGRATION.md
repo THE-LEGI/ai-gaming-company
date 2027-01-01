@@ -106,8 +106,9 @@ Figures are EXPERIMENTAL balancing; the rules are what 10G has to keep.
 - Site ids (`<plot>:<kind>`, deposit ids) are unchanged in form; a new game may have a forest or quarry elsewhere than before for the same country.
 - A third party of the generator (a new kind of land) must pass its standing buildings as `standing` to `EFWorldSites.find`.
 
-### Village drawings (village-art 39a2be2, read only)
-`EFWorldSites.inspect(things, { water(x, y), roadDist(x, y) })` -> `[{ id, type, axis, problems }]`; `conflicts()` keeps 0.85 tiles around a windmill free of anything higher than 1.2.
-Footprints are unchanged; nothing is moved to fit. The host has to call both for the buildings it places itself (water mill, windmill and the other village buildings).
-- `water_not_on_a_usable_side`: fishing hut without still water on +y (axis x) or +x (axis y). 73 of 80 fishing sites in 121 countries, 3 of them owned from the start (alpine 2, alpine 13, arid 12). Keep the stand-in there, or ask for a drawing that takes other sides.
+### Village drawings (village-art 1e821f1, read only)
+`EFWorldSites.inspect(things, { water(x, y), roadDist(x, y), rail?(x, y) })` -> `[{ id, type, axis, problems }]`; `conflicts()` keeps the windmill's sail plane (0.79 tiles beyond the parcel) free of anything higher than 1.68.
+Footprints are unchanged; nothing is moved to fit. The host has to call both for the buildings it places itself (water mill, windmill, warehouse, station and the other village buildings).
+- Water must lie UNDER the front of fishing hut and water mill (PLACEMENT.json `mustCover`). Placement forbids water under a building, so all 80 fishing sites of 121 countries (3 owned from the start: alpine 2, alpine 13, arid 12) report `water_not_under_the_drawing`. Needs a decision: let placement allow water in that area, or keep the stand-in.
 - `on_road`, `entrance_blocked`: none in generated land of the 121 countries.
+- Assumed: the warehouse cart strip is 0.9 tiles deep beyond +b. Rail ends are checked only when `env.rail` is given.

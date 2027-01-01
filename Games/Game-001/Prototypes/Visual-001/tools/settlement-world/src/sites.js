@@ -12,29 +12,34 @@
   // thing: { id, box, ground?, lanes?, path? } as P.list() and find() know them
   const solid = t => [t.box].concat(t.ground ? [t.ground] : [], t.lanes || []), cross = (a, b) => a[0] < b[2] - 0.05 && b[0] < a[2] - 0.05 && a[1] < b[3] - 0.05 && b[1] < a[3] - 0.05;
   const through = (pts, box) => (pts || []).some((p, i) => { if (!i) return false; const q = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.2)); for (let j = 0; j <= n; j++) { const x = q[0] + (p[0] - q[0]) * j / n, y = q[1] + (p[1] - q[1]) * j / n; if (x > box[0] && x < box[2] && y > box[1] && y < box[3]) return true; } return false; });
-  // ---- what the village drawings need from a place (village-art, commit 39a2be2, ASSET_MANIFEST.json); footprints are unchanged.
-  // doors: [a, b] from the middle, front = +b; with axis 'y' the drawing is mirrored. water: fishing hut +b side (still), water mill +a side (flowing).
-  const ART = { fishing_hut: { doors: [[-0.06, -0.08]], water: 'still', side: 'b' }, farm: { doors: [[-0.35, 0.62], [0.9, 0.22]] }, watermill: { doors: [[-0.72, 0.75]], water: 'flowing', side: 'a' }, windmill: { air: 0.85, above: 1.2 } };
-  // env: { water(x, y) -> 'still' | 'flowing' | null, roadDist(x, y) }. Reports what does not suit a place; nothing is moved.
-  function inspect(things, env) { const inside = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3], out = [];
-    for (const t of things) { const art = ART[t.type] || {}, b = t.box, problems = []; let axes = ['x', 'y'];
-      if (art.water) { axes = axes.filter(axis => { const beyondY = (art.side === 'b') === (axis === 'x');          // which face of the box has to meet the water
-          return [0.4, 1, 1.6].some(d => [0.2, 0.5, 0.8].filter(q => env.water(beyondY ? b[0] + (b[2] - b[0]) * q : b[2] + d, beyondY ? b[3] + d : b[1] + (b[3] - b[1]) * q) === art.water).length >= 2); });
-        if (!axes.length) problems.push('water_not_on_a_usable_side'); }
-      // a door is usable if the step in front of it is dry and no other plot or quarry ground lies there
-      const walk = (x, y) => !env.water(x, y) && !things.some(o => o !== t && inside(o.ground || o.box, x, y));
-      // farm and mill have their doors in the front; the hut's door is set back beside the jetty, so any dry free side leads to it
-      if (art.doors && axes.length) { const free = axes.filter(axis => art.side === 'b' ? [[t.at[0], b[1] - 0.3], [t.at[0], b[3] + 0.3], [b[0] - 0.3, t.at[1]], [b[2] + 0.3, t.at[1]]].some(p => walk(...p)) : art.doors.every(([a]) => walk(axis === 'x' ? t.at[0] + a : b[2] + 0.3, axis === 'x' ? b[3] + 0.3 : t.at[1] + a)));
-        if (free.length) axes = free; else problems.push('entrance_blocked'); }
-      if ([0, 0.5, 1].some(p => [0, 0.5, 1].some(q => env.roadDist(b[0] + 0.05 + (b[2] - b[0] - 0.1) * p, b[1] + 0.05 + (b[3] - b[1] - 0.1) * q) <= 0))) problems.push('on_road');          // touching a road with an edge is fine
-      out.push({ id: t.id, type: t.type, axis: problems.length ? null : axes[0], problems }); }
+  // ---- what the village drawings need from a place (village-art 1e821f1, PLACEMENT.json); footprints are unchanged. Local [a, b] from the middle:
+  // axis 'x' is world (x + a, y + b), axis 'y' is mirrored (x + b, y + a). step: where one walks on outside the door's edge (no entry: no rule).
+  // water: the area it must cover and the line up to which the ground must reach. cart: ground where a cart stands.
+  const ART = { timber_house: { step: [-0.52, 1.3] }, house: { step: [-0.14, 1.79] }, brick_house: { step: [0.44, 1.79] }, apartment: { step: [-0.06, 1.7] }, farm: { step: [-0.35, 1.6] }, bakery: { step: [-0.72, 1.5] },
+    watermill: { step: [-0.72, 1.6], water: 'flowing', cover: [0.5, -1.3, 1.3, 1.3], land: [0.4, -1.3, 0.4, 1.3] }, fishing_hut: { step: [-1.3, 0.32], water: 'still', cover: [-0.34, 0.24, 0.8, 1], land: [-1, 0.15, 1, 0.15] },
+    garden: { step: [0, 1.8] }, granary: { step: [-0.1, 1.5] }, tower: { step: [0, 1.2] }, windmill: { step: [1.28, 0.04], sails: { area: [-1.77, 0.86, 1.77, 0.98], from: 1.68 } },
+    warehouse: { step: [2.3, 0.74], cart: [-2, 1.5, 2, 2.4] }, station: { step: [3.3, 0.26], rail: [[-3, 0.92], [3, 0.92]] } };          // the cart strip's depth 0.9 is assumed
+  const put = (t, axis, a, b) => axis === 'y' ? [t.at[0] + b, t.at[1] + a] : [t.at[0] + a, t.at[1] + b];
+  const area = (t, axis, r) => { const p = put(t, axis, r[0], r[1]), q = put(t, axis, r[2], r[3]); return [p[0], p[1], q[0], q[1]]; };
+  // env: { water(x, y) -> 'still' | 'flowing' | null, roadDist(x, y), rail?(x, y) }. Reports what does not suit a place; nothing is moved.
+  function inspect(things, env) { const inside = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3], all = [0, 0.5, 1], grid = r => all.flatMap(p => all.map(q => [r[0] + (r[2] - r[0]) * p, r[1] + (r[3] - r[1]) * q])), out = [];
+    for (const t of things) { const art = ART[t.type] || {}, b = t.box, free = (x, y) => !things.some(o => o !== t && inside(o.ground || o.box, x, y));
+      const tried = ['x', 'y'].map(axis => { const problems = [];
+        if (art.water && !(grid(area(t, axis, art.cover)).every(p => env.water(...p) === art.water) && grid(area(t, axis, art.land)).every(p => !env.water(...p)))) problems.push('water_not_under_the_drawing');
+        if (art.step) { const p = put(t, axis, ...art.step); if (env.water(...p) || !free(...p)) problems.push('entrance_blocked'); }
+        if (art.cart && !grid(area(t, axis, art.cart)).every(p => !env.water(...p) && free(...p))) problems.push('cart_strip_blocked');
+        if (art.rail && env.rail && !art.rail.every(p => env.rail(...put(t, axis, ...p)))) problems.push('rail_does_not_meet_both_ends');
+        return { axis, problems }; }).sort((a, b) => a.problems.length - b.problems.length)[0];
+      const problems = tried.problems.slice();
+      if (grid([b[0] + 0.05, b[1] + 0.05, b[2] - 0.05, b[3] - 0.05]).some(p => env.roadDist(...p) <= 0)) problems.push('on_road');          // touching a road with an edge is fine
+      out.push({ id: t.id, type: t.type, axis: problems.length ? null : tried.axis, problems }); }
     return out; }
   // the footprints of land as a saved game or a region knows it (kind, at, variant, method), for checking what is already there
   function footprint(s, footprints, catalog) { const type = { wood: 'forestry', stone: 'quarry', farm: 'farm', fish: 'fishing_hut' }[s.kind]; if (!type || !s.at) return null; const TY = Fo.table(footprints), b = Fo.size(type, catalog, 'x', TY).box, box = [s.at[0] - (b[2] - b[0]) / 2, s.at[1] - (b[3] - b[1]) / 2, s.at[0] + (b[2] - b[0]) / 2, s.at[1] + (b[3] - b[1]) / 2];
     const v = type === 'quarry' && footprints && footprints.quarryVariants && footprints.quarryVariants.find(q => q.variant === (s.variant || (s.method === 'quarry' ? 'hill' : 'pit'))); return { id: s.id, type, at: s.at, box, ground: v ? [box[0] + v.ground[0], box[1] + v.ground[1], box[0] + v.ground[2], box[1] + v.ground[3]] : null }; }
   // plot or quarry ground on another's, or a lane over another's building; two lanes may share their ground
   const ground = t => t.ground || t.box, onto = (a, b) => (a.lanes || []).some(l => cross(l, b.box));
-  const swept = (a, b) => { const m = a.type === 'windmill' && ART.windmill.air; return !!m && !(b.height <= ART.windmill.above) && cross([a.box[0] - m, a.box[1] - m, a.box[2] + m, a.box[3] + m], b.box); };
+  const swept = (a, b) => a.type === 'windmill' && !(b.height <= ART.windmill.sails.from) && cross(area(a, a.axis, ART.windmill.sails.area), b.box);
   function conflicts(things) { const out = []; for (let i = 0; i < things.length; i++) for (let j = i + 1; j < things.length; j++) { const a = things[i], b = things[j]; if (cross(ground(a), ground(b)) || onto(a, b) || onto(b, a) || swept(a, b) || swept(b, a)) out.push([a.id, b.id]); } return out; }
   function find(o) { const g = o.ground, R = o.resources, reserved = (o.reserved || []).map(b => b.slice()), out = [], TY = Fo.table(o.footprints), paths = [];
     // what stands already and will be land of the region keeps its ground, its lanes and its way
