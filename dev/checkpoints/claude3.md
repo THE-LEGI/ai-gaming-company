@@ -12,3 +12,5 @@ Tests completed:   check.cjs 617/0; placement.cjs no problems; framework suite P
 Next action:       wait for an assignment.
 
 Earlier: 10F.2 accepted (e237fe3); 11C.1 ground fog approved on feature/alpha11c-exploration-fog-art, not merged here.
+Art direction (owner approved, permanent): V/docs/art-direction/ {README.md, P.png, Q.png}, branch docs/visual-reference-pq,
+commit 24fbecd. Read it before graphics work; physical rules take priority over the concept images.
