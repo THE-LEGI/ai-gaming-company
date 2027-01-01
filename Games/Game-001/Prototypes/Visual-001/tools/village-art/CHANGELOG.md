@@ -7,3 +7,5 @@
 ## Alpha 12 G1
 - Fishing hut: walking line at b 0.04 on dry ground, barrel, crate and rods out of the way.
 - Placement check tests whole shoreline areas; demo places mill and hut by it.
+## Alpha 12 G2
+- Buildings evaluated on the real places of 10G.3 (91 countries): REAL_PLACEMENT.md. Preview layout `real`. No art change.

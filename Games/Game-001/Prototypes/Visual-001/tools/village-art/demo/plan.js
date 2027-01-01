@@ -7,6 +7,13 @@
     const objects = [], views = {}, layout = hash.layout || 'world';
     const add = (type, x, y, extra) => objects.push([type, +x.toFixed(2), +y.toFixed(2), extra]);
     const clear = [];
+    // 'real': the places settlement-world 10G.3 gives the original country (tests/real.cjs), those on painted land
+    if (layout === 'real') {
+      const R = site.land.RECT;
+      for (const q of root.VillageReal || []) { const X = (q.x - q.y) * 60, Y = (q.x + q.y) * 30; if (X > R.x0 && X < R.x1 && Y > R.y0 && Y < R.y1) { add(q.type, q.x, q.y, { axis: q.axis }); clear.push([q.x - 2.5, q.y - 2.5, q.x + 4, q.y + 4]); } }
+      views.real_homes = [15, 17.6, 2.4]; views.real_shore = [-1.6, 17.2, 2.6]; views.real_station = [-16, 4, 2.2]; views.village = views.real_homes;
+      return { objects, views, clear };
+    }
     // the works road runs along y = 12.3 and a branch near x = 22: every parcel keeps off both
     if (layout === 'single') {
       // one building alone, so that nothing hides it

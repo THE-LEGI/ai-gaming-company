@@ -12,3 +12,4 @@
 - Single slow frames on desktop are batched rasterisation (INTEGRATION.md, point 6); phone behaviour is unmeasured.
 - Building sprites use up to 16 MB on top of the renderer's tiles.
 - Arid homes keep tall chimneys above their flat roofs.
+- Flat drawings on sloped places, and the station approach from the track side: REAL_PLACEMENT.md.

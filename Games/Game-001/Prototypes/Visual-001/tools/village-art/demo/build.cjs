@@ -9,7 +9,8 @@ const read = f => '<script>' + fs.readFileSync(f, 'utf8').replace(/<\/script/g, 
 const re = /<script>([\s\S]*?)<\/script>/g; let m, ctl = null; while ((m = re.exec(page))) if (/const \$ = id => document\.getElementById\(id\), hash = /.test(m[1])) ctl = { at: m.index, end: m.index + m[0].length };
 if (!ctl) throw new Error('world page has changed: page controller not found');
 const SRC = ['kit.js', 'village.js', 'residential.js', 'food.js', 'infra.js'].map(f => path.join(ART, 'src', f)).filter(f => fs.existsSync(f));
-const before = [path.join(EI, 'scale-spec.js'), path.join(EI, 'figure.js'), path.join(EI, 'kit.js'), ...SRC, path.join(__dirname, 'plan.js'), path.join(__dirname, 'scene.js')].map(read);
+const real = '<script>window.VillageReal=' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(ART, 'REAL_PLACEMENT.json'), 'utf8')).original.map(q => ({ type: q.type, x: q.x, y: q.y, axis: q.axis }))) + '</script>';
+const before = [path.join(EI, 'scale-spec.js'), path.join(EI, 'figure.js'), path.join(EI, 'kit.js'), ...SRC, path.join(__dirname, 'plan.js'), path.join(__dirname, 'scene.js')].map(read); before.unshift(real);
 page = page.slice(0, ctl.at) + before.join('\n') + '\n' + page.slice(ctl.at, ctl.end) + '\n' + read(path.join(__dirname, 'control.js')) + page.slice(ctl.end);
 page = page.replace(/<title>[^<]*<\/title>/, '<title>Endless Factory – Dorfgebäude 11H</title>');
 fs.writeFileSync(path.join(__dirname, 'demo.html'), page);

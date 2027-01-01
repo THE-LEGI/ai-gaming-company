@@ -27,6 +27,7 @@ Die Belegung, Meldungen und Arbeitszustände in der Vorschau sind erfunden.
     node tests/measure.cjs      # drawing time and memory
     node tests/records.cjs      # ASSET_MANIFEST.json
     node tests/placement.cjs    # PLACEMENT.json (entrances, routes, clearances, water, heights)
+    node tests/real.cjs <export>  # REAL_PLACEMENT.json (needs an export of eee4943, see the file head)
 
 ## Decisions taken
 Footprints are claude2's, unchanged. Door 2.16 m, storey 2.6 m. Art heights replace the provisional parcel heights.
