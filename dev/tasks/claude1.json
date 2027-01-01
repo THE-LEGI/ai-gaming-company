@@ -120,7 +120,7 @@
       "id": "ALPHA-10G.1",
       "title": "Integration corrections and extended overnight audit",
       "owner": "claude1",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [
         "ALPHA-10G"
       ],
@@ -132,7 +132,14 @@
         "dev"
       ],
       "acceptance": [
-        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g1/REPORT.md"
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g1/REPORT.md",
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g1/regression.md"
+      ],
+      "result": "3ddbe9a",
+      "blockers": [
+        "review by owner and ChatGPT",
+        "phone test by the owner",
+        "regression ends FAIL: progress.ui.browser (K-132), also on the baseline"
       ]
     }
   ]
