@@ -35,7 +35,8 @@
   const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const nearSeg = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return { x: a[0] + t * dx, y: a[1] + t * dy, t }; };
   const distSeg = (x, y, a, b) => { const q = nearSeg(x, y, a, b); return hyp(x - q.x, y - q.y); };
-  const distLine = (x, y, pts) => { let d = 1e9; for (let i = 1; i < pts.length; i++) d = Math.min(d, distSeg(x, y, pts[i - 1], pts[i])); return d; };
+  // a stretch that lies farther off in x or y alone than what is found already cannot be the nearest: not worked out (same result, far less work)
+  const distLine = (x, y, pts) => { let d = 1e9; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], far = d + 1e-6; if ((a[0] - x > far && b[0] - x > far) || (x - a[0] > far && x - b[0] > far) || (a[1] - y > far && b[1] - y > far) || (y - a[1] > far && y - b[1] > far)) continue; d = Math.min(d, distSeg(x, y, a, b)); } return d; };
   // nearest place on a line: distance, index of the segment, the point itself and the length up to it
   const nearLine = (x, y, pts) => { let best = { d: 1e9, i: 1, x: pts[0][0], y: pts[0][1], s: 0 }, s = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], q = nearSeg(x, y, a, b), d = hyp(x - q.x, y - q.y), l = hyp(b[0] - a[0], b[1] - a[1]); if (d < best.d) best = { d, i, x: q.x, y: q.y, s: s + l * q.t }; s += l; } return best; };
   const distPoly = (x, y, p) => { let d = 1e9; for (let i = 0, j = p.length - 1; i < p.length; j = i++) d = Math.min(d, distSeg(x, y, p[j], p[i])); return inPoly(p, x, y) ? -d : d; };       // negative inside

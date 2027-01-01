@@ -47,7 +47,8 @@
     else if (o.env) Object.assign(o.env, it.view === 'forest' ? { hours: it.hours || 0, harvested: it.harvested || 0 } : it.view === 'earth' ? { progress: it.progress, kind: it.work } : { progress: it.progress })
     else if (o.ef) o.ef.progress = it.view === 'plan' ? -1 : it.view === 'site' ? it.progress || 0 : 1
   }
-  const shapeOf = list => list.map(i => [i.key, i.type, i.view, i.at.map(v => v.toFixed(1)).join(','), i.variant || '', i.view === 'works' ? stageOf(i) : '', i.depth || ''].join(':')).join(';')
+  // which buildings stand how and where; the order in which the game tells them does not matter
+  const shapeOf = list => list.map(i => [i.key, i.type, i.view, i.at.map(v => v.toFixed(1)).join(','), i.variant || '', i.view === 'works' ? stageOf(i) : '', i.depth || ''].join(':')).sort().join(';')
 
   // ---- the wide country, with the buildings in it
   function widen(plan, record) {
@@ -90,9 +91,11 @@
     land = out
     return out
   }
+  let builds = 0
   function rebuild() {
     const E = W.EFWorldPage
     if (!E || !E.R || !E.R.land) return
+    builds++      // the whole ground is drawn anew: counted, so that a test can tell when it happens for nothing
     E.R.setSite(site(E.site, E.landscape && E.landscape.record)); E.cam.region = E.R.land.region(); E.R.setCam(E.cam.get(), E.cam.target()); E.still()
   }
   function set(list, pace) {
@@ -197,5 +200,5 @@
     W.requestAnimationFrame(frame)
   }
   W.EF10World = { start, set, site, regionOf, spot, pick, screenOf, goto, rect, size, items: () => items, land: () => land || W.EFWorldPage.site,
-    state: () => ({ items: items.length, objects: mine.map(o => o.type), shape }) }
+    state: () => ({ items: items.length, objects: mine.map(o => o.type), shape, builds }) }
 })()

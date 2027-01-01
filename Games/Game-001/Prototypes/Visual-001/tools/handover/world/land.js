@@ -20,7 +20,9 @@
     const lakeQ = (x, y) => { const dx = (x - LAKE.x) / LAKE.a, dy = (y - LAKE.y) / LAKE.b; return Math.hypot(dx, dy) / lakeR(Math.atan2(dy, dx)); };       // 1 on the shore
     const shore = k => { const p = []; for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2, r = lakeR(a) * k; p.push([LAKE.x + Math.cos(a) * LAKE.a * r, LAKE.y + Math.sin(a) * LAKE.b * r]); } return p; };
     const brook = { pts: [[-2.7, 19.5], [-4.2, 19.15], [-5.6, 18.75], [-6.9, 19.0], [-8.4, 18.85], [-9.8, 18.1], [-11.4, 17.9], [-13.2, 17.3], [-15.5, 17.2]], half: 0.3, z: LAKE.z };
-    const inWater = (x, y, m) => { m = m || 0; return c.river.in(x, y, m) || lakeQ(x, y) < 1 + m / LAKE.b || distLine(x, y, brook.pts) < brook.half + m; };
+    // the shore never lies farther out than 1.18 (lakeR): beyond that the angle need not be worked out
+    const lakeNear = (x, y, t) => { const dx = (x - LAKE.x) / LAKE.a, dy = (y - LAKE.y) / LAKE.b; return dx * dx + dy * dy < 1.4 * t * t; };
+    const inWater = (x, y, m) => { m = m || 0; return c.river.in(x, y, m) || lakeNear(x, y, 1 + m / LAKE.b) && lakeQ(x, y) < 1 + m / LAKE.b || distLine(x, y, brook.pts) < brook.half + m; };
     // ---- lanes and paths
     const bx = c.bxAt, roads = [
       { id: 'village', pts: [[bx(-10) - 0.1, -10], [19.6, -10.35], [17.2, -10.5], [14.9, -10.35], [12.6, -10.9], [10.9, -12.0], [9.9, -13.4]], w: 0.85, kind: 'gravel' },

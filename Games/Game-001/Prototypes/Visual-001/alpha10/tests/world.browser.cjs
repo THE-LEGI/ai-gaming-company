@@ -38,6 +38,8 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
   for (const biome of ['original', 'alpine', 'lowland', 'arid']) {
     const t = await start(browser, biome)
     const g = await t.world(ground)
+    const builds = await t.world(`w=>w.EF10World.state().builds`)
+    ok(builds === 1, biome + ': a new game draws the ground once, not again for the same buildings in another order', builds)
     ok(g.biome === biome && g.n >= 5 && !g.bad.length, biome + ': the player buildings stand on free, dry ground', { n: g.n, biome: g.biome, bad: g.bad.slice(0, 5) })
     await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
     const home = await t.world(view); await t.shot('world-' + biome)

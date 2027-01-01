@@ -1109,6 +1109,7 @@
    "tools/handover/world/lod/tests/open.cjs",
    "alpha10/tests/kit.cjs",
    "alpha10/tests/page.cjs",
+   "alpha10/tests/perf.cjs",
    "alpha10/tests/stages.cjs",
    "tools/trade/tests/prove.cjs"
   ],
