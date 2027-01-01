@@ -60,6 +60,26 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     await t.context.close()
   }
   {
+    // 10G.1: two real fingers on the page: pinching keeps the point between them, dragging stops at the edge of the explored country
+    const t = await start(browser, 'original'); await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
+    const cdp = await t.context.newCDPSession(t.page); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 })
+    const box = await t.world(`w=>{const f=w.frameElement.getBoundingClientRect(),c=w.document.getElementById('cv').getBoundingClientRect();return [f.left+c.left,f.top+c.top,c.width,c.height]}`)
+    const mid = [box[0] + box[2] / 2, box[1] + box[3] / 2], touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) })
+    const drag = async (from, to) => { await touch('touchStart', from); for (let i = 1; i <= 12; i++) await touch('touchMove', from.map((a, k) => [a[0] + (to[k][0] - a[0]) * i / 12, a[1] + (to[k][1] - a[1]) * i / 12])); await touch('touchEnd', []); await t.pass(1, 900) }
+    const cam = () => t.world(`w=>{const C=w.EFWorldPage.cam,r=C.region,k=C.w/w.document.getElementById('cv').getBoundingClientRect().width,m=C.toBase(C.w/2,C.h/2);const inside=(t,z,len,a,b)=>len-b*z>-a*z||(t>=len-b*z-1&&t<=-a*z+1);return {z:C.z,m,k,region:!!r,kept:!!r&&inside(C.tx,C.z,C.w,r[0],r[2])&&inside(C.ty,C.z,C.h,r[1],r[3])}}`)
+    const a = await cam()
+    await drag([[mid[0] - 40, mid[1]], [mid[0] + 40, mid[1]]], [[mid[0] - 120, mid[1]], [mid[0] + 120, mid[1]]]); const b = await cam()
+    ok(b.z > a.z * 2 && Math.hypot(b.m[0] - a.m[0], b.m[1] - a.m[1]) * b.z / b.k < 12, 'camera: two fingers zoom in about the point between them', [a.z, b.z, a.m, b.m])
+    await drag([[mid[0] - 120, mid[1]], [mid[0] + 120, mid[1]]], [[mid[0] - 30, mid[1]], [mid[0] + 30, mid[1]]]); const c = await cam()
+    ok(c.z < b.z / 2, 'camera: two fingers zoom out again', [b.z, c.z])
+    const edges = []
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { for (let i = 0; i < 6; i++) await drag([[mid[0] - dx * box[2] * 0.4, mid[1] - dy * box[3] * 0.4]], [[mid[0] + dx * box[2] * 0.4, mid[1] + dy * box[3] * 0.4]]); await t.pass(1, 900); edges.push(await cam()) }
+    ok(edges.every(e => e.region && e.kept) && Math.hypot(edges[0].m[0] - edges[1].m[0], edges[0].m[1] - edges[1].m[1]) > 50, 'camera: dragging moves the picture and stops at the edge of the explored country', edges.map(e => e.m.map(Math.round)))
+    await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500); const h = await cam()
+    ok(Math.abs(h.z - 0.7) < 1e-6 && !t.errors.length, 'camera: the home button returns to the start size', [h.z, t.errors.slice(0, 3)])
+    await t.context.close()
+  }
+  {
     // 10G.1: the deep well of a dry village is drawn as a deep well, at its own checked place; levelled ground has one height
     const t = await start(browser, 'arid')
     const well = await t.world(`w=>{const W=w.EF10World,it=W.items().find(i=>i.view==='well');if(!it)return null;const o=W.land().land.objects.find(q=>q.efKey===it.key);return {depth:it.depth,type:o&&o.type,at:it.at}}`)
