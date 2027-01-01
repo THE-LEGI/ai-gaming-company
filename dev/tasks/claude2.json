@@ -80,6 +80,35 @@
         "quarry bonus unavailable in 55 of 91 countries",
         "test scripts not in dev/test-map.json: resources, land, audit (prove is a helper)"
       ]
+    },
+    {
+      "id": "ALPHA-10G2",
+      "title": "Parcel integrity and trade correction",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "2810227",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world/",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion/",
+        "Games/Game-001/Prototypes/Visual-001/tools/trade/",
+        "Games/Game-001/Prototypes/Visual-001/tools/economy/",
+        "dev/tasks/claude2.json",
+        "dev/checkpoints/claude2.md"
+      ],
+      "acceptance": [
+        "38 conflicts resolved",
+        "trade rule with GameCore",
+        "91 countries keep wood, stone, steel",
+        "geographical ids",
+        "village-art placement checks"
+      ],
+      "result": "c9e98a7 on feature/alpha10g2-world-integrity; 24/24 recommended suites, integrity and trade rule tests passed",
+      "blockers": [
+        "fishing hut: water under the front is not possible in current placement (80 of 80 sites)",
+        "host must call inspect/conflicts for buildings it places",
+        "tests not in dev/test-map.json: settlement-world/tests/integrity.cjs, trade/tests/rule.cjs"
+      ]
     }
   ]
 }
