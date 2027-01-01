@@ -342,7 +342,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
  const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(one.ready()&&!one.steelworks()?'village':shop)},
   world:record=>dialog('Neue Welt beginnen?','Dein jetziger Spielstand in dieser Testversion wird ersetzt. Sichere ihn vorher als Code, wenn du ihn behalten willst.',{no:['Abbrechen'],yes:['Neu beginnen',()=>{fresh(g.newState(Date.now()),{played:0,qty:1},record);say('Neue Welt.')}]})})
  const village=alphaVillage({$,game:one,say:v=>say(v),dialog,save:()=>save(),spot:type=>{const q=ask(type,one.items(spot));return found.has(q.k)?Promise.resolve(found.get(q.k)):q.later()},refresh:()=>render(),
-  show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight,Content:EFSetContent,Land:EFSetLand}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
+  show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Clock:EF11Clock,Calendar:EFIdCalendar,Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight,Content:EFSetContent,Land:EFSetLand}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
  // never the counts of a game that is not loaded yet
  function send(){
   if(!loaded&&!waiting10)return

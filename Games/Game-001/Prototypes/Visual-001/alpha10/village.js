@@ -20,6 +20,48 @@ function alphaVillage(o) {
   const more = (id, title, body) => body ? '<details data-d="' + id + '"' + (open[id] ? ' open' : '') + '><summary>' + esc(title) + '</summary>' + body + '</details>' : ''
   let shown = '', focus = null
 
+  // ---- ALPHA 11D: households and residents (tools/identity). Nothing is changed from here; it only shows what is known of each person.
+  const SEASON = { spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' }
+  const TRAIT = { curious: 'neugierig', cautious: 'vorsichtig', adventurous: 'abenteuerlustig', creative: 'kreativ', sociable: 'gesellig', helpful: 'hilfsbereit', nature_loving: 'naturverbunden', ambitious: 'ehrgeizig', home_loving: 'häuslich', dreamy: 'verträumt', patient: 'geduldig', independent: 'eigenständig' }
+  const INTEREST = { reading: 'Lesen', gardening: 'Gärtnern', cooking: 'Kochen', music: 'Musik', woodwork: 'Holzarbeit', hiking: 'Wandern', stargazing: 'Sterne', fishing: 'Angeln', games: 'Spiele', animals: 'Tiere', maps: 'Karten', mending: 'Reparieren' }
+  const CRAFT = { farmer: 'Landwirtschaft', forester: 'Forstarbeit', sawyer: 'Sägewerk', stonemason: 'Steinarbeit', builder: 'Bauen', miner: 'Bergbau', smelter: 'Schmelzen', fisher: 'Fischen', carrier: 'Transport', scout: 'Erkunden' }
+  const WISH = { garden: 'ein eigener Garten', bigger_home: 'ein größeres Haus', see_far: 'einmal weit ins Land sehen', bench_by_water: 'eine Bank am Wasser', workshop: 'eine eigene Werkstatt', village_feast: 'ein Dorffest' }
+  let house = null, person = null       // what is opened
+  const day = d => { const c = lib.Calendar.date(d); return 'Tag ' + c.day + ' im ' + SEASON[c.season] + (c.year ? ', Jahr ' + (c.year + 1) : '') }
+  const birthday = (born, today) => { const b = lib.Clock.birthday(born, today), left = b.day - today
+    return left === 0 ? 'heute' : 'in ' + left + (left === 1 ? ' Tag' : ' Tagen') + ' (' + SEASON[b.season] + ', Tag ' + b.dayOfSeason + ')' }
+  function memory(m, R, view) {
+    if (m.type === 'built') { const p = view.projects.find(q => q.id === m.key); return 'Beim Bau dabei' + (p ? ': ' + (BUILD[p.type] || p.name) : '') }
+    return { moved_in: 'Eingezogen', relocated: 'Umgezogen', departed: 'Weggezogen' }[m.type] || 'Erlebtes'
+  }
+  function about(id, R, view, today) {
+    const p = R.view(id, { day: today }), names = list => list.map(i => R.fullName(i)).join(', '), words = (list, table) => list.map(k => table[k] || k).join(', ')
+    const lines = [['Geburtstag', birthday(R.person(id).born, today)], ['Wesen', words(p.traits, TRAIT)], ['Mag', words(p.interests, INTEREST)], ['Begabt für', words(p.talents, CRAFT)],
+      ['Wunsch', p.wish && p.wishFulfilled === null ? WISH[p.wish] : ''], ['Paar mit', p.partner ? R.fullName(p.partner) : ''], ['Eltern', names(p.parents)], ['Kinder', names(p.children)], ['Geschwister', names(p.siblings)], ['Befreundet mit', names(p.friends)],
+      ['Erinnerungen', p.memories.slice(-6).map(m => memory(m, R, view) + ' (' + day(m.day) + ')').join('; ')]]
+    return '<div class="vperson">' + lines.filter(l => l[1]).map(l => '<div class="sub"><b>' + l[0] + ':</b> ' + esc(l[1]) + '</div>').join('') + '</div>'
+  }
+  function residents(view) {
+    const problem = game.residentsProblem()
+    if (problem) return '<p class="note">' + (problem === 'newer_save' ? 'Die Bewohner stammen aus einer neueren Version.' : 'Die Bewohner lassen sich nicht lesen.') + ' Sie bleiben unverändert gespeichert.</p>'
+    const R = game.residents()
+    if (!R) return ''
+    const now = game.calendar(), today = now.day, homes = game.households()
+    let next = null
+    for (const h of homes) for (const id of h.members) { const at = lib.Clock.birthday(R.person(id).born, today).day; if (!next || at < next.day) next = { day: at, id } }
+    const list = homes.map((h, i) => {
+      const families = [...new Set(h.members.map(id => R.person(id).family))], opened = house === h.id
+      const head = row('Familie ' + families.join(' und '), 'Haushalt ' + (i + 1) + ' · ' + h.size + (h.size === 1 ? ' Person' : ' Personen') + ' · ' + h.workers + ' arbeiten' + (h.home ? '' : ' · ohne eigenes Haus'),
+        button('house:' + h.id, opened ? 'Schließen' : 'Ansehen') + (opened && h.home ? button('show:' + h.home, 'Zeigen') : ''), 'house:' + h.id)
+      if (!opened) return head
+      return head + h.members.map(id => {
+        const p = R.view(id, { day: today }), full = person === id
+        return row(p.name, p.age + (p.age === 1 ? ' Jahr' : ' Jahre'), button('person:' + id, full ? 'Weniger' : 'Mehr'), 'who:' + id) + (full ? about(id, R, view, today) : '')
+      }).join('')
+    }).join('')
+    return '<p class="sub">Heute: Tag ' + now.dayOfSeason + ' im ' + SEASON[now.season] + ', Jahr ' + (now.year + 1) + '.' + (next ? ' Nächster Geburtstag: ' + esc(R.fullName(next.id)) + ', ' + birthday(R.person(next.id).born, today) + '.' : '') + '</p>' + list
+  }
+
   // ---- the next step of the way to steel, in words
   function goal() {
     const eco = game.eco, step = lib.Progression.now(eco), v = game.settlement()
@@ -113,18 +155,18 @@ function alphaVillage(o) {
       row('Selbst einkaufen', T.auto ? 'Das Fehlende wird von selbst bestellt.' : 'Du bestellst selbst.', button('auto', T.auto ? 'Ausschalten' : 'Einschalten')) +
       (T.orders.length ? '<p class="sub">Unterwegs: ' + esc(T.orders.map(q => q.n + ' ' + NAME[q.res]).join(', ')) + '</p>' : '')
   }
-  function people(v) {
+  function people(v, view) {
     if (!v) return ''
     return row(v.town.name || 'Dorf', v.employed + ' von ' + v.workforce + ' arbeiten · Zufriedenheit ' + Math.round(v.satisfaction === undefined ? v.mood.value || 0 : v.satisfaction) + ' · ' + lib.Text.reserves(v), '') +
       '<p class="sub">' + esc(lib.Text.why(v, null)) + '</p>' +
-      row('Spielweise', v.assistant.on ? 'Gemütlich: Häuser und Essen plant ein Helfer mit.' : 'Normal: Du entscheidest selbst.', button('cozy', 'Gemütlich', v.assistant.on ? 'can' : '') + button('normal', 'Normal', v.assistant.on ? '' : 'can'))
+      row('Spielweise', v.assistant.on ? 'Gemütlich: Häuser und Essen plant ein Helfer mit.' : 'Normal: Du entscheidest selbst.', button('cozy', 'Gemütlich', v.assistant.on ? 'can' : '') + button('normal', 'Normal', v.assistant.on ? '' : 'can')) + residents(view)
   }
 
   function render() {
     if (!game.ready()) return
     const view = game.view(), v = game.settlement()
     const html = stocks(view, v) + card('Baustellen', projects(view)) + card('Bauen', offers(view)) + card('Betriebe', works(view)) +
-      '<div class="card">' + more('people', 'Bewohner', people(v)) + more('land', 'Land', areas(v) + land()) + more('trade', 'Handel', trade()) + '</div>'
+      '<div class="card">' + more('people', 'Bewohner', people(v, view)) + more('land', 'Land', areas(v) + land()) + more('trade', 'Handel', trade()) + '</div>'
     if (html === shown) return
     shown = html
     const el = $('village')
@@ -168,6 +210,10 @@ function alphaVillage(o) {
     if (a === 'upgrade') return run('upgrade', { facility: v }, 'Ausgebaut.')
     if (a === 'on' || a === 'off') return run('facility', { id: v, paused: a === 'off' })
     if (a === 'show') return o.show(v)
+    if (a === 'house' || a === 'person') {
+      if (a === 'house') { house = house === v ? null : v; person = null } else person = person === v ? null : v
+      shown = ''; return render()
+    }
     if (a === 'claim') return run('claim', { plot: v }, 'Das Gebiet gehört dir.')
     if (a === 'access') return run('region_access', { site: v }, 'Der Weg ist gebaut.')
     if (a === 'acquire') return run('region_acquire', { site: v }, 'Das Land gehört dir.')
@@ -184,6 +230,8 @@ function alphaVillage(o) {
     focus = key
     const project = game.view().projects.find(p => p.id === key)
     if (project && project.type === 'timber_house') open.people = true
+    const home = game.households().find(h => h.home === key)
+    if (home) { open.people = true; house = home.id; person = null; focus = 'house:' + home.id; key = focus }
     if (key.startsWith('well:') || key.startsWith('forest:') || key.startsWith('earth:')) open.land = true
     shown = ''; render()
     const el = $('village').querySelector && $('village').querySelector('[data-key="' + key + '"], [data-key="' + key.replace(/^(well|forest|earth):/, '') + '"]')
