@@ -57,7 +57,7 @@ function updateMenu(){
 }
 function diagnostics(){
  const win=frame.contentWindow;
- show('Testinformationen','Alpha '+current.label+' · Build '+current.build+'\nAndroid-Hülle 3\nAnsicht '+win.innerWidth+' × '+win.innerHeight+'\nPixeldichte '+win.devicePixelRatio+'\nUpdatespeicher '+(db?'bereit':'nicht verfügbar')+'\n'+(frame.contentDocument.getElementById('saveStatus')?.textContent||'')+'\n'+navigator.userAgent)
+ show('Testinformationen','Alpha '+current.label+' · Build '+current.build+'\nAndroid-Hülle 3.1\nAnsicht '+win.innerWidth+' × '+win.innerHeight+'\nPixeldichte '+win.devicePixelRatio+'\nUpdatespeicher '+(db?'bereit':'nicht verfügbar')+'\n'+(frame.contentDocument.getElementById('saveStatus')?.textContent||'')+'\n'+navigator.userAgent)
 }
 function confirmBack(){
  if(!previous||busy)return;

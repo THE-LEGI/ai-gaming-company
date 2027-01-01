@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 3)
+# Endless Factory Android Alpha 1 (APK build 4, Dorf 3.1)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-dorf-3/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-31/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 1f9983409b5c2440b08dfb0808d9c4dcf906c8b855e53667f9e3de7819bf5d99
+APK SHA-256 e6fd1e1146b1c78c5a967b84c9c12bed5d05aa196ed25a966a93ef8f37db7005
 
 ## Trial
 
@@ -37,3 +37,22 @@ Increase the build for every publication. Check save transfer, rollback and offl
 Optional APK trial of the first five steps. The guarded UI patch in tools/clarity.py is applied to the exact original HTML before bundling. No changes to the economics, time steps, or save keys. Only the visible village section is prepared before the steelworks unlocks. Periodic early UI refreshes are limited to roughly two per second, with immediate updates on actions. No changes to the common Android game update feed. A future signed HTML update can replace this UI.
 
 Offline Chromium test (Python Playwright, CHROME set to browser executable, run python tools/dorf_test.py after building) checks three viewport sizes, five village tabs, planning the sawmill and reloading the project. No physical phone test or full progression regression. Screenshots from the test in evidence/.
+
+## Dorf 3.1 performance experiment
+
+Install over the previous Dorf APK. Same Android test certificate, package and save namespace. The Android versionCode is 4. Future APKs need versionCode 5 or higher. The HTML feed is unchanged. This patch targets only the bundled Dorf game. A separately installed newer HTML build takes precedence.
+
+tools/optimize.py requires the exact Dorf 3 source. Static terrain samples are cached by site and exact coordinates with a 96 KiB typed array limit per site. The initial depth pass reuses its occluders. Water clipping paths are reused only at the identical transform. Candidate reflections and constant wave parameters are scoped to a site. Screen resolution, motion, simulation, view controls and quality levels stay unchanged.
+
+From the build directory with Python Playwright and CHROME set, after building, use these commands.
+
+    python tools/compare.py ../alpha10/EF-Alpha10G.html
+    python tools/bench.py ../alpha10/EF-Alpha10G.html
+    python tools/bench.py ../alpha10/EF-Alpha10G.html --fixed
+    python tools/counts.py ../alpha10/EF-Alpha10G.html
+
+48 matched RGBA hashes and simulation timestamps in software Chromium, 360 x 316 viewport. Five factory scenarios with four zoom settings plus two start village scenarios with two zoom settings, two snapshots each. A seeded demo fixture in tools/village.json provides the village objects. The packaged browser test also passed tab navigation, sawmill construction and reload. Android dexdump and apksigner passed, with no physical phone test.
+
+Across 20 instrumented warm start village frames the counts for roadDist, occluders and transformed clip paths were respectively 3360/200/100 in build 3 and 40/20/0 here. These are counts of operations, not frame rates.
+
+Alternating Chromium software renderer benchmark, fixed redraw median 24.0 to 20.3 ms. Synthetic advancing simulation median 19.35 to 20.15 ms and 25.35 to 27.1 ms in a repeat. These are script times from tight batches with occasional raster stalls. They do not show an overall speedup. Android performance remains unverified. For live callback intervals run python tools/live.py ../alpha10/EF-Alpha10G.html. A callback is not proof of a displayed frame.

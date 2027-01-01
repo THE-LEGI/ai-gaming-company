@@ -26,6 +26,8 @@ if args.build==1:
         p.error('Wrong baseline')
     from clarity import improve
     html=improve(html)
+    from optimize import optimize
+    html=optimize(html)
     key=b64(pub.public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo))
     host=Path('shell.html').read_text().replace('/*CHANNEL*/',Path('channel.js').read_text()).replace('/*KEY*/',json.dumps(key))
     Path('out').mkdir(exist_ok=True)
