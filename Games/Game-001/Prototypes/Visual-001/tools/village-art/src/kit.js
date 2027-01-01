@@ -42,6 +42,9 @@
   }
   const plinth = (G, b, h, pal, seed) => { for (const [s, c, u0, u1] of [['A', b[2] + 0.02, b[1] - 0.02, b[3] + 0.02], ['B', b[3] + 0.02, b[0] - 0.02, b[2] + 0.02]]) surface(G, s, c, u0, u1, 0, h, 'stone', pal.stone, seed); G.face([[b[0] - 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[3] + 0.02, h], [b[0] - 0.02, b[3] + 0.02, h]], mul(pal.stone, 1.08), NZ); };
 
+  // settled snow as the renderer reports it (kept pictures are painted anew when it starts or ends)
+  const snowOn = G => G.K && G.K.env && G.K.env.snowCover > 0.05 ? Math.min(0.92, G.K.env.snowCover * 1.2) : 0;
+  const snowFace = (G, pts, n) => { const a = snowOn(G); if (a) G.face(pts, [236, 241, 248], n, a); };
   // gable roof, ridge along a. b: the walls; ze eaves, zr ridge, o overhang. gable: [kind, colour] of the triangle on the A face
   function roof(G, b, ze, zr, o, rgb, kind, gable, seed) {
     const a0 = b[0] - o, a1 = b[2] + o, b0 = b[1] - o, b1 = b[3] + o, mb = (b[1] + b[3]) / 2, t = (zr - ze) / ((b[3] - b[1]) / 2), low = ze - t * o, n = Math.hypot(t, 1);
@@ -54,6 +57,10 @@
     for (let i = 1; i < rows; i++) { const k = i / rows, y = lerp(b1, mb, k), z = lerp(low, zr, k); G.line([[a0, y, z + 0.004], [a1, y, z + 0.004]], G.col(mul(rgb, 0.74), N), G.lw(kind === 'tile' ? 2 : 1.6));
       G.soft(0.3, () => { for (let a = a0 + (i % 2) * 0.07; a < a1 - 0.08; a += kind === 'tile' ? 0.13 : 0.18) { if (kind === 'shingle' && hash(seed + i, a * 50 | 0) < 0.4) G.face([[a, y, z + 0.005], [a + 0.12, y, z + 0.005], [a + 0.12, y - (b1 - mb) / rows, z + (zr - low) / rows], [a, y - (b1 - mb) / rows, z + (zr - low) / rows]], mul(rgb, 0.86 + 0.3 * hash(seed, i + (a * 40 | 0))), N);
         else G.line([[a, y, z + 0.006], [a, y - (b1 - mb) / rows * 0.8, z + (zr - low) / rows * 0.8]], G.col(mul(rgb, 0.8), N), G.lw(1.1)); } }); }
+    // snow lies on both slopes and leaves a strip of roofing free at the eaves
+    const sb = lerp(b0, mb, 0.14), sf = lerp(b1, mb, 0.14), sz = lerp(low, zr, 0.14);
+    snowFace(G, [[a0, sf, sz + 0.012], [a1, sf, sz + 0.012], [a1, mb, zr + 0.012], [a0, mb, zr + 0.012]], N);
+    snowFace(G, [[a0, sb, sz + 0.004], [a1, sb, sz + 0.004], [a1, mb, zr + 0.004], [a0, mb, zr + 0.004]], [0, -t / n, 1 / n]);
     G.line([[a0, mb, zr + 0.015], [a1, mb, zr + 0.015]], G.col(mul(rgb, 0.7), NZ), G.lw(5.5)); G.line([[a0, b1, low], [a1, b1, low]], G.col(mul(rgb, 0.56), NB), G.lw(3.5));
     G.line([[a0, mb, zr + 0.03], [a1, mb, zr + 0.03]], G.hi(0.22), G.lw(1.4));
     return { mb, t, at: y => zr - Math.abs(y - mb) * t };
@@ -64,6 +71,7 @@
     G.box(b[0], b[1], z, b[2], b[1] + 0.09, z + 0.14, pal.plaster); G.box(b[0], b[1], z, b[0] + 0.09, b[3], z + 0.14, pal.plaster);
     G.box(b[2] - 0.09, b[1], z, b[2], b[3], z + 0.16, pal.plaster); G.box(b[0], b[3] - 0.09, z, b[2], b[3], z + 0.16, pal.plaster);
     G.soft(0.3, () => { for (let i = 0; i < 6; i++) { const u = lerp(b[0] + 0.2, b[2] - 0.2, (i + 0.5) / 6); G.line([[u, b[3], z - 0.12], [u, b[3] + 0.09, z - 0.12]], G.col(pal.wood, NB), G.lw(4)); } });
+    snowFace(G, [[b[0] + 0.1, b[1] + 0.1, z + 0.02], [b[2] - 0.1, b[1] + 0.1, z + 0.02], [b[2] - 0.1, b[3] - 0.1, z + 0.02], [b[0] + 0.1, b[3] - 0.1, z + 0.02]], NZ);
     return { at: () => z + 0.16 };
   }
 
@@ -115,7 +123,7 @@
   function barrel(G, x, y, pal) { G.foot(x, y, 0.14, 0.14, 0.24); const ring = z => { const o = []; for (let i = 0; i < 10; i++) o.push([x + 0.12 * Math.cos(i / 10 * TAU), y + 0.12 * Math.sin(i / 10 * TAU), z]); return o; };
     G.hullFill(ring(0).concat(ring(0.3)).map(G.px), G.col(pal.plank, NB)); G.face(ring(0.3), mul(pal.plank, 0.8), NZ); G.soft(0.3, () => { G.line(ring(0.08), G.col([70, 66, 62], NB), G.lw(1.4), true); G.line(ring(0.23), G.col([70, 66, 62], NB), G.lw(1.4), true); }); }
   function crate(G, x, y, s, pal, seed) { G.foot(x, y, s, s, 0.24); G.box(x - s / 2, y - s / 2, 0, x + s / 2, y + s / 2, s, mul(pal.plank, 0.9 + 0.2 * hash(seed, 1))); G.soft(0.36, () => { G.line([[x + s / 2, y - s / 2, 0], [x + s / 2, y + s / 2, s]], G.col(pal.wood, NA), G.lw(1.6)); G.line([[x - s / 2, y + s / 2, 0], [x + s / 2, y + s / 2, s]], G.col(pal.wood, NB), G.lw(1.6)); }); }
-  function sack(G, x, y, z, rgb) { G.foot(x, y, 0.1, 0.1, z ? 0 : 0.22); dot(G, [x, y, z + 0.09], 0.11, rgb); dot(G, [x, y, z + 0.17], 0.075, mul(rgb, 1.08)); dot(G, [x, y, z + 0.24], 0.03, mul(rgb, 0.7)); }
+  function sack(G, x, y, z, rgb) { rgb = mul(rgb, 0.78); G.foot(x, y, 0.1, 0.1, z ? 0 : 0.22); dot(G, [x, y, z + 0.09], 0.11, rgb); dot(G, [x, y, z + 0.17], 0.075, mul(rgb, 1.08)); dot(G, [x, y, z + 0.24], 0.03, mul(rgb, 0.7)); }
 
   const api = { DOOR, DOOR_W, STOREY, REGION, region, pick, on, quad, seg, surface, walls, plinth, roof, flatRoof, window: window_, glass, door, chimney, smoke, plant, laundry, ground, path, fence, barrel, crate, sack, dot, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
   root.EFVillageKit = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -1,0 +1,135 @@
+{
+ "machine": "headless desktop Chromium, 412x600 CSS px, device scale 1; not a phone",
+ "views": {
+  "village": {
+   "frameMs": {
+    "median": 6.5,
+    "p95": 97.2
+   },
+   "frameMsWithoutMovingParts": {
+    "median": 6,
+    "p95": 104
+   },
+   "frameMsWithoutBuildings": {
+    "median": 4.6,
+    "p95": 101.5
+   },
+   "movingPartsMsPerFrame": 3.32,
+   "keptPictures": {
+    "tiles": 9,
+    "canvases": 20,
+    "megabytes": 17.1
+   },
+   "buildingSprites": {
+    "sprites": 99,
+    "megabytes": 8.5,
+    "hits": 4176,
+    "misses": 99
+   },
+   "staticPaintMsPerCall": {
+    "bakery": 0.02,
+    "timber_house": 0.02,
+    "brick_house": 0.02,
+    "apartment": 0.03,
+    "house": 0.03,
+    "station": 0.02,
+    "watermill": 0.37,
+    "grain_field": 3.38,
+    "windmill": 0.32,
+    "fishing_hut": 0.63,
+    "garden": 0.83,
+    "warehouse": 0.86,
+    "granary": 0.34,
+    "tower": 0.53,
+    "farm": 1
+   }
+  },
+  "farm": {
+   "frameMs": {
+    "median": 6.1,
+    "p95": 7.9
+   },
+   "frameMsWithoutMovingParts": {
+    "median": 6.7,
+    "p95": 13.2
+   },
+   "frameMsWithoutBuildings": {
+    "median": 5.5,
+    "p95": 9.2
+   },
+   "movingPartsMsPerFrame": 0.29,
+   "keptPictures": {
+    "tiles": 9,
+    "canvases": 19,
+    "megabytes": 16.6
+   },
+   "buildingSprites": {
+    "sprites": 90,
+    "megabytes": 8.7,
+    "hits": 2424,
+    "misses": 90
+   },
+   "staticPaintMsPerCall": {
+    "farm": 0.03,
+    "windmill": 0.01,
+    "fishing_hut": 0.02,
+    "garden": 0.02,
+    "warehouse": 0.97,
+    "granary": 0.55,
+    "brick_house": 0.75,
+    "timber_house": 0.63,
+    "tower": 0.4,
+    "grain_field": 1.39,
+    "watermill": 0.7,
+    "house": 0.79,
+    "apartment": 1,
+    "bakery": 0.85,
+    "station": 2.6
+   }
+  },
+  "far": {
+   "frameMs": {
+    "median": 4.8,
+    "p95": 88.8
+   },
+   "frameMsWithoutMovingParts": {
+    "median": 4.7,
+    "p95": 100.8
+   },
+   "frameMsWithoutBuildings": {
+    "median": 3.4,
+    "p95": 104.8
+   },
+   "movingPartsMsPerFrame": 2.61,
+   "keptPictures": {
+    "tiles": 12,
+    "canvases": 27,
+    "megabytes": 21.1
+   },
+   "buildingSprites": {
+    "sprites": 100,
+    "megabytes": 8.3,
+    "hits": 6387,
+    "misses": 100
+   },
+   "staticPaintMsPerCall": {
+    "granary": 0.03,
+    "brick_house": 0.01,
+    "timber_house": 0.02,
+    "watermill": 0.01,
+    "tower": 0.01,
+    "apartment": 0.02,
+    "bakery": 0.02,
+    "house": 0.02,
+    "warehouse": 1.09,
+    "grain_field": 1.97,
+    "farm": 0.35,
+    "windmill": 0.3,
+    "fishing_hut": 0.52,
+    "garden": 0.68,
+    "station": 0.93
+   }
+  }
+ },
+ "note": "Standing parts are baked into the renderer tiles and also kept as one sprite per building (at most 16 MB), which the renderer reuses when it repaints what stands in front of a moving thing."
+}

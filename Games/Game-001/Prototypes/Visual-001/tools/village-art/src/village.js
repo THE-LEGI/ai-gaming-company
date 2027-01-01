@@ -49,13 +49,34 @@
     if (T.needs) { const p = P.water && at(P.water), w = p && world && world.water ? world.water(p[0], p[1]) : null; if (w !== T.needs) out.push(o.type.slice(3) + ' needs ' + T.needs + ' water at its ' + (T.needs === 'flowing' ? 'wheel' : 'jetty') + ', found ' + (w || 'none')); }
     for (const other of (world && world.others) || []) { if (other === o) continue; const g = footprint(other); if (f[0] < g[2] - 1e-6 && g[0] < f[2] - 1e-6 && f[1] < g[3] - 1e-6 && g[1] < f[3] - 1e-6) out.push('overlaps ' + other.id); }
     if (world && world.height) { const h = [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]].filter(p => !(world.water && world.water(p[0], p[1]))).map(p => world.height(p[0], p[1])); if (h.length && Math.max(...h) - Math.min(...h) > 0.15) out.push('ground not level: ' + (Math.max(...h) - Math.min(...h)).toFixed(2) + ' tiles'); }
+    // no part of the parcel on a road (roadDist: distance to the nearest road edge, below 0 on it)
+    if (world && world.roadDist) { let on = false; for (let x = f[0]; x <= f[2] + 1e-6 && !on; x += (f[2] - f[0]) / 8) for (let y = f[1]; y <= f[3] + 1e-6; y += (f[3] - f[1]) / 8) if (world.roadDist(x, y) < -0.05) { on = true; break; } if (on) out.push('parcel lies on a road'); }
     return out;
   }
+  // The renderer repaints what stands in front of a moving thing in every picture, so the standing picture of each building is
+  // kept as a sprite. Key: building, scale, sub-pixel position, snow, and the light in coarse steps (the sun moves all the time).
+  const kept = new Map(), BUDGET = 4e6, LARGEST = 1.5e6; let used = 0, hits = 0, misses = 0;
+  function sprite(K, c, o) {
+    const L = K.lightK; if (typeof OffscreenCanvas === 'undefined' || !c.drawImage || !L || !L.L) return false;
+    const T = TYPES[o.type.slice(3)], f = footprint(o), z = o.z || 0, sx = -L.L[0] / L.lz * T.height, sy = -L.L[1] / L.lz * T.height, m = 40 * K.sc + 4;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]]) for (const p of [[x, y, z - 0.4], [x, y, z + T.height + 0.2], L.shadowA > 0.02 ? [x + sx, y + sy, z] : [x, y, z]]) { const q = K.P(p); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+    const at = K.P([o.x, o.y, z]), ax = Math.floor(at[0]), ay = Math.floor(at[1]), dx = ax - Math.ceil(at[0] - x0 + m), dy = ay - Math.ceil(at[1] - y0 + m), W = Math.ceil(x1 + m) - dx + 1, H = Math.ceil(y1 + m) - dy + 1;
+    if (!(W > 0 && H > 0) || W * H > LARGEST) return false;
+    const light = n => K.lit([200, 150, 100], n).map(v => Math.round(v / 3)).join();
+    const key = [o.id, o.type, o.axis, o.x, o.y, o.env.region, o.env.growth, K.sc.toFixed(4), (at[0] - ax).toFixed(1), (at[1] - ay).toFixed(1), light([1, 0, 0]), light([0, 0, 1]), K.env.dark.toFixed(1), (K.env.snowCover || 0).toFixed(1), (L.shadowA || 0).toFixed(1), Math.round(sx * 5), Math.round(sy * 5)].join('|');
+    let s = kept.get(key);
+    if (s) { hits++; kept.delete(key); kept.set(key, s); }
+    else { misses++; s = new OffscreenCanvas(W, H); const M = Object.create(K); Object.defineProperty(M, 'sc', { get: () => K.sc }); M.P = p => { const q = K.P(p); return [q[0] - dx, q[1] - dy]; };
+      paint(M, s.getContext('2d'), o); s.ox = dx - ax; s.oy = dy - ay; kept.set(key, s); used += W * H;
+      for (const [k, v] of kept) { if (used <= BUDGET || k === key) break; used -= v.width * v.height; kept.delete(k); v.width = v.height = 0; } }
+    c.drawImage(s, ax + s.ox, ay + s.oy); return true;
+  }
+  const memory = () => ({ sprites: kept.size, megabytes: +(used * 4 / 1048576).toFixed(1), hits, misses });
   function register() {
     const A = root.EFLandArt = root.EFLandArt || {};
     for (const [type, T] of Object.entries(TYPES)) A['vl_' + type] = {
       box: o => { const f = footprint(o); return [f[0], f[1], f[2], f[3], T.height]; },
-      draw: (c, o, K) => { if (!(K && K.contact && K.snow === true)) paint(K, c, o); },
+      draw: (c, o, K) => { if (!(K && K.contact && K.snow === true) && !sprite(K, c, o)) paint(K, c, o); },
       live: (g, o, K) => paintLive(K, g, o),
       liveBox: o => { const f = footprint(o), m = 0.4 + (T.reach || 0); return [f[0] - m, f[1] - m, f[2] + m, f[3] + m, (o.z || 0) - 0.6, (o.z || 0) + T.height + 1.4]; },
       lights };
@@ -65,6 +86,6 @@
     return { type, phase: T.phase, footprint: T.box, height: T.height, provisionalHeight: T.provisionalHeight, cartAccess: T.cart, needsWater: T.needs, occupants: T.occupants,
       entrances: (P.doors || []).map(d => ({ at: V.on(d.s, d.c, d.u, d.z || 0).map(v => +v.toFixed(2)), widthM: +((d.w || V.DOOR_W) * 2).toFixed(2), heightM: +((d.h || V.DOOR) * 2).toFixed(2) })),
       windows: (P.windows || []).length, animated: T.animated || [], airReach: T.reach || 0 }; };
-  const api = { add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
+  const api = { memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
   root.EFVillage = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -2,7 +2,8 @@
 'use strict';
 const path = require('path'), src = f => path.join(__dirname, '..', 'src', f), fs = require('fs');
 globalThis.EFRegionalKit = { hull: q => q };
-require(path.join(__dirname, '..', '..', 'early-industry', 'src', 'kit.js'));
+const ei = f => require(path.join(__dirname, '..', '..', 'early-industry', 'src', f));
+globalThis.EFEIScale = ei('scale-spec.js'); globalThis.EFEIFigure = ei('figure.js'); globalThis.EFEIKit = ei('kit.js');
 require(src('kit.js')); const V = require(src('village.js'));
 for (const f of ['residential.js', 'food.js', 'infra.js']) if (fs.existsSync(src(f))) require(src(f));
 const FP = require('../../settlement-world/src/footprints.js'), CAT = require('../../handover/world/procgen/catalog.js');
@@ -53,6 +54,7 @@ for (const type of types) {
   const flat = { height: () => 0, water: () => null, others: [] };
   if (!T.needs) { ok(V.check(o, flat).length === 0, type + ' stands on flat ground'); ok(V.check(o, Object.assign({}, flat, { height: (x, y) => x * 0.2 })).some(m => /level/.test(m)), type + ' rejects a slope'); }
   else { ok(V.check(o, flat).some(m => m.includes(T.needs)), type + ' rejects dry ground'); ok(V.check(o, Object.assign({}, flat, { water: () => T.needs })).every(m => !/water/.test(m)), type + ' accepts ' + T.needs + ' water'); }
+  ok(V.check(o, Object.assign({}, flat, { roadDist: () => -0.5 })).some(m => /road/.test(m)), type + ' rejects a road');
   ok(V.check(o, Object.assign({}, flat, { others: [V.object(type, { id: 'n', x: 10.2, y: 20 })] })).some(m => /overlaps/.test(m)), type + ' rejects overlap');
 }
 let threw = 0; try { V.object('house', {}); } catch (e) { threw++; } try { V.object('castle', { id: 'a' }); } catch (e) { threw++; } ok(threw === 2, 'needs an id and a known type');
