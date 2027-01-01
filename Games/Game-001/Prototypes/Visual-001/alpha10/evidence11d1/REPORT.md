@@ -1,6 +1,6 @@
 # ALPHA 11D.1: usability, integration, performance (Alpha 12 tasks I1, I2, I3)
 
-Status: IMPLEMENTED, delivered for review. Full regression: see `regression.md`.
+Status: IMPLEMENTED, delivered for review. Full regression: 111 of 113 suites passed, the other 2 passed when run again alone (`regression.md`).
 Repository `THE-LEGI/ai-gaming-company`, branch `integration/alpha11d1-usability`.
 Baseline: `f76d88c` (11D) with 10G.3 `eee4943` merged (`e43092b`). Final commit: the branch head.
 
@@ -41,7 +41,7 @@ Five areas from the start (plan I1) instead of hiding two; goal sentence of up t
 8 units per axis and only on its own plot or unowned land.
 
 ## Limitations
-No phone test. Shore buildings are stand-ins (K-140); some fishing places stay dry (K-141); slow start on slow processors (K-142).
+No phone test. One older page check (`explore.browser`) failed once without a found cause (K-144). Shore buildings are stand-ins (K-140); some fishing places stay dry (K-141); slow start on slow processors (K-142).
 10G.4 and the village drawings are not integrated (I4).
 
 ## Pictures (real page, `a` to `p`)
@@ -53,4 +53,4 @@ No phone test. Shore buildings are stand-ins (K-140); some fishing places stay d
 | g / h | o / p | after the steelworks (saved game of build 3) |
 
 ## Next
-I4: village drawings and 10G.4 (W2 and G2 are delivered, not yet reviewed).
+I4 on `integration/alpha12-i4-villages`: village drawings and 10G.4.
