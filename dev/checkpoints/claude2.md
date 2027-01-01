@@ -18,3 +18,11 @@
 
 ## ALPHA 11B.1 (from 16b3d4a)
 - Forage by terrain, separate supply owners, host geography and detours, workforce/notice interfaces; save schema 2. exploration 22/22, page 7/7. Stop for review. Not integrated.
+
+## ALPHA 11B.1 provisionally accepted (code reference d7c4041)
+Integration requirements (owner's brief; none implemented yet):
+1. `needed()` includes seasonal equipment (today: terrain needs only; winter warm_clothes for hills/forest is missing).
+2. Equipment is obtainable before any mandatory exploration.
+3. Resource transactions are atomic; workforce is integrated (`absent()`, `host.canLeave`).
+4. Existing playable game saves are preserved.
+Paused until the next assignment. No development, merge or PR.

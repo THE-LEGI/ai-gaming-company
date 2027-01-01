@@ -109,7 +109,7 @@
       "id": "ALPHA-11B",
       "title": "Exploration and expeditions",
       "owner": "claude2",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [
         "ALPHA-11A"
       ],
@@ -126,9 +126,13 @@
         "no deadlocks",
         "German preview"
       ],
-      "result": "tools/exploration on feature/alpha11b-exploration, incl. 11B.1 reliability corrections (from 16b3d4a)",
+      "result": "d7c4041 (11B.1, code reference), provisionally accepted; paused until next assignment",
       "blockers": [
-        "not integrated; test scripts not in dev/test-map.json"
+        "not integrated; test scripts not in dev/test-map.json",
+        "integration: seasonal equipment in needed() (d7c4041 lists terrain needs only, no winter warm_clothes)",
+        "integration: equipment obtainable before mandatory exploration",
+        "integration: atomic resource transactions and workforce integration",
+        "integration: preserve existing playable game saves"
       ]
     }
   ]
