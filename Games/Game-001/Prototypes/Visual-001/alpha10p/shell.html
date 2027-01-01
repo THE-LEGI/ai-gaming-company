@@ -1,0 +1,137 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endless Factory Alpha</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172e31;color:#fff4d8;font:16px/1.45 system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+main,aside{position:fixed;inset:0;display:grid;place-items:center;background:#142b2eeb;padding:16px;z-index:5}
+article{border-radius:20px;background:#233e41;padding:22px;max-width:380px;max-height:90vh;overflow:auto;box-shadow:0 6px 26px #0005}
+b{color:#f4c679;font-size:12px;letter-spacing:2px}h2{margin:8px 0}button{background:#ffcf77;color:#342312;border:0;border-bottom:3px solid #b77933;border-radius:12px;padding:12px;width:100%;font:bold 16px system-ui;min-height:48px;margin:6px 0}
+.secondary{background:#39585b;color:#fff2df;border-color:#173132}p{white-space:pre-line}[hidden]{display:none!important}
+</style>
+<main id="splash"><article><b>ENDLESS FACTORY · ALPHA</b><h2 id="heading">Deine Welt wird geladen …</h2><p id="reason"></p><div id="rescue"></div></article></main>
+<iframe id="play" title="Endless Factory" allow="clipboard-write"></iframe>
+<aside id="modal" hidden><article role="dialog" aria-modal="true"><b>ENDLESS FACTORY · ALPHA</b><h2 id="title"></h2><p id="info"></p><div id="actions"></div></article></aside>
+<script>/*CHANNEL*/</script>
+<script>
+'use strict';
+const bundled=/*BUNDLE*/,pub=/*KEY*/,C=AlphaChannel;
+const $=id=>document.getElementById(id), frame=$('play');
+let db,current,previous,busy=false,available,activeSlot,auto=true;
+const local={slot:'ef-alpha10',build:1,label:'10G.1'};
+function button(el,label,run,secondary=false){
+ const b=el.ownerDocument.createElement('button');b.type='button';b.textContent=label;b.className=secondary?'secondary':'can';b.onclick=run;el.append(b);return b
+}
+function show(title,info,choices=[]){
+ $('modal').hidden=false;$('title').textContent=title;$('info').textContent=info;
+ const box=$('actions');box.textContent='';
+ for(const [label,action] of choices)button(box,label,action);
+ if(!busy)button(box,'Zurück zum Spiel',()=>{$('modal').hidden=true},true);
+}
+function connect(){
+ return new Promise((ok,no)=>{
+  const r=indexedDB.open('ef-alpha-platform',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('versions');
+  r.onerror=r.onblocked=()=>no(Error('Datenspeicher gesperrt'));
+  r.onsuccess=()=>ok(r.result);
+ })
+}
+function versions(data){
+ return new Promise((ok,no)=>{
+  const tx=db.transaction('versions',data?'readwrite':'readonly'),store=tx.objectStore('versions');
+  const op=data?store.put(data,'slots'):store.get('slots');
+  tx.oncomplete=()=>ok(op.result);tx.onabort=()=>no(tx.error||Error('Speicherfehler'));
+ })
+}
+async function source(v){
+ if(v.build===1&&v.slot===local.slot)return bundled;
+ const m=await C.check(v.envelope,pub,2);
+ if(m.build!==v.build)throw Error('Ungültiger Stand');
+ return C.verify(m,v.buffer)
+}
+function updateMenu(){
+ if(busy)return;
+ const actions=[['Nach Update suchen',()=>check(false)]];if(available)actions.unshift(['Update auf '+available.m.label,offer]);
+ if(previous)actions.push(['Zurück zu '+previous.label,confirmBack]);
+ actions.push(['Testinformationen',diagnostics]);
+ show('Alpha '+current.label,'Offline spielbar. Beim Start wird höchstens alle zehn Minuten auf GitHub nach einem Update gesucht. Die Installation entscheidest du.',actions)
+}
+function diagnostics(){
+ const win=frame.contentWindow;
+ show('Testinformationen','Alpha '+current.label+' · Build '+current.build+'\nAndroid-Hülle 1\nAnsicht '+win.innerWidth+' × '+win.innerHeight+'\nPixeldichte '+win.devicePixelRatio+'\nUpdatespeicher '+(db?'bereit':'nicht verfügbar')+'\n'+(frame.contentDocument.getElementById('saveStatus')?.textContent||'')+'\n'+navigator.userAgent)
+}
+function confirmBack(){
+ if(!previous||busy)return;
+ show('Zurück zu '+previous.label+'?', 'Du spielst mit dem damaligen Spielstand weiter. Neuere Fortschritte werden nicht übertragen. Sichere deinen aktuellen Stand vorher als Code.',[['Vorherigen Stand öffnen',async()=>{
+   if(busy)return;busy=true;
+   try{await source(previous);await versions({current:previous,previous:null});current=previous;previous=null;busy=false;await play()}
+   catch(e){busy=false;show('Rückkehr fehlgeschlagen',e.message)}
+ }]])
+}
+async function check(silent){
+ if(busy)return;
+ if(!db||!window.crypto?.subtle){if(!silent)show('Updates nicht verfügbar','Prüfe deinen WebView und den freien Gerätespeicher.');return}
+ busy=true;
+ if(!silent)show('Suche läuft …','GitHub wird geprüft.');
+ try{
+  const raw=await C.download(C.feed,32768),env=JSON.parse(new TextDecoder().decode(raw)),m=await C.check(env,pub,1);
+  localStorage.setItem('ef-platform-last',String(Date.now()));busy=false;
+  if(m.build<=current.build){if(!silent)show('Aktuell','Alpha '+current.label+' ist installiert.');return}
+  available={m,env};
+  if(!silent||($('modal').hidden&&frame.contentDocument.getElementById('dialog')?.hidden))offer()
+  else if(updateButton)updateButton.textContent='Update auf '+m.label;
+ }catch(e){busy=false;if(!silent)show('Keine Aktualisierung','Verbindung oder Signaturprüfung fehlgeschlagen. Dein Spiel bleibt unverändert.\n'+e.message)}
+}
+function offer(){
+ const m=available.m;
+ show('Alpha '+m.label,m.notes+'\n\nVor dem Wechsel wird dein bisheriger Stand getrennt aufbewahrt.',[['Jetzt aktualisieren',install]])
+}
+async function install(){
+ if(!available||busy)return;
+ busy=true;show('Update wird geladen …','Die Datei wird geprüft.');
+ try{
+  const {m,env}=available,buffer=await C.download(C.gameUrl(m),m.size);
+  const slot='ef-alpha10-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
+  const next={slot,build:m.build,label:m.label,envelope:env,buffer};
+  C.prepare(await source(next),slot);
+  if(!frame.contentWindow.saveForAlphaUpdate())throw Error('Zuerst die Welt laden und erfolgreich speichern.');
+  C.migrate(localStorage,current.slot,slot);
+  const obsolete=previous;
+  await versions({current:next,previous:current});
+  previous=current;current=next;available=null;busy=false;
+  if(obsolete&&obsolete.slot!==local.slot&&/^ef-alpha10-[a-f0-9]{24}$/.test(obsolete.slot)){
+   try{for(const suffix of ['-save','-profile','-reset','-landscape'])localStorage.removeItem(obsolete.slot+suffix);indexedDB.deleteDatabase(obsolete.slot+'-backup')}catch(e){}
+  }
+  await play()
+ }catch(e){busy=false;show('Update angehalten',e.message)}
+}
+let updateButton;
+function rescue(e){
+ $('modal').hidden=true;$('splash').hidden=false;$('heading').textContent='Start angehalten';$('reason').textContent=e.message;
+ $('rescue').textContent='';if(previous)button($('rescue'),'Vorherige Version',confirmBack);
+ button($('rescue'),'Erneut versuchen',()=>boot())
+}
+async function play(){
+ $('modal').hidden=true;$('splash').hidden=false;
+ try{
+  const html=C.prepare(await source(current),current.slot);
+  frame.onload=()=>{
+   const doc=frame.contentDocument,settings=doc.getElementById('settingsView');
+   if(!settings){if(doc.URL==='about:blank')return;rescue(Error('Spieloberfläche fehlt'));return}
+   const card=doc.createElement('div');card.className='card';
+   updateButton=button(card,'Alpha '+current.label+' · Updates',()=>busy?show('Prüfung läuft …','Du kannst weiterspielen.',[['Schließen',()=>{$('modal').hidden=true}]]):updateMenu());
+   settings.insertBefore(card,settings.querySelector('.card'));
+   $('splash').hidden=true;
+   if(auto){auto=false;setTimeout(()=>{try{if(Math.abs(Date.now()-Number(localStorage.getItem('ef-platform-last')||0))>=600000)check(true)}catch(e){}},8000)}
+  };
+  frame.srcdoc=html;
+ }catch(e){rescue(e)}
+}
+async function boot(){
+ try{
+  db=await connect();const all=await versions();
+  current=all?.current||local;previous=all?.previous||null;
+  await play()
+ }catch(e){rescue(e)}
+}
+boot();
+</script></html>
