@@ -750,6 +750,12 @@
    ]
   },
   {
+   "id": "alpha10:journey.check",
+   "cmd": "node tests/journey.check.cjs",
+   "cwd": "alpha10",
+   "slow": true
+  },
+  {
    "id": "alpha10:ground.check",
    "cmd": "node tests/ground.check.cjs",
    "cwd": "alpha10",
@@ -923,6 +929,7 @@
     "settlements:all",
     "settlement-world:world",
     "settlement-world:preview",
+    "alpha10:journey.check",
     "alpha10:game.check"
    ]
   },
@@ -935,6 +942,7 @@
     "settlements:all",
     "settlement-world:world",
     "settlement-world:preview",
+    "alpha10:journey.check",
     "alpha10:game.check"
    ]
   },
@@ -951,6 +959,7 @@
     "world-expansion:migrate",
     "trade:preview",
     "settlement-world:preview",
+    "alpha10:journey.check",
     "alpha10:game.check",
     "alpha10:world.browser",
     "settlement-world:resources",
@@ -986,6 +995,7 @@
     "trade:faults",
     "trade:countries",
     "trade:preview",
+    "alpha10:journey.check",
     "alpha10:game.check",
     "alpha10:play.browser",
     "trade:land"
@@ -1069,6 +1079,7 @@
     "alpha10/**"
    ],
    "tests": [
+    "alpha10:journey.check",
     "alpha10:game.check",
     "alpha10:save.browser",
     "alpha10:play.browser",
