@@ -8,7 +8,38 @@
   // method -> the building, and what of the usual rules the method does without (a pit needs no rock to be seen, a planted forest no trees yet)
   const HOW = { forestry: { kind: 'wood', type: 'forestry', waive: [] }, quarry: { kind: 'stone', type: 'quarry', waive: [] }, pit: { kind: 'stone', type: 'quarry', waive: ['no_stone'] }, irrigated_forest: { kind: 'wood', type: 'forestry', waive: ['no_trees'] }, well_forest: { kind: 'wood', type: 'forestry', waive: ['no_trees'] }, well_farm: { kind: 'farm', type: 'farm', waive: [], key: 'field', role: 'agricultural', from: 'well_forest' } };
   const hits = (a, b) => a[0] < b[2] + GAP && a[2] > b[0] - GAP && a[1] < b[3] + GAP && a[3] > b[1] - GAP;
-  function find(o) { const g = o.ground, R = o.resources, reserved = (o.reserved || []).map(b => b.slice()), out = [], TY = Fo.table(o.footprints);
+  // ---- integrity: the ground one piece of land takes (plot, quarry ground, vehicle lanes) and the way to it must not meet that of another.
+  // thing: { id, box, ground?, lanes?, path? } as P.list() and find() know them
+  const solid = t => [t.box].concat(t.ground ? [t.ground] : [], t.lanes || []), cross = (a, b) => a[0] < b[2] - 0.05 && b[0] < a[2] - 0.05 && a[1] < b[3] - 0.05 && b[1] < a[3] - 0.05;
+  const through = (pts, box) => (pts || []).some((p, i) => { if (!i) return false; const q = pts[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 0.2)); for (let j = 0; j <= n; j++) { const x = q[0] + (p[0] - q[0]) * j / n, y = q[1] + (p[1] - q[1]) * j / n; if (x > box[0] && x < box[2] && y > box[1] && y < box[3]) return true; } return false; });
+  // ---- what the village drawings need from a place (village-art, commit 39a2be2, ASSET_MANIFEST.json); footprints are unchanged.
+  // doors: [a, b] from the middle, front = +b; with axis 'y' the drawing is mirrored. water: fishing hut +b side (still), water mill +a side (flowing).
+  const ART = { fishing_hut: { doors: [[-0.06, -0.08]], water: 'still', side: 'b' }, farm: { doors: [[-0.35, 0.62], [0.9, 0.22]] }, watermill: { doors: [[-0.72, 0.75]], water: 'flowing', side: 'a' }, windmill: { air: 0.85, above: 1.2 } };
+  // env: { water(x, y) -> 'still' | 'flowing' | null, roadDist(x, y) }. Reports what does not suit a place; nothing is moved.
+  function inspect(things, env) { const inside = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3], out = [];
+    for (const t of things) { const art = ART[t.type] || {}, b = t.box, problems = []; let axes = ['x', 'y'];
+      if (art.water) { axes = axes.filter(axis => { const beyondY = (art.side === 'b') === (axis === 'x');          // which face of the box has to meet the water
+          return [0.4, 1, 1.6].some(d => [0.2, 0.5, 0.8].filter(q => env.water(beyondY ? b[0] + (b[2] - b[0]) * q : b[2] + d, beyondY ? b[3] + d : b[1] + (b[3] - b[1]) * q) === art.water).length >= 2); });
+        if (!axes.length) problems.push('water_not_on_a_usable_side'); }
+      // a door is usable if the step in front of it is dry and no other plot or quarry ground lies there
+      const walk = (x, y) => !env.water(x, y) && !things.some(o => o !== t && inside(o.ground || o.box, x, y));
+      // farm and mill have their doors in the front; the hut's door is set back beside the jetty, so any dry free side leads to it
+      if (art.doors && axes.length) { const free = axes.filter(axis => art.side === 'b' ? [[t.at[0], b[1] - 0.3], [t.at[0], b[3] + 0.3], [b[0] - 0.3, t.at[1]], [b[2] + 0.3, t.at[1]]].some(p => walk(...p)) : art.doors.every(([a]) => walk(axis === 'x' ? t.at[0] + a : b[2] + 0.3, axis === 'x' ? b[3] + 0.3 : t.at[1] + a)));
+        if (free.length) axes = free; else problems.push('entrance_blocked'); }
+      if ([0, 0.5, 1].some(p => [0, 0.5, 1].some(q => env.roadDist(b[0] + 0.05 + (b[2] - b[0] - 0.1) * p, b[1] + 0.05 + (b[3] - b[1] - 0.1) * q) <= 0))) problems.push('on_road');          // touching a road with an edge is fine
+      out.push({ id: t.id, type: t.type, axis: problems.length ? null : axes[0], problems }); }
+    return out; }
+  // the footprints of land as a saved game or a region knows it (kind, at, variant, method), for checking what is already there
+  function footprint(s, footprints, catalog) { const type = { wood: 'forestry', stone: 'quarry', farm: 'farm', fish: 'fishing_hut' }[s.kind]; if (!type || !s.at) return null; const TY = Fo.table(footprints), b = Fo.size(type, catalog, 'x', TY).box, box = [s.at[0] - (b[2] - b[0]) / 2, s.at[1] - (b[3] - b[1]) / 2, s.at[0] + (b[2] - b[0]) / 2, s.at[1] + (b[3] - b[1]) / 2];
+    const v = type === 'quarry' && footprints && footprints.quarryVariants && footprints.quarryVariants.find(q => q.variant === (s.variant || (s.method === 'quarry' ? 'hill' : 'pit'))); return { id: s.id, type, at: s.at, box, ground: v ? [box[0] + v.ground[0], box[1] + v.ground[1], box[0] + v.ground[2], box[1] + v.ground[3]] : null }; }
+  // plot or quarry ground on another's, or a lane over another's building; two lanes may share their ground
+  const ground = t => t.ground || t.box, onto = (a, b) => (a.lanes || []).some(l => cross(l, b.box));
+  const swept = (a, b) => { const m = a.type === 'windmill' && ART.windmill.air; return !!m && !(b.height <= ART.windmill.above) && cross([a.box[0] - m, a.box[1] - m, a.box[2] + m, a.box[3] + m], b.box); };
+  function conflicts(things) { const out = []; for (let i = 0; i < things.length; i++) for (let j = i + 1; j < things.length; j++) { const a = things[i], b = things[j]; if (cross(ground(a), ground(b)) || onto(a, b) || onto(b, a) || swept(a, b) || swept(b, a)) out.push([a.id, b.id]); } return out; }
+  function find(o) { const g = o.ground, R = o.resources, reserved = (o.reserved || []).map(b => b.slice()), out = [], TY = Fo.table(o.footprints), paths = [];
+    // what stands already and will be land of the region keeps its ground, its lanes and its way
+    const keep = t => { for (const b of solid(t)) reserved.push(b); if (t.path) paths.push(t.path); };
+    for (const b of o.standing || []) keep({ box: b.box, ground: b.ground, lanes: b.lanes, path: b.connection && b.connection.pts });
     const plan = type => { const b = Fo.size(type, o.catalog, 'x', TY).box; return [b[2] - b[0], b[3] - b[1]]; };
     // a plot that exists only for the question: the ground around the deposit, meant for this works
     const trial = (d, role, key, side) => { const xs = d.cells.map(c => R.centre(c)[0]), ys = d.cells.map(c => R.centre(c)[1]), e = R.cell / 2 + (side || SIDE), box = [Math.min(...xs) - e, Math.min(...ys) - e, Math.max(...xs) + e, Math.max(...ys) + e], owner = new Uint8Array(g.N);
@@ -30,16 +61,17 @@
         if (q.lanes && q.lanes.some(l => reserved.some(r => hits(l, r))) || q.ground && reserved.some(r => hits(q.ground, r))) continue;
         if (q.variant === 'pit' && R.depth(R.of(g.idx(q.at[0], q.at[1]))) <= 2) continue;          // ground water above the floor (1.9 m)
         const bridge = q.conflicts.find(c => c.code === 'no_road'), way = q.connection; if (!way && !bridge) continue;
-        return { at: q.at, box: [q.at[0] - w / 2, q.at[1] - depth / 2, q.at[0] + w / 2, q.at[1] + depth / 2], road: way ? way.length : 20, variant: q.variant, ground: q.ground, bridges: bridge ? bridge.needs.bridges.length || 1 : 0 }; }
+        if (paths.some(p => through(p, q.ground || b)) || way && reserved.some(r => through(way.pts, r))) continue;
+        return { at: q.at, box: [q.at[0] - w / 2, q.at[1] - depth / 2, q.at[0] + w / 2, q.at[1] + depth / 2], road: way ? way.length : 20, variant: q.variant, ground: q.ground, bridges: bridge ? bridge.needs.bridges.length || 1 : 0, lanes: q.lanes || null, path: way ? way.pts : null }; }
       return null; };
     const take = (method, most, span) => { const how = HOW[method], list = R.deposits.filter(d => d.method === (how.from || method)).map(d => ({ d, far: Math.min(...d.cells.map(o.far)) })).filter(x => x.far < Infinity).sort((a, b) => a.far - b.far || a.d.cells[0] - b.d.cells[0]).slice(0, how.type === 'quarry' || method === 'well_forest' || method === 'well_farm' ? 1e9 : TRIES); let n = 0;
-      for (const { d } of list) { if (n >= most) break; const s = spot(Object.assign({}, d, { method }), how, span); if (!s) continue; n++; reserved.push(s.ground || s.box);
+      for (const { d } of list) { if (n >= most) break; const s = spot(Object.assign({}, d, { method }), how, span); if (!s) continue; n++; const mark = [reserved.length, paths.length]; keep({ box: s.box, ground: s.ground, lanes: s.lanes, path: s.path });
         // the site is the part of the deposit this works draws on, not the whole forest or mountain
         const own = new Set(d.cells.filter(c => Math.hypot(R.centre(c)[0] - s.at[0], R.centre(c)[1] - s.at[1]) <= REACH)); g.each(s.box[0] + 1e-6, s.box[1] + 1e-6, s.box[2] - 1e-6, s.box[3] - 1e-6, k => own.add(R.of(k)));
         // where the water comes from: the nearest water that stays, or a well at the shallowest place of the planted ground
         const welled = method === 'well_forest' || method === 'well_farm';
         const wells = welled ? [...own].map(c => R.wellAt(c)).filter(Boolean).sort((a, b) => a.depth - b.depth) : [];
-        if (welled && !wells.length) { n--; reserved.pop(); continue; }
+        if (welled && !wells.length) { n--; reserved.length = mark[0]; paths.length = mark[1]; continue; }
         const water = welled ? wells[0] : method === 'irrigated_forest' ? { source: 'surface' } : null;
         out.push({ id: method === 'well_farm' ? 'farmwell:' + d.cells[0] : d.id, kind: how.kind, method, develop: method === 'well_farm' ? 0 : d.develop, seconds: method === 'well_farm' ? 0 : d.seconds, cells: [...own].sort((a, b) => a - b), far: o.far(R.of(g.idx(s.at[0], s.at[1]))), road: Math.round(s.road * 10) / 10, bridges: s.bridges, at: s.at, box: s.box.map(v => Math.round(v * 100) / 100), water, variant: s.variant || null, ground: s.ground || null }); if (span) Object.assign(out[out.length - 1], { levelled: true, develop: out[out.length - 1].develop + LEVEL.cost, seconds: (out[out.length - 1].seconds || 0) + LEVEL.seconds }); }
       return n; };
@@ -51,6 +83,6 @@
     if (!out.some(s => s.kind === 'stone')) for (const span of LEVEL.spans) { take('pit', 1, span); if (!out.some(s => s.kind === 'stone')) take('quarry', 1, span); if (out.some(s => s.kind === 'stone')) break; }
     if (!take('forestry', MOST) && !take('irrigated_forest', 1)) take('well_forest', 1);      // no wood by nature or by standing water: the deep well
     return out; }
-  const api = { HOW, MOST, find };
+  const api = { HOW, MOST, ART, find, conflicts, inspect, footprint, through };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldSites = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -87,3 +87,8 @@ reasons for waiting, a map of the region, way/land/works buttons, save and time 
 ## Tests
 `node tests/check.cjs`, `node tests/region.cjs`, `node tests/faults.cjs`, `node tests/countries.cjs report.json` (61 countries),
 `node tests/preview.cjs` (the page in Chromium; screenshots in `screenshots/`).
+
+## Selling to save for a delivery (10G.2, K-129)
+Active also with GameCore. The extension's `shares(S, C, res, want, X)` reads the game's money (`X.money()`). A good is sold only if: automatic trade is on, something has to be
+bought that the money (above the reserve `keep`) does not cover plus 80, and no site, works, contract or planned building of the player needs it. Never GameCore goods.
+`tests/rule.cjs` checks it in the joined game.

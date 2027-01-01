@@ -37,7 +37,7 @@ if (process.argv[3] === '--merge') { const all = process.argv.slice(4).flatMap(f
 else {
   const X = K.load().X, root = { EFSettlementWorld: X }; for (const [n, f] of [['EFWorldRegion', 'region'], ['EFWorldResources', 'resources'], ['EFWorldSites', 'sites']]) root[n] = require('../../settlement-world/src/' + f + '.js'); for (const f of ['src/expand', 'src/supply', 'index']) new Function('globalThis', 'module', 'require', fs.readFileSync(WE + f + '.js', 'utf8'))(root, undefined);
   const catalog = K.game().Catalog, FP = require(WE + 'preview/build.cjs').footprints();
-  const first = [['original', 0]], more = []; for (const b of ['alpine', 'lowland', 'arid']) { let n = 0; for (let s = 1; n < 30 && s < 400; s++) if (K.country(b, s).ok) { (n < 10 ? first : more).push([b, s]); n++; } }
+  const first = [['original', 0]], more = []; for (const b of ['alpine', 'lowland', 'arid']) { let n = 0; for (let s = 1; n < (+process.env.EF_PER || 30) && s < 800; s++) if (K.country(b, s).ok) { (n < 10 ? first : more).push([b, s]); n++; } }
   const list = first.concat(more), [from, to] = (process.argv[3] || '0:' + list.length).split(':').map(Number), rows = [];
   list.slice(from, to).forEach(([biome, seed], i) => { const c = K.country(biome, seed), t = Date.now(), W = root.EFWidened.widen({ site: c.site, record: c.record, areas: K.areas(), catalog, footprints: FP }), ms = Date.now() - t;
     const t2 = Date.now(), g = W.region(biome), row = { n: from + i, country: biome + ' ' + seed, ms, regionMs: Date.now() - t2, steel: false };

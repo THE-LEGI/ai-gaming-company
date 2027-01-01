@@ -18,16 +18,20 @@
   // cheapest way from the works to every cell
   function spread(C, start) { const d = new Float64Array(C.cost.length).fill(Infinity), prev = new Int32Array(C.cost.length).fill(-1), done = new Uint8Array(C.cost.length), h = Rt.heap(); d[start] = 0; h.push(0, start);
     while (h.size) { const [v, c] = h.pop(); if (done[c]) continue; done[c] = 1; const i = c % C.nx; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = c + dj * C.nx + di; if (i + di < 0 || i + di >= C.nx || q < 0 || q >= d.length || done[q]) continue; const w = v + (C.cost[c] + C.cost[q]) / 2; if (w < d[q] - 1e-9) { d[q] = w; prev[q] = c; h.push(w, q); } } } return { d, prev }; }
+  // which of the buildings that stand become land of the region: one per plot and kind. Asked before the other sites are searched, which keep off them.
+  function built(o) { const g = o.ground, found = o.found, out = [], seen = new Set();
+    for (const b of o.buildings) { const kind = KIND[b.type]; if (!kind) continue; const number = found.owner[g.idx(b.at[0], b.at[1])], plot = found.plots.find(p => p.number && p.number === number), id = (plot ? plot.id : 'country') + ':' + kind; if (seen.has(id)) continue;
+      // in a dry country a field alone proves no water: a farm needs water that stays, or ground water for a well; without, it is no farm land
+      let water = null; if (kind === 'farm' && g.dry && o.supply) { water = o.supply(b.at[0], b.at[1]); if (!water) continue; }
+      seen.add(id); out.push({ b, kind, id, number, plot, water }); }
+    return out; }
   function find(o) { const g = o.ground, found = o.found, C = cells(g), F = spread(C, C.of(g.idx(WORKS[0], WORKS[1]))), total = g.N, round = v => Math.round(v * 1000) / 1000;
     const crossed = new Map((o.bridged || []).map(b => [b.building, b.bridges.length]));
     // ---- the sites: land where the building of its kind really stands; its cells are those of the plot it stands on
-    const sites = [], seen = new Set();
-    for (const b of o.buildings) { const kind = KIND[b.type]; if (!kind) continue; const k = g.idx(b.at[0], b.at[1]), number = found.owner[k], plot = found.plots.find(p => p.number && p.number === number), id = (plot ? plot.id : 'country') + ':' + kind; if (seen.has(id)) continue; seen.add(id);
-      const own = new Set(), box = b.box; g.each(box[0], box[1], box[2], box[3], q => own.add(C.of(q))); if (number) for (let q = 0; q < g.N; q++) if (found.owner[q] === number) own.add(C.of(q));
+    const sites = [], seen = new Set(), taken = built(o);
+    for (const { b, kind, id, number, plot, water } of taken) { const own = new Set(), box = b.box; g.each(box[0], box[1], box[2], box[3], q => own.add(C.of(q))); if (number) for (let q = 0; q < g.N; q++) if (found.owner[q] === number) own.add(C.of(q));
       const near = [...own].sort((a, b) => F.d[a] - F.d[b] || a - b)[0];
-      // in a dry country a field alone proves no water: a farm needs water that stays, or ground water for a well; without, it is no farm land
-      let water = null; if (kind === 'farm' && g.dry && o.supply) { water = o.supply(b.at[0], b.at[1]); if (!water) { seen.delete(id); continue; } }
-      sites.push({ water, id, kind, method: kind === 'home' ? 'land' : kind, develop: 0, seconds: 0, at: b.at, box: b.box, building: b.id, plot: plot ? plot.id : null, number, cells: [...own], near, far: F.d[C.of(k)], road: Math.round(b.connection.length * 10) / 10, bridges: crossed.get(b.id) || 0 }); }
+      sites.push({ water, id, kind, method: kind === 'home' ? 'land' : kind, develop: 0, seconds: 0, at: b.at, box: b.box, building: b.id, plot: plot ? plot.id : null, number, cells: [...own], near, far: F.d[C.of(g.idx(b.at[0], b.at[1]))], road: Math.round(b.connection.length * 10) / 10, bridges: crossed.get(b.id) || 0 }); }
     for (const s of o.sites || []) sites.push(Object.assign({ number: 0, plot: null, near: s.cells.slice().sort((a, b) => F.d[a] - F.d[b] || a - b)[0] }, s));
     sites.sort((a, b) => (BEFORE[a.method] || 0) - (BEFORE[b.method] || 0) || a.far - b.far || (a.id < b.id ? -1 : 1));      // what nature offers before what must be prepared
     const first = kind => sites.find(s => s.kind === kind && !s.develop), fallback = [];       // a start needs no preparation
@@ -59,6 +63,6 @@
     return { version: VERSION, world: g.world, industry: industry.kind, food: food ? food.kind : null, explored: round(n / total), owned: round(owned / total), outsideOldPicture: round(o.old ? explored.reduce((m, c) => { const x = g.x0 + (c % C.nx * CELL + CELL / 2) * Gr.STEP, y = g.y0 + (Math.floor(c / C.nx) * CELL + CELL / 2) * Gr.STEP; return m + (o.old(x, y) ? 0 : C.n[c]); }, 0) / n : 0),
       fallback, grid: { nx: C.nx, ny: C.ny, cell: CELL * Gr.STEP, x0: g.x0, y0: g.y0 }, cells: explored,
       sites: sites.map(s => { const mine = start.includes(s); return { levelled: !!s.levelled, variant: s.variant || null, id: s.id, kind: s.kind, method: s.method, develop: s.develop, seconds: s.seconds, water: s.water ? Object.assign({}, s.water, mine && s.water.source === 'well' ? { cost: 0, seconds: 0, built: true } : null) : null, at: s.at, discovered: mine || inView(s), accessible: mine, owned: mine, road: s.road, bridges: s.bridges, access: Math.ceil(PRICE.tile * s.road) + PRICE.bridge * s.bridges, price: PRICE.land[s.kind], cells: s.cells }; }) }; }
-  const api = { VERSION, CELL, TARGET, MOST, PRICE, KIND, cells, spread, WORKS, find };
+  const api = { VERSION, CELL, TARGET, MOST, PRICE, KIND, cells, spread, WORKS, built, find };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldRegion = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
