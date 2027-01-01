@@ -41,10 +41,11 @@
     return { ok: !problems.length, problems, type, at, axis, box, areas: { dry, wet, clear, walk } }; }
   // the valid place nearest to `from`, looked for around `centre`; accept(result) may refuse (other plot, no way). null: there is none.
   function shoreFind(type, env, o) { const s = SHORE[type], step = o.step || 0.1, n = Math.round((o.radius || 16) / step), c = o.centre || o.from, list = []; if (!s) return null;
-    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = Math.round((c[0] + i * step) * 100) / 100, y = Math.round((c[1] + j * step) * 100) / 100; list.push([(x - o.from[0]) ** 2 + (y - o.from[1]) ** 2, x, y]); }
+    const w = s.wet[0], mid = [(w[0] + w[2]) / 2, (w[1] + w[3]) / 2], wetAt = (x, y, axis) => env.water(...put({ at: [x, y] }, axis, ...mid)) === s.water;
+    // only places with water under the middle of the wet area are sorted at all
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = Math.round((c[0] + i * step) * 100) / 100, y = Math.round((c[1] + j * step) * 100) / 100, a = wetAt(x, y, 'x'), b = wetAt(x, y, 'y'); if (a || b) list.push([(x - o.from[0]) ** 2 + (y - o.from[1]) ** 2, x, y, a, b]); }
     list.sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[1] - b[1]);
-    const w = s.wet[0], mid = [(w[0] + w[2]) / 2, (w[1] + w[3]) / 2];
-    for (const [, x, y] of list) for (const axis of ['x', 'y']) { if (env.water(...put({ at: [x, y] }, axis, ...mid)) !== s.water) continue; const r = shoreCheck(type, [x, y], axis, env); if (r.ok && (!o.accept || o.accept(r))) return r; }
+    for (const [, x, y, a, b] of list) for (const axis of ['x', 'y']) { if (!(axis === 'x' ? a : b)) continue; const r = shoreCheck(type, [x, y], axis, env); if (r.ok && (!o.accept || o.accept(r))) return r; }
     return null; }
   // moves the standing shoreline buildings of a new country to the water, on their plot or unclaimed shore (they stay land of their plot, same id). One that fits nowhere stays
   // where it is, as before, and says so (shore: false): nothing needed is ever dropped.
@@ -98,7 +99,7 @@
     const spot = (d, how, span) => { const { box, P } = trial(d, how.role || how.type, how.key, how.type === 'quarry' ? WIDE : SIDE), [w, depth] = plan(how.type), at = [];
       for (let y = Math.ceil(box[1] * 2) / 2; y <= box[3]; y += 0.5) for (let x = Math.ceil(box[0] * 2) / 2; x <= box[2]; x += 0.5) at.push([x, y]);
       at.sort((a, b) => Math.hypot(a[0] - 9.5, a[1] - 6) - Math.hypot(b[0] - 9.5, b[1] - 6) || a[1] - b[1] || a[0] - b[0]);          // nearest to the works first
-      let checked = 0; for (const [x, y] of at) { const b = [x - w / 2, y - depth / 2, x + w / 2, y + depth / 2]; if (reserved.some(r => hits(b, r)) || (how.type === 'quarry' && !level(b, span)) || !at_the(d.method, b) || !P.may(how.type, x, y)) continue; if (++checked > (how.type === 'quarry' ? 2500 : d.method === 'well_forest' || d.method === 'well_farm' ? 600 : 150)) return null;
+      let checked = 0; for (const [x, y] of at) { const b = [x - w / 2, y - depth / 2, x + w / 2, y + depth / 2]; if (reserved.some(r => hits(b, r)) || !P.may(how.type, x, y) || !at_the(d.method, b) || (how.type === 'quarry' && !level(b, span))) continue;          // the dearest question last: all are pure if (++checked > (how.type === 'quarry' ? 2500 : d.method === 'well_forest' || d.method === 'well_farm' ? 600 : 150)) return null;
         const q = P.check(how.type, x, y, { axis: 'x', variants: d.method === 'pit' ? ['pit'] : undefined, level: span }); const bad = q.conflicts.filter(c => !how.waive.includes(c.code) && !(c.code === 'no_road' && c.needs)); if (bad.length) continue;
         if (q.lanes && q.lanes.some(l => reserved.some(r => hits(l, r))) || q.ground && reserved.some(r => hits(q.ground, r))) continue;
         if (q.variant === 'pit' && R.depth(R.of(g.idx(q.at[0], q.at[1]))) <= 2) continue;          // ground water above the floor (1.9 m)

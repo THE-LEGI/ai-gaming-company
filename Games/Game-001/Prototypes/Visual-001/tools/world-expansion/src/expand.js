@@ -46,11 +46,13 @@
     const into = p => [clamp(p[0], core.x[0], core.x[1]), clamp(p[1], core.y[0], core.y[1])];
     const runs = newWays.map(w => ({ a: w.a, b: w.b, keep: w.w / 2 + 0.4, ease: 2.5, at: into(w.a) })).concat(newStreams.map(w => ({ a: w.a, b: w.b, keep: w.half + 0.3, ease: 2, at: into(w.a) })));
     for (const r of runs) r.h = site.height(r.at[0], r.at[1]);
+    // farther from its frame than keep + ease a way changes nothing (the square root below would say 1): most points need no such sum
+    for (const r of runs) { const m = r.keep + r.ease; r.frame = [Math.min(r.a[0], r.b[0]) - m, Math.min(r.a[1], r.b[1]) - m, Math.max(r.a[0], r.b[0]) + m, Math.max(r.a[1], r.b[1]) + m]; }
     // the old height at a point of the border is asked for again by every point straight outside it: kept for the squares' corners and middles
     const rim = new Map(), edgeAt = (x, y) => { const i = x * 8, j = y * 8; if (i !== Math.floor(i) || j !== Math.floor(j)) return site.height(x, y); const k = i * 65536 + j; let v = rim.get(k); if (v === undefined) rim.set(k, v = site.height(x, y)); return v; };
     const outer = (x, y) => { const ex = clamp(x, core.x[0], core.x[1]), ey = clamp(y, core.y[0], core.y[1]), edge = edgeAt(ex, ey), d = away(x, y), s = sm(d / BLEND);
-      const free = edge * (1 - s) + amp * sm((far(x, y) - 0.3) / 0.5) * 1.3 * s;
-      let flat = 1, to = 0; for (const r of runs) { const f = sm((seg(x, y, r.a, r.b) - r.keep) / r.ease); if (f < flat) { flat = f; to = r.h * (1 - sm(Math.hypot(x - r.at[0], y - r.at[1]) / 24)); } } let h = to + (free - to) * flat;
+      let flat = 1, to = 0; for (const r of runs) { const b = r.frame; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; const f = sm((seg(x, y, r.a, r.b) - r.keep) / r.ease); if (f < flat) { flat = f; to = r.h * (1 - sm(Math.hypot(x - r.at[0], y - r.at[1]) / 24)); } }
+      let h = to; if (flat) h += (edge * (1 - s) + amp * sm((far(x, y) - 0.3) / 0.5) * 1.3 * s - to) * flat;          // on a way itself the hills are not asked for
       const q = Math.abs(y - rc(x)) / (half(x) + 0.55); if (q < 1) h = Math.min(h, z - 0.3 * (1 - q * q)); else if (q < 2.2) h *= sm((q - 1) / 1.2);
       // none of this may make a step where the new land meets the old
       return edge + (h - edge) * sm(d / 4); };
