@@ -70,11 +70,14 @@
   // levelled ground: one height over the whole ground of a quarry that was (or is being) set onto uneven land; nothing else changes
   const groundOf = it => { const v = it.type === 'quarry' && footprints().quarryVariants.find(q => q.variant === it.variant), r = rect(it)
     return v ? [r[0] + v.ground[0], r[1] + v.ground[1], r[0] + v.ground[2], r[1] + v.ground[3]] : r }
+  // A building on a slope gets a pad (10G.1): one height under its footprint, so that no side of it hangs or is buried; a road keeps its own height.
+  const span = (h, r) => { const z = [r[0], (r[0] + r[2]) / 2, r[2]].flatMap(x => [r[1], (r[1] + r[3]) / 2, r[3]].map(y => h(x, y))); return Math.max(...z) - Math.min(...z) }
   function levelled(base) {
-    const flat = items.filter(i => i.levelled).map(i => { const b = groundOf(i), z = Math.max(0, base.height((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))
-      return [Math.floor(b[0]), Math.floor(b[1]), Math.ceil(b[2]), Math.ceil(b[3]), z] })
+    const pad = (b, road) => { const z = Math.max(0, base.height((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); return [Math.floor(b[0]), Math.floor(b[1]), Math.ceil(b[2]), Math.ceil(b[3]), z, road] }
+    const flat = items.filter(i => i.levelled).map(i => pad(groundOf(i), false))
+    for (const i of items) if (!i.levelled && i.type !== 'quarry' && (i.view === 'works' || i.view === 'site' || i.view === 'plan') && span(base.height, rect(i)) > 0.3) flat.push(pad(rect(i), true))
     if (!flat.length) return base
-    return Object.assign({}, base, { height: (x, y) => { const f = flat.find(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); return f ? f[4] : base.height(x, y) } })
+    return Object.assign({}, base, { height: (x, y) => { const f = flat.find(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); return f && !(f[5] && base.roadDist(x, y) <= 0) ? f[4] : base.height(x, y) } })
   }
   function site(plan, record) {
     look = ({ alpine: 'alpine', arid: 'arid', lowland: 'lowland' })[record && record.biome] || 'alpine'
@@ -114,6 +117,7 @@
   function regionOf(biome) { const q = settled(); if (!q.region) q.region = q.X.region(biome); return q.region }
   // a free place for a building of the village: the plot it is meant for first, standing buildings of the player are kept, and so is the ground of
   // works that may still come (about.reserve). A well: alphaWellSpot, over ground water of its class (about.near, about.cls).
+  const MANY = 12      // places looked at on one plot: the search sets them one beside the other, what is taken already is sorted out here
   function spot(type, standing, about) {
     const q = settled(), reserve = (about && about.reserve || []).map(r => cleared(Object.assign({ view: 'works' }, r))), taken = (standing || []).map(cleared)
     if (type === 'well') {
@@ -122,12 +126,14 @@
       return at && { x: at[0], y: at[1] }
     }
     const P = W.EFWorldPlace.create(q.X.wide.ground, q.X.wide.found, { catalog: W.EF10_CATALOG, footprints: footprints() })
+    // a quarry is more than its building: its whole variant ground stays free of the village
+    const grounds = (standing || []).filter(r => r.type === 'quarry' && r.variant).map(cleared)
     const built = (standing || []).map(rect), hits = (b, list, m) => list.some(r => b[0] < r[2] + m && b[2] > r[0] - m && b[1] < r[3] + m && b[3] > r[1] - m)
     const plots = q.X.wide.plots.filter(p => p.number).sort((a, b) => (/home|residential/.test(a.id) ? 0 : 1) - (/home|residential/.test(b.id) ? 0 : 1))
     // first clear of the kept ground; only if the country has no such place, clear of what stands
     for (const kept of [reserve, []]) for (const any of [false, true]) for (const p of plots) {
-      let list = []; try { list = P.spots(p.id, [type], { any: true, most: 40 }) } catch (e) { list = [] }
-      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b, built, 0.8) && !hits(b, kept, 0.2)) return { x: c[0], y: c[1], plot: p.id, variant: s.variant || undefined } }
+      let list = []; try { list = P.spots(p.id, Array(MANY).fill(type), { any: true, most: MANY }) } catch (e) { list = [] }
+      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b, built, 0.8) && !hits(b, grounds, 0) && !hits(b, kept, 0.2)) return { x: c[0], y: c[1], plot: p.id, variant: s.variant || undefined } }
     }
     return null
   }

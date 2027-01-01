@@ -741,6 +741,15 @@
    "cwd": "tools/world-expansion"
   },
   {
+   "id": "alpha10:logic.browser",
+   "cmd": "node tests/logic.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
    "id": "alpha10:ground.check",
    "cmd": "node tests/ground.check.cjs",
    "cwd": "alpha10",
@@ -945,6 +954,7 @@
     "alpha10:game.check",
     "alpha10:world.browser",
     "settlement-world:resources",
+    "alpha10:logic.browser",
     "alpha10:ground.check"
    ]
   },
@@ -1064,6 +1074,7 @@
     "alpha10:play.browser",
     "alpha10:play.browser.arid",
     "alpha10:world.browser",
+    "alpha10:logic.browser",
     "alpha10:ground.check"
    ]
   }
@@ -1087,6 +1098,7 @@
    "tools/handover/world/lod/tests/open.cjs",
    "alpha10/tests/kit.cjs",
    "alpha10/tests/page.cjs",
+   "alpha10/tests/stages.cjs",
    "tools/trade/tests/prove.cjs"
   ],
   "measurements, pictures, one-off looks": [

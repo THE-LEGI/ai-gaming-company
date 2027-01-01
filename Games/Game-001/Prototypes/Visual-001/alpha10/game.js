@@ -83,7 +83,7 @@ function alphaGame(G, s, libs) {
       const where = place(key, type, parcel, at); if (!where) return
       // a quarry is always one of the two real ones: what its ground was found to be, what its spot was checked for, else dug into level ground
       const ground = type === 'quarry' ? parcel && parcel.variant || where[2] || (parcel && parcel.method === 'quarry' ? 'hill' : 'pit') : undefined
-      out.push(Object.assign({ key, type, at: [where[0], where[1]], variant: ground, levelled: !!(parcel && parcel.levelled), parcel: parcel && parcel.id }, extra))
+      out.push(Object.assign({ key, type, at: [where[0], where[1]], variant: ground, levelled: !!(parcel && parcel.levelled), parcel: parcel && parcel.id, given: !!(parcel && parcel.at) }, extra))
     }
     const working = f => {
       const here = 'at.' + f.id, store = S.stores[here], def = C.FACILITIES[f.def], recipe = def && C.RECIPES[def.recipe]
