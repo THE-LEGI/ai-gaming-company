@@ -1,0 +1,41 @@
+{
+ "node": "v22.24.0",
+ "runs": [
+  {
+   "residents": 100,
+   "generateMs": 2.3,
+   "allViewsMs": 4.6,
+   "saveMs": 0.9,
+   "loadMs": 1.3,
+   "checkMs": 0.2,
+   "heapMB": 0.2,
+   "saveKB": 22,
+   "loads": true,
+   "contradictions": 0
+  },
+  {
+   "residents": 1000,
+   "generateMs": 8.8,
+   "allViewsMs": 15.4,
+   "saveMs": 7,
+   "loadMs": 5.2,
+   "checkMs": 1.4,
+   "heapMB": 0.9,
+   "saveKB": 222,
+   "loads": true,
+   "contradictions": 0
+  },
+  {
+   "residents": 10000,
+   "generateMs": 45.8,
+   "allViewsMs": 93.5,
+   "saveMs": 49.1,
+   "loadMs": 50.8,
+   "checkMs": 15.2,
+   "heapMB": 9.3,
+   "saveKB": 2291,
+   "loads": true,
+   "contradictions": 0
+  }
+ ]
+}
