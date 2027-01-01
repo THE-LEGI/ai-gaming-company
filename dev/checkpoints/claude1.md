@@ -10,3 +10,4 @@
     Tests completed: targeted alpha10 suites pass; full regression running
     Next action:     finish verification and deliver for review
     Later, not part of 11D: village art 11H-A (feature/alpha11h-village-art, 1e821f1, tools/village-art/INTEGRATION.md), when assigned
+    Next integration: include the owner's art direction in the dev framework (docs/visual-reference-pq, 24fbecd, V/docs/art-direction)
