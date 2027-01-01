@@ -14,3 +14,9 @@
 - Food comes from the central stores, plainest first; the village keeps one meal for everybody. A ration is one portion.
 - Equipment source: bought for money. **Proposed prices, owner's decision open:** rope 20, boots 30, water_skins 25, warm_clothes 40, boat 150; funding a frightened party 60.
 - `needed(now)` now includes the winter clothes.
+
+## Alpha 12 W5: absence
+- The supplies wrapper tells the village who is away (`absence` command of the settlements): the household works with that many fewer, once, and gets them back on return. Call `su.advance(now)` instead of `game.advance`, and `su.sync()` after `recall`.
+- A party is refused (`child_alone`) if a household's child would be left without a grown-up of it.
+- The save field `households[].away` exists only while somebody is away; a page without this code refuses such a save.
+- Not changed: the absent still count as eating at home (provisions are taken as well). Owner's decision.

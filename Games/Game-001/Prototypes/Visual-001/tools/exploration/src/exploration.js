@@ -46,6 +46,9 @@
       if (!Array.isArray(ids) || !ids.length || ids.length > PARTY || new Set(ids).size !== ids.length) return fail('party_size');
       const busy = away(), out = [];
       for (const id of ids) { const v = people && people.view(id); if (!v || v.left !== null) return fail('unknown_resident', { id }); if (v.age < 18 || v.age >= 65) return fail('not_of_age', { id }); if (busy.has(id)) return fail('already_away', { id }); if (host && host.canLeave && !host.canLeave(id)) return fail('busy_elsewhere', { id }); out.push(v); }
+      // nobody under 18 stays without a grown-up of the household (W5)
+      for (const v of out) { const hh = people.data && people.data.households[v.household]; if (!hh) continue; const there = hh.members.map(i => people.view(i)).filter(m => m && m.left === null);
+        if (there.some(m => m.age < 18) && !there.some(m => m.age >= 18 && !busy.has(m.id) && !ids.includes(m.id))) return fail('child_alone', { household: v.household }); }
       return ok({ views: out });
     }
     // What this journey would need and how it would go with what is offered. supplies: { food, items: [] }

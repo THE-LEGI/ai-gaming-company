@@ -29,6 +29,9 @@
         rations -= k * size; if (todo) left.push({ store: u.store, res: u.res, n: todo }); }
       return left;
     }
+    // the village works without those who are away; call after anything that can send somebody out or bring them back, and after loading
+    const sync = () => E.run('absence', { households: game.absent().households });
+    function advance(now) { const r = game.advance(now); if (r.ok) sync(); return r; }
     function buy(item, key) {
       if (!PRICES[item]) return fail('unknown_item'); if (key !== undefined && D.keys.includes(key)) return ok({ already: true });
       if (!pay(PRICES[item])) return fail('no_money', { cost: PRICES[item] }); D.shelf.push(item); if (key !== undefined) D.keys = D.keys.concat(String(key)).slice(-50); return ok({ cost: PRICES[item] });
@@ -40,19 +43,20 @@
       const q = plan(area, ids, now); if (!q.ok) return q; const want = supplies && supplies.food !== undefined ? supplies.food : q.food, food = want ? pick(want) : { units: [], rations: 0 };
       if (!food) return fail('not_enough_food', { want });
       const r = game.start(area, ids, { food: food.rations, items: q.items }, now); if (!r.ok) return r;
-      take(food); remove(q.items); D.lent[r.id] = food.units; return r;
+      take(food); remove(q.items); D.lent[r.id] = food.units; sync(); return r;
     }
-    function collect(id) { const r = game.collect(id); if (!r.ok) return r; D.shelf.push(...r.items); const rest = giveBack(D.lent[id] || [], r.food); delete D.lent[id]; D.cozy.push(...rest); return r; }
-    function decide(id, choice, now) { if (choice === 'fund' && money() < FUND) return fail('no_money', { cost: FUND }); const r = game.decide(id, choice, now); if (r.ok && r.money) pay(r.money); return r; }
+    function collect(id) { const r = game.collect(id); if (!r.ok) return r; D.shelf.push(...r.items); const rest = giveBack(D.lent[id] || [], r.food); delete D.lent[id]; D.cozy.push(...rest); sync(); return r; }
+    function decide(id, choice, now) { if (choice === 'fund' && money() < FUND) return fail('no_money', { cost: FUND }); const r = game.decide(id, choice, now); if (r.ok) { if (r.money) pay(r.money); sync(); } return r; }
     // the deposit of the automatic Cozy journeys: taken once when given (order.key), everything unused returns when the order ends
     function cozyOrder(order, now) {
-      if (order === null) { const r = game.cozyOrder(null, now); if (!r.ok) return r; D.shelf.push(...r.items); D.cozy = giveBack(D.cozy, r.food); return r; }
+      if (order === null) { const r = game.cozyOrder(null, now); if (!r.ok) return r; D.shelf.push(...r.items); D.cozy = giveBack(D.cozy, r.food); sync(); return r; }
       const items = (order && order.items) || [], have = D.shelf.slice(); for (const i of items) { const k = have.indexOf(i); if (k < 0) return fail('not_in_stock', { item: i }); have.splice(k, 1); }
       const food = order.food ? pick(order.food) : { units: [], rations: 0 }; if (!food) return fail('not_enough_food', { want: order.food });
       const r = game.cozyOrder(Object.assign({}, order, { food: food.rations, items }), now); if (!r.ok || r.already) return r;
-      take(food); remove(items); D.cozy.push(...food.units); return r;
+      take(food); remove(items); D.cozy.push(...food.units); sync(); return r;
     }
-    return { PRICES, buy, plan, start, collect, decide, cozyOrder, shelf: () => D.shelf.slice(), save: () => JSON.stringify(D) };
+    sync();
+    return { PRICES, advance, sync, buy, plan, start, collect, decide, cozyOrder, shelf: () => D.shelf.slice(), save: () => JSON.stringify(D) };
   }
   const api = { PRICES, make };
   if (node) module.exports = api; else root.EFExSupplies = api;

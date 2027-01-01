@@ -4,7 +4,7 @@
   'use strict';
   const req = (n, f) => root[n] || require(f), Co = req('EFSetContent', './content.js'), Land = req('EFSetLand', './land.js'), eco = f => '../../economy/src/' + f + '.js', L = req('EFEcoLedger', eco('ledger')), St = req('EFEcoStores', eco('stores')), Pj = req('EFEcoProjects', eco('projects')), Pr = req('EFEcoProduction', eco('production')), T = req('EFEcoTransport', eco('transport'));
   const P = Co.PEOPLE, SHELL = ['transport', 'storage', 'construction'];
-  const people = V => V.households.reduce((n, h) => n + h.size, 0), workforce = V => V.households.reduce((n, h) => n + h.workers, 0), sheltered = V => V.households.reduce((n, h) => n + (h.home ? 0 : h.size), 0);
+  const people = V => V.households.reduce((n, h) => n + h.size, 0), workforce = V => V.households.reduce((n, h) => n + h.workers - (h.away || 0), 0) /* away: on an expedition (Alpha 12) */, sheltered = V => V.households.reduce((n, h) => n + (h.home ? 0 : h.size), 0);
   const homes = (S, C) => Object.values(S.projects).filter(p => p.status === 'done' && Land.homes(C, p)).map(p => { const e = Land.homes(C, p); return { id: p.id, no: p.no, name: p.name, type: p.type, capacity: e.capacity, quality: e.quality }; });
   const living = V => { const o = {}; for (const h of V.households) if (h.home) o[h.home] = (o[h.home] || 0) + h.size; return o; };
   // Gives every household a home it fits in whole. Who has one keeps it; only when somebody would be left over is everything arranged anew.
