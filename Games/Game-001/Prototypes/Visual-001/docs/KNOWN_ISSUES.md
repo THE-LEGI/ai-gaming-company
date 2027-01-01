@@ -197,6 +197,7 @@ Limits of the merged modules themselves: `tools/handover/world/procgen/KNOWN_ISS
 | K-137 | The worker keeps its own copy of the country in memory. Its size is not measured. | More memory on a phone. | phone test |
 | K-138 | The date of the picture follows the world clock, so weather can turn wintry; there are no seasonal drawings yet. | Summer looks in winter. | seasons art |
 | K-139 | Names, traits and memories are German only. | — | translation |
-| K-140 | Fishing hut and water mill on a shore are drawn as plain stand-ins (hut, jetty or wheel block). The drawings of `tools/village-art` come with I4. | Simple looks. | I4 |
+| K-140 | Fixed in ALPHA 12 I4: the village buildings have the drawings of `tools/village-art`. Only a dry fishing hut or water mill keeps a plain hut (K-141). | — | done |
 | K-141 | A fishing ground whose near shore belongs to a works, a landmark or another plot keeps a dry stand-in: no jetty, nothing in the water (alpine 4 is one). | Hut away from the water. | rules of placing (claude2) |
 | K-142 | Starting the country worker before the first picture was tried in 11D.1: on a 4-core desktop the start was not shorter (main thread and worker slow each other), so it was removed. With a four times slowed processor the longest standstill at a start is still about 3 s. | Wait at the start. | 10G.4 in I4, phone test |
+| K-143 | Station: its door side is wrong and its track ends in grass (reported by claude3, `tools/village-art/REAL_PLACEMENT.md`, not re-measured). | Looks wrong close up. | claude2 (way), claude3 (track) |

@@ -34,16 +34,8 @@ kept as it is. The economy keeps its own offline limit; the calendar follows rea
 
 ## Status of the drawings
 IMPLEMENTED (own drawing): steelworks of 09A, forestry, sawmill, quarry (hill or pit), well, deep well, planted forest, levelling and excavation, construction site.
-PLACEHOLDER (a drawing of the country stands in, at its own size, not the footprint's):
-
-| building | stand-in |
-|---|---|
-| timber house, house, brick house, apartment | village houses |
-| bakery, water mill, fishing hut | village houses (no wheel, no jetty) |
-| farm, warehouse, granary, station | barn |
-| windmill | landscape windmill |
-| tower | simple tower |
-| garden, grain field | field |
+The 15 village buildings have the drawings of `tools/village-art` (ALPHA 12 I4; `village10.js`).
+PLACEHOLDER: fishing hut and water mill on a dry place (a dry hut). Table: `evidence12i4/VILLAGE.md`.
 
 ## Evidence (`evidence10g/`, desktop Chromium, not a phone)
 a new game, b sawmill being built, c sawmill finished, d works open, e inside, f night, g alpine, h lowland, i arid, j quarry, k house and door,

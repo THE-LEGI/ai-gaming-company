@@ -21,6 +21,11 @@ const record = (biome, seed) => ({ schema: 1, generator: 2, layout: 'alpha07/1',
     if (hut && hut[2] && hut[2] !== 'dry') ok(name + ': the hut on the shore faces its water', by.get(hut[0])[2] === hut[2], [hut, by.get(hut[0])])
     const houses = village.filter(i => /house|apartment/.test(i[1]))
     ok(name + ': a home is lit exactly when somebody lives there', houses.length > 0 && houses.every(i => by.get(i[0])[3] === i[3] && (i[3] === 0 || i[3] === 1)), houses.map(i => [i, by.get(i[0])]))
+    // no house floats or sinks: the ground under each building of the village is level (the tolerance of the drawings, tools/village-art)
+    const ground = await t.world(w => { const L = w.EF10World.land(); return w.EF10World.items().filter(i => i.view === 'works' && !i.axis && w.EF11Village.TYPES.includes(i.type)).map(i => {
+      const r = w.EF10World.rect(i), e = 0.01, z = [[r[0] + e, r[1] + e], [r[2] - e, r[1] + e], [r[0] + e, r[3] - e], [r[2] - e, r[3] - e], [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]].map(p => L.height(p[0], p[1]))
+      return [i.type, +(Math.max(...z) - Math.min(...z)).toFixed(2)] }) })
+    ok(name + ': the ground under each village building is level', ground.length > 2 && ground.every(g => g[1] <= 0.15), ground)
     if (process.env.SHOTS) await t.page.screenshot({ path: process.env.SHOTS + '/village-' + name.replace(' ', '-') + '.png' })
     ok(name + ': no errors', !t.errors.length, t.errors.slice(0, 3))
     await context.close()
