@@ -15,3 +15,6 @@
 
 ## ALPHA 11B (branch feature/alpha11b-exploration, from 537b13c)
 - tools/exploration delivered for review. Stop. Not integrated. Unmapped: exploration/tests/check.cjs, preview.cjs.
+
+## ALPHA 11B.1 (from 16b3d4a)
+- Forage by terrain, separate supply owners, host geography and detours, workforce/notice interfaces; save schema 2. exploration 22/22, page 7/7. Stop for review. Not integrated.

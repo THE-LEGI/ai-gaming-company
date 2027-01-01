@@ -126,7 +126,7 @@
         "no deadlocks",
         "German preview"
       ],
-      "result": "tools/exploration on feature/alpha11b-exploration",
+      "result": "tools/exploration on feature/alpha11b-exploration, incl. 11B.1 reliability corrections (from 16b3d4a)",
       "blockers": [
         "not integrated; test scripts not in dev/test-map.json"
       ]

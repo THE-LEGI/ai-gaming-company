@@ -27,20 +27,21 @@
         const q = chosen.size ? game.plan(sel, [...chosen], { food, items: [...items] }, now) : null;
         html += `<div>${free.map(i => `<label><input type="checkbox" data-who="${i}" ${chosen.has(i) ? 'checked' : ''}>${esc(name(i))}</label>`).join('')}</div><label>Proviant <input type="number" id="food" min="0" max="999" value="${food}"></label>
           <div>${Ex.EQUIPMENT.map(i => `<label><input type="checkbox" data-item="${i}" ${items.has(i) ? 'checked' : ''}>${t(i)}</label>`).join('')}</div>
-          <p class="m">${q && q.ok ? `Nötig: ${q.food} Proviant, Hinweg ${(q.travel / H).toFixed(1).replace('.', ',')} h.${q.missing.length ? ' Fehlt: ' + q.missing.map(t).join(', ') + '.' : ''}${q.short ? ' Proviant reicht nicht: sie kehren vorher um.' : ''}${q.forage ? ' Ohne Proviant dauert es viel länger.' : ''}${q.detour ? ' Der lange Umweg ist bekannt.' : ''}` : 'Wähle bis zu vier Personen.'}</p>
+          <p class="m">${q && q.ok ? `Nötig: ${q.food} Proviant, Hinweg ${(q.travel / H).toFixed(1).replace('.', ',')} h.${q.missing.length ? ' Fehlt: ' + q.missing.map(t).join(', ') + '.' : ''}${q.forage ? ' Proviant reicht nicht: sie sammeln unterwegs, das dauert länger.' : ''}${q.detour ? ' Der lange Umweg ist bekannt.' : ''}` : 'Wähle bis zu vier Personen.'}</p>
           <button class="go" data-go="1" ${q && q.ok ? '' : 'disabled'}>Losschicken</button>`;
       } else if (v.state === 'accessible') html += '<p><button data-claim="1">In Besitz nehmen</button></p>';
     }
     $('prep').innerHTML = html;
-    const es = game.data.expeditions.filter(e => e.phase !== 'done');
-    $('away').innerHTML = es.length ? es.map(e => `<div class="card">${e.party.map(i => esc(name(i))).join(', ')} – ${t(e.phase)}${e.fright && e.phase === 'waiting' ? ': ' + t(e.fright) : ''}<div class="row">${game.options(e.id).map(o => `<button data-do="${e.id}:${o.id}">${o.id === 'fund' ? 'Zusatzgeld ' + o.money : o.id === 'return' ? 'Sicher umkehren' : 'Mutig weiter'}</button>`).join('')}${e.phase !== 'returning' && e.phase !== 'waiting' ? `<button data-recall="${e.id}">Zurückrufen</button>` : ''}</div></div>`).join('') : '<p class="m">Niemand ist unterwegs.</p>';
+    const es = game.expeditions().filter(e => e.phase !== 'done'), news = game.notices();
+    $('news').innerHTML = news.map(n => `<div class="card row"><span>${n.type === 'decision' ? 'Eine Gruppe braucht eine Entscheidung' : n.type === 'rare' ? '★ Rückkehr mit seltener Entdeckung' : 'Eine Gruppe ist zurück'}</span><button data-seen="${n.n}">Gelesen</button></div>`).join('');
+    $('away').innerHTML = es.length ? es.map(e => `<div class="card">${e.party.map(i => esc(name(i))).join(', ')} – ${t(e.phase)}${e.fright ? ': ' + t(e.fright) : ''}<div class="row">${game.options(e.id).map(o => `<button data-do="${e.id}:${o.id}">${o.id === 'fund' ? 'Zusatzgeld ' + o.money : o.id === 'return' ? 'Sicher umkehren' : 'Mutig weiter'}</button>`).join('')}${e.phase !== 'returning' && e.phase !== 'waiting' ? `<button data-recall="${e.id}">Zurückrufen</button>` : ''}</div></div>`).join('') : '<p class="m">Niemand ist unterwegs.</p>';
     $('reports').innerHTML = game.data.history.slice().reverse().map(h => `<div class="card"><b>${t(h.outcome)}</b> <span class="m">${t(game.view(h.area).terrain || 'unknown')} · Stunde ${Math.round(h.back / H)}</span><p class="m">${h.party.map(i => esc(name(i))).join(', ')}</p>${h.notes.map(n => `<p>${note(n)}</p>`).join('')}${h.funded ? '<p>Zusatzgeld bezahlt: ' + h.funded + '</p>' : ''}</div>`).join('');
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.area) sel = d.area; else if (d.wait) wait(+d.wait); else if (b.id === 'mode') game.setMode(game.data.mode === 'cozy' ? 'normal' : 'cozy');
     else if (d.go) { game.start(sel, [...chosen], { food, items: [...items] }, now); chosen.clear(); }
-    else if (d.do) { const [id, c] = d.do.split(':'); game.decide(id, c, now); } else if (d.recall) game.recall(d.recall, now); else if (d.claim) game.claim(sel); else return;
+    else if (d.do) { const [id, c] = d.do.split(':'); game.decide(id, c, now); } else if (d.recall) game.recall(d.recall, now); else if (d.claim) game.claim(sel); else if (d.seen) game.acknowledge(+d.seen); else return;
     draw();
   });
   document.addEventListener('change', e => { const d = e.target.dataset; if (d.who) e.target.checked && chosen.size < 4 ? chosen.add(d.who) : chosen.delete(d.who); else if (d.item) e.target.checked ? items.add(d.item) : items.delete(d.item); else if (e.target.id === 'food') food = Math.max(0, Math.floor(+e.target.value || 0)); draw(); });
