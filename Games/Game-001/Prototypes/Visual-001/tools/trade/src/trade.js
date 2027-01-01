@@ -4,7 +4,7 @@
 // fit waits outside and loses nothing. Buying is dearer than selling, so buying to sell again always loses money.
 (function (root) {
   'use strict';
-  const req = (n, f) => root[n] || require(f), L = req('EFEcoLedger', '../../economy/src/ledger.js'), St = req('EFEcoStores', '../../economy/src/stores.js'), Pr = req('EFEcoProduction', '../../economy/src/production.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js'), Pa = req('EFSetParcels', '../../settlements/src/parcels.js');
+  const req = (n, f) => root[n] || require(f), L = req('EFEcoLedger', '../../economy/src/ledger.js'), St = req('EFEcoStores', '../../economy/src/stores.js'), Pr = req('EFEcoProduction', '../../economy/src/production.js'), Pj = req('EFEcoProjects', '../../economy/src/projects.js'), Pa = req('EFSetParcels', '../../settlements/src/parcels.js'), Di = req('EFEcoDistribution', '../../economy/src/distribution.js');
   // EXPERIMENTAL figures. buy: price of one unit; the sale price is the resource's own (logs 2, wood 3, stone 4)
   const TRADE = { goods: { logs: { buy: 5 }, wood: { buy: 7 }, stone: { buy: 9 } }, load: 10, trucks: 2, seconds: 45, refund: 80, history: 100, least: 5, enough: 80 };
   const ID = 'trade', SCHEMA = 3, own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
@@ -115,8 +115,9 @@
         if (bought && Pj.finished(S, 'bridge_wood') && !S.given.includes('quarry')) S.given.push('quarry');
         deal(S, C, X); sales(S, C); },
       pace: i.pace, pace100: i.pace100, crew: i.crew, slots: i.slots, urgent: i.urgent,
-      // saving up for a delivery: goods nobody here waits for are sold, not stored
-      shares(S, C, res, want) { const own_ = i.shares(S, C, res, want); if (own_) return own_; const T = of(S); if (!T.auto || !C.RESOURCES[res].price || want.build.n || want.process.n || want.contract.n) return null; const w = wants(S, C); let cost = 0; for (const r in w) cost += Math.min(TRADE.load, w[r]) * TRADE.goods[r].buy; const have = S.purse.money || 0; return cost && !w[res] && !S.connected && have < cost + T.keep + TRADE.enough ? { sell: 100 } : null; },
+      // saving up for a delivery: goods nobody here waits for are sold, not stored. Not what a site, a works, a contract or a plan of the player needs,
+      // and never what GameCore keeps. The money is the game's own (X.money: GameCore's when connected).
+      shares(S, C, res, want, X) { const own_ = i.shares(S, C, res, want); if (own_) return own_; const T = of(S), R = C.RESOURCES[res]; if (!T.auto || !R.price || R.core || want.build.n || want.process.n || want.contract.n || Di.planned(S, res)) return null; const w = wants(S, C); let cost = 0; for (const r in w) cost += Math.min(TRADE.load, w[r]) * TRADE.goods[r].buy; return cost && !w[res] && money(X) < cost + T.keep + TRADE.enough ? { sell: 100 } : null; },
       check(S, C, is) { const out = inner && S.ext[inner.id] ? inner.check(S, C, is) : [], T = of(S); if (!T) return out; const res = r => own(TRADE.goods, r);
         const ok = is.shape({ schema: v => v === SCHEMA, region: is.maybe(is.shape({ world: is.text, industry: is.one(['wood', 'stone']), food: is.maybe(is.one(['farm', 'fish'])), origin: is.shape({ season: is.one(['spring']), first: is.maybe(is.bool), bonus: is.shape({ sawmill: is.one(['none', 'granted', 'no_place', 'already']), quarry: is.one(['none', 'granted', 'no_place', 'already']) }) }) })), land: is.maybe(is.shape({ wood: is.bool, stone: is.bool })), auto: is.bool, keep: is.count, ids: is.count, bought: is.count, spent: is.count, sold: is.map(is.count, r => own(C.RESOURCES, r)),
           orders: is.list(o => is.shape({ id: is.text, res, n: v => int(v, 1, TRADE.load), paid: is.count, left: is.count, total: is.count })(o), TRADE.trucks), history: is.list(e => !!e && is.count(e.t) && is.text(e.what) && own(C.RESOURCES, e.res) && is.count(e.n), TRADE.history) })(T);

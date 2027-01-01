@@ -12,3 +12,14 @@
 - Unmapped tests: identity/tests/check.cjs, preview.cjs, perf.cjs.
 - 11A.1 (baseline 3c59318): relocation, departures, GD-016 clock (save schema 2), workers. Delivered for review.
 - 11A.2 (baseline 1251ef3): leavers keep their address; minors never leave alone. Delivered for review.
+
+## ALPHA 10G.2 (branch feature/alpha10g2-world-integrity, from 2810227), delivered for review
+- K-127: 38 -> 0 conflicting pairs (91 countries; 0 in 121). Cause: site search ignored standing farms and fishing huts. Old saves unchanged.
+- K-129: trade rule uses GameCore money. Joined first steel median 22.9 -> 21.7 min, arid 26.4 -> 17.9; 91/91 before, 121/121 after independent.
+- Village art 1e821f1 checks in `EFWorldSites.inspect/conflicts`; fishing water rule cannot be met (decision needed). Geography: world-expansion/src/geography.js.
+- 24/24 recommended suites passed (INCOMPLETE only for unmapped integrity.cjs, rule.cjs, run separately and passed). Alpha10 page not rebuilt in the branch. Stop.
+
+## ALPHA 10G.3 (same branch, from 3ba587b), delivered for review
+- `EFWorldSites.SHORE/shoreCheck/shoreFind` (village-art 1e821f1). New games move the fishing hut to the shore: 32/80; 29 river only, 19 lake shore taken. Those stay as before.
+- 121 countries: 0 conflicting pairs, wood and stone sites everywhere, 121/121 steel and independent, first steel per country unchanged. Water mill has a valid place in 27 of 81 river countries.
+- 17/17 recommended suites, integrity.cjs and rule.cjs passed (INCOMPLETE only for the unmapped two). Art correction: settlement-world/KNOWN_ISSUES.md. Stop.

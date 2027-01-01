@@ -21,3 +21,10 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
 - Renderer owner, `landview.js` terrain: below a picture scale of 0.13 it draws every second tile with the wrong parity, leaving a diamond pattern. Normal play
   does not get there; a whole-country overview of the wider land does (the pictures here are taken at 1100 px width, above that scale).
 - Claude 3: the access track and the lane sides asked about in 10E are settled by 10A.1 and 10A.2 (`access.path`, `external`, `lanes`). Both sawmill lanes are mandatory and kept.
+
+## Geographical ids for exploration (10G.2, not connected)
+`src/geography.js`: `areas(W.wide.ground, region.sites)` -> `{ size, home, start, areas: [{ id: 'g:<x>:<y>', x, y, terrain, distance, links, parcels }] }`.
+- The shape `tools/exploration` (`create(seed, map)`) expects. Keep the world's id beside the area ids; `geography.of([x, y])` gives the area of any place.
+- Ids come from world coordinates: stable across saves and frame sizes. Terrain is derived (water, mountain, hills, forest, dry, meadow); there is no marsh and no declared way round.
+- Land of the register is not replaced: `parcels` maps it to areas. Exploration states stay separate from ownership.
+- `start` = the home area and those with accessible or owned land. The host still has to make equipment obtainable before it is required.

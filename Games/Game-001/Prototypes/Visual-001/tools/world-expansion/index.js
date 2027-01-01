@@ -23,9 +23,10 @@
       for (const p of list) if (!has(p) && scan(Settle.MAIN[p.role][0], p.id + '.' + n, o => o === p.number)) n++;
       const out = P.list(); out.bridged = bridged; for (const q of out) if (q.art) q.access = P.access(q.id); out.missing = list.filter(p => !has(p)).map(p => p.id); return out; }
     // where a new game starts: see settlement-world/src/region.js
-    const region = biome => { const Reg = req('EFWorldRegion', '../settlement-world/src/region.js'), g = wide.ground, b = showcase(wide), resources = req('EFWorldResources', '../settlement-world/src/resources.js').find(g);
+    const region = biome => { const Reg = req('EFWorldRegion', '../settlement-world/src/region.js'), Sites = req('EFWorldSites', '../settlement-world/src/sites.js'), g = wide.ground, shown = showcase(wide), resources = req('EFWorldResources', '../settlement-world/src/resources.js').find(g);
+      const b = Sites.settle({ ground: g, found: wide.found, buildings: shown, standing: Reg.built({ ground: g, found: wide.found, buildings: shown, supply: resources.supply }) });
       const C = Reg.cells(g), F = Reg.spread(C, C.of(g.idx(Reg.WORKS[0], Reg.WORKS[1])));
-      const sites = req('EFWorldSites', '../settlement-world/src/sites.js').find({ ground: g, found: wide.found, resources, footprints: o.footprints, catalog: o.catalog, Place: Settle.Place, far: c => F.d[c], food: g.dry && !b.some(q => q.type === 'fishing_hut' || q.type === 'farm' && resources.supply(q.at[0], q.at[1])), reserved: b.filter(q => q.type === 'sawmill').map(q => q.box) });
+      const sites = Sites.find({ ground: g, found: wide.found, resources, footprints: o.footprints, catalog: o.catalog, Place: Settle.Place, far: c => F.d[c], food: g.dry && !b.some(q => q.type === 'fishing_hut' || q.type === 'farm' && resources.supply(q.at[0], q.at[1])), reserved: b.filter(q => q.type === 'sawmill').map(q => q.box), standing: Reg.built({ ground: g, found: wide.found, buildings: b, supply: resources.supply }).map(t => t.b) });
       return Object.assign(Reg.find({ ground: g, found: wide.found, buildings: b, bridged: b.bridged, sites, biome, old: land.inCore, supply: resources.supply }), { resources: resources.deposits.map(d => ({ id: d.id, kind: d.kind, method: d.method, amount: d.amount, exposed: d.exposed, at: resources.centre(d.cells[0]) })) }); };
     return { core, wide, land, showcase, region, supply: () => Supply.measure(core, wide), areas: () => Supply.areas(land, wide) };
   }

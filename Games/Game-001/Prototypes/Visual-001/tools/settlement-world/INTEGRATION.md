@@ -98,3 +98,24 @@ Figures are EXPERIMENTAL balancing; the rules are what 10G has to keep.
 - `tools/trade/tests/land.cjs`
 - `tools/world-expansion/tests/audit.cjs`
 - `tools/trade/tests/prove.cjs` (helper of `countries.cjs`, not run on its own)
+
+## Alpha 10G.2 (K-127, land integrity)
+- `region.find` and the site search now agree on which standing buildings become land (`Reg.built`); forests and quarries keep off their plots, lanes and ways.
+- `EFWorldSites.footprint(site, footprints, catalog)` and `conflicts(things)` check any list of land, also a saved game's. `tests/integrity.cjs` uses them.
+- Saved games keep their parcels: nothing is moved. A game started before 10G.2 can still show the old overlaps; new games do not.
+- Site ids (`<plot>:<kind>`, deposit ids) are unchanged in form; a new game may have a forest or quarry elsewhere than before for the same country.
+- A third party of the generator (a new kind of land) must pass its standing buildings as `standing` to `EFWorldSites.find`.
+
+### Village drawings (village-art 1e821f1, read only)
+`EFWorldSites.inspect(things, { water(x, y), roadDist(x, y), rail?(x, y) })` -> `[{ id, type, axis, problems }]`; `conflicts()` keeps the windmill's sail plane (0.79 tiles beyond the parcel) free of anything higher than 1.68.
+Footprints are unchanged; nothing is moved to fit. The host has to call both for the buildings it places itself (water mill, windmill, warehouse, station and the other village buildings).
+- `on_road`, `entrance_blocked`: none in generated land of the 121 countries.
+- Assumed: the warehouse cart strip is 0.9 tiles deep beyond +b. Rail ends are checked only when `env.rail` is given.
+
+## Alpha 10G.3: shoreline buildings (`EFWorldSites.SHORE`, `shoreCheck`, `shoreFind`)
+`shoreCheck(type, at, axis, { water, things?, ground?, height? })` -> `{ ok, problems, box, areas: { dry, wet, clear, walk } }`; `waterOf(ground)` gives `water`.
+Areas in local [a, b] (axis 'x': world = at + (a, b); 'y': at + (b, a)): `dry` foundation, never water; `wet` water of the kind, everywhere; between them the shoreline, either; `walk` dry and free; `clear` jetty/boat or wheel, nothing else there. Vehicle strips of land buildings stay in `inspect`.
+- Only types listed in `SHORE` may reach into water; every other type gets `not_a_shoreline_building`, and `place.js` is unchanged and still refuses water.
+- A new shoreline building is one entry in `SHORE`.
+- New games: the standing fishing hut is moved to the nearest valid shore of its plot or unclaimed land, same id. Where there is none, it stays as before: nothing is dropped. Saved games keep their stored positions.
+- The host must use `shoreCheck` (not `place.check`) when it lets a player place a hut or a water mill, and take `axis` from the result when drawing.
