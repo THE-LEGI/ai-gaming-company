@@ -26,7 +26,7 @@
   // country's ways. clear: moving things (jetty and boat, wheel), nothing else there. A new shoreline building is one more entry.
   // fishing_hut: the drawn route (b 0.32) runs over the water the drawing needs (b from 0.24): here it leaves along b 0.04 (KNOWN_ISSUES.md).
   const SHORE = { fishing_hut: { size: 2, water: 'still', dry: [[-1, -1, 1, -0.3], [-0.92, -0.3, 0.34, 0]], wet: [[-0.34, 0.24, 0.8, 1]], walk: [[-0.06, -0.08], [-0.06, 0.04], [-1, 0.04], [-1.3, -0.5]], clear: [[-0.34, 0.02, 0.8, 1.04]] },
-    watermill: { size: 2.6, water: 'flowing', dry: [[-1.3, -1.3, 0.4, 1.3]], wet: [[0.5, -1.3, 1.3, 1.3]], walk: [[-0.72, 0.75], [-0.72, 1.6]], clear: [[0.67, -0.8, 0.97, 0.8]] } };
+    watermill: { size: 2.6, water: 'flowing', dry: [[-1.3, -1.3, 0.4, 1.3]], wet: [[0.67, -0.8, 0.97, 0.8]], walk: [[-0.72, 0.75], [-0.72, 1.6]], clear: [[0.67, -0.8, 0.97, 0.8]] } };
   // 'still' | 'flowing' | 'bed' (carries water only at times: neither water to use nor ground to build on) | null
   const waterOf = g => (x, y) => !g.inWater(x, y) ? null : g.still.length && g.lakeAt(x, y) < 1 ? 'still' : g.dry && Math.abs(y - g.riverAt(x)) < g.riverHalf(x) ? 'bed' : 'flowing';
   const samples = r => { const out = [], nx = Math.max(1, Math.ceil((r[2] - r[0]) / 0.25)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / 0.25)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) out.push([r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny]); return out; };
