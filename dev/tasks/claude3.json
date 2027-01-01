@@ -64,6 +64,21 @@
       "acceptance": [],
       "result": "e237fe3",
       "blockers": []
+    },
+    {
+      "id": "ALPHA-11C",
+      "title": "Exploration fog visual foundation",
+      "owner": "claude3",
+      "status": "review",
+      "dependsOn": [],
+      "baseline": "9dce40b",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
+        "dev/tasks/claude3.json"
+      ],
+      "acceptance": [],
+      "result": null,
+      "blockers": []
     }
   ]
 }
