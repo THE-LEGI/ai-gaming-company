@@ -56,6 +56,13 @@ const look = w => {
     standing.push(it)
   }
   notes.placed = placed
+  // nothing that moves drives or walks through a building: the van's way out and back, half a van wide, stays clear of all of them
+  const van = S.land && S.land.van, lanes = van ? [van.pts, van.back] : []
+  for (const pts of lanes) for (let i = 1; i < pts.length; i++) for (let k = 0; k <= 20; k++) {
+    const x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k / 20, y = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k / 20
+    for (const o of standing) { const r = rect(o); if (over([x - 0.3, y - 0.3, x + 0.3, y + 0.3], r, 0.02) && !bad.some(b => b[0] === 'van_through' && b[1] === o.key)) bad.push(['van_through', o.key, o.type]) }
+  }
+  notes.lanes = lanes.length
   return { bad, notes, kinds: [...new Set(items.map(i => i.view + ':' + i.type))] }
 }
 
@@ -70,7 +77,7 @@ const look = w => {
       const r = await t.world(look), id = biome + ' ' + seed + ' after ' + s.t / 60 + ' min'
       r.kinds.forEach(k => kinds.add(k)); all.push(r.notes.slope)
       if (r.notes.land.length) console.log('KNOWN ' + id + ': two places of the land are too close (K-127) ' + JSON.stringify(r.notes.land))
-      ok(!r.bad.length && !t.errors.length && r.notes.placed >= 8, id + ': ' + r.notes.items + ' things stand right, ' + r.notes.placed + ' more find a place', r.bad.length || t.errors.length ? { bad: r.bad.slice(0, 8), n: r.bad.length, errors: t.errors.slice(0, 2) } : undefined)
+      ok(!r.bad.length && !t.errors.length && r.notes.placed >= 8 && r.notes.lanes === 2, id + ': ' + r.notes.items + ' things stand right, ' + r.notes.placed + ' more find a place', r.bad.length || t.errors.length ? { bad: r.bad.slice(0, 8), n: r.bad.length, errors: t.errors.slice(0, 2) } : undefined)
       if (SHOTS) { await t.world(`w=>w.document.getElementById('zMinus').click()`); await t.pass(1, 1200); await t.page.screenshot({ path: path.join(SHOTS, biome + '-' + seed + '-' + s.t + '.png') }) }
       await context.close()
     }
