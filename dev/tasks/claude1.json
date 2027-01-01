@@ -172,7 +172,7 @@
       "id": "ALPHA-11D.1",
       "title": "Usability, integration and performance (Alpha 12 I1, I2, I3)",
       "owner": "claude1",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [
         "ALPHA-11D"
       ],
@@ -188,7 +188,7 @@
         "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d1/REPORT.md",
         "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d1/regression.md"
       ],
-      "result": null,
+      "result": "I1 I2 I3 implemented on integration/alpha11d1-usability; full regression 111/113, the other 2 passed alone; no phone test",
       "blockers": []
     }
   ]
