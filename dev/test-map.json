@@ -760,6 +760,49 @@
    "cmd": "node tests/ground.check.cjs",
    "cwd": "alpha10",
    "slow": true
+  },
+  {
+   "id": "identity:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/identity"
+  },
+  {
+   "id": "alpha10:clock.check",
+   "cmd": "node tests/clock.check.cjs",
+   "cwd": "alpha10"
+  },
+  {
+   "id": "alpha10:residents.check",
+   "cmd": "node tests/residents.check.cjs",
+   "cwd": "alpha10"
+  },
+  {
+   "id": "alpha10:start.browser",
+   "cmd": "node tests/start.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "alone": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
+   "id": "alpha10:people.browser",
+   "cmd": "node tests/people.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
+   "id": "alpha10:daylight.browser",
+   "cmd": "node tests/daylight.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
   }
  ],
  "modules": [
@@ -1074,6 +1117,17 @@
    ]
   },
   {
+   "id": "identity",
+   "paths": [
+    "tools/identity/**"
+   ],
+   "tests": [
+    "identity:check",
+    "alpha10:residents.check",
+    "alpha10:people.browser"
+   ]
+  },
+  {
    "id": "alpha10 integration",
    "paths": [
     "alpha10/**"
@@ -1086,7 +1140,12 @@
     "alpha10:play.browser.arid",
     "alpha10:world.browser",
     "alpha10:logic.browser",
-    "alpha10:ground.check"
+    "alpha10:ground.check",
+    "alpha10:clock.check",
+    "alpha10:residents.check",
+    "alpha10:start.browser",
+    "alpha10:people.browser",
+    "alpha10:daylight.browser"
    ]
   }
  ],
