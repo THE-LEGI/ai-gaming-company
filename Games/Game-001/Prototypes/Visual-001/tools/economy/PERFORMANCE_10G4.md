@@ -30,3 +30,17 @@ Pages: 10G.1 as tested on Android (blob 262bfd05), `eee4943` rebuilt, and this b
 ## Open
 - Not measured on a phone. The freeze of a new game is still long. Memory after an hour of play and canvas memory not measured.
 - Economy steps and saving were not a noticeable cost (render and tick about 5 % while playing); not changed.
+
+## Alpha 12 W1: 11D (f76d88c) at comparable saves
+Same emulation (page) and Node on this machine (`tests/perf-run.cjs`, alpine 6).
+
+| | 2 h save | 10 h save |
+|---|---|---|
+| Quarter-second economy step | 0.03 ms | 0.01 ms |
+| Writing the save (20 KB) | 0.3 ms | 0.3 ms |
+| Catching up 8 h away, on the main thread | 334 ms | 320 ms |
+
+Page 11D: new game 19 s, longest freeze 3.0 s; saved game 16 s, 3.5 s (one run each). World preparation runs in a worker there.
+Largest costs, in order: (1) ground drawing and painting (shared renderer, Claude 1); (2) waiting for `widen` + `region` on a new game
+(1.2-3.6 s per country in Node; mine); (3) catching up after time away (about 0.33 s per 8 h in Node, several times that on a slow phone; mine).
+Tried for (3): keeping the food list and one pass for homes: no measurable gain, not kept. A real gain needs the host to run the catch-up in pieces.
