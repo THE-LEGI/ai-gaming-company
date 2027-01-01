@@ -24,6 +24,6 @@ hook('for (const e of lamps) { const o = e.o; if (', 'for (const e of lamps) { c
 hook('const car = () => { const v = cars[ci++],', 'const car = () => { if (root.EFMistAt && root.EFMistAt(cars[ci].o.x, cars[ci].o.y)) { ci++; return; } const v = cars[ci++],');
 hook('if (R.seasonalBed && Math.abs(q) > 0.3) continue;', 'if ((R.seasonalBed && Math.abs(q) > 0.3) || (root.EFMistAt && root.EFMistAt(x, y))) continue;');
 hook('function lakeLive(g) { if (', 'function lakeLive(g) { if ((root.EFMistAt && root.EFMistAt(-5, 20)) || ');
-page = page.replace(/<title>[^<]*<\/title>/, '<title>Endless Factory – Bodennebel 11C.1</title>');
+page = page.replace(/<title>[^<]*<\/title>/, '<title>Endless Factory – Bodennebel D</title>');
 fs.writeFileSync(path.join(__dirname, 'demo.html'), page);
 console.log('demo.html', (page.length / 1048576).toFixed(2), 'MB');

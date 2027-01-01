@@ -47,3 +47,16 @@ unknown land; boulders count as resources and are hidden. Circles and routes are
 `node build.cjs`; `node tests/check.cjs`; `node tests/pictures.cjs` (needs ffmpeg). Evidence: `a`–`r` stills, three per scene
 in the order A, B, C with identical camera (industry, forest, river, industry at night, far, near); `s`, `t`, `u` moving A, B, C;
 `results.json` pixel checks and timings.
+
+## Alpha 12 G4: dynamic fog D (default in `demo.html`)
+One mist whose strength follows the distance to explored land in world tiles, never the zoom: A up to 2 tiles from the
+border, B from 9 to 14, C from 28, smooth in between. Denser among trees, by water and in hollows, thinner on heights
+(0.78 to 1.22), on top of the drifting irregular grain. Darker warm grey by day, deeper blue-grey by night. A, B, C are
+unchanged and remain for comparison.
+
+    EFMist.create({ bounds, seed, height, trees: [{x, y}], water: (x, y) => bool });   // trees and water: optional, D only
+    mist.draw(ctx, buffer, { areas, style: 'D', t, dark, reducedMotion }, w, h);
+
+Pictures `evidence/d/a`–`h` (industry day/night, far day/night, forest, river, village, near) and `results.json`
+(`node tests/pictures-d.cjs`): no mist on the works; frame 10.2 ms against 9.6 for B (headless desktop, not a phone).
+The demo camera now stays on the painted land. Limits of 11C.1 below still apply; exploration cells and routes are G5.

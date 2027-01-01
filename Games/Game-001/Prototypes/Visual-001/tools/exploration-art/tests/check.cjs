@@ -22,6 +22,21 @@ for (const style of ['A', 'B', 'C']) { const S = F.STYLES[style];
 { const g = m.grids(); shade(30, 30, 0, { t: 9 }); ok(m.grids() === g, 'unchanged areas: knowledge kept'); shade(30, 30, 0, { areas: areas.concat({ x: 30, y: 30, r: 5 }) }); ok(m.grids() === g + 1 && shade(30, 30, 0, { areas: areas.concat({ x: 30, y: 30, r: 5 }) })[3] === 0, 'new area clears'); }
 { globalThis.EFSite = { create: () => ({}) }; globalThis.location = { hash: '' }; globalThis.window = globalThis; globalThis.EFMistVisibility = require('../visibility.js'); require('../demo.js');
   globalThis.EFMistKnown = x => x < 5 ? 1 : 0; ok(EFMistHide({ type: 'house', x: 9, y: 0 }) && EFMistHide({ type: 'boulders', x: 9, y: 0 }) && !EFMistHide({ type: 'house', x: 1, y: 0 }), 'unknown buildings and resources hidden'); ok(!EFMistHide({ type: 'oak', x: 9, y: 0 }), 'nature stays'); }
+// D: strength follows the distance to explored land
+{ const d = mist({ height: () => 0 }), seen = [{ x: -10, y: 10, r: 10 }], at = (x, y, st) => { d.shade(buf(x, y, 0), new Uint8ClampedArray(4), Object.assign({ areas: seen, style: 'D' }, st)); return d.density(x, y, 0, 'D', 0); };
+  at(0, 10); const mean = x => { let s = 0; for (let y = -8; y <= 30; y += 0.7) s += at(x, y); return s / 55; };
+  const edge = at(1.5, 10), near = mean(3), mid = mean(13), far = mean(38);
+  ok(near < mid && mid < far, 'light at the border, denser farther, dense far away ' + [near, mid, far].map(v => v.toFixed(2)));
+  ok(at(-5, 10) === 0, 'D leaves explored land clear');
+  ok(Math.abs(d.distance(20, 10, seen) - 20) < 2.5, 'distance is in world tiles');
+  let jump = 0; for (let x = 2; x < 38; x += 0.25) jump = Math.max(jump, Math.abs(mean(x + 0.25) - mean(x))); ok(jump < 0.06, 'no walls between the three strengths: ' + jump.toFixed(3));
+  const wood = mist({ height: () => 0, trees: [{ x: 20, y: 20 }, { x: 20.5, y: 20 }, { x: 20, y: 20.5 }] }), lake = mist({ height: () => 0, water: (x, y) => Math.hypot(x - 20, y - 20) < 3 }), hill = mist({ height: () => 3 }), flat = mist({ height: () => 0 });
+  ok(wood.local(20, 20) > flat.local(20, 20) && lake.local(20, 20) > flat.local(20, 20) && hill.local(20, 20) < flat.local(20, 20), 'denser in woods and by water, thinner on heights');
+  ok([wood, lake, hill].every(m2 => { const v = m2.local(20, 20); return v >= 0.77 && v <= 1.23; }), 'local variation stays within about a quarter');
+  const grey = (dark, style) => { const out = new Uint8ClampedArray(4); d.shade(buf(30, 30, 0), out, { areas: seen, style, dark }); return Array.from(out); };
+  ok(grey(0, 'D')[0] < grey(0, 'B')[0] && grey(0, 'D')[0] > grey(0, 'D')[2] && grey(1, 'D')[2] > grey(1, 'D')[0] && grey(1, 'D')[0] < grey(1, 'B')[0], 'D darker: warm grey by day, blue-grey by night');
+  const row = t => [0, 1, 2, 3, 4, 5].map(i => { const out = new Uint8ClampedArray(4); d.shade(buf(22 + i * 1.3, 25, 0), out, { areas: seen, style: 'D', t, reducedMotion: t < 0 }); return out[3]; }).join(); ok(row(1) === row(1) && row(0) !== row(20) && row(-1) === row(-9), 'D drifts, deterministic, still with reduced motion'); }
+ok(EFMistHide({ type: 'vl_warehouse', x: 9, y: 0 }) && EFMistHide({ type: 'vl_granary', x: 9, y: 0 }), 'village buildings and their goods stay unknown');
 // markers (unchanged from 11C)
 const fake = log => new Proxy({ createRadialGradient: () => ({ addColorStop: () => {} }) }, { get: (t, k) => k in t ? t[k] : (...a) => log.push(k + JSON.stringify(a)), set: (t, k, v) => { t[k] = v; log.push(k + '=' + (typeof v === 'object' ? 'obj' : v)); return true; } });
 const view = { sc: 0.35, ox: 120, oy: 220, z: 1.5, tx: 0, ty: 0 }, marks = (st, known) => { const log = []; M.draw(fake(log), view, st, known || (() => 0), 1); return log.join('\n'); };

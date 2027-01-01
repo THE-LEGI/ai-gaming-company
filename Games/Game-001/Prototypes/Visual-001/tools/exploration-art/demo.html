@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Endless Factory – Bodennebel 11C.1</title>
+<title>Endless Factory – Bodennebel D</title>
 <style>
 html,body{margin:0;height:100%;background:#16202a;color:#eef3f7;font:14px/1.3 system-ui,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -6930,6 +6930,13 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     C: { name: 'Dichter Nebel', cover: 0.96, top: 2.0, rest: 0.12, grain: 0.2 }
   };
   const DAY = [226, 218, 200], NIGHT = [74, 90, 118];
+  // D, the owner's decision after 11C.1: one mist whose strength follows the distance to explored land (world tiles, never the zoom):
+  // A at the border, B over ordinary unknown land, C far away. Its own darker warm grey by day, deeper blue-grey by night.
+  STYLES.D = { name: 'Dynamischer Nebel', dynamic: true, day: [188, 182, 170], night: [58, 72, 102] };
+  const NEAR = [2, 9], FAR = [14, 28];
+  const STEPS = 4, TABLE = Array.from({ length: FAR[1] * STEPS + 1 }, (_, i) => { const d = i / STEPS, a = smooth((d - NEAR[0]) / (NEAR[1] - NEAR[0])), c = smooth((d - FAR[0]) / (FAR[1] - FAR[0])), o = {};
+    for (const k of ['cover', 'top', 'rest', 'grain']) o[k] = lerp(lerp(STYLES.A[k], STYLES.B[k], a), STYLES.C[k], c); return o; });        // quarter-tile steps
+  const byDistance = d => TABLE[Math.min(TABLE.length - 1, d * STEPS + 0.5 | 0)];
   const Z_MAX = 4;       // height code: blue channel 0..255 = 0..Z_MAX tiles
 
   function create(opt) {
@@ -6937,26 +6944,42 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const K = new Float32Array(nx * ny), W = new Float32Array(nx * ny), LOW = new Float32Array(nx * ny);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = B.x0 + i / PER, y = B.y0 + j / PER, n = j * nx + i; W[n] = wobble(x, y, seed);
       LOW[n] = 1 - 0.28 * smooth((opt.height ? Math.max(0, opt.height(x, y)) : 0) / 2.2); }       // mist pools in low ground, thins on the hills
+    // D only: denser among trees, by water and in hollows, thinner on high open ground; 0.78 .. 1.22
+    const LOCAL = new Float32Array(nx * ny), DIST = new Float32Array(nx * ny), spread = (list, reach) => { const G = new Float32Array(nx * ny), n = Math.ceil(reach * PER);
+      for (const [x, y] of list) { const ci = Math.round((x - B.x0) * PER), cj = Math.round((y - B.y0) * PER); for (let j = Math.max(0, cj - n); j <= Math.min(ny - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(nx - 1, ci + n); i++) { const v = 1 - Math.hypot(i - ci, j - cj) / (reach * PER); if (v > 0) G[j * nx + i] += v; } } return G; };
+    const wet = []; if (opt.water) for (let j = 0; j < ny; j += 2) for (let i = 0; i < nx; i += 2) if (opt.water(B.x0 + i / PER, B.y0 + j / PER)) wet.push([B.x0 + i / PER, B.y0 + j / PER]);
+    const TREES = spread((opt.trees || []).map(t => [t.x, t.y]), 2.5), WET = spread(wet, 3.5);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = j * nx + i, h = opt.height ? opt.height(B.x0 + i / PER, B.y0 + j / PER) : 0;
+      LOCAL[n] = clamp(1 + 0.18 * clamp(TREES[n] / 1.5, 0, 1) + 0.16 * clamp(WET[n] / 2, 0, 1) + 0.1 * smooth(-h / 0.4) - 0.22 * smooth(h / 2.2), 0.78, 1.22); }
+    // distance (tiles) to the nearest explored place: two passes over the grid
+    function distances() { const D1 = 1 / PER, D2 = Math.SQRT2 / PER; for (let n = 0; n < K.length; n++) DIST[n] = K[n] > 0.5 ? 0 : 1e4;
+      const take = (n, m, d) => { if (DIST[m] + d < DIST[n]) DIST[n] = DIST[m] + d; };
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = j * nx + i; if (i) take(n, n - 1, D1); if (j) { take(n, n - nx, D1); if (i) take(n, n - nx - 1, D2); if (i < nx - 1) take(n, n - nx + 1, D2); } }
+      for (let j = ny - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--) { const n = j * nx + i; if (i < nx - 1) take(n, n + 1, D1); if (j < ny - 1) { take(n, n + nx, D1); if (i < nx - 1) take(n, n + nx + 1, D2); if (i) take(n, n + nx - 1, D2); } } }
     // irregular density: a wrapping tile of noise, 8 samples per tile
     const T = 256, N = new Float32Array(T * T); const wrap = (x, y, p, s) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j), h = (a, b) => hash(((a % p) + p) % p, ((b % p) + p) % p, s); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v) * 2 - 1; };
     for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) N[j * T + i] = wrap(i / 32, j / 32, 8, seed + 9) * 0.65 + wrap(i / 13, j / 13, Math.round(T / 13), seed + 10) * 0.25 + wrap(i / 4, j / 4, 64, seed + 11) * 0.1;
     let key = null, grids = 0, out = null;
     function prepare(areas) { const k = JSON.stringify(areas); if (k === key) return; key = k; grids++;
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = knowledge(B.x0 + i / PER, B.y0 + j / PER, areas, seed, W[j * nx + i]); }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = knowledge(B.x0 + i / PER, B.y0 + j / PER, areas, seed, W[j * nx + i]); distances(); }
     const sample = (G, x, y) => { const u = clamp((x - B.x0) * PER, 0, nx - 1.001), v = clamp((y - B.y0) * PER, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * nx + i; return lerp(lerp(G[n], G[n + 1], a), lerp(G[n + nx], G[n + nx + 1], a), b); };
     const grain = (u, v) => { const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, x0 = i & 255, x1 = (i + 1) & 255, y0 = (j & 255) * T, y1 = ((j + 1) & 255) * T; return lerp(lerp(N[y0 + x0], N[y0 + x1], a), lerp(N[y1 + x0], N[y1 + x1], a), b); };
     // strength of the mist 0..1 at ground place x, y, z tiles above the ground, at time t
     function density(x, y, z, style, t) {
-      const S = STYLES[style] || STYLES.B, known = sample(K, x, y); if (known >= 0.999) return 0;
+      let S = STYLES[style] || STYLES.B; const known = sample(K, x, y); if (known >= 0.999) return 0;
+      let local;
+      if (S.dynamic) { const u = clamp((x - B.x0) * PER, 0, nx - 1.001), v = clamp((y - B.y0) * PER, 0, ny - 1.001), i = u | 0, j = v | 0, m = (v - j > 0.5 ? j + 1 : j) * nx + (u - i > 0.5 ? i + 1 : i); local = LOCAL[m]; S = byDistance(DIST[m]); }      // both change slowly: nearest grid point
+      else local = sample(LOW, x, y);
       // drift runs along x - y: on the screen that is horizontal
       const d = t * 0.22, n = grain((x - d) * 8, (y + d) * 8), n2 = grain((x + d * 0.6) * 3 + 37, (y - d * 0.6) * 3 + 91);
       const ground = smooth((1 - known) * (1 + 0.35 * n2)), high = 1 - smooth((z - S.top * 0.12) / (S.top * (0.9 + 0.35 * n)));
-      return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * sample(LOW, x, y), 0, ground > 0 ? 0.97 : 0);
+      return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * local, 0, ground > 0 ? 0.97 : 0);
     }
     // buf: RGBA of the visibility picture (R, G: ground place inside bounds, B: height). Writes the mist picture into dst (RGBA).
     function shade(buf, dst, state, frame) {
       prepare(state.areas); const t = state.reducedMotion ? 0 : state.t || 0, dark = clamp(state.dark || 0, 0, 1), style = state.style;
-      const r = lerp(DAY[0], NIGHT[0], dark), g = lerp(DAY[1], NIGHT[1], dark), b = lerp(DAY[2], NIGHT[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
+      const day = (STYLES[style] || STYLES.B).day || DAY, night = (STYLES[style] || STYLES.B).night || NIGHT;
+      const r = lerp(day[0], night[0], dark), g = lerp(day[1], night[1], dark), b = lerp(day[2], night[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
       for (let i = 0; i < buf.length; i += 4) { const a = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t);
         dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = a * 255; }
     }
@@ -6967,7 +6990,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     }
     // the ground place as two bytes, within the frame of one visibility picture (a small frame: fine steps)
     const code = (x, y, f) => { f = f || B; return [Math.round(clamp((x - f.x0) / (f.x1 - f.x0), 0, 1) * 255), Math.round(clamp((y - f.y0) / (f.y1 - f.y0), 0, 1) * 255)]; };
-    return { draw, shade, density, code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bounds: B };
+    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bounds: B };
   }
   const api = { create, knowledge, toRoute, STYLES, Z_MAX, DAY, NIGHT };
   root.EFMist = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -7250,19 +7273,21 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   const over = document.createElement('canvas'); over.id = 'fog'; cv.after(over); const ctx = over.getContext('2d');
   const explored = () => [{ x: 14, y: -12, r: 9 }, { x: 10, y: 4, r: 13 }, { x: 22, y: 5, r: 7 }];
   const ROUTE = [[10, 8], [6, 15], [3, 19], [-1, 23], [1, 31]];
-    const data = { areas: explored(), style: ['A', 'B', 'C'].includes(S.hash.style) ? S.hash.style : 'B', t: 0, dark: 0, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    const data = { areas: explored(), style: ['A', 'B', 'C', 'D'].includes(S.hash.style) ? S.hash.style : 'D', t: 0, dark: 0, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     groups: [{ id: 'exp.1', way: ROUTE, progress: 0.38, size: 3 }, { id: 'exp.2', way: [[25, 6], [33, 10], [38, 18]], progress: 0.62, size: 2, returning: true }],
     discoveries: [{ id: 'd.1', x: 22, y: 9, kind: 'resource', fresh: true }, { id: 'd.2', x: 17, y: -15, kind: 'settlement' }, { id: 'd.3', x: 1, y: 22, kind: 'note' }],
     mysteries: [{ id: 'm.1', x: 14, y: 27 }, { id: 'm.2', x: -12, y: 2 }],
     homes: [{ id: 'h.1', x: 19, y: -12, kind: 'news' }, { id: 'h.2', x: 13, y: -12.6, kind: 'return' }, { id: 'h.3', x: 16, y: -12.5, kind: 'wish' }] };
-  const fog = EFMist.create({ bounds: { x0: -34, y0: -38, x1: 58, y1: 54 }, seed: 11, height: S.site.height });
+  const fog = EFMist.create({ bounds: { x0: -34, y0: -38, x1: 58, y1: 54 }, seed: 11, height: S.site.height, trees: S.site.trees, water: (x, y) => S.site.land.inWater(x, y) });
   // what the routes have opened; the first group's way is explored as far as it has walked (reveal overrides it in the demo)
   const areas = p => explored().concat([{ way: ROUTE, r: 3.2, progress: p }]);
   data.areas = areas(0.38); window.EFMistKnown = (x, y) => fog.knowledge(x, y, data);
   const VIEWS = { far: [9, 8, 0.6], industry: [10, 8, 1.15], forest: [5, 18, 1.8], river: [-5, -3, 1.4], village: [22, -10, 1.7], near: [5, 16, 3] };
   const ref = Object.assign({}, R().base); let view = VIEWS[S.hash.view] || VIEWS.industry, center = view.slice(0, 2), zoom = view[2], reveal = null, march = !S.hash.hold, last = 0;
   P.cam.enabled = false; P.cam.target = () => null; P.cam.step = () => false;
-  P.cam.get = () => { const b = R().base, z = zoom * ref.sc / b.sc, px = (center[0] - center[1]) * 60 * b.sc + b.ox, py = (center[0] + center[1]) * 30 * b.sc + b.oy; return { z, tx: cv.width / 2 - px * z, ty: cv.height / 2 - py * z }; };
+  // the camera never looks past the painted land (design pixels: x = (x - y) * 60, y = (x + y) * 30): beyond it old picture strips stay
+  P.cam.get = () => { const b = R().base, L = S.site.land.RECT, s = Math.max(zoom * ref.sc, cv.width / (L.x1 - L.x0), cv.height / (L.y1 - L.y0)), w = cv.width / 2 / s, h = cv.height / 2 / s, lim = (v, a, c) => Math.min(c, Math.max(a, v));
+    const z = s / b.sc, px = lim((center[0] - center[1]) * 60, L.x0 + w, L.x1 - w) * b.sc + b.ox, py = lim((center[0] + center[1]) * 30, L.y0 + h, L.y1 - h) * b.sc + b.oy; return { z, tx: cv.width / 2 - px * z, ty: cv.height / 2 - py * z }; };
   let buffer = null, bufferKey = '', seenKey = '', seenAt = 0, built = null;
   function paint(force) {
     const r = cv.getBoundingClientRect(); if (over.width !== cv.width || over.height !== cv.height) { over.width = cv.width; over.height = cv.height; }
@@ -7293,13 +7318,13 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   }
   const bar = document.createElement('div'); bar.id = 'fogbar'; bar.style.cssText = 'position:fixed;left:6px;top:calc(56px + env(safe-area-inset-top));z-index:20;display:flex;flex-wrap:wrap;gap:4px;max-width:96vw';
   const btn = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.minHeight = '40px'; b.onclick = fn; bar.appendChild(b); return b; };
-  const styleBtns = ['A', 'B', 'C'].map(k => btn(k + ': ' + EFMist.STYLES[k].name, () => set({ style: k })));
+  const styleBtns = ['D', 'A', 'B', 'C'].map(k => btn(k + ': ' + EFMist.STYLES[k].name, () => set({ style: k })));
   btn('Route erkunden', () => { center = [4, 18]; zoom = 1.5; reveal = 0.2; });
   btn('Zurücksetzen', () => set({ reveal: null, view: 'industry' }));
   for (const [text, v] of [['Weit', 'far'], ['Werk', 'industry'], ['Wald', 'forest'], ['Fluss', 'river'], ['Dorf', 'village'], ['Nah', 'near']]) btn(text, () => set({ view: v }));
   btn('Tag / Nacht', () => set({ t: data.dark ? 'day' : 'night' }));
   const calm = btn('', () => set({ calm: !data.reducedMotion }));
-  function label() { styleBtns.forEach((b, i) => b.style.outline = 'ABC'[i] === data.style ? '3px solid #ffd27a' : 'none'); calm.textContent = 'Weniger Bewegung: ' + (data.reducedMotion ? 'an' : 'aus'); }
+  function label() { styleBtns.forEach((b, i) => b.style.outline = 'DABC'[i] === data.style ? '3px solid #ffd27a' : 'none'); calm.textContent = 'Weniger Bewegung: ' + (data.reducedMotion ? 'an' : 'aus'); }
   document.body.appendChild(bar);
   let drag = null; cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; });
   addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });

@@ -1,0 +1,20 @@
+{
+ "environment": "headless desktop Chromium, not a phone",
+ "timing": {
+  "B": {
+   "frameMedianMs": 9.6,
+   "frameP95Ms": 10.7,
+   "newAreasMedianMs": 9.7
+  },
+  "D": {
+   "frameMedianMs": 10.2,
+   "frameP95Ms": 12.6,
+   "newAreasMedianMs": 8.3
+  }
+ },
+ "works": {
+  "samples": 54,
+  "maxAlphaOnWorks": 0,
+  "shareOfScreenMisted": 0.335
+ }
+}

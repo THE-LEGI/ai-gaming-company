@@ -38,6 +38,13 @@
     C: { name: 'Dichter Nebel', cover: 0.96, top: 2.0, rest: 0.12, grain: 0.2 }
   };
   const DAY = [226, 218, 200], NIGHT = [74, 90, 118];
+  // D, the owner's decision after 11C.1: one mist whose strength follows the distance to explored land (world tiles, never the zoom):
+  // A at the border, B over ordinary unknown land, C far away. Its own darker warm grey by day, deeper blue-grey by night.
+  STYLES.D = { name: 'Dynamischer Nebel', dynamic: true, day: [188, 182, 170], night: [58, 72, 102] };
+  const NEAR = [2, 9], FAR = [14, 28];
+  const STEPS = 4, TABLE = Array.from({ length: FAR[1] * STEPS + 1 }, (_, i) => { const d = i / STEPS, a = smooth((d - NEAR[0]) / (NEAR[1] - NEAR[0])), c = smooth((d - FAR[0]) / (FAR[1] - FAR[0])), o = {};
+    for (const k of ['cover', 'top', 'rest', 'grain']) o[k] = lerp(lerp(STYLES.A[k], STYLES.B[k], a), STYLES.C[k], c); return o; });        // quarter-tile steps
+  const byDistance = d => TABLE[Math.min(TABLE.length - 1, d * STEPS + 0.5 | 0)];
   const Z_MAX = 4;       // height code: blue channel 0..255 = 0..Z_MAX tiles
 
   function create(opt) {
@@ -45,26 +52,42 @@
     const K = new Float32Array(nx * ny), W = new Float32Array(nx * ny), LOW = new Float32Array(nx * ny);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = B.x0 + i / PER, y = B.y0 + j / PER, n = j * nx + i; W[n] = wobble(x, y, seed);
       LOW[n] = 1 - 0.28 * smooth((opt.height ? Math.max(0, opt.height(x, y)) : 0) / 2.2); }       // mist pools in low ground, thins on the hills
+    // D only: denser among trees, by water and in hollows, thinner on high open ground; 0.78 .. 1.22
+    const LOCAL = new Float32Array(nx * ny), DIST = new Float32Array(nx * ny), spread = (list, reach) => { const G = new Float32Array(nx * ny), n = Math.ceil(reach * PER);
+      for (const [x, y] of list) { const ci = Math.round((x - B.x0) * PER), cj = Math.round((y - B.y0) * PER); for (let j = Math.max(0, cj - n); j <= Math.min(ny - 1, cj + n); j++) for (let i = Math.max(0, ci - n); i <= Math.min(nx - 1, ci + n); i++) { const v = 1 - Math.hypot(i - ci, j - cj) / (reach * PER); if (v > 0) G[j * nx + i] += v; } } return G; };
+    const wet = []; if (opt.water) for (let j = 0; j < ny; j += 2) for (let i = 0; i < nx; i += 2) if (opt.water(B.x0 + i / PER, B.y0 + j / PER)) wet.push([B.x0 + i / PER, B.y0 + j / PER]);
+    const TREES = spread((opt.trees || []).map(t => [t.x, t.y]), 2.5), WET = spread(wet, 3.5);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = j * nx + i, h = opt.height ? opt.height(B.x0 + i / PER, B.y0 + j / PER) : 0;
+      LOCAL[n] = clamp(1 + 0.18 * clamp(TREES[n] / 1.5, 0, 1) + 0.16 * clamp(WET[n] / 2, 0, 1) + 0.1 * smooth(-h / 0.4) - 0.22 * smooth(h / 2.2), 0.78, 1.22); }
+    // distance (tiles) to the nearest explored place: two passes over the grid
+    function distances() { const D1 = 1 / PER, D2 = Math.SQRT2 / PER; for (let n = 0; n < K.length; n++) DIST[n] = K[n] > 0.5 ? 0 : 1e4;
+      const take = (n, m, d) => { if (DIST[m] + d < DIST[n]) DIST[n] = DIST[m] + d; };
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = j * nx + i; if (i) take(n, n - 1, D1); if (j) { take(n, n - nx, D1); if (i) take(n, n - nx - 1, D2); if (i < nx - 1) take(n, n - nx + 1, D2); } }
+      for (let j = ny - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--) { const n = j * nx + i; if (i < nx - 1) take(n, n + 1, D1); if (j < ny - 1) { take(n, n + nx, D1); if (i < nx - 1) take(n, n + nx + 1, D2); if (i) take(n, n + nx - 1, D2); } } }
     // irregular density: a wrapping tile of noise, 8 samples per tile
     const T = 256, N = new Float32Array(T * T); const wrap = (x, y, p, s) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j), h = (a, b) => hash(((a % p) + p) % p, ((b % p) + p) % p, s); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v) * 2 - 1; };
     for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) N[j * T + i] = wrap(i / 32, j / 32, 8, seed + 9) * 0.65 + wrap(i / 13, j / 13, Math.round(T / 13), seed + 10) * 0.25 + wrap(i / 4, j / 4, 64, seed + 11) * 0.1;
     let key = null, grids = 0, out = null;
     function prepare(areas) { const k = JSON.stringify(areas); if (k === key) return; key = k; grids++;
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = knowledge(B.x0 + i / PER, B.y0 + j / PER, areas, seed, W[j * nx + i]); }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = knowledge(B.x0 + i / PER, B.y0 + j / PER, areas, seed, W[j * nx + i]); distances(); }
     const sample = (G, x, y) => { const u = clamp((x - B.x0) * PER, 0, nx - 1.001), v = clamp((y - B.y0) * PER, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * nx + i; return lerp(lerp(G[n], G[n + 1], a), lerp(G[n + nx], G[n + nx + 1], a), b); };
     const grain = (u, v) => { const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, x0 = i & 255, x1 = (i + 1) & 255, y0 = (j & 255) * T, y1 = ((j + 1) & 255) * T; return lerp(lerp(N[y0 + x0], N[y0 + x1], a), lerp(N[y1 + x0], N[y1 + x1], a), b); };
     // strength of the mist 0..1 at ground place x, y, z tiles above the ground, at time t
     function density(x, y, z, style, t) {
-      const S = STYLES[style] || STYLES.B, known = sample(K, x, y); if (known >= 0.999) return 0;
+      let S = STYLES[style] || STYLES.B; const known = sample(K, x, y); if (known >= 0.999) return 0;
+      let local;
+      if (S.dynamic) { const u = clamp((x - B.x0) * PER, 0, nx - 1.001), v = clamp((y - B.y0) * PER, 0, ny - 1.001), i = u | 0, j = v | 0, m = (v - j > 0.5 ? j + 1 : j) * nx + (u - i > 0.5 ? i + 1 : i); local = LOCAL[m]; S = byDistance(DIST[m]); }      // both change slowly: nearest grid point
+      else local = sample(LOW, x, y);
       // drift runs along x - y: on the screen that is horizontal
       const d = t * 0.22, n = grain((x - d) * 8, (y + d) * 8), n2 = grain((x + d * 0.6) * 3 + 37, (y - d * 0.6) * 3 + 91);
       const ground = smooth((1 - known) * (1 + 0.35 * n2)), high = 1 - smooth((z - S.top * 0.12) / (S.top * (0.9 + 0.35 * n)));
-      return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * sample(LOW, x, y), 0, ground > 0 ? 0.97 : 0);
+      return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * local, 0, ground > 0 ? 0.97 : 0);
     }
     // buf: RGBA of the visibility picture (R, G: ground place inside bounds, B: height). Writes the mist picture into dst (RGBA).
     function shade(buf, dst, state, frame) {
       prepare(state.areas); const t = state.reducedMotion ? 0 : state.t || 0, dark = clamp(state.dark || 0, 0, 1), style = state.style;
-      const r = lerp(DAY[0], NIGHT[0], dark), g = lerp(DAY[1], NIGHT[1], dark), b = lerp(DAY[2], NIGHT[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
+      const day = (STYLES[style] || STYLES.B).day || DAY, night = (STYLES[style] || STYLES.B).night || NIGHT;
+      const r = lerp(day[0], night[0], dark), g = lerp(day[1], night[1], dark), b = lerp(day[2], night[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
       for (let i = 0; i < buf.length; i += 4) { const a = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t);
         dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = a * 255; }
     }
@@ -75,7 +98,7 @@
     }
     // the ground place as two bytes, within the frame of one visibility picture (a small frame: fine steps)
     const code = (x, y, f) => { f = f || B; return [Math.round(clamp((x - f.x0) / (f.x1 - f.x0), 0, 1) * 255), Math.round(clamp((y - f.y0) / (f.y1 - f.y0), 0, 1) * 255)]; };
-    return { draw, shade, density, code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bounds: B };
+    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bounds: B };
   }
   const api = { create, knowledge, toRoute, STYLES, Z_MAX, DAY, NIGHT };
   root.EFMist = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
