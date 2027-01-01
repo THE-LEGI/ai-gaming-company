@@ -59,4 +59,15 @@ def boost(w):
  tag='    function beginOver(key) { const w = Math.ceil((R.x1 - R.x0) * OVERVIEW)'
  assert w.count(tag)==2
  w=w.replace(tag,'    let lastDark=null;\n'+tag)
+ edit("px, min: 0.4 }); cam.onTap", "px, min: 0.4, max: 2 }); cam.onTap")
+ edit("cam.home = innerWidth < 380 ? 0.85 : 0.7;", "cam.home = innerWidth < 380 ? 0.78 : 0.65;")
+ edit("cam.z >= 2.999","cam.z >= cam.max - 0.001")
+ edit("Math.min(3, Math.max(1, c.z * Math.exp", "Math.min(cam.max, Math.max(cam.min, c.z * Math.exp")
+ edit("cam.focus(p.id, f.b, f.z)", "cam.focus(p.id, f.b, Math.min(cam.max,f.z))")
+ edit("  function setQuality(q) {",Path(__file__).with_name("mobile.js").read_text()+"  function setQuality(q) {")
+ edit("R.Q.level = q; refit(); frameT.length", "R.Q.level = q; R.Q.resScale=1; mobile.reset(); refit(); frameT.length")
+ edit("window.EFWorldPage = { S, W,", "window.EFWorldPage = { mobile, S, W,")
+ edit("if (hash.manual) return; const dt = lastT", "if (hash.manual) return; mobile.sample(now,now-lastT); const dt = lastT")
+ # Keep height, trunk, colour and silhouette. Merge small inner branch layers.
+ edit("const tiers = t.kind === 'spruce' ? 6 : 4, w0", "const tiers = h*sc*60<17?3:h*sc*60<28?4:t.kind === 'spruce' ? 6 : 4, w0")
  return w

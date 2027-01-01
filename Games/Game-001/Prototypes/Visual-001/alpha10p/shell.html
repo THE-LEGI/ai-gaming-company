@@ -55,7 +55,7 @@ function performancePanel(){
  const list=e.frameT.slice(-300).filter(v=>v>0).sort((a,b)=>a-b);
  const info=list.length<10?'Für die Messung kurz im Dorf spielen.':
    'Letzte '+list.length+' Bildabstände im Spiel\n'+(1000*list.length/list.reduce((a,b)=>a+b,0)).toFixed(1)+' Bilder/s geschätzt · 95 % unter '+Math.ceil(list[Math.ceil(.95*list.length)-1])+' ms\nLängste Pause '+Math.round(list[list.length-1])+' ms';
- show('Leistung · Dorf 3.4',info+'\n\nDorf-Turbo ist '+(quick?'an':'aus')+'. Er speichert Teile des Vordergrunds zwischen. An Kanten können sich einzelne Farbtöne leicht ändern. Die Auflösung bleibt gleich.',[['Dorf-Turbo '+(quick?'ausschalten':'einschalten'),()=>{
+ show('Leistung · Dorf 3.5',info+'\nBildautomatik '+(e.mobile.auto?'an':'aus')+' · '+Math.round((e.R.Q.resScale||1)*100)+' % Zeichenauflösung'+'\n\nDorf-Turbo ist '+(quick?'an':'aus')+'. Er speichert Teile des Vordergrunds zwischen. An Kanten können sich einzelne Farbtöne leicht ändern. Die Bildautomatik passt nur die Spielwelt an. Menüs bleiben scharf.',[['Bildautomatik '+(e.mobile.auto?'ausschalten':'einschalten'),()=>{e.mobile.toggle();performancePanel()}],['Dorf-Turbo '+(quick?'ausschalten':'einschalten'),()=>{
    win.EFQuickFront=!quick;e.frameT.length=0;
    try{localStorage.setItem('ef-dorf-fast',quick?'0':'1')}catch(_){}
    $('modal').hidden=true

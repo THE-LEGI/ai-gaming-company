@@ -14,7 +14,7 @@ const C=require('../channel.js'),read=p=>fs.readFileSync(p,'utf8');
  const scripts=collect(read('out/index.html'));assert.equal(scripts.length,2);
  new vm.Script(scripts.join('\n'));
  const embedded=JSON.parse(scripts[1].split('const bundled=')[1].split(',pub=')[0]);
- assert.equal(require('node:crypto').createHash('sha256').update(embedded).digest('hex'),'856ca4efba03387c2e729b94a5beae6549346d0e483612fcea1b3f81f0c4cfea');
+ assert.equal(require('node:crypto').createHash('sha256').update(embedded).digest('hex'),'38a303debe55a5d8cc8547a0234d0647c12aaf96e657bb945bac37d8c53b09ce');
  const slot='ef-alpha10-'+'a'.repeat(24);
  for(const game of [html,embedded]){
    const page=C.prepare(game,slot);

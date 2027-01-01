@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 7, Dorf 3.4)
+# Endless Factory Android Alpha 1 (APK build 8, Dorf 3.5)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-34/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-35/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 e6e02ed7f9f1aa9f9904905e80d2dc8eb99a202d9e49e053d779a22c6118c545
+APK SHA-256 ae5058ef588e3ab509d3b702500c701b3139344e0d1d308492bcb6496a6732c5
 
 ## Trial
 
@@ -85,3 +85,13 @@ Version code 7. A sudden change of darkness above 0.42 between draws invalidates
 
 Run python tools/night.py after preparing out/fast.html with tools/pair.py. The test samples ten vertical strips in the terrain layer during a pan right after a day/night switch and compares with the settled view. In 3.3 the maximum difference in strip average green was 96 in the regular renderer and 95 with dynamic detail. This is a desktop Chromium diagnostic, not a physical phone test.
 The largest difference after the fix was 1 in both modes.
+
+## Dorf 3.5 mobile trial
+
+Version code 8. The initial camera uses 78% below 380 CSS pixels and 65% elsewhere. Maximum zoom is 200%, above the building inspection threshold. Small conifers use fewer branch tiers. No economy changes.
+
+Settings > Leistung > Bildautomatik is enabled by default, stored separately from saves. Two successive 2.5 s windows below 27 drawn frames/s allow a drop in world canvas resolution from 100% to 84%, then 68% on a later sustained slowdown. Recovery requires six windows above 46 per second per step. A 6.5 second cooldown follows a change. Skips manual low quality, gestures, gliding and camera animations. Menus are independent. Changing resolution can briefly stall or soften the world. The optional Dorf-Turbo setting is separate.
+
+Run tools/mobile_test.py for injected timing and camera checks, tools/mobile_ui.py for touch settings, tools/upgrade32.py with a prior shell for migration, tools/mobile_bench.py with the 3.4 out/fast.html for a short desktop diagnostic. The previous pixel comparisons have different camera and detail expectations.
+
+Desktop software Chromium in a single night village at 360 x 316, median per frame over five batches of 12 draws including readback. 3.4 29.0 ms, wider 3.5 33.0 ms at full resolution, wider 3.5 18.9 ms at 68%. Landscape buffers reported 25.8, 25.8, 28.1 MiB respectively. Not a phone benchmark. Actual FPS, sustained load, memory pressure and thermal behaviour on Galaxy A54 5G are unverified.
