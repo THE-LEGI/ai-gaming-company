@@ -82,6 +82,24 @@
       "blockers": [
         "accepted provisionally; integration requirements open (tools/village-art/INTEGRATION.md); paused"
       ]
+    },
+    {
+      "id": "ALPHA-12-G",
+      "title": "Alpha 12 graphics tasks G1-G6 (dev/alpha12/PLAN.md on coordination/alpha12)",
+      "owner": "claude3",
+      "status": "in_progress",
+      "dependsOn": [],
+      "baseline": "f6710b1",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+        "dev/tasks/claude3.json",
+        "dev/checkpoints/claude3.md"
+      ],
+      "acceptance": [],
+      "result": null,
+      "blockers": [
+        "G1 done; G5 needs G4 and W3; G6 needs I6"
+      ]
     }
   ]
 }

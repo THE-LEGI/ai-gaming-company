@@ -21,7 +21,7 @@ function draw(type, region) {
 const front = type => P => { const d = P.doors[0], box = V.TYPES[type].box; return [[d.u, d.c, d.z], [d.u, box[3], 0]]; };
 const ROUTES = {
   timber_house: front('timber_house'), house: front('house'), brick_house: front('brick_house'), apartment: front('apartment'), farm: front('farm'), bakery: front('bakery'), watermill: front('watermill'),
-  fishing_hut: P => { const d = P.doors[0]; return [[d.u, d.c, d.z], [d.u, 0.32, 0], [-1, 0.32, 0]]; },
+  fishing_hut: P => { const d = P.doors[0]; return [[d.u, d.c, d.z], [d.u, 0.04, 0], [-1, 0.04, 0]]; },
   windmill: P => { const d = P.doors[0]; return [[d.c, d.u, d.z], [0.98, d.u, 0]]; },
   warehouse: P => [[P.doors[0].u, 0.62, P.floor], [P.doors[0].u, 0.74, P.floor], [1.25, 0.74, P.floor], [1.85, 0.74, 0], [2, 0.74, 0]],
   granary: P => { const d = P.doors[0]; return [[d.u, d.c, d.z], [d.u, 0.6, d.z], [d.u, 1.15, 0], [d.u, 1.2, 0]]; },
@@ -63,7 +63,7 @@ function r2Obj(o) { return Object.fromEntries(Object.entries(o).map(([k, v]) => 
 const hub = { a: 0, b: 0.92, z: 3.45 }, reach = Math.hypot(1.72, 0.4), box = V.TYPES.windmill.box;
 buildings.windmill.sailClearance = { plane: { b: [0.86, 0.98] }, a: r2([hub.a - reach, hub.a + reach]), z: r2([hub.z - reach, hub.z + reach]), beyondParcelTiles: r2(reach - box[2]),
   rule: 'nothing taller than z[0] may stand in this strip on either neighbouring parcel' };
-buildings.watermill.water = { kind: 'flowing', checkPoint: [0.82, 0], mustCover: { a: [0.5, 1.3], b: [-1.3, 1.3] }, wheel: { a: [0.67, 0.97], b: [-0.8, 0.8], z: [-0.28, 1.32] }, landUpToA: 0.45, flowsAlong: 'b' };
+buildings.watermill.water = { kind: 'flowing', checkPoint: [0.82, 0], mustCover: { a: [0.67, 0.97], b: [-0.8, 0.8] }, wheel: { a: [0.67, 0.97], b: [-0.8, 0.8], z: [-0.28, 1.32] }, landUpToA: 0.45, flowsAlong: 'b' };
 buildings.fishing_hut.water = { kind: 'still', checkPoint: [0.55, 0.86], mustCover: { a: [-0.34, 0.8], b: [0.24, 1.0] }, jetty: { a: [0.34, 0.8], b: [0.02, 1.04] }, boat: { a: [-0.34, 0.08], b: [0.18, 0.98] }, landUpToB: 0.2 };
 fs.writeFileSync(path.join(__dirname, '..', 'PLACEMENT.json'), JSON.stringify({ version: 1, tileMetres: 2,
   coordinates: 'local [a, b, z] in tiles from the object origin; axis x: world = (x + a, y + b); axis y: world = (x + b, y + a); z = ground + z',

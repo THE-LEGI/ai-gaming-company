@@ -42,11 +42,21 @@
     else { c.moveTo(q[0] - r * 0.55, y); c.lineTo(q[0], y - r * 0.55); c.lineTo(q[0] + r * 0.55, y); c.lineTo(q[0] + r * 0.38, y); c.lineTo(q[0] + r * 0.38, y + r * 0.48); c.lineTo(q[0] - r * 0.38, y + r * 0.48); c.lineTo(q[0] - r * 0.38, y); c.closePath(); c.fill(); } }
   function lights(o) { const ctx = context(o), dark = ctx.occupied > 0 || ctx.active, mirror = p => o.axis === 'y' ? [o.x + p[1], o.y + p[0], o.z + p[2]] : [o.x + p[0], o.y + p[1], o.z + p[2]];
     return dark ? (ctx.plan.lamps || []).map(p => [mirror(p), 1.1, '#ffbe6e', 0.62]) : []; }
+  // shoreline buildings, local [a, b], as settlement-world 10G.3 (EFWorldSites.SHORE) has them. wet: water of the kind everywhere;
+  // dry: foundation, never water; walk: the way from the door, dry. Between dry and wet lies the shoreline: either.
+  const SHORE = { fishing_hut: { wet: [[-0.34, 0.24, 0.8, 1]], dry: [[-1, -1, 1, -0.3], [-0.92, -0.3, 0.34, 0]], walk: [[-0.06, -0.08], [-0.06, 0.04], [-1, 0.04]] },
+    // mill: 10G.3 asks for water along the whole side (a 0.5..1.3, b -1.3..1.3), which no bank of the test world gives; here: under the wheel
+    watermill: { wet: [[0.67, -0.8, 0.97, 0.8]], dry: [[-1.3, -1.3, 0.4, 1.3]], walk: [[-0.72, 0.75], [-0.72, 1.3]] } };
+  const samples = r => { const out = [], nx = Math.max(1, Math.ceil((r[2] - r[0]) / 0.25)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / 0.25)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) out.push([r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny]); return out; };
   // what the parcel and the world must offer; water(x, y) -> 'flowing' | 'still' | null
   function check(o, world) {
     const T = TYPES[o.type.slice(3)], ctx = context(o), out = [], P = ctx.plan, f = footprint(o);
     const at = p => o.axis === 'y' ? [o.x + p[1], o.y + p[0]] : [o.x + p[0], o.y + p[1]];
-    if (T.needs) { const p = P.water && at(P.water), w = p && world && world.water ? world.water(p[0], p[1]) : null; if (w !== T.needs) out.push(o.type.slice(3) + ' needs ' + T.needs + ' water at its ' + (T.needs === 'flowing' ? 'wheel' : 'jetty') + ', found ' + (w || 'none')); }
+    const S = SHORE[o.type.slice(3)], water = p => world && world.water ? world.water(...at(p)) : null;
+    if (S) { const name = o.type.slice(3);
+      if (!S.wet.every(r => samples(r).every(p => water(p) === T.needs))) out.push(name + ' needs ' + T.needs + ' water under its whole ' + (T.needs === 'flowing' ? 'wheel side' : 'jetty'));
+      if (S.dry.some(r => samples(r).some(water))) out.push(name + ' foundation stands in water');
+      if (S.walk.some((p, i) => i && samples([0, 0, 1, 0]).some(([k]) => water([S.walk[i - 1][0] + (p[0] - S.walk[i - 1][0]) * k, S.walk[i - 1][1] + (p[1] - S.walk[i - 1][1]) * k])))) out.push(name + ' way to the door runs through water'); }
     for (const other of (world && world.others) || []) { if (other === o) continue; const g = footprint(other); if (f[0] < g[2] - 1e-6 && g[0] < f[2] - 1e-6 && f[1] < g[3] - 1e-6 && g[1] < f[3] - 1e-6) out.push('overlaps ' + other.id); }
     if (world && world.height) { const h = [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]].filter(p => !(world.water && world.water(p[0], p[1]))).map(p => world.height(p[0], p[1])); if (h.length && Math.max(...h) - Math.min(...h) > 0.15) out.push('ground not level: ' + (Math.max(...h) - Math.min(...h)).toFixed(2) + ' tiles'); }
     // no part of the parcel on a road (roadDist: distance to the nearest road edge, below 0 on it)
@@ -86,6 +96,6 @@
     return { type, phase: T.phase, footprint: T.box, height: T.height, provisionalHeight: T.provisionalHeight, cartAccess: T.cart, needsWater: T.needs, occupants: T.occupants,
       entrances: (P.doors || []).map(d => ({ at: V.on(d.s, d.c, d.u, d.z || 0).map(v => +v.toFixed(2)), widthM: +((d.w || V.DOOR_W) * 2).toFixed(2), heightM: +((d.h || V.DOOR) * 2).toFixed(2) })),
       windows: (P.windows || []).length, animated: T.animated || [], airReach: T.reach || 0 }; };
-  const api = { memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
+  const api = { SHORE, memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
   root.EFVillage = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

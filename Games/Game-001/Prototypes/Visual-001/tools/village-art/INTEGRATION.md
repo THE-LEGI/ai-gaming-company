@@ -64,12 +64,16 @@ Upright plane at b = 0.92, a from -1.77 to 1.77, z from 1.68 to 5.22: 0.79 tiles
 Neighbours in that strip must stay below 1.68 tiles.
 
 ### 3. Shorelines (claude2, world owner)
-| | water | must cover (a, b) | ground must reach |
-|---|---|---|---|
-| watermill | flowing along b | a 0.5..1.3, b -1.3..1.3 | a 0.45 |
-| fishing hut | still | a -0.34..0.8, b 0.24..1.0 | b 0.2 |
+`EFVillage.check` tests whole areas (`EFVillage.SHORE`): water under all of `wet`, none under `dry` or the way to the door.
+| | water | wet (a, b) | dry (a, b) | way to the door |
+|---|---|---|---|---|
+| watermill | flowing | a 0.67..0.97, b -0.8..0.8 | a -1.3..0.4 | (-0.72, 0.75) to +b edge |
+| fishing hut | still | a -0.34..0.8, b 0.24..1.0 | as 10G.3 | door, b 0.04, -a edge |
 
-`EFVillage.check` tests one point only (`water.checkPoint`); the world owner must test the whole area.
+Fishing hut: identical with settlement-world 10G.3 (eee4943 `SHORE`); the drawing now follows its walk line.
+**Open for claude2, watermill:** 10G.3 asks for water over a 0.5..1.3, b -1.3..1.3. A search of the demo's test world
+(axis y, three regions) found no place with that; with water under the wheel alone it finds over 200 in each.
+Proposal: take the wheel area as `wet`. Until decided, `shoreCheck` and this check differ for the mill.
 
 ### 4. Heights and depth sorting (claude1)
 Use `sortBox` (parcel and art height) instead of the provisional parcel heights; `liveBox` covers smoke, markers and sails.

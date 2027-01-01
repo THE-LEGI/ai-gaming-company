@@ -85,6 +85,8 @@
     draw(G, c) { const P = c.plan, b = P.body; V.ground(G, [-0.98, -0.98, 0.98, 0.2], c.pal.earth, 0.5);
       shell(G, c, b, P.floor, P.ze, dry(c) ? 'plaster' : 'board', dry(c) ? c.pal.plaster : c.region === 'lowland' ? [98, 118, 118] : c.pal.plank);
       V.chimney(G, -0.6, -0.65, 1.4, 1.9, c.pal); cover(G, c, b, P.ze, P.zr); openings(G, c);
+      // trodden way from the -a edge past the door to the boardwalk: dry ground, nothing stands on it
+      V.path(G, [-0.98, 0.05], [0.36, 0.05], 0.18, c.pal, c.seed);
       // boardwalk down to the jetty, posts reaching into the water
       for (const x of [0.4, 0.74]) for (const y of [0.24, 0.62, 0.96]) G.line([[x, y, -0.28], [x, y, 0.1]], G.col(mul(c.pal.wood, 0.8), NB), G.lw(5));
       for (let y = 0.02; y < 0.94; y += 0.115) G.box(0.34, y, 0.08, 0.8, y + 0.1, 0.12, mul(c.pal.plank, 0.9 + 0.18 * hash(c.seed, y * 40 | 0)));
@@ -92,8 +94,8 @@
       // net drying on a rail and rods at the wall
       for (const x of [0.48, 0.92]) G.line([[x, -0.72, 0], [x, -0.72, 0.8]], G.col(c.pal.wood, NB), G.lw(3)); G.line([[0.48, -0.72, 0.8], [0.92, -0.72, 0.8]], G.col(c.pal.wood, NB), G.lw(3));
       for (let i = 0; i <= 5; i++) { const x = 0.48 + i * 0.088; G.line([[x, -0.72, 0.8], [x + 0.05, -0.7, 0.24]], 'rgba(86,96,92,.8)', G.lw(1)); G.line([[0.48, -0.72, 0.78 - i * 0.11], [0.92, -0.72, 0.74 - i * 0.1]], 'rgba(86,96,92,.6)', G.lw(1)); }
-      for (const u of [-0.34, -0.26]) G.line([[u, -0.04, 0], [u + 0.06, -0.08, 1.2]], G.col([160, 128, 84], NB), G.lw(1.6));
-      V.barrel(G, -0.76, 0.12, c.pal); V.crate(G, 0.14, 0.1, 0.2, c.pal, c.seed); for (let i = 0; i < 3; i++) dot(G, [0.1 + i * 0.05, 0.12, 0.22], 0.03, [178, 192, 200]); },
+      for (const y of [-0.34, -0.26]) G.line([[0.34, y, 0], [0.25, y + 0.03, 1.2]], G.col([160, 128, 84], NB), G.lw(1.6));
+      V.barrel(G, 0.74, -0.34, c.pal); V.crate(G, 0.5, -0.24, 0.2, c.pal, c.seed); for (let i = 0; i < 3; i++) dot(G, [0.46 + i * 0.05, -0.22, 0.22], 0.03, [178, 192, 200]); },
     move(G, c) { const y = 0.6, bob = c.e.reducedMotion ? 0 : 0.02 * Math.sin(c.t * 1.4), x = -0.12, hull = [[x - 0.22, y - 0.28, 0.02], [x, y - 0.42, 0.04], [x + 0.2, y - 0.28, 0.02], [x + 0.2, y + 0.24, 0.02], [x, y + 0.38, 0.04], [x - 0.22, y + 0.24, 0.02]].map(p => [p[0], p[1], p[2] + bob - 0.08]);
       G.face(hull, [120, 76, 52], NB); G.face(hull.map(p => [lerp(p[0], x, 0.22), lerp(p[1], y, 0.18), p[2] + 0.07]), [168, 122, 82], NZ); G.line(hull.concat([hull[0]]).map(p => [p[0], p[1], p[2] + 0.07]), G.col([92, 58, 42], NZ), G.lw(3.4));
       G.line([[x - 0.18, y, 0.04 + bob], [x + 0.16, y, 0.04 + bob]], G.col(c.pal.plank, NZ), G.lw(4)); G.line([[x + 0.18, y + 0.1, 0.02 + bob], [0.36, 0.92, 0.3]], G.col([190, 170, 130], NB), G.lw(1.2)); } });

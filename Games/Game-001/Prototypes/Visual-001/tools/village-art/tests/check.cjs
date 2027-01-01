@@ -53,9 +53,24 @@ for (const type of types) {
   // placement: flat free ground passes, a slope and a neighbour on the same ground do not
   const flat = { height: () => 0, water: () => null, others: [] };
   if (!T.needs) { ok(V.check(o, flat).length === 0, type + ' stands on flat ground'); ok(V.check(o, Object.assign({}, flat, { height: (x, y) => x * 0.2 })).some(m => /level/.test(m)), type + ' rejects a slope'); }
-  else { ok(V.check(o, flat).some(m => m.includes(T.needs)), type + ' rejects dry ground'); ok(V.check(o, Object.assign({}, flat, { water: () => T.needs })).every(m => !/water/.test(m)), type + ' accepts ' + T.needs + ' water'); }
+  else { const shore = (x, y) => (type === 'watermill' ? x - o.x >= 0.45 : y - o.y >= 0.15) ? T.needs : null;
+    ok(V.check(o, flat).some(m => m.includes(T.needs)), type + ' rejects dry ground');
+    ok(V.check(o, Object.assign({}, flat, { water: shore })).every(m => !/water/.test(m)), type + ' accepts a straight ' + T.needs + ' shore');
+    ok(V.check(o, Object.assign({}, flat, { water: () => T.needs })).some(m => /foundation/.test(m)), type + ' rejects open water');
+    ok(V.check(o, Object.assign({}, flat, { water: (x, y) => { const p = V.context(o).plan.water; return Math.hypot(x - o.x - p[0], y - o.y - p[1]) < 0.15 ? T.needs : null; } })).some(m => m.includes(T.needs)), type + ' rejects a puddle at one point'); }
   ok(V.check(o, Object.assign({}, flat, { roadDist: () => -0.5 })).some(m => /road/.test(m)), type + ' rejects a road');
   ok(V.check(o, Object.assign({}, flat, { others: [V.object(type, { id: 'n', x: 10.2, y: 20 })] })).some(m => /overlaps/.test(m)), type + ' rejects overlap');
+}
+// shoreline buildings: the drawing against the areas the placement check asks of the world
+const SHORE = V.SHORE;
+const HALF = 0.1;          // half the width a person needs, tiles
+for (const [type, s] of Object.entries(SHORE)) for (const region of ['alpine', 'lowland', 'arid']) {
+  const o = V.object(type, { id: 't.' + type, region }), pts = drawn(o).pts, floor = V.context(o).plan.floor, [a0, b0, a1, b1] = s.wet[0];
+  for (let i = 1; i < s.walk.length; i++) { const p = s.walk[i - 1], q = s.walk[i], x0 = Math.min(p[0], q[0]) - HALF, x1 = Math.max(p[0], q[0]) + HALF, y0 = Math.min(p[1], q[1]) - HALF, y1 = Math.max(p[1], q[1]) + HALF;
+    ok(!(x0 < a1 && a0 < x1 && y0 < b1 && b0 < y1), type + ' walk leg ' + i + ' stays dry');
+    // nothing above the doorstep stands on the way (the door's own face is where it starts)
+    const on = pts.filter(v => v[2] > floor + 0.02 && v[2] < 1.0 && v[0] > x0 && v[0] < x1 && v[1] > y0 && v[1] < y1 && v[1] > s.walk[0][1] + 0.07);
+    ok(!on.length, type + ' ' + region + ' walk leg ' + i + ' is free: ' + JSON.stringify(on[0])); }
 }
 let threw = 0; try { V.object('house', {}); } catch (e) { threw++; } try { V.object('castle', { id: 'a' }); } catch (e) { threw++; } ok(threw === 2, 'needs an id and a known type');
 console.log(types.length + ' buildings, ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

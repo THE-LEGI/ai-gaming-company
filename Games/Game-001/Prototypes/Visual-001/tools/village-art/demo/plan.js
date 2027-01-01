@@ -6,12 +6,7 @@
   root.VillagePlan = function (site, hash) {
     const objects = [], views = {}, layout = hash.layout || 'world';
     const add = (type, x, y, extra) => objects.push([type, +x.toFixed(2), +y.toFixed(2), extra]);
-    // the watermill on the north bank (axis 'y': its wheel side faces +y), the fishing hut where the lake begins
-    const bank = x => site.river.c(x) - site.river.half(x) - 0.55, uneven = x => { const y = bank(x), h = [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]].filter(p => !site.land.inWater(x + p[0], y + p[1])).map(p => site.height(x + p[0], y + p[1])); return h.length ? Math.max(...h) - Math.min(...h) : 0; };
-    // the first level stretch of the bank (it differs between the regions)
-    const mx = [5, 6, 7, 4, 8, 9, 3, 10].find(x => uneven(x) <= 0.14) || 5, my = bank(mx); add('watermill', mx, my, { axis: 'y' }); views.mill = [mx, my, 3];
-    const hx = 1.5; let hy = 12; while (hy < 22 && !site.land.inWater(hx + 0.55, hy + 0.86)) hy += 0.05; add('fishing_hut', hx, hy); views.shore = [hx - 0.5, hy - 0.2, 2.8];
-    const clear = [[mx - 1, my - 1, mx + 4, my + 4], [hx - 2, hy - 1.5, hx + 4, hy + 3]];
+    const clear = [];
     // the works road runs along y = 12.3 and a branch near x = 22: every parcel keeps off both
     if (layout === 'single') {
       // one building alone, so that nothing hides it
@@ -19,7 +14,7 @@
       clear.push([23, 13.5, 33, 20]);
     } else if (layout === 'gallery') {
       add('grain_field', -14, 8.2, null);
-      const at = [[-10.5, 15], [-5.8, 15], [-1.4, 15], [6, 15], [12, 15], [17, 15], [27, 15], [-12.4, -9.4], [-7.4, -9.4], [-3.2, -9.4], [2.6, -9.4], [8, -9.4]];
+      const at = [[-10.5, 15], [-5.8, 15], [-2.9, 15], [6, 15], [12, 15], [17, 15], [27, 15], [-12.4, -9.4], [-7.4, -9.4], [-3.2, -9.4], [2.6, -9.4], [8, -9.4]];
       GALLERY.filter(t => !WET[t] && t !== 'grain_field').forEach((type, i) => add(type, at[i][0], at[i][1], null));
       views.gallery = [12, 15, 1];
       clear.push([-18, 4.8, -10.5, 11.4], [-13, 13.2, 31, 18], [-15, -11.5, 11, -7.8]);
@@ -34,6 +29,19 @@
       views.far = [4, 3, 0.85];
       clear.push([-15, -11.5, 6, -5.6], [10, 13.2, 41.5, 21], [-13, 13.2, 7.5, 18], [-18, 4.8, -10.5, 11.4]);
     }
+    // watermill (axis 'y': its wheel side faces +y) and fishing hut: at real water that passes the placement check, nearest the wish
+    const water = (x, y) => !site.land.inWater(x, y) ? null : Math.abs(y - site.river.c(x)) <= site.river.half(x) + 0.1 ? 'flowing' : 'still', R = site.land.RECT;
+    const put = (type, axis, wish, x0, x1, y0, y1) => {
+      const others = objects.map((q, i) => EFVillage.object(q[0], Object.assign({ id: 'plan.' + i, x: q[1], y: q[2] }, q[3]))), list = [];
+      for (let x = x0; x <= x1; x += 0.2) for (let y = y0; y <= y1; y += 0.05) list.push([(x - wish[0]) ** 2 + (y - wish[1]) ** 2, +x.toFixed(2), +y.toFixed(2)]);
+      list.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+      const world = { water, height: site.height, roadDist: site.roadDist, others };
+      const at = list.find(([, x, y]) => (x - y) * 60 > R.x0 + 120 && (x + y) * 30 > R.y0 + 120 && !EFVillage.check(EFVillage.object(type, { id: 'try', x, y, axis }), world).length);
+      if (!at) throw new Error('no place at water for ' + type);
+      add(type, at[1], at[2], { axis }); clear.push([at[1] - 2, at[2] - 2, at[1] + 4, at[2] + 3.5]); return at.slice(1);
+    };
+    const m = put('watermill', 'y', [5, -4], -14, 16, -10, 0); views.mill = [m[0], m[1], 3];
+    const h = put('fishing_hut', 'x', [1.5, 17.4], -8, 8, 11, 23); views.shore = [h[0] - 0.5, h[1] - 0.2, 2.8];
     return { objects, views, clear };
   };
   root.VillageGallery = GALLERY; root.VillageWet = WET;

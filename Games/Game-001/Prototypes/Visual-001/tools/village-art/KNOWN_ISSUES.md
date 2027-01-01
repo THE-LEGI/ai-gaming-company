@@ -7,6 +7,7 @@
 - SIMPLIFIED: people appear only on the station platform; residents are not drawn at homes.
 - SIMPLIFIED: windmill sails and watermill wheel turn at a fixed speed (no wind or water strength).
 - The watermill and fishing hut work only with water on the two visible sides (see INTEGRATION.md).
+- Watermill water area is smaller than settlement-world 10G.3 asks for (INTEGRATION.md, point 3).
 - Moving parts are not hidden behind taller buildings in front more precisely than the renderer's object ordering.
 - Single slow frames on desktop are batched rasterisation (INTEGRATION.md, point 6); phone behaviour is unmeasured.
 - Building sprites use up to 16 MB on top of the renderer's tiles.

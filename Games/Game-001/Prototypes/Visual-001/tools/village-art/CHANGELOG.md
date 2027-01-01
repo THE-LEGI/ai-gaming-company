@@ -4,3 +4,6 @@
 - Placement check (level ground, overlap, road, water), roof snow, sprite cache for repaints.
 ## 11H-A integration data
 - PLACEMENT.json, integration requirements, slow-frame investigation; measure.cjs times with and without flush. No art change.
+## Alpha 12 G1
+- Fishing hut: walking line at b 0.04 on dry ground, barrel, crate and rods out of the way.
+- Placement check tests whole shoreline areas; demo places mill and hut by it.
