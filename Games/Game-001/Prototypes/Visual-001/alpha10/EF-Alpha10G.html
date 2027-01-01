@@ -2708,7 +2708,7 @@ function alphaVillage(o) {
     for (const h of homes) for (const id of h.members) { const at = lib.Clock.birthday(R.person(id).born, today).day; if (!next || at < next.day) next = { day: at, id } }
     const list = homes.map((h, i) => {
       const families = [...new Set(h.members.map(id => R.person(id).family))], opened = house === h.id
-      const head = row('Familie ' + families.join(' und '), 'Haushalt ' + (i + 1) + ' · ' + h.size + (h.size === 1 ? ' Person' : ' Personen') + ' · ' + h.workers + ' arbeiten' + (h.home ? '' : ' · ohne eigenes Haus'),
+      const head = row('Familie ' + families.join(', ').replace(/, ([^,]*)$/, ' und $1'), 'Haushalt ' + (i + 1) + ' · ' + h.size + (h.size === 1 ? ' Person' : ' Personen') + ' · ' + h.workers + ' arbeiten' + (h.home ? '' : ' · ohne eigenes Haus'),
         button('house:' + h.id, opened ? 'Schließen' : 'Ansehen') + (opened && h.home ? button('show:' + h.home, 'Zeigen') : ''), 'house:' + h.id)
       if (!opened) return head
       return head + h.members.map(id => {

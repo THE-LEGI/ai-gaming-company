@@ -16,6 +16,7 @@ const show = async t => { await t.page.evaluate(() => { if (document.getElementB
     const text = await section(t), houses = await buttons(t, 'house:'), saved = await t.saved()
     ok(name + ': the panel tells the date of the world, in spring', /Tag 1 im Frühling, Jahr 1/.test(text), text.slice(0, 200))
     ok(name + ': every household is listed', houses.length === 3 && /Familie \S+/.test(text) && /4 Personen/.test(text), [houses, text.slice(0, 300)])
+    ok(name + ': several family names are listed with commas', !/Familie [^0-9]*? und [^0-9]*? und /.test(text) && /Familie \S+, \S+ und \S+/.test(text), text.slice(0, 300))
     ok(name + ': the next birthday is told', /Nächster Geburtstag: \S+ \S+/.test(text), text.slice(0, 300))
     await t.press(houses[0]); await t.pass(1)
     const persons = await buttons(t, 'person:')

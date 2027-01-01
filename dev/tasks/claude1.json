@@ -146,7 +146,7 @@
       "id": "ALPHA-11D",
       "title": "Resident integration and world clock",
       "owner": "claude1",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [
         "ALPHA-10G.1"
       ],
@@ -163,7 +163,10 @@
         "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d/regression.md"
       ],
       "result": null,
-      "blockers": []
+      "blockers": [
+        "review by owner and ChatGPT",
+        "phone test by the owner"
+      ]
     }
   ]
 }
