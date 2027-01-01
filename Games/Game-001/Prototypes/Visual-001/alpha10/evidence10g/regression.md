@@ -1,0 +1,109 @@
+# Alpha 10G full regression (2027-01-01 UTC)
+
+`node dev/select-tests.mjs --all --slow --run`: **99 run, 0 failed, 0 not run, RESULT: PASS** (about 2 h 40 min, desktop only).
+Sources: commit c1ca80c; cadf106, committed during the run, changed documents and task files only.
+No threshold was changed. Report files that module tests rewrite while running were restored, not committed.
+
+```
+PASS sim.test 0s
+PASS tub.check 95s
+PASS gates.check 29s
+PASS audit.flow 26s
+PASS smelter.check 38s
+PASS mine.check 389s
+PASS physics.check 427s
+PASS loading.check 1189s
+PASS registry.check 32s
+PASS audit.world 28s
+PASS audit.world.play 34s
+PASS audit.landscape 238s
+PASS camera.check 577s
+PASS vessel.browser 19s
+PASS hall.browser 18s
+PASS furnace.browser 96s
+PASS inside.browser 267s
+PASS panning.browser 73s
+PASS depot.browser 159s
+PASS mine.browser 95s
+PASS progress.browser 88s
+PASS upgrade.browser 19s
+PASS landscape.browser 123s
+PASS land.browser 46s
+PASS biomes.browser 183s
+PASS lod.browser 199s
+PASS progress.ui.browser 606s
+PASS lod.check 1s
+PASS ui.check 1s
+PASS store.check 0s
+PASS same.check 28s
+PASS preview.check 2s
+PASS progress.check 0s
+PASS contracts.check 1s
+PASS company.check 1s
+PASS income.check 4s
+PASS max.check 0s
+PASS landscape.check 4s
+PASS landscape.ui.check 1s
+PASS land.check 2s
+PASS procgen 46s
+PASS regionalart 57s
+PASS lod.unit 41s
+PASS economy:all 42s
+PASS settlements:all 191s
+PASS settlement-world:world 4s
+PASS settlement-world:countries 39s
+PASS settlement-world:faults 62s
+PASS world-expansion:check 56s
+PASS world-expansion:faults 52s
+PASS world-expansion:compat 8s
+PASS trade:check 36s
+PASS trade:region 26s
+PASS trade:faults 1s
+PASS trade:countries 1235s
+PASS early-industry:check 63s
+PASS early-industry:regress 0s
+PASS early-industry:scale 0s
+PASS visual-study:check 20s
+PASS check 0s
+PASS progress.ui.check 1s
+PASS browser 161s
+PASS company.browser 42s
+PASS contracts.browser 118s
+PASS design.browser 210s
+PASS explore.browser 360s
+PASS gameplay 197s
+PASS river.browser 25s
+PASS world-expansion:migrate 2s
+PASS trade:preview 72s
+PASS settlement-world:preview 16s
+PASS tests:mine.browser 120s
+PASS gates.browser 182s
+PASS mechanism.check 18s
+PASS audit.legacy 194s
+PASS structure.check 4s
+PASS world.check 276s
+PASS visual.check 54s
+PASS camera.regression 0s
+PASS early-industry:continuity 0s
+PASS early-industry:figure 0s
+PASS procgen.browser 13s
+PASS lod.preview 32s
+PASS upgrade.browser@320x568 19s
+PASS upgrade.browser@360x640 19s
+PASS upgrade.browser@360x740 19s
+PASS framework 5s
+PASS route 0s
+PASS early-industry:variants 0s
+PASS world-logic-audit:check 0s
+PASS alpha10:game.check 11s
+PASS alpha10:save.browser 75s
+PASS alpha10:play.browser 48s
+PASS alpha10:play.browser.arid 10s
+PASS alpha10:world.browser 190s
+PASS early-industry:environment 0s
+PASS settlement-world:resources 3s
+PASS trade:land 41s
+PASS world-expansion:audit 172s
+99 run, 0 failed, 0 not run.
+RESULT: PASS
+```

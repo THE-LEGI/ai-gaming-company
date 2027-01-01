@@ -97,7 +97,7 @@
       "id": "ALPHA-10G",
       "title": "First complete playable integration",
       "owner": "claude1",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [
         "ALPHA-09A.1",
         "ALPHA-10E4",
@@ -111,8 +111,10 @@
       ],
       "acceptance": [
         "Games/Game-001/Prototypes/Visual-001/alpha10/README.md",
-        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g/regression.md"
-      ]
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g/regression.md",
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g/REPORT.md"
+      ],
+      "result": "cadf106"
     }
   ]
 }
