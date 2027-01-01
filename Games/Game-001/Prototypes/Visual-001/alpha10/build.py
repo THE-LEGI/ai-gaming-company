@@ -29,6 +29,8 @@ patch('for (let i = 0; i < Math.min(4, a.level); i++) items.push','if (ui.extens
 patch('for (const it of items) { const sl','U.drawn = items.length; for (const it of items) { const sl')       # how many were really put into the picture, for the tests
 patch('return { place, upTo, labels, state: () => ({ seen,','return { place, upTo, labels, state: () => ({ seen, drawn: Object.keys(UNITS).map(id => UNITS[id].drawn),')
 patch("const text = U.name + ' ' + a.count","if (u >= 1 && !ui.extensions) continue; const text = U.name + ' ' + a.count")
+# ALPHA 11D: the steelworks that is not open yet stays stopped. The page set `stop` from the weather in every frame and undid the bridge's.
+patch('S.opt.stop = !!env.hazard.hold;','S.opt.stop = !!env.hazard.hold || !!R.ui.closed;')
 # ALPHA 10G: the country that is drawn is the expanded one with the player's buildings (world10.js); the page keeps the plain country as its own
 patch('R = EFWorld.create(cv, { sim: S, site: plan,','R = EFWorld.create(cv, { sim: S, site: window.EF10World ? EF10World.site(plan, record) : plan,')
 assert world.count('s => R.setSite(s)')==2
