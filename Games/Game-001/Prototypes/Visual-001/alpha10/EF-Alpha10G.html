@@ -2317,7 +2317,7 @@ textarea{width:100%;margin-bottom:12px;background:color-mix(in srgb,var(--bg),#0
 // It is stored as { founded: ms, high: seconds already reached }. The calendar is the one of the resident registry (tools/identity).
 (function (root) {
   const Cal = typeof module !== 'undefined' && module.exports ? require('../tools/identity/src/calendar.js') : root.EFIdCalendar
-  const DAY = Cal.MINUTES_PER_DAY * 60, YEAR = Cal.MINUTES_PER_YEAR * 60, MORNING = 8 / 24 * DAY      // a new world begins at 8 o'clock of day 0
+  const DAY = Cal.MINUTES_PER_DAY * 60, YEAR = Cal.MINUTES_PER_YEAR * 60, MORNING = 10 / 24 * DAY      // a new world begins at 10 o'clock of day 0, the picture accepted in 10G.1
   const num = v => typeof v === 'number' && Number.isFinite(v)
   const valid = c => !!c && num(c.founded) && num(c.high) && c.high >= 0
   // age: seconds the world has already been played (a game from before this version starts that old)
@@ -2331,8 +2331,8 @@ textarea{width:100%;margin-bottom:12px;background:color-mix(in srgb,var(--bg),#0
   }
   function at(seconds) {
     const w = seconds + MORNING, day = Math.floor(w / DAY), hour = (w - day * DAY) / DAY * 24, d = Cal.date(day)
-    // the date the sun is drawn for: the same part of the year, beginning on 21 March
-    const part = (day * DAY % YEAR) / YEAR, sun = new Date(Date.UTC(2027, 2, 21) + Math.floor(part * 365) * 86400000)
+    // the date the sun is drawn for: the same part of the year, beginning on 1 April (the April start accepted in 10G.1)
+    const part = (day * DAY % YEAR) / YEAR, sun = new Date(Date.UTC(2027, 3, 1) + Math.floor(part * 365) * 86400000)
     return { day, hour, season: d.season, year: d.year, dayOfSeason: d.day, sun: { y: sun.getUTCFullYear(), m: sun.getUTCMonth() + 1, d: sun.getUTCDate() } }
   }
   // the first day from `from` on that completes one more year of somebody born on day `born`
@@ -3341,10 +3341,12 @@ const alphaLand=(()=>{
  const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER,Identity:EFIdentity,Clock:EF11Clock})
  let unread10=null,pictured=false,waiting10=null,starting=false,wasEarly=false
  const world10=()=>$('world').contentWindow.EF10World
- // places are looked for beside the screen (K-131): one question at a time, and until it is answered the building is not shown
+ // a saved game can be read before the picture is there: then nothing is asked yet
+const picture10=()=>{const w=$('world').contentWindow;return!!(w&&w.EF10World&&w.EFWorldPage)}
+// places are looked for beside the screen (K-131): one question at a time, and until it is answered the building is not shown
 const found=new Map();let asking=null
-const ask=(type,standing,about)=>{const a=about||{reserve:one.reserves()},k=JSON.stringify([type,standing.map(i=>[i.type,i.at,i.variant||'']),a]);return{k,later:()=>world10().spotLater(type,standing,a).catch(()=>null).then(at=>{found.set(k,at);return at})}}
-const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);if(!asking)asking=q.later().then(()=>{asking=null;send()});return null}
+const ask=(type,standing,about)=>{const a=about||{reserve:one.reserves()},k=JSON.stringify([shownCountry,type,standing.map(i=>[i.type,i.at,i.variant||'']),a]);return{k,later:()=>world10().spotLater(type,standing,a).then(at=>{found.set(k,at);return at},()=>null)}}      // a question that failed is asked again, not remembered
+const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);if(!asking&&picture10())asking=q.later().then(()=>{asking=null;send()});return null}
 // every building of a new game gets its place before the game is shown
 async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)return;await asking}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
@@ -3679,7 +3681,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   if(!loaded&&!waiting10)return
   const open=!one.ready()||one.steelworks(),items=one.ready()?one.items(spot):[]
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
-  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode),efLocked:!open,efItems:items},'*')
+  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode),efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
  // ---- machines and research
  // The offer of a button is fixed when it is shown; pressing books exactly that or nothing.

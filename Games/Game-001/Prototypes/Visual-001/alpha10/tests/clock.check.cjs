@@ -6,8 +6,8 @@ const T0 = 1800000000000, MIN = 60000, DAY = 185 * MIN, REAL_DAY = 86400000
 const after = (c, ms) => Clock.at(Clock.tick(c, T0 + ms))
 
 const c = Clock.begin(T0), first = after(c, 0)
-ok('a new world begins on a spring morning', first.day === 0 && first.season === 'spring' && first.year === 0 && first.dayOfSeason === 1 && Math.abs(first.hour - 8) < 1e-6 && first.sun.m === 3 && first.sun.d === 21, first)
-ok('one game day is 185 real minutes', after(c, DAY).day === 1 && Math.abs(after(c, DAY).hour - 8) < 1e-6 && Math.abs(after(c, DAY * 1.5).hour - 20) < 1e-6, [after(c, DAY), after(c, DAY * 1.5)])
+ok('a new world begins on a spring morning', first.day === 0 && first.season === 'spring' && first.year === 0 && first.dayOfSeason === 1 && Math.abs(first.hour - 10) < 1e-6 && first.sun.m === 4 && first.sun.d === 1, first)
+ok('one game day is 185 real minutes', after(c, DAY).day === 1 && Math.abs(after(c, DAY).hour - 10) < 1e-6 && Math.abs(after(c, DAY * 1.5).hour - 22) < 1e-6, [after(c, DAY), after(c, DAY * 1.5)])
 const seasons = [1, 2, 3, 4].map(k => after(Clock.begin(T0), k * 7.5 * REAL_DAY + DAY).season)
 ok('a season is 7.5 real days, spring first', seasons.join() === 'summer,autumn,winter,spring', seasons)
 const y = after(Clock.begin(T0), 30 * REAL_DAY + DAY)

@@ -13,8 +13,19 @@ Plan and rules: `PLAN.md`. Open points: `../docs/KNOWN_ISSUES.md` (K-120 and fol
     node tests/save.browser.cjs             # saving, reopening, time away, Alpha 09A save (needs ../alpha09 built)
     node tests/world.browser.cjs [folder]   # four countries, ground, camera, night, four phone sizes, memory
     node tests/pictures.cjs <folder>        # review pictures and recording
+    node tests/clock.check.cjs              # 11D: world clock GD-016, birthdays
+    node tests/residents.check.cjs          # 11D: households and residents, save, 10G save, time away
+    node tests/people.browser.cjs           # 11D: the resident views of the village panel
+    node tests/daylight.browser.cjs         # 11D: daylight by the world clock, light chosen by hand
+    node tests/start.browser.cjs            # 11D: start without freezing; worker and page give the same country
 
 `tests/kit.cjs` and `tests/page.cjs` are helpers, not suites.
+
+## Alpha 11D (residents and world clock)
+`EF-Alpha10G.html` keeps its name. Added: residents of `tools/identity` (11A.2, unchanged), kept in the save as `g10.identity`; the world
+clock `clock.js` (185 real minutes a day, 30 real days a year, spring first; a new world begins at 10 o'clock on the picture's 1 April), kept as `g10.clock`; a background worker for the country of a
+new game (`world10.js`, code blocks marked by `build.py`). A 10G save gets both on its first load; a resident part that cannot be read is
+kept as it is. The economy keeps its own offline limit; the calendar follows real time.
 
 ## What is in the page
 - `game.js` economy, GameCore adapter, one save (`ef-alpha10-*`; Alpha 09A keys are only read).

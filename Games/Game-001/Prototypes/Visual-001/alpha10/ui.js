@@ -10,10 +10,12 @@
  const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER,Identity:EFIdentity,Clock:EF11Clock})
  let unread10=null,pictured=false,waiting10=null,starting=false,wasEarly=false
  const world10=()=>$('world').contentWindow.EF10World
- // places are looked for beside the screen (K-131): one question at a time, and until it is answered the building is not shown
+ // a saved game can be read before the picture is there: then nothing is asked yet
+const picture10=()=>{const w=$('world').contentWindow;return!!(w&&w.EF10World&&w.EFWorldPage)}
+// places are looked for beside the screen (K-131): one question at a time, and until it is answered the building is not shown
 const found=new Map();let asking=null
-const ask=(type,standing,about)=>{const a=about||{reserve:one.reserves()},k=JSON.stringify([type,standing.map(i=>[i.type,i.at,i.variant||'']),a]);return{k,later:()=>world10().spotLater(type,standing,a).catch(()=>null).then(at=>{found.set(k,at);return at})}}
-const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);if(!asking)asking=q.later().then(()=>{asking=null;send()});return null}
+const ask=(type,standing,about)=>{const a=about||{reserve:one.reserves()},k=JSON.stringify([shownCountry,type,standing.map(i=>[i.type,i.at,i.variant||'']),a]);return{k,later:()=>world10().spotLater(type,standing,a).then(at=>{found.set(k,at);return at},()=>null)}}      // a question that failed is asked again, not remembered
+const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);if(!asking&&picture10())asking=q.later().then(()=>{asking=null;send()});return null}
 // every building of a new game gets its place before the game is shown
 async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)return;await asking}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
@@ -348,7 +350,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   if(!loaded&&!waiting10)return
   const open=!one.ready()||one.steelworks(),items=one.ready()?one.items(spot):[]
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
-  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode),efLocked:!open,efItems:items},'*')
+  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode),efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
  // ---- machines and research
  // The offer of a button is fixed when it is shown; pressing books exactly that or nothing.

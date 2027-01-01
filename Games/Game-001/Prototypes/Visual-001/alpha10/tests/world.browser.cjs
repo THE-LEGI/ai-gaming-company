@@ -6,7 +6,7 @@ const path = require('path'), { chromium } = require('playwright'), { open, STAR
 const SHOTS = process.argv[2] || null
 let failed = 0
 const ok = (cond, what, more) => { if (!cond) failed++; console.log((cond ? 'PASS ' : 'FAIL ') + what + (more === undefined ? '' : ' ' + JSON.stringify(more))) }
-const NIGHT = Date.parse('2027-05-21T23:30:00Z')
+const NIGHT = 185 * 60 * 14 / 24      // 11D: night comes by the world clock; from 10 o'clock of a new world to midnight, in seconds
 const record = b => b === 'original' ? null : { schema: 1, generator: 2, layout: 'alpha07/1', biome: b, seed: { alpine: 6, lowland: 2, arid: 5 }[b] }
 
 async function start(browser, biome, o = {}) {
@@ -51,7 +51,7 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     await t.context.close()
   }
   {
-    const t = await start(browser, 'original', { now: NIGHT }); await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
+    const t = await start(browser, 'original'); await t.pass(NIGHT, 2000); await t.close(); await t.pass(1, 1500); await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
     const n = await t.world(view); await t.shot('night')
     ok(n.dark > 0.9, 'at night the country is dark', n)
     // 10G.1: the steelworks that is not open yet is inactive at night: no lit windows and no work lights, only a little light outside

@@ -183,6 +183,17 @@ Limits of the merged modules themselves: `tools/handover/world/procgen/KNOWN_ISS
 | K-128 | When a conversion of the works starts, the gatehouse takes the new stage's paint at once. At night it shows. | Cosmetic. | art |
 | K-129 | Joined with GameCore, the trade rule "sell what nobody waits for, to save for a delivery" never runs (`tools/trade/src/trade.js`, `shares()` reads the unused purse). First steel: median 22.9 min joined against 20.9 min without GameCore (13 countries, 10 s looks; `alpha10/tests/pace.cjs`). | Slower start, most in dry countries (19.9 against 26.4). | owner decision (changes balance) |
 | K-130 | Older suites of the Alpha 09 page do not all apply to 10G: picture comparisons against 08C (`inside` closed, wet; `lod` same), the old land menu suite, and single limits (`lod` land control 0.45 for 0.5; `progress` halves 3 points for 2, cause unknown). | UNVERIFIED for 10G. | new 10G comparisons |
-| K-131 | Starting a new game freezes the page once for about 3.3 s on a desktop while the region is worked out; a phone will need longer. | Start feels stuck. | work it out in steps |
-| K-132 | The Alpha 09 check `progress.ui.browser`, part `first` at 412x915 with late storage, fails: first and last picture differ 46 to 49, limit 45. Same buildings; headframe machinery and water move. Also on `c8d4a46` (4 of 5 runs). | The full regression of 10G.1 ends FAIL (101 of 102). | make the machinery stand still for the comparison, without raising the limit |
+| K-131 | **Addressed in 11D.** A new country is worked out in a background worker; on a desktop the longest standstill at a start fell from several seconds to under 1 s (`alpha10/tests/start.browser.cjs`). The first picture still stands still for a moment; a phone is not measured. Where no worker is allowed, the page works as before. | Short stutter at a start. | phone test |
+| K-132 | **Fixed in 11D.** The check only set the speed to zero, so the mine went on and a cage passing the headframe counted as another picture. It now stops the simulation; limit 45 unchanged, largest difference 5 to 8 in five runs, and a deliberately changed look still fails (236). | — | — |
 
+## ALPHA 11D (residents and world clock)
+
+| no | what | effect | later |
+|---|---|---|---|
+| K-133 | Ages stay as given on arrival; birthdays are shown but make nobody older (aging and death are off by assignment). | A birthday changes nothing. | aging |
+| K-134 | The world clock is real time from the phone. A phone set forward moves the calendar forward for good; set back, the calendar waits. | Calendar can be pushed forward by hand. | — |
+| K-135 | Residents have no named job; which members of a household work is not known. Memories: moved in, moved, took part in a building. | Less to read about a person. | job assignment |
+| K-136 | Residents of a game from Alpha 10G get the day of the first load as the day they moved in. | History starts there. | — |
+| K-137 | The worker keeps its own copy of the country in memory. Its size is not measured. | More memory on a phone. | phone test |
+| K-138 | The date of the picture follows the world clock, so weather can turn wintry; there are no seasonal drawings yet. | Summer looks in winter. | seasons art |
+| K-139 | Names, traits and memories are German only. | — | translation |
