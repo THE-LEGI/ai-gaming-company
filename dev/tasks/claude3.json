@@ -54,7 +54,7 @@
       "id": "ALPHA-10F.2",
       "title": "Missing environment assets: wells, irrigated forest, tree stages, harvest, earthworks",
       "owner": "claude3",
-      "status": "accepted",
+      "status": "review",
       "dependsOn": [],
       "baseline": "6a3d2f8",
       "writable": [
@@ -62,50 +62,46 @@
         "dev/tasks/claude3.json"
       ],
       "acceptance": [],
-      "result": "e237fe3",
+      "result": "83a471a",
       "blockers": []
     },
     {
-      "id": "ALPHA-11C",
-      "title": "Exploration fog visual foundation (cloud design rejected by owner; replaced by 11C.1)",
-      "owner": "claude3",
-      "status": "review",
-      "dependsOn": [],
-      "baseline": "9dce40b",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
-        "dev/tasks/claude3.json"
-      ],
-      "acceptance": [],
-      "result": "e4b9181",
-      "blockers": []
-    },
-    {
-      "id": "ALPHA-11C.1",
-      "title": "Natural ground fog (replaces the 11C cloud design)",
+      "id": "ALPHA-11H-A",
+      "title": "Village architecture and living environment",
       "owner": "claude3",
       "status": "accepted",
-      "dependsOn": [
-        "ALPHA-11C"
-      ],
-      "baseline": "77d7bb9",
+      "dependsOn": [],
+      "baseline": "2810227",
       "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+        "dev/tasks/claude3.json",
+        "dev/checkpoints/claude3.md"
+      ],
+      "acceptance": [],
+      "result": "dd26b77",
+      "blockers": [
+        "accepted provisionally; integration requirements open (tools/village-art/INTEGRATION.md); paused"
+      ]
+    },
+    {
+      "id": "ALPHA-12-G",
+      "title": "Alpha 12 graphics tasks G1-G6 (dev/alpha12/PLAN.md on coordination/alpha12)",
+      "owner": "claude3",
+      "status": "blocked",
+      "dependsOn": [],
+      "baseline": "f6710b1",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
         "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
-        "dev/tasks/claude3.json"
+        "dev/tasks/claude3.json",
+        "dev/checkpoints/claude3.md"
       ],
-      "acceptance": [
-        "Owner 2026-12-31 review: ground mist approved as visual foundation; final design is dynamic fog D from A, B, C. Implementation during shared renderer integration.",
-        "D: A at exploration boundaries, B over normal unexplored land, C in distant unexplored regions; smooth transitions by world distance, independent of zoom.",
-        "D: local density variation about +-15 to 25 %; denser in valleys, forests, near water; thinner on high and exposed ground.",
-        "D: day a slightly darker warm neutral grey, night a deeper blue-grey; drifting patches and irregular clearings; no walls, repetition or cloud shapes.",
-        "D: elevated silhouettes, terrain depth and visibility preserved; undiscovered buildings, resources and special discoveries hidden independently; reduced motion and performance respected.",
-        "Integration: correct silhouettes for moving people, vehicles, bridges, power lines and industrial buildings.",
-        "Integration: use real exploration cells and expedition routes.",
-        "Integration: remove the camera rebuild stalls (up to 180 ms on desktop).",
-        "Integration: compatible with the shared rendering pipeline and dynamic LOD."
-      ],
-      "result": "f72ee2e",
-      "blockers": []
+      "acceptance": [],
+      "result": "497e124",
+      "blockers": [
+        "G1-G3 done on feature/alpha12-village-art (8870230); G4, G5 done on feature/alpha12-fog-d (497e124), review open",
+        "G6 waits for I6 (claude1)"
+      ]
     }
   ]
 }
