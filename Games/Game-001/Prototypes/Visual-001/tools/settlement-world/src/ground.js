@@ -65,6 +65,11 @@
   // the ways one can get to from the main road without wading: 1 a footpath, 2 a road
   function network(g) { const net = new Uint8Array(g.N), k0 = g.idx(-8, 12.35), q = [k0]; if (!g.way[k0]) throw new Error('EFWorldGround: the main road is missing'); net[k0] = 1; while (q.length) { const k = q.pop(), i = k % g.nx; for (const d of [-1, 1, -g.nx, g.nx, -g.nx - 1, -g.nx + 1, g.nx - 1, g.nx + 1]) { const n = k + d; if (n < 0 || n >= g.N || Math.abs(n % g.nx - i) > 1 || net[n]) continue; if (walkable(g, n)) { net[n] = 1; q.push(n); } } } for (let k = 0; k < g.N; k++) net[k] = net[k] ? g.way[k] : 0; return net; }
   const walkable = (g, k) => g.way[k] > 0 || !g.solid[k] && (g.code[k] === IS.FREE || g.code[k] === IS.FIELD || g.code[k] === IS.STEEP || g.code[k] === IS.LANDMARK) && !g.wet[k] && g.lie[k] <= LAY.walk;
-  const api = { read, IS, WHY, LAY, FLOOR, STEP, walkable, inPoly, distSeg, distLine };
+  // What levelling the ground under a box would take (Alpha 12), for drawings of plots and foundations. Data only: no plot moves, no height changes.
+  // floor: the middle height of the ground under it; cut: earth above that; fill: how far a foundation has to reach down. World height units.
+  function groundwork(g, box) { const h = []; const nx = Math.max(2, Math.ceil((box[2] - box[0]) / STEP)), ny = Math.max(2, Math.ceil((box[3] - box[1]) / STEP));
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) h.push(g.height(box[0] + (box[2] - box[0]) * i / nx, box[1] + (box[3] - box[1]) * j / ny));
+    h.sort((a, b) => a - b); const low = h[0], high = h[h.length - 1], floor = h[h.length >> 1]; return { floor, low, high, cut: high - floor, fill: floor - low }; }
+  const api = { read, IS, WHY, LAY, FLOOR, STEP, walkable, groundwork, inPoly, distSeg, distLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldGround = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

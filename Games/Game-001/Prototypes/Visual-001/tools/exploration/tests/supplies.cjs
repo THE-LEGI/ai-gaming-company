@@ -40,4 +40,7 @@ eq('books', E.audit(), [])
 const winter = world('forest', village()); let day = 0; const C = require('../../identity/src/calendar.js'); while (C.season(day) !== 'winter') day++
 const at = day * C.MINUTES_PER_DAY * 60
 eq('in winter the forest asks for warm clothes', [winter.game.needed(0), winter.game.needed(at)], [[], ['warm_clothes']])
+// equipment comes back also when they turn back, and is used again without wear
+const u = world('marsh', village()); u.su.buy('boots'); for (let i = 0; i < 3; i++) { const t0 = i * 10 * 86400, r = u.su.start('t', [u.who[0]], { food: 1 }, t0); if (!r.ok) break; u.su.recall(r.id, t0 + 60); u.su.advance(t0 + 86400); u.su.collect(r.id) }
+eq('three journeys with one pair of boots', u.su.shelf(), ['boots'])
 console.log('supplies: ' + pass + '/' + all); process.exit(pass === all ? 0 : 1)

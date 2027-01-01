@@ -30,4 +30,15 @@ const kids = Id.create('k'); kids.populate([{ key: 'a', size: 2, workers: 2, hom
 const [p1, p2, child] = kids.ids(), game3 = Ex.create('k', MAP, { people: kids }), plan = ids => game3.plan('t', ids, { food: 9 }, 0)
 eq('both parents may not leave a child', [plan([p1, p2]).error, plan([p1]).ok, plan([child]).error], ['child_alone', true, 'not_of_age'])
 game3.start('t', [p1], { food: 9 }, 0); eq('nor the second after the first', game3.plan('u', [p2], { food: 9 }, 0).error, 'child_alone')
+// eating, the free way home, leftovers, reuse, time away
+const g4 = load(JSON.parse(saved.text)), E4 = g4.game.eco, game4 = Ex.create('w', MAP, { people }), su4 = Su.make({ game: game4, economy: E4 }), eats = () => Pe.food(E4.state(), E4.catalog, town(E4)).eats, eats0 = eats()
+su4.start('t', [who[0]], { food: 2 }, 0); eq('the absent do not eat at home', [Math.round((eats0 - eats()) * 100) / 100, Pe.present(town(E4)), Pe.people(town(E4))], [60 / 240, Pe.people(town(E4)) - 1, Pe.people(town(E4))])
+const money4 = E4.state().purse.money || 0; eq('the way home costs nothing', [su4.recall(game4.data.expeditions[0].id, 60).ok, E4.state().purse.money || 0], [true, money4]); su4.advance(86400); eq('and everybody eats at home again', [eats(), work(E4)], [eats0, all0])
+const kept4 = JSON.stringify(g4.game.save())
+function away(pieces) { const h = load(JSON.parse(kept4)), e = h.game.eco, game = Ex.create('w', MAP, { people }), su = Su.make({ game, economy: e }), t0 = e.state().lastSeen, food = () => JSON.stringify(e.state().stores)
+  su.start('t', [who[0]], { food: 2 }, 0); const back = game.data.expeditions[0], o = su.offline(0, 8 * 3600, t0 + 8 * 3600e3); let r = null, n = 0, atHome = null; while (!(r = o.step(pieces))) n++
+  return { r, n, workers: work(e), expeditionHome: game.data.expeditions.every(x => x.phase === 'done'), state: JSON.stringify([e.state().stores, e.state().ext.settlements.towns.t1, e.state().purse, r.counted]), audit: e.audit() } }
+const once = away(undefined), sliced = away(600)
+eq('time away: the party is home, nobody is missing, the books add up', [once.expeditionHome, once.workers, once.audit], [true, all0, []])
+t('in pieces of ten minutes the same result', sliced.n > 5 && sliced.state === once.state, { n: sliced.n })
 console.log('absence: ' + pass + '/' + all); process.exit(pass === all ? 0 : 1)

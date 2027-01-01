@@ -20,3 +20,12 @@
 - A party is refused (`child_alone`) if a household's child would be left without a grown-up of it.
 - The save field `households[].away` exists only while somebody is away; a page without this code refuses such a save.
 - Not changed: the absent still count as eating at home (provisions are taken as well). Owner's decision.
+
+## Alpha 12 W5.1
+- Trial prices accepted. Equipment does not wear. The absent do not eat at home; their rations come out of the stores on departure, what is less than
+  a unit comes along next time. `su.recall(id, now)`: home for free at any time before they have turned back (`options` always offers `return` too).
+- Time away: do not call the economy's `absence` while somebody is out. `su.offline(fromExpeditionSeconds, toExpeditionSeconds, realNowMs).step(seconds)`
+  until it answers with the report: the village works short-handed until the second the party is home.
+- Without expeditions a host can use `eco.catching(realNow).step(600)` between pictures instead of `eco.absence(realNow)` (same result).
+- Ways: `areas()` links only follow walkable squares (or boat from a shore); `route(ground, areaId)` gives the walk. Build areas from the current ground.
+- Levelling and foundations: `EFWorldGround.groundwork(ground, box)`.
