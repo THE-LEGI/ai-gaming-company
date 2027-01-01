@@ -44,6 +44,8 @@ const play = async (t, rounds, stop) => { for (let i = 0; i < rounds; i++) { if 
   t = await start(browser, { biome: 'arid' }); const q = await t.world(`w=>(w.EF10World.items().find(i=>i.type==='quarry'&&i.view==='works')||{}).key`); if (q) { await look(t, q, 1.9); await shot(t) } await t.context.close()
   t = await start(browser); const h = await t.world(`w=>(w.EF10World.items().find(i=>i.type==='timber_house')||{}).key`); await look(t, h, 2.6); await shot(t); await t.context.close()
   t = await start(browser, { viewport: { width: 320, height: 568 } }); await home(t); await shot(t); await t.context.close()
+  // m: night over a new game: the locked steelworks stands dark
+  t = await start(browser, { now: Date.parse('2027-05-21T23:30:00Z') }); await home(t); await shot(t); await t.context.close()
   await browser.close()
   console.log('pictures ' + letter + ', played at ' + new Date(at).toISOString())
 })()

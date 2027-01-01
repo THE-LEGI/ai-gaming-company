@@ -1,7 +1,7 @@
 # Alpha 10G: final report (for joint review)
 
 1. **Task / status:** ALPHA 10G, first complete playable integration. Delivered for review.
-2. **Repository / branch:** the-legi/genesis-preview-330, `integration/alpha10g-playable`.
+2. **Repository / branch:** THE-LEGI/ai-gaming-company, `integration/alpha10g-playable` (corrected in 10G.1).
 3. **Baseline:** `837b3ef49357267ea1bff102d799999849a36f2d`; merged `469441d` (10E.4) and `e237fe3` (10F.2). No 11A.
 4. **Final commit:** the branch head that adds this file.
 5. **Implemented:** `alpha10/EF-Alpha10G.html`, one offline page: expanded world with real parcels, deposits, ownership and placement;

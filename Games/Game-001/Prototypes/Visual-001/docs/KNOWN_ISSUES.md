@@ -172,11 +172,16 @@ Limits of the merged modules themselves: `tools/handover/world/procgen/KNOWN_ISS
 
 | no | what | effect | later |
 |---|---|---|---|
-| K-120 | Before the iron mine is built the old works stands still, but its lamps still light at night. | A locked works looks staffed at night. | Alpha 11 or art pass |
+| K-120 | **Fixed in 10G.1.** The locked steelworks had lit windows and work lights at night. It is dark now, with dim lamps outside. | — | — |
 | K-121 | Many village buildings are drawn by stand-ins at the stand-in's size (list: `alpha10/README.md`). | Placeholder. | art |
 | K-122 | For about a second while loading, the factory tab with its buy cards shows before the village. | Cosmetic. | polish |
-| K-123 | Whether walking people cross a newly placed building was not checked. The finished shallow well and the simple tower were not looked at on screen. | UNVERIFIED. | next check |
-| K-124 | A well lying under a building of the same ground is drawn 0.7 tile beside that ground. Parcel and water are unchanged. | Picture only. | farm art with its own yard |
+| K-123 | **Checked in 10G.1:** the way of the van stays clear of all buildings in ten countries (`alpha10/tests/logic.browser.cjs`); wells, irrigated forest, both quarries and excavation were looked at on screen. The landscape has no walking people outside the works. | — | — |
+| K-124 | **Resolved in 10G.1:** a well gets its own checked place (dry, level, off roads and buildings, over ground water of its own class). | — | — |
 | K-125 | Camera, night, nature, doors and April start are text patches in `alpha10/build.py` (the build stops if a source line changes). | Fragile to shared changes. | move into the sources behind flags |
 | K-126 | No real phone test of Alpha 10G; speed and memory are desktop figures. | UNVERIFIED. | owner |
+| K-127 | The region generator gives some neighbouring parcels places that are too close: 38 pairs in 91 countries (quarry ground over a field farm; forest rectangle over farm or fishing hut). Found in 10G.1; the world check lists them as KNOWN. Nothing is moved: parcels are player property. | Buildings touch or overlap in the picture. | generator (`tools/settlement-world`) |
+| K-128 | When a conversion of the works starts, the gatehouse takes the new stage's paint at once. At night it shows. | Cosmetic. | art |
+| K-129 | Joined with GameCore, the trade rule "sell what nobody waits for, to save for a delivery" never runs (`tools/trade/src/trade.js`, `shares()` reads the unused purse). First steel: median 22.9 min joined against 20.9 min without GameCore (13 countries, 10 s looks; `alpha10/tests/pace.cjs`). | Slower start, most in dry countries (19.9 against 26.4). | owner decision (changes balance) |
+| K-130 | Older suites of the Alpha 09 page do not all apply to 10G: picture comparisons against 08C (`inside` closed, wet; `lod` same), the old land menu suite, and single limits (`lod` land control 0.45 for 0.5; `progress` halves 3 points for 2, cause unknown). | UNVERIFIED for 10G. | new 10G comparisons |
+| K-131 | Starting a new game freezes the page once for about 3.3 s on a desktop while the region is worked out; a phone will need longer. | Start feels stuck. | work it out in steps |
 
