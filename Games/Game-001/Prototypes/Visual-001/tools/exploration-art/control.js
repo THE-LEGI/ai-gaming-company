@@ -39,9 +39,13 @@
     const r = cv.getBoundingClientRect(); if (over.width !== cv.width || over.height !== cv.height) { over.width = cv.width; over.height = cv.height; }
     Object.assign(over.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', pointerEvents: 'none' });
     const b = R().base, c = P.cam.get(), view = { sc: b.sc, ox: b.ox, oy: b.oy, z: c.z, tx: c.tx, ty: c.ty }, dpr = cv.width / r.width, f = 2 * dpr;       // the visibility picture: half a CSS pixel grid
-    const known = (x, y) => fog.knowledge(x, y, data), hidden = R().land && window.EFMistScene ? window.EFMistScene.things.filter(a => a.o && window.EFMistHide(a.o)).length : 0;
+    const known = (x, y) => fog.knowledge(x, y, data);
+    // what is hidden is looked up again only when the knowledge has changed, not in every picture
+    const knows = (cells ? 'c' : 'a') + JSON.stringify(data.areas), bridge = S.site.bridge && [S.site.bridge.a, S.site.bridge.b].map(q => window.EFMistAt(q[0], q[1] - 1) && window.EFMistAt(q[0], q[1] + 1)).join();
+    if (knows !== paint.knows && R().land && window.EFMistScene) { paint.knows = knows; const lost = list => (list || []).filter(q => window.EFMistAt(q.x, q.y)).length; paint.count = window.EFMistScene.things.filter(a => a.o && window.EFMistHide(a.o)).length + ',' + lost(S.site.rocks) + ',' + lost(S.site.shrubs); }
+    const hidden = paint.count || '0';
     if (hidden !== paint.hidden) { paint.hidden = hidden; R().land.invalidate(); }       // something was found or hidden again: repaint the kept pictures
-    const key = [cv.width, cv.height, c.z.toFixed(4), c.tx.toFixed(1), c.ty.toFixed(1), b.sc, hidden].join();
+    const key = [cv.width, cv.height, c.z.toFixed(4), c.tx.toFixed(1), c.ty.toFixed(1), b.sc, hidden, bridge].join();
     if (key !== seenKey) { seenKey = key; seenAt = performance.now(); }
     // building the visibility picture costs far more than a frame: while the camera moves, the last one is shifted and scaled
     if (key !== bufferKey && (force || !buffer || performance.now() - seenAt > 140)) { bufferKey = key; built = { sc: b.sc * c.z, ox: b.ox * c.z + c.tx, oy: b.oy * c.z + c.ty }; const t0 = performance.now(); buffer = EFMistVisibility.build(fog, Math.ceil(cv.width / f), Math.ceil(cv.height / f), { sc: b.sc * c.z / f, ox: (b.ox * c.z + c.tx) / f, oy: (b.oy * c.z + c.ty) / f }); paint.buildMs = performance.now() - t0; }
@@ -80,6 +84,6 @@
   addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
   addEventListener('pointermove', e => { if (!drag) return; const k = cv.width / cv.getBoundingClientRect().width / (R().base.sc * P.cam.get().z), dx = (e.clientX - drag[0]) * k / 60, dy = (e.clientY - drag[1]) * k / 30; drag = [e.clientX, e.clientY]; center = [center[0] - (dx + dy) / 2, center[1] - (dy - dx) / 2]; });
   set({ t: S.hash.t === 'night' ? 'night' : 'day' });
-  window.FOGPage = { set, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height] }), buffer: () => buffer };
+  window.FOGPage = { set, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height], shades: fog.shades() }), buffer: () => buffer };
   requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (window.FOGHeld || document.hidden) { last = 0; return; } frame(last ? Math.min(0.1, (now - last) / 1000) : 1 / 60); last = now; });
 })();

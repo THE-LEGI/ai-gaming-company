@@ -81,6 +81,33 @@ resources drawn, reduced motion still, land shape not recomputed while groups wa
 
 Open for the integration (claude1, claude2):
 - a route through square middles is not a walkable path: it runs through buildings and water. The host needs to supply real ways.
-- the bridge is flat in the visibility picture and takes the mist of the river below it at a square edge.
 - `tools/exploration` gives no position or progress of a party; the demo derives it.
-- small stones and bushes that are part of the terrain stay visible in unknown land.
+
+## Alpha 12 G5.1: bridge, nothing hinting at resources, performance
+- Bridge: the deck takes the mist of its road. Clear from a known end over the water, over its last half it fades into the
+  land at the other end (`visibility.js`).
+- Unknown land shows no bushes, loose stones or shrubs of the terrain (renderer hooks in `build.cjs`; trees stay as
+  silhouettes, river bank stones of unknown land were already hidden).
+- Mist: worked out 15 times a second instead of every picture (it drifts 0.22 tiles a second), only on pixels over
+  unknown ground, not at all when none is in view, scaled up bilinearly. Camera pictures use small working canvases.
+
+Measured on headless desktop Chromium, before (497e124) and after; not a phone:
+
+| | before | after |
+|---|---|---|
+| mist per picture, mean (`tests/perf.cjs`) | 8.5-10 ms | 3.7-4.7 ms |
+| new camera picture, median / worst | 48 / 147 ms | 31 / 102 ms |
+| whole frame, forced out, median / p95 / worst (`tests/perf-game.cjs`) | 18.5 / 21 / 29 ms | 12.9 / 16 / 21 ms |
+| 10 s of the demo's own loop: frames over 50 ms / worst (one run) | 2 / 67 ms | 0 / 50 ms |
+
+The 100 ms figures in queued (unforced) timings are headless Chromium rasterising several pictures at once; they are
+unchanged (22 in 360) and did not show up between presented frames in the last row.
+Picture differences: small working canvases change anti-aliasing on 0.04-0.2 % of mist pixels; bilinear scaling
+differs by more than 8/255 in 0.3-1 % of pixels (at most 38/255). No difference seen in the pictures compared.
+Before/after pictures: `evidence/g51` (`node tests/compare.cjs <demo.html of 497e124>`), pairs a/b bridge day, c/d night,
+e/f unknown land, g/h far.
+
+For claude1: the new hooks need, at integration, the same test in the renderer where `site.rocks` and `site.shrubs` are
+drawn, and the ground picture repainted when knowledge changes.
+Open: a new camera picture still stalls up to about 100 ms at the far zoom (mostly drawing every standing thing's
+silhouette); not split over several frames yet.

@@ -24,6 +24,10 @@ hook('const cc = a.front ? fc : c, seen = onView(a.r);', 'if (a.o && root.EFMist
 hook("for (const l of live) { if (l.front !== south || l.o.type === 'birds') continue;", "for (const l of live) { if (l.front !== south || l.o.type === 'birds' || (root.EFMistHide && root.EFMistHide(l.o))) continue;");
 hook('for (const e of lamps) { const o = e.o; if (', 'for (const e of lamps) { const o = e.o; if ((root.EFMistHide && root.EFMistHide(o)) || ');
 hook('const car = () => { const v = cars[ci++],', 'const car = () => { if (root.EFMistAt && root.EFMistAt(cars[ci].o.x, cars[ci].o.y)) { ci++; return; } const v = cars[ci++],');
+// loose stones and bushes on unknown ground are not drawn: they must not hint at what lies there
+hook('for (const r of site.rocks) if (inReach(', 'for (const r of site.rocks) if (!(root.EFMistAt && root.EFMistAt(r.x, r.y)) && inReach(');
+hook('for (const s of site.shrubs) if (inReach(', 'for (const s of site.shrubs) if (!(root.EFMistAt && root.EFMistAt(s.x, s.y)) && inReach(');
+hook('for (const s of site.shrubs) small(s, s.z, 72 * s.r, 100 * s.r, c => {', 'for (const s of site.shrubs) small(s, s.z, 72 * s.r, 100 * s.r, c => { if (root.EFMistAt && root.EFMistAt(s.x, s.y)) return;');
 hook('if (R.seasonalBed && Math.abs(q) > 0.3) continue;', 'if ((R.seasonalBed && Math.abs(q) > 0.3) || (root.EFMistAt && root.EFMistAt(x, y))) continue;');
 hook('function lakeLive(g) { if (', 'function lakeLive(g) { if ((root.EFMistAt && root.EFMistAt(-5, 20)) || ');
 page = page.replace(/<title>[^<]*<\/title>/, '<title>Endless Factory – Bodennebel D</title>');

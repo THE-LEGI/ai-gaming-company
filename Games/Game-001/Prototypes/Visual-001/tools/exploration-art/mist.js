@@ -102,21 +102,32 @@
       return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * local, 0, ground > 0 ? 0.97 : 0);
     }
     // buf: RGBA of the visibility picture (R, G: ground place inside bounds, B: height). Writes the mist picture into dst (RGBA).
+    let list = null, listBuf = null, listKey = '';
+    // the pixels that can carry mist at all: known ground never does. Kept until the picture or the knowledge changes.
+    function misted(buf, F, sx, sy) { const k = key + F.x0 + ',' + F.y0 + ',' + F.x1 + ',' + F.y1; if (buf === listBuf && k === listKey) return list; listBuf = buf; listKey = k;
+      const at = new Uint32Array(buf.length >> 2); let n = 0; for (let i = 0; i < buf.length; i += 4) if (sample(K, F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy) < 0.999) at[n++] = i; return list = at.subarray(0, n); }
     function shade(buf, dst, state, frame) {
       prepare(state.areas); const t = state.reducedMotion ? 0 : state.t || 0, dark = clamp(state.dark || 0, 0, 1), style = state.style;
       const day = (STYLES[style] || STYLES.B).day || DAY, night = (STYLES[style] || STYLES.B).night || NIGHT;
       const r = lerp(day[0], night[0], dark), g = lerp(day[1], night[1], dark), b = lerp(day[2], night[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
-      for (let i = 0; i < buf.length; i += 4) { const a = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t);
-        dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = a * 255; }
+      for (let i = 0; i < buf.length; i += 4) { dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = 0; }
+      const at = misted(buf, F, sx, sy); for (let n = 0; n < at.length; n++) { const i = at[n]; dst[i + 3] = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t) * 255; }
+      return at.length;
     }
+    // The mist drifts 0.22 tiles a second: working it out 15 times a second moves it by under half a picture point each time. In between the
+    // kept mist picture is laid on again. A new camera picture, new knowledge, style or light renew it at once.
+    const RATE = 15; let shades = 0;
     function draw(ctx, buffer, state, w, h) {
-      if (!out || out.width !== buffer.width || out.height !== buffer.height) { out = document.createElement('canvas'); out.width = buffer.width; out.height = buffer.height; out.img = out.getContext('2d').createImageData(out.width, out.height); }
-      shade(buffer.data, out.img.data, state, buffer.frame); out.getContext('2d').putImageData(out.img, 0, 0);
-      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(out, 0, 0, w, h); ctx.restore();
+      if (!out || out.width !== buffer.width || out.height !== buffer.height) { out = document.createElement('canvas'); out.width = buffer.width; out.height = buffer.height; out.img = out.getContext('2d').createImageData(out.width, out.height); out.of = null; }
+      const what = [JSON.stringify(state.areas), state.style, state.dark || 0, state.reducedMotion ? 'still' : Math.floor((state.t || 0) * RATE)].join();
+      if (out.of !== buffer || out.what !== what) { out.of = buffer; out.what = what; shades++; out.empty = !shade(buffer.data, out.img.data, state, buffer.frame); out.getContext('2d').putImageData(out.img, 0, 0); }
+      if (out.empty) return;       // nothing unknown in view: nothing to lay over it
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';       // bilinear: half the cost, the mist has no fine detail
+      ctx.drawImage(out, 0, 0, w, h); ctx.restore();
     }
     // the ground place as two bytes, within the frame of one visibility picture (a small frame: fine steps)
     const code = (x, y, f) => { f = f || B; return [Math.round(clamp((x - f.x0) / (f.x1 - f.x0), 0, 1) * 255), Math.round(clamp((y - f.y0) / (f.y1 - f.y0), 0, 1) * 255)]; };
-    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bases: () => bases, bounds: B };
+    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bases: () => bases, shades: () => shades, bounds: B };
   }
   const api = { create, knowledge, toRoute, STYLES, Z_MAX, DAY, NIGHT };
   root.EFMist = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;

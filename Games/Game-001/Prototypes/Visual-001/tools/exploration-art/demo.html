@@ -3521,7 +3521,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
       for (let x = bd.x[0] - 2; x < bd.x[1] + 2; x += 0.25) { const c0 = R.c(x), h0 = R.half(x), c1 = R.c(x + 0.25), h1 = R.half(x + 0.25); for (let k = -1; k < 1; k += 0.25) { const a = c0 + k * h0, b = c1 + (k + 0.25) * h1, w = [X(x, Math.max(a, b)) - 2, Y(x, a, R.surface) - 2, X(x + 0.25, Math.min(a, b)) + 2, Y(x + 0.25, b, R.surface) + 2]; for (let i = col(w[0]); i <= col(w[2]); i++) (water[i] = water[i] || []).push(w); } }       // the water in small pieces, by columns of 64 points
       const add = (r, draw) => { const at = [1e9, 1e9, -1e9, -1e9]; for (let j = col(r[0]); j <= col(r[2]); j++) for (const w of water[j] || []) if (w[0] < r[2] && r[0] < w[2] && w[1] < r[3] && r[1] < w[3]) for (let i = 0; i < 4; i++) at[i] = i < 2 ? Math.min(at[i], Math.max(w[i], r[i])) : Math.max(at[i], Math.min(w[i], r[i])); if (at[2] > at[0]) out.push([at, draw]); }, small = (o, z, w, h, draw) => add([X(o.x, o.y) - w, Y(o.x, o.y, z) - h, X(o.x, o.y) + w, Y(o.x, o.y, z) + h / 2], draw);
       for (const r of R.rocks.map(q => ({ x: q.x, y: q.y, z: R.surface, r: q.r })).concat(Array.from({ length: 520 }, (_, i) => bankStone(i)))) small(r, r.z, 62 * r.r, 90 * r.r, c => rock(c, r)); for (const r of site.reeds) small(r, R.surface, 7, 21, c => reed(c, r));
-      for (const s of site.shrubs) small(s, s.z, 72 * s.r, 100 * s.r, c => { const q = P([s.x, s.y, s.z + s.r * 0.7]); c.beginPath(); c.ellipse(q[0], q[1], s.r * 70 * sc, s.r * 46 * sc, 0, 0, TAU); c.fill(); });
+      for (const s of site.shrubs) small(s, s.z, 72 * s.r, 100 * s.r, c => { if (root.EFMistAt && root.EFMistAt(s.x, s.y)) return; const q = P([s.x, s.y, s.z + s.r * 0.7]); c.beginPath(); c.ellipse(q[0], q[1], s.r * 70 * sc, s.r * 46 * sc, 0, 0, TAU); c.fill(); });
       for (const a of LV.things) if (!a.only && !a.front) add(a.r, c => a.draw(c, shape)); return out; }
     // ------------------------------------------------------------------ ground cache, built in slices so that a rebuild never blocks a frame for long
     function* buildGround(c, fc, sn, fs, building) {
@@ -3596,9 +3596,9 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
       }
       // 6 ground cover, rocks, dead wood, shrubs
       for (const t of site.tufts) { if (!inReach([t.x, t.y, t.z], 10, 9)) continue; const q = P([t.x, t.y, t.z]), k = tint(lit(B.grass.map(v => v * (0.74 + 0.4 * t.s)), NZ), t.x, t.y); c.strokeStyle = css(k, 0.75); c.lineWidth = Math.max(1, 1.3 * sc); c.beginPath(); for (let j = -1; j <= 1; j++) { c.moveTo(q[0] + j * 2 * sc, q[1]); c.lineTo(q[0] + j * 3.4 * sc, q[1] - (4 + 3 * t.s) * sc); } c.stroke(); if (t.flower && sc > 0.2) { c.fillStyle = css(dim([[242, 233, 160], [232, 208, 232], [244, 244, 240]][(t.s * 3) | 0])); c.fillRect(q[0] - sc, q[1] - 7 * sc, 2 * sc + 1, 2 * sc + 1); } }
-      for (const r of site.rocks) if (inReach([r.x, r.y, r.z], 40, 112 * r.r)) { contact(c, r.x, r.y, r.r * 1.3, r.r * 1.3, 0.3); rock(c, r); rock(sn, r, true); }
+      for (const r of site.rocks) if (!(root.EFMistAt && root.EFMistAt(r.x, r.y)) && inReach([r.x, r.y, r.z], 40, 112 * r.r)) { contact(c, r.x, r.y, r.r * 1.3, r.r * 1.3, 0.3); rock(c, r); rock(sn, r, true); }
       for (const d of site.deadwood) if (inReach([d.x, d.y, d.z], 20, 31)) { if (d.kind === 'stump') { prism(c, circle(d.x, d.y, 0.07, 7), d.z, d.z + 0.1, [96, 74, 52], [150, 124, 88]); } else line(c, [[d.x - 0.3 * Math.cos(d.a), d.y - 0.3 * Math.sin(d.a), d.z + 0.04], [d.x + 0.3 * Math.cos(d.a), d.y + 0.3 * Math.sin(d.a), d.z + 0.04]], css(lit([104, 84, 62], NZ)), Math.max(1.5, 5 * sc)); }
-      for (const s of site.shrubs) if (inReach([s.x, s.y, s.z], 30, 104 * s.r)) { contact(c, s.x, s.y, s.r * 1.2, s.r * 1.2, 0.28); const q = P([s.x, s.y, s.z + s.r * 0.7]), k = tint(lit(B.name === 'arid' ? [132, 134, 84] : [74, 108, 64], NZ), s.x, s.y); c.fillStyle = css(k.map(v => v * 0.75)); c.beginPath(); c.ellipse(q[0], q[1], s.r * 70 * sc, s.r * 46 * sc, 0, 0, TAU); c.fill(); c.fillStyle = css(k); c.beginPath(); c.ellipse(q[0] - s.r * 14 * sc, q[1] - s.r * 14 * sc, s.r * 46 * sc, s.r * 30 * sc, 0, 0, TAU); c.fill();
+      for (const s of site.shrubs) if (!(root.EFMistAt && root.EFMistAt(s.x, s.y)) && inReach([s.x, s.y, s.z], 30, 104 * s.r)) { contact(c, s.x, s.y, s.r * 1.2, s.r * 1.2, 0.28); const q = P([s.x, s.y, s.z + s.r * 0.7]), k = tint(lit(B.name === 'arid' ? [132, 134, 84] : [74, 108, 64], NZ), s.x, s.y); c.fillStyle = css(k.map(v => v * 0.75)); c.beginPath(); c.ellipse(q[0], q[1], s.r * 70 * sc, s.r * 46 * sc, 0, 0, TAU); c.fill(); c.fillStyle = css(k); c.beginPath(); c.ellipse(q[0] - s.r * 14 * sc, q[1] - s.r * 14 * sc, s.r * 46 * sc, s.r * 30 * sc, 0, 0, TAU); c.fill();
         sn.globalCompositeOperation = 'destination-out'; sn.fillStyle = '#000'; sn.beginPath(); sn.ellipse(q[0], q[1], s.r * 70 * sc, s.r * 46 * sc, 0, 0, TAU); sn.fill(); sn.globalCompositeOperation = 'source-over'; sn.fillStyle = snowCss(0.9); sn.beginPath(); sn.ellipse(q[0] - s.r * 10 * sc, q[1] - s.r * 20 * sc, s.r * 52 * sc, s.r * 26 * sc, 0, 0, TAU); sn.fill(); }       // a shrub stands out of the snow and carries a cap of its own
       for (const r of site.reeds) if (inReach([r.x, r.y, 0], 20, 14)) reed(c, r);
       yield;
@@ -6995,21 +6995,32 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       return clamp(S.cover * ground * (S.rest + (1 - S.rest) * high) * (1 + S.grain * (n + 0.5 * n2)) * local, 0, ground > 0 ? 0.97 : 0);
     }
     // buf: RGBA of the visibility picture (R, G: ground place inside bounds, B: height). Writes the mist picture into dst (RGBA).
+    let list = null, listBuf = null, listKey = '';
+    // the pixels that can carry mist at all: known ground never does. Kept until the picture or the knowledge changes.
+    function misted(buf, F, sx, sy) { const k = key + F.x0 + ',' + F.y0 + ',' + F.x1 + ',' + F.y1; if (buf === listBuf && k === listKey) return list; listBuf = buf; listKey = k;
+      const at = new Uint32Array(buf.length >> 2); let n = 0; for (let i = 0; i < buf.length; i += 4) if (sample(K, F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy) < 0.999) at[n++] = i; return list = at.subarray(0, n); }
     function shade(buf, dst, state, frame) {
       prepare(state.areas); const t = state.reducedMotion ? 0 : state.t || 0, dark = clamp(state.dark || 0, 0, 1), style = state.style;
       const day = (STYLES[style] || STYLES.B).day || DAY, night = (STYLES[style] || STYLES.B).night || NIGHT;
       const r = lerp(day[0], night[0], dark), g = lerp(day[1], night[1], dark), b = lerp(day[2], night[2], dark), F = frame || B, sx = (F.x1 - F.x0) / 255, sy = (F.y1 - F.y0) / 255;
-      for (let i = 0; i < buf.length; i += 4) { const a = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t);
-        dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = a * 255; }
+      for (let i = 0; i < buf.length; i += 4) { dst[i] = r; dst[i + 1] = g; dst[i + 2] = b; dst[i + 3] = 0; }
+      const at = misted(buf, F, sx, sy); for (let n = 0; n < at.length; n++) { const i = at[n]; dst[i + 3] = density(F.x0 + buf[i] * sx, F.y0 + buf[i + 1] * sy, buf[i + 2] / 255 * Z_MAX, style, t) * 255; }
+      return at.length;
     }
+    // The mist drifts 0.22 tiles a second: working it out 15 times a second moves it by under half a picture point each time. In between the
+    // kept mist picture is laid on again. A new camera picture, new knowledge, style or light renew it at once.
+    const RATE = 15; let shades = 0;
     function draw(ctx, buffer, state, w, h) {
-      if (!out || out.width !== buffer.width || out.height !== buffer.height) { out = document.createElement('canvas'); out.width = buffer.width; out.height = buffer.height; out.img = out.getContext('2d').createImageData(out.width, out.height); }
-      shade(buffer.data, out.img.data, state, buffer.frame); out.getContext('2d').putImageData(out.img, 0, 0);
-      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(out, 0, 0, w, h); ctx.restore();
+      if (!out || out.width !== buffer.width || out.height !== buffer.height) { out = document.createElement('canvas'); out.width = buffer.width; out.height = buffer.height; out.img = out.getContext('2d').createImageData(out.width, out.height); out.of = null; }
+      const what = [JSON.stringify(state.areas), state.style, state.dark || 0, state.reducedMotion ? 'still' : Math.floor((state.t || 0) * RATE)].join();
+      if (out.of !== buffer || out.what !== what) { out.of = buffer; out.what = what; shades++; out.empty = !shade(buffer.data, out.img.data, state, buffer.frame); out.getContext('2d').putImageData(out.img, 0, 0); }
+      if (out.empty) return;       // nothing unknown in view: nothing to lay over it
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';       // bilinear: half the cost, the mist has no fine detail
+      ctx.drawImage(out, 0, 0, w, h); ctx.restore();
     }
     // the ground place as two bytes, within the frame of one visibility picture (a small frame: fine steps)
     const code = (x, y, f) => { f = f || B; return [Math.round(clamp((x - f.x0) / (f.x1 - f.x0), 0, 1) * 255), Math.round(clamp((y - f.y0) / (f.y1 - f.y0), 0, 1) * 255)]; };
-    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bases: () => bases, bounds: B };
+    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bases: () => bases, shades: () => shades, bounds: B };
   }
   const api = { create, knowledge, toRoute, STYLES, Z_MAX, DAY, NIGHT };
   root.EFMist = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -7020,10 +7031,12 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
 // this is the integration request in README.md).
 (function (root) {
   'use strict';
-  const NATURE = ['oak', 'birch', 'bush', 'fallenTree', 'reeds'];
+  const NATURE = ['oak', 'birch', 'fallenTree', 'reeds'];       // trees stay as silhouettes; bushes and loose stones could hint at resources
+  const kept = {};       // the two working canvases, used again for every camera picture
   function build(mist, w, h, view) {       // view: {sc, ox, oy} in buffer pixels
-    const S = root.EFMistScene, site = S.site, Z = root.EFMist.Z_MAX, mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-    const G = mk(), g = G.getContext('2d', { willReadFrequently: true }), tmp = mk(), tg = tmp.getContext('2d');
+    const S = root.EFMistScene, site = S.site, Z = root.EFMist.Z_MAX, mk = name => { let c = kept[name]; if (!c) c = kept[name] = document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
+    const G = mk('g'), g = G.getContext('2d', { willReadFrequently: true }), large = mk('t'), lg = large.getContext('2d');
+    g.clearRect(0, 0, w, h); lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, w, h);
     const P = (x, y, z) => [(x - y) * 60 * view.sc + view.ox, (x + y) * 30 * view.sc - z * 73.485 * view.sc + view.oy];
     const path = (c, pts) => { c.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); };
     // the ground, back to front, cell by cell with its height
@@ -7036,14 +7049,18 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
       const p = P(x, y, at(0, 0)); if (p[0] < -40 * view.sc * 2 || p[0] > w + 80 * view.sc || p[1] < -200 * view.sc || p[1] > h + 200 * view.sc) continue;
       g.fillStyle = g.strokeStyle = 'rgb(' + mist.code(x + STEP / 2, y + STEP / 2, frame).join() + ',0)'; path(g, [[x, y, at(0, 0)], [x + STEP, y, at(1, 0)], [x + STEP, y + STEP, at(1, 1)], [x, y + STEP, at(0, 1)]]); g.fill(); g.stroke(); }
     // the cells are flat colours: soften their steps, so the border of the mist has none
-    tg.drawImage(G, 0, 0); g.save(); g.filter = 'blur(' + Math.max(1, 20 * view.sc).toFixed(1) + 'px)'; g.drawImage(tmp, 0, 0); g.restore(); tg.clearRect(0, 0, w, h);
+    lg.drawImage(G, 0, 0); g.save(); g.filter = 'blur(' + Math.max(1, 20 * view.sc).toFixed(1) + 'px)'; g.drawImage(large, 0, 0); g.restore(); lg.clearRect(0, 0, w, h);
     // a thing: its silhouette, filled with its foot place and the height of each row above that foot
     const stamp = (bx, by, bz, rect, paint, soft) => { const [l, t, r, b] = rect; if (r < 0 || l > w || b < 0 || t > h) return;
-      tg.clearRect(l - 2, t - 2, r - l + 4, b - t + 4); tg.save(); paint(tg); tg.restore();
+      // a small working surface of its own size class: copying out of a surface as large as the picture costs a full copy for every thing
+      const ix = Math.floor(l - 2), iy = Math.floor(t - 2), nw = Math.ceil(r + 2) - ix, nh = Math.ceil(b + 2) - iy, side = Math.max(nw, nh) <= 96 ? 96 : Math.max(nw, nh) <= 256 ? 256 : 0;
+      let tmp = large; if (side) { tmp = kept[side]; if (!tmp) { tmp = kept[side] = document.createElement('canvas'); tmp.width = tmp.height = side; } }
+      const tg = tmp.getContext('2d'), ox = side ? ix : 0, oy = side ? iy : 0; tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(ix - ox - 1, iy - oy - 1, nw + 2, nh + 2); tg.setTransform(1, 0, 0, 1, -ox, -oy); tg.save(); paint(tg); tg.restore();
       const c = mist.code(bx, by, frame), foot = P(bx, by, bz)[1], gr = tg.createLinearGradient(0, foot, 0, foot - Z * 73.485 * view.sc);
       gr.addColorStop(0, 'rgb(' + c.join() + ',0)'); gr.addColorStop(1, 'rgb(' + c.join() + ',255)');
-      tg.save(); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = gr; tg.fillRect(l - 2, t - 2, r - l + 4, b - t + 4); tg.restore();
-      const sx = Math.max(0, Math.floor(l - 2)), sy = Math.max(0, Math.floor(t - 2)), sw = Math.min(w, Math.ceil(r + 2)) - sx, sh = Math.min(h, Math.ceil(b + 2)) - sy; if (sw > 0 && sh > 0) { g.save(); if (soft) g.filter = 'blur(' + soft.toFixed(1) + 'px)'; g.drawImage(tmp, sx, sy, sw, sh, sx, sy, sw, sh); g.restore(); } };
+      tg.save(); tg.globalCompositeOperation = 'source-in';
+      tg.fillStyle = gr; tg.fillRect(l - 2, t - 2, r - l + 4, b - t + 4); tg.restore();
+      const sx = Math.max(0, ix), sy = Math.max(0, iy), sw = Math.min(w, ix + nw) - sx, sh = Math.min(h, iy + nh) - sy; if (sw > 0 && sh > 0) { g.save(); if (soft) g.filter = 'blur(' + soft.toFixed(1) + 'px)'; g.drawImage(tmp, sx - ox, sy - oy, sw, sh, sx, sy, sw, sh); g.restore(); } };
     const rect = r => [r[0] * view.sc + view.ox, r[1] * view.sc + view.oy, r[2] * view.sc + view.ox, r[3] * view.sc + view.oy];       // r: source px from the origin
     S.within({ sc: view.sc, ox: view.ox, oy: view.oy, W: w, H: h }, () => {
       for (const a of S.things) { if (a.only || a.rail || (a.o && root.EFMistHide(a.o))) continue; const bx = (a.b[0] + a.b[2]) / 2, by = (a.b[1] + a.b[3]) / 2, bz = a.t ? a.t.z : a.o ? a.o.z || 0 : a.b[4];
@@ -7053,6 +7070,15 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const PR = root.EFProgress; for (const [ax, ay, bx, by, top] of PR ? PR.IDS.map(id => { const b = PR.BOX[id]; return [b.min[0], b.min[1], b.max[0], b.max[1], b.max[2]]; }) : []) {
       const pts = []; for (const x of [ax, bx]) for (const y of [ay, by]) for (const z of [0, top]) pts.push(P(x, y, z)); const hull = root.EFRegionalKit.hull(pts);
       stamp((ax + bx) / 2, (ay + by) / 2, 0, [Math.min(...hull.map(p => p[0])), Math.min(...hull.map(p => p[1])), Math.max(...hull.map(p => p[0])), Math.max(...hull.map(p => p[1]))], c => { c.beginPath(); hull.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); }, Math.max(2, 40 * view.sc)); }
+    // The road bridge stands above the water and would otherwise carry the river's mist. The deck takes the mist of the road it belongs to:
+    // from a known end it is clear over the water, and over its last half it fades into whatever lies at the other end, without a hard edge.
+    const br = site.bridge; if (br) { const dx = br.b[0] - br.a[0], dy = br.b[1] - br.a[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, nx = -uy * (br.w / 2 + 0.1), ny = ux * (br.w / 2 + 0.1);
+      const beyond = (p, s) => { for (let d = 0; d <= 3; d += 0.5) { const q = [p[0] + s * ux * d, p[1] + s * uy * d]; if (root.EFMistKnown && root.EFMistKnown(...q) >= 0.99) return q; } return null; };
+      const ka = beyond(br.a, -1), kb = beyond(br.b, 1), rgb = p => 'rgb(' + mist.code(p[0], p[1], frame).join() + ',0)', ends = [P(br.a[0], br.a[1], br.z), P(br.b[0], br.b[1], br.z)];
+      const gr = g.createLinearGradient(ends[0][0], ends[0][1], ends[1][0], ends[1][1]);
+      if (ka && !kb) { gr.addColorStop(0.5, rgb(ka)); gr.addColorStop(1, rgb(br.b)); } else if (kb && !ka) { gr.addColorStop(0, rgb(br.a)); gr.addColorStop(0.5, rgb(kb)); } else { gr.addColorStop(0, rgb(ka || br.a)); gr.addColorStop(1, rgb(kb || br.b)); }
+      const pts = []; for (const p of [br.a, br.b]) for (const s of [-1, 1]) for (const z of [br.z - 0.14, br.z + 0.22]) pts.push(P(p[0] + nx * s, p[1] + ny * s, z)); const hull = root.EFRegionalKit.hull(pts);
+      g.fillStyle = gr; g.beginPath(); hull.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }
     return { width: w, height: h, frame, data: g.getImageData(0, 0, w, h).data };
   }
   const api = { build, NATURE }; root.EFMistVisibility = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -7346,9 +7372,13 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
     const r = cv.getBoundingClientRect(); if (over.width !== cv.width || over.height !== cv.height) { over.width = cv.width; over.height = cv.height; }
     Object.assign(over.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', pointerEvents: 'none' });
     const b = R().base, c = P.cam.get(), view = { sc: b.sc, ox: b.ox, oy: b.oy, z: c.z, tx: c.tx, ty: c.ty }, dpr = cv.width / r.width, f = 2 * dpr;       // the visibility picture: half a CSS pixel grid
-    const known = (x, y) => fog.knowledge(x, y, data), hidden = R().land && window.EFMistScene ? window.EFMistScene.things.filter(a => a.o && window.EFMistHide(a.o)).length : 0;
+    const known = (x, y) => fog.knowledge(x, y, data);
+    // what is hidden is looked up again only when the knowledge has changed, not in every picture
+    const knows = (cells ? 'c' : 'a') + JSON.stringify(data.areas), bridge = S.site.bridge && [S.site.bridge.a, S.site.bridge.b].map(q => window.EFMistAt(q[0], q[1] - 1) && window.EFMistAt(q[0], q[1] + 1)).join();
+    if (knows !== paint.knows && R().land && window.EFMistScene) { paint.knows = knows; const lost = list => (list || []).filter(q => window.EFMistAt(q.x, q.y)).length; paint.count = window.EFMistScene.things.filter(a => a.o && window.EFMistHide(a.o)).length + ',' + lost(S.site.rocks) + ',' + lost(S.site.shrubs); }
+    const hidden = paint.count || '0';
     if (hidden !== paint.hidden) { paint.hidden = hidden; R().land.invalidate(); }       // something was found or hidden again: repaint the kept pictures
-    const key = [cv.width, cv.height, c.z.toFixed(4), c.tx.toFixed(1), c.ty.toFixed(1), b.sc, hidden].join();
+    const key = [cv.width, cv.height, c.z.toFixed(4), c.tx.toFixed(1), c.ty.toFixed(1), b.sc, hidden, bridge].join();
     if (key !== seenKey) { seenKey = key; seenAt = performance.now(); }
     // building the visibility picture costs far more than a frame: while the camera moves, the last one is shifted and scaled
     if (key !== bufferKey && (force || !buffer || performance.now() - seenAt > 140)) { bufferKey = key; built = { sc: b.sc * c.z, ox: b.ox * c.z + c.tx, oy: b.oy * c.z + c.ty }; const t0 = performance.now(); buffer = EFMistVisibility.build(fog, Math.ceil(cv.width / f), Math.ceil(cv.height / f), { sc: b.sc * c.z / f, ox: (b.ox * c.z + c.tx) / f, oy: (b.oy * c.z + c.ty) / f }); paint.buildMs = performance.now() - t0; }
@@ -7387,7 +7417,7 @@ if (window.EFMine3D) window.EFMineLooksSrc = EFMine3D.open({"0":{"man":{"files":
   addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
   addEventListener('pointermove', e => { if (!drag) return; const k = cv.width / cv.getBoundingClientRect().width / (R().base.sc * P.cam.get().z), dx = (e.clientX - drag[0]) * k / 60, dy = (e.clientY - drag[1]) * k / 30; drag = [e.clientX, e.clientY]; center = [center[0] - (dx + dy) / 2, center[1] - (dy - dx) / 2]; });
   set({ t: S.hash.t === 'night' ? 'night' : 'day' });
-  window.FOGPage = { set, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height] }), buffer: () => buffer };
+  window.FOGPage = { set, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height], shades: fog.shades() }), buffer: () => buffer };
   requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (window.FOGHeld || document.hidden) { last = 0; return; } frame(last ? Math.min(0.1, (now - last) / 1000) : 1 / 60); last = now; });
 })();
 </script>

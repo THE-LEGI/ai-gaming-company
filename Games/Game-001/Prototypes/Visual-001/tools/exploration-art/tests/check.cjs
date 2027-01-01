@@ -50,6 +50,13 @@ ok(EFMistHide({ type: 'vl_warehouse', x: 9, y: 0 }) && EFMistHide({ type: 'vl_gr
   const byId = new Map(geo.areas.map(a => [a.id, a])), r = land.route('g:0:1'); ok(r && r.every((p, i) => !i || Math.abs(p[0] - r[i - 1][0]) + Math.abs(p[1] - r[i - 1][1]) === geo.size), 'real route steps from square to square'); void byId;
   const l = { land: t.shape.land, at: t.shape.at }, g = (x, r) => ({ x, y: 20, r, sight: true }), grid = (st) => { const o = new Uint8ClampedArray(4); d.shade(buf(x0, 20, 0), o, { areas: st, style: 'D' }); return o[3]; }; let x0 = 24;
   const alone = grid([l]); ok(alone > 40, 'covered before the group arrives'); const n0 = d.bases(); ok(grid([l, g(24, 2.4)]) === 0, 'clear around the walking group'); ok(grid([l, g(30, 2.4)]) === alone, 'and covered again behind it'); ok(d.bases() === n0, 'the land shape is not worked out again for a moving group'); }
+// G5.1
+{ const d = mist({ height: () => 0 }), st = { areas, style: 'D', t: 0 };
+  const px = new Uint8ClampedArray(8), two = new Uint8ClampedArray(8); const c1 = d.code(10, 10), c2 = d.code(30, 30); const b = Uint8ClampedArray.from([c1[0], c1[1], 0, 255, c2[0], c2[1], 0, 255]);
+  ok(d.shade(b, px, st) === 1 && px[3] === 0 && px[7] > 40, 'only pixels over unknown ground are worked on');
+  two.fill(9); d.shade(b, two, st); ok(two.join() === px.join(), 'the kept list gives the same picture');
+  ok(d.shade(b, px, { areas: [{ x: 20, y: 20, r: 60 }], style: 'D' }) === 0 && px[7] === 0, 'new knowledge renews the list'); }
+ok(!EFMistVisibility.NATURE.includes('bush') && EFMistHide({ type: 'bush', x: 9, y: 0 }) && EFMistHide({ type: 'boulders', x: 9, y: 0 }) && EFMistHide({ type: 'footbridge', x: 9, y: 0 }), 'bushes, boulders and foot bridge hidden in unknown land');
 // markers (unchanged from 11C)
 const fake = log => new Proxy({ createRadialGradient: () => ({ addColorStop: () => {} }) }, { get: (t, k) => k in t ? t[k] : (...a) => log.push(k + JSON.stringify(a)), set: (t, k, v) => { t[k] = v; log.push(k + '=' + (typeof v === 'object' ? 'obj' : v)); return true; } });
 const view = { sc: 0.35, ox: 120, oy: 220, z: 1.5, tx: 0, ty: 0 }, marks = (st, known) => { const log = []; M.draw(fake(log), view, st, known || (() => 0), 1); return log.join('\n'); };
