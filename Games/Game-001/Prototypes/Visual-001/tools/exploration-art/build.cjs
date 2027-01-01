@@ -9,7 +9,9 @@ let page = fs.readFileSync(world, 'utf8'); fs.rmSync(tmp, { recursive: true, for
 const read = (d, f) => '<script>' + fs.readFileSync(path.join(d, f), 'utf8').replace(/<\/script/g, '<\\/script') + '</script>';
 const re = /<script>([\s\S]*?)<\/script>/g; let m, ctl = null; while ((m = re.exec(page))) if (/const \$ = id => document\.getElementById\(id\), hash = /.test(m[1])) ctl = { at: m.index, end: m.index + m[0].length };
 if (!ctl) throw new Error('world page has changed: page controller not found');
-const before = ['scale-spec.js', 'figure.js', 'kit.js'].map(f => read(SRC, f)).concat(['mist.js', 'visibility.js', 'markers.js', 'demo.js'].map(f => read(__dirname, f)));
+const geo = '<script>window.EFMistGeo=' + JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'areas-original.json'), 'utf8'))) + '</script>';
+const before = ['scale-spec.js', 'figure.js', 'kit.js'].map(f => read(SRC, f)).concat(['mist.js', 'visibility.js', 'markers.js', 'cells.js', 'demo.js'].map(f => read(__dirname, f)));
+before.unshift(geo);
 page = page.slice(0, ctl.at) + before.join('\n') + '\n' + page.slice(ctl.at, ctl.end) + '\n' + read(__dirname, 'control.js') + page.slice(ctl.end);
 // demo only: the hook for the night accepted with 10F.1
 const NIGHT = 'dark: env.dark, shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };';

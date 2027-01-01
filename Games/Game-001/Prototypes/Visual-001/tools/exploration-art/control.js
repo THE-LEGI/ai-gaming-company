@@ -16,6 +16,18 @@
   // what the routes have opened; the first group's way is explored as far as it has walked (reveal overrides it in the demo)
   const areas = p => explored().concat([{ way: ROUTE, r: 3.2, progress: p }]);
   data.areas = areas(0.38); window.EFMistKnown = (x, y) => fog.knowledge(x, y, data);
+  // 'Gebiete': the real squares of claude2's geography. Built land is reported by the host: here the works and the village road.
+  const boxes = EFProgress.IDS.map(id => EFProgress.BOX[id]), works = [Math.floor(Math.min(...boxes.map(b => b.min[0]))) - 2, Math.floor(Math.min(...boxes.map(b => b.min[1]))) - 2, Math.ceil(Math.max(...boxes.map(b => b.max[0]))) + 2, Math.ceil(Math.max(...boxes.map(b => b.max[1]))) + 2];
+  const VILLAGE = [6, -22, 24, -6];       // where the demo's village stands
+  const real = EFMistCells.land(window.EFMistGeo, [works, VILLAGE]), GEO = window.EFMistGeo, targets = GEO.areas.filter(a => a.state === 'unknown' && ['g:0:1', 'g:2:1', 'g:1:-1', 'g:-1:0'].includes(a.id)).slice(0, 2);
+  const journeys = targets.map((a, i) => ({ id: 'exp.' + i, way: real.route(a.id), progress: i ? 0.7 : 0.45, size: 3 - i })).filter(j => j.way);
+  let cells = S.hash.land === '1';
+  // the walking group sees a few tiles around itself; that clears mist there and forgets it again, and reveals nothing hidden
+  // its place in steps of half a tile, so that the knowledge is not worked out again every frame
+  const seen = g => { const at = EFExplore.along(g.way, g.progress); return { x: Math.round(at.x * 2) / 2, y: Math.round(at.y * 2) / 2, r: 2.4, sight: true }; };
+  function realData() { data.areas = [real.shape].concat(journeys.map(seen)); data.groups = journeys; data.discoveries = []; data.mysteries = []; data.homes = [];
+    window.EFMistKnown = (x, y) => real.known(x, y) ? 1 : 0; }
+  if (cells) realData();
   const VIEWS = { far: [9, 8, 0.6], industry: [10, 8, 1.15], forest: [5, 18, 1.8], river: [-5, -3, 1.4], village: [22, -10, 1.7], near: [5, 16, 3] };
   const ref = Object.assign({}, R().base); let view = VIEWS[S.hash.view] || VIEWS.industry, center = view.slice(0, 2), zoom = view[2], reveal = null, march = !S.hash.hold, last = 0;
   P.cam.enabled = false; P.cam.target = () => null; P.cam.step = () => false;
@@ -38,6 +50,7 @@
   }
   function frame(dt) {
     data.t += dt;
+    if (cells) { if (march && !data.reducedMotion) for (const g of journeys) g.progress = (g.progress + dt / 60) % 1; data.areas = [real.shape].concat(journeys.map(seen)); }
     if (reveal !== null) { reveal = Math.min(1, reveal + dt / 9); data.areas = areas(reveal); data.groups[0].progress = reveal; }
     if (reveal === null && march && !data.reducedMotion) for (const g of data.groups.slice(1)) g.progress = (g.progress + dt / 45) % 1;
     R().setCam(P.cam.get(), null); P.frame(dt); paint();
@@ -45,6 +58,8 @@
   function still() { R().setCam(P.cam.get(), null); P.frame(0); R().ensureGround(true); R().draw(0); paint(true); }
   function set(p) {
     if (p.view) { view = VIEWS[p.view]; center = view.slice(0, 2); zoom = view[2]; }
+    if (p.land !== undefined && p.land !== cells) { cells = p.land; if (cells) realData(); else location.reload(); R().land.invalidate(); }
+    if (p.center) { center = p.center.slice(); zoom = p.zoom || zoom; }
     if (p.style) data.style = p.style; if (p.time !== undefined) data.t = p.time; if (p.calm !== undefined) data.reducedMotion = p.calm;
     if (p.reveal !== undefined) { reveal = p.reveal; data.areas = areas(reveal === null ? 0.38 : reveal); data.groups[0].progress = reveal === null ? 0.38 : reveal; }
     if (p.t) { data.dark = p.t === 'night' ? 1 : 0; P.env.setClock(p.t === 'night' ? 23.5 : 11); P.env.step(0, P.S.t); R().land.invalidate(); for (let i = 0; i < 15; i++) P.frame(0); }
@@ -56,6 +71,7 @@
   btn('Route erkunden', () => { center = [4, 18]; zoom = 1.5; reveal = 0.2; });
   btn('Zurücksetzen', () => set({ reveal: null, view: 'industry' }));
   for (const [text, v] of [['Weit', 'far'], ['Werk', 'industry'], ['Wald', 'forest'], ['Fluss', 'river'], ['Dorf', 'village'], ['Nah', 'near']]) btn(text, () => set({ view: v }));
+  btn('Gebiete', () => set({ land: !cells }));
   btn('Tag / Nacht', () => set({ t: data.dark ? 'day' : 'night' }));
   const calm = btn('', () => set({ calm: !data.reducedMotion }));
   function label() { styleBtns.forEach((b, i) => b.style.outline = 'DABC'[i] === data.style ? '3px solid #ffd27a' : 'none'); calm.textContent = 'Weniger Bewegung: ' + (data.reducedMotion ? 'an' : 'aus'); }
@@ -64,6 +80,6 @@
   addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
   addEventListener('pointermove', e => { if (!drag) return; const k = cv.width / cv.getBoundingClientRect().width / (R().base.sc * P.cam.get().z), dx = (e.clientX - drag[0]) * k / 60, dy = (e.clientY - drag[1]) * k / 30; drag = [e.clientX, e.clientY]; center = [center[0] - (dx + dy) / 2, center[1] - (dy - dx) / 2]; });
   set({ t: S.hash.t === 'night' ? 'night' : 'day' });
-  window.FOGPage = { set, still, frame, data, fog, paint, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height] }), buffer: () => buffer };
+  window.FOGPage = { set, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height] }), buffer: () => buffer };
   requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (window.FOGHeld || document.hidden) { last = 0; return; } frame(last ? Math.min(0.1, (now - last) / 1000) : 1 / 60); last = now; });
 })();

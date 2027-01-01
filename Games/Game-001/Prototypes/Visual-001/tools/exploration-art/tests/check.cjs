@@ -37,6 +37,19 @@ for (const style of ['A', 'B', 'C']) { const S = F.STYLES[style];
   ok(grey(0, 'D')[0] < grey(0, 'B')[0] && grey(0, 'D')[0] > grey(0, 'D')[2] && grey(1, 'D')[2] > grey(1, 'D')[0] && grey(1, 'D')[0] < grey(1, 'B')[0], 'D darker: warm grey by day, blue-grey by night');
   const row = t => [0, 1, 2, 3, 4, 5].map(i => { const out = new Uint8ClampedArray(4); d.shade(buf(22 + i * 1.3, 25, 0), out, { areas: seen, style: 'D', t, reducedMotion: t < 0 }); return out[3]; }).join(); ok(row(1) === row(1) && row(0) !== row(20) && row(-1) === row(-9), 'D drifts, deterministic, still with reduced motion'); }
 ok(EFMistHide({ type: 'vl_warehouse', x: 9, y: 0 }) && EFMistHide({ type: 'vl_granary', x: 9, y: 0 }), 'village buildings and their goods stay unknown');
+// G5: real areas
+{ const C = require('../cells.js'), geo = require('../data/areas-original.json'), land = C.land(geo, [[0, -8, 32, 16]]), d = mist({});
+  const two = { size: 8, home: 'a', areas: [{ id: 'a', x: 0, y: 0, links: ['b'], state: 'owned' }, { id: 'b', x: 1, y: 0, links: ['a', 'c'], state: 'accessible' }, { id: 'c', x: 2, y: 0, links: ['b'], state: 'unknown' }, { id: 'z', x: 5, y: 5, links: [], state: 'unknown' }] }, t = C.land(two);
+  const k = (x, y) => F.knowledge(x, y, [t.shape], 11);
+  ok([1, 3, 4, 5, 7].every(y => k(8, y) === 1 || y === 1 || y === 7) && k(8, 4) === 1, 'no seam between two known squares');
+  ok(k(20, 4) === 0 && k(12, 4) === 1, 'unknown square covered, known square clear');
+  ok(t.known(15.9, 4) && !t.known(16.1, 4), 'what may be shown follows the square exactly');
+  ok(t.route('c').length === 3 && t.route('c')[0][0] === 4 && t.route('z') === null, 'ways go over real neighbours only');
+  ok(C.land(two).shape.land === t.shape.land && C.land(Object.assign({}, two, { areas: two.areas.map(a => Object.assign({}, a, { state: 'unknown' })) })).shape.land !== t.shape.land, 'the shape says when it changed');
+  ok(land.known(12, 4) && land.known(1, -7) && !land.known(40, 40), 'real country: home and built land known, far land not');
+  const byId = new Map(geo.areas.map(a => [a.id, a])), r = land.route('g:0:1'); ok(r && r.every((p, i) => !i || Math.abs(p[0] - r[i - 1][0]) + Math.abs(p[1] - r[i - 1][1]) === geo.size), 'real route steps from square to square'); void byId;
+  const l = { land: t.shape.land, at: t.shape.at }, g = (x, r) => ({ x, y: 20, r, sight: true }), grid = (st) => { const o = new Uint8ClampedArray(4); d.shade(buf(x0, 20, 0), o, { areas: st, style: 'D' }); return o[3]; }; let x0 = 24;
+  const alone = grid([l]); ok(alone > 40, 'covered before the group arrives'); const n0 = d.bases(); ok(grid([l, g(24, 2.4)]) === 0, 'clear around the walking group'); ok(grid([l, g(30, 2.4)]) === alone, 'and covered again behind it'); ok(d.bases() === n0, 'the land shape is not worked out again for a moving group'); }
 // markers (unchanged from 11C)
 const fake = log => new Proxy({ createRadialGradient: () => ({ addColorStop: () => {} }) }, { get: (t, k) => k in t ? t[k] : (...a) => log.push(k + JSON.stringify(a)), set: (t, k, v) => { t[k] = v; log.push(k + '=' + (typeof v === 'object' ? 'obj' : v)); return true; } });
 const view = { sc: 0.35, ox: 120, oy: 220, z: 1.5, tx: 0, ty: 0 }, marks = (st, known) => { const log = []; M.draw(fake(log), view, st, known || (() => 0), 1); return log.join('\n'); };

@@ -60,3 +60,27 @@ unchanged and remain for comparison.
 Pictures `evidence/d/a`–`h` (industry day/night, far day/night, forest, river, village, near) and `results.json`
 (`node tests/pictures-d.cjs`): no mist on the works; frame 10.2 ms against 9.6 for B (headless desktop, not a phone).
 The demo camera now stays on the painted land. Limits of 11C.1 below still apply; exploration cells and routes are G5.
+
+## Alpha 12 G5: real exploration areas ("Gebiete" button in the demo, or `#land=1`)
+`cells.js` takes claude2's geography (`world-expansion/src/geography.js`, W3: 8-tile squares with real neighbours) plus the
+state of each square from `tools/exploration`, and the rectangles that are built on:
+
+    const land = EFMistCells.land({ size, home, areas: [{ id, x, y, links, state }] }, [[x0, y0, x1, y1]]);
+    land.shape          // an entry for the mist's `areas`: known squares as one shape, no seams, soft irregular border
+    land.known(x, y)    // exact: use this (not the soft mist) to decide what may be drawn
+    land.route(id)      // way over real neighbours from home, or null
+    { x, y, r, sight: true }   // what a walking group sees: clears the mist, reveals nothing, does not move the distance bands
+
+`data/areas-original.json`: areas and states of the original country, generated from `feature/alpha12-expedition-supplies`
+(1aea59c): 226 areas, 1 owned, 3 accessible. The demo invents which land is built on and which two squares are visited.
+
+Evidence `evidence/g5/a`-`i` and `results.json` (`node tests/pictures-g5.cjs`): trees at the edge, halls, bridge, hill, people,
+day and night, far. No mist on known land (70 samples), unknown ground covered (2349 samples), 0 unknown buildings or
+resources drawn, reduced motion still, land shape not recomputed while groups walk. Median frame with the game 14 ms; the
+95th percentile of about 100 ms is headless Chromium rasterising its queue in batches (not measured on a phone).
+
+Open for the integration (claude1, claude2):
+- a route through square middles is not a walkable path: it runs through buildings and water. The host needs to supply real ways.
+- the bridge is flat in the visibility picture and takes the mist of the river below it at a square edge.
+- `tools/exploration` gives no position or progress of a party; the demo derives it.
+- small stones and bushes that are part of the terrain stay visible in unknown land.

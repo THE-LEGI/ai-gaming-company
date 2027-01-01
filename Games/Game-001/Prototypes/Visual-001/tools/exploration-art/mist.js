@@ -18,13 +18,22 @@
       best = Math.min(best, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t)); }
     return best;
   }
-  // areas: {x, y, r, progress?} an explored (or opening) place; {way, r, progress} what a group has seen along its route so far.
+  // signed distance (tiles) to the border of a land shape of whole tiles, positive inside, looked for up to REACH away
+  const REACH = 4;
+  function inland(x, y, at) {
+    const inside = at(x, y), i0 = Math.floor(x), j0 = Math.floor(y); let best = REACH;
+    for (let j = j0 - REACH; j <= j0 + REACH; j++) for (let i = i0 - REACH; i <= i0 + REACH; i++) { const dx = Math.max(i - x, 0, x - i - 1), dy = Math.max(j - y, 0, y - j - 1), d = Math.hypot(dx, dy); if (d < best && at(i + 0.5, j + 0.5) !== inside) best = d; }
+    return inside ? best : -best;
+  }
+  // areas: {x, y, r, progress?} an explored (or opening) place; {way, r, progress} what a group has seen along its route so far;
+  // {land, at(x, y)} explored squares as one shape, so neighbours leave no seam (cells.js).
   // 0 unexplored .. 1 explored
   function knowledge(x, y, areas, seed, w) {
     let k = 0; if (w === undefined) w = wobble(x, y, seed || 1);
     for (const a of areas) {
       let v;
-      if (a.way) v = a.progress > 0 ? smooth((a.r + w * 0.6 - toRoute(x, y, a.way, a.progress)) / SOFT + 0.5) : 0;
+      if (a.at) v = smooth((inland(x, y, a.at) + w * 0.6) / SOFT + 0.5);
+      else if (a.way) v = a.progress > 0 ? smooth((a.r + w * 0.6 - toRoute(x, y, a.way, a.progress)) / SOFT + 0.5) : 0;
       else { const p = a.progress === undefined ? 1 : clamp(a.progress, 0, 1); if (p <= 0) continue; v = smooth((a.r * (0.2 + 0.8 * smooth(p)) + w * Math.min(1, a.r / 5) - Math.hypot(x - a.x, y - a.y)) / SOFT + 0.5) * Math.min(1, p * 2); }
       if (v > k) k = v; if (k >= 1) break;
     }
@@ -68,8 +77,17 @@
     const T = 256, N = new Float32Array(T * T); const wrap = (x, y, p, s) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j), h = (a, b) => hash(((a % p) + p) % p, ((b % p) + p) % p, s); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v) * 2 - 1; };
     for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) N[j * T + i] = wrap(i / 32, j / 32, 8, seed + 9) * 0.65 + wrap(i / 13, j / 13, Math.round(T / 13), seed + 10) * 0.25 + wrap(i / 4, j / 4, 64, seed + 11) * 0.1;
     let key = null, grids = 0, out = null;
+    // the land shape is costly and seldom changes: it is kept; circles and routes are laid over it inside their own reach only
+    const BASE = new Float32Array(nx * ny); let baseKey = null, bases = 0;
+    const reachOf = a => { const m = (a.r || 0) + 5, pts = a.way || [[a.x, a.y]], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m]; };
     function prepare(areas) { const k = JSON.stringify(areas); if (k === key) return; key = k; grids++;
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) K[j * nx + i] = knowledge(B.x0 + i / PER, B.y0 + j / PER, areas, seed, W[j * nx + i]); distances(); }
+      const lands = areas.filter(a => a.at), bk = JSON.stringify(lands.map(a => a.land));
+      if (bk !== baseKey) { baseKey = bk; bases++; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) BASE[j * nx + i] = lands.length ? knowledge(B.x0 + i / PER, B.y0 + j / PER, lands, seed, W[j * nx + i]) : 0; }
+      K.set(BASE);
+      // what a group only sees in passing (sight) clears the mist but does not move the distance bands
+      const lay = passing => { for (const a of areas) { if (a.at || !!a.sight !== passing) continue; const [x0, y0, x1, y1] = reachOf(a), list = [a];
+        for (let j = Math.max(0, Math.floor((y0 - B.y0) * PER)); j <= Math.min(ny - 1, Math.ceil((y1 - B.y0) * PER)); j++) for (let i = Math.max(0, Math.floor((x0 - B.x0) * PER)); i <= Math.min(nx - 1, Math.ceil((x1 - B.x0) * PER)); i++) { const n = j * nx + i; if (K[n] >= 1) continue; const v = knowledge(B.x0 + i / PER, B.y0 + j / PER, list, seed, W[n]); if (v > K[n]) K[n] = v; } } };
+      lay(false); distances(); lay(true); }
     const sample = (G, x, y) => { const u = clamp((x - B.x0) * PER, 0, nx - 1.001), v = clamp((y - B.y0) * PER, 0, ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, n = j * nx + i; return lerp(lerp(G[n], G[n + 1], a), lerp(G[n + nx], G[n + nx + 1], a), b); };
     const grain = (u, v) => { const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, x0 = i & 255, x1 = (i + 1) & 255, y0 = (j & 255) * T, y1 = ((j + 1) & 255) * T; return lerp(lerp(N[y0 + x0], N[y0 + x1], a), lerp(N[y1 + x0], N[y1 + x1], a), b); };
     // strength of the mist 0..1 at ground place x, y, z tiles above the ground, at time t
@@ -98,7 +116,7 @@
     }
     // the ground place as two bytes, within the frame of one visibility picture (a small frame: fine steps)
     const code = (x, y, f) => { f = f || B; return [Math.round(clamp((x - f.x0) / (f.x1 - f.x0), 0, 1) * 255), Math.round(clamp((y - f.y0) / (f.y1 - f.y0), 0, 1) * 255)]; };
-    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bounds: B };
+    return { draw, shade, density, distance: (x, y, areas) => { prepare(areas); return sample(DIST, x, y); }, local: (x, y) => sample(LOCAL, x, y), code, knowledge: (x, y, state) => knowledge(x, y, state.areas, seed), grids: () => grids, bases: () => bases, bounds: B };
   }
   const api = { create, knowledge, toRoute, STYLES, Z_MAX, DAY, NIGHT };
   root.EFMist = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
