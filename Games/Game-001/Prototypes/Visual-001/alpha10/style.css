@@ -102,7 +102,7 @@ textarea{width:100%;margin-bottom:12px;background:color-mix(in srgb,var(--bg),#0
 .early #top>.good,.early #nav{display:none}.early #rate,.early #rateNow{visibility:hidden}
 /* ALPHA 11D.1: one goal with the button that does it, and the areas of the village under their own small bar */
 #goalRow{flex:none;display:flex;align-items:center;background:var(--panel)}#goalRow #goal{flex:1;min-width:0}#goalGo{flex:none;margin:0 8px 0 0;max-width:38%;padding:4px 12px;line-height:1.15}
-.early #goal{height:auto;min-height:52px}.early #hint{display:block;height:auto;max-height:2.7em}.early #goal b{white-space:normal}.early #step{display:none}
+.early #goal{height:auto;min-height:52px}.early #hint{display:block;height:auto;max-height:3.8em}.early #goal b{white-space:normal}.early #step{display:none}
 #vnav{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);box-shadow:0 -1px 0 var(--line)}#vnav[hidden],#vnav button[hidden],.large #vnav{display:none}
 #vnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:48px;padding:2px;background:none;box-shadow:none;border-radius:0;font-size:11.5px;color:var(--muted)}#vnav svg{width:20px;height:20px}
 #vnav button.quiet{opacity:.55}

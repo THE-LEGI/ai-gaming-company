@@ -25,10 +25,11 @@ for (const [biome, seed, kind] of [['alpine', 1, 'here'], ['alpine', 6, 'moved']
 // the game asks for a shore only for a place that is not yet taken; a kept place is never moved
 {
   const w = regionOf('arid', 12), { game } = fresh(1800000000000), asked = []
-  const answer = (type, standing, about) => { if (about && about.shore) { asked.push([type, about.near]); return { x: 7, y: 9, axis: 'y' } } return { x: 20, y: 30 } }
+  const answer = (type, standing, about) => { if (about && about.shore) { asked.push([type, about.near, about.reserve]); return { x: 7, y: 9, axis: 'y' } } return { x: 20, y: 30 } }
   game.start({ record: w.record, region: w.region, first: true, now: 1800000000000 })
   const hut = game.items(answer).find(i => i.type === 'fishing_hut')
   ok('a new hut is placed on the shore it was told, facing as told', !!hut && asked.length === 1 && hut.at[0] === 7 && hut.at[1] === 9 && hut.axis === 'y', [asked, hut])
+  ok('ground kept for works to come is named with the question', asked.length === 1 && Array.isArray(asked[0][2]) && asked[0][2].length > 0, asked[0])
   asked.length = 0
   const again = game.items(answer).find(i => i.type === 'fishing_hut')
   ok('its place is kept and not asked for again', asked.length === 0 && again.at[0] === 7 && again.axis === 'y', [asked, again])

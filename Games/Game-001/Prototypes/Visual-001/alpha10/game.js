@@ -118,7 +118,7 @@ function alphaGame(G, s, libs) {
     const place = (key, type, parcel, at) => {
       if (!places[key]) {
         const a = parcel && parcel.at || (at && typeof at === 'object' ? [at.x, at.y] : null)
-        if (SHORELINE.includes(type) && spot) { const q = spot(type, out, { shore: true, near: a ? [a[0], a[1]] : undefined }); if (q) places[key] = q.axis ? [q.x, q.y, q.axis] : [q.x, q.y] }
+        if (SHORELINE.includes(type) && spot) { const q = spot(type, out, { shore: true, near: a ? [a[0], a[1]] : undefined, reserve: reserves() }); if (q) places[key] = q.axis ? [q.x, q.y, q.axis] : [q.x, q.y] }
         else if (a) places[key] = [a[0], a[1]]
         else if (spot) { const q = spot(type, out); if (q) places[key] = q.variant ? [q.x, q.y, q.variant] : [q.x, q.y] }
       }

@@ -254,7 +254,7 @@
     })
   }
   const regionOfLater = biome => ask('region', [biome], () => regionOf(biome))
-  function spotLater(type, standing, about) { const list = (standing || []).map(i => ({ type: i.type, view: i.view, at: i.at, variant: i.variant })); return ask('spot', [type, list, about || {}], () => spot(type, list, about)) }
+  function spotLater(type, standing, about) { const list = (standing || []).map(i => ({ type: i.type, view: i.view, at: i.at, variant: i.variant, axis: i.axis })); return ask('spot', [type, list, about || {}], () => spot(type, list, about)) }
 
   // inside the worker
   if (W.EF10_IN_WORKER) {

@@ -818,6 +818,20 @@
    "build": [
     "alpha10"
    ]
+  },
+  {
+   "id": "alpha10:usability.browser",
+   "cmd": "node tests/usability.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
+   "id": "alpha10:shore.check",
+   "cmd": "node tests/shore.check.cjs",
+   "cwd": "alpha10"
   }
  ],
  "modules": [
@@ -1023,7 +1037,8 @@
     "alpha10:world.browser",
     "settlement-world:resources",
     "alpha10:logic.browser",
-    "alpha10:ground.check"
+    "alpha10:ground.check",
+    "alpha10:shore.check"
    ]
   },
   {
@@ -1163,7 +1178,9 @@
     "alpha10:residents.check",
     "alpha10:start.browser",
     "alpha10:people.browser",
-    "alpha10:daylight.browser"
+    "alpha10:daylight.browser",
+    "alpha10:usability.browser",
+    "alpha10:shore.check"
    ]
   }
  ],

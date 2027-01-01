@@ -20,6 +20,7 @@ Android idle game about a factory. This repository is **public**. The published 
 
 ## How to work
 - About 80 % of the playable experience before polishing. Nothing broken to get there.
+- Anything visible follows the approved art direction in `V/docs/art-direction/` (README, P, Q).
 - Use existing code and documents; do not repeat an investigation that is already written down.
 - Search first, read line ranges, use `git diff`. Keep long logs in files and read the summary.
 - Focused tests while developing (`node dev/select-tests.mjs --base <commit> --run`), the full regression once the work is stable. `RESULT: INCOMPLETE` is not a pass: report what stays unverified.

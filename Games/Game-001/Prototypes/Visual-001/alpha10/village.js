@@ -96,7 +96,7 @@ function alphaVillage(o) {
   }
 
   // ---- ALPHA 11D.1: the one goal. It names the next thing and carries the button that does it; something that stands still names why and what helps.
-  const BENEFIT = { sawmill: 'Das Sägewerk macht aus Rundholz das Bauholz für deine erste Brücke.', bridge_wood: 'Die Brücke verbindet dein Dorf mit dem anderen Ufer.', quarry: 'Dein Steinbruch liefert Baustein für die Straße.', road_stone: 'Über die Straße kommen schwere Wagen zum Eisenwerk.', iron_mine: 'Damit läuft das Eisenwerk wieder.' }
+  const BENEFIT = { sawmill: 'Macht Bauholz für deine erste Brücke.', bridge_wood: 'Verbindet dein Dorf mit dem anderen Ufer.', quarry: 'Liefert Baustein für die Straße.', road_stone: 'So kommen schwere Wagen zum Eisenwerk.', iron_mine: 'Damit läuft das Eisenwerk wieder.' }
   const ordered = res => (game.trade().orders || []).some(q => q.res === res)
   const facility = id => game.view().facilities.find(f => f.id === id)
   const titleOf = p => BUILD[p.type] || p.name

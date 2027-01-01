@@ -11,7 +11,7 @@ const ui = t => t.page.evaluate(() => {
   return { quiet, tabs: tabs.map(b => b.textContent.trim()), on: tabs.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent.trim()), nav: shown($('nav')), materials: shown($('materials')) ? $('materials').textContent : '',
     go: shown(go) ? { label: go.textContent.trim(), h: go.getBoundingClientRect().height } : null, goal: $('objective').textContent, hint: $('hint').textContent, titles: [...v.querySelectorAll('h2')].map(h => h.textContent),
     acts: [...v.querySelectorAll('button[data-v]')].map(b => b.dataset.v), stage: $('stage').getBoundingClientRect().height, panel: v.getBoundingClientRect().height, H: innerHeight,
-    over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#village button, #vnav button, #goalGo')].filter(b => shown(b) && b.getBoundingClientRect().height < 43.5).map(b => b.textContent) }
+    cut: $('hint').scrollHeight - $('hint').clientHeight, over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#village button, #vnav button, #goalGo')].filter(b => shown(b) && b.getBoundingClientRect().height < 43.5).map(b => b.textContent) }
 })
 const tab = async (t, name) => { await t.page.locator('#vnav button', { hasText: name }).click(); await t.page.waitForTimeout(400) }
 const save = async t => { await t.page.evaluate(() => dispatchEvent(new Event('pagehide'))); return t.saved() }
@@ -28,6 +28,7 @@ const go = async t => { await t.page.locator('#goalGo').click(); await t.page.wa
     ok(name + ': land and trade stand back until they matter', JSON.stringify(s.quiet) === '["Land","Handel"]', s.quiet)
     ok(name + ': no second bar below, the materials stand above', !s.nav && /Rundholz/.test(s.materials) && /Bauholz/.test(s.materials), [s.nav, s.materials])
     ok(name + ': one goal with its button', /Sägewerk/.test(s.goal) && s.go && s.go.label === 'Bauen', [s.goal, s.go])
+    ok(name + ': the sentence of the goal is whole', s.cut <= 1, [s.cut, s.hint])
     ok(name + ': the goal is said once', !s.titles.some(x => /Nächster Schritt/.test(x)), s.titles)
     ok(name + ': residents are closed until asked for', !s.acts.some(a => /^(house|person):/.test(a)), s.acts)
     ok(name + ': the picture is large', s.stage >= (h < 640 ? 170 : 0.4 * h) && s.panel <= 276, [s.stage, s.panel, h])
@@ -60,6 +61,7 @@ const go = async t => { await t.page.locator('#goalGo').click(); await t.page.wa
     await tab(t, 'Dorf'); await go(t)                         // plan the sawmill: no logs, and nobody cuts any
     let s = await ui(t)
     for (let i = 0; i < 20 && !/ausgeschaltet/.test(s.hint); i++) { await t.pass(20, 600); s = await ui(t) }
+    ok('the cause is said whole, not cut off', s.cut <= 1, [s.cut, s.hint])
     ok('a works that is switched off is named as the cause', /Forstbetrieb/.test(s.hint) && /ausgeschaltet/.test(s.hint) && s.go && s.go.label === 'Einschalten', [s.goal, s.hint, s.go])
     await go(t); await t.pass(1, 900)
     s = await ui(t)
