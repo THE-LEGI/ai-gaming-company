@@ -3,7 +3,7 @@
 //   find({ ground, found, resources, footprints, catalog, Place, far(cell), reserved })  -> [{ id, kind, method, develop, seconds, cells, far, road, bridges, at, box }]
 (function (root) {
   'use strict';
-  const Fo = root.EFWorldFootprints || require('./footprints.js');
+  const Fo = root.EFWorldFootprints || require('./footprints.js'), Rt = root.EFWorldRoute || require('./route.js'), Gr = root.EFWorldGround || require('./ground.js');
   const LEVEL = { cost: 150, seconds: 4 * 3600, spans: [0.6, 1.2] }, WIDE = 8, SIDE = 3, GAP = 0.3, MOST = 2, TRIES = 14, REACH = 8;                                   // tiles around a deposit that are searched; sites per material
   // method -> the building, and what of the usual rules the method does without (a pit needs no rock to be seen, a planted forest no trees yet)
   const HOW = { forestry: { kind: 'wood', type: 'forestry', waive: [] }, quarry: { kind: 'stone', type: 'quarry', waive: [] }, pit: { kind: 'stone', type: 'quarry', waive: ['no_stone'] }, irrigated_forest: { kind: 'wood', type: 'forestry', waive: ['no_trees'] }, well_forest: { kind: 'wood', type: 'forestry', waive: ['no_trees'] }, well_farm: { kind: 'farm', type: 'farm', waive: [], key: 'field', role: 'agricultural', from: 'well_forest' } };
@@ -16,16 +16,53 @@
   // axis 'x' is world (x + a, y + b), axis 'y' is mirrored (x + b, y + a). step: where one walks on outside the door's edge (no entry: no rule).
   // water: the area it must cover and the line up to which the ground must reach. cart: ground where a cart stands.
   const ART = { timber_house: { step: [-0.52, 1.3] }, house: { step: [-0.14, 1.79] }, brick_house: { step: [0.44, 1.79] }, apartment: { step: [-0.06, 1.7] }, farm: { step: [-0.35, 1.6] }, bakery: { step: [-0.72, 1.5] },
-    watermill: { step: [-0.72, 1.6], water: 'flowing', cover: [0.5, -1.3, 1.3, 1.3], land: [0.4, -1.3, 0.4, 1.3] }, fishing_hut: { step: [-1.3, 0.32], water: 'still', cover: [-0.34, 0.24, 0.8, 1], land: [-1, 0.15, 1, 0.15] },
     garden: { step: [0, 1.8] }, granary: { step: [-0.1, 1.5] }, tower: { step: [0, 1.2] }, windmill: { step: [1.28, 0.04], sails: { area: [-1.77, 0.86, 1.77, 0.98], from: 1.68 } },
     warehouse: { step: [2.3, 0.74], cart: [-2, 1.5, 2, 2.4] }, station: { step: [3.3, 0.26], rail: [[-3, 0.92], [3, 0.92]] } };          // the cart strip's depth 0.9 is assumed
   const put = (t, axis, a, b) => axis === 'y' ? [t.at[0] + b, t.at[1] + a] : [t.at[0] + a, t.at[1] + b];
   const area = (t, axis, r) => { const p = put(t, axis, r[0], r[1]), q = put(t, axis, r[2], r[3]); return [p[0], p[1], q[0], q[1]]; };
+  // ---- shoreline buildings: the only ones whose parcel may reach into water, each with its areas in local [a, b]. dry: foundation, never water.
+  // wet: water of that kind everywhere. Between the two lies the shoreline: either. walk: the way from the door, dry, free; its last point joins the
+  // country's ways. clear: moving things (jetty and boat, wheel), nothing else there. A new shoreline building is one more entry.
+  // fishing_hut: the drawn route (b 0.32) runs over the water the drawing needs (b from 0.24): here it leaves along b 0.04 (KNOWN_ISSUES.md).
+  const SHORE = { fishing_hut: { size: 2, water: 'still', dry: [[-1, -1, 1, -0.3], [-0.92, -0.3, 0.34, 0]], wet: [[-0.34, 0.24, 0.8, 1]], walk: [[-0.06, -0.08], [-0.06, 0.04], [-1, 0.04], [-1.3, -0.5]], clear: [[-0.34, 0.02, 0.8, 1.04]] },
+    watermill: { size: 2.6, water: 'flowing', dry: [[-1.3, -1.3, 0.4, 1.3]], wet: [[0.5, -1.3, 1.3, 1.3]], walk: [[-0.72, 0.75], [-0.72, 1.6]], clear: [[0.67, -0.8, 0.97, 0.8]] } };
+  // 'still' | 'flowing' | 'bed' (carries water only at times: neither water to use nor ground to build on) | null
+  const waterOf = g => (x, y) => !g.inWater(x, y) ? null : g.still.length && g.lakeAt(x, y) < 1 ? 'still' : g.dry && Math.abs(y - g.riverAt(x)) < g.riverHalf(x) ? 'bed' : 'flowing';
+  const samples = r => { const out = [], nx = Math.max(1, Math.ceil((r[2] - r[0]) / 0.25)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / 0.25)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) out.push([r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny]); return out; };
+  const meet = (a, b) => a[0] < b[2] - 0.05 && b[0] < a[2] - 0.05 && a[1] < b[3] - 0.05 && b[1] < a[3] - 0.05, within = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
+  // env: { water(x, y), things?: [{ box, ground?, lanes? }] (the others), ground?(x, y) -> null or why not to build there, height?(x, y) }
+  function shoreCheck(type, at, axis, env) { const s = SHORE[type]; if (!s) return { ok: false, problems: ['not_a_shoreline_building'] };
+    const t = { at }, h = s.size / 2, box = [at[0] - h, at[1] - h, at[0] + h, at[1] + h], rects = l => l.map(r => area(t, axis, r)), dry = rects(s.dry), wet = rects(s.wet), clear = rects(s.clear), walk = s.walk.map(p => put(t, axis, ...p)), things = env.things || [], problems = [], all = o => [o.box].concat(o.ground ? [o.ground] : [], o.lanes || []);
+    if (!wet.every(r => samples(r).every(p => env.water(...p) === s.water))) problems.push('water_missing');
+    const land = dry.flatMap(samples); if (land.some(p => env.water(...p))) problems.push('foundation_wet'); else if (env.ground) { const why = land.map(p => env.ground(...p)).find(Boolean); if (why) problems.push('foundation_' + why); }
+    if (env.height) { const z = land.map(p => env.height(...p)); if (Math.max(...z) - Math.min(...z) > Gr.FLOOR) problems.push('foundation_slope'); }
+    if (walk.some((p, i) => i && samples([0, 0, Math.hypot(p[0] - walk[i - 1][0], p[1] - walk[i - 1][1]), 0]).some(([d]) => { const q = walk[i - 1], k = d / (Math.hypot(p[0] - q[0], p[1] - q[1]) || 1), x = q[0] + (p[0] - q[0]) * k, y = q[1] + (p[1] - q[1]) * k; return env.water(x, y) || things.some(o => within(o.ground || o.box, x, y)); }))) problems.push('walk_blocked');
+    if (things.some(o => all(o).some(r => meet(r, box) || clear.some(c => meet(r, c))))) problems.push('clearance_blocked');
+    return { ok: !problems.length, problems, type, at, axis, box, areas: { dry, wet, clear, walk } }; }
+  // the valid place nearest to `from`, looked for around `centre`; accept(result) may refuse (other plot, no way). null: there is none.
+  function shoreFind(type, env, o) { const s = SHORE[type], step = o.step || 0.1, n = Math.round((o.radius || 16) / step), c = o.centre || o.from, list = []; if (!s) return null;
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = Math.round((c[0] + i * step) * 100) / 100, y = Math.round((c[1] + j * step) * 100) / 100; list.push([(x - o.from[0]) ** 2 + (y - o.from[1]) ** 2, x, y]); }
+    list.sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[1] - b[1]);
+    const w = s.wet[0], mid = [(w[0] + w[2]) / 2, (w[1] + w[3]) / 2];
+    for (const [, x, y] of list) for (const axis of ['x', 'y']) { if (env.water(...put({ at: [x, y] }, axis, ...mid)) !== s.water) continue; const r = shoreCheck(type, [x, y], axis, env); if (r.ok && (!o.accept || o.accept(r))) return r; }
+    return null; }
+  // moves the standing shoreline buildings of a new country to the water, on their plot or unclaimed shore (they stay land of their plot, same id). One that fits nowhere stays
+  // where it is, as before, and says so (shore: false): nothing needed is ever dropped.
+  function settle(o) { const g = o.ground, owner = o.found.owner, water = waterOf(g), out = o.buildings.slice(), mine = new Set(o.standing.map(q => q.b));
+    const ground = (x, y) => { const k = g.idx(x, y); return k < 0 ? 'outside' : g.code[k] !== Gr.IS.FREE && !(g.code[k] === Gr.IS.WATER && !g.inWater(x, y)) ? 'ground' : g.lie[k] > Gr.LAY.house ? 'steep' : null; };
+    out.forEach((b, i) => { if (!mine.has(b) || !SHORE[b.type]) return; const things = out.filter((q, j) => j !== i), number = owner[g.idx(b.at[0], b.at[1])], taken = new Set(); let way = null;
+      for (const q of things) for (const r of [q.box].concat(q.lanes || [])) g.each(r[0] + 1e-6, r[1] + 1e-6, r[2] - 1e-6, r[3] - 1e-6, k => taken.add(k));
+      const still = SHORE[b.type].water === 'still'; if (still && !g.still.length) { out[i] = Object.assign({}, b, { shore: false }); return; }
+      const r = shoreFind(b.type, { water, ground, height: g.height, things }, { from: b.at, centre: still ? g.still[0] : b.at, accept: r => { const b = r.box; if (![b[0], r.at[0], b[2]].every(x => [b[1], r.at[1], b[3]].every(y => { const n = owner[g.idx(x, y)]; return n === number || n === 0; }))) return false;          // its own land or land of nobody
+        const e = r.areas.walk[r.areas.walk.length - 1]; if (things.some(q => through(q.connection && q.connection.pts, r.box))) return false;          // nobody's way is built over
+        const own = new Set(); g.each(r.box[0] + 1e-6, r.box[1] + 1e-6, r.box[2] - 1e-6, r.box[3] - 1e-6, k => own.add(k)); way = Rt.from(g, e[0], e[1], { kind: 'foot', blocked: k => taken.has(k) || own.has(k), most: 200 }); return !!way; } });
+      out[i] = r ? Object.assign({}, b, { at: r.at, box: r.box, axis: r.axis, number, connection: { kind: 'foot', length: way.length, pts: way.pts, squares: way.squares, meets: way.meets }, shore: true }) : Object.assign({}, b, { shore: false }); });
+    out.bridged = o.buildings.bridged; out.missing = o.buildings.missing; return out; }
   // env: { water(x, y) -> 'still' | 'flowing' | null, roadDist(x, y), rail?(x, y) }. Reports what does not suit a place; nothing is moved.
   function inspect(things, env) { const inside = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3], all = [0, 0.5, 1], grid = r => all.flatMap(p => all.map(q => [r[0] + (r[2] - r[0]) * p, r[1] + (r[3] - r[1]) * q])), out = [];
-    for (const t of things) { const art = ART[t.type] || {}, b = t.box, free = (x, y) => !things.some(o => o !== t && inside(o.ground || o.box, x, y));
+    for (const t of things) { const art = ART[t.type] || {}, b = t.box, others = things.filter(o => o !== t), free = (x, y) => !things.some(o => o !== t && inside(o.ground || o.box, x, y));
       const tried = ['x', 'y'].map(axis => { const problems = [];
-        if (art.water && !(grid(area(t, axis, art.cover)).every(p => env.water(...p) === art.water) && grid(area(t, axis, art.land)).every(p => !env.water(...p)))) problems.push('water_not_under_the_drawing');
+        if (SHORE[t.type]) problems.push(...shoreCheck(t.type, t.at, axis, { water: env.water, things: others }).problems);
         if (art.step) { const p = put(t, axis, ...art.step); if (env.water(...p) || !free(...p)) problems.push('entrance_blocked'); }
         if (art.cart && !grid(area(t, axis, art.cart)).every(p => !env.water(...p) && free(...p))) problems.push('cart_strip_blocked');
         if (art.rail && env.rail && !art.rail.every(p => env.rail(...put(t, axis, ...p)))) problems.push('rail_does_not_meet_both_ends');
@@ -88,6 +125,6 @@
     if (!out.some(s => s.kind === 'stone')) for (const span of LEVEL.spans) { take('pit', 1, span); if (!out.some(s => s.kind === 'stone')) take('quarry', 1, span); if (out.some(s => s.kind === 'stone')) break; }
     if (!take('forestry', MOST) && !take('irrigated_forest', 1)) take('well_forest', 1);      // no wood by nature or by standing water: the deep well
     return out; }
-  const api = { HOW, MOST, ART, find, conflicts, inspect, footprint, through };
+  const api = { HOW, MOST, ART, SHORE, shoreCheck, shoreFind, settle, waterOf, find, conflicts, inspect, footprint, through };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldSites = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

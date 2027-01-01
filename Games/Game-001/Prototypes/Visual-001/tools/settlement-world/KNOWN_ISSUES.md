@@ -18,5 +18,6 @@
 - Finding the region takes a median of about 0.3 s and at most 1.3 s per country (before: 0.07 / 0.37 s).
 - A pit is offered only where no natural quarry has a site, an irrigated forest only where no natural forestry has one.
 
-- 10G.2: no generated fishing place (80 in 121 countries) has water under the front as the village-art fishing hut needs; see INTEGRATION.md.
 - 10G.2: games started before keep their overlapping land (K-127); new games have none.
+- 10G.3, art correction needed (village-art 1e821f1, fishing_hut): the route runs at b 0.32, over the water required from b 0.24. Use door -> (-0.06, 0.04) -> (-1, 0.04) and move the barrel at (-0.76, 0.12), which stands on that line, e.g. to (-0.92, -0.3). Art dry ground ends at b 0.2.
+- 10G.3: fishing sites without a water place keep the old dry position (drawing would show the jetty on grass): countries with river only (no still water: ask for a river variant) and lakes whose usable shore is taken by path, landmark, jetty, building or field. Counts in the 10G.3 report.

@@ -15,8 +15,14 @@ ok(S.conflicts([{ id: 'a', box: [0, 0, 2, 2], lanes: [[2, 0, 4, 1]] }, { id: 'b'
 const env = (still, river) => ({ water: (x, y) => still && still(x, y) ? 'still' : river && river(x, y) ? 'flowing' : null, roadDist: (x, y) => y > 11.55 && y < 13.05 ? 0 : 1 });
 const T2 = (type, x, y, half) => ({ id: type, type, at: [x, y], box: [x - half, y - half, x + half, y + half] });
 const one = (t, e) => S.inspect([t], e)[0], at = (x, y, h) => S.inspect([T2('fishing_hut', 0, 0, 1)], env(h))[0];
-ok(one(T2('fishing_hut', 0, 0, 1), env((x, y) => y > 0.2 && x > -0.5)).axis === 'x' && one(T2('fishing_hut', 0, 0, 1), env((x, y) => x > 0.2 && y > -0.5)).axis === 'y' && one(T2('fishing_hut', 0, 0, 1), env((x, y) => y > 1.2)).axis === null, 'fishing hut: still water under the front, not merely beside the hut');
-ok(one(T2('watermill', 0, 0, 1.3), env(null, (x, y) => x > 0.45)).axis === 'x' && one(T2('watermill', 0, 0, 1.3), env(null, (x, y) => x < -0.45)).axis === null && one(T2('watermill', 0, 0, 1.3), env((x, y) => x > 0.45)).axis === null, 'water mill: flowing water under the wheel, never north or west');
+// shoreline buildings: dry foundation, water where jetty or wheel are, orientation, walk, clearance; everything else stays out of the water
+const sea = f => ({ water: (x, y) => f(x, y) ? 'still' : null }), river = f => ({ water: (x, y) => f(x, y) ? 'flowing' : null }), hut = (e, axis) => S.shoreCheck('fishing_hut', [0, 0], axis || 'x', e), mill_ = (e, axis) => S.shoreCheck('watermill', [0, 0], axis || 'x', e);
+ok(hut(sea((x, y) => y > 0.15)).ok && hut(sea((x, y) => x > 0.15), 'y').ok && !hut(sea((x, y) => y > 0.15), 'y').ok && !hut(sea((x, y) => y < -0.15)).ok, 'fishing hut: still water under the jetty, on +y or +x only');
+ok(hut(sea((x, y) => y > -0.5)).problems.includes('foundation_wet') && hut(sea((x, y) => y > 0.6)).problems.join() === 'water_missing' && hut(river((x, y) => y > 0.15)).problems.join() === 'water_missing' && hut(sea((x, y) => y > 0.03)).problems.join() === 'walk_blocked', 'fishing hut: house and walk dry, jetty in still water, not a river');
+ok(mill_(river((x, y) => x > 0.45)).ok && mill_(river((x, y) => y > 0.45), 'y').ok && !mill_(river((x, y) => x < -0.45)).ok && !mill_(sea((x, y) => x > 0.45)).ok && mill_(river((x, y) => x > 0.2)).problems.includes('foundation_wet') && !mill_(river((x, y) => y > 0.45)).ok, 'water mill: dry foundation, wheel in flowing water along the stream');
+ok(hut(Object.assign(sea((x, y) => y > 0.15), { things: [{ box: [0.2, 0.9, 1.5, 2] }] })).problems.includes('clearance_blocked') && hut(Object.assign(sea((x, y) => y > 0.15), { ground: () => 'steep' })).problems.includes('foundation_steep'), 'nothing else under jetty or boat, no bad ground');
+ok(['house', 'farm', 'warehouse', 'sawmill', 'forestry'].every(t => S.shoreCheck(t, [0, 0], 'x', sea((x, y) => y > 0.15)).problems.join() === 'not_a_shoreline_building' && S.shoreFind(t, sea(() => true), { from: [0, 0] }) === null), 'no other building may reach into water');
+const found_ = S.shoreFind('fishing_hut', sea((x, y) => y > 3), { from: [0, 0], radius: 5 }); ok(found_ && found_.axis === 'x' && found_.at[0] === 0 && found_.at[1] > 2.7 && found_.at[1] < 2.98, 'nearest valid place at the shore is found');
 const mill = T2('windmill', 0, 0, 0.98), near = { id: 'h', type: 'house', box: [1.2, 0, 3, 2], height: 3 };
 ok(S.conflicts([mill, near]).length === 1 && S.conflicts([mill, Object.assign({}, near, { height: 1.6 })]).length === 0 && S.conflicts([mill, Object.assign({}, near, { box: [1.2, -2, 3, 0.5] })]).length === 0, 'windmill: room for the sails');
 const store = T2('warehouse', 0, 0, 2), crate = { id: 'c', type: 'house', at: [0, 2.8], box: [-3, 1.6, 3, 4] };
@@ -30,10 +36,10 @@ for (const [biome, seed] of pick) { const c = K.country(biome, seed), W = root.E
   if (g.failed) { ok(false, id, g.failed); continue; }
   const pairs = S.conflicts(g.sites.map(s => S.footprint(s, FP, catalog)).filter(Boolean)), has = k => g.sites.some(s => s.kind === k);
   ok(!pairs.length && has('wood') && has('stone'), id + ': ' + g.sites.length + ' pieces of land apart, wood and stone there', { pairs, wood: has('wood'), stone: has('stone') });
-  // against the village drawings: roads and doors must hold; a hut without water under its front is reported and stays as it is
-  const G = W.wide.ground, env = { water: (x, y) => { const k = G.idx(x, y); return k >= 0 && G.wet[k] ? G.lakeAt(x, y) < 1 ? 'still' : 'flowing' : null; }, roadDist: W.land.site.roadDist };
-  const bad = S.inspect(g.sites.map(s => S.footprint(s, FP, catalog)).filter(Boolean), env).filter(r => r.problems.length), hard = bad.filter(r => r.problems.join() !== 'water_not_under_the_drawing');
-  for (const r of bad) if (!hard.includes(r)) console.log('REPORT ' + id + ': ' + r.id + ' does not suit the drawing of the ' + r.type);
+  // against the village drawings: roads and doors must hold; a fishing site without a place at the water stays as it was and is reported
+  const G = W.wide.ground, env = { water: S.waterOf(G), roadDist: W.land.site.roadDist };
+  const bad = S.inspect(g.sites.map(s => S.footprint(s, FP, catalog)).filter(Boolean), env).filter(r => r.problems.length), wetless = r => r.type === 'fishing_hut' && r.problems.every(p => p === 'water_missing' || p === 'walk_blocked'), hard = bad.filter(r => !wetless(r));
+  for (const r of bad) if (wetless(r)) console.log('REPORT ' + id + ': ' + r.id + ' has no place at the water');
   ok(!hard.length, id + ': off the roads, doors free', hard); }
 // geographical ids for exploration: same country, same ids; they do not depend on the size of the frame; every piece of land has its area
 { const Geo = require('../../world-expansion/src/geography.js'), c = K.country('alpine', 1), make = factor => { const W = root.EFWidened.widen({ site: c.site, record: c.record, areas: K.areas(), catalog, footprints: FP, factor }); return { W, g: W.region('alpine') }; };

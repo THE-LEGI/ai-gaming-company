@@ -20,7 +20,7 @@
     while (h.size) { const [v, c] = h.pop(); if (done[c]) continue; done[c] = 1; const i = c % C.nx; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = c + dj * C.nx + di; if (i + di < 0 || i + di >= C.nx || q < 0 || q >= d.length || done[q]) continue; const w = v + (C.cost[c] + C.cost[q]) / 2; if (w < d[q] - 1e-9) { d[q] = w; prev[q] = c; h.push(w, q); } } } return { d, prev }; }
   // which of the buildings that stand become land of the region: one per plot and kind. Asked before the other sites are searched, which keep off them.
   function built(o) { const g = o.ground, found = o.found, out = [], seen = new Set();
-    for (const b of o.buildings) { const kind = KIND[b.type]; if (!kind) continue; const number = found.owner[g.idx(b.at[0], b.at[1])], plot = found.plots.find(p => p.number && p.number === number), id = (plot ? plot.id : 'country') + ':' + kind; if (seen.has(id)) continue;
+    for (const b of o.buildings) { const kind = KIND[b.type]; if (!kind) continue; const number = b.number !== undefined ? b.number : found.owner[g.idx(b.at[0], b.at[1])], plot = found.plots.find(p => p.number && p.number === number), id = (plot ? plot.id : 'country') + ':' + kind; if (seen.has(id)) continue;
       // in a dry country a field alone proves no water: a farm needs water that stays, or ground water for a well; without, it is no farm land
       let water = null; if (kind === 'farm' && g.dry && o.supply) { water = o.supply(b.at[0], b.at[1]); if (!water) continue; }
       seen.add(id); out.push({ b, kind, id, number, plot, water }); }
