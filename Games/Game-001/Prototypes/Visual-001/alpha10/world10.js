@@ -8,10 +8,10 @@
   const identity = record => (W.EFEcoWorld.identity(record) || W.EFEcoWorld.ORIGINAL).id
   const footprints = () => W.EF10_FOOTPRINTS
   const EFFECTS = { forestry: 'forestry', sawmill: 'sawmill', quarry: 'quarry' }
-  // drawings of the country that stand for a building of the game; every one of them is a stand-in until it has its own (docs: PLACEHOLDERS)
-  const STAND_IN = { timber_house: { type: 'house', look: 0, wall: 'ochre', roof: 'brown' }, house: { type: 'house', look: 1 }, brick_house: { type: 'house', look: 3, wall: 'brick' },
-    apartment: { type: 'house', look: 2, wall: 'white' }, farm: { type: 'barn' }, windmill: { type: 'windmill' }, warehouse: { type: 'barn', wall: 'brick' }, granary: { type: 'barn' },
-    bakery: { type: 'house', look: 3, wall: 'brick' }, watermill: { type: 'house', look: 2 }, fishing_hut: { type: 'house', look: 0 }, station: { type: 'barn' }, tower: { type: 'ef10_tower' }, garden: { type: 'ef10_field' }, grain_field: { type: 'ef10_field' } }
+  // ALPHA 12 I4: the buildings of the village have the drawings of tools/village-art (village10.js says which, or which substitute)
+  // the water of the drawn land, for a building saved before places knew their shore: the river flows, the other water stands
+  const drawnWater = site => (x, y) => site.inRiver && site.inRiver(x, y, 0) ? 'flowing' : site.land && site.land.inWater && site.land.inWater(x, y, 0) ? 'still' : null
+  const drawing = (site, it) => W.EF11Village.of(it, { shore: (type, at, axis) => W.EFWorldSites.shoreCheck(type, at, axis, { water: drawnWater(site) }).ok })
   const OLD_WORKS = [-1, -1.5, 19.5, 11.8]      // the ground of the steelworks
   let items = [], shape = '', mine = [], cache = null, land = null, region = null, onPick = null, speed = 1
 
@@ -22,7 +22,8 @@
   // a building on a shore (10G.3) is as large as its hut, jetty and wheel together
   const shoreParts = it => W.EF11Shore.parts(it.type, it.at, it.axis, W.EFWorldSites)
   const bound = rects => rects.reduce((b, r) => r ? [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] : b, [1e9, 1e9, -1e9, -1e9])
-  const rect = it => { if (it.axis) { const p = shoreParts(it); return bound([p.hut, p.deck, p.wheel]) }
+  const rect = it => { if (it.axis) { const p = shoreParts(it), h = it.axis === 'dry' ? 0 : W.EFWorldSites.SHORE[it.type].size / 2
+      return bound([p.hut, p.deck, p.wheel, h ? [it.at[0] - h, it.at[1] - h, it.at[0] + h, it.at[1] + h] : null]) }
     const [w, d] = it.view === 'well' ? [1.2, 1.2] : size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
   // the ground a thing needs free: a quarry its whole variant ground, the drawn works their lanes before and behind
   const cleared = it => { const r = rect(it)
@@ -38,19 +39,21 @@
     if (it.view === 'well') return W.EFEnvAssets.object(it.depth === 'deep' ? 'deepwell' : 'well', { id, x: it.at[0], y: it.at[1], z: groundAt(site, [it.at[0], it.at[1], it.at[0], it.at[1]]), region, state: { progress: it.progress } })
     if (it.view === 'forest') return W.EFEnvAssets.object('forest', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { hours: it.hours || 0, harvested: it.harvested || 0, irrigated: !!it.irrigated } })
     if (it.view === 'earth') return W.EFEnvAssets.object('earthwork', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { kind: it.work || 'level', progress: it.progress, active: it.progress < 1 } })
-    if (it.axis) { const p = shoreParts(it), zz = groundAt(site, p.hut), b = { x: p.hut[0], y: p.hut[1], w: p.hut[2] - p.hut[0], d: p.hut[3] - p.hut[1] }
+    const v = drawing(site, it)
+    if (v && v.draw) return W.EFVillage.object(v.draw, { id, x: it.at[0], y: it.at[1], z: it.axis ? groundAt(site, shoreParts(it).hut) : z, axis: v.axis, region, state: state(it) })
+    if (it.axis || v) { const p = shoreParts(Object.assign({}, it, { axis: 'dry' })), b = { x: p.hut[0], y: p.hut[1], w: p.hut[2] - p.hut[0], d: p.hut[3] - p.hut[1] }, zz = groundAt(site, p.hut)
       if (it.view !== 'works') return { type: 'ef10_site', x: b.x, y: b.y, z: zz, id, ef: { w: b.w, d: b.d, h: 1.2, progress: it.view === 'plan' ? -1 : it.progress || 0 } }
-      return { type: 'ef10_shore', x: box.x, y: box.y, z: zz, id, ef: { w: box.w, d: box.d, h: 1.6, progress: 1, hut: p.hut, deck: p.deck, wheel: p.wheel } } }
-    if (it.view === 'works' && STAND_IN[it.type]) { const a = STAND_IN[it.type]
-      if (a.type.startsWith('ef10_')) return { type: a.type, x: box.x, y: box.y, z, id, ef: { w: box.w, d: box.d, h: box.h, progress: 1 } }
-      return { type: a.type, x: it.at[0], y: it.at[1], z, id, look: a.look, wall: a.wall, roof: a.roof, axis: 'x', s: (String(id).length % 7) / 7 } }
+      return { type: 'ef10_shore', x: b.x, y: b.y, z: zz, id, ef: { w: b.w, d: b.d, h: 1.6, progress: 1, hut: p.hut, deck: null, wheel: null } } }
     return { type: 'ef10_site', x: box.x, y: box.y, z, id, ef: { w: box.w, d: box.d, h: box.h, progress: it.view === 'plan' ? -1 : it.progress || 0 } }
   }
+  const calm = () => !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const state = it => ({ occupied: it.occupied, active: !it.mode || it.mode === 'running', reducedMotion: calm() })
   const stageOf = it => Math.max(1, Math.min(3, 1 + Math.floor((it.level || 0) / 2)))
 
   // ---- what changes without building the view anew
   function update(o, it) {
     if (o.ei) { o.ei.mode = it.mode || 'running'; o.ei.stock = { input: it.input || 0, output: it.output || 0 }; o.ei.orders = { collect: !!it.collect, deliver: !!it.deliver }; o.ei.stand = it.stand === undefined ? 1 : it.stand }
+    else if (o.env && o.type.startsWith('vl_')) Object.assign(o.env, state(it))
     else if (o.env) Object.assign(o.env, it.view === 'forest' ? { hours: it.hours || 0, harvested: it.harvested || 0 } : it.view === 'earth' ? { progress: it.progress, kind: it.work } : { progress: it.progress })
     else if (o.ef) o.ef.progress = it.view === 'plan' ? -1 : it.view === 'site' ? it.progress || 0 : 1
   }
@@ -83,7 +86,7 @@
   function levelled(base) {
     const pad = (b, road) => { const z = Math.max(0, base.height((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); return [Math.floor(b[0]), Math.floor(b[1]), Math.ceil(b[2]), Math.ceil(b[3]), z, road] }
     const flat = items.filter(i => i.levelled).map(i => pad(groundOf(i), false))
-    for (const i of items) if (!i.levelled && !i.axis && i.type !== 'quarry' && (i.view === 'works' || i.view === 'site' || i.view === 'plan') && span(base.height, rect(i)) > 0.3) flat.push(pad(rect(i), true))
+    for (const i of items) if (!i.levelled && !i.axis && i.type !== 'quarry' && (i.view === 'works' || i.view === 'site' || i.view === 'plan') && span(base.height, rect(i)) > (W.EF11Village.TYPES.includes(i.type) ? 0.15 : 0.3)) flat.push(pad(rect(i), true))
     if (!flat.length) return base
     return Object.assign({}, base, { height: (x, y) => { const f = flat.find(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); return f && !(f[5] && base.roadDist(x, y) <= 0) ? f[4] : base.height(x, y) } })
   }
@@ -210,10 +213,6 @@
         stake(x1, y1, Math.max(0.3, rise * 0.7 + 0.3))
         for (let i = 0; i < 3; i++) solid(c, K, o.x + 0.1, o.y + d - 0.5 + i * 0.12, o.x + 0.9, o.y + d - 0.4 + i * 0.12, z, z + 0.1 + (1 - Math.min(1, progress)) * 0.2, [172, 128, 80])       // material
       } },
-    ef10_tower: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, 4.2],
-      draw(c, o, K) { const cx = o.x + o.ef.w / 2, cy = o.y + o.ef.d / 2, z = o.z || 0; solid(c, K, cx - 0.45, cy - 0.45, cx + 0.45, cy + 0.45, z, z + 3, [150, 112, 76]); solid(c, K, cx - 0.65, cy - 0.65, cx + 0.65, cy + 0.65, z + 3, z + 3.2, [120, 90, 64]); solid(c, K, cx - 0.5, cy - 0.5, cx + 0.5, cy + 0.5, z + 3.75, z + 4.05, [150, 84, 62]) } },
-    ef10_field: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, 0.4],
-      draw(c, o, K) { const { w, d } = o.ef, z = (o.z || 0) + 0.02; face(c, K, [[o.x, o.y, z], [o.x + w, o.y, z], [o.x + w, o.y + d, z], [o.x, o.y + d, z]], [128, 100, 66], K.NZ); for (let y = o.y + 0.35; y < o.y + d - 0.2; y += 0.55) solid(c, K, o.x + 0.2, y, o.x + w - 0.2, y + 0.18, z, z + 0.16, [116, 150, 70]) } }
   }
 
   // ---- ALPHA 11D (K-131): the same two questions without holding up the screen. A worker runs the marked code blocks of this page (the country,
@@ -276,9 +275,9 @@
   function start(o) {
     onPick = o && o.onPick
     Object.assign(W.EFLandArt = W.EFLandArt || {}, ART)
-    W.EFEI.register(); W.EFEnvAssets.register()
+    W.EFEI.register(); W.EFEnvAssets.register(); W.EFVillage.register()
     W.requestAnimationFrame(frame)
   }
   W.EF10World = { start, set, site, regionOf, spot, regionOfLater, spotLater, pick, screenOf, goto, rect, size, items: () => items, land: () => land || W.EFWorldPage.site,
-    state: () => ({ items: items.length, objects: mine.map(o => o.type), shape, builds, worked, why }) }
+    state: () => ({ items: items.length, objects: mine.map(o => o.type), drawn: mine.map(o => [o.efKey, o.type, o.axis || '', o.env && o.env.occupied !== undefined ? o.env.occupied : null]), shape, builds, worked, why }) }
 })()

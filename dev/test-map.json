@@ -832,6 +832,30 @@
    "id": "alpha10:shore.check",
    "cmd": "node tests/shore.check.cjs",
    "cwd": "alpha10"
+  },
+  {
+   "id": "village-art:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/village-art"
+  },
+  {
+   "id": "village-art:placement",
+   "cmd": "node tests/placement.cjs",
+   "cwd": "tools/village-art"
+  },
+  {
+   "id": "alpha10:village.check",
+   "cmd": "node tests/village.check.cjs",
+   "cwd": "alpha10"
+  },
+  {
+   "id": "alpha10:village.browser",
+   "cmd": "node tests/village.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
   }
  ],
  "modules": [
@@ -1161,6 +1185,18 @@
    ]
   },
   {
+   "id": "village art",
+   "paths": [
+    "tools/village-art/**"
+   ],
+   "tests": [
+    "village-art:check",
+    "village-art:placement",
+    "alpha10:village.check",
+    "alpha10:village.browser"
+   ]
+  },
+  {
    "id": "alpha10 integration",
    "paths": [
     "alpha10/**"
@@ -1180,7 +1216,9 @@
     "alpha10:people.browser",
     "alpha10:daylight.browser",
     "alpha10:usability.browser",
-    "alpha10:shore.check"
+    "alpha10:shore.check",
+    "alpha10:village.check",
+    "alpha10:village.browser"
    ]
   }
  ],
@@ -1225,7 +1263,11 @@
    "tools/early-industry/environment/tests/pictures.cjs",
    "alpha10/tests/pictures.cjs",
    "alpha10/tests/pace.cjs",
-   "tools/identity/tests/perf.cjs"
+   "tools/identity/tests/perf.cjs",
+   "tools/village-art/tests/measure.cjs",
+   "tools/village-art/tests/pictures.cjs",
+   "tools/village-art/tests/records.cjs",
+   "tools/village-art/tests/real.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"

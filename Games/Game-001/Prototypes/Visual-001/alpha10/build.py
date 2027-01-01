@@ -76,6 +76,9 @@ modules=[*ECONOMY,*VILLAGE,*names('settlement-world/src/','ground route footprin
     'visual-study/src/vegetation.js','world-logic-audit/rules.js']
 own=(D/'wellspot.js').read_text()+'\n'+(D/'shore.js').read_text()+'\n'+(D/'world10.js').read_text()
 assert '</script' not in own.lower()
+# ALPHA 12 I4: the drawings of the village buildings, in their load order; only the page draws, so the worker does not get them
+drawings='\n'.join(src(f) for f in names('village-art/src/','kit village residential food infra'))+'\n'+(D/'village10.js').read_text()
+assert '</script' not in drawings.lower()
 # ALPHA 11D (K-131): the blocks that work out a country are marked, so that a background worker can run exactly the same code (world10.js)
 MARK='<script data-ef="country">'
 def mark(head):
@@ -84,7 +87,7 @@ def mark(head):
     world=world.replace('<script>'+head,MARK+head,1)
 for f in ['mech/design.js','mech/smelter.js','world/land.js']: mark((T/'handover'/f).read_text()[:200])
 added=(MARK+'\n'.join(src(f) for f in modules)+'</script>\n'+MARK+'window.EF10_FOOTPRINTS='+json.dumps(FP,ensure_ascii=False).replace('<',r'\u003c')+
-    ';window.EF10_CATALOG=window.EFProcGenCatalog</script>\n'+MARK+own+'</script>\n<script>EF10World.start()</script>\n')
+    ';window.EF10_CATALOG=window.EFProcGenCatalog</script>\n<script>'+drawings+'</script>\n'+MARK+own+'</script>\n<script>EF10World.start()</script>\n')
 # in front of the page's start script
 starts=[m for m in re.finditer(r'<script>([\s\S]*?)</script>',world) if "const $ = id => document.getElementById(id), hash = " in m.group(1)]
 assert len(starts)==1,'start script of the world page'

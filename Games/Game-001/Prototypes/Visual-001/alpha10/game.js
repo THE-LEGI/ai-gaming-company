@@ -110,6 +110,7 @@ function alphaGame(G, s, libs) {
   const reserves = () => { const E = state() && state().ext.settlements; return (E && E.region.parcels || []).filter(p => p.at && GROUND[p.kind]).map(p => ({ type: GROUND[p.kind], at: p.at.slice(), variant: p.kind === 'stone' ? p.variant || (p.method === 'quarry' ? 'hill' : 'pit') : undefined, levelled: !!p.levelled })) }
 
   // ---- what stands where, for the picture. spot(type, standing) finds a place for a village building that has none yet.
+  const HOMES = ['timber_house', 'house', 'brick_house', 'apartment']
   const SHORELINE = ['fishing_hut', 'watermill']       // 10G.3: a place of its own on the water, and the way it faces (kept with it)
   function items(spot) {
     const S = state(), E = S.ext.settlements, parcels = E && E.region.parcels || [], V = view(), out = [], shown = new Set()
@@ -174,6 +175,9 @@ function alphaGame(G, s, libs) {
       }
     }
     for (const q of later.splice(0)) put(...q)
+    // windows are lit where somebody lives
+    const lived = new Set(households().map(h => h.home))
+    for (const i of out) if (HOMES.includes(i.type)) i.occupied = lived.has(i.key) ? 1 : 0
     return out
   }
   const finished = type => !!eco && view().blueprints.some(b => b.type === type && b.finished)
