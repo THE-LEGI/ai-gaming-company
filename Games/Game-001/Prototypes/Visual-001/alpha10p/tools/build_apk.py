@@ -27,7 +27,7 @@ def manifest():
  intent=tag('intent-filter',{},tag('action',{'name':'android.intent.action.MAIN'})+tag('category',{'name':'android.intent.category.LAUNCHER'}))
  activity=tag('activity',{'name':name,'exported':True,'screenOrientation':1},intent)
  app=tag('application',{'label':'Endless Factory Alpha','allowBackup':False,'hardwareAccelerated':True},activity)
- xml=tag('manifest',{'package':pkg,'versionCode':1,'versionName':'10G.1'},tag('uses-sdk',{'minSdkVersion':26,'targetSdkVersion':34})+tag('uses-permission',{'name':'android.permission.INTERNET'})+app)
+ xml=tag('manifest',{'package':pkg,'versionCode':2,'versionName':'10G.1-2'},tag('uses-sdk',{'minSdkVersion':26,'targetSdkVersion':34})+tag('uses-permission',{'name':'android.permission.INTERNET'})+app)
  offsets=[];s=b''
  for a in strings:offsets.append(len(s));s+=h(len(a))+a.encode('utf-16le')+h(0)
  pool=chunk(1,u(len(strings),0,0,28+4*len(strings),0),u(*offsets)+pad(s))
@@ -55,7 +55,7 @@ def dex():
  for d in args:ao[d]=off();data.extend(pad(u(len(d))+h(*map(ti,d))))
  ids+=u(*map(si,types))+b''.join(u(si(short(r,d)),ti(r),ao[d]) for r,d in protos)+b''.join(h(ti(a),pi((r,d)))+u(si(b)) for a,b,r,d in mids)
  def invoke(op,i,*regs):return h(op+(len(regs)<<12),mi(i),sum(r<<(4*k) for k,r in enumerate(regs)))
- def code(n,ins,ops):return h(n,ins,6,0)+u(0,len(ops)//2)+ops
+ def code(n,ins,ops):return h(n,ins,1 if n==1 else 6,0)+u(0,len(ops)//2)+ops
  maps.append((0x2001,2,off()));init=off()
  data.extend(pad(code(1,1,invoke(0x70,2,0)+h(14))))
  create=off()

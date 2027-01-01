@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1
+# Endless Factory Android Alpha 1 (APK build 2)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
 [APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-android/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 7c4f9d7a10dd787503a440cbbd4dea8b3d14774eff302419511916fbf956bfb1
+APK SHA-256 bb6a62da00b041bb08961ee54bcdcc6187e5553400854c1f11e55d17af6675e6
 
 ## Trial
 
@@ -21,7 +21,7 @@ Python 3 with cryptography and Node 24. Keep the two distinct RSA test keys outs
     python tools/build_apk.py "$ANDROID_ALPHA_KEY"
     python tools/verify.py
 
-The small SDK-free builder emits binary XML, DEX and a v2 signing block. Local checks cover payload, checksums and signing, not Android platform verification. Validate with apksigner and a physical Android before wider distribution. No device, emulator or live update test yet.
+The small SDK-free builder emits binary XML, DEX and a v2 signing block. Local checks cover payload, checksums and signing, not Android platform verification. APK build 1 failed Android dexdump verification on the constructor (outs_size 6, registers_size 1). Build 2 uses one outgoing argument there. Verified with Android dexdump and apksigner. No device, emulator or live update test of build 2 yet.
 
 ## Update channel
 

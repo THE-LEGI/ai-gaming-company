@@ -31,3 +31,15 @@ assert num(d[8:12])==zlib.adler32(d[12:]) and d[12:32]==hashlib.sha1(d[32:]).dig
 assert z.read('assets/index.html')==open('out/index.html','rb').read()
 m=z.read('AndroidManifest.xml');assert num(m[4:8])==len(m)
 print("APK v2 RSA signature and content digest, DEX checksum, manifest size, bundled HTML match")
+# Check each code_item including the activity constructor, even in a signed APK.
+index=num(d[52:56])
+items=[struct.unpack_from('<HHII',d,index+4+12*i) for i in range(num(d[index:index+4]))]
+_,_,count,pos=next(item for item in items if item[0]==0x2001)
+assert count==2
+for i in range(count):
+ pos=(pos+3)&~3
+ registers,ins,outs,tries,debug,length=struct.unpack_from('<HHHHII',d,pos)
+ assert ins<=registers and (outs<=5 or outs<=registers), (i,registers,ins,outs)
+ assert tries==0 and length>0
+ pos+=16+2*length
+print("DEX method register bounds OK")
