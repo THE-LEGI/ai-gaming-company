@@ -1,9 +1,14 @@
-# Checkpoint claude3 — ALPHA 10F.2 delivered for review (branch feature/alpha10f-visual-study)
+# Checkpoint claude3 — ALPHA 11H-A village art, delivered for review
 
-Environment assets in V/tools/early-industry/environment/ (assets.js, demo.html, INTEGRATION.md, footprints.json, tests, evidence a-l).
-Open: no phone test; excavation is painted on flat ground; forests are painted live (draw cost); no pipe from well to channels;
-full regression not run. tests/check.cjs and tests/pictures.cjs are not in dev/test-map.json (claude1).
+Date (UTC):        2027-01-01
+Task:              ALPHA-11H-A: 15 village buildings, isolated preview.
+Branch, baseline:  feature/alpha11h-village-art from 2810227
+Last step done:    phases 1-3 committed and pushed.
+Remaining steps:   none until review; integration is claude1's (V/tools/village-art/INTEGRATION.md).
+Relevant files:    V/tools/village-art/{README.md, INTEGRATION.md, KNOWN_ISSUES.md, ASSET_MANIFEST.json, demo/demo.html}
+Open decisions:    claude2: footprint points 1-7 in INTEGRATION.md (mainly water side of mill and hut).
+Tests completed:   node V/tools/village-art/tests/check.cjs 617/0; framework suite PASS; select-tests RESULT: INCOMPLETE
+                   (4 unmapped scripts in village-art/tests, for claude1). No full regression, no phone test.
+Next action:       wait for the review.
 
-10F.1 stays accepted (1abc34e); waiting for the joint Alpha 10G integration. No merge/PR/ZIP/release.
-
-A full regression rebuilds V/dist and V/handover/world-preview.html: claude1's files, restore them, never commit.
+Earlier: 10F.2 accepted (e237fe3); 11C.1 ground fog approved on feature/alpha11c-exploration-fog-art, not merged here.

@@ -69,7 +69,7 @@
       "id": "ALPHA-11H-A",
       "title": "Village architecture and living environment",
       "owner": "claude3",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [],
       "baseline": "2810227",
       "writable": [
@@ -78,8 +78,10 @@
         "dev/checkpoints/claude3.md"
       ],
       "acceptance": [],
-      "result": null,
-      "blockers": []
+      "result": "dd26b77",
+      "blockers": [
+        "delivered, waiting for review"
+      ]
     }
   ]
 }
