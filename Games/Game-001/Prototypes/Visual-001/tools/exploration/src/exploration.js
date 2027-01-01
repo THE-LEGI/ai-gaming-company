@@ -12,6 +12,7 @@
   const FRIGHTS = { meadow: ['strange_lights'], forest: ['strange_noises', 'old_bones'], hills: ['dark_cave', 'old_bones'], mountain: ['rockfall', 'dark_cave'], marsh: ['thick_fog', 'strange_lights'], dry: ['sand_storm', 'old_bones'], water: ['thick_fog', 'dark_shape'] };
   const FINDS = { meadow: ['herbs', 'old_path'], forest: ['berries', 'animal_tracks'], hills: ['clay_bank', 'viewpoint'], mountain: ['viewpoint', 'spring'], marsh: ['reeds', 'old_path'], dry: ['old_well', 'viewpoint'], water: ['shells', 'driftwood'] };
   const RARE = { meadow: 'stone_circle', forest: 'ancient_oak', hills: 'ruined_mill', mountain: 'crystal_cave', marsh: 'sunken_bell', dry: 'painted_rock', water: 'old_wreck' };
+  const needsOf = (terrain, t) => { const needs = TERRAIN[terrain].needs.slice(); if (C.season(dayOf(t)) === 'winter' && !needs.includes('warm_clothes') && (terrain === 'hills' || terrain === 'forest')) needs.push('warm_clothes'); return needs; };
   const fail = (error, more) => Object.assign({ ok: false, error }, more), ok = more => Object.assign({ ok: true }, more);
   const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
   const dayOf = t => Math.floor(t / DAY);
@@ -53,7 +54,7 @@
       const p = party(ids); if (!p.ok) return p;
       const food = supplies && supplies.food !== undefined ? supplies.food : 0, items = (supplies && supplies.items) || [];
       if (!int(food, 0, 1e6)) return fail('bad_supplies'); if (!stock(items)) return fail('unknown_item');
-      const t = TERRAIN[a.terrain], winter = C.season(dayOf(now || D.now)) === 'winter', needs = t.needs.slice(); if (winter && !needs.includes('warm_clothes') && (a.terrain === 'hills' || a.terrain === 'forest')) needs.push('warm_clothes');
+      const t = TERRAIN[a.terrain], winter = C.season(dayOf(now || D.now)) === 'winter', needs = needsOf(a.terrain, now || D.now);
       let missing = needs.filter(i => !items.includes(i)); const d = a.detour, detour = missing.length > 0 && !!d && a.unequipped >= DETOUR_AFTER && missing.every(i => d.avoids.includes(i)); if (detour) missing = [];
       const way = Math.round(steps(a) * STEP * t.pace * (detour ? d.factor : 1)), need = ids.length * Math.max(1, Math.ceil((2 * way + SEARCH) / 3600));
       // what is not carried is gathered on the way: every ration brought shortens the journey
@@ -159,7 +160,7 @@
     // what the village may know of the journeys under way; a fright only while it waits for an answer
     const expeditions = () => D.expeditions.map(e => ({ id: e.id, owner: e.owner, area: e.area, party: e.party.slice(), phase: e.phase, left: e.left, fright: e.phase === 'waiting' ? e.fright : null, deadline: e.phase === 'waiting' ? e.at : null }));
     // equipment without which some place within reach stays shut: the host has to make it obtainable
-    const needed = () => [...new Set(targets().flatMap(a => TERRAIN[a.terrain].needs.filter(i => !(a.detour && a.detour.avoids.includes(i)))))].sort();
+    const needed = now => [...new Set(targets().flatMap(a => needsOf(a.terrain, now || D.now).filter(i => !(a.detour && a.detour.avoids.includes(i)))))].sort();          // with what this season asks for
     // for the home screen: unseen notices, oldest first
     const notices = () => D.notices.filter(n => !n.seen).map(n => Object.assign({}, n));
     function acknowledge(n) { const x = D.notices.find(q => q.n === n); if (!x) return fail('unknown_notice'); x.seen = true; return ok(); }

@@ -7,3 +7,10 @@
 5. Keep the text of `save()` beside the identity save; both must be saved together.
 6. Workforce: subtract `absent().households` from the workers of each household, and give `host.canLeave` so that a working resident is not sent.
 7. Home screen: show `notices()`, then `acknowledge`.
+
+## Alpha 12 W4: supplies (`src/supplies.js`)
+`make({ game, economy, data })` wraps departure, return, funding and the Cozy deposit: `buy(item, key)`, `plan`, `start(area, ids, { food }, now)`, `collect(id)`, `decide`, `cozyOrder`, `save()`.
+- Use these instead of the game's own calls. Save economy, exploration and this text together.
+- Food comes from the central stores, plainest first; the village keeps one meal for everybody. A ration is one portion.
+- Equipment source: bought for money. **Proposed prices, owner's decision open:** rope 20, boots 30, water_skins 25, warm_clothes 40, boat 150; funding a frightened party 60.
+- `needed(now)` now includes the winter clothes.
