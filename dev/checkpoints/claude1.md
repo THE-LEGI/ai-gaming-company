@@ -9,3 +9,4 @@
     Open decisions:  owner: longer wait at a new game (K-131); job assignment; trade rule (K-129); generator (K-127); phone test; main
     Tests completed: targeted alpha10 suites pass; full regression running
     Next action:     finish verification and deliver for review
+    Later, not part of 11D: village art 11H-A (feature/alpha11h-village-art, 1e821f1, tools/village-art/INTEGRATION.md), when assigned
