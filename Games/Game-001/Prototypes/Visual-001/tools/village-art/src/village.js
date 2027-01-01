@@ -57,14 +57,14 @@
       box: o => { const f = footprint(o); return [f[0], f[1], f[2], f[3], T.height]; },
       draw: (c, o, K) => { if (!(K && K.contact && K.snow === true)) paint(K, c, o); },
       live: (g, o, K) => paintLive(K, g, o),
-      liveBox: o => { const f = footprint(o); return [f[0] - 0.4, f[1] - 0.4, f[2] + 0.4, f[3] + 0.4, (o.z || 0) - 0.6, (o.z || 0) + T.height + 1.4]; },
+      liveBox: o => { const f = footprint(o), m = 0.4 + (T.reach || 0); return [f[0] - m, f[1] - m, f[2] + m, f[3] + m, (o.z || 0) - 0.6, (o.z || 0) + T.height + 1.4]; },
       lights };
     return Object.keys(TYPES);
   }
   const record = type => { const T = TYPES[type], o = object(type, { id: 'record.' + type }), P = context(o).plan;
     return { type, phase: T.phase, footprint: T.box, height: T.height, provisionalHeight: T.provisionalHeight, cartAccess: T.cart, needsWater: T.needs, occupants: T.occupants,
       entrances: (P.doors || []).map(d => ({ at: V.on(d.s, d.c, d.u, d.z || 0).map(v => +v.toFixed(2)), widthM: +((d.w || V.DOOR_W) * 2).toFixed(2), heightM: +((d.h || V.DOOR) * 2).toFixed(2) })),
-      windows: (P.windows || []).length, animated: T.animated || [] }; };
+      windows: (P.windows || []).length, animated: T.animated || [], airReach: T.reach || 0 }; };
   const api = { add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
   root.EFVillage = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

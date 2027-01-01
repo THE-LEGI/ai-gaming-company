@@ -24,7 +24,7 @@
   const bar = document.createElement('div'); bar.id = 'vbar'; bar.style.cssText = 'position:fixed;left:6px;top:calc(56px + env(safe-area-inset-top));z-index:20;display:flex;flex-wrap:wrap;gap:4px;max-width:96vw';
   const btn = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.minHeight = '40px'; b.onclick = fn; bar.appendChild(b); return b; };
   const pickers = document.createElement('select'); pickers.style.minHeight = '40px'; pickers.appendChild(new Option('Gebäude ansehen …', ''));
-  for (const type of window.VillageGallery) if (EFVillage.TYPES[type]) pickers.appendChild(new Option(NAMES[type], type)); pickers.onchange = () => { if (!pickers.value) return; const v = 'g_' + pickers.value; if (S.views[v]) set({ view: v }); else go({ layout: 'gallery', view: v }); }; bar.appendChild(pickers);
+  for (const type of window.VillageGallery) if (EFVillage.TYPES[type]) pickers.appendChild(new Option(NAMES[type], type)); pickers.onchange = () => { if (!pickers.value) return; const wet = window.VillageWet[pickers.value], v = wet || 'g_' + pickers.value; if (wet && S.views[v]) set({ view: v }); else go({ layout: 'single', view: v }); }; bar.appendChild(pickers);
   for (const [text, v] of [['Dorf', 'village'], ['Straße', 'street'], ['Felder', 'farm'], ['Mühle', 'mill'], ['Bahnhof', 'station'], ['Ufer', 'shore'], ['Alle', 'gallery'], ['Weit', 'far']]) btn(text, () => { if (S.views[v]) set({ view: v }); else go({ layout: v === 'gallery' ? 'gallery' : 'world', view: v }); });
   btn('+', () => { zoom *= 1.35; still(); }); btn('−', () => { zoom /= 1.35; still(); });
   btn('Tag / Nacht', () => { night = !night; set({ t: night ? 'night' : 'day' }); });

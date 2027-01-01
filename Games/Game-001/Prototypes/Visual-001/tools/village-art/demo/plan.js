@@ -1,29 +1,34 @@
-// Demonstration only: where the buildings stand. Gallery: one of each on a meadow; village north of the river; farm land and water.
+// Demonstration only: where the buildings stand. All places lie on flat, painted, free land of the test world (the works and their road in between).
 (function (root) {
   'use strict';
   const GALLERY = ['timber_house', 'house', 'brick_house', 'apartment', 'farm', 'bakery', 'watermill', 'fishing_hut', 'garden', 'grain_field', 'windmill', 'warehouse', 'granary', 'station', 'tower'];
-  // all places lie inside the painted land of the test world (x + y in -36..38, x - y in -34..24) and off the works
-  root.VillagePlan = function (site, layout) {
-    const objects = [], views = {};
-    if (layout === 'gallery') {
-      // rows of five on the meadow north of the river (where the village stands in the other layout)
-      GALLERY.forEach((type, i) => { const x = -14.6 + (i % 5) * 5.4, y = -8.8 - Math.floor(i / 5) * 4.2; objects.push([type, +x.toFixed(2), +y.toFixed(2), type === 'house' ? { state: { notify: 'news' } } : null]); views['g_' + type] = [x - 0.9, y - 0.9, 2.7]; });
-      views.gallery = [-4.5, -13, 0.8];
-      return { objects, views, clear: [[-18, -20, 11, -6.8]] };
+  const WET = { watermill: 'mill', fishing_hut: 'shore' };      // these stand at real water in every layout
+  root.VillagePlan = function (site, hash) {
+    const objects = [], views = {}, layout = hash.layout || 'world';
+    const add = (type, x, y, extra) => objects.push([type, +x.toFixed(2), +y.toFixed(2), extra]);
+    // the watermill on the north bank (axis 'y': its wheel side faces +y), the fishing hut where the lake begins
+    const mx = -12, my = site.river.c(mx) - site.river.half(mx) - 0.55; add('watermill', mx, my, { axis: 'y' }); views.mill = [mx, my, 3];
+    const hx = 1.5; let hy = 12; while (hy < 22 && !site.land.inWater(hx + 0.55, hy + 0.86)) hy += 0.05; add('fishing_hut', hx, hy); views.shore = [hx - 0.5, hy - 0.2, 2.8];
+    const clear = [[mx - 1, my - 1, mx + 4, my + 4], [hx - 2, hy - 1.5, hx + 4, hy + 3]];
+    if (layout === 'single') {
+      // one building alone, so that nothing hides it
+      const type = String(hash.view || 'g_house').slice(2); if (!WET[type] && GALLERY.includes(type)) { add(type, 24, 14, type === 'house' ? { state: { notify: 'news' } } : null); views['g_' + type] = [23.2, 13.4, type === 'grain_field' || type === 'station' ? 2 : type === 'windmill' || type === 'tower' ? 2 : 2.7]; }
+      clear.push([17, 10.5, 31, 19]);
+    } else if (layout === 'gallery') {
+      GALLERY.filter(t => !WET[t]).forEach((type, i) => add(type, -6 + (i % 7) * 6.2 + (i < 7 ? 0 : 1.5), i < 7 ? 12.8 : 17.6, null));
+      views.gallery = [13, 15, 0.75];
+      clear.push([-11, 10.5, 38, 20]);
+    } else {
+      // village on the meadow south-east of the works
+      for (const q of [['house', 14, 13, { state: { notify: 'wish' } }], ['timber_house', 17.4, 12.8], ['brick_house', 20.8, 13, { state: { notify: 'return' } }], ['apartment', 25, 12.9], ['bakery', 29.2, 13], ['garden', 33, 13],
+        ['timber_house', 15, 17.4, { state: { occupied: 0.4 } }], ['house', 18.6, 17.4], ['warehouse', 23.4, 17.6], ['brick_house', 27.6, 17.4], ['granary', 31.2, 17.4], ['station', 37, 13.5], ['tower', 36, 17.5]]) add(q[0], q[1], q[2], q[3]);
+      // farm land to the west, between the road and the lake
+      for (const q of [['farm', -7.5, 13.6], ['grain_field', -1.5, 14], ['grain_field', 4.8, 14], ['windmill', 9.4, 13], ['garden', 9.6, 16.6]]) add(q[0], q[1], q[2]);
+      views.village = [23.5, 15, 1.45]; views.street = [19, 14, 2.4]; views.farm = [0.5, 14.5, 1.4]; views.station = [36.5, 14.5, 2.1];
+      views.far = [12, 8, 0.5];
+      clear.push([10, 11, 40.5, 20], [-12, 11, 12, 18.6]);
     }
-    // village street north of the river
-    const V = [['house', -11.6, -11.4, { state: { notify: 'wish' } }], ['timber_house', -8.4, -11.6], ['brick_house', -5.2, -11.4, { state: { notify: 'return' } }], ['apartment', -1.2, -11.5], ['bakery', 2.8, -11.4],
-      ['timber_house', -10.8, -15.4, { state: { occupied: 0.4 } }], ['house', -7.4, -15.4], ['warehouse', -2.8, -15.8], ['brick_house', 1.6, -15.4], ['granary', 4.8, -15.4], ['garden', 6.6, -11.4], ['house', -15, -11.6]];
-    for (const q of V) objects.push(q);
-    views.village = [-4.5, -12.8, 1.45]; views.street = [-7.5, -11.4, 2.4];
-    // fields, windmill and station south of the works road
-    for (const q of [['farm', -11, 13.6], ['grain_field', -4, 14], ['grain_field', 2.5, 14], ['windmill', -16, 13], ['garden', -7.5, 16.2], ['station', 12, 13.6], ['tower', 17.5, 13], ['granary', 8, 15.5]]) objects.push(q);
-    views.farm = [-6, 13.5, 1.5]; views.station = [12.5, 13, 2.2];
-    // the watermill stands on the south bank of the river, its wheel towards the water; the fishing hut on the shore of the lake
-    const mx = -12, my = site.river.c(mx) + site.river.half(mx) + 0.85; objects.push(['watermill', mx, +my.toFixed(2)]); views.mill = [mx, my, 3];
-    objects.push(['fishing_hut', -6.6, 16.7]); views.shore = [-6, 17.5, 2.8];
-    views.far = [-1, -1, 0.55];
-    return { objects, views, clear: [[-18, -19, 9.4, -9], [-19, 11, 7, 17.5], [8, 11, 20, 17]] };
+    return { objects, views, clear };
   };
-  root.VillageGallery = GALLERY;
+  root.VillageGallery = GALLERY; root.VillageWet = WET;
 })(window);

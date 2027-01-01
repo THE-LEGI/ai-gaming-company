@@ -26,7 +26,8 @@ for (const type of types) {
   ok(b.every((v, i) => Math.abs(v - w[i]) < 0.101), type + ' footprint ' + JSON.stringify(T.box) + ' differs from parcel ' + JSON.stringify(parcel));
   for (const region of ['alpine', 'lowland', 'arid']) for (const axis of ['x', 'y']) {
     const q = V.object(type, { id: 't.' + type, x: 10, y: 20, region, axis }), f = V.footprint(q), all = drawn(q).pts.concat(moving(Object.assign(q, { env: Object.assign(q.env, { active: true, t: 3.2 }) })).pts);
-    const out = all.filter(p => !(p[0] >= f[0] - 0.2 && p[0] <= f[2] + 0.2 && p[1] >= f[1] - 0.2 && p[1] <= f[3] + 0.2));
+    // only a declared moving part may reach beyond, and only well above people
+    const out = all.filter(p => { const m = 0.2 + (p[2] > 1.2 ? T.reach || 0 : 0); return !(p[0] >= f[0] - m && p[0] <= f[2] + m && p[1] >= f[1] - m && p[1] <= f[3] + m); });
     // smoke and the notice rise above the roof; nothing drawn into the kept picture may
     const high = drawn(q).pts.filter(p => p[2] > T.height + 0.05), low = drawn(q).pts.filter(p => p[2] < -0.35);
     ok(all.length > 50, type + ' ' + region + ' draws');
