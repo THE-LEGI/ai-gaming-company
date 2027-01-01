@@ -48,4 +48,15 @@ def boost(w):
       if(sx[i]===x&&sy[i]===y)return sz[i];
       const v=Math.max(0,site.height(x,y));sx[i]=x;sy[i]=y;sz[i]=v;return v;
     };""")
+ # On an abrupt light jump the old overview and previous zoom tiles cannot
+ # stand in for the new light, even when moving before the border is ready.
+ for args in ('1e9','1e9, true'):
+    edit('if (!over) { stop(); job = beginOver(key); run('+args+'); }',
+         """const jump=lastDark!==null&&Math.abs(lastDark-env.dark)>.42;
+      lastDark=env.dark;
+      if(jump)invalidate();
+      if(!over||jump){stop();job=beginOver(key);run("""+args+""");}""")
+ tag='    function beginOver(key) { const w = Math.ceil((R.x1 - R.x0) * OVERVIEW)'
+ assert w.count(tag)==2
+ w=w.replace(tag,'    let lastDark=null;\n'+tag)
  return w

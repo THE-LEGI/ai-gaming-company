@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 6, Dorf 3.3)
+# Endless Factory Android Alpha 1 (APK build 7, Dorf 3.4)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-33/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-34/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 9c5f66ef10b14d37b331dba8aa8fbcc05f532eec62b87a212a0bc6462c88b727
+APK SHA-256 e6e02ed7f9f1aa9f9904905e80d2dc8eb99a202d9e49e053d779a22c6118c545
 
 ## Trial
 
@@ -78,3 +78,10 @@ Install directly over a Dorf test APK with the same certificate. Version code 6,
 - Dorf-Turbo is optional and off by default. It reuses stable foreground layers while the camera is stationary. Resolution stays the same. Intermediate compositing can slightly change edge colours. Up to 3 MiB additional foreground pixel buffers per land view. Falls back to direct drawing without OffscreenCanvas.
 - Run python tools/dorf33.py from this directory after building, with CHROME set to Chromium. Desktop software Chromium 360 x 740, scale factor 2, same start village after reload, four consecutive samples of about 5.2 seconds. Off 28.8, on 36.6, on 38.0, off 25.7 animation callbacks per second. 95th percentile intervals about 67 ms off and 50 ms on. Worst single pauses between 200 and 250 ms, including 250 ms with Turbo. Short test, no physical Android measurements. No guarantee of sustained frame rate or of shorter individual stalls.
 - Smoke tests passed for the previous Dorf 3 save with a sawmill under construction, 54 camera hit comparisons, drag, Turbo persistence through reload, and return to normal mode. APK v2 signature verified with apksigner.
+
+## Dorf 3.4 lighting correction
+
+Version code 7. A sudden change of darkness above 0.42 between draws invalidates old tiles and replaces the fallback map immediately. Applies to both terrain renderers. Rebuilding the overview at that moment can add a pause. No changes to the game rules or save format.
+
+Run python tools/night.py after preparing out/fast.html with tools/pair.py. The test samples ten vertical strips in the terrain layer during a pan right after a day/night switch and compares with the settled view. In 3.3 the maximum difference in strip average green was 96 in the regular renderer and 95 with dynamic detail. This is a desktop Chromium diagnostic, not a physical phone test.
+The largest difference after the fix was 1 in both modes.
