@@ -53,14 +53,20 @@
    veil(!ready);E.frame(0);if(ready&&n>45)return
    raf(go)}
   raf(go)}
- function daylight(E,want){
-  const env=E.env,cv=document.getElementById('cv'),goal=want==='auto'?EFEnv.civil(E.S.D.site.tz,Date.now()).h:HOURS[want]
-  const set=()=>{env.setClock(goal);if(paused&&look&&raf)cover(E);else E.still()},off=Math.abs((env.localCivilTime.h-goal+36)%24-12)
+ // ALPHA 11D: `world` is the hour and the date of the sun of the world clock (GD-016: a day is 185 real minutes). Auto follows the hour, and the
+ // sky of the picture then runs at that pace; day and night chosen by hand keep their hour. The date of the world holds in all three.
+ const PACE=86400/(185*60)
+ const sound=w=>!!w&&typeof w==='object'&&w.h>=0&&w.h<24&&!!w.d&&[w.d.y,w.d.m,w.d.d].every(Number.isInteger)
+ function daylight(E,want,world){
+  const env=E.env,cv=document.getElementById('cv'),clock=sound(world)?world:null,goal=want!=='auto'?HOURS[want]:clock?clock.h:EFEnv.civil(E.S.D.site.tz,Date.now()).h
+  env.rate=want==='auto'&&clock?PACE:1
+  const d=clock&&clock.d,c=env.localCivilTime,old=!!d&&(c.y!==d.y||c.m!==d.m||c.d!==d.d)
+  const set=()=>{env.setClock(goal,d&&d.y,d&&d.m,d&&d.d);if(paused&&look&&raf)cover(E);else E.still()},off=Math.abs((c.h-goal+36)%24-12)
   if(look!==want){
    const first=!look;if(first)set();look=want
    if(first);else if(paused||off<.1||E.R.ui.reduceMotion)set()
    else{cv.classList.add('dim');setTimeout(()=>{set();cv.classList.remove('dim')},360)}
-  }else if(off>.1&&!cv.classList.contains('dim'))set()
+  }else if((off>(paused?1:.1)||old&&!paused)&&!cv.classList.contains('dim'))set()       // under another section the picture is only redrawn for a real change
   // a cosy night: the lamps stay warm and the plant stays readable
   const b=Math.round(env.dark*20)/20
   if(b!==bright){bright=b;cv.style.filter=b?'contrast('+(1-.05*b)+') brightness('+(1+.5*b)+') sepia('+.28*b+') saturate('+(1+.15*b)+')':'';document.body.classList.toggle('night',b>.5)}
@@ -89,7 +95,7 @@
    // 10G.1: a steelworks that is not open has dark windows, no work lights and dim lamps at night
    if(!!E.R.ui.closed!==d.efLocked){E.R.ui.closed=d.efLocked;E.R.invalidate();if(paused)E.still()}}
   dynamic(E,d.efLod);land(E,d.efWorld);if(d.efItems)EF10World.set(d.efItems,d.efSpeed===undefined?1:1+d.efSpeed*0.1);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
-  if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme)
+  if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme,d.efClock)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)
   if(typeof d.efLarge==='boolean')wide(around(d.efLarge))
