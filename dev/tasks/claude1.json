@@ -141,6 +141,29 @@
         "phone test by the owner",
         "regression ends FAIL: progress.ui.browser (K-132), also on the baseline"
       ]
+    },
+    {
+      "id": "ALPHA-11D",
+      "title": "Resident integration and world clock",
+      "owner": "claude1",
+      "status": "in_progress",
+      "dependsOn": [
+        "ALPHA-10G.1"
+      ],
+      "baseline": "2810227",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10",
+        "Games/Game-001/Prototypes/Visual-001/docs",
+        "Games/Game-001/Prototypes/Visual-001/alpha09",
+        "Games/Game-001/Prototypes/Visual-001/tools/identity",
+        "dev"
+      ],
+      "acceptance": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d/REPORT.md",
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence11d/regression.md"
+      ],
+      "result": null,
+      "blockers": []
     }
   ]
 }
