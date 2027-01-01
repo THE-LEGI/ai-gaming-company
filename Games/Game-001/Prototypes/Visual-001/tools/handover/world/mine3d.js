@@ -77,7 +77,7 @@
     // lit([255,255,255], null) is the factor every other building face without a normal gets; the pack was rendered in full daylight, so the
     // factor is taken relative to clear noon and never above 1. Buckets of 1/32 keep the cached copies for many frames.
     const NOON = [1.138, 1.158, 1.184];
-    function lightKey() { const f = K.lit([1, 1, 1], null), t = f.map((v, i) => Math.round(clamp(v / NOON[i], 0.05, 1) * 32)), on = env.dark > 0.3 && !RF().noLights;
+    function lightKey() { const f = K.lit([1, 1, 1], null), t = f.map((v, i) => Math.round(clamp(v / NOON[i], 0.05, 1) * 32)), on = env.dark > 0.3 && !RF().noLights && !K.ui.closed;
       return { tint: t.map(v => v / 32), snow: Math.round(clamp(env.snowCover, 0, 1) * 8) / 8, wet: Math.round(clamp(env.wetness, 0, 1) * 4) / 4, lights: on ? Math.round(env.dark * 4) / 4 : 0, sky: K.lightK.sky.map(v => Math.round(v / 16) * 16) }; }
     const rgb = c => 'rgb(' + c.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',') + ')';
     // Graded copy of a rectangle of a page: the picture is first spread by one pixel under itself (so that edge pixels are multiplied with

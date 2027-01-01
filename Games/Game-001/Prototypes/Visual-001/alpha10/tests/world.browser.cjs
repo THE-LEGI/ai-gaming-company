@@ -52,6 +52,10 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     const t = await start(browser, 'original', { now: NIGHT }); await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
     const n = await t.world(view); await t.shot('night')
     ok(n.dark > 0.9, 'at night the country is dark', n)
+    // 10G.1: the steelworks that is not open yet is inactive at night: no lit windows and no work lights, only a little light outside
+    const light = closed => t.world(`w=>{const E=w.EFWorldPage;E.cam.place(E.R.focusOf('furnace').b,1.1);const was=!!E.R.ui.closed;E.R.ui.closed=${closed === null ? 'was' : closed};E.R.invalidate();for(let i=0;i<2;i++)E.still();const c=w.document.getElementById('cv'),x=Object.assign(w.document.createElement('canvas'),{width:c.width,height:c.height}).getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let warm=0,sum=0;for(let i=0;i<d.length;i+=4){if(d[i]>190&&d[i+1]>150&&d[i+2]<190)warm++;sum+=d[i]+d[i+1]+d[i+2]}E.R.ui.closed=was;E.R.invalidate();return {was,warm,mean:sum/(d.length/4)}}`)
+    const locked = await light(null); await t.shot('locked-night'); const working = await light(false)
+    ok(locked.was && locked.warm > 20 && locked.warm < working.warm * 0.4 && locked.mean < working.mean, 'at night the locked steelworks is inactive, with a little light outside', { locked, working })
     // the works is looked at: closed below the former 148 %, opened above 173 %
     const look = z => t.world(`w=>{const E=w.EFWorldPage;E.cam.place(E.R.focusOf('furnace').b,${z});return 1}`)
     await look(1.4); await t.pass(1, 2500); const shut = await t.world(view)

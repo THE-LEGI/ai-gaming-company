@@ -53,7 +53,7 @@ patch("return to(Math.max(R.x0, f[0] - w), Math.max(R.y0, f[1] - h), Math.min(R.
 # ALPHA 10G night (10F.1): a little more and cooler sky light, calmer halos
 patch("shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };\n",
     "shadowA: clamp(sunI * 0.5, 0, 0.42) * clamp(s.el / 0.25, 0.25, 1) };\n      { const n = env.dark, k = lightK; if (n > 0) { k.amb += 0.2 * n; k.ambC = [k.ambC[0] * (1 + 0.04 * n), k.ambC[1] * (1 + 0.2 * n), k.ambC[2] * (1 + 0.3 * n)]; } }\n")
-patch("g.globalAlpha = a; gr","g.globalAlpha = a * (1 - 0.28 * env.dark); gr")
+patch("g.globalAlpha = a; gr","g.globalAlpha = a * (1 - 0.28 * env.dark) * (ui.closed ? 0.35 : 1); gr")
 # ALPHA 10G doors and ground floors together (WL-002): in houses and cabins the lower 0.8 tile is drawn 1.5 times as high and everything above moves up with it,
 # so doors (>= 1.0 tile), wall, window sills, porches and roofs stay connected. Figures, footprints and barns keep their size.
 UP="(o.type === 'house' || o.type === 'cabin' ? z => z <= 0 ? z : z <= 0.8 ? z * 1.5 : z + 0.4 : z => z)"

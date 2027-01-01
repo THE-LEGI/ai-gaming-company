@@ -18,7 +18,7 @@
     const { g, P, poly, line, sbox, col, css, glow, env, ui, hash, clamp, lerp, NX, NY, NZ } = K;
     let x0, x1, y0, y1, w, rz, rx, k, nE, nW, C, S, vis = 1;       // measures of the hall (mech/design.js), roof slope and its normals, colours of the look, how much of the painted side is seen
     function measure(L) { const D = K.D.depot, h = D.hall; S = K.S; x0 = h.min[0]; x1 = h.max[0]; y0 = h.min[1]; y1 = h.max[1]; w = D.wall; rz = D.ridge; rx = (x0 + x1) / 2; k = (rz - w + 0.03) / (x1 - rx + EV); const l = Math.hypot(1, k); nE = [k / l, 0, 1 / l]; nW = [-k / l, 0, 1 / l]; C = LOOK[L.stage]; }
-    const rf = x => rz - Math.abs(x - rx) * k, fine = () => K.sc > 0.3, close = () => K.sc > 0.55, px = v => Math.max(1, v * K.sc), night = () => env.dark > 0.35, pale = (r, e, b, a) => css(K.dim([r, e, b]), a);       // pale: a light overlay that goes dark with the day
+    const rf = x => rz - Math.abs(x - rx) * k, fine = () => K.sc > 0.3, close = () => K.sc > 0.55, px = v => Math.max(1, v * K.sc), night = () => env.dark > 0.35 && !ui.closed, pale = (r, e, b, a) => css(K.dim([r, e, b]), a);       // pale: a light overlay that goes dark with the day
     // light clouds are painted at the very end, over everything: they only appear as far as their lamp is seen, so none shines through the closed roof
     const shine = (p, r, c, a) => { if (a * vis > 0.01) glow(p, r, c, a * vis); }, turn = () => ui.reduceMotion ? 0 : S.t;       // turn: the clock of the works for what rotates, it stands still with them
     // ---------------------------------------------------------------- faces: E(x) looks to +x, F(y) to +y; points (along, up). R(d) is a roof slope (d = 1 east, -1 west), points (0 eave .. 1 ridge, y, lift)
