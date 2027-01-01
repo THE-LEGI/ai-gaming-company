@@ -74,8 +74,15 @@ modules=[*ECONOMY,*VILLAGE,*names('settlement-world/src/','ground route footprin
     'visual-study/src/vegetation.js','world-logic-audit/rules.js']
 own=(D/'wellspot.js').read_text()+'\n'+(D/'world10.js').read_text()
 assert '</script' not in own.lower()
-added=('<script>'+'\n'.join(src(f) for f in modules)+'</script>\n<script>window.EF10_FOOTPRINTS='+json.dumps(FP,ensure_ascii=False).replace('<',r'\u003c')+
-    ';window.EF10_CATALOG=window.EFProcGenCatalog</script>\n<script>'+own+'\nEF10World.start()</script>\n')
+# ALPHA 11D (K-131): the blocks that work out a country are marked, so that a background worker can run exactly the same code (world10.js)
+MARK='<script data-ef="country">'
+def mark(head):
+    global world
+    assert world.count('<script>'+head)==1,'country block '+head[:60]
+    world=world.replace('<script>'+head,MARK+head,1)
+for f in ['mech/design.js','mech/smelter.js','world/land.js']: mark((T/'handover'/f).read_text()[:200])
+added=(MARK+'\n'.join(src(f) for f in modules)+'</script>\n'+MARK+'window.EF10_FOOTPRINTS='+json.dumps(FP,ensure_ascii=False).replace('<',r'\u003c')+
+    ';window.EF10_CATALOG=window.EFProcGenCatalog</script>\n'+MARK+own+'</script>\n<script>EF10World.start()</script>\n')
 # in front of the page's start script
 starts=[m for m in re.finditer(r'<script>([\s\S]*?)</script>',world) if "const $ = id => document.getElementById(id), hash = " in m.group(1)]
 assert len(starts)==1,'start script of the world page'
@@ -91,7 +98,10 @@ W=T/'handover/world'
 rules='\n'.join(f.read_text() for f in [W/'progress.js',*sorted((W/'shell').glob('*.parts.js'))])
 assert rules.count('P.define(')==3 and 'getContext' not in rules and '</script' not in rules.lower()
 t=t.replace('/*PROGRESS*/',rules)
-economy='\n'.join(src(f) for f in [*ECONOMY,'economy/src/core-adapter.js',*VILLAGE,'trade/src/trade.js','trade/index.js'])
+# ALPHA 11D: the residents (tools/identity, 11A.2, as it is) and the world clock beside the economy
+economy='\n'.join(src(f) for f in [*ECONOMY,'economy/src/core-adapter.js',*VILLAGE,'trade/src/trade.js','trade/index.js',*names('identity/src/','rng calendar names person registry')])
+assert '</script' not in (D/'clock.js').read_text().lower()
+economy+='\n'+(D/'clock.js').read_text()
 # the generator's limits for ground water, taken from its source (the module itself needs the whole ground generator)
 _res=src('settlement-world/src/resources.js')
 economy+='\nconst EF10_WATER={'+','.join(k+':'+re.search(r'const %s = (\{.*?\});'%k,_res).group(1) for k in ('DEPTH','WELL'))+'};'

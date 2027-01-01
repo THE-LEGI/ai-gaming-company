@@ -145,8 +145,13 @@ function alphaVillage(o) {
     shown = ''; o.refresh()
     return r
   }
-  function build(type) {
-    const where = WORKS.includes(type) ? null : o.spot(type)
+  let seeking = false
+  async function build(type) {
+    if (seeking) return
+    seeking = true
+    let where = null
+    if (!WORKS.includes(type)) { say('Ein Bauplatz wird gesucht …'); where = await o.spot(type) }
+    seeking = false
     const p = game.run('plan', where ? { type, at: { x: where.x, y: where.y, ref: type } } : { type })
     if (!p.ok) return say(why(p.error))
     if (where) game.places[p.project] = [where.x, where.y]

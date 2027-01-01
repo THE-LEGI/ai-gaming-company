@@ -7,10 +7,15 @@
  const env={local:()=>window.localStorage,idb:()=>window.indexedDB,now:()=>Date.now()}
  const store=alphaStore(g,Saves,env),extra=()=>({played:Math.round(played),qty,raw:one.ready()?one.save():unread10})
  // ALPHA 10G: one game. `one` is the economy joined to GameCore; `unread10` keeps a village part that could not be read, untouched
- const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER})
+ const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER,Identity:EFIdentity,Clock:EF11Clock})
  let unread10=null,pictured=false,waiting10=null,starting=false,wasEarly=false
  const world10=()=>$('world').contentWindow.EF10World
- const spot=(type,standing,about)=>{try{return world10().spot(type,standing||[],about||{reserve:one.reserves()})}catch(e){return null}}
+ // places are looked for beside the screen (K-131): one question at a time, and until it is answered the building is not shown
+const found=new Map();let asking=null
+const ask=(type,standing,about)=>{const a=about||{reserve:one.reserves()},k=JSON.stringify([type,standing.map(i=>[i.type,i.at,i.variant||'']),a]);return{k,later:()=>world10().spotLater(type,standing,a).catch(()=>null).then(at=>{found.set(k,at);return at})}}
+const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);if(!asking)asking=q.later().then(()=>{asking=null;send()});return null}
+// every building of a new game gets its place before the game is shown
+async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)return;await asking}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
  const calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,flash=(el,ms)=>{if(!calm)el.animate?.([{filter:'brightness(1.45)'},{filter:'none'}],{duration:ms,easing:'ease-out'})}
  const short=['Bergwerk','Ofen','Lager']
@@ -88,21 +93,21 @@
  }
  // the village part needs the country worked out by the picture (a few seconds, once): until then nothing runs and nothing is written
  function need(kind,record,then){
-  loaded=false;waiting10={kind,record,then};land.show(record);set($('loading'),'Deine Welt wird vorbereitet …');$('loading').hidden=false;tryStart()
+  loaded=false;found.clear();waiting10={kind,record,then};land.show(record);set($('loading'),'Deine Welt wird vorbereitet …');$('loading').hidden=false;tryStart()
  }
  function tryStart(){
   if(!waiting10||!pictured||starting)return
   const shownNow=JSON.stringify(shownRecord())===JSON.stringify(waiting10.record||null)
   if(!shownNow||land.busy())return
   starting=true
-  setTimeout(()=>{
+  setTimeout(async()=>{
    const {kind,record,then}=waiting10
    try{
-    const region=world10().regionOf(record?record.biome:'original')
+    const region=await world10().regionOfLater(record?record.biome:'original')
     if(region.failed)throw new Error(region.failed)
     if(kind==='adopt'){const got=one.adopt({record,region,now:Date.now()});if(!got.ok)say('Dein altes Werk bleibt, wie es ist. Grundstücke ließen sich hier nicht zuordnen.',5200)}
     else{const p=EFTrade.profile(window.localStorage,'ef-alpha10-profile');one.start({record,region,first:p.options(region).first,now:Date.now()});p.created()}
-    waiting10=null;loaded=true;lastTick=Date.now();$('loading').hidden=true;if(one.steelworks())make(mode==='village'?'buy':mode);else{make('village');send();setTimeout(()=>{try{world10().goto('forestry')||world10().goto('farm')}catch(e){}},400)}then()
+    await settle10();waiting10=null;loaded=true;lastTick=Date.now();$('loading').hidden=true;if(one.steelworks())make(mode==='village'?'buy':mode);else{make('village');send();setTimeout(()=>{try{world10().goto('forestry')||world10().goto('farm')}catch(e){}},400)}then()
    }catch(e){waiting10=null;set($('loading'),'Die Welt ließ sich nicht vorbereiten: '+e.message)}
    starting=false
   },60)
@@ -336,7 +341,7 @@
  // ---- the landscape for trying out (testland.js)
  const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(one.ready()&&!one.steelworks()?'village':shop)},
   world:record=>dialog('Neue Welt beginnen?','Dein jetziger Spielstand in dieser Testversion wird ersetzt. Sichere ihn vorher als Code, wenn du ihn behalten willst.',{no:['Abbrechen'],yes:['Neu beginnen',()=>{fresh(g.newState(Date.now()),{played:0,qty:1},record);say('Neue Welt.')}]})})
- const village=alphaVillage({$,game:one,say:v=>say(v),dialog,save:()=>save(),spot:type=>spot(type,one.items(spot)),refresh:()=>render(),
+ const village=alphaVillage({$,game:one,say:v=>say(v),dialog,save:()=>save(),spot:type=>{const q=ask(type,one.items(spot));return found.has(q.k)?Promise.resolve(found.get(q.k)):q.later()},refresh:()=>render(),
   show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight,Content:EFSetContent,Land:EFSetLand}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
  // never the counts of a game that is not loaded yet
  function send(){
@@ -499,7 +504,7 @@
   if(d.efEscape)return escape()
   if(d.efPick){if(one.ready()){make('village');village.pick(d.efPick)}return}
   if(!d.efReady)return
-  if(!ready)setTimeout(()=>{if(!land.busy())$('loading').hidden=true},180)       // the first picture seen already has the right light
+  if(!ready)setTimeout(()=>{if(!land.busy()&&!waiting10)$('loading').hidden=true},180)       // the first picture seen already has the right light
   if(!ready)try{$('world').contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}catch(e){}       // the picture reports the key itself
   ready=true;pictured=true;if(d.efShown!==undefined)shownCountry=d.efShown;land.answer(d.efLand,d.efLod);tryStart()
   if(d.efDay>.55&&dusk||d.efDay<.45&&!dusk){dusk=!dusk;paint()}
