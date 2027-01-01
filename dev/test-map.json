@@ -865,6 +865,11 @@
    "build": [
     "alpha10"
    ]
+  },
+  {
+   "id": "world-expansion:geography",
+   "cmd": "node tests/geography.cjs",
+   "cwd": "tools/world-expansion"
   }
  ],
  "modules": [
@@ -1093,7 +1098,8 @@
     "trade:preview",
     "settlement-world:preview",
     "alpha10:world.browser",
-    "world-expansion:audit"
+    "world-expansion:audit",
+    "world-expansion:geography"
    ]
   },
   {
@@ -1283,7 +1289,9 @@
    "tools/village-art/tests/measure.cjs",
    "tools/village-art/tests/pictures.cjs",
    "tools/village-art/tests/records.cjs",
-   "tools/village-art/tests/real.cjs"
+   "tools/village-art/tests/real.cjs",
+   "tools/economy/tests/perf-game.cjs",
+   "tools/economy/tests/perf-run.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"
