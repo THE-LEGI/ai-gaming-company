@@ -138,6 +138,34 @@
         "29 fishing sites have river only, 19 lake sites are blocked by existing features",
         "host must use shoreCheck when placing hut or water mill"
       ]
+    },
+    {
+      "id": "ALPHA-10G4",
+      "title": "Performance audit",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [
+        "ALPHA-10G3"
+      ],
+      "baseline": "eee4943",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/economy/",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world/",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion/",
+        "dev/tasks/claude2.json",
+        "dev/checkpoints/claude2.md"
+      ],
+      "acceptance": [
+        "reproducible measurement",
+        "largest causes fixed in own modules",
+        "same results",
+        "recommendations for shared files"
+      ],
+      "result": "b5e3add; tools/economy/PERFORMANCE_10G4.md; 19/19 suites, integrity and trade rule passed",
+      "blockers": [
+        "drawing while playing and main-thread preparation are in shared files",
+        "not measured on a phone"
+      ]
     }
   ]
 }
