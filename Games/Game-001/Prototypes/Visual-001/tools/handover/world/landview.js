@@ -143,17 +143,35 @@
       for (const p of cells(shown, { sc: s, ox, oy }, 0)) { const t = tiles.get(id(shown, p[0], p[1])), T = TILE / shown.sc, a = [p[0] * T, p[1] * T, p[0] * T + T, p[1] * T + T]; if (t) { if (t[name]) { if (exact) c.drawImage(t[name], ox + p[0] * TILE, oy + p[1] * TILE); else place(t[name], 0, 0, TILE, TILE, a); } continue; } gaps++; c.imageSmoothingEnabled = true;
         if (!before) small(a); else { const B = TILE / before.sc; for (let y = Math.floor(a[1] / B); y * B < a[3]; y++) for (let x = Math.floor(a[0] / B); x * B < a[2]; x++) { const q = [Math.max(a[0], x * B), Math.max(a[1], y * B), Math.min(a[2], x * B + B), Math.min(a[3], y * B + B)], o = tiles.get(id(before, x, y)); if (!o) small(q); else if (o[name]) place(o[name], (q[0] - x * B) * before.sc, (q[1] - y * B) * before.sc, (q[2] - q[0]) * before.sc, (q[3] - q[1]) * before.sc, q); } } c.imageSmoothingEnabled = !exact; }
       if (name === 'ground') { view.gaps = gaps; if (gaps) stats.homeFrames++; } c.imageSmoothingEnabled = true; }
-    const view = { gaps: 0 };
+    const view = { gaps: 0, frontPaints: 0, frontBytes: 0 };
     const memory = () => { const px = alive * TILE * TILE + (over ? [over, over.spare].reduce((n, t) => n + (t ? LAYERS.reduce((m, l) => m + (t[l] ? t[l].width * t[l].height : 0), 0) : 0), 0) : 0); return { tiles: tiles.size, canvases: alive, megabytes: +(px * 4 / 1048576).toFixed(1) }; };
-    function invalidate() { stop(); for (const t of tiles.values()) drop(t); tiles.clear(); shown = before = null; if (over) over.key = ''; }
+    function invalidate() { forgetFronts(); stop(); for (const t of tiles.values()) drop(t); tiles.clear(); shown = before = null; if (over) over.key = ''; }
     // ALPHA 08C: this view is not shown any more. The memory of its pictures is given back at once, not when the browser gets round to it
-    function dispose() { const all = pool.splice(0); for (const t of [job, over, over && over.spare, ...tiles.values()]) if (t) for (const n of LAYERS) if (t[n]) { all.push(t[n]); t[n] = null; } for (const c of all) c.width = c.height = 0; tiles.clear(); job = over = shown = before = target = null; alive = 0; }
+    function dispose() { forgetFronts(); const all = pool.splice(0); for (const t of [job, over, over && over.spare, ...tiles.values()]) if (t) for (const n of LAYERS) if (t[n]) { all.push(t[n]); t[n] = null; } for (const c of all) c.width = c.height = 0; tiles.clear(); job = over = shown = before = target = null; alive = 0; }
 
     // ---------------------------------------------------------------- what moves out there
     const still = () => ui.calm || ui.reduceMotion;
     // paint a moving thing with footprint box b, then once more whatever stands in front of it, inside its outline only
     const inFront = (b, pad, more) => { const r = grow(bboxOf(b), pad || 6), out = []; if (more) { r[0] = Math.min(r[0], more[0]); r[1] = Math.min(r[1], more[1]); r[2] = Math.max(r[2], more[2]); r[3] = Math.max(r[3], more[3]); } for (const a of things) if (meets(a.r, r) && behind(b, a.b) === 1) out.push(a); return [r, out]; };
-    function over_(g, b, keep, draw) { const f = keep.f && keep.bx === b[0] && keep.by === b[1] ? keep.f : keep.f = inFront(b, keep.pad, keep.more); keep.bx = b[0]; keep.by = b[1]; const r = f[0]; if (!onView(r)) return false; draw(); if (!f[1].length) return true; const s = K.sc; g.save(); const x0 = Math.floor(I.ox + r[0] * s), y0 = Math.floor(I.oy + r[1] * s); g.beginPath(); g.rect(x0, y0, Math.ceil(I.ox + r[2] * s) - x0, Math.ceil(I.oy + r[3] * s) - y0); g.clip(); for (const a of f[1]) a.draw(g, bare); g.restore(); g.lineJoin = g.lineCap = 'round'; return true; }
+    // ALPHA 12 I4: the things in front of something that stays put (smoke, a flag, sails) are painted once into a picture of their own and laid on again in every
+    // picture; it is painted anew when the camera or the light changes. What moves over the country (vans, animals) has them painted as before.
+    const KEEP_ONE = 4e5, KEEP_ALL = 2e6, held = new Set(); let keptPx = 0, keepFront = true, look = '';
+    const letGo = keep => { if (!keep.pic) return; const c = keep.pic.c; keptPx -= c.width * c.height; c.width = c.height = 0; keep.pic = null; held.delete(keep); };
+    const forgetFronts = () => { for (const k of [...held]) letGo(k); };
+    const paintFront = (g, list) => { for (const a of list) a.draw(g, bare); view.frontPaints += list.length; };
+    function keptFront(keep, f, x0, y0, w, h) {
+      if (typeof OffscreenCanvas === 'undefined' || w <= 0 || h <= 0 || w * h > KEEP_ONE) return null;
+      const at = K.P([0, 0, 0]), key = [look, K.sc.toFixed(5), (at[0] - x0).toFixed(2), (at[1] - y0).toFixed(2), w, h].join('|'), p = keep.pic;
+      if (p && p.f === f && p.key === key) return p.c;
+      letGo(keep); if (keptPx + w * h > KEEP_ALL) return null;
+      const c = new OffscreenCanvas(w, h), g = c.getContext('2d'); g.translate(-x0, -y0); g.lineJoin = g.lineCap = 'round'; paintFront(g, f[1]);
+      keep.pic = { c, f, key }; keptPx += w * h; held.add(keep); return c; }
+    function over_(g, b, keep, draw) { const same = !!keep.f && keep.bx === b[0] && keep.by === b[1], f = same ? keep.f : keep.f = inFront(b, keep.pad, keep.more); keep.bx = b[0]; keep.by = b[1]; const r = f[0]; if (!onView(r)) return false; draw(); if (!f[1].length) return true;
+      const s = K.sc, x0 = Math.floor(I.ox + r[0] * s), y0 = Math.floor(I.oy + r[1] * s), w = Math.ceil(I.ox + r[2] * s) - x0, h = Math.ceil(I.oy + r[3] * s) - y0;
+      if (!same) letGo(keep);
+      const pic = same && keepFront ? keptFront(keep, f, x0, y0, w, h) : null;
+      if (pic) g.drawImage(pic, x0, y0); else { g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); paintFront(g, f[1]); g.restore(); }
+      g.lineJoin = g.lineCap = 'round'; return true; }
     const shimmer = new Path2D(); L.lake.shore(0.96).forEach((p, i) => i ? shimmer.lineTo(X(p[0], p[1]), Y(p[0], p[1], L.lake.z)) : shimmer.moveTo(X(p[0], p[1]), Y(p[0], p[1], L.lake.z)));
     function lakeLive(g) { if (!vis(-15.5, 16.5, 5, 23.5, 0.4)) return; const k = K.lightK, t = still() ? 3 : K.tNow, s = K.sc, z = L.lake.z; g.strokeStyle = K.css([225, 238, 246].map(v => v * (0.45 + 0.55 * (1 - env.dark))), 0.16 + 0.2 * k.sunI); g.lineWidth = Math.max(1, 1.2 * s); g.beginPath();
       for (let i = 0; i < 46; i++) { const a = K.hash(i, 551) * TAU, r = Math.sqrt(K.hash(i, 552)) * 0.86, x = L.lake.c[0] + Math.cos(a) * r * 3.4, y = L.lake.c[1] + Math.sin(a) * r * 2.45, w = 0.5 + 0.5 * Math.sin(t * 0.9 + i * 2.4); if (w < 0.25) continue; const q = K.P([x, y, z]); g.moveTo(q[0] - (4 + 9 * w) * s, q[1]); g.lineTo(q[0] + (4 + 9 * w) * s, q[1]); }
@@ -162,13 +180,14 @@
       if (!still()) { const e = Math.floor(K.tNow / 9), ph = K.tNow % 9 / 2.4; if (ph < 1 && K.hash(e, 571) < 0.8) { const a = K.hash(e, 572) * TAU, q = K.P([L.lake.c[0] + Math.cos(a) * 1.7, L.lake.c[1] + Math.sin(a) * 1.2, z]); g.strokeStyle = K.css(K.dim([240, 248, 250]), +(0.55 * (1 - ph)).toFixed(2)); g.lineWidth = 1; g.beginPath(); g.ellipse(q[0], q[1], (4 + 20 * ph) * s, (2 + 10 * ph) * s, 0, 0, TAU); g.stroke(); } } }
     for (const l of live) l.keep = { pad: l.o.type === 'windmill' ? 75 : 6 };       // the sails reach beyond the mill
     live.sort((a, b) => (a.b[0] + a.b[1] + a.b[2] + a.b[3]) - (b.b[0] + b.b[1] + b.b[2] + b.b[3]));
-    function paintLive(g, south) { const t = still() ? 3.3 : K.tNow, day = env.dark < 0.55; view.live = 0; g.lineJoin = g.lineCap = 'round';
+    function paintLive(g, south) { const t = still() ? 3.3 : K.tNow, day = env.dark < 0.55; view.live = 0; if (!south) view.frontPaints = 0; look = K.contentKey() + '|' + pen.dusk.toFixed(2) + '|' + (env.snowCover || 0).toFixed(2); g.lineJoin = g.lineCap = 'round';
       const cars = south ? [] : vans(); let ci = 0;
       const car = () => { const v = cars[ci++], ax = v.o.x + 1.67 * Math.cos(v.o.h), ay = v.o.y + 1.67 * Math.sin(v.o.h); v.keep.more = pen.dusk < 0.15 || v.o.off ? null : [X(ax, ay) - 95, Y(ax, ay, v.o.z) - 48, X(ax, ay) + 95, Y(ax, ay, v.o.z) + 48];       // the light on the road belongs to the van: what stands in front covers it too
         over_(g, v.b, v.keep, () => { own = Math.max(0, v.o.z); ART.van.live(g, v.o, pen, t); view.live++; }); };
       for (const l of live) { if (l.front !== south || l.o.type === 'birds') continue; while (ci < cars.length && cars[ci].d < l.b[0] + l.b[1]) car(); if (l.o.type === 'fisher' && !day || l.o.type === 'campfire' && env.dark < 0.2) continue; if (over_(g, l.b, l.keep, () => { own = Math.max(0, l.o.z || 0); ART[l.o.type].live(g, l.o, pen, t); })) view.live++; }
       while (ci < cars.length) car();
-      if (south && day) for (const l of live) if (l.o.type === 'birds' && !still()) ART.birds.live(g, l.o, pen, t); }
+      if (south && day) for (const l of live) if (l.o.type === 'birds' && !still()) ART.birds.live(g, l.o, pen, t);
+      view.frontBytes = keptPx * 4; }
     // warm light of windows, lamps and vehicles in the dark
     // a light behind a building nearer to the viewer is not seen: its glow is left out
     const WALLS = things.filter(a => a.o && ['house', 'church', 'barn', 'cabin', 'windmill', 'well'].includes(a.o.type)).map(a => { const b = a.b; return { a, p: [[b[0], b[3], b[4]], [b[0], b[3], b[5] - 0.5], [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, b[5]], [b[2], b[1], b[5] - 0.5], [b[2], b[1], b[4]], [b[2], b[3], b[4]]].map(q => [X(q[0], q[1]), Y(q[0], q[1], q[2])]) }; });
@@ -209,7 +228,7 @@
       for (let i = ghosts.length - 1; i >= 0; i--) if (ghosts[i].x > 54) ghosts.splice(i, 1); }
     function carriers(BAY) { for (const g of ghosts) { if (!onView([X(g.x - 2, TK().mainY + 1) - 20, Y(g.x - 2, TK().mainY - 1, 1.6), X(g.x + 2, TK().mainY - 1) + 20, Y(g.x + 2, TK().mainY + 1)])) continue; for (const i of g.items) { const w = g.toWorld(i.off[0], i.off[1]); i.p = [w[0], w[1], g.bedZ() + i.off[2] + g.pitch * i.off[0]]; } BAY.carrier(Object.create(K.S, { truck: { value: g }, items: { value: g.items } }), g.roll); view.live++; } }
     function step(dt) { if (dt > 0) { stepCarriers(dt * (K.ui.pace || 1));       /* the lorry of the works keeps the pace of the works (ALPHA 08A) */ if (!still()) stepVan(dt); } }
-    return { FRAMES, RECT: R, canvas: cv, frame, region, floor, vis, onView, worksVisible, terrain, stillWater, paths, standing, ensure, blit, invalidate, dispose, adopt, settled: () => !!shown && !job && !view.gaps && (!target || target.id === shown.id) /* also not while a new light is being painted behind the old one */, traffic: () => ({ seen, lastState }), memory, lakeLive, paintLive, lights, step, carriers, handedOver, things, live, van, ghosts, view, inFront, ground, get shown() { return shown; }, get target() { return target; }, get job() { return job; }, tiles, out, home, junctionFree }; }
+    return { FRAMES, RECT: R, canvas: cv, frame, region, floor, vis, onView, worksVisible, terrain, stillWater, paths, standing, ensure, blit, invalidate, dispose, adopt, settled: () => !!shown && !job && !view.gaps && (!target || target.id === shown.id) /* also not while a new light is being painted behind the old one */, traffic: () => ({ seen, lastState }), memory, lakeLive, paintLive, lights, step, carriers, handedOver, things, live, van, ghosts, view, inFront, get keepFront() { return keepFront; }, set keepFront(v) { keepFront = v; }, ground, get shown() { return shown; }, get target() { return target; }, get job() { return job; }, tiles, out, home, junctionFree }; }
   const api = { create, FRAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFLandView = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
