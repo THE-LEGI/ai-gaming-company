@@ -361,6 +361,11 @@
    "cwd": "tools/settlement-world"
   },
   {
+   "id": "settlement-world:integrity",
+   "cmd": "node tests/integrity.cjs",
+   "cwd": "tools/settlement-world"
+  },
+  {
    "id": "settlement-world:countries",
    "cmd": "node tests/countries.cjs",
    "cwd": "tools/settlement-world",
@@ -389,6 +394,11 @@
   {
    "id": "trade:check",
    "cmd": "node tests/check.cjs",
+   "cwd": "tools/trade"
+  },
+  {
+   "id": "trade:rule",
+   "cmd": "node tests/rule.cjs",
    "cwd": "tools/trade"
   },
   {
@@ -1001,6 +1011,7 @@
    ],
    "tests": [
     "settlement-world:world",
+    "settlement-world:integrity",
     "settlement-world:countries",
     "settlement-world:faults",
     "world-expansion:check",
@@ -1039,6 +1050,7 @@
    ],
    "tests": [
     "trade:check",
+    "trade:rule",
     "trade:region",
     "trade:faults",
     "trade:countries",
