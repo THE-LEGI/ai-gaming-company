@@ -84,9 +84,12 @@ Footprints, doors and routes are the same in all regions. Materials: `REGION` in
 Bench, barrel, plants, laundry poles and fences are part of each home inside its parcel (`surroundings`, `fences`):
 the host adds nothing there. Shared gardens, street furniture and paths between parcels are not provided.
 
-### 6. Slow frames (investigated, desktop only)
+### 6. Slow frames (investigated, desktop only; Alpha 12 G3)
 Headless Chromium queues canvas commands and rasterises them in one batch about every 12th picture; that batch is the
-80 to 100 ms frame, with and without the village. With a flush after every picture the village view takes 14.2 ms on
-average (worst 23), 11.2 ms without the buildings; the far view 14.2 and 10.4. Without the sprite cache the village took
-24 ms (15 with it, separate run). An earlier report's 6.5 ms median was a queued time and understated the cost.
+80 to 100 ms frame, with and without the village. With a flush after every picture no such peak remains.
+Cost of the buildings (`evidence/measure.json`, middle of five runs, fresh page each): village view 10.4 against 9.3 ms
+per frame, farm 9.1 against 8.0, far 11.0 against 8.5; worst single frame 18 to 22 ms against 16 to 18.
+No single part of the module stood out above the noise, so no drawing was changed and there is no before/after pair.
+Without the sprite cache the village took 24 ms against 15 (an earlier run on a busier machine).
+The figures given earlier (14.2 against 11.2 ms) depended on the order of measurement and are replaced by these.
 Not checked: a phone or a GPU canvas, where queuing behaves differently.

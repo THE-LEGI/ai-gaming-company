@@ -98,7 +98,7 @@
       "acceptance": [],
       "result": null,
       "blockers": [
-        "G1, G2 done; G5 needs G4 and W3; G6 needs I6"
+        "G1-G3 done; G5 needs G4 and W3; G6 needs I6"
       ]
     }
   ]

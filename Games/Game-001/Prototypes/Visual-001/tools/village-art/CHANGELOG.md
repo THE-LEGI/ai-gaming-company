@@ -9,3 +9,5 @@
 - Placement check tests whole shoreline areas; demo places mill and hut by it.
 ## Alpha 12 G2
 - Buildings evaluated on the real places of 10G.3 (91 countries): REAL_PLACEMENT.md. Preview layout `real`. No art change.
+## Alpha 12 G3
+- measure.cjs: fresh page per variant, five runs. Buildings add about 1 to 2.5 ms per frame on desktop; no art change.
