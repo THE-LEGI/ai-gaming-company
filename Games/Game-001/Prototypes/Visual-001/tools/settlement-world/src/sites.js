@@ -17,7 +17,8 @@
   // water: the area it must cover and the line up to which the ground must reach. cart: ground where a cart stands.
   const ART = { timber_house: { step: [-0.52, 1.3] }, house: { step: [-0.14, 1.79] }, brick_house: { step: [0.44, 1.79] }, apartment: { step: [-0.06, 1.7] }, farm: { step: [-0.35, 1.6] }, bakery: { step: [-0.72, 1.5] },
     garden: { step: [0, 1.8] }, granary: { step: [-0.1, 1.5] }, tower: { step: [0, 1.2] }, windmill: { step: [1.28, 0.04], sails: { area: [-1.77, 0.86, 1.77, 0.98], from: 1.68 } },
-    warehouse: { step: [2.3, 0.74], cart: [-2, 1.5, 2, 2.4] }, station: { step: [3.3, 0.26], rail: [[-3, 0.92], [3, 0.92]] } };          // the cart strip's depth 0.9 is assumed
+    warehouse: { step: [2.3, 0.74], cart: [-2, 1.5, 2, 2.4] }, station: { step: [0.3, 1.8], rail: [[-3, -0.92], [3, -0.92]] } };          // entered from +b, the track behind (village-art d57cb49)
+            // the cart strip's depth 0.9 is assumed
   const put = (t, axis, a, b) => axis === 'y' ? [t.at[0] + b, t.at[1] + a] : [t.at[0] + a, t.at[1] + b];
   const area = (t, axis, r) => { const p = put(t, axis, r[0], r[1]), q = put(t, axis, r[2], r[3]); return [p[0], p[1], q[0], q[1]]; };
   // ---- shoreline buildings: the only ones whose parcel may reach into water, each with its areas in local [a, b]. dry: foundation, never water.

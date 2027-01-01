@@ -28,3 +28,8 @@
 - W3 areas with neighbours (world-expansion/src/geography.js). W4, W5 on feature/alpha12-expedition-supplies (exploration/src/supplies.js).
 - Open for the owner: equipment prices; do absent residents still eat at home. W6 waits for I5.
 - 121 countries (EF_PER=40, trade/tests/countries.cjs) with W4/W5: 121 steel, 121 independent, none unplayable.
+
+## W5.1 (owner 2027-01-01)
+- Done: trial prices; absent do not eat; time away in order and in pieces; ways only over walkable ground; groundwork(); station data for village-art.
+- Changed test: economy/tests/faults.cjs, the planted fault "absence without a limit" follows the new code line (37/37).
+- 19 selected suites pass (economy:all after that fix), 121/121 countries. Open for the owner: move dry fishing huts (changes existing worlds)?
