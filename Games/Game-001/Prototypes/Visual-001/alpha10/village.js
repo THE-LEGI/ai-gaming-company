@@ -17,8 +17,41 @@ function alphaVillage(o) {
   const row = (title, note, buttons, key) => '<div class="vrow"' + (key ? ' data-key="' + esc(key) + '"' : '') + '><div><b>' + esc(title) + '</b>' + (note ? '<div class="sub">' + esc(note) + '</div>' : '') + '</div><div class="vact">' + buttons + '</div></div>'
   const card = (title, body) => body ? '<div class="card"><h2>' + esc(title) + '</h2>' + body + '</div>' : ''
   const open = {}
-  const more = (id, title, body) => body ? '<details data-d="' + id + '"' + (open[id] ? ' open' : '') + '><summary>' + esc(title) + '</summary>' + body + '</details>' : ''
-  let shown = '', focus = null
+  let focus = null
+
+  // ---- ALPHA 11D.1: five areas, one at a time. An area is made of blocks; only a block whose content changed is replaced.
+  const ICON = { home: 'M3 11 12 3 21 11M5 10V21H19V10M10 21V14H14V21', build: 'M3 21 13 11M7 5 10 2 22 14 19 17 14 12 12 14 8 10 10 8Z', works: 'M3 21V4H7V12L14 8V12L21 8V21ZM7 16h1M12 16h1M17 16h1',
+    land: 'M3 6 9 3 15 6 21 3V18L15 21 9 18 3 21ZM9 3V18M15 6V21', trade: 'M3 7H20L16 3M21 17H4L8 21' }
+  const TABS = [['home', 'Dorf'], ['build', 'Bauen'], ['works', 'Betriebe'], ['land', 'Land'], ['trade', 'Handel']]
+  const blocks = new Map()
+  let tab = 'home', holding = 0, wanted = ''      // wanted: the area the next step needs
+  const early = id => (id === 'land' || id === 'trade') && wanted !== id && !game.steelworks() && !lib.Progression.CHAPTERS.flatMap(c => c.steps).some(game.finished)
+  const LATER = '<p class="note">Das wird nach dem Sägewerk wichtig, oder wenn dir etwas fehlt.</p>'
+  function bar() {
+    const el = $('vnav')
+    if (!el.innerHTML) el.innerHTML = TABS.map(([id, name]) => '<button data-tab="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' + ICON[id] + '"/></svg><span>' + name + '</span></button>').join('')
+    // all five stand there from the start; land and trade stand back until there is something to do there
+    for (const b of el.querySelectorAll ? el.querySelectorAll('button') : []) {
+      const id = b.dataset.tab
+      b.classList.toggle('quiet', early(id))
+      if (b.getAttribute('aria-pressed') !== String(id === tab)) b.setAttribute('aria-pressed', String(id === tab))
+    }
+  }
+  function paint(list) {
+    const el = $('village'), keep = list.filter(b => b[1])
+    for (const [k, b] of blocks) if (!keep.some(q => q[0] === k)) { b.el.remove(); blocks.delete(k) }
+    let at = el.firstChild
+    for (const [k, html] of keep) {
+      let b = blocks.get(k)
+      if (!b) { b = { el: document.createElement('div'), html: '' }; b.el.dataset.b = k; blocks.set(k, b) }
+      if (b.html !== html) {
+        b.html = html; b.el.innerHTML = html
+        for (const d of b.el.querySelectorAll('details')) d.ontoggle = () => { if (!!open[d.dataset.d] !== d.open) { open[d.dataset.d] = d.open; render() } }
+      }
+      if (b.el !== at) el.insertBefore(b.el, at); else at = at.nextSibling
+    }
+  }
+  function select(id) { if (!TABS.some(t => t[0] === id)) return; tab = id; focus = null; $('village').scrollTop = 0; render() }
 
   // ---- ALPHA 11D: households and residents (tools/identity). Nothing is changed from here; it only shows what is known of each person.
   const SEASON = { spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' }
@@ -62,30 +95,70 @@ function alphaVillage(o) {
     return '<p class="sub">Heute: Tag ' + now.dayOfSeason + ' im ' + SEASON[now.season] + ', Jahr ' + (now.year + 1) + '.' + (next ? ' Nächster Geburtstag: ' + esc(R.fullName(next.id)) + ', ' + birthday(R.person(next.id).born, today) + '.' : '') + '</p>' + list
   }
 
-  // ---- the next step of the way to steel, in words
+  // ---- ALPHA 11D.1: the one goal. It names the next thing and carries the button that does it; something that stands still names why and what helps.
+  const BENEFIT = { sawmill: 'Das Sägewerk macht aus Rundholz das Bauholz für deine erste Brücke.', bridge_wood: 'Die Brücke verbindet dein Dorf mit dem anderen Ufer.', quarry: 'Dein Steinbruch liefert Baustein für die Straße.', road_stone: 'Über die Straße kommen schwere Wagen zum Eisenwerk.', iron_mine: 'Damit läuft das Eisenwerk wieder.' }
+  const ordered = res => (game.trade().orders || []).some(q => q.res === res)
+  const facility = id => game.view().facilities.find(f => f.id === id)
+  const titleOf = p => BUILD[p.type] || p.name
+  // why a building site stands still, and what helps: { text, act, label } (act empty: only waiting helps), null when it gets on
+  function trouble(p) {
+    if (p.status === 'paused') return { text: 'Der Bau ist angehalten.', act: 'resume:' + p.id, label: 'Weiterbauen' }
+    const reasons = lib.Insight.why(game.eco, p.id)
+    if (!reasons.length) return null
+    const first = code => reasons.find(r => r.code === code)
+    let r
+    if ((r = first('paused')) && r.facility) return { text: (facility(r.facility) || { name: 'Ein Betrieb' }).name + ' ist ausgeschaltet. Ohne ihn kommt kein Material.', act: 'on:' + r.facility, label: 'Einschalten' }
+    if (r = first('no_maker')) {
+      if (ordered(r.res)) return { text: (NAME[r.res] || r.res) + ' ist mit dem Wagen unterwegs.' }
+      if (r.res === 'wood') return { text: 'Niemand macht Bauholz. Ein Sägewerk hilft.', act: 'go:build', label: 'Zum Bauen' }
+      if (r.res === 'stone') return { text: 'Niemand bricht Stein. Bestelle ihn oder baue einen Steinbruch.', act: 'go:trade', label: 'Zum Handel' }
+      return { text: (NAME[r.res] || r.res) + ' wird hier nicht hergestellt. Du kannst es kaufen.', act: 'go:trade', label: 'Zum Handel' }
+    }
+    if (r = first('needs_building')) { const b = game.view().blueprints.find(b => b.type === r.type); return { text: 'Zuerst braucht es: ' + (BUILD[r.type] || b && b.name || r.type) + '.', act: 'go:build', label: 'Zum Bauen' } }
+    if (first('money')) return { text: 'Es fehlt Geld. Deine Betriebe verkaufen, was übrig ist.', act: 'go:works', label: 'Betriebe' }
+    if (first('ready')) return { text: 'Alles ist bereit.', act: 'begin:' + p.id, label: 'Bau beginnen' }
+    if ((r = first('workers')) && r.facility) return { text: (facility(r.facility) || { name: 'Ein Betrieb' }).name + ': Es fehlen Leute. Ein weiteres Haus hilft.', act: 'go:build', label: 'Zum Bauen' }
+    r = first('roads') || first('nature') || first('vehicles') || reasons[0]
+    return { text: { roads: 'Die Wege sind gesperrt. Warte, bis sie wieder frei sind.', nature: 'Der Wald wächst nach. Es geht gleich weiter.', vehicles: 'Alle Wagen sind unterwegs. Es geht gleich weiter.' }[r.code] || WAIT[r.code] || 'Die Bauleute arbeiten.' }
+  }
+  // the button the village advice already knows, in one or two words
+  const advised = d => !d ? null : { facility: ['on:' + d.id, 'Einschalten'], resume: ['resume:' + d.id, 'Weiterbauen'], work: ['staff:' + d.id, 'Besetzen'], upgrade: ['upgrade:' + d.id, 'Ausbauen'], planbegin: ['build:' + d.type, d.type === 'timber_house' ? 'Haus bauen' : 'Bauen'], improve: ['improve:' + d.id, 'Wagen kaufen'], show: ['go:land', 'Zum Land'], roads: ['roads', 'Wege freigeben'] }[d.act] || null
   function goal() {
-    const eco = game.eco, step = lib.Progression.now(eco), v = game.settlement()
+    const next = step(); wanted = next.need || ''
+    return next
+  }
+  function step() {
+    const eco = game.eco, now = lib.Progression.now(eco), v = game.settlement()
     if (game.steelworks()) return { title: 'Das Eisenwerk läuft', text: 'Baue dein Dorf und die Stahlproduktion weiter aus.', p: 1 }
     const done = lib.Progression.CHAPTERS.flatMap(c => c.steps), k = done.filter(game.finished).length
-    const hint = v && lib.Text.hint(v, step)
-    // stone that nothing in the country breaks yet: said first, the general word "nobody makes it" would leave the player without a way
-    const starved = step && !game.view().facilities.some(f => f.def === 'quarry' && !f.paused) && game.view().projects.find(p => p.status === 'active' && p.res.stone && p.res.stone.missing > 0 && !p.res.stone.transit)
-    const ordered = (game.trade().orders || []).some(q => q.res === 'stone')
-    if (starved && !ordered) return { title: (BUILD[starved.type] || starved.name) + ': Baustein fehlt', text: 'Bestelle ihn unter „Handel“ – oder erschließe ein Steinvorkommen unter „Land“ und baue einen Steinbruch.', p: k / done.length, type: step.step }
-    if (hint && hint.level <= 3) return { title: hint.title, text: hint.text, p: k / done.length }
-    if (!step) return { title: 'Weiter so', text: '', p: 1 }
-    const ground = needed(step.step, v)
-    const view = game.view(), type = step.step, b = view.blueprints.find(x => x.type === type), project = view.projects.find(p => p.type === type && !['done', 'gone'].includes(p.status))
+    const view = game.view(), hint = v && lib.Text.hint(v, now), open = view.projects.filter(p => !['done', 'gone'].includes(p.status))
+    const say = (title, text, action, p, need) => ({ title, text, p: p === undefined ? k / done.length : p, act: action && action[0] || '', label: action && action[1] || '', need: need || (action && action[0].startsWith('go:') ? action[0].slice(3) : '') })
+    const of = t => t && t.act ? [t.act, t.label] : null
+    // urgent: food, or something that has stopped
+    if (hint && hint.level <= 2) {
+      if (hint.do) return say(hint.title, hint.text, advised(hint.do))
+      const stuck = open.map(p => [p, p.status === 'active' && trouble(p)]).find(q => q[1] && q[1].act)
+      return stuck ? say(titleOf(stuck[0]) + ' steht still', stuck[1].text, of(stuck[1])) : say(hint.title, hint.text, ['go:works', 'Betriebe'])
+    }
+    // a building site that only the player can get going
+    for (const p of open) {
+      if (p.status === 'blueprint') continue
+      const t = trouble(p)
+      if (t && t.act) return say(titleOf(p) + ' steht still', t.text, of(t), (k + p.percent / 100) / done.length)
+    }
+    if (hint && hint.level <= 3 && hint.do) return say(hint.title, hint.text, advised(hint.do))
+    if (!now) return say('Weiter so', 'Alle Schritte bis zum Stahl sind geschafft.', null, 1)
+    const type = now.step, b = view.blueprints.find(x => x.type === type), project = open.find(p => p.type === type), ground = needed(type, v)
     const name = BUILD[type] || b.name + ' bauen'
-    if (ground) return { title: 'Nächster Schritt: ' + name, text: 'Zuerst brauchst du das Gebiet „' + ground.name + '“. ' + lib.Text.plot(ground) + '. Du findest es unter „Land“.', p: k / done.length, type, plot: ground.key }
+    if (ground) return say(name, 'Dafür brauchst du das Gebiet „' + ground.name + '“. ' + lib.Text.plot(ground) + '.',
+      ground.needs.ok && ground.access.ok && view.money >= ground.price ? ['claim:' + ground.key, ground.price ? 'Kaufen · ' + ground.price : 'Nehmen'] : ['go:land', 'Zum Land'], undefined, 'land')
     if (project) {
-      const reasons = lib.Insight.why(eco, project.id), r = reasons[0]
-      let text = r ? (WAIT[r.code] || '') + (r.res ? ' (' + (NAME[r.res] || r.res) + ')' : '') : 'Die Bauleute arbeiten.'
-      if (r && r.code === 'money') text = 'Es fehlt Geld. Deine Betriebe verkaufen, was übrig ist.'
-      return { title: name + ': ' + project.percent + ' %', text, p: (k + project.percent / 100) / done.length, type }
+      const t = trouble(project), title = titleOf(project) + ': ' + project.percent + ' %', part = (k + project.percent / 100) / done.length
+      if (project.status === 'blueprint') return say(titleOf(project), t ? t.text : 'Geplant.', of(t) || ['begin:' + project.id, 'Bau beginnen'], part)
+      return say(title, t ? t.text : BENEFIT[type] || 'Die Wagen liefern das Material von selbst.', ['show:' + project.id, 'Ansehen'], part)
     }
     const needs = Object.entries(b.needs).map(([r, q]) => q + ' ' + (NAME[r] || r)).join(', ')
-    return { title: 'Nächster Schritt: ' + name, text: 'Braucht ' + needs + '. Tippe unter „Bauen“ auf den Knopf; das Material wird geliefert, sobald es da ist.', p: k / done.length, type }
+    return say(name, (BENEFIT[type] || '') + ' Braucht ' + needs + '.', ['build:' + type, 'Bauen'])
   }
 
   // the area of the village a step stands on, as long as it is not the player's
@@ -125,7 +198,7 @@ function alphaVillage(o) {
     const list = view.blueprints.filter(b => b.unlocked && !b.exists && !have.has(b.type) && !(b.type === 'iron_mine' && game.steelworks()))
     list.sort((a, b) => (step && b.type === step.step ? 1 : 0) - (step && a.type === step.step ? 1 : 0))
     const line = b => row(BUILD[b.type] || b.name, Object.entries(b.needs).map(([r, q]) => q + ' ' + (NAME[r] || r)).join(' · '), button('build:' + b.type, 'Bauen', step && b.type === step.step ? 'can' : ''), 'offer:' + b.type)
-    return list.slice(0, 3).map(line).join('') + more('allbuild', 'Weitere Bauwerke (' + Math.max(0, list.length - 3) + ')', list.slice(3).map(line).join(''))
+    return list.map(line).join('')
   }
   function works(view) {
     return view.facilities.filter(f => !['mine', 'smelter'].includes(f.def)).map(f => row(f.name + (f.level ? ' · Stufe ' + f.level : ''), STATUS[f.status] || f.status,
@@ -150,32 +223,40 @@ function alphaVillage(o) {
   function trade() {
     const T = game.trade()
     if (!T || !T.region) return ''
-    return '<p class="note">Was dein Land gerade nicht liefert, kommt mit dem Lieferwagen. Kaufen ist teurer als verkaufen.</p>' +
+    return '<p class="note">Kaufen ist teurer als verkaufen.</p>' +
       T.goods.map(g => row(g.name + (g.missing ? ' · fehlt' : ''), g.local ? 'Du stellst es selbst her.' : '10 Stück für ' + g.buy * T.load + ' Geld', button('import:' + g.res, 'Bestellen', g.missing ? 'can' : ''))).join('') +
       row('Selbst einkaufen', T.auto ? 'Das Fehlende wird von selbst bestellt.' : 'Du bestellst selbst.', button('auto', T.auto ? 'Ausschalten' : 'Einschalten')) +
       (T.orders.length ? '<p class="sub">Unterwegs: ' + esc(T.orders.map(q => q.n + ' ' + NAME[q.res]).join(', ')) + '</p>' : '')
   }
   function people(v, view) {
     if (!v) return ''
+    if (!open.people) return ''
     return row(v.town.name || 'Dorf', v.employed + ' von ' + v.workforce + ' arbeiten · Zufriedenheit ' + Math.round(v.satisfaction === undefined ? v.mood.value || 0 : v.satisfaction) + ' · ' + lib.Text.reserves(v), '') +
       '<p class="sub">' + esc(lib.Text.why(v, null)) + '</p>' +
       row('Spielweise', v.assistant.on ? 'Gemütlich: Häuser und Essen plant ein Helfer mit.' : 'Normal: Du entscheidest selbst.', button('cozy', 'Gemütlich', v.assistant.on ? 'can' : '') + button('normal', 'Normal', v.assistant.on ? '' : 'can')) + residents(view)
   }
+  // a heading that opens; its content is built only while it is open
+  const folded = (id, title, body) => '<div class="card"><details data-d="' + id + '"' + (open[id] ? ' open' : '') + '><summary>' + esc(title) + '</summary>' + body + '</details></div>'
 
+  function areaBlocks(view, v) {
+    if (tab === 'build') return [['sites', card('Baustellen', projects(view))], ['offers', card('Bauen', offers(view)) || card('Bauen', '<p class="note">Zurzeit gibt es keine neuen Baupläne.</p>')]]
+    if (tab === 'works') return [['works', card('Betriebe', works(view))]]
+    if (tab === 'land') return [['later', early('land') ? card('Noch nicht nötig', LATER) : ''], ['land', card('Land', areas(v) + land() || '<p class="note">Noch keine freien Grundstücke entdeckt.</p>')]]
+    if (tab === 'trade') return [['later', early('trade') ? card('Noch nicht nötig', LATER) : ''], ['trade', card('Handel', trade() || '<p class="note">Noch kein Handel möglich.</p>')]]
+    return [['sites', card('Baustellen', projects(view))],
+      ['people', v ? folded('people', 'Bewohner · ' + v.people + ' von ' + v.capacity + ' Plätzen', people(v, view)) : ''],
+      ['stock', folded('stock', 'Vorräte', stocks(view, v))]]
+  }
   function render() {
-    if (!game.ready()) return
-    const view = game.view(), v = game.settlement()
-    const html = stocks(view, v) + card('Baustellen', projects(view)) + card('Bauen', offers(view)) + card('Betriebe', works(view)) +
-      '<div class="card">' + more('people', 'Bewohner', people(v, view)) + more('land', 'Land', areas(v) + land()) + more('trade', 'Handel', trade()) + '</div>'
-    if (html === shown) return
-    shown = html
-    const el = $('village')
-    el.innerHTML = html
-    for (const d of el.querySelectorAll ? el.querySelectorAll('details') : []) d.ontoggle = () => { open[d.dataset.d] = d.open }
+    if (!game.ready() || holding && performance.now() - holding < 5000) return
+    bar()
+    paint(areaBlocks(game.view(), game.settlement()))
     mark()
   }
   function mark() {
-    const el = focus && $('village').querySelector && $('village').querySelector('[data-key="' + focus + '"]')
+    const v = $('village')
+    for (const el of v.querySelectorAll ? v.querySelectorAll('.picked') : []) if (el.dataset.key !== focus) el.classList.remove('picked')
+    const el = focus && v.querySelector && v.querySelector('[data-key="' + focus + '"]')
     if (el) el.classList.add('picked')
   }
 
@@ -184,7 +265,7 @@ function alphaVillage(o) {
     const r = game.run(name, args)
     say(r.ok ? good || 'Erledigt.' : why(r.error) + (r.error === 'no_land' ? ' Unter „Land“ kannst du es kaufen.' : ''))
     if (r.ok) save()
-    shown = ''; o.refresh()
+    o.refresh()
     return r
   }
   let seeking = false
@@ -196,10 +277,10 @@ function alphaVillage(o) {
     seeking = false
     const p = game.run('plan', where ? { type, at: { x: where.x, y: where.y, ref: type } } : { type })
     if (!p.ok) return say(why(p.error))
-    if (where) game.places[p.project] = [where.x, where.y]
+    if (where) game.places[p.project] = where.axis ? [where.x, where.y, where.axis] : [where.x, where.y]
     const b = game.run('begin', { project: p.project })
     say(b.ok ? 'Der Bau beginnt.' : 'Geplant. ' + why(b.error))
-    save(); shown = ''; o.refresh(); o.show(p.project)
+    save(); o.refresh(); o.show(p.project)
   }
   function press(act) {
     const [a, ...rest] = act.split(':'), v = rest.join(':')
@@ -210,9 +291,13 @@ function alphaVillage(o) {
     if (a === 'upgrade') return run('upgrade', { facility: v }, 'Ausgebaut.')
     if (a === 'on' || a === 'off') return run('facility', { id: v, paused: a === 'off' })
     if (a === 'show') return o.show(v)
+    if (a === 'go') return select(v)
+    if (a === 'staff') return run('work', { job: v, fixed: null }, 'Wieder besetzt.')
+    if (a === 'improve') return run('improve', { what: v }, 'Gekauft.')
+    if (a === 'roads') return run('roads', { open: true }, 'Die Wege sind frei.')
     if (a === 'house' || a === 'person') {
       if (a === 'house') { house = house === v ? null : v; person = null } else person = person === v ? null : v
-      shown = ''; return render()
+      return render()
     }
     if (a === 'claim') return run('claim', { plot: v }, 'Das Gebiet gehört dir.')
     if (a === 'access') return run('region_access', { site: v }, 'Der Weg ist gebaut.')
@@ -224,18 +309,23 @@ function alphaVillage(o) {
     if (a === 'cozy' || a === 'normal') return run('assist', { mode: a }, a === 'cozy' ? 'Gemütlich.' : 'Normal.')
   }
   $('village').onclick = e => { const b = e.target.closest && e.target.closest('button[data-v]'); if (b) press(b.dataset.v) }
+  $('vnav').onclick = e => { const b = e.target.closest && e.target.closest('button[data-tab]'); if (b) select(b.dataset.tab) }
+  // nothing is replaced under a finger
+  $('village').addEventListener && $('village').addEventListener('pointerdown', () => { holding = performance.now() })
+  if (typeof addEventListener === 'function') for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { holding = 0 })
 
-  // a building that was tapped in the picture: its card
+  // a building that was tapped in the picture: its area and its card
   function pick(key) {
+    const project = game.view().projects.find(p => p.id === key), home = game.households().find(h => h.home === key)
     focus = key
-    const project = game.view().projects.find(p => p.id === key)
-    if (project && project.type === 'timber_house') open.people = true
-    const home = game.households().find(h => h.home === key)
-    if (home) { open.people = true; house = home.id; person = null; focus = 'house:' + home.id; key = focus }
-    if (key.startsWith('well:') || key.startsWith('forest:') || key.startsWith('earth:')) open.land = true
-    shown = ''; render()
-    const el = $('village').querySelector && $('village').querySelector('[data-key="' + key + '"], [data-key="' + key.replace(/^(well|forest|earth):/, '') + '"]')
-    if (el) { el.classList.add('picked'); el.scrollIntoView({ block: 'nearest' }) }
+    if (home) { open.people = true; house = home.id; person = null; focus = 'house:' + home.id; tab = 'home' }
+    else if (key.startsWith('well:') || key.startsWith('forest:') || key.startsWith('earth:')) { focus = key.replace(/^(well|forest|earth):/, ''); tab = 'land' }
+    else if (project && project.type === 'timber_house' && project.status === 'done') { open.people = true; tab = 'home' }
+    else if (project && project.status !== 'done') tab = 'build'
+    else tab = 'works'
+    render()
+    const el = $('village').querySelector && $('village').querySelector('[data-key="' + focus + '"]')
+    if (el) el.scrollIntoView({ block: 'nearest' })
   }
-  return { render, goal, press, pick, reset: () => { shown = ''; focus = null } }
+  return { render, goal, press, pick, select, reset: () => { focus = null; tab = 'home'; house = person = null; $('village').scrollTop = 0 } }
 }

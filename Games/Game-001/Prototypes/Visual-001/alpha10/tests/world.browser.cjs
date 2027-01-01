@@ -105,7 +105,7 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
   for (const [width, height] of [[320, 568], [360, 740], [390, 844], [412, 915]]) {
     const t = await start(browser, 'original', { viewport: { width, height } }), name = width + 'x' + height
     const m = await t.page.evaluate(() => { const box = id => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } }
-      const small = [...document.querySelectorAll('#village button, #nav button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.textContent)
+      const small = [...document.querySelectorAll('#village button, #vnav button, #goalGo, #nav button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.textContent)
       return { over: document.documentElement.scrollWidth - innerWidth, world: box('world'), village: box('village'), nav: box('nav'), small, H: innerHeight } })
     await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
     const z = (await t.world(view)).z

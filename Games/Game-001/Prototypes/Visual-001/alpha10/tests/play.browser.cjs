@@ -56,7 +56,7 @@ const ok = (cond, what, more) => { if (!cond) failed++; console.log((cond ? 'PAS
   await dismiss(); await t.page.locator('#villageTab').click(); await t.pass(2, 1500)
   const numbers = async () => ({ cash: await text('cash'), steel: await text('steel'), made: await made(), stock: await t.page.evaluate(() => { const s = document.querySelector('#village .vstock'); return s && s.textContent }) })
   const a = await numbers(); await t.page.reload(); await t.ready(); await t.pass(0, 1500); await dismiss(); await t.page.locator('#villageTab').click(); await t.page.waitForTimeout(800); const b = await numbers()
-  ok(a.steel === b.steel && a.stock === b.stock && Math.abs(a.made - b.made) < 5, 'reopening at the same moment keeps the books', { a, b })
+  ok(a.steel === b.steel && !!a.stock && a.stock === b.stock && Math.abs(a.made - b.made) < 5, 'reopening at the same moment keeps the books', { a, b })
   ok(!t.errors.length, 'no page errors', t.errors.slice(0, 5))
   await t.browser.close()
   console.log(failed ? failed + ' failed' : 'all passed'); process.exitCode = failed ? 1 : 0

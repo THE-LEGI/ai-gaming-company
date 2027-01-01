@@ -8,6 +8,7 @@
 <header id="top">
 <div class="good"><i id="iOre"></i><b id="ore">0</b><small>Erz</small></div>
 <div class="good"><i id="iSteel"></i><b id="steel">0</b><small>Stahl</small></div>
+<div id="materials"><div class="good"><b id="mLogs">0</b><small>Rundholz</small></div><div class="good"><b id="mWood">0</b><small>Bauholz</small></div></div>
 <button id="income" class="money" aria-label="Einkommen erklären"><span class="line"><i id="iCoin"></i><strong id="cash">0 Geld</strong></span><span id="rate"></span><span id="rateNow"></span></button>
 <button id="settings" class="plain" aria-label="Einstellungen"></button>
 </header>
@@ -17,9 +18,10 @@
 <p id="assigned" hidden></p>
 <div id="stage"><p id="loading" role="status">Fabrik wird geladen …</p><iframe id="world" title="Fabrikansicht: mit einem Finger verschieben, mit zwei Fingern vergrößern, doppelt tippen öffnet ein Gebäude"></iframe>
 <button id="large" class="plain" aria-label="Umgebung im Vollbild erkunden" aria-pressed="false"></button></div>
-<button id="goal" aria-labelledby="objective step hint"><span class="line"><b id="objective"></b><span id="step"></span><i id="iMore"></i></span><progress id="progress" max="1" value="0" aria-hidden="true"></progress><span id="hint"></span></button>
+<div id="goalRow"><button id="goal" aria-labelledby="objective step hint"><span class="line"><b id="objective"></b><span id="step"></span><i id="iMore"></i></span><progress id="progress" max="1" value="0" aria-hidden="true"></progress><span id="hint"></span></button><button id="goalGo" class="can" hidden></button></div>
 <div id="choose"><div class="seg" role="group" aria-label="Was kaufen"><button id="buy">Kaufen</button><button id="upgrade">Tempo</button></div><div class="seg" role="group" aria-label="Menge"><button id="qty-1">×1</button><button id="qty-10">×10</button><button id="qty-max">Max</button></div></div>
 <div id="cards"></div>
+<div id="vnav" role="group" aria-label="Dorf-Bereiche" hidden></div>
 <div id="village" hidden></div>
 </section>
 <div id="panel" hidden>
@@ -41,6 +43,7 @@
 <details><summary id="sum-finance"></summary><div id="ach-finance"></div></details><details><summary id="sum-production"></summary><div id="ach-production"></div></details><details><summary id="sum-research"></summary><div id="ach-research"></div></details><details><summary id="sum-contracts"></summary><div id="ach-contracts"></div></details></div>
 </section>
 <section id="settingsView" hidden><h1>Einstellungen</h1>
+<button id="settingsBack" class="wide">Zurück zum Dorf</button>
 <div class="card"><h2>Licht</h2><p>Automatisch richtet sich nach der Uhr deiner Welt: Ein Tag dauert 185 Minuten, ein Jahr 30 echte Tage.</p><div class="seg" role="group" aria-label="Licht"><button id="theme-auto">Auto</button><button id="theme-day">Tag</button><button id="theme-night">Nacht</button></div><p id="themeText"></p></div>
 <div class="card"><h2>Bildausschnitt der Fabrik</h2><p>Standard zeigt mehr Land um das Werk, Näher zeigt die Gebäude größer.</p><div class="seg" role="group" aria-label="Bildausschnitt"><button id="frame-B">B · Standard</button><button id="frame-A">A · Näher</button></div></div>
 <div class="card" id="testland"><h2>Welt</h2><p>Deine Gebäude stehen fest in dieser Welt. Eine andere Welt beginnt ein neues Spiel.</p><p id="landNow"></p><div class="seg pairs" role="group" aria-label="Landschaft"><button id="land-original">Originalwelt</button><button id="land-alpine">Alpen</button><button id="land-lowland">Flachland</button><button id="land-arid">Trockengebiet</button></div><div id="landSeedRow" hidden><label for="landSeed">Nummer der Landschaft (Seed)</label><div class="two"><input id="landSeed" type="text" inputmode="numeric" enterkeyhint="go" maxlength="10" autocomplete="off" aria-describedby="landNote"><button id="landOther">Andere Nummer</button></div></div><p id="landNote" role="alert"></p><div class="two"><button id="landBack">Zur Originalwelt</button><button id="landApply" class="can">Anwenden</button></div><h3>Regionale Zeichnungen</h3><div class="seg" role="group" aria-label="Regionale Zeichnungen"><button id="art-on">An</button><button id="art-off">Aus</button></div><h3>Dynamische Details (Test)</h3><div class="seg" role="group" aria-label="Dynamische Details" aria-describedby="lodNote"><button id="lod-on">An</button><button id="lod-off">Aus</button></div><p id="lodNote" role="status"></p><h3>Bildqualität</h3><div class="seg" role="group" aria-label="Bildqualität"><button id="quality-LOW">Niedrig</button><button id="quality-STANDARD">Standard</button><button id="quality-HIGH">Hoch</button></div></div>

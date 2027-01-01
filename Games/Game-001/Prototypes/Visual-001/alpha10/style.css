@@ -90,14 +90,23 @@ summary{min-height:48px;display:flex;align-items:center;font-size:14px;font-weig
 textarea{width:100%;margin-bottom:12px;background:color-mix(in srgb,var(--bg),#000 20%);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace}
 @media(prefers-reduced-motion:reduce){:root,button,summary::before{transition:none!important}button:active{transform:none}}
 /* ALPHA 10G: the village part below the picture; it scrolls by itself, the picture keeps more than half of the screen */
-#app:not(.large){height:100dvh}#main,#factoryView{min-height:0}#main{flex:1 1 0}#village{flex:0 1 42dvh;min-height:150px;overflow:auto;padding:8px;overscroll-behavior:contain}#village[hidden]{display:none}.large #village{display:none}
+#app:not(.large){height:100dvh}#main,#factoryView{min-height:0}#main{flex:1 1 0}#village{flex:0 1 clamp(150px,25dvh,230px);min-height:130px;overflow:auto;padding:8px;overscroll-behavior:contain}#village[hidden]{display:none}.large #village{display:none}
 #village .card{margin:0 0 8px;padding:10px 12px}#village h2{font-size:14px;margin:0 0 4px}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.vrow>div:first-child{min-width:0}.vrow .sub{font-size:12px;color:var(--muted)}
 .vact{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none;max-width:62%}.vact button{min-height:44px;padding:4px 10px;font-size:13px}.vrow.picked{outline:2px solid var(--btn);outline-offset:4px;border-radius:6px}.vperson{padding:2px 0 8px 10px;overflow-wrap:anywhere}.vperson .sub{font-size:12px;color:var(--muted);margin:3px 0}.vperson b{font-size:12px}
 .vstock{display:flex;justify-content:space-between;gap:6px;margin:0 2px 8px}.vstock span{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:0}.vstock small{font-size:11px;color:var(--muted)}
 #village progress{width:100%;height:6px}#village details{border-top:1px solid var(--line);padding:2px 0}#village summary{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}#village .note,#village p.sub{font-size:12px;color:var(--muted);margin:4px 0}
-/* before the old works is open there is no ore, no steel and no steady income to show */
-.early .good,.early #rate,.early #rateNow{visibility:hidden}
+/* before the old works is open there is no ore, no steel and no steady income: the two building materials stand there,
+   and the bar below (factory, research, contracts, company) has nothing to open yet */
+#materials,#settingsBack{display:none}.early #materials{display:flex;gap:6px}.early #settingsBack{display:block}
+.early #top>.good,.early #nav{display:none}.early #rate,.early #rateNow{visibility:hidden}
+/* ALPHA 11D.1: one goal with the button that does it, and the areas of the village under their own small bar */
+#goalRow{flex:none;display:flex;align-items:center;background:var(--panel)}#goalRow #goal{flex:1;min-width:0}#goalGo{flex:none;margin:0 8px 0 0;max-width:38%;padding:4px 12px;line-height:1.15}
+.early #goal{height:auto;min-height:52px}.early #hint{display:block;height:auto;max-height:2.7em}.early #goal b{white-space:normal}.early #step{display:none}
+#vnav{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);box-shadow:0 -1px 0 var(--line)}#vnav[hidden],#vnav button[hidden],.large #vnav{display:none}
+#vnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:48px;padding:2px;background:none;box-shadow:none;border-radius:0;font-size:11.5px;color:var(--muted)}#vnav svg{width:20px;height:20px}
+#vnav button.quiet{opacity:.55}
+#vnav button[aria-pressed=true]{color:var(--hi);box-shadow:inset 0 3px 0 var(--btn)}#village [data-b]>.card{margin:0 0 8px}
 
 /* short phones: the picture keeps more of the height */
-@media (max-height:640px){#village{flex-basis:34dvh;min-height:130px}}
+@media (max-height:640px){#village{flex-basis:134px;min-height:120px}}

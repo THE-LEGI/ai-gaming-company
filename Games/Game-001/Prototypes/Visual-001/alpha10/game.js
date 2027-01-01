@@ -110,6 +110,7 @@ function alphaGame(G, s, libs) {
   const reserves = () => { const E = state() && state().ext.settlements; return (E && E.region.parcels || []).filter(p => p.at && GROUND[p.kind]).map(p => ({ type: GROUND[p.kind], at: p.at.slice(), variant: p.kind === 'stone' ? p.variant || (p.method === 'quarry' ? 'hill' : 'pit') : undefined, levelled: !!p.levelled })) }
 
   // ---- what stands where, for the picture. spot(type, standing) finds a place for a village building that has none yet.
+  const SHORELINE = ['fishing_hut', 'watermill']       // 10G.3: a place of its own on the water, and the way it faces (kept with it)
   function items(spot) {
     const S = state(), E = S.ext.settlements, parcels = E && E.region.parcels || [], V = view(), out = [], shown = new Set()
     const C = eco.catalog, projects = Object.fromEntries(V.projects.map(p => [p.id, p]))
@@ -117,21 +118,23 @@ function alphaGame(G, s, libs) {
     const place = (key, type, parcel, at) => {
       if (!places[key]) {
         const a = parcel && parcel.at || (at && typeof at === 'object' ? [at.x, at.y] : null)
-        if (a) places[key] = [a[0], a[1]]
+        if (SHORELINE.includes(type) && spot) { const q = spot(type, out, { shore: true, near: a ? [a[0], a[1]] : undefined }); if (q) places[key] = q.axis ? [q.x, q.y, q.axis] : [q.x, q.y] }
+        else if (a) places[key] = [a[0], a[1]]
         else if (spot) { const q = spot(type, out); if (q) places[key] = q.variant ? [q.x, q.y, q.variant] : [q.x, q.y] }
       }
       return places[key] || null
     }
     // what has its place already (kept, or given by the land) comes first, so that a building that still needs one is never set onto it
     const later = [], push = (key, type, parcel, at, extra) => {
-      if (!places[key] && !(parcel && parcel.at) && !(at && typeof at === 'object')) later.push([key, type, parcel, at, extra])
+      if (!places[key] && (SHORELINE.includes(type) || !(parcel && parcel.at) && !(at && typeof at === 'object'))) later.push([key, type, parcel, at, extra])
       else put(key, type, parcel, at, extra)
     }
     const put = (key, type, parcel, at, extra) => {
       const where = place(key, type, parcel, at); if (!where) return
       // a quarry is always one of the two real ones: what its ground was found to be, what its spot was checked for, else dug into level ground
       const ground = type === 'quarry' ? parcel && parcel.variant || where[2] || (parcel && parcel.method === 'quarry' ? 'hill' : 'pit') : undefined
-      out.push(Object.assign({ key, type, at: [where[0], where[1]], variant: ground, levelled: !!(parcel && parcel.levelled), parcel: parcel && parcel.id, given: !!(parcel && parcel.at) }, extra))
+      const axis = SHORELINE.includes(type) ? where[2] : undefined
+      out.push(Object.assign({ key, type, at: [where[0], where[1]], axis, variant: ground, levelled: !!(parcel && parcel.levelled), parcel: parcel && parcel.id, given: !!(parcel && parcel.at) }, extra))
     }
     const working = f => {
       const here = 'at.' + f.id, store = S.stores[here], def = C.FACILITIES[f.def], recipe = def && C.RECIPES[def.recipe]

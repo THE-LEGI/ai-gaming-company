@@ -74,7 +74,7 @@ modules=[*ECONOMY,*VILLAGE,*names('settlement-world/src/','ground route footprin
     *names('settlement-world/src/','region resources sites forest'),*names('world-expansion/src/','expand supply'),'world-expansion/index.js',
     *names('early-industry/src/','scale-spec figure spec process kit common forestry sawmill quarry adapter'),'early-industry/environment/assets.js',
     'visual-study/src/vegetation.js','world-logic-audit/rules.js']
-own=(D/'wellspot.js').read_text()+'\n'+(D/'world10.js').read_text()
+own=(D/'wellspot.js').read_text()+'\n'+(D/'shore.js').read_text()+'\n'+(D/'world10.js').read_text()
 assert '</script' not in own.lower()
 # ALPHA 11D (K-131): the blocks that work out a country are marked, so that a background worker can run exactly the same code (world10.js)
 MARK='<script data-ef="country">'

@@ -295,7 +295,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   if(large)setLarge(false)
   if(view!==mode)$('panel').scrollTop=0
   mode=view;const inShop=SHOP.includes(view);if(inShop)shop=view
-  $('panel').hidden=WORLD.includes(view);$('factoryView').inert=!WORLD.includes(view);$('choose').hidden=$('cards').hidden=view==='village';$('village').hidden=view!=='village';$('villageTab').setAttribute('aria-pressed',String(view==='village'));for(const k in SECTION)$(SECTION[k]).hidden=k!==view
+  $('panel').hidden=WORLD.includes(view);$('factoryView').inert=!WORLD.includes(view);$('choose').hidden=$('cards').hidden=view==='village';$('village').hidden=$('vnav').hidden=view!=='village';$('villageTab').setAttribute('aria-pressed',String(view==='village'));for(const k in SECTION)$(SECTION[k]).hidden=k!==view
   if(view==='contracts')settle()
   for(const key of SHOP)$(key).setAttribute('aria-pressed',String(key===shop))
   for(const key of ['factory','research','contracts','company','settings'])$(key).setAttribute('aria-pressed',String(key==='factory'?inShop:key===view))
@@ -352,6 +352,15 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
   $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
+ // ---- ALPHA 11D.1: the button beside the goal. '@name' opens a section, everything else is a button of the village
+ const ACTION={buy:'Kaufen',research:'Forschung',company:'Firma'}
+ function aim(n){
+  if(n<=3)return'@buy'
+  if(n<=5)return'@research'
+  const open=(m.needs()||[]).find(x=>!x.done)
+  return!open||open.measure==='earned'?'@company':open.measure==='research'?'@research':'@buy'
+ }
+ function goTo(act,label){const b=$('goalGo');if(act==='@'+mode)act='';b.hidden=!act;if(b.dataset)b.dataset.act=act;set(b,act?label:'')}
  // ---- machines and research
  // The offer of a button is fixed when it is shown; pressing books exactly that or nothing.
  function press(row,view){
@@ -446,12 +455,15 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
    (c.reserve?'\n'+c.reserve*100+' % reserviert: '+(some(pay.held)?'kostet gerade '+amount(pay.held)+' Geld/s':'Einkommen gerade unverändert'):''))
   set($('contractsMark'),!c?'':c.done?'fertig':Math.min(99,Math.floor(100*c.delivered/c.need))+' %')
   set($('objective'),obj);stepNow=stepText||'';set($('step'),(stepText||n+' / 5').replace(' erfüllt',''));$('progress').value=p;set($('hint'),h);guided=n>5
+  let act=aim(n),label=ACTION[act.slice(1)]||''       // what the button beside the goal does, after the works is open
   for(const k of [1,10,'max'])$('qty-'+k).setAttribute('aria-pressed',String(k===qty))
   const early=one.ready()&&!one.steelworks();document.body.classList.toggle('early',early)
   if(wasEarly&&one.ready()&&!early)dialog('Das Eisenwerk läuft!','Bergwerk, Ofen und Lager sind wieder offen. Unter „Fabrik“ baust du sie aus.',{yes:['Ansehen',()=>{make('buy')}],no:['Später']})
   wasEarly=early
   if(early&&(SHOP.includes(mode)||['research','contracts','company'].includes(mode)))return make('village')
-  if(one.ready()&&early){const next=village.goal();set($('objective'),next.title);set($('hint'),next.text);set($('step'),'');stepNow='';$('progress').value=next.p;guided=false}
+  if(one.ready()&&early){const next=village.goal();set($('objective'),next.title);set($('hint'),next.text);set($('step'),'');stepNow='';$('progress').value=next.p;guided=false;act=next.act;label=next.label
+   const have=one.view().res;set($('mLogs'),stock(have.logs?have.logs.stock:0));set($('mWood'),stock(have.wood?have.wood.stock:0))}
+  goTo(act,label)
   if(mode==='village')village.render()
   else if(SHOP.includes(mode)){const slow=g.bottleneck(s);for(const row of cards)if(!row.held)renderCard(row,base,slow)}
   else if(mode==='research'){for(const row of techs)if(!row.held)renderTech(row,base)}
@@ -469,10 +481,12 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
  for(const v of ['buy','upgrade','research','contracts','company'])$(v).onclick=()=>{tick();make(v)}
  $('factory').onclick=()=>{tick();make(shop)}
  $('villageTab').onclick=()=>{tick();make('village')}
+ $('settingsBack').onclick=()=>{tick();make('village')}
+ $('goalGo').onclick=()=>{const act=loaded&&$('goalGo').dataset.act;if(!act)return;tick();if(act[0]==='@')make(act.slice(1));else{if(mode!=='village')make('village');village.press(act)}}
  $('settings').onclick=()=>{if(performance.now()-gearAt<400)return;gearAt=performance.now();tick();make(mode==='settings'?shop:'settings')}
- $('income').onclick=()=>{if(!loaded)return;const i=m.income(),line=(t,v,sign='+')=>t+': '+sign+amount(v)+'\u00a0Geld/s'
+ $('income').onclick=()=>{if(!loaded)return;if(one.ready()&&!one.steelworks())return dialog('Geld im Dorf','Was übrig ist, wird verkauft. Unter „Handel“ kaufst du, was fehlt.',{yes:['Verstanden']});const i=m.income(),line=(t,v,sign='+')=>t+': '+sign+amount(v)+'\u00a0Geld/s'
   dialog('Dein Einkommen',[line('Dauerhaft aus der Produktion',i.steady),some(i.stock)?line('Dazu gerade aus dem Vorrat',i.stock)+' – nur bis er verkauft ist':'',some(i.held)?line('Für den Auftrag zurückgelegt',i.held,'−')+' – nur bis genug reserviert ist':'',some(i.stock)||some(i.held)?line('Jetzt zusammen',i.now):'Mehr kommt gerade nicht dazu.','','Die grünen Zahlen auf den Karten zeigen immer den dauerhaften Gewinn: ohne Vorrat und ohne Auftrag.'].filter((t,k)=>t||k===4).join('\n'),{yes:['Verstanden']})}
- $('goal').onclick=()=>{if(loaded)dialog($('objective').textContent,$('hint').textContent+(stepNow?'\n'+stepNow+'.':''),{yes:['Weiter'],...(guided?{no:['Zur Firma',()=>{tick();make('company')}]}:{})})}
+ $('goal').onclick=()=>{if(loaded)dialog($('objective').textContent,$('hint').textContent+(stepNow?'\n'+stepNow+'.':'')+(one.ready()&&!one.steelworks()?'\n\nDein Weg zum Stahl: Sägewerk → Holzbrücke → Steinbruch → Steinstraße → Eisenbergwerk':''),{yes:['Weiter'],...(guided?{no:['Zur Firma',()=>{tick();make('company')}]}:{})})}
  for(const k of [1,10,'max'])$('qty-'+k).onclick=()=>{tick();qty=k;render();save()}
  $('export').onclick=()=>{
   if(!loaded)return;tick();const code=store.code(s,extra())

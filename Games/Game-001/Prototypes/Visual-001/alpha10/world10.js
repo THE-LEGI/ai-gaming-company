@@ -19,7 +19,11 @@
   const size = type => { const TY = W.EFWorldFootprints.table(footprints()), f = TY[type]
     if (f && f.real) return [f.box[0], f.box[1], f.box[2]]
     const s = W.EFWorldFootprints.size(type, W.EF10_CATALOG, 'x', TY); return s ? [s.box[2] - s.box[0], s.box[3] - s.box[1], s.h] : [2.4, 2, 2] }
-  const rect = it => { const [w, d] = it.view === 'well' ? [1.2, 1.2] : size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
+  // a building on a shore (10G.3) is as large as its hut, jetty and wheel together
+  const shoreParts = it => W.EF11Shore.parts(it.type, it.at, it.axis, W.EFWorldSites)
+  const bound = rects => rects.reduce((b, r) => r ? [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] : b, [1e9, 1e9, -1e9, -1e9])
+  const rect = it => { if (it.axis) { const p = shoreParts(it); return bound([p.hut, p.deck, p.wheel]) }
+    const [w, d] = it.view === 'well' ? [1.2, 1.2] : size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
   // the ground a thing needs free: a quarry its whole variant ground, the drawn works their lanes before and behind
   const cleared = it => { const r = rect(it)
     if (it.type === 'quarry' && it.variant) { const v = footprints().quarryVariants.find(q => q.variant === it.variant); if (v) return [r[0] + v.ground[0] - 1.6, r[1] + v.ground[1], r[0] + v.ground[2] + 2.5, r[1] + v.ground[3]] }
@@ -34,6 +38,9 @@
     if (it.view === 'well') return W.EFEnvAssets.object(it.depth === 'deep' ? 'deepwell' : 'well', { id, x: it.at[0], y: it.at[1], z: groundAt(site, [it.at[0], it.at[1], it.at[0], it.at[1]]), region, state: { progress: it.progress } })
     if (it.view === 'forest') return W.EFEnvAssets.object('forest', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { hours: it.hours || 0, harvested: it.harvested || 0, irrigated: !!it.irrigated } })
     if (it.view === 'earth') return W.EFEnvAssets.object('earthwork', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { kind: it.work || 'level', progress: it.progress, active: it.progress < 1 } })
+    if (it.axis) { const p = shoreParts(it), zz = groundAt(site, p.hut), b = { x: p.hut[0], y: p.hut[1], w: p.hut[2] - p.hut[0], d: p.hut[3] - p.hut[1] }
+      if (it.view !== 'works') return { type: 'ef10_site', x: b.x, y: b.y, z: zz, id, ef: { w: b.w, d: b.d, h: 1.2, progress: it.view === 'plan' ? -1 : it.progress || 0 } }
+      return { type: 'ef10_shore', x: box.x, y: box.y, z: zz, id, ef: { w: box.w, d: box.d, h: 1.6, progress: 1, hut: p.hut, deck: p.deck, wheel: p.wheel } } }
     if (it.view === 'works' && STAND_IN[it.type]) { const a = STAND_IN[it.type]
       if (a.type.startsWith('ef10_')) return { type: a.type, x: box.x, y: box.y, z, id, ef: { w: box.w, d: box.d, h: box.h, progress: 1 } }
       return { type: a.type, x: it.at[0], y: it.at[1], z, id, look: a.look, wall: a.wall, roof: a.roof, axis: 'x', s: (String(id).length % 7) / 7 } }
@@ -48,7 +55,7 @@
     else if (o.ef) o.ef.progress = it.view === 'plan' ? -1 : it.view === 'site' ? it.progress || 0 : 1
   }
   // which buildings stand how and where; the order in which the game tells them does not matter
-  const shapeOf = list => list.map(i => [i.key, i.type, i.view, i.at.map(v => v.toFixed(1)).join(','), i.variant || '', i.view === 'works' ? stageOf(i) : '', i.depth || ''].join(':')).sort().join(';')
+  const shapeOf = list => list.map(i => [i.key, i.type, i.view, i.at.map(v => v.toFixed(1)).join(','), i.variant || '', i.axis || '', i.view === 'works' ? stageOf(i) : '', i.depth || ''].join(':')).sort().join(';')
 
   // ---- the wide country, with the buildings in it
   function widen(plan, record) {
@@ -76,7 +83,7 @@
   function levelled(base) {
     const pad = (b, road) => { const z = Math.max(0, base.height((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); return [Math.floor(b[0]), Math.floor(b[1]), Math.ceil(b[2]), Math.ceil(b[3]), z, road] }
     const flat = items.filter(i => i.levelled).map(i => pad(groundOf(i), false))
-    for (const i of items) if (!i.levelled && i.type !== 'quarry' && (i.view === 'works' || i.view === 'site' || i.view === 'plan') && span(base.height, rect(i)) > 0.3) flat.push(pad(rect(i), true))
+    for (const i of items) if (!i.levelled && !i.axis && i.type !== 'quarry' && (i.view === 'works' || i.view === 'site' || i.view === 'plan') && span(base.height, rect(i)) > 0.3) flat.push(pad(rect(i), true))
     if (!flat.length) return base
     return Object.assign({}, base, { height: (x, y) => { const f = flat.find(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); return f && !(f[5] && base.roadDist(x, y) <= 0) ? f[4] : base.height(x, y) } })
   }
@@ -122,6 +129,13 @@
   // works that may still come (about.reserve). A well: alphaWellSpot, over ground water of its class (about.near, about.cls).
   const MANY = 12      // places looked at on one plot: the search sets them one beside the other, what is taken already is sorted out here
   function spot(type, standing, about) {
+    // a fishing hut or a water mill: first the place as for any building (a fishing ground is given), then the shore next to it (10G.3)
+    if (W.EF11Shore.TYPES.includes(type) && !(about && about.plain)) {
+      const given = about && about.near, first = given ? { x: given[0], y: given[1] } : spot(type, standing, Object.assign({}, about, { plain: true }))
+      if (!first) return null
+      const things = (standing || []).map(r => ({ box: rect(r) }))
+      return Object.assign({}, first, W.EF11Shore.place(type, [first.x, first.y], { ground: settled().X.wide.ground, things, sites: W.EFWorldSites, gr: W.EFWorldGround, owner: settled().X.wide.found.owner }))
+    }
     const q = settled(), reserve = (about && about.reserve || []).map(r => cleared(Object.assign({ view: 'works' }, r))), taken = (standing || []).map(cleared)
     if (type === 'well') {
       if (!q.resources) q.resources = W.EFWorldResources.find(q.X.wide.ground)
@@ -174,6 +188,15 @@
     face(c, K, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], rgb, K.NZ)
   }
   const ART = {
+    // a hut on the bank; only its jetty or wheel reaches into the water
+    ef10_shore: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, o.ef.h],
+      draw(c, o, K) { const z = (o.z || 0) + 0.02, d = o.ef.deck
+        if (d) { solid(c, K, d[0], d[1], d[2], d[3], z + 0.04, z + 0.12, [146, 112, 78]); for (const x of [d[0], d[2] - 0.06]) for (const y of [d[1], d[3] - 0.06]) solid(c, K, x, y, x + 0.06, y + 0.06, z - 0.2, z + 0.12, [100, 76, 54]) } },
+      live(c, o, K) { const z = (o.z || 0) + 0.02, h = o.ef.hut, w = o.ef.wheel
+        solid(c, K, h[0] + 0.05, h[1] + 0.05, h[2] - 0.05, h[3] - 0.05, z, z + 0.85, [162, 124, 86]); solid(c, K, h[0], h[1], h[2], h[3], z + 0.85, z + 1.0, [112, 74, 58])
+        if (h[2] - h[0] >= h[3] - h[1]) solid(c, K, h[0], h[1] + (h[3] - h[1]) * 0.25, h[2], h[3] - (h[3] - h[1]) * 0.25, z + 1.0, z + 1.2, [126, 84, 64])
+        else solid(c, K, h[0] + (h[2] - h[0]) * 0.25, h[1], h[2] - (h[2] - h[0]) * 0.25, h[3], z + 1.0, z + 1.2, [126, 84, 64])
+        if (w) solid(c, K, w[0], w[1], w[2], w[3], z, z + 0.9, [96, 74, 56]) } },
     ef10_site: { box: o => [o.x, o.y, o.x + o.ef.w, o.y + o.ef.d, Math.max(1.2, o.ef.h)],
       draw(c, o, K) { const { w, d } = o.ef, z = (o.z || 0) + 0.02; face(c, K, [[o.x, o.y, z], [o.x + w, o.y, z], [o.x + w, o.y + d, z], [o.x, o.y + d, z]], [150, 124, 92], K.NZ) },
       live(c, o, K) { const { w, d, h, progress } = o.ef, z = (o.z || 0) + 0.03, x0 = o.x + w * 0.1, x1 = o.x + w * 0.9, y0 = o.y + d * 0.12, y1 = o.y + d * 0.85, post = [128, 92, 60]
