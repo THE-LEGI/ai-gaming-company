@@ -767,6 +767,11 @@
    "cwd": "tools/identity"
   },
   {
+   "id": "identity:preview",
+   "cmd": "node tests/preview.cjs",
+   "cwd": "tools/identity"
+  },
+  {
    "id": "alpha10:clock.check",
    "cmd": "node tests/clock.check.cjs",
    "cwd": "alpha10"
@@ -1123,6 +1128,7 @@
    ],
    "tests": [
     "identity:check",
+    "identity:preview",
     "alpha10:residents.check",
     "alpha10:people.browser"
    ]
@@ -1189,7 +1195,8 @@
    "tools/visual-study/tests/evidence2.cjs",
    "tools/early-industry/environment/tests/pictures.cjs",
    "alpha10/tests/pictures.cjs",
-   "alpha10/tests/pace.cjs"
+   "alpha10/tests/pace.cjs",
+   "tools/identity/tests/perf.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"
