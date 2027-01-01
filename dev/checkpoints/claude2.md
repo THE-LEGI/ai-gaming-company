@@ -27,3 +27,4 @@
 - W1 measured (tools/economy/PERFORMANCE_10G4.md). W2: 10G.4 is the fix made; catch-up after time away not improved (tried, no gain).
 - W3 areas with neighbours (world-expansion/src/geography.js). W4, W5 on feature/alpha12-expedition-supplies (exploration/src/supplies.js).
 - Open for the owner: equipment prices; do absent residents still eat at home. W6 waits for I5.
+- 121 countries (EF_PER=40, trade/tests/countries.cjs) with W4/W5: 121 steel, 121 independent, none unplayable.

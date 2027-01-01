@@ -166,6 +166,35 @@
         "drawing while playing and main-thread preparation are in shared files",
         "not measured on a phone"
       ]
+    },
+    {
+      "id": "ALPHA12-W1-W5",
+      "title": "Alpha 12 economy and world logic",
+      "owner": "claude2",
+      "status": "review",
+      "dependsOn": [
+        "ALPHA-10G4"
+      ],
+      "baseline": "0f60b5a",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/economy/",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlements/",
+        "Games/Game-001/Prototypes/Visual-001/tools/settlement-world/",
+        "Games/Game-001/Prototypes/Visual-001/tools/world-expansion/",
+        "Games/Game-001/Prototypes/Visual-001/tools/exploration/",
+        "dev/tasks/claude2.json",
+        "dev/checkpoints/claude2.md"
+      ],
+      "acceptance": [
+        "W1-W5 of coordination/alpha12",
+        "121 countries reach steel and independence"
+      ],
+      "result": "feature/alpha12-expedition-supplies; 121/121 steel and independent",
+      "blockers": [
+        "W6 waits for I5",
+        "equipment prices and food of the absent: owner",
+        "12 test scripts not in dev/test-map.json"
+      ]
     }
   ]
 }
