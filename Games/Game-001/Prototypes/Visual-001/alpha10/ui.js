@@ -7,10 +7,10 @@
  const env={local:()=>window.localStorage,idb:()=>window.indexedDB,now:()=>Date.now()}
  const store=alphaStore(g,Saves,env),extra=()=>({played:Math.round(played),qty,raw:one.ready()?one.save():unread10})
  // ALPHA 10G: one game. `one` is the economy joined to GameCore; `unread10` keeps a village part that could not be read, untouched
- const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld})
+ const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER})
  let unread10=null,pictured=false,waiting10=null,starting=false,wasEarly=false
  const world10=()=>$('world').contentWindow.EF10World
- const spot=(type,standing)=>{try{return world10().spot(type,standing||[])}catch(e){return null}}
+ const spot=(type,standing,about)=>{try{return world10().spot(type,standing||[],about||{reserve:one.reserves()})}catch(e){return null}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
  const calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,flash=(el,ms)=>{if(!calm)el.animate?.([{filter:'brightness(1.45)'},{filter:'none'}],{duration:ms,easing:'ease-out'})}
  const short=['Bergwerk','Ofen','Lager']

@@ -2,7 +2,7 @@
 'use strict'
 const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, '..', f), T = at('../tools')
 const G = require(at('../../../Development/web/game-core.js'))
-const libs = { Trade: require(T + '/trade/index.js'), Adapter: require(T + '/economy/src/core-adapter.js'), World: require(T + '/economy/src/world.js') }
+const libs = { Trade: require(T + '/trade/index.js'), Adapter: require(T + '/economy/src/core-adapter.js'), World: require(T + '/economy/src/world.js'), Water: require(T + '/settlement-world/src/resources.js') }
 const alphaGame = require(at('game.js'))
 const made = new Map()
 function regionOf(biome, seed) {
@@ -12,7 +12,7 @@ function regionOf(biome, seed) {
     for (const f of ['src/expand', 'src/supply', 'index']) new Function('globalThis', 'module', 'require', fs.readFileSync(T + '/world-expansion/' + f + '.js', 'utf8'))(root, undefined)
     const c = K.country(biome, seed), catalog = K.game().Catalog, FP = JSON.parse(fs.readFileSync(T + '/early-industry/footprints.json', 'utf8'))
     const W = root.EFWidened.widen({ site: c.site, record: c.record, areas: K.areas(), catalog, footprints: FP })
-    made.set(id, { region: W.region(biome), record: c.record })
+    made.set(id, { region: W.region(biome), record: c.record, ground: W.wide.ground, found: W.wide.found, footprints: FP, catalog })
   }
   return made.get(id)
 }

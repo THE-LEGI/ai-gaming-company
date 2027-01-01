@@ -72,7 +72,7 @@ modules=[*ECONOMY,*VILLAGE,*names('settlement-world/src/','ground route footprin
     *names('settlement-world/src/','region resources sites forest'),*names('world-expansion/src/','expand supply'),'world-expansion/index.js',
     *names('early-industry/src/','scale-spec figure spec process kit common forestry sawmill quarry adapter'),'early-industry/environment/assets.js',
     'visual-study/src/vegetation.js','world-logic-audit/rules.js']
-own=(D/'world10.js').read_text()
+own=(D/'wellspot.js').read_text()+'\n'+(D/'world10.js').read_text()
 assert '</script' not in own.lower()
 added=('<script>'+'\n'.join(src(f) for f in modules)+'</script>\n<script>window.EF10_FOOTPRINTS='+json.dumps(FP,ensure_ascii=False).replace('<',r'\u003c')+
     ';window.EF10_CATALOG=window.EFProcGenCatalog</script>\n<script>'+own+'\nEF10World.start()</script>\n')
@@ -92,6 +92,9 @@ rules='\n'.join(f.read_text() for f in [W/'progress.js',*sorted((W/'shell').glob
 assert rules.count('P.define(')==3 and 'getContext' not in rules and '</script' not in rules.lower()
 t=t.replace('/*PROGRESS*/',rules)
 economy='\n'.join(src(f) for f in [*ECONOMY,'economy/src/core-adapter.js',*VILLAGE,'trade/src/trade.js','trade/index.js'])
+# the generator's limits for ground water, taken from its source (the module itself needs the whole ground generator)
+_res=src('settlement-world/src/resources.js')
+economy+='\nconst EF10_WATER={'+','.join(k+':'+re.search(r'const %s = (\{.*?\});'%k,_res).group(1) for k in ('DEPTH','WELL'))+'};'
 def own_js(f):
     js=f.read_text()
     assert '</script' not in js.lower(),f

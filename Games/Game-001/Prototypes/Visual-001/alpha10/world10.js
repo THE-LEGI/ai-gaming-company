@@ -12,6 +12,7 @@
   const STAND_IN = { timber_house: { type: 'house', look: 0, wall: 'ochre', roof: 'brown' }, house: { type: 'house', look: 1 }, brick_house: { type: 'house', look: 3, wall: 'brick' },
     apartment: { type: 'house', look: 2, wall: 'white' }, farm: { type: 'barn' }, windmill: { type: 'windmill' }, warehouse: { type: 'barn', wall: 'brick' }, granary: { type: 'barn' },
     bakery: { type: 'house', look: 3, wall: 'brick' }, watermill: { type: 'house', look: 2 }, fishing_hut: { type: 'house', look: 0 }, station: { type: 'barn' }, tower: { type: 'ef10_tower' }, garden: { type: 'ef10_field' }, grain_field: { type: 'ef10_field' } }
+  const OLD_WORKS = [-1, -1.5, 19.5, 11.8]      // the ground of the steelworks
   let items = [], shape = '', mine = [], cache = null, land = null, region = null, onPick = null, speed = 1
 
   // ---- sizes, read from the same tables the placement uses
@@ -32,7 +33,7 @@
     if (it.view === 'works' && EFFECTS[it.type]) return W.EFEI.object(it.type, { x: r[0], y: r[1], z, id, stage: stageOf(it), region, variant: it.variant || undefined, access: false })
     if (it.view === 'well') return W.EFEnvAssets.object(it.depth === 'deep' ? 'deepwell' : 'well', { id, x: it.at[0], y: it.at[1], z: groundAt(site, [it.at[0], it.at[1], it.at[0], it.at[1]]), region, state: { progress: it.progress } })
     if (it.view === 'forest') return W.EFEnvAssets.object('forest', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { hours: it.hours || 0, harvested: it.harvested || 0, irrigated: !!it.irrigated } })
-    if (it.view === 'earth') return W.EFEnvAssets.object('earthwork', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { kind: it.variant === 'pit' ? 'excavate' : 'level', progress: it.progress, active: it.progress < 1 } })
+    if (it.view === 'earth') return W.EFEnvAssets.object('earthwork', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { kind: it.work || 'level', progress: it.progress, active: it.progress < 1 } })
     if (it.view === 'works' && STAND_IN[it.type]) { const a = STAND_IN[it.type]
       if (a.type.startsWith('ef10_')) return { type: a.type, x: box.x, y: box.y, z, id, ef: { w: box.w, d: box.d, h: box.h, progress: 1 } }
       return { type: a.type, x: it.at[0], y: it.at[1], z, id, look: a.look, wall: a.wall, roof: a.roof, axis: 'x', s: (String(id).length % 7) / 7 } }
@@ -43,7 +44,7 @@
   // ---- what changes without building the view anew
   function update(o, it) {
     if (o.ei) { o.ei.mode = it.mode || 'running'; o.ei.stock = { input: it.input || 0, output: it.output || 0 }; o.ei.orders = { collect: !!it.collect, deliver: !!it.deliver }; o.ei.stand = it.stand === undefined ? 1 : it.stand }
-    else if (o.env) Object.assign(o.env, it.view === 'forest' ? { hours: it.hours || 0, harvested: it.harvested || 0 } : { progress: it.progress })
+    else if (o.env) Object.assign(o.env, it.view === 'forest' ? { hours: it.hours || 0, harvested: it.harvested || 0 } : it.view === 'earth' ? { progress: it.progress, kind: it.work } : { progress: it.progress })
     else if (o.ef) o.ef.progress = it.view === 'plan' ? -1 : it.view === 'site' ? it.progress || 0 : 1
   }
   const shapeOf = list => list.map(i => [i.key, i.type, i.view, i.at.map(v => v.toFixed(1)).join(','), i.variant || '', i.view === 'works' ? stageOf(i) : '', i.depth || ''].join(':')).join(';')
@@ -58,7 +59,7 @@
   // rules), more flower meadows by the works. A grown tree is held back where it would cover a building or the water.
   const MEADOWS = [[0.5, 15.5, 2.6, 1.6], [27.5, 20.5, 2.8, 1.7], [1.5, 21.5, 2.2, 1.4]]
   function grown(base, boxes) {
-    const L = base.land || {}, keep = [[-1, -1.5, 19.5, 11.8], ...boxes]
+    const L = base.land || {}, keep = [OLD_WORKS, ...boxes]
     for (const q of L.objects || []) if (['house', 'church', 'barn', 'cabin', 'windmill'].includes(q.type)) keep.push([q.x - 1.2, q.y - 1.2, q.x + 1.2, q.y + 1.2])
     const water = (x, y) => !!(L.inWater && L.inWater(x, y, 0))
     const open = (x, y) => !(L.blocked && L.blocked(x, y)) && base.roadDist(x, y) > 0.5 && !water(x, y) && !W.VSVegetation.hidden(keep, x, y, 0.6) && !keep.some(k => x > k[0] && x < k[2] && y > k[1] && y < k[3])
@@ -66,9 +67,18 @@
     const poles = (base.props && base.props.powerPoles) || [], allowed = list => W.VSRules.keepGreen(list, base.fields || [], poles, base.height)
     return { trees: allowed(v.trees), shrubs: allowed(v.shrubs) }
   }
+  // levelled ground: one height over the whole ground of a quarry that was (or is being) set onto uneven land; nothing else changes
+  const groundOf = it => { const v = it.type === 'quarry' && footprints().quarryVariants.find(q => q.variant === it.variant), r = rect(it)
+    return v ? [r[0] + v.ground[0], r[1] + v.ground[1], r[0] + v.ground[2], r[1] + v.ground[3]] : r }
+  function levelled(base) {
+    const flat = items.filter(i => i.levelled).map(i => { const b = groundOf(i), z = Math.max(0, base.height((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))
+      return [Math.floor(b[0]), Math.floor(b[1]), Math.ceil(b[2]), Math.ceil(b[3]), z] })
+    if (!flat.length) return base
+    return Object.assign({}, base, { height: (x, y) => { const f = flat.find(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); return f ? f[4] : base.height(x, y) } })
+  }
   function site(plan, record) {
     look = ({ alpine: 'alpine', arid: 'arid', lowland: 'lowland' })[record && record.biome] || 'alpine'
-    const X = widen(plan, record), base = X.site, boxes = items.map(cleared), free = (x, y, m) => !boxes.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m)
+    const X = widen(plan, record), base = levelled(X.site), boxes = items.map(cleared), free = (x, y, m) => !boxes.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m)
     mine = items.map(it => { const o = object(base, it); o.efKey = it.key; update(o, it); return o })
     const green = grown(base, boxes), out = Object.assign({}, base, { trees: green.trees.filter(t => free(t.x, t.y, 0.6)) }), all = Object.assign({}, base, { shrubs: green.shrubs })
     for (const k of ['shrubs', 'rocks', 'tufts', 'flowers']) if (Array.isArray(base[k])) out[k] = all[k].filter(t => free(t.x === undefined ? t[0] : t.x, t.y === undefined ? t[1] : t.y, 0.2))
@@ -85,9 +95,7 @@
   function set(list, pace) {
     speed = pace === undefined ? speed : pace
     if (!Array.isArray(list)) return
-    // a well that lies under a building of the same ground is drawn just beside that ground; the parcel and its water stay where they are
-    const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
-    items = list.map(it => { if (it.view !== 'well') return it; const hit = list.find(o => o.view !== 'well' && over(rect(it), rect(o))); return hit ? Object.assign({}, it, { at: [rect(hit)[0] - 0.7, it.at[1]] }) : it })
+    items = list
     const next = shapeOf(items)
     if (next !== shape) { shape = next; rebuild(); return }
     const by = new Map(list.map(i => [i.key, i]))
@@ -104,14 +112,22 @@
     return region
   }
   function regionOf(biome) { const q = settled(); if (!q.region) q.region = q.X.region(biome); return q.region }
-  // a free place for a building of the village: the plot it is meant for first, standing buildings of the player are kept
-  function spot(type, standing) {
-    const q = settled(), P = W.EFWorldPlace.create(q.X.wide.ground, q.X.wide.found, { catalog: W.EF10_CATALOG, footprints: footprints() })
-    const taken = (standing || []).map(rect), hits = b => taken.some(r => b[0] < r[2] + 0.8 && b[2] > r[0] - 0.8 && b[1] < r[3] + 0.8 && b[3] > r[1] - 0.8)
+  // a free place for a building of the village: the plot it is meant for first, standing buildings of the player are kept, and so is the ground of
+  // works that may still come (about.reserve). A well: alphaWellSpot, over ground water of its class (about.near, about.cls).
+  function spot(type, standing, about) {
+    const q = settled(), reserve = (about && about.reserve || []).map(r => cleared(Object.assign({ view: 'works' }, r))), taken = (standing || []).map(cleared)
+    if (type === 'well') {
+      if (!q.resources) q.resources = W.EFWorldResources.find(q.X.wide.ground)
+      const at = alphaWellSpot({ ground: q.X.wide.ground, api: W.EFWorldGround, resources: q.resources, near: about.near, cls: about.cls, taken: [OLD_WORKS, ...taken, ...reserve] })
+      return at && { x: at[0], y: at[1] }
+    }
+    const P = W.EFWorldPlace.create(q.X.wide.ground, q.X.wide.found, { catalog: W.EF10_CATALOG, footprints: footprints() })
+    const built = (standing || []).map(rect), hits = (b, list, m) => list.some(r => b[0] < r[2] + m && b[2] > r[0] - m && b[1] < r[3] + m && b[3] > r[1] - m)
     const plots = q.X.wide.plots.filter(p => p.number).sort((a, b) => (/home|residential/.test(a.id) ? 0 : 1) - (/home|residential/.test(b.id) ? 0 : 1))
-    for (const any of [false, true]) for (const p of plots) {
+    // first clear of the kept ground; only if the country has no such place, clear of what stands
+    for (const kept of [reserve, []]) for (const any of [false, true]) for (const p of plots) {
       let list = []; try { list = P.spots(p.id, [type], { any: true, most: 40 }) } catch (e) { list = [] }
-      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b)) return { x: c[0], y: c[1], plot: p.id, variant: s.variant || undefined } }
+      for (const s of list) { if (s.bridges && s.bridges.length && !any) continue; const c = [s.at[0], s.at[1]], b = rect({ type, at: c }); if (!hits(b, built, 0.8) && !hits(b, kept, 0.2)) return { x: c[0], y: c[1], plot: p.id, variant: s.variant || undefined } }
     }
     return null
   }

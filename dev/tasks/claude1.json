@@ -97,7 +97,7 @@
       "id": "ALPHA-10G",
       "title": "First complete playable integration",
       "owner": "claude1",
-      "status": "review",
+      "status": "accepted",
       "dependsOn": [
         "ALPHA-09A.1",
         "ALPHA-10E4",
@@ -115,6 +115,24 @@
         "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g/REPORT.md"
       ],
       "result": "cadf106"
+    },
+    {
+      "id": "ALPHA-10G.1",
+      "title": "Integration corrections and extended overnight audit",
+      "owner": "claude1",
+      "status": "in_progress",
+      "dependsOn": [
+        "ALPHA-10G"
+      ],
+      "baseline": "c8d4a46",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10",
+        "Games/Game-001/Prototypes/Visual-001/docs",
+        "dev"
+      ],
+      "acceptance": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence10g1/REPORT.md"
+      ]
     }
   ]
 }

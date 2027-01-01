@@ -2,7 +2,10 @@
 // No screen and no pictures here: ui.js shows it, world10.js draws what items() tells.
 //   alphaGame(G, s, libs): s is the GameCore state object of the page, libs { Trade, Adapter, World }
 function alphaGame(G, s, libs) {
-  const { Trade, Adapter, World } = libs
+  const { Trade, Adapter, World, Water } = libs
+  // the generator's two classes of ground water: a priced well by its price, a well that came with the village by its depth in metres
+  const deep = w => w.cost ? w.cost >= Water.WELL.deep.cost : w.depth > Water.DEPTH.shallow
+  const LEVEL_SHARE = 0.3       // picture only: of one preparation time, levelling comes first and takes this part, then the digging
   const WORKS = ['forestry', 'sawmill', 'quarry', 'farm', 'fishing_hut'], LINES = ['bridge_wood', 'road_stone', 'rail', 'rail_bridge', 'iron_mine']
   const MODE = { working: 'running', no_input: 'shortage', no_room: 'blocked', paused: 'paused', no_workers: 'idle' }
   let eco = null, adapter = null, record = null, places = {}, revision = 0
@@ -55,6 +58,9 @@ function alphaGame(G, s, libs) {
     return { ok: true }
   }
 
+  const GROUND = { wood: 'forestry', stone: 'quarry', farm: 'farm', fish: 'fishing_hut' }
+  const reserves = () => { const E = state() && state().ext.settlements; return (E && E.region.parcels || []).filter(p => p.at && GROUND[p.kind]).map(p => ({ type: GROUND[p.kind], at: p.at.slice(), variant: p.kind === 'stone' ? p.variant || (p.method === 'quarry' ? 'hill' : 'pit') : undefined, levelled: !!p.levelled })) }
+
   // ---- what stands where, for the picture. spot(type, standing) finds a place for a village building that has none yet.
   function items(spot) {
     const S = state(), E = S.ext.settlements, parcels = E && E.region.parcels || [], V = view(), out = [], shown = new Set()
@@ -99,11 +105,22 @@ function alphaGame(G, s, libs) {
     // wells, pits being dug, ground being levelled, planted forests
     for (const p of parcels) {
       const w = p.water
-      if (w && w.source === 'well' && w.readyAt !== null) out.push({ key: 'well:' + p.id, type: 'garden', view: 'well', at: w.at.slice(), depth: w.depth === 'deep' ? 'deep' : 'shallow', progress: S.t >= w.readyAt ? 1 : Math.max(0, 1 - (w.readyAt - S.t) / (w.seconds || 1)) })
+      if (w && w.source === 'well' && w.readyAt !== null) {
+        const key = 'well:' + p.id
+        if (!places[key] && spot) { const q = spot('well', out, { near: w.at.slice(), cls: deep(w) ? 'deep' : 'groundwater', reserve: reserves() }); if (q) places[key] = [q.x, q.y] }
+        if (places[key]) out.push({ key, type: 'garden', view: 'well', at: [places[key][0], places[key][1]], depth: deep(w) ? 'deep' : 'shallow', progress: S.t >= w.readyAt ? 1 : Math.max(0, 1 - (w.readyAt - S.t) / (w.seconds || 1)) })
+      }
       if (!p.develop || p.readyAt === null || !p.at) continue
       const done = Math.max(0, Math.min(1, 1 - (p.readyAt - S.t) / (p.seconds || 1)))
       if (p.kind === 'wood' && !Object.keys(p.works).length) out.push({ key: 'forest:' + p.id, type: 'forestry', view: 'forest', at: p.at.slice(), hours: Math.floor((S.t - (p.readyAt - p.seconds)) / 3600), irrigated: true, harvested: 0 })
-      else if (p.kind === 'stone' && done < 1) out.push({ key: 'earth:' + p.id, type: 'quarry', view: 'earth', at: p.at.slice(), variant: p.levelled ? 'hill' : 'pit', progress: done })
+      else if (p.kind === 'stone' && done < 1) {
+        // digging is for a pit, levelling for uneven ground; a pit on uneven ground needs both, one after the other
+        const pit = p.variant ? p.variant === 'pit' : p.method === 'pit', level = !!p.levelled && (!pit || done < LEVEL_SHARE)
+        const item = { key: 'earth:' + p.id, type: 'quarry', at: p.at.slice(), variant: pit ? 'pit' : 'hill', levelled: !!p.levelled }
+        if (level) out.push(Object.assign(item, { view: 'earth', work: 'level', progress: pit ? done / LEVEL_SHARE : done }))
+        else if (pit) out.push(Object.assign(item, { view: 'earth', work: 'excavate', progress: p.levelled ? (done - LEVEL_SHARE) / (1 - LEVEL_SHARE) : done }))
+        else out.push(Object.assign(item, { view: 'site', progress: done }))
+      }
     }
     for (const q of later.splice(0)) put(...q)
     return out
@@ -118,6 +135,7 @@ function alphaGame(G, s, libs) {
     advance: dt => eco.advance(dt), seen: now => eco.seen(now), absence: now => eco.absence(now),
     run: (name, args, id) => eco.run(name, args, id),
     view: () => eco && view(), trade: () => eco && eco.trade(), settlement: () => eco && eco.settlement(), parcels: () => { const E = state() && state().ext.settlements; return E && E.region.parcels || [] },
+    deep, reserves,
     state, drop: () => { eco = null; adapter = null; record = null; places = {} }
   }
 }

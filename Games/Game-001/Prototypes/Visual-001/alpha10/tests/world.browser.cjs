@@ -59,6 +59,23 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     ok(/Außenansicht/.test(shut.label) && /Innenansicht/.test(inside.label), 'inspection opens at the same zoom as before', [shut.label, inside.label])
     await t.context.close()
   }
+  {
+    // 10G.1: the deep well of a dry village is drawn as a deep well, at its own checked place; levelled ground has one height
+    const t = await start(browser, 'arid')
+    const well = await t.world(`w=>{const W=w.EF10World,it=W.items().find(i=>i.view==='well');if(!it)return null;const o=W.land().land.objects.find(q=>q.efKey===it.key);return {depth:it.depth,type:o&&o.type,at:it.at}}`)
+    await t.pass(40, 1500)
+    const kept = Object.entries(((await t.saved()) || {}).g10?.places || {}).filter(([k]) => k.startsWith('well:')).map(([, at]) => at)
+    ok(well && well.depth === 'deep' && /deepwell/.test(well.type) && kept.length === 1 && kept[0].join() === well.at.join(), 'arid: the deep well is a deep well, drawn where it was placed', [well, kept])
+    const flat = await t.world(`w=>{const W=w.EF10World,E=w.EFWorldPage,v=w.EF10_FOOTPRINTS.quarryVariants.find(q=>q.variant==='pit'),box=at=>{const r=W.rect({type:'quarry',at});return [r[0]+v.ground[0],r[1]+v.ground[1],r[0]+v.ground[2],r[1]+v.ground[3]]}
+      const span=(h,b)=>{let lo=1e9,hi=-1e9;for(let x=b[0];x<=b[2]+1e-9;x+=(b[2]-b[0])/8)for(let y=b[1];y<=b[3]+1e-9;y+=(b[3]-b[1])/8){const z=h(x,y);lo=Math.min(lo,z);hi=Math.max(hi,z)}return hi-lo}
+      const H=W.land().height,bd=W.land().bounds;let at=null;for(let x=bd.x[0]+6;x<bd.x[1]-8&&!at;x+=2)for(let y=bd.y[0]+6;y<bd.y[1]-8;y+=2)if(span(H,box([x,y]))>0.3){at=[x,y];break}
+      if(!at)return null;const before=span(H,box(at)),far=[at[0]+14,at[1]+14],zfar=H(far[0],far[1])
+      W.set(W.items().concat([{key:'test:level',type:'quarry',view:'earth',work:'level',variant:'pit',levelled:true,at,progress:0.5}]))
+      const after=span(W.land().height,box(at));return {before,after,far:Math.abs(W.land().height(far[0],far[1])-zfar)}}`)
+    ok(flat && flat.before > 0.3 && flat.after < 0.001 && flat.far < 0.001, 'arid: the whole ground of a levelled quarry has one height, the land elsewhere is unchanged', flat)
+    ok(!t.errors.length, 'arid ground works: no page errors', t.errors.slice(0, 3))
+    await t.context.close()
+  }
   for (const [width, height] of [[320, 568], [360, 740], [390, 844], [412, 915]]) {
     const t = await start(browser, 'original', { viewport: { width, height } }), name = width + 'x' + height
     const m = await t.page.evaluate(() => { const box = id => { const r = document.getElementById(id).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } }

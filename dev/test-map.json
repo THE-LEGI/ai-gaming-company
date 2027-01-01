@@ -739,6 +739,12 @@
    "id": "world-expansion:audit",
    "cmd": "node tests/audit.cjs",
    "cwd": "tools/world-expansion"
+  },
+  {
+   "id": "alpha10:ground.check",
+   "cmd": "node tests/ground.check.cjs",
+   "cwd": "alpha10",
+   "slow": true
   }
  ],
  "modules": [
@@ -938,7 +944,8 @@
     "settlement-world:preview",
     "alpha10:game.check",
     "alpha10:world.browser",
-    "settlement-world:resources"
+    "settlement-world:resources",
+    "alpha10:ground.check"
    ]
   },
   {
@@ -1056,7 +1063,8 @@
     "alpha10:save.browser",
     "alpha10:play.browser",
     "alpha10:play.browser.arid",
-    "alpha10:world.browser"
+    "alpha10:world.browser",
+    "alpha10:ground.check"
    ]
   }
  ],

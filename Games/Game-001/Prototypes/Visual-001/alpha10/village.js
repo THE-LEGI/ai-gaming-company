@@ -97,7 +97,7 @@ function alphaVillage(o) {
       let note = '', act = ''
       if (!p.accessible) { note = 'Entdeckt. Ein Weg kostet ' + p.access + ' Geld.'; act = button('access:' + p.id, 'Weg bauen') }
       else if (!p.owned) { note = 'Erreichbar. Das Land kostet ' + p.price + ' Geld.'; act = button('acquire:' + p.id, 'Kaufen') }
-      else if (w && w.readyAt === null) { note = 'Braucht einen ' + (w.depth === 'deep' ? 'tiefen ' : '') + 'Brunnen.'; act = button('well:' + p.id, 'Brunnen · ' + w.cost + ' Geld', 'can') }
+      else if (w && w.readyAt === null) { note = 'Braucht einen ' + (o.game.deep(w) ? 'tiefen ' : '') + 'Brunnen.'; act = button('well:' + p.id, 'Brunnen · ' + w.cost + ' Geld', 'can') }
       else if (w && t < w.readyAt) note = 'Der Brunnen wird gebohrt.'
       else if (p.develop && p.readyAt === null) { note = 'Muss erst angelegt werden.'; act = button('develop:' + p.id, 'Anlegen · ' + p.develop + ' Geld', 'can') }
       else if (p.develop && t < p.readyAt) note = 'Fertig in ' + lib.Text.span(p.readyAt - t) + '.'
