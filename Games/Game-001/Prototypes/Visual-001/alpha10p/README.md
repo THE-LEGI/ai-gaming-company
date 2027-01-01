@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 2)
+# Endless Factory Android Alpha 1 (APK build 3)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-android/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-dorf-3/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 bb6a62da00b041bb08961ee54bcdcc6187e5553400854c1f11e55d17af6675e6
+APK SHA-256 1f9983409b5c2440b08dfb0808d9c4dcf906c8b855e53667f9e3de7819bf5d99
 
 ## Trial
 
@@ -31,3 +31,9 @@ Use a reviewed self-contained game at an immutable public commit. Preserve the s
     node tools/test.cjs "$GAME"
 
 Increase the build for every publication. Check save transfer, rollback and offline restart on a test device. Publish only the reviewed channel/latest.json to alpha10p-android after authorization. No workflow or GitHub release required.
+
+## Dorf build 3
+
+Optional APK trial of the first five steps. The guarded UI patch in tools/clarity.py is applied to the exact original HTML before bundling. No changes to the economics, time steps, or save keys. Only the visible village section is prepared before the steelworks unlocks. Periodic early UI refreshes are limited to roughly two per second, with immediate updates on actions. No changes to the common Android game update feed. A future signed HTML update can replace this UI.
+
+Offline Chromium test (Python Playwright, CHROME set to browser executable, run python tools/dorf_test.py after building) checks three viewport sizes, five village tabs, planning the sawmill and reloading the project. No physical phone test or full progression regression. Screenshots from the test in evidence/.

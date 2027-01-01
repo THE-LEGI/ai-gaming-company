@@ -24,6 +24,8 @@ def b64(b):return base64.b64encode(b).decode()
 if args.build==1:
     if hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()!='262bfd05330754b2424c1419fdf7698f0c5301a5':
         p.error('Wrong baseline')
+    from clarity import improve
+    html=improve(html)
     key=b64(pub.public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo))
     host=Path('shell.html').read_text().replace('/*CHANNEL*/',Path('channel.js').read_text()).replace('/*KEY*/',json.dumps(key))
     Path('out').mkdir(exist_ok=True)
