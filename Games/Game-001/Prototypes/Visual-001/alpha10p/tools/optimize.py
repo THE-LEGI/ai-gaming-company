@@ -46,7 +46,8 @@ def optimize(game):
  edit('for (let i = 0; i < site.trees.length; i += 2) { const tr = site.trees[i], dd = bankGap[i];','for (const i of reflections) { const tr = site.trees[i], dd = bankGap[i];')
  a=w.index('const q = (hash(i, 31) - 0.5) * 1.8, x0 =');b=w.index('x = bd.x[0] + ((x0',a)
  edit(w[a:b], 'if(!waves[i]){'+w[a:b].rstrip(' ,')+';waves[i]={q,x0,sp,span};} const {q,x0,sp,span}=waves[i], ')
- return game[:start]+json.dumps(w,ensure_ascii=False).replace('<',r'\u003c')+game[start+end:]
+ from smooth import smooth
+ return smooth(game[:start]+json.dumps(w,ensure_ascii=False).replace('<',r'\u003c')+game[start+end:])
 if __name__=='__main__':
  g=optimize(Path('game.html').read_text())
  Path('new.html').write_text(g)

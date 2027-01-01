@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 4, Dorf 3.1)
+# Endless Factory Android Alpha 1 (APK build 5, Dorf 3.2)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-31/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-32/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 e6fd1e1146b1c78c5a967b84c9c12bed5d05aa196ed25a966a93ef8f37db7005
+APK SHA-256 9759b3649077cbd9568a9c387d287b92f806b70a8946365a155cb776207bda00
 
 ## Trial
 
@@ -40,7 +40,7 @@ Offline Chromium test (Python Playwright, CHROME set to browser executable, run 
 
 ## Dorf 3.1 performance experiment
 
-Install over the previous Dorf APK. Same Android test certificate, package and save namespace. The Android versionCode is 4. Future APKs need versionCode 5 or higher. The HTML feed is unchanged. This patch targets only the bundled Dorf game. A separately installed newer HTML build takes precedence.
+Install over the previous Dorf APK. Same Android test certificate, package and save namespace. The Android versionCode is 4. Superseded by Dorf 3.2. The HTML feed is unchanged. This patch targets only the bundled Dorf game. A separately installed newer HTML build takes precedence.
 
 tools/optimize.py requires the exact Dorf 3 source. Static terrain samples are cached by site and exact coordinates with a 96 KiB typed array limit per site. The initial depth pass reuses its occluders. Water clipping paths are reused only at the identical transform. Candidate reflections and constant wave parameters are scoped to a site. Screen resolution, motion, simulation, view controls and quality levels stay unchanged.
 
@@ -56,3 +56,15 @@ From the build directory with Python Playwright and CHROME set, after building, 
 Across 20 instrumented warm start village frames the counts for roadDist, occluders and transformed clip paths were respectively 3360/200/100 in build 3 and 40/20/0 here. These are counts of operations, not frame rates.
 
 Alternating Chromium software renderer benchmark, fixed redraw median 24.0 to 20.3 ms. Synthetic advancing simulation median 19.35 to 20.15 ms and 25.35 to 27.1 ms in a repeat. These are script times from tight batches with occasional raster stalls. They do not show an overall speedup. Android performance remains unverified. For live callback intervals run python tools/live.py ../alpha10/EF-Alpha10G.html. A callback is not proof of a displayed frame.
+
+## Dorf 3.2 Android trial
+
+Install directly over Dorf 3 or 3.1. Same package, certificate and browser storage. Android versionCode 5, versionName 10G.1-3.2. Preserve certificate and increment the Android version code for the next trial. Bundled game only. No change to the shared update feed.
+
+- Ported the background country and placement calculations from alpha10/world10.js at f76d88c to the pinned 10G.1 page. The worker uses the same scripts as the page. Unavailable worker or processing error falls back to the existing calculation. Placements for the starting village are resolved in sequence before normal saving begins. A pending manual placement guards against duplicate taps and a change of game.
+- Reuse the camera centre result only for the same projection, target coordinates, design and mine hull. Pointer queries continue to use the original function. Skip redundant zoom control DOM writes. Retain two small sorted lists of ground tile coordinates keyed by view and scale. Skip river work only outside conservative bounds of the clip, still drawing the near layer.
+- No new balance, art, calendar, simulation step or quality setting. A proposed correction to stop the machinery while the steelworks is closed changed four images and was excluded. The earlier stop flag behaviour remains.
+- Chromium desktop software tests only. 48 matching canvas and timestamp samples across the seven scenarios versus Dorf 3. Upgrade smoke test using the Dorf 3 HTML under the same test origin retained an ongoing sawmill project. 54 camera hit comparisons and a pan succeeded. First harness attempt queried the iframe before it was ready. The harness now waits for EFWorldPage.
+- Build with the commands above. Run python tools/upgrade32.py /path/to/old/out/index.html for migration, python tools/measure32.py /path/to/3.1/out/index.html for a smoke comparison. The first launch includes country placement. Longest browser main-thread task and time to ready are different metrics. Animation callbacks are not presented frames. Browser comparisons cannot establish device performance, battery life or thermal behaviour.
+
+One sequential 360 x 740 Chromium comparison at device scale factor 2 produced the following numbers. New game, Dorf 3.1 to 3.2, longest observed browser task 7453 to 3614 ms, time to village with five objects 13.94 to 19.34 seconds. With Worker unavailable 3.2 reached the same placements in 16.55 seconds with a longest task of 7629 ms. 6.5 seconds of callbacks after startup, 33.81 to 31.31 callbacks/s, p95 interval 50 ms for both, worst 100 to 200 ms. Single samples, no sustained performance win established. Keep optional until measured on Android.

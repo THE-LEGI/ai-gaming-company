@@ -27,7 +27,7 @@ def manifest():
  intent=tag('intent-filter',{},tag('action',{'name':'android.intent.action.MAIN'})+tag('category',{'name':'android.intent.category.LAUNCHER'}))
  activity=tag('activity',{'name':name,'exported':True,'screenOrientation':1},intent)
  app=tag('application',{'label':'Endless Factory Alpha','allowBackup':False,'hardwareAccelerated':True},activity)
- xml=tag('manifest',{'package':pkg,'versionCode':4,'versionName':'10G.1-3.1'},tag('uses-sdk',{'minSdkVersion':26,'targetSdkVersion':34})+tag('uses-permission',{'name':'android.permission.INTERNET'})+app)
+ xml=tag('manifest',{'package':pkg,'versionCode':5,'versionName':'10G.1-3.2'},tag('uses-sdk',{'minSdkVersion':26,'targetSdkVersion':34})+tag('uses-permission',{'name':'android.permission.INTERNET'})+app)
  offsets=[];s=b''
  for a in strings:offsets.append(len(s));s+=h(len(a))+a.encode('utf-16le')+h(0)
  pool=chunk(1,u(len(strings),0,0,28+4*len(strings),0),u(*offsets)+pad(s))
