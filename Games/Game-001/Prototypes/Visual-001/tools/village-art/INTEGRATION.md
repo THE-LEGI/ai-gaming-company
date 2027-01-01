@@ -71,9 +71,8 @@ Neighbours in that strip must stay below 1.68 tiles.
 | fishing hut | still | a -0.34..0.8, b 0.24..1.0 | as 10G.3 | door, b 0.04, -a edge |
 
 Fishing hut: identical with settlement-world 10G.3 (eee4943 `SHORE`); the drawing now follows its walk line.
-**Open for claude2, watermill:** 10G.3 asks for water over a 0.5..1.3, b -1.3..1.3. A search of the demo's test world
-(axis y, three regions) found no place with that; with water under the wheel alone it finds over 200 in each.
-Proposal: take the wheel area as `wet`. Until decided, `shoreCheck` and this check differ for the mill.
+Watermill: settled. settlement-world takes the wheel area as `wet` (claude2, 84f669e on feature/alpha12-expedition-supplies),
+as this check does.
 
 ### 4. Heights and depth sorting (claude1)
 Use `sortBox` (parcel and art height) instead of the provisional parcel heights; `liveBox` covers smoke, markers and sails.
@@ -94,8 +93,8 @@ down to lower ground, at most `EFVillage.DEEPEST` = 0.3 tiles (60 cm). `needsLev
 Call it again after the ground changes. Without `seat` a plain course shows on level ground. Yard items (bench, fence,
 crates) stay at `o.z`: on a levelled pad this is invisible, on an unlevelled slope they can hang by the fall.
 
-### 7. Station access (G5.1; proposal to claude2, `settlement-world/src/sites.js` `ART`)
-| | today | drawing now |
+### 7. Station access (G5.1; taken over in `settlement-world/src/sites.js` `ART`, claude2 84f669e)
+| | before | now, drawing and `ART` |
 |---|---|---|
 | `step` | [3.3, 0.26] | [0.3, 1.8] |
 | `rail` | y +0.92 | [[-3, -0.92], [3, -0.92]] |
