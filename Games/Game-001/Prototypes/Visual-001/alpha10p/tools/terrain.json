@@ -1,0 +1,34 @@
+[
+ [
+  "    // ---- still water, by country: where one can fish. A bed that is dry most of the year is none.",
+  "    // ---- still water, by country: where one can fish. A bed that is dry most of the year is none.\n    // the height at the middle of a square is asked for again and again by the quarry search: kept once asked (x, y are that middle)\n    const heights = new Float64Array(N).fill(NaN); g.heightAt = (k, x, y) => { let v = heights[k]; if (v !== v) heights[k] = v = site.height(x, y); return v; };"
+ ],
+ [
+  "      squares(r, (k, mx, my) => { const code = g.code[k], h = g.height(mx, my); lo = Math.min(lo, h); hi = Math.max(hi, h); if (why) return; if (g.wet[k]) why = 'water'; else if (g.way[k] || code === IS.ROAD || code === IS.PATH) why = 'road'; else if (g.solid[k] || code !== IS.FREE && !(code === IS.BUILDING && g.stone[k])) why = 'not_free'; else if (taken.has(k) || lane.has(k)) why = 'occupied'; else if (plots.owner[k] && number && plots.owner[k] !== number) why = 'across_border'; });",
+  "      squares(r, (k, mx, my) => { const code = g.code[k], h = g.heightAt(k, mx, my); lo = Math.min(lo, h); hi = Math.max(hi, h); if (why) return; if (g.wet[k]) why = 'water'; else if (g.way[k] || code === IS.ROAD || code === IS.PATH) why = 'road'; else if (g.solid[k] || code !== IS.FREE && !(code === IS.BUILDING && g.stone[k])) why = 'not_free'; else if (taken.has(k) || lane.has(k)) why = 'occupied'; else if (plots.owner[k] && number && plots.owner[k] !== number) why = 'across_border'; });"
+ ],
+ [
+  "    const PACK = 0.45; function remaining(p, extra) { let n = 0; for (let k = 0; k < g.N; k++) if (plots.owner[k] === p.number && g.code[k] === IS.FREE && !g.high[k] && g.lie[k] <= Gr.LAY.house && !taken.has(k) && !(extra && extra.has(k))) n++; const tiles = n * STEP * STEP; return { tiles, houses: Math.floor(tiles * PACK / Pl.UNIT) }; }",
+  "    const PACK = 0.45, good = new Map(); let seenRev = -1;\n    // which squares of a plot could take a house at all is kept until a road changes the ground (g.rev, shared by every Place on this ground)\n    function house(p) { if (seenRev !== (g.rev || 0)) { good.clear(); seenRev = g.rev || 0; } let l = good.get(p.number); if (!l) { l = []; for (let k = 0; k < g.N; k++) if (plots.owner[k] === p.number && g.code[k] === IS.FREE && !g.high[k] && g.lie[k] <= Gr.LAY.house) l.push(k); good.set(p.number, l); } return l; }\n    function remaining(p, extra) { let n = 0; for (const k of house(p)) if (!taken.has(k) && !(extra && extra.has(k))) n++; const tiles = n * STEP * STEP; return { tiles, houses: Math.floor(tiles * PACK / Pl.UNIT) }; }"
+ ],
+ [
+  "    function addRoad(id, a, b, q) { if (!named(id)) return Object.assign(road(a, b, q), { valid: false, conflicts: [{ code: 'bad_id' }] }); const w = road(a, b, q); if (!w.valid) return w; for (const k of w.squares) { const v = w.kind === 'foot' ? 1 : 2; if (g.wet[k]) g.deck[k] = 1; if (g.way[k] < v) g.way[k] = v; if (g.code[k] !== IS.WORKS && g.code[k] !== IS.ROAD) g.code[k] = v === 2 ? IS.ROAD : IS.PATH; if (g.network[k] < v) g.network[k] = v; } g.fields = {}; roads.set(id, { from: a.slice(), to: b ? b.slice() : null, kind: w.kind, bridge: !q || q.bridge !== false, line: w }); row.push(id); again(); return w; }",
+  "    function addRoad(id, a, b, q) { if (!named(id)) return Object.assign(road(a, b, q), { valid: false, conflicts: [{ code: 'bad_id' }] }); const w = road(a, b, q); if (!w.valid) return w; for (const k of w.squares) { const v = w.kind === 'foot' ? 1 : 2; if (g.wet[k]) g.deck[k] = 1; if (g.way[k] < v) g.way[k] = v; if (g.code[k] !== IS.WORKS && g.code[k] !== IS.ROAD) g.code[k] = v === 2 ? IS.ROAD : IS.PATH; if (g.network[k] < v) g.network[k] = v; } g.fields = {}; g.rev = (g.rev || 0) + 1; roads.set(id, { from: a.slice(), to: b ? b.slice() : null, kind: w.kind, bridge: !q || q.bridge !== false, line: w }); row.push(id); again(); return w; }"
+ ],
+ [
+  "    function clear() { g.fields = country.fields; lane.clear(); stands.clear(); taken.clear(); roads.clear(); row.length = 0; for (const k of ['way', 'deck', 'code', 'network']) g[k].set(country[k]); }",
+  "    function clear() { g.fields = country.fields; lane.clear(); stands.clear(); taken.clear(); roads.clear(); row.length = 0; for (const k of ['way', 'deck', 'code', 'network']) g[k].set(country[k]); g.rev = (g.rev || 0) + 1; }"
+ ],
+ [
+  "      let checked = 0; for (const [x, y] of at) { const b = [x - w / 2, y - depth / 2, x + w / 2, y + depth / 2]; if (reserved.some(r => hits(b, r)) || (how.type === 'quarry' && !level(b, span)) || !at_the(d.method, b) || !P.may(how.type, x, y)) continue; if (++checked > (how.type === 'quarry' ? 2500 : d.method === 'well_forest' || d.method === 'well_farm' ? 600 : 150)) return null;",
+  "      let checked = 0; for (const [x, y] of at) { const b = [x - w / 2, y - depth / 2, x + w / 2, y + depth / 2]; if (reserved.some(r => hits(b, r)) || !P.may(how.type, x, y) || !at_the(d.method, b) || (how.type === 'quarry' && !level(b, span))) continue; if (++checked > (how.type === 'quarry' ? 2500 : d.method === 'well_forest' || d.method === 'well_farm' ? 600 : 150)) return null;"
+ ],
+ [
+  "    for (const r of runs) r.h = site.height(r.at[0], r.at[1]);",
+  "    for (const r of runs) r.h = site.height(r.at[0], r.at[1]);\n    // farther from its frame than keep + ease a way changes nothing (the square root below would say 1): most points need no such sum\n    for (const r of runs) { const m = r.keep + r.ease; r.frame = [Math.min(r.a[0], r.b[0]) - m, Math.min(r.a[1], r.b[1]) - m, Math.max(r.a[0], r.b[0]) + m, Math.max(r.a[1], r.b[1]) + m]; }"
+ ],
+ [
+  "      const free = edge * (1 - s) + amp * sm((far(x, y) - 0.3) / 0.5) * 1.3 * s;\n      let flat = 1, to = 0; for (const r of runs) { const f = sm((seg(x, y, r.a, r.b) - r.keep) / r.ease); if (f < flat) { flat = f; to = r.h * (1 - sm(Math.hypot(x - r.at[0], y - r.at[1]) / 24)); } } let h = to + (free - to) * flat;",
+  "      let flat = 1, to = 0; for (const r of runs) { const b = r.frame; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; const f = sm((seg(x, y, r.a, r.b) - r.keep) / r.ease); if (f < flat) { flat = f; to = r.h * (1 - sm(Math.hypot(x - r.at[0], y - r.at[1]) / 24)); } }\n      let h = to; if (flat) h += (edge * (1 - s) + amp * sm((far(x, y) - 0.3) / 0.5) * 1.3 * s - to) * flat;          // on a way itself the hills are not asked for"
+ ]
+]

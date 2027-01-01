@@ -60,6 +60,8 @@ def smooth(game):
     a="$('"+el+"')."+key
     i=w.index(a+' = ');j=w.index(';',i)
     edit(w[i:j],"{ const value="+w[i+len(a)+3:j]+"; if("+a+"!==value)"+a+"=value; }")
+ from boost import boost
+ w=boost(w)
  game=game[:start]+json.dumps(w,ensure_ascii=False).replace('<',r'\u003c')+game[start+end:]
  def outer(a,b):
     nonlocal game

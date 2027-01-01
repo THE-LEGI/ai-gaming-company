@@ -48,6 +48,19 @@ async function source(v){
  if(m.build!==v.build)throw Error('Ungültiger Stand');
  return C.verify(m,v.buffer)
 }
+function performancePanel(){
+ const win=frame.contentDocument?.getElementById('world')?.contentWindow;
+ if(!win?.EFWorldPage)return show('Leistung','Die Welt wird gerade vorbereitet.');
+ const e=win.EFWorldPage, quick=!!win.EFQuickFront;
+ const list=e.frameT.slice(-300).filter(v=>v>0).sort((a,b)=>a-b);
+ const info=list.length<10?'Für die Messung kurz im Dorf spielen.':
+   'Letzte '+list.length+' Bildabstände im Spiel\n'+(1000*list.length/list.reduce((a,b)=>a+b,0)).toFixed(1)+' Bilder/s geschätzt · 95 % unter '+Math.ceil(list[Math.ceil(.95*list.length)-1])+' ms\nLängste Pause '+Math.round(list[list.length-1])+' ms';
+ show('Leistung · Dorf 3.3',info+'\n\nDorf-Turbo ist '+(quick?'an':'aus')+'. Er speichert Teile des Vordergrunds zwischen. An Kanten können sich einzelne Farbtöne leicht ändern. Die Auflösung bleibt gleich.',[['Dorf-Turbo '+(quick?'ausschalten':'einschalten'),()=>{
+   win.EFQuickFront=!quick;e.frameT.length=0;
+   try{localStorage.setItem('ef-dorf-fast',quick?'0':'1')}catch(_){}
+   $('modal').hidden=true
+ }],['Messung neu starten',()=>{e.frameT.length=0;$('modal').hidden=true}]])
+}
 function updateMenu(){
  if(busy)return;
  const actions=[['Nach Update suchen',()=>check(false)]];if(available)actions.unshift(['Update auf '+available.m.label,offer]);
@@ -57,7 +70,7 @@ function updateMenu(){
 }
 function diagnostics(){
  const win=frame.contentWindow;
- show('Testinformationen','Alpha '+current.label+' · Build '+current.build+'\nAndroid-Hülle 3.2\nAnsicht '+win.innerWidth+' × '+win.innerHeight+'\nPixeldichte '+win.devicePixelRatio+'\nUpdatespeicher '+(db?'bereit':'nicht verfügbar')+'\n'+(frame.contentDocument.getElementById('saveStatus')?.textContent||'')+'\n'+navigator.userAgent)
+ show('Testinformationen','Alpha '+current.label+' · Build '+current.build+'\nAndroid-Hülle 3.3\nAnsicht '+win.innerWidth+' × '+win.innerHeight+'\nPixeldichte '+win.devicePixelRatio+'\nUpdatespeicher '+(db?'bereit':'nicht verfügbar')+'\n'+(frame.contentDocument.getElementById('saveStatus')?.textContent||'')+'\n'+navigator.userAgent)
 }
 function confirmBack(){
  if(!previous||busy)return;
@@ -119,6 +132,7 @@ async function play(){
    if(!settings){if(doc.URL==='about:blank')return;rescue(Error('Spieloberfläche fehlt'));return}
    const card=doc.createElement('div');card.className='card';
    updateButton=button(card,'Alpha '+current.label+' · Updates',()=>busy?show('Prüfung läuft …','Du kannst weiterspielen.',[['Schließen',()=>{$('modal').hidden=true}]]):updateMenu());
+   if(current.build===1)button(card,'Leistung',performancePanel);
    settings.insertBefore(card,settings.querySelector('.card'));
    $('splash').hidden=true;
    if(auto){auto=false;setTimeout(()=>{try{if(Math.abs(Date.now()-Number(localStorage.getItem('ef-platform-last')||0))>=600000)check(true)}catch(e){}},8000)}

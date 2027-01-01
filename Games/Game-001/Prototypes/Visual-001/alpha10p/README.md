@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 5, Dorf 3.2)
+# Endless Factory Android Alpha 1 (APK build 6, Dorf 3.3)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-32/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-33/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 9759b3649077cbd9568a9c387d287b92f806b70a8946365a155cb776207bda00
+APK SHA-256 9c5f66ef10b14d37b331dba8aa8fbcc05f532eec62b87a212a0bc6462c88b727
 
 ## Trial
 
@@ -68,3 +68,13 @@ Install directly over Dorf 3 or 3.1. Same package, certificate and browser stora
 - Build with the commands above. Run python tools/upgrade32.py /path/to/old/out/index.html for migration, python tools/measure32.py /path/to/3.1/out/index.html for a smoke comparison. The first launch includes country placement. Longest browser main-thread task and time to ready are different metrics. Animation callbacks are not presented frames. Browser comparisons cannot establish device performance, battery life or thermal behaviour.
 
 One sequential 360 x 740 Chromium comparison at device scale factor 2 produced the following numbers. New game, Dorf 3.1 to 3.2, longest observed browser task 7453 to 3614 ms, time to village with five objects 13.94 to 19.34 seconds. With Worker unavailable 3.2 reached the same placements in 16.55 seconds with a longest task of 7629 ms. 6.5 seconds of callbacks after startup, 33.81 to 31.31 callbacks/s, p95 interval 50 ms for both, worst 100 to 200 ms. Single samples, no sustained performance win established. Keep optional until measured on Android.
+
+## Dorf 3.3 Android trial
+
+Install directly over a Dorf test APK with the same certificate. Version code 6, version name 10G.1-3.3. Keep the existing app and its data when updating. This is an APK update to the bundled game. An independently installed game feed can override the bundled page.
+
+- Background world preparation now uses selected geometry optimizations from feature/alpha10g4-performance. Retains the 10G.1 game rules, placement search caps and save format. Bounded caches reuse projection work for leaves and ground height. Skip offscreen foreground queries.
+- Settings > Leistung reports recent animation callback intervals locally. Reset the measurement after startup. It counts callbacks and can include pauses. It cannot measure actual screen deliveries.
+- Dorf-Turbo is optional and off by default. It reuses stable foreground layers while the camera is stationary. Resolution stays the same. Intermediate compositing can slightly change edge colours. Up to 3 MiB additional foreground pixel buffers per land view. Falls back to direct drawing without OffscreenCanvas.
+- Run python tools/dorf33.py from this directory after building, with CHROME set to Chromium. Desktop software Chromium 360 x 740, scale factor 2, same start village after reload, four consecutive samples of about 5.2 seconds. Off 28.8, on 36.6, on 38.0, off 25.7 animation callbacks per second. 95th percentile intervals about 67 ms off and 50 ms on. Worst single pauses between 200 and 250 ms, including 250 ms with Turbo. Short test, no physical Android measurements. No guarantee of sustained frame rate or of shorter individual stalls.
+- Smoke tests passed for the previous Dorf 3 save with a sawmill under construction, 54 camera hit comparisons, drag, Turbo persistence through reload, and return to normal mode. APK v2 signature verified with apksigner.
