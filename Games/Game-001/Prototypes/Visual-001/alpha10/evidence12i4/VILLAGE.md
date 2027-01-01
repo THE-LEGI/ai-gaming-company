@@ -28,6 +28,18 @@ Same picture: at most 0.2 % of the drawn pixels differ by more than a tenth of f
 their own pictures to a tenth of a pixel, so single roof-edge pixels differ between two moments with or without this change. A picture shifted by one
 pixel fails the check with 2,400 to 4,600 differing pixels.
 
+## The whole page, 11D.1 against I4
+`tools/economy/tests/perf-game.cjs`, processor slowed 4x, phone-sized screen (412x915 at 2.625), three runs each on a free machine. An emulation, no phone.
+I4 contains 10G.4, the village drawings and the kept pictures together.
+
+| | 11D.1 | I4 |
+|---|---|---|
+| pictures per second in play, new game | 9.5 / 9.7 / 10.0 | 18.4 / 17.5 / 17.8 |
+| pictures per second in play, 2 h save | 10.4 / 10.5 / 10.6 | 15.5 / 15.1 / 14.6 |
+| new game until ready | 17.7 / 17.5 / 17.3 s | 15.6 / 16.1 / 16.1 s |
+| 2 h save until ready | 15.1 / 15.3 / 15.1 s | 14.6 / 14.8 / 15.2 s |
+| longest standstill while loading | 3.2 to 3.4 s | 3.1 to 3.3 s |
+
 ## Open
 - UNVERIFIED: no phone test.
 - Station door on the wrong side and station track ending in grass (claude3, `tools/village-art/REAL_PLACEMENT.md`, measured on `eee4943`).
