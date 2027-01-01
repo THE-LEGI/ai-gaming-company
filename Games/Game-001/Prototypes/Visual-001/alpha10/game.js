@@ -1,8 +1,9 @@
 // ALPHA 10G: the one game. GameCore keeps money, ore and steel; the economy of Alpha 10E.4 keeps everything else and owns the clock.
 // No screen and no pictures here: ui.js shows it, world10.js draws what items() tells.
-//   alphaGame(G, s, libs): s is the GameCore state object of the page, libs { Trade, Adapter, World }
+// ALPHA 11D: the people of the village are residents of tools/identity, and one world clock (GD-016, clock.js) runs beside the economy.
+//   alphaGame(G, s, libs): s is the GameCore state object of the page, libs { Trade, Adapter, World, Water, Identity, Clock }
 function alphaGame(G, s, libs) {
-  const { Trade, Adapter, World, Water } = libs
+  const { Trade, Adapter, World, Water, Identity, Clock } = libs
   // the generator's two classes of ground water: a priced well by its price, a well that came with the village by its depth in metres
   const deep = w => w.cost ? w.cost >= Water.WELL.deep.cost : w.depth > Water.DEPTH.shallow
   const LEVEL_SHARE = 0.3       // picture only: of one preparation time, levelling comes first and takes this part, then the digging
@@ -15,6 +16,39 @@ function alphaGame(G, s, libs) {
   function make(o) {
     adapter = Adapter.make(G, s)
     eco = Trade.make(Object.assign({ core: adapter }, o))
+    built = []; synced = ''
+    eco.on(e => { if (e.type === 'completed') built.push(e.project) })
+  }
+
+  // ---- ALPHA 11D: clock and residents. The clock is the real time since the world began; the economy keeps its own offline limit.
+  // Residents follow the households of the village: the registry is told who there is, never the other way round.
+  let clock = null, now = null, people = null, kept = null, problem = null, built = [], synced = ''
+  const forget = () => { clock = null; now = null; people = null; kept = null; problem = null; built = []; synced = '' }
+  const households = () => { const E = state() && state().ext.settlements; return E && E.towns.t1.households || [] }
+  function time(at) {
+    if (!eco || !Number.isFinite(at)) return
+    now = at
+    if (!clock) clock = Clock.begin(at, state().t)       // a game from before is as old as it was played
+    Clock.tick(clock, at)
+  }
+  const calendar = () => Clock.at(clock ? clock.high : 0)
+  function sync() {
+    if (!eco || !clock || problem) return
+    const list = households()
+    if (!people) people = Identity.create(worldOf(record))
+    const shape = list.map(h => h.id + ':' + h.size + ':' + h.workers + ':' + h.home).join()
+    const day = calendar().day
+    if (built.length) {
+      // a finished building is remembered by the grown-ups who lived here when it was finished
+      const there = people.ids().filter(i => people.person(i).left === null && people.age(i) >= 18)
+      for (const project of built.splice(0)) if (there.length) people.remember('built', project, day, there)
+    }
+    if (shape !== synced) { people.populate(list.map(h => ({ key: h.id, size: h.size, workers: h.workers, home: h.home || null })), { day }); synced = shape }
+  }
+  const homes = () => {
+    if (!people) return []
+    const by = new Map(Object.values(people.data.households).map(h => [h.key, h]))
+    return households().map(h => ({ id: h.id, home: h.home || null, size: h.size, workers: h.workers, members: (by.get(h.id) || { members: [] }).members.slice() }))
   }
   // which country: the record of the generator, null for the hand-made one
   const country = () => record
@@ -22,16 +56,16 @@ function alphaGame(G, s, libs) {
 
   // a new game in a new country
   function start(o) {
-    record = o.record || null; places = {}; revision = 0
+    record = o.record || null; places = {}; revision = 0; forget()
     make({ start: 'fresh', now: o.now })
     must(eco.run('world', { record }), 'world')
     const region = Object.assign({}, o.region, { world: worldOf(record) })
     must(eco.run('region_found', o.first === undefined ? { region } : { region, first: o.first && region.industry === 'wood' && region.food === 'farm' }), 'region')
-    eco.seen(o.now)
+    eco.seen(o.now); time(o.now); sync()
   }
   // a game from before (Alpha 09A): everything of GameCore stays; the early works are added. What already stands gets a site of its own.
   function adopt(o) {
-    record = o.record || null; places = {}; revision = 0
+    record = o.record || null; places = {}; revision = 0; forget()
     make({ start: 'works', now: o.now })
     must(eco.run('world', { record }), 'world')
     const region = JSON.parse(JSON.stringify(o.region)); region.world = worldOf(record)
@@ -40,13 +74,20 @@ function alphaGame(G, s, libs) {
       if (of.length && !of.some(q => !q.develop)) Object.assign(of[0], { develop: 0, seconds: 0 })       // it stands already: nothing to prepare
     }
     const r = eco.run('region_attach', { region })
-    eco.seen(o.now)
+    eco.seen(o.now); time(o.now); sync()
     return r.ok ? { ok: true } : { ok: false, reason: r.error }       // without sites the game stays as it was: fixed land, nothing moved
   }
   const must = (r, what) => { if (!r.ok) throw new Error('alpha10: ' + what + ' refused: ' + r.error) }
 
-  // ---- the save: { economy: record of the economy, g10: { world, places } } inside the text of the game
-  const save = () => ({ economy: JSON.parse(Trade.write(state(), ++revision)), g10: { schema: 1, world: record, places } })
+  // ---- the save: { economy: record of the economy, g10: { world, places, clock, identity } } inside the text of the game
+  const save = () => {
+    sync()
+    const g10 = { schema: 1, world: record, places }
+    if (clock) g10.clock = { founded: clock.founded, high: clock.high }
+    const identity = problem ? kept : people && people.save()
+    if (identity) g10.identity = identity       // what cannot be read goes back word for word
+    return { economy: JSON.parse(Trade.write(state(), ++revision)), g10 }
+  }
   function load(raw) {
     if (!raw || !raw.economy) return { ok: false, reason: 'none' }
     const r = Trade.read(JSON.stringify(raw.economy))
@@ -54,7 +95,14 @@ function alphaGame(G, s, libs) {
     const g10 = raw.g10 || {}
     record = g10.world || null; revision = r.revision || 0
     places = {}; for (const k in g10.places || {}) { const p = g10.places[k]; if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) places[k] = ['hill', 'pit'].includes(p[2]) ? [p[0], p[1], p[2]] : [p[0], p[1]] }
+    forget()
     make({ state: r.state })
+    if (Clock.valid(g10.clock)) clock = { founded: g10.clock.founded, high: g10.clock.high }
+    if (g10.identity !== undefined) {
+      const got = Identity.load(g10.identity)
+      if (got.ok) people = got.registry
+      else { kept = g10.identity; problem = got.error }
+    }
     return { ok: true }
   }
 
@@ -132,11 +180,14 @@ function alphaGame(G, s, libs) {
     get eco() { return eco }, get places() { return places },
     ready: () => !!eco,
     steelworks: () => finished('iron_mine'),
-    advance: dt => eco.advance(dt), seen: now => eco.seen(now), absence: now => eco.absence(now),
-    run: (name, args, id) => eco.run(name, args, id),
+    advance: dt => { const r = eco.advance(dt); if (now !== null) sync(); return r },
+    seen: at => { const r = eco.seen(at); time(at); sync(); return r },
+    absence: at => { if (!clock && Number.isFinite(at)) time(at); const r = eco.absence(at); time(at); sync(); return r },       // the clock of a game from before is set before the time away is counted
+    run: (name, args, id) => { const r = eco.run(name, args, id); sync(); return r },
+    residents: () => eco && people, residentsProblem: () => problem, households: homes, calendar, clock: () => clock && { founded: clock.founded, high: clock.high },
     view: () => eco && view(), trade: () => eco && eco.trade(), settlement: () => eco && eco.settlement(), parcels: () => { const E = state() && state().ext.settlements; return E && E.region.parcels || [] },
     deep, reserves,
-    state, drop: () => { eco = null; adapter = null; record = null; places = {} }
+    state, drop: () => { eco = null; adapter = null; record = null; places = {}; forget() }
   }
 }
 if (typeof module !== 'undefined') module.exports = alphaGame

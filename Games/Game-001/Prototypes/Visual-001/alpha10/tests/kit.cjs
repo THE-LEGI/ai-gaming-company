@@ -2,7 +2,7 @@
 'use strict'
 const fs = require('fs'), path = require('path'), at = f => path.join(__dirname, '..', f), T = at('../tools')
 const G = require(at('../../../Development/web/game-core.js'))
-const libs = { Trade: require(T + '/trade/index.js'), Adapter: require(T + '/economy/src/core-adapter.js'), World: require(T + '/economy/src/world.js'), Water: require(T + '/settlement-world/src/resources.js') }
+const libs = { Identity: require(T + '/identity'), Clock: require(at('clock.js')), Trade: require(T + '/trade/index.js'), Adapter: require(T + '/economy/src/core-adapter.js'), World: require(T + '/economy/src/world.js'), Water: require(T + '/settlement-world/src/resources.js') }
 const alphaGame = require(at('game.js'))
 const made = new Map()
 function regionOf(biome, seed) {
