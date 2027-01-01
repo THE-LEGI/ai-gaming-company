@@ -28,3 +28,9 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
 - Ids come from world coordinates: stable across saves and frame sizes. Terrain is derived (water, mountain, hills, forest, dry, meadow); there is no marsh and no declared way round.
 - Land of the register is not replaced: `parcels` maps it to areas. Exploration states stay separate from ownership.
 - `start` = the home area and those with accessible or owned land. The host still has to make equipment obtainable before it is required.
+
+### Alpha 12 W3: neighbours and ways
+`areas(ground, parcels)` gives exploration's host geography: `links` (symmetric, crossable on foot, or by boat next to water), `distance` (links from home; `null`: unreachable), `detour` (mountain crossed by a way), `start`, `owned`.
+- Build it from the country's ground before player roads, and keep ids beside the world id.
+- The land register decides ownership and access. After a purchase call `known(parcels)` and mark those areas in the exploration state, so nothing bought is discovered again.
+- Terrain never says `marsh`: the ground does not tell it.
