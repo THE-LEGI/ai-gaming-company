@@ -221,7 +221,7 @@
       "id": "ALPHA-12-I5",
       "title": "Expeditions with real residents in the playable game (Android 6)",
       "owner": "claude1",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [
         "ALPHA-12-I4"
       ],
@@ -232,7 +232,13 @@
         "dev"
       ],
       "acceptance": [
-        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence12i5/EXPEDITIONS.md"
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence12i5/EXPEDITIONS.md",
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence12i5/regression.md"
+      ],
+      "result": "24f233f",
+      "blockers": [
+        "review by owner and ChatGPT",
+        "Android build and phone test (ChatGPT, owner)"
       ]
     }
   ]
