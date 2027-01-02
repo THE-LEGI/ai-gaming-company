@@ -6,6 +6,8 @@ Diagnostics only: nothing here is part of the game. Every experiment patches a t
     node front.cjs   <game.html> <village.json>             # which things are repainted in front of moving things
     node soak.cjs    <game.html> <village.json> [minutes]   # does memory keep growing?
     ONLY="base,turbo off" node ablate.cjs ...                  # only these variants
+    node hitch.cjs   <game.html> <village.json> [slow] [idle s]  # where do halts come from?
+    node probe.check.cjs                                         # the recorder's own check
     node village.cjs <page.html> [rounds]                   # with and without tools/village-art (integrated page)
 
 `<game.html>` is `assets/index.html` of the APK; `village.json` is `alpha10p/tools/village.json` of the same branch.
@@ -53,12 +55,35 @@ Removing the foreground repaint altogether gains nothing measurable there: GA-01
 scene (small village, vans and animals as they happen to be). An earlier three-round run showed "turbo on" (the same
 setting as shipped) 2-7 ms slower in pans; five rounds did not repeat it: read single differences under 2 ms as noise.
 
+## Halts (`hitch.cjs`: probe plus CPU profile; 150 s session, unslowed, desktop)
+| occasion | Android 3.6 | integration af25254 | what runs |
+|---|---|---|---|
+| one more building | 1.1-1.2 s | 1.1 s | `world10.js` rebuild: `setSite`, then `still()`; the overview of the whole country is painted in one go (`landview.js` `ensure`: `run(1e9)`, 0.33-0.5 s of script alone), plus drawing it out |
+| jump day / night | 0.46-0.93 s | 0.47 s | the same synchronous paint |
+| zooming | 60-90 ms | 60-120 ms | ground built in slices plus foreground |
+| full screen on / off | 125-135 ms | not measured | new picture size |
+| standing, 100 s | none over 65 ms | none over 65 ms | |
+
+Removing `still()` from the rebuild alone leaves 0.93-1.0 s: it is not enough. Not a factor in these sessions: timers,
+storage writes, data conversion (all under 1 ms), memory collection (no drop of 1 MiB or more, 0-10 % of samples in a halt),
+canvas memory peaks (31-38 MiB, no spike when building). Not covered: start and loading, return after a long absence
+(claude1 K-149), a large village, a phone.
+
+## Recorder for the phone (`probe.js`)
+For claude1, test builds only. Load it in the game document before the game's scripts, then
+`EFPerfProbe.start({ over: 50 })`; `EFPerfProbe.wrap(EF10World, 'set', 'village set')` and the like for game functions;
+a button in Settings > Leistung shows `EFPerfProbe.report()` as text to copy. Memory only, nothing stored or sent, of
+stored values only the length. "not in measured calls" includes the browser's drawing and memory collection. Its own cost
+did not show above the noise of four runs (13-21 ms per forced picture with and without).
+
 ## Findings
 | id | severity | status | where / owner | finding |
 |---|---|---|---|---|
 | GA-01 | high | FIXED_RETESTED on 3dd0991, open on the phones (3.6) | `handover/world/landview.js` `over_` (claude1) | Foreground repaint costs about 4 of 9 ms script, 5 of 17 ms forced, in every picture. Proposal: keep one picture per tree/fence shape, or the whole front of a moving thing, also while the camera moves. |
 | GA-02 | medium | FIXED_RETESTED on 3dd0991 | Android shell, settings (claude1) | "Dorf-Turbo" (`ef-dorf-fast`) is off by default and shows no measurable gain here. |
-| GA-03 | high | SUSPECTED | device | The owner's phone recording (14.5 s) has 25 gaps over 100 ms, up to 525 ms. Steady drawing cost does not explain them. Candidates, not verified: building landscape tiles (260-360 ms here), the recorder itself, memory. The recording has a variable frame rate. |
+| GA-04 | high | CONFIRMED_OPEN (claude1, K-148) | every new building | 1.1 s halt on desktop. Proposal: on a new landscape or a light jump keep the old overview and tiles on screen and paint the new overview in slices instead of `run(1e9)`. |
+| GA-05 | medium | CONFIRMED_OPEN on 3.6, fixed in I4 (claude1, K-147) | world clock step | halt every 46 s in the running game; not reproduced in this session, taken from claude1. |
+| GA-03 | high | SUSPECTED | device | The owner's phone recording (14.5 s) has 25 gaps over 100 ms, up to 525 ms. Steady drawing cost does not explain them. Candidates, not verified: K-147 (3.6), start and full screen, the screen recorder itself. The recording has a variable frame rate. |
 
 Not yet done: allocations and short peaks, cost of zoom and light changes on their own, smoke/figures/vehicles separately, a longer load test, other
 landscapes, any device.
