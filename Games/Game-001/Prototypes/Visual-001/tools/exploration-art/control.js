@@ -34,7 +34,8 @@
   // the camera never looks past the painted land (design pixels: x = (x - y) * 60, y = (x + y) * 30): beyond it old picture strips stay
   P.cam.get = () => { const b = R().base, L = S.site.land.RECT, s = Math.max(zoom * ref.sc, cv.width / (L.x1 - L.x0), cv.height / (L.y1 - L.y0)), w = cv.width / 2 / s, h = cv.height / 2 / s, lim = (v, a, c) => Math.min(c, Math.max(a, v));
     const z = s / b.sc, px = lim((center[0] - center[1]) * 60, L.x0 + w, L.x1 - w) * b.sc + b.ox, py = lim((center[0] + center[1]) * 30, L.y0 + h, L.y1 - h) * b.sc + b.oy; return { z, tx: cv.width / 2 - px * z, ty: cv.height / 2 - py * z }; };
-  let buffer = null, bufferKey = '', seenKey = '', seenAt = 0, built = null;
+  let buffer = null, bufferKey = '', seenKey = '', seenAt = 0, built = null, job = null;
+  const SLICE = 8;       // ms a new camera picture may take out of each picture shown
   function paint(force) {
     const r = cv.getBoundingClientRect(); if (over.width !== cv.width || over.height !== cv.height) { over.width = cv.width; over.height = cv.height; }
     Object.assign(over.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', pointerEvents: 'none' });
@@ -48,7 +49,13 @@
     const key = [cv.width, cv.height, c.z.toFixed(4), c.tx.toFixed(1), c.ty.toFixed(1), b.sc, hidden, bridge].join();
     if (key !== seenKey) { seenKey = key; seenAt = performance.now(); }
     // building the visibility picture costs far more than a frame: while the camera moves, the last one is shifted and scaled
-    if (key !== bufferKey && (force || !buffer || performance.now() - seenAt > 140)) { bufferKey = key; built = { sc: b.sc * c.z, ox: b.ox * c.z + c.tx, oy: b.oy * c.z + c.ty }; const t0 = performance.now(); buffer = EFMistVisibility.build(fog, Math.ceil(cv.width / f), Math.ceil(cv.height / f), { sc: b.sc * c.z / f, ox: (b.ox * c.z + c.tx) / f, oy: (b.oy * c.z + c.ty) / f }); paint.buildMs = performance.now() - t0; }
+    // the new picture is made in pieces while the last one stays on screen, shifted and scaled; a camera that moves on drops it.
+    // The first picture and still() are made at once. Nothing hidden can show meanwhile: unknown things are not drawn at all.
+    if (job && (job.key !== key || force)) job = null;
+    if (key !== bufferKey && !job && (force || !buffer || performance.now() - seenAt > 140)) job = { key, ms: 0, built: { sc: b.sc * c.z, ox: b.ox * c.z + c.tx, oy: b.oy * c.z + c.ty },
+      steps: EFMistVisibility.steps(fog, Math.ceil(cv.width / f), Math.ceil(cv.height / f), { sc: b.sc * c.z / f, ox: (b.ox * c.z + c.tx) / f, oy: (b.oy * c.z + c.ty) / f }, force || !buffer ? Infinity : SLICE) };
+    if (job) { const t0 = performance.now(); let r = job.steps.next(); while (!r.done && (force || !buffer)) r = job.steps.next(); job.ms += performance.now() - t0;
+      if (r.done) { buffer = r.value; built = job.built; bufferKey = job.key; paint.buildMs = job.ms; job = null; } }
     ctx.clearRect(0, 0, over.width, over.height);
     { const k = b.sc * c.z / built.sc; ctx.save(); ctx.translate(b.ox * c.z + c.tx - built.ox * k, b.oy * c.z + c.ty - built.oy * k); ctx.scale(k, k); fog.draw(ctx, buffer, data, cv.width, cv.height); ctx.restore(); } EFExplore.draw(ctx, view, data, known, dpr);
   }
@@ -84,6 +91,6 @@
   addEventListener('pointerup', () => { drag = null; }); addEventListener('pointercancel', () => { drag = null; });
   addEventListener('pointermove', e => { if (!drag) return; const k = cv.width / cv.getBoundingClientRect().width / (R().base.sc * P.cam.get().z), dx = (e.clientX - drag[0]) * k / 60, dy = (e.clientY - drag[1]) * k / 30; drag = [e.clientX, e.clientY]; center = [center[0] - (dx + dy) / 2, center[1] - (dy - dx) / 2]; });
   set({ t: S.hash.t === 'night' ? 'night' : 'day' });
-  window.FOGPage = { set, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ buildMs: paint.buildMs, buffer: [buffer.width, buffer.height], shades: fog.shades() }), buffer: () => buffer };
+  window.FOGPage = { set, move: (c, z) => { center = c.slice(); zoom = z || zoom; R().setCam(P.cam.get(), null); }, still, frame, data, fog, paint, real, journeys, works, stats: () => ({ building: !!job, buildMs: paint.buildMs, buffer: [buffer.width, buffer.height], shades: fog.shades() }), buffer: () => buffer };
   requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (window.FOGHeld || document.hidden) { last = 0; return; } frame(last ? Math.min(0.1, (now - last) / 1000) : 1 / 60); last = now; });
 })();

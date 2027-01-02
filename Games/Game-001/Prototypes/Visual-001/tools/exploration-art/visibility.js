@@ -5,10 +5,15 @@
   'use strict';
   const NATURE = ['oak', 'birch', 'fallenTree', 'reeds'];       // trees stay as silhouettes; bushes and loose stones could hint at resources
   const kept = {};       // the two working canvases, used again for every camera picture
-  function build(mist, w, h, view) {       // view: {sc, ox, oy} in buffer pixels
+  // build: the whole camera picture at once. steps: the same in pieces, each giving way after about `ms` milliseconds (yield), the
+  // picture as the generator's last value. One build at a time: the working canvases are shared.
+  function build(mist, w, h, view) { const it = steps(mist, w, h, view, Infinity); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
+  function* steps(mist, w, h, view, ms) {       // view: {sc, ox, oy} in buffer pixels
     const S = root.EFMistScene, site = S.site, Z = root.EFMist.Z_MAX, mk = name => { let c = kept[name]; if (!c) c = kept[name] = document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
     const G = mk('g'), g = G.getContext('2d', { willReadFrequently: true }), large = mk('t'), lg = large.getContext('2d');
     g.clearRect(0, 0, w, h); lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, w, h);
+    // queued drawing is forced out before the time is looked at, so it is counted in the piece that caused it
+    let since = performance.now(); const spent = () => { if (ms === Infinity) return false; g.getImageData(0, 0, 1, 1); return performance.now() - since > ms; };
     const P = (x, y, z) => [(x - y) * 60 * view.sc + view.ox, (x + y) * 30 * view.sc - z * 73.485 * view.sc + view.oy];
     const path = (c, pts) => { c.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); };
     // the ground, back to front, cell by cell with its height
@@ -17,9 +22,10 @@
     const H = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) H.push(Math.max(-0.4, site.height(x0 + i * STEP, y0 + j * STEP)));
     const frame = { x0, y0, x1, y1 };
     g.fillStyle = 'rgb(' + mist.code((x0 + x1) / 2, (y0 + y1) / 2, frame).join() + ',0)'; g.fillRect(0, 0, w, h); g.lineWidth = 1;
-    for (let d = 0; d <= nx + ny; d++) for (let i = Math.max(0, d - ny + 1); i < Math.min(nx, d + 1); i++) { const j = d - i; if (j >= ny) continue; const x = x0 + i * STEP, y = y0 + j * STEP, at = (a, b) => H[(j + b) * (nx + 1) + i + a];
+    for (let d = 0; d <= nx + ny; d++) { for (let i = Math.max(0, d - ny + 1); i < Math.min(nx, d + 1); i++) { const j = d - i; if (j >= ny) continue; const x = x0 + i * STEP, y = y0 + j * STEP, at = (a, b) => H[(j + b) * (nx + 1) + i + a];
       const p = P(x, y, at(0, 0)); if (p[0] < -40 * view.sc * 2 || p[0] > w + 80 * view.sc || p[1] < -200 * view.sc || p[1] > h + 200 * view.sc) continue;
       g.fillStyle = g.strokeStyle = 'rgb(' + mist.code(x + STEP / 2, y + STEP / 2, frame).join() + ',0)'; path(g, [[x, y, at(0, 0)], [x + STEP, y, at(1, 0)], [x + STEP, y + STEP, at(1, 1)], [x, y + STEP, at(0, 1)]]); g.fill(); g.stroke(); }
+      if (!(d & 15) && spent()) { yield; since = performance.now(); } }
     // the cells are flat colours: soften their steps, so the border of the mist has none
     lg.drawImage(G, 0, 0); g.save(); g.filter = 'blur(' + Math.max(1, 20 * view.sc).toFixed(1) + 'px)'; g.drawImage(large, 0, 0); g.restore(); lg.clearRect(0, 0, w, h);
     // a thing: its silhouette, filled with its foot place and the height of each row above that foot
@@ -34,10 +40,14 @@
       tg.fillStyle = gr; tg.fillRect(l - 2, t - 2, r - l + 4, b - t + 4); tg.restore();
       const sx = Math.max(0, ix), sy = Math.max(0, iy), sw = Math.min(w, ix + nw) - sx, sh = Math.min(h, iy + nh) - sy; if (sw > 0 && sh > 0) { g.save(); if (soft) g.filter = 'blur(' + soft.toFixed(1) + 'px)'; g.drawImage(tmp, sx - ox, sy - oy, sw, sh, sx, sy, sw, sh); g.restore(); } };
     const rect = r => [r[0] * view.sc + view.ox, r[1] * view.sc + view.oy, r[2] * view.sc + view.ox, r[3] * view.sc + view.oy];       // r: source px from the origin
-    S.within({ sc: view.sc, ox: view.ox, oy: view.oy, W: w, H: h }, () => {
-      for (const a of S.things) { if (a.only || a.rail || (a.o && root.EFMistHide(a.o))) continue; const bx = (a.b[0] + a.b[2]) / 2, by = (a.b[1] + a.b[3]) / 2, bz = a.t ? a.t.z : a.o ? a.o.z || 0 : a.b[4];
-        stamp(bx, by, bz, rect(a.r), c => { c.lineJoin = c.lineCap = 'round'; a.draw(c, S.pen); }); }
-    });
+    // the renderer's picture settings are borrowed for one piece at a time and are back before it gives way
+    for (let n = 0; n < S.things.length;) {
+      S.within({ sc: view.sc, ox: view.ox, oy: view.oy, W: w, H: h }, () => {
+        while (n < S.things.length) { const a = S.things[n++]; if (a.only || a.rail || (a.o && root.EFMistHide(a.o))) continue; const bx = (a.b[0] + a.b[2]) / 2, by = (a.b[1] + a.b[3]) / 2, bz = a.t ? a.t.z : a.o ? a.o.z || 0 : a.b[4];
+          stamp(bx, by, bz, rect(a.r), c => { c.lineJoin = c.lineCap = 'round'; a.draw(c, S.pen); }); if (!(n & 7) && spent()) break; }
+      });
+      if (n < S.things.length) { yield; since = performance.now(); }
+    }
     // the works are drawn by the game in passes of their own: their volumes are cut out as whole boxes
     const PR = root.EFProgress; for (const [ax, ay, bx, by, top] of PR ? PR.IDS.map(id => { const b = PR.BOX[id]; return [b.min[0], b.min[1], b.max[0], b.max[1], b.max[2]]; }) : []) {
       const pts = []; for (const x of [ax, bx]) for (const y of [ay, by]) for (const z of [0, top]) pts.push(P(x, y, z)); const hull = root.EFRegionalKit.hull(pts);
@@ -53,5 +63,5 @@
       g.fillStyle = gr; g.beginPath(); hull.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }
     return { width: w, height: h, frame, data: g.getImageData(0, 0, w, h).data };
   }
-  const api = { build, NATURE }; root.EFMistVisibility = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  const api = { build, steps, NATURE }; root.EFMistVisibility = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
