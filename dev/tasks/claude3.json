@@ -103,6 +103,24 @@
         "G5.1 delivered, review open: village d57cb49 on feature/alpha12-village-art, fog and performance on feature/alpha12-fog-d",
         "G6 waits for I6 (claude1)"
       ]
+    },
+    {
+      "id": "ALPHA-12-G5.2",
+      "title": "Graphics, performance and visual integrity audit (G5.2a-f)",
+      "owner": "claude3",
+      "status": "in_progress",
+      "dependsOn": [],
+      "baseline": "c7b17d7",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+        "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
+        "Games/Game-001/Prototypes/Visual-001/tools/graphics-audit",
+        "dev/tasks/claude3.json",
+        "dev/checkpoints/claude3.md"
+      ],
+      "acceptance": [],
+      "result": "",
+      "blockers": []
     }
   ]
 }

@@ -1,0 +1,758 @@
+{
+ "tileMetres": 2,
+ "objects": [
+  {
+   "id": "village.timber_house",
+   "artType": "vl_timber_house",
+   "nameDe": "Holzhaus",
+   "nameEn": "timber house",
+   "category": "residential",
+   "purpose": "home",
+   "material": "logs or boards, stone plinth",
+   "support": "stone plinth",
+   "parent": "world",
+   "phase": 1,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.28,
+    -0.95,
+    1.15,
+    1
+   ],
+   "parcelOfClaude2": [
+    -1.28,
+    -0.95,
+    1.15,
+    1
+   ],
+   "heightTiles": 2.8,
+   "provisionalHeightTiles": 2.3,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 3,
+   "entrances": [
+    {
+     "at": [
+      -0.52,
+      0.5,
+      0.2
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 4,
+   "animated": [
+    "smoke",
+    "windows",
+    "laundry"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.house",
+   "artType": "vl_house",
+   "nameDe": "Wohnhaus",
+   "nameEn": "standard house",
+   "category": "residential",
+   "purpose": "home",
+   "material": "plaster, timber frame, stone plinth",
+   "support": "stone plinth",
+   "parent": "world",
+   "phase": 1,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.25,
+    -0.9,
+    1.32,
+    1.49
+   ],
+   "parcelOfClaude2": [
+    -1.25,
+    -0.9,
+    1.32,
+    1.49
+   ],
+   "heightTiles": 3,
+   "provisionalHeightTiles": 2.55,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 4,
+   "entrances": [
+    {
+     "at": [
+      -0.14,
+      0.72,
+      0.2
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 7,
+   "animated": [
+    "smoke",
+    "windows",
+    "laundry"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.brick_house",
+   "artType": "vl_brick_house",
+   "nameDe": "Backsteinhaus",
+   "nameEn": "brick house",
+   "category": "residential",
+   "purpose": "home",
+   "material": "brick, stone lintels",
+   "support": "stone plinth",
+   "parent": "world",
+   "phase": 1,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.25,
+    -0.9,
+    1.32,
+    1.49
+   ],
+   "parcelOfClaude2": [
+    -1.25,
+    -0.9,
+    1.32,
+    1.49
+   ],
+   "heightTiles": 3.15,
+   "provisionalHeightTiles": 2.55,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 4,
+   "entrances": [
+    {
+     "at": [
+      0.44,
+      0.66,
+      0.24
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 9,
+   "animated": [
+    "smoke",
+    "windows",
+    "laundry"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.apartment",
+   "artType": "vl_apartment",
+   "nameDe": "Mietshaus",
+   "nameEn": "apartment building",
+   "category": "residential",
+   "purpose": "home for several households",
+   "material": "brick ground floor, plaster",
+   "support": "stone plinth",
+   "parent": "world",
+   "phase": 1,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.8,
+    -1.4,
+    1.8,
+    1.4
+   ],
+   "parcelOfClaude2": [
+    -1.8,
+    -1.4,
+    1.8,
+    1.4
+   ],
+   "heightTiles": 4.1,
+   "provisionalHeightTiles": 3.6,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 12,
+   "entrances": [
+    {
+     "at": [
+      -0.06,
+      0.86,
+      0.24
+     ],
+     "widthM": 1.44,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 17,
+   "animated": [
+    "smoke",
+    "windows",
+    "laundry"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.farm",
+   "artType": "vl_farm",
+   "nameDe": "Bauernhof",
+   "nameEn": "farm barn",
+   "category": "agriculture",
+   "purpose": "barn, hay loft, hens",
+   "material": "boards",
+   "support": "stone plinth",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.68,
+    -1.24,
+    1.8,
+    1.3
+   ],
+   "parcelOfClaude2": [
+    -1.68,
+    -1.24,
+    1.8,
+    1.3
+   ],
+   "heightTiles": 3,
+   "provisionalHeightTiles": 2.2,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": true,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -0.35,
+      0.62,
+      0.08
+     ],
+     "widthM": 2.1,
+     "heightM": 2.48
+    },
+    {
+     "at": [
+      0.9,
+      0.22,
+      0.08
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 3,
+   "animated": [
+    "hens",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.bakery",
+   "artType": "vl_bakery",
+   "nameDe": "Bäckerei",
+   "nameEn": "bakery",
+   "category": "food",
+   "purpose": "bakes and sells bread",
+   "material": "timber frame or brick, brick oven",
+   "support": "stone plinth and oven base",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.3,
+    -1.2,
+    1.3,
+    1.2
+   ],
+   "parcelOfClaude2": [
+    -1.3,
+    -1.2,
+    1.3,
+    1.2
+   ],
+   "heightTiles": 2.8,
+   "provisionalHeightTiles": 2.4,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -0.72,
+      0.42,
+      0.2
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 3,
+   "animated": [
+    "smoke",
+    "oven glow",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.watermill",
+   "artType": "vl_watermill",
+   "nameDe": "Wassermühle",
+   "nameEn": "watermill",
+   "category": "food",
+   "purpose": "mills with the stream",
+   "material": "plaster, stone, timber wheel",
+   "support": "stone footing and race wall, axle in a wall bearing",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.3,
+    -1.3,
+    1.3,
+    1.3
+   ],
+   "parcelOfClaude2": [
+    -1.3,
+    -1.3,
+    1.3,
+    1.3
+   ],
+   "heightTiles": 3.05,
+   "provisionalHeightTiles": 2.4,
+   "airReachTiles": 0,
+   "needsWater": "flowing",
+   "cartAccess": false,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -0.72,
+      0.75,
+      0.28
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 3,
+   "animated": [
+    "water wheel",
+    "foam",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.fishing_hut",
+   "artType": "vl_fishing_hut",
+   "nameDe": "Fischerhütte",
+   "nameEn": "fishing hut",
+   "category": "food",
+   "purpose": "fishing from the jetty",
+   "material": "boards",
+   "support": "stone plinth, jetty on posts",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "parcelOfClaude2": [
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "heightTiles": 2.1,
+   "provisionalHeightTiles": 1.6,
+   "airReachTiles": 0,
+   "needsWater": "still",
+   "cartAccess": false,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -0.06,
+      -0.08,
+      0.16
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 2,
+   "animated": [
+    "boat",
+    "smoke",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.garden",
+   "artType": "vl_garden",
+   "nameDe": "Garten",
+   "nameEn": "vegetable garden",
+   "category": "agriculture",
+   "purpose": "grows vegetables",
+   "material": "timber beds and fence",
+   "support": "ground",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.5,
+    -1.5,
+    1.5,
+    1.5
+   ],
+   "parcelOfClaude2": [
+    -1.5,
+    -1.5,
+    1.5,
+    1.5
+   ],
+   "heightTiles": 1.15,
+   "provisionalHeightTiles": 0.4,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 0,
+   "entrances": [],
+   "windows": 0,
+   "animated": [
+    "butterflies"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.grain_field",
+   "artType": "vl_grain_field",
+   "nameDe": "Getreidefeld",
+   "nameEn": "grain field",
+   "category": "agriculture",
+   "purpose": "grows grain",
+   "material": "earth and grain",
+   "support": "ground",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -3,
+    -3,
+    3,
+    3
+   ],
+   "parcelOfClaude2": [
+    -3,
+    -3,
+    3,
+    3
+   ],
+   "heightTiles": 0.85,
+   "provisionalHeightTiles": 0.5,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 0,
+   "entrances": [],
+   "windows": 0,
+   "animated": [
+    "wind over the ears"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.windmill",
+   "artType": "vl_windmill",
+   "nameDe": "Windmühle",
+   "nameEn": "windmill",
+   "category": "food",
+   "purpose": "mills with the wind",
+   "material": "stone foot, plaster or brick, timber sails",
+   "support": "stone foot, sail shaft in the cap",
+   "parent": "world",
+   "phase": 2,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -0.98,
+    -0.98,
+    0.98,
+    1.06
+   ],
+   "parcelOfClaude2": [
+    -0.98,
+    -0.98,
+    0.98,
+    1.06
+   ],
+   "heightTiles": 5.3,
+   "provisionalHeightTiles": 5.65,
+   "airReachTiles": 0.85,
+   "needsWater": null,
+   "cartAccess": true,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      0.74,
+      0.04,
+      0.2
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 2,
+   "animated": [
+    "sails",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.warehouse",
+   "artType": "vl_warehouse",
+   "nameDe": "Lagerhaus",
+   "nameEn": "warehouse",
+   "category": "storage",
+   "purpose": "stores goods, loads carts",
+   "material": "brick, loading dock",
+   "support": "stone plinth and dock",
+   "parent": "world",
+   "phase": 3,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -2,
+    -1.5,
+    2,
+    1.5
+   ],
+   "parcelOfClaude2": [
+    -2,
+    -1.5,
+    2,
+    1.5
+   ],
+   "heightTiles": 3.1,
+   "provisionalHeightTiles": 2,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": true,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -0.95,
+      0.62,
+      0.36
+     ],
+     "widthM": 1.84,
+     "heightM": 2.4
+    },
+    {
+     "at": [
+      0.62,
+      0.62,
+      0.36
+     ],
+     "widthM": 1.84,
+     "heightM": 2.4
+    }
+   ],
+   "windows": 3,
+   "animated": [
+    "hoist",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.granary",
+   "artType": "vl_granary",
+   "nameDe": "Kornspeicher",
+   "nameEn": "granary",
+   "category": "storage",
+   "purpose": "stores grain dry",
+   "material": "boards on staddle stones",
+   "support": "six staddle stones",
+   "parent": "world",
+   "phase": 3,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -1.2,
+    -1.2,
+    1.2,
+    1.2
+   ],
+   "parcelOfClaude2": [
+    -1.2,
+    -1.2,
+    1.2,
+    1.2
+   ],
+   "heightTiles": 2.75,
+   "provisionalHeightTiles": 2.4,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": true,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -0.1,
+      0.52,
+      0.5
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 0,
+   "animated": [
+    "birds"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.station",
+   "artType": "vl_station",
+   "nameDe": "Bahnhof",
+   "nameEn": "railway station",
+   "category": "infrastructure",
+   "purpose": "passengers and freight",
+   "material": "timber frame, stone platform, steel rails",
+   "support": "plinth, platform, ballast",
+   "parent": "world",
+   "phase": 3,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -3,
+    -1.5,
+    3,
+    1.5
+   ],
+   "parcelOfClaude2": [
+    -3,
+    -1.5,
+    3,
+    1.5
+   ],
+   "heightTiles": 3,
+   "provisionalHeightTiles": 2,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": true,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      -1.55,
+      1.28,
+      0.24
+     ],
+     "widthM": 1.24,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 3,
+   "animated": [
+    "signal",
+    "clock",
+    "passengers",
+    "windows"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  },
+  {
+   "id": "village.tower",
+   "artType": "vl_tower",
+   "nameDe": "Aussichtsturm",
+   "nameEn": "observation tower",
+   "category": "infrastructure",
+   "purpose": "lookout",
+   "material": "timber on stone footings",
+   "support": "four footings, braced legs",
+   "parent": "world",
+   "phase": 3,
+   "origin": "parcel origin, on the ground",
+   "orientation": "axis x, or y (mirrored)",
+   "footprintTiles": [
+    -0.8,
+    -0.8,
+    0.8,
+    0.9
+   ],
+   "parcelOfClaude2": [
+    -0.8,
+    -0.8,
+    0.8,
+    0.9
+   ],
+   "heightTiles": 5.4,
+   "provisionalHeightTiles": 5.4,
+   "airReachTiles": 0,
+   "needsWater": null,
+   "cartAccess": false,
+   "occupants": 0,
+   "entrances": [
+    {
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "widthM": 1.04,
+     "heightM": 2.16
+    }
+   ],
+   "windows": 0,
+   "animated": [
+    "flag"
+   ],
+   "drawingOwner": "tools/village-art",
+   "status": "IMPLEMENTED (isolated preview), not integrated"
+  }
+ ]
+}

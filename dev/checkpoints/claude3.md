@@ -1,3 +1,13 @@
+# Checkpoint claude3 — Alpha 12 G5.2 running
+
+Date (UTC):        2027-01-02
+Task:              ALPHA-12-G5.2 (owner): a measure, b fog and camera, c buildings and foundations, d level of detail and
+                   performance, e visual check, f integration notes. G6 stays after I6. Own modules only.
+Branch:            feature/alpha12-g52 from c7b17d7, with tools/village-art taken over from ea6742f (own branch).
+Decided by owner:  existing fishing huts are not moved; new ones need valid water. A54 5G is the target; no phone test here.
+Found so far:      3.6 holds neither village-art 11H nor the fog. GA-01 foreground repaint is the largest single cost (claude1).
+                   Village art costs under 1 ms. Details: tools/graphics-audit/README.md. G5.2a done in the main; b-f open.
+
 # Checkpoint claude3 — Alpha 12: G5.1 delivered, G6 waits for I6
 
 Date (UTC):        2027-01-01

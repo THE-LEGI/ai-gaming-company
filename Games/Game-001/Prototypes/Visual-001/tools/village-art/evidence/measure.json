@@ -1,0 +1,147 @@
+{
+ "machine": "headless desktop Chromium, 412x600 CSS px, device scale 1; not a phone",
+ "views": {
+  "village": {
+   "flushed": {
+    "median": 9.8,
+    "p95": 13.4,
+    "max": 18.5,
+    "mean": 10.38
+   },
+   "flushedWithoutBuildings": {
+    "median": 8.8,
+    "p95": 12.2,
+    "max": 15.8,
+    "mean": 9.27
+   },
+   "meansOfAllRuns": {
+    "with": [
+     10.36,
+     10.37,
+     10.38,
+     10.49,
+     14.88
+    ],
+    "without": [
+     9.07,
+     9.09,
+     9.27,
+     9.27,
+     9.74
+    ]
+   },
+   "queued": {
+    "median": 4.3,
+    "p95": 52.9,
+    "max": 67.7,
+    "mean": 9.07
+   },
+   "keptPictures": {
+    "tiles": 9,
+    "canvases": 20,
+    "megabytes": 17.1
+   },
+   "buildingSprites": {
+    "sprites": 104,
+    "megabytes": 8.8,
+    "hits": 3637,
+    "misses": 104
+   }
+  },
+  "farm": {
+   "flushed": {
+    "median": 7.8,
+    "p95": 15.7,
+    "max": 22.4,
+    "mean": 9.11
+   },
+   "flushedWithoutBuildings": {
+    "median": 7.4,
+    "p95": 12.3,
+    "max": 18.3,
+    "mean": 7.99
+   },
+   "meansOfAllRuns": {
+    "with": [
+     7.66,
+     8.66,
+     9.11,
+     9.15,
+     9.36
+    ],
+    "without": [
+     7.46,
+     7.64,
+     7.99,
+     8.24,
+     8.92
+    ]
+   },
+   "queued": {
+    "median": 5.4,
+    "p95": 9.4,
+    "max": 88.1,
+    "mean": 7.88
+   },
+   "keptPictures": {
+    "tiles": 9,
+    "canvases": 19,
+    "megabytes": 16.6
+   },
+   "buildingSprites": {
+    "sprites": 94,
+    "megabytes": 8.9,
+    "hits": 2125,
+    "misses": 94
+   }
+  },
+  "far": {
+   "flushed": {
+    "median": 10.5,
+    "p95": 15,
+    "max": 17.7,
+    "mean": 10.96
+   },
+   "flushedWithoutBuildings": {
+    "median": 8.2,
+    "p95": 13.3,
+    "max": 15.5,
+    "mean": 8.48
+   },
+   "meansOfAllRuns": {
+    "with": [
+     8.97,
+     10.23,
+     10.96,
+     11.29,
+     12.02
+    ],
+    "without": [
+     7.97,
+     8.08,
+     8.48,
+     8.54,
+     8.79
+    ]
+   },
+   "queued": {
+    "median": 4.5,
+    "p95": 65.1,
+    "max": 77.3,
+    "mean": 10.5
+   },
+   "keptPictures": {
+    "tiles": 12,
+    "canvases": 27,
+    "megabytes": 21.1
+   },
+   "buildingSprites": {
+    "sprites": 103,
+    "megabytes": 8.4,
+    "hits": 5549,
+    "misses": 103
+   }
+  }
+ },
+ "note": "Standing parts are baked into the renderer tiles and also kept as one sprite per building (at most 16 MB), which the renderer reuses when it repaints what stands in front of a moving thing."
+}

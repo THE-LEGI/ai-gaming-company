@@ -1,0 +1,404 @@
+{
+ "source": "settlement-world and world-expansion of the given export",
+ "g51": {
+  "huts": 61,
+  "hutsLakeDrawingFits": 24,
+  "hutVariant": {
+   "lake": 24,
+   "store": 37
+  },
+  "seated": 978,
+  "worstSunkBefore": 0.425,
+  "worstFloatBefore": 0.364,
+  "worstGapAfter": 0.246,
+  "needLevelling": 280,
+  "sunkOver5cmBefore": 902,
+  "floatOver5cmBefore": 738
+ },
+ "countries": 91,
+ "types": {
+  "timber_house": {
+   "placed": 352,
+   "countries": 90,
+   "problems": {
+    "ground not level": 212
+   },
+   "maxSlopeTiles": 0.546,
+   "maxDoorGapTiles": 0.8
+  },
+  "house": {
+   "placed": 364,
+   "countries": 91,
+   "problems": {
+    "ground not level": 234
+   },
+   "maxSlopeTiles": 0.537,
+   "maxDoorGapTiles": 0.85
+  },
+  "brick_house": {
+   "placed": 0
+  },
+  "apartment": {
+   "placed": 0
+  },
+  "farm": {
+   "placed": 147,
+   "countries": 87,
+   "problems": {
+    "ground not level": 74
+   },
+   "maxSlopeTiles": 0.458,
+   "maxDoorGapTiles": 0.75
+  },
+  "bakery": {
+   "placed": 0
+  },
+  "watermill": {
+   "placed": 0
+  },
+  "fishing_hut": {
+   "placed": 61,
+   "countries": 61,
+   "problems": {
+    "fishing_hut needs still water under its whole jetty": 37,
+    "ground not level": 19,
+    "their way starts more than 1 tile from the door side": 37
+   },
+   "maxSlopeTiles": 0.429,
+   "maxDoorGapTiles": 2.12
+  },
+  "garden": {
+   "placed": 0
+  },
+  "grain_field": {
+   "placed": 0
+  },
+  "windmill": {
+   "placed": 0
+  },
+  "warehouse": {
+   "placed": 0
+  },
+  "granary": {
+   "placed": 0
+  },
+  "station": {
+   "placed": 54,
+   "countries": 54,
+   "problems": {
+    "ground not level": 19
+   },
+   "maxSlopeTiles": 0.402,
+   "maxDoorGapTiles": 0.75
+  },
+  "tower": {
+   "placed": 0
+  }
+ },
+ "original": [
+  {
+   "id": "r1.lake.4",
+   "type": "fishing_hut",
+   "x": -1.3,
+   "y": 17.3,
+   "axis": "x",
+   "way": [
+    [
+     -2.75,
+     16.75
+    ],
+    [
+     -3.25,
+     16.25
+    ],
+    [
+     -6.25,
+     16.25
+    ]
+   ]
+  },
+  {
+   "id": "r1.field.5",
+   "type": "farm",
+   "x": 26.5,
+   "y": 19.5,
+   "axis": "x",
+   "way": [
+    [
+     26.75,
+     21.25
+    ],
+    [
+     28.75,
+     21.25
+    ],
+    [
+     28.75,
+     19.25
+    ],
+    [
+     30.75,
+     17.25
+    ],
+    [
+     30.75,
+     12.75
+    ]
+   ]
+  },
+  {
+   "id": "r1.rail.6",
+   "type": "station",
+   "x": -16.5,
+   "y": 3.5,
+   "axis": "x",
+   "way": [
+    [
+     -16.25,
+     5.75
+    ],
+    [
+     -16.25,
+     11.75
+    ]
+   ]
+  },
+  {
+   "id": "r1.residential.7",
+   "type": "house",
+   "x": 13.5,
+   "y": 17.5,
+   "axis": "x",
+   "way": [
+    [
+     13.75,
+     19.75
+    ],
+    [
+     12.25,
+     19.75
+    ],
+    [
+     11.75,
+     19.25
+    ],
+    [
+     11.75,
+     12.75
+    ]
+   ]
+  },
+  {
+   "id": "r2.residential.8",
+   "type": "house",
+   "x": -32.5,
+   "y": 3.5,
+   "axis": "x",
+   "way": [
+    [
+     -32.25,
+     5.75
+    ],
+    [
+     -32.25,
+     6.25
+    ],
+    [
+     -32.75,
+     6.75
+    ],
+    [
+     -32.75,
+     11.75
+    ]
+   ]
+  },
+  {
+   "id": "r2.field.9",
+   "type": "farm",
+   "x": -35.5,
+   "y": -0.5,
+   "axis": "x",
+   "way": [
+    [
+     -35.25,
+     1.25
+    ],
+    [
+     -34.25,
+     2.25
+    ],
+    [
+     -34.25,
+     11.75
+    ]
+   ]
+  },
+  {
+   "id": "r1.home.10",
+   "type": "timber_house",
+   "x": 1.5,
+   "y": 39.5,
+   "axis": "x",
+   "way": [
+    [
+     1.25,
+     41.25
+    ],
+    [
+     0.75,
+     40.75
+    ],
+    [
+     -0.25,
+     40.75
+    ],
+    [
+     -0.25,
+     39.75
+    ],
+    [
+     -1.75,
+     38.25
+    ],
+    [
+     -1.75,
+     37.75
+    ],
+    [
+     -2.25,
+     37.25
+    ]
+   ]
+  },
+  {
+   "id": "r1.home.11",
+   "type": "timber_house",
+   "x": 5.5,
+   "y": 39.5,
+   "axis": "x",
+   "way": [
+    [
+     5.25,
+     41.25
+    ],
+    [
+     4.75,
+     40.75
+    ],
+    [
+     -0.25,
+     40.75
+    ],
+    [
+     -0.25,
+     39.75
+    ],
+    [
+     -1.75,
+     38.25
+    ],
+    [
+     -1.75,
+     37.75
+    ],
+    [
+     -2.25,
+     37.25
+    ]
+   ]
+  },
+  {
+   "id": "r2.home.12",
+   "type": "timber_house",
+   "x": -17.5,
+   "y": 17.5,
+   "axis": "x",
+   "way": [
+    [
+     -17.75,
+     19.25
+    ],
+    [
+     -16.25,
+     20.75
+    ],
+    [
+     -6.75,
+     20.75
+    ],
+    [
+     -6.25,
+     20.25
+    ]
+   ]
+  },
+  {
+   "id": "r2.home.13",
+   "type": "timber_house",
+   "x": -14.5,
+   "y": 19.5,
+   "axis": "x",
+   "way": [
+    [
+     -14.75,
+     21.25
+    ],
+    [
+     -14.25,
+     20.75
+    ],
+    [
+     -6.75,
+     20.75
+    ],
+    [
+     -6.25,
+     20.25
+    ]
+   ]
+  },
+  {
+   "id": "r1.residential.14",
+   "type": "house",
+   "x": 16.5,
+   "y": 17.5,
+   "axis": "x",
+   "way": [
+    [
+     16.75,
+     19.75
+    ],
+    [
+     17.25,
+     19.25
+    ],
+    [
+     18.25,
+     19.25
+    ],
+    [
+     18.25,
+     12.75
+    ]
+   ]
+  },
+  {
+   "id": "r2.residential.15",
+   "type": "house",
+   "x": -29.5,
+   "y": 4.5,
+   "axis": "x",
+   "way": [
+    [
+     -29.25,
+     6.75
+    ],
+    [
+     -29.25,
+     11.75
+    ]
+   ]
+  }
+ ]
+}
