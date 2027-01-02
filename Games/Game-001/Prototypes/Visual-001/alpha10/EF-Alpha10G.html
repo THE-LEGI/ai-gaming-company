@@ -3454,9 +3454,9 @@ const alphaLand=(()=>{
  // a saved game can be read before the picture is there: then nothing is asked yet
 const picture10=()=>{const w=$('world').contentWindow;return!!(w&&w.EF10World&&w.EFWorldPage)}
 // places are looked for beside the screen (K-131): one question at a time, and until it is answered the building is not shown
-const found=new Map();let asking=null
+const found=new Map();let asking=null,unsure=false      // unsure: a place was wanted that is not looked up yet
 const ask=(type,standing,about)=>{const a=about||{reserve:one.reserves()},k=JSON.stringify([shownCountry,type,standing.map(i=>[i.type,i.at,i.variant||'']),a]);return{k,later:()=>world10().spotLater(type,standing,a).then(at=>{found.set(k,at);return at},()=>null)}}      // a question that failed is asked again, not remembered
-const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);if(!asking&&picture10())asking=q.later().then(()=>{asking=null;send()});return null}
+const spot=(type,standing,about)=>{const q=ask(type,standing||[],about);if(found.has(q.k))return found.get(q.k);unsure=true;if(!asking&&picture10())asking=q.later().then(()=>{asking=null;send()});return null}
 // every building of a new game gets its place before the game is shown
 async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)return;await asking}}
  const NAME={ore:'Erz',steel:'Stahl'},SIZE={small:'Klein',medium:'Mittel',large:'Groß'},points=n=>n+(n===1?'\u00a0Punkt':'\u00a0Punkte'),offers=[]
@@ -3789,11 +3789,13 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
  // never the counts of a game that is not loaded yet
  function send(){
   if(!loaded&&!waiting10)return
-  const open=!one.ready()||one.steelworks(),items=one.ready()?one.items(spot):[]
+  const open=!one.ready()||one.steelworks();unsure=false
+  const items=one.ready()?one.items(spot):[],whole=!asking&&!unsure      // every building has its place
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
   // Android: the village as it stands, for the very first picture of the world (no stock, money or places to choose)
-  if(loaded&&!waiting10&&!pictured&&!asking&&items.length)window.efStartup={record:land.record(),items,light,locked:!open}
-  $('world').contentWindow?.postMessage({...land.message(),efPlaying:loaded&&!waiting10,efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
+  if(loaded&&!waiting10&&!pictured&&whole&&items.length)window.efStartup={record:land.record(),items,light,locked:!open}
+  $('world').contentWindow?.postMessage({...land.message(),efPlaying:loaded&&!waiting10&&whole,      // the loading screen stays until the village is complete
+    efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
  // ---- ALPHA 11D.1: the button beside the goal. '@name' opens a section, everything else is a button of the village
  const ACTION={buy:'Kaufen',research:'Forschung',company:'Firma'}

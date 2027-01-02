@@ -3,6 +3,7 @@
 'use strict'
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright')
 const { ok, done } = require('./kit.cjs')
+const { stages, T0 } = require('./stages.cjs')
 const at = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), fixture = f => at('fixtures/android36/' + f)
 const URL36 = 'https://alpha.endlessfactory.invalid/'
 const app = () => fixture('shell.html')
@@ -61,6 +62,24 @@ const app = () => fixture('shell.html')
     return [11, 22, 11].map(h => { E.env.setClock(h); E.still(); const first = bands(); R.ensureGround(true); const ready = bands(); R.setCam(C, null); return Math.round(Math.max(...first.map((v, i) => Math.abs(v - ready[i])))) })
   })
   ok('after a sudden change of the light no picture of the old light stands in', night.every(v => v < 25), night)
+  ok('nothing failed', errors.length === 0, errors)
+  // a played village opened again: when the loading screen leaves, every building of it stands there
+  const save = stages('lowland', 3, [14400])[0]
+  const village = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })
+  await village.route('**/*', r => r.request().url() === URL36 ? r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }) : r.abort())
+  await village.addInitScript(([text, rec]) => { if (self === top && !sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); localStorage.setItem('ef-alpha10-save', text); localStorage.setItem('ef-alpha10-landscape', JSON.stringify({ record: rec, art: true, quality: 'MEDIUM' })) } }, [save.text, save.record])
+  const p = await village.newPage()
+  p.on('pageerror', e => errors.push(e.message.slice(0, 200)))
+  await p.clock.setFixedTime(new Date(T0 + 1000))
+  const count = () => p.evaluate(() => document.getElementById('play').contentWindow.document.getElementById('world').contentWindow.EF10World.items().length)
+  for (const [i, when] of ['first', 'second'].entries()) {
+    if (i) await p.reload({ waitUntil: 'commit' }); else await p.goto(URL36, { waitUntil: 'commit' })
+    await p.waitForFunction(() => document.getElementById('splash').hidden, null, { timeout: 240000, polling: 20 })
+    const at = await count()
+    await p.waitForTimeout(6000)
+    const later = await count()
+    ok('saved village, ' + when + ' start: all ' + later + ' places stand when the loading screen leaves', later >= 8 && at === later, [at, later])
+  }
   ok('nothing failed', errors.length === 0, errors)
   await browser.close()
   done()

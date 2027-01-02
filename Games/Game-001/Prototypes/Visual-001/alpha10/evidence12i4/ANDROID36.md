@@ -5,13 +5,14 @@ part of the sources. The app itself (shell, channel, signing) is unchanged.
 
 | Function of 3.x | Where it is now | State |
 |---|---|---|
-| Loading screen leaves at the first picture of the running game | `alpha10/{bridge.js, ui.js}` | tested |
+| Loading screen leaves at the first picture of the running game, once every building has its place | `alpha10/{bridge.js, ui.js}` | tested |
 | Country kept on the device (`top.EFMap`), village in the very first picture | `alpha10/{bridge.js, world10.js, ui.js, build.py}` | tested |
 | 'Leistung' panel, 'Bildautomatik' | `alpha10/mobile10.js`, `build.py` | tested (switches); the automatic lowering itself not measured |
 | 'Dorf-Turbo' | replaced by I4's kept front pictures (`handover/world/landview.js`), same switch | DIFFERENCE: on by default (3.6: off) |
 | No old light after a sudden day/night change | `handover/world/{landview.js, lod/ground.js}` | tested (fails without the fix: 104 of 255, limit 25) |
 | Wider start view (65 %, narrow screens 78 %), at most 200 % | `alpha10/build.py` | tested; was 70 % / 85 %, 300 % |
-| Drawing shortcuts (ground height, lamps, water, tiles, leaves, trees, centre hit test) | `handover/world/*` | only the regression covers them |
+| Drawing shortcuts (ground height, lamps, water, tiles, leaves, centre hit test) | `handover/world/*` | only the regression covers them |
+| Fewer layers on small firs | `alpha10/build.py` (game page only: in the shared sources it changed the older pages against their reference) | only the regression covers it |
 | 10G.4 geometry shortcuts | already there through 10G.4 | - |
 | Update: save first (`saveForAlphaUpdate`) | put in by `channel.js`, the page keeps what it looks for | tested |
 

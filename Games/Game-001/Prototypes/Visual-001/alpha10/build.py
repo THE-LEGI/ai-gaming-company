@@ -105,6 +105,9 @@ patch('Math.min(3, Math.max(1, c.z * Math.exp',
       'Math.min(cam.max, Math.max(cam.min, c.z * Math.exp')
 patch('cam.focus(p.id, f.b, f.z)',
       'cam.focus(p.id, f.b, Math.min(cam.max,f.z))')
+# fewer layers on small firs (3.x): a little less detail, so in the game page only; the older pages and their comparisons keep all layers
+patch("const tiers = t.kind === 'spruce' ? 6 : 4, w0",
+      "const tiers = h*sc*60<17?3:h*sc*60<28?4:t.kind === 'spruce' ? 6 : 4, w0")
 patch('  function setQuality(q) {',(D/'mobile10.js').read_text()+'  function setQuality(q) {')
 patch('R.Q.level = q; refit(); frameT.length',
       'R.Q.level = q; R.Q.resScale=1; mobile.reset(); refit(); frameT.length')
