@@ -7,13 +7,61 @@ main,aside{position:fixed;inset:0;display:grid;place-items:center;background:#14
 article{border-radius:20px;background:#233e41;padding:22px;max-width:380px;max-height:90vh;overflow:auto;box-shadow:0 6px 26px #0005}
 b{color:#f4c679;font-size:12px;letter-spacing:2px}h2{margin:8px 0}button{background:#ffcf77;color:#342312;border:0;border-bottom:3px solid #b77933;border-radius:12px;padding:12px;width:100%;font:bold 16px system-ui;min-height:48px;margin:6px 0}
 .secondary{background:#39585b;color:#fff2df;border-color:#173132}p{white-space:pre-line}[hidden]{display:none!important}
+#splash{background:linear-gradient(#142e39,#21484c 50%,#132930);text-align:center;overflow:auto}
+#splash article{background:none;box-shadow:none;padding:0;max-height:none;overflow:visible;width:min(92vw,400px)}
+#heading{font:700 clamp(29px,8.5vw,39px)/1.1 Georgia,serif;color:#fff4d6;letter-spacing:-.7px;margin:6px 0 16px}
+#splash svg{display:block;width:100%;height:min(41vh,315px);margin:0 auto 20px}
+#reason{font-size:14px;color:#e5eee7;min-height:42px}
+#splash small{display:block;letter-spacing:3px;color:#efbe78;font-size:10px;font-weight:bold}
+.track{width:63%;height:4px;overflow:hidden;background:#486265;border-radius:4px;margin:26px auto 8px}
+.track:after{content:'';display:block;width:45%;height:100%;border-radius:4px;background:linear-gradient(90deg,#d79151,#ffe2a0);animation:load 1.8s ease-in-out infinite alternate}
+@keyframes load{to{transform:translateX(123%)}}
+@media(prefers-reduced-motion:reduce){.track:after{animation:none;width:100%}}
+#splash.problem svg,#splash.problem .track{display:none}
 </style>
-<main id="splash"><article><b>ENDLESS FACTORY · ALPHA</b><h2 id="heading">Deine Welt wird geladen …</h2><p id="reason"></p><div id="rescue"></div></article></main>
+<main id="splash"><article><small>ALPHA &nbsp;·&nbsp; DORF 3.6</small><h2 id="heading">Endless Factory</h2>
+<svg viewBox="0 0 360 294" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#50868c"/><stop offset=".46" stop-color="#f6bb81"/><stop offset=".68" stop-color="#ffdc99"/></linearGradient>
+<clipPath id="window"><circle cx="180" cy="148" r="137"/></clipPath>
+<g id="fir"><path fill="#112d32" d="M0 0l-10 28 5-2-10 22 7-3-13 25 19-4v9h4v-9l19 4-13-25 7 3-10-22 5 2z"/><path fill="#345e55" d="M0 0l-10 28 5-2-10 22 7-3-13 25L0 59l-5 1L0 41l-4 1 4-17z"/></g>
+<g id="lit" fill="#ffcf70"><path d="M0 0h5v7H0zm7 0h5v7H7zm-7 9h5v6H0zm7 0h5v6H7z"/></g>
+</defs>
+<circle cx="180" cy="148" r="142" stroke="#b89966" stroke-width=".8" fill="none"/>
+<g clip-path="url(#window)">
+<path fill="url(#sky)" d="M0 0H360V294H0z"/>
+<circle cx="224" cy="96" r="45" fill="#ffcf89" opacity=".27"/><circle cx="224" cy="96" r="32" fill="#fff0b4"/>
+<path fill="#ffe1a3" opacity=".55" d="M65 70q24-9 49-2l28 3H65m112 46q26-8 43-3l47 4z"/>
+<path fill="#778c87" d="M0 158l87-69 27 19 29-34 59 65 34-18 25 10 50-52 49 40v110H0z"/>
+<path fill="#ffe5bb" d="M118 103l25-29 30 33-27-19 2 9-10-8zm148 23 45-47-10 26-9-3z"/>
+<path fill="#476e6c" d="M0 103l83 21 55 36 42-11 38 13 95-55 47 39v87H0z"/>
+<path fill="#295352" d="M0 145q50-29 135 26t225-45v127H0z"/>
+<path fill="#bac089" d="M74 203l198-5 59 47-206 26z"/>
+<path fill="#578881" d="M70 208h245v67H98z"/>
+<path fill="none" stroke="#fdd689" stroke-width="2" d="M148 221h67m-52 7h30m14 7h30m-78 3h30m-22 8h27"/>
+<path fill="#f3dcc3" opacity=".5" d="M201 113q6-14-19-20c-18-5-12-19-31-22 18-3 15 9 37 10s29 17 13 32"/>
+<path fill="#813f34" d="M194 170l3-64h13l4 64z"/><path fill="#df7850" d="M195 164l2-58h5v58z"/><path fill="#503b33" d="M194 104h19v6h-19z"/>
+<path fill="#a9543b" d="M112 205v-40l46-22 31 16 22-18 40 14v50z"/>
+<path fill="#ce7850" d="M189 204v-42l26-22 23 23v41z"/>
+<path fill="#263e46" d="M105 168l19-26h42l28 25zm63-4 31-28h18l-26 28zm46-29 31 28h-9l-22-21-19 18z"/>
+<path fill="#345964" d="M111 164l15-19h39l20 19zm60-3 28-23h12l-23 23z"/>
+<use href="#lit" x="125" y="175"/><use href="#lit" x="146" y="175"/><use href="#lit" x="167" y="175"/><use href="#lit" x="208" y="158"/>
+<path fill="#492e26" d="M203 204v-25h23v25z"/><path fill="#ffc670" d="M207 204v-21h15v21z"/>
+<path fill="#876449" d="M83 202h187v7H83z"/>
+<path stroke="#493a32" stroke-width="3" d="M96 208v12m24-12v11m26-11v8m91-8v10m21-10v9"/>
+<g transform="translate(178 205)" stroke="#643e2a" stroke-width="3"><circle r="21" fill="#b37343"/><circle r="16" fill="#53392b" stroke="#dda061"/><path stroke="#df9e59" d="M0-17v34M-17 0h34M-12-12l24 24m0-24-24 24"/><circle r="4" fill="#ffc46f"/></g>
+<path fill="#173836" d="M0 166l119 63 48 10-49 14 112 22-43-23 85-24 88-65v150H0z"/>
+<path fill="none" stroke="#27424a" stroke-linecap="round" stroke-width="1.7" d="M144 51l6 3 6-5m6 11 5 3 6-4m-52 2 4 2 5-4"/>
+</g>
+<use href="#fir" transform="translate(88 113) scale(1.52)"/><use href="#fir" transform="translate(57 129) scale(1.5)"/><use href="#fir" transform="translate(112 165) scale(.97)"/><use href="#fir" transform="translate(268 117) scale(1.45)"/><use href="#fir" transform="translate(296 92) scale(1.85)"/><use href="#fir" transform="translate(318 146) scale(1)"/>
+</svg>
+<div class="track"></div><p role="status" id="reason">Deine Welt wird geöffnet …</p><div id="rescue"></div></article></main>
 <iframe id="play" title="Endless Factory" allow="clipboard-write"></iframe>
 <aside id="modal" hidden><article role="dialog" aria-modal="true"><b>ENDLESS FACTORY · ALPHA</b><h2 id="title"></h2><p id="info"></p><div id="actions"></div></article></aside>
 <script>/*CHANNEL*/</script>
 <script>
 'use strict';
+/*MAP*/
 const bundled=/*BUNDLE*/,pub=/*KEY*/,C=AlphaChannel;
 const $=id=>document.getElementById(id), frame=$('play');
 let db,current,previous,busy=false,available,activeSlot,auto=true;
@@ -55,7 +103,7 @@ function performancePanel(){
  const list=e.frameT.slice(-300).filter(v=>v>0).sort((a,b)=>a-b);
  const info=list.length<10?'Für die Messung kurz im Dorf spielen.':
    'Letzte '+list.length+' Bildabstände im Spiel\n'+(1000*list.length/list.reduce((a,b)=>a+b,0)).toFixed(1)+' Bilder/s geschätzt · 95 % unter '+Math.ceil(list[Math.ceil(.95*list.length)-1])+' ms\nLängste Pause '+Math.round(list[list.length-1])+' ms';
- show('Leistung · Dorf 3.5',info+'\nBildautomatik '+(e.mobile.auto?'an':'aus')+' · '+Math.round((e.R.Q.resScale||1)*100)+' % Zeichenauflösung'+'\n\nDorf-Turbo ist '+(quick?'an':'aus')+'. Er speichert Teile des Vordergrunds zwischen. An Kanten können sich einzelne Farbtöne leicht ändern. Die Bildautomatik passt nur die Spielwelt an. Menüs bleiben scharf.',[['Bildautomatik '+(e.mobile.auto?'ausschalten':'einschalten'),()=>{e.mobile.toggle();performancePanel()}],['Dorf-Turbo '+(quick?'ausschalten':'einschalten'),()=>{
+ show('Leistung · Dorf 3.6',info+'\nBildautomatik '+(e.mobile.auto?'an':'aus')+' · '+Math.round((e.R.Q.resScale||1)*100)+' % Zeichenauflösung'+'\n\nDorf-Turbo ist '+(quick?'an':'aus')+'. Er speichert Teile des Vordergrunds zwischen. An Kanten können sich einzelne Farbtöne leicht ändern. Die Bildautomatik passt nur die Spielwelt an. Menüs bleiben scharf.',[['Bildautomatik '+(e.mobile.auto?'ausschalten':'einschalten'),()=>{e.mobile.toggle();performancePanel()}],['Dorf-Turbo '+(quick?'ausschalten':'einschalten'),()=>{
    win.EFQuickFront=!quick;e.frameT.length=0;
    try{localStorage.setItem('ef-dorf-fast',quick?'0':'1')}catch(_){}
    $('modal').hidden=true
@@ -119,11 +167,40 @@ async function install(){
 }
 let updateButton;
 function rescue(e){
+ ++launch;frame.inert=false;$('splash').classList.add('problem');
  $('modal').hidden=true;$('splash').hidden=false;$('heading').textContent='Start angehalten';$('reason').textContent=e.message;
  $('rescue').textContent='';if(previous)button($('rescue'),'Vorherige Version',confirmBack);
  button($('rescue'),'Erneut versuchen',()=>boot())
 }
+let launch=0;
+function watchStart(doc,id){
+ const start=performance.now(),w=doc.defaultView;
+ let prompted=false;
+ function finish(){
+   if(id!==launch)return;
+   $('splash').hidden=true;frame.inert=false;EFMap.flush()
+ }
+ function poll(){
+   if(id!==launch||$('splash').hidden)return;
+   if(current.build!==1||w.efLoadError||w.efDialog)return finish();
+   const world=doc.getElementById('world')?.contentWindow;
+   if(w.efPresented&&world?.EFWorldPage&&!world.document.getElementById('cv')?.classList.contains('dim')){
+     $('reason').textContent='Deine Welt ist bereit';
+     requestAnimationFrame(()=>requestAnimationFrame(finish));return
+   }
+   const ready=!!world?.EFWorldPage;
+   $('reason').textContent=ready?(EFMap.stats.hit.length?'Dorf und Spielstand werden verbunden …':'Wege und Gebäude werden vorbereitet …'):'Die Landschaft entsteht …';
+   if(!prompted&&performance.now()-start>20000){
+     prompted=true;button($('rescue'),'Zum Spiel wechseln',finish,true)
+   }
+   setTimeout(poll,120)
+ }
+ poll()
+}
 async function play(){
+ const id=++launch;frame.inert=true;
+ $('splash').classList.remove('problem');$('heading').textContent='Endless Factory';$('rescue').textContent='';
+ $('reason').textContent='Deine Welt wird geöffnet …';
  $('modal').hidden=true;$('splash').hidden=false;
  try{
   const html=C.prepare(await source(current),current.slot);
@@ -134,7 +211,7 @@ async function play(){
    updateButton=button(card,'Alpha '+current.label+' · Updates',()=>busy?show('Prüfung läuft …','Du kannst weiterspielen.',[['Schließen',()=>{$('modal').hidden=true}]]):updateMenu());
    if(current.build===1)button(card,'Leistung',performancePanel);
    settings.insertBefore(card,settings.querySelector('.card'));
-   $('splash').hidden=true;
+   watchStart(doc,id);
    if(auto){auto=false;setTimeout(()=>{try{if(Math.abs(Date.now()-Number(localStorage.getItem('ef-platform-last')||0))>=600000)check(true)}catch(e){}},8000)}
   };
   frame.srcdoc=html;
@@ -142,7 +219,7 @@ async function play(){
 }
 async function boot(){
  try{
-  db=await connect();const all=await versions();
+  const prep=EFMap.prepare();db=await connect();const all=await versions();await prep;
   current=all?.current||local;previous=all?.previous||null;
   await play()
  }catch(e){rescue(e)}

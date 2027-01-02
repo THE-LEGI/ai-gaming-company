@@ -1,10 +1,10 @@
-# Endless Factory Android Alpha 1 (APK build 8, Dorf 3.5)
+# Endless Factory Android Alpha 1 (APK build 9, Dorf 3.6)
 
 Isolated test package de.endlessfactory.alpha for Android 8+ with a current system WebView. Portrait. The only requested permission is INTERNET. The base is the offline 10G.1 HTML from 28102279e33e47c0884e174e98ecd71cc572996a. No production keys or storage. The Android package and the game have separate signing keys.
 
-[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-35/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
+[APK](https://raw.githubusercontent.com/THE-LEGI/ai-gaming-company/alpha10p-performance-36/Games/Game-001/Prototypes/Visual-001/alpha10p/EndlessFactory-Alpha.apk)
 
-APK SHA-256 ae5058ef588e3ab509d3b702500c701b3139344e0d1d308492bcb6496a6732c5
+APK SHA-256 096d00251843c796eabd9c437fabc55fb537bc7ad536b6c64d9a2dc3f76de593
 
 ## Trial
 
@@ -95,3 +95,11 @@ Settings > Leistung > Bildautomatik is enabled by default, stored separately fro
 Run tools/mobile_test.py for injected timing and camera checks, tools/mobile_ui.py for touch settings, tools/upgrade32.py with a prior shell for migration, tools/mobile_bench.py with the 3.4 out/fast.html for a short desktop diagnostic. The previous pixel comparisons have different camera and detail expectations.
 
 Desktop software Chromium in a single night village at 360 x 316, median per frame over five batches of 12 draws including readback. 3.4 29.0 ms, wider 3.5 33.0 ms at full resolution, wider 3.5 18.9 ms at 68%. Landscape buffers reported 25.8, 25.8, 28.1 MiB respectively. Not a phone benchmark. Actual FPS, sustained load, memory pressure and thermal behaviour on Galaxy A54 5G are unverified.
+
+## Dorf 3.6 launch and local landscape storage
+
+Android version code 9. Install over 3.5 using the same test app and certificate. The loading illustration and activity bar remain visible until the bundled game reports a populated scene or needs input. The indicator shows activity, not an estimated percentage. After 20 seconds the player may dismiss the cover manually. Android can suspend the app if it is sent to the background.
+
+IndexedDB ef-dorf-land holds disposable landscape data in four bounded slots for the procedural plan, surrounding terrain objects and two vegetation layouts. Keys include generation inputs and layout where applicable. A checksum catches accidental damage. On missing, stale or unreadable cache data the original generator runs. Bump the stamp in tools/localmap.js when changing generator, footprint or vegetation rules. The save remains the authority for buildings and production. No storage permission, removable card, cloud service or new dependency. The cache is not a backup. A saved village can provide its footprint before the first render, avoiding a redundant empty scene.
+
+After building, run python tools/launch_test.py and repeat with --alpine. Run python tools/upgrade32.py with the 3.5 shell for the migration test. Tests use desktop Chromium. One original-world session took 15.9 s to create a new village and 3.7 s to reopen it. A later reopen with the cache unavailable took 5.4 s. Different work and timing variability prevent interpreting these numbers as a guaranteed speedup. No Galaxy A54 measurements or full game regression.

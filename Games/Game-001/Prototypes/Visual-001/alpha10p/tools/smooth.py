@@ -61,7 +61,8 @@ def smooth(game):
     i=w.index(a+' = ');j=w.index(';',i)
     edit(w[i:j],"{ const value="+w[i+len(a)+3:j]+"; if("+a+"!==value)"+a+"=value; }")
  from boost import boost
- w=boost(w)
+ from localmap import patch
+ w=patch(boost(w))
  game=game[:start]+json.dumps(w,ensure_ascii=False).replace('<',r'\u003c')+game[start+end:]
  def outer(a,b):
     nonlocal game
@@ -94,4 +95,10 @@ def smooth(game):
       if(original!==game.eco)return
     }''')
  outer('spot:type=>spot(type,one.items(spot))','spot:type=>world10().spotLater(type,one.items(spot),{reserve:one.reserves()})')
+ outer("...land.message(),efSpeed:","...land.message(),efPlaying:loaded&&!waiting10,efSpeed:")
+ outer("if(!d.efReady)return","if(!d.efReady)return; if(d.efPresented&&loaded)window.efPresented=true")
+ outer("function dialog(title,text,o){","function dialog(title,text,o){window.efDialog=true;")
+ outer("catch(e){waiting10=null;set(","catch(e){window.efLoadError=true;waiting10=null;set(")
+ outer("  $('world').contentWindow?.postMessage({...land.message(),efPlaying:", """  if(loaded&&!waiting10&&!pictured&&items.length)window.efStartup={record:land.record(),items,light,locked:!open}
+  $('world').contentWindow?.postMessage({...land.message(),efPlaying:""")
  return game

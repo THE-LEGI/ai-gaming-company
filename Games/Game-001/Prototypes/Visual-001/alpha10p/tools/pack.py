@@ -29,7 +29,7 @@ if args.build==1:
     from optimize import optimize
     html=optimize(html)
     key=b64(pub.public_bytes(ser.Encoding.DER,ser.PublicFormat.SubjectPublicKeyInfo))
-    host=Path('shell.html').read_text().replace('/*CHANNEL*/',Path('channel.js').read_text()).replace('/*KEY*/',json.dumps(key))
+    host=Path('shell.html').read_text().replace('/*MAP*/',Path('tools/localmap.js').read_text()).replace('/*CHANNEL*/',Path('channel.js').read_text()).replace('/*KEY*/',json.dumps(key))
     Path('out').mkdir(exist_ok=True)
     Path('out/index.html').write_text(host.replace('/*BUNDLE*/',json.dumps(html,ensure_ascii=False).replace('<',r'\u003c')))
 if args.key:
