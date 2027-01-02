@@ -67,26 +67,34 @@
     X.run = (name, args) => run(name, args); X.money = money; X.pay = pay; if (EXT) for (const k in EXT.commands) COMMANDS[k] = a => EXT.commands[k](S, C, X, a, no, yes);
     const amounts = () => { const o = {}; for (const r in C.RESOURCES) { const w = L.where(S, r); o[r] = w.stock + w.processing + w.transit + w.site; } return o; };
     // To be called while the game runs, whenever advance() has counted up to now.
-    function seen(now) { if (!Number.isFinite(now) || now < 0) return S.lastSeen; S.lastSeen = Math.max(S.lastSeen, now, core ? core.away().since : 0); if (core) core.seen(S.lastSeen); return S.lastSeen; }
+    let open_ = null;          // a catch-up in pieces that is not finished: until then "seen" would throw the rest away
+    const move = now => { S.lastSeen = Math.max(S.lastSeen, now, core ? core.away().since : 0); if (core) core.seen(S.lastSeen); return S.lastSeen; };
+    function seen(now) { return open_ || !Number.isFinite(now) || now < 0 ? S.lastSeen : move(now); }
     // Time away. S.lastSeen is the moment up to which time has been counted. It only ever moves forward, so a clock that was set back cannot have a time
     // counted twice. The limit belongs to GameCore when it is connected, and the later of both moments holds: GameCore moves its own back when it loads.
     // The same in pieces, so a host can keep its screen alive (Alpha 12): step(n) counts up to n seconds and answers with null until all is counted, then with the
     // report. changes() -> { at, run } | null: what happens at a second of the time away (a party comes home); run() is called when that second is reached.
-    function catching(now, changes) { if (!Number.isFinite(now) || now < 0) return null; const q = core ? core.away() : { since: 0, cap: C.CONFIG.offlineHours * 3600 }, away = Math.max(0, (now - Math.max(S.lastSeen, q.since)) / 1000), a = { away, cap: q.cap, counted: Math.min(away, q.cap) }; seen(now); const m = money(), was = amounts(), open = Pj.order(S).map(p => p.id); let left = a.counted, done = 0, k = 0, result = null;
-      const run = s => { X.away = true; try { k += advance(s); } finally { X.away = false; } done += s; left -= s; };
-      function step(most) { if (result) return result; let budget = most > 0 ? most : Infinity; for (;;) { const c = changes ? changes() : null, until = c ? Math.max(0, c.at - done) : Infinity, s = Math.min(left, until, budget); if (s > 0) { run(s); budget -= s; } if (c && c.at - done <= 1e-9) { c.run(); continue; } if (left <= 1e-9) break; if (budget <= 1e-9) return null; }
+    function catching(now, changes) { if (!Number.isFinite(now) || now < 0) return null; const q = core ? core.away() : { since: 0, cap: C.CONFIG.offlineHours * 3600 }, away = Math.max(0, (now - Math.max(S.lastSeen, q.since)) / 1000), a = { away, cap: q.cap, counted: Math.min(away, q.cap) }; const m = money(), was = amounts(), open = Pj.order(S).map(p => p.id); let left = a.counted, done = 0, k = 0, result = null; const token = {};
+      // the saved moment follows what has been counted, so a game saved or closed half way counts exactly the rest next time, never twice
+      const mark = () => move(now - left * 1000);
+      mark(); open_ = left > 0 ? token : null;
+      const run = s => { X.away = true; try { k += advance(s); } finally { X.away = false; } done += s; left -= s; mark(); };
+      function step(most) { if (result) return result; if (open_ && open_ !== token) return null; let budget = most > 0 ? most : Infinity; for (;;) { const c = changes ? changes() : null, until = c ? Math.max(0, c.at - done) : Infinity, s = Math.min(left, until, budget); if (s > 0) { run(s); budget -= s; } if (c && c.at - done <= 1e-9) { c.run(); continue; } if (left <= 1e-9) break; if (budget <= 1e-9) return null; }
         // what happened after the counted time still happened: the parties are home, without further work for the village
         for (let c; changes && (c = changes());) { if (c.at > a.away) break; c.run(); }
+        open_ = null; mark();
         const is = amounts(), change = {}; for (const r in is) if (r !== 'money' && is[r] !== was[r]) change[r] = is[r] - was[r];
         return result = { away: a.away, counted: k, cap: a.cap, capped: a.away > a.cap, money: money() - m, change, completed: open.filter(id => S.projects[id].status === 'done'), stopped: Object.values(S.facilities).filter(f => f.status === 'no_input' || f.status === 'no_room').map(f => ({ id: f.id, name: f.name, status: f.status })) }; }
-      return { step }; }
+      // as many small steps as fit into the given milliseconds: what a host calls once per picture
+      function stepFor(ms, clock) { const time = clock || Date.now, until = time() + ms; let r; do r = step(60); while (!r && time() < until); return r; }
+      return { step, stepFor, progress: () => a.counted ? done / a.counted : 1 }; }
     function absence(now, changes) { const c = catching(now, changes); return c && c.step(); }
     function view() { const res = {}; for (const r in C.RESOURCES) { const w = L.where(S, r), q = C.RESOURCES[r]; let reserved = 0; for (const id in S.projects) reserved += Pj.claimed(S.projects[id], r); const mine = core && core.owns.includes(r); res[r] = { name: q.name, unit: q.unit, kind: q.kind, stock: w.stock + (mine && r !== 'money' ? core.stock(r) : 0), available: w.stock - reserved + (mine && r !== 'money' ? core.stock(r) : 0), reserved, processing: w.processing, transit: w.transit, site: w.site, built: w.built, nature: w.nature, core: mine && r !== 'money' ? core.stock(r) : 0 }; } delete res.money;
       return { t: S.t, money: money(), res, stores: Object.keys(S.stores).filter(id => S.stores[id].kind !== 'site').map(id => St.facts(S, C, id)), facilities: Object.values(S.facilities).map(f => ({ id: f.id, def: f.def, name: f.name, level: f.level, status: f.status, paused: f.paused, lines: Pr.lines(S, C, f), perMinute: Pr.rate(S, C, f), upgrade: Pr.cost(C, f), progress: f.run ? 1 - f.run.left / C.RECIPES[C.FACILITIES[f.def].recipe].seconds : 0 })), projects: Object.values(S.projects).map(p => Pj.facts(S, C, p)), ships: Object.values(S.ships).map(s => ({ id: s.id, res: s.res, n: s.n, from: s.from, to: s.to, kind: s.kind, state: s.state, left: s.left, total: s.total })), slots: T.slots(S, C), carry: X.provider.quote(S, C, 'yard', 'market', 'wood').capacity, improvements: T.list(S, C), traffic: Ins.traffic(S), world: copy(S.world), alloc: copy(S.alloc), contract: copy(S.contract), blocked: S.blocked, history: S.history,
         blueprints: Object.keys(C.BLUEPRINTS).map(k => { const b = C.BLUEPRINTS[k]; return { type: k, name: b.name, origin: b.origin, chapter: b.chapter, needs: b.needs, work: b.work, unlocked: Pj.unlocked(S, C, k), exists: !!taken(k), requires: b.requires, finished: Pj.finished(S, k) }; }) }; }
     // a copy to try something out on; what happens in it changes nothing here
     const fork = () => make({ catalog: C, provider: o.provider, core: core ? core.clone() : null, state: copy(S) });
-    return { catalog: C, core, run, seen, fork, commands: Object.keys(COMMANDS), advance, absence, catching, view, events, on(f) { ears.push(f); return () => ears.splice(ears.indexOf(f), 1); }, audit: () => L.audit(S, C), state: () => S, use(state) { S = state; if (EXT && !(EXT.has ? EXT.has(S) : S.ext[EXT.id])) EXT.adopt(S, C, core); events.length = 0; }, journal: () => S.journal.slice() }; }
+    return { catalog: C, core, run, seen, fork, commands: Object.keys(COMMANDS), advance, absence, catching, busy: () => !!open_, view, events, on(f) { ears.push(f); return () => ears.splice(ears.indexOf(f), 1); }, audit: () => L.audit(S, C), state: () => S, use(state) { S = state; if (EXT && !(EXT.has ? EXT.has(S) : S.ext[EXT.id])) EXT.adopt(S, C, core); events.length = 0; }, journal: () => S.journal.slice() }; }
   const api = { SCHEMA, make };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFEconomy = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

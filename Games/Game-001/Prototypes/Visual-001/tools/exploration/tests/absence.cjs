@@ -41,4 +41,10 @@ function away(pieces) { const h = load(JSON.parse(kept4)), e = h.game.eco, game 
 const once = away(undefined), sliced = away(600)
 eq('time away: the party is home, nobody is missing, the books add up', [once.expeditionHome, once.workers, once.audit], [true, all0, []])
 t('in pieces of ten minutes the same result', sliced.n > 5 && sliced.state === once.state, { n: sliced.n })
+// closed half way through a catch-up: nothing lost, nothing twice
+{ const hours = 8 * 3600e3, whole = load(JSON.parse(kept4)), now = whole.game.eco.state().lastSeen + hours, a = whole.game.eco.absence(now)
+  const half = load(JSON.parse(kept4)), c = half.game.eco.catching(now); for (let i = 0; i < 5; i++) c.step(600); half.game.eco.seen(now)
+  const resumed = load(JSON.parse(JSON.stringify(half.game.save()))), b = resumed.game.eco.absence(now)
+  eq('saved half way: the rest is counted once', [a.counted, 3000 + b.counted, resumed.game.eco.state().lastSeen === now], [7200, 7200, true])
+  const busy = load(JSON.parse(kept4)).game.eco, d = busy.catching(now); d.step(60); const mid = busy.busy(); while (!d.stepFor(5)); eq('busy only until it is done', [mid, busy.busy(), d.progress()], [true, false, 1]) }
 console.log('absence: ' + pass + '/' + all); process.exit(pass === all ? 0 : 1)

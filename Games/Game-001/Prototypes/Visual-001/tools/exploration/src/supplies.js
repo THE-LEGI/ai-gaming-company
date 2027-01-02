@@ -41,7 +41,8 @@
     function offline(from, to, realNow) {
       const next = () => { const due = game.data.expeditions.filter(e => e.phase !== 'done' && e.at <= to).map(e => e.at); return due.length ? Math.min(...due) : null; };
       const c = E.catching(realNow, () => { const t = next(); return t === null ? null : { at: Math.max(0, t - from), run: () => { advance(Math.max(game.data.now, t)); } }; });
-      return c && { step: most => { const r = c.step(most); if (r) advance(Math.max(game.data.now, to)); return r; } };
+      const end = r => { if (r) advance(Math.max(game.data.now, to)); return r; };
+      return c && { step: most => end(c.step(most)), stepFor: (ms, clock) => end(c.stepFor(ms, clock)), progress: c.progress };
     }
     function buy(item, key) {
       if (!PRICES[item]) return fail('unknown_item'); if (key !== undefined && D.keys.includes(key)) return ok({ already: true });

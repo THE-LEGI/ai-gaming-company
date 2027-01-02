@@ -18,7 +18,7 @@ const F = [
  ['cancelling keeps the reservation', 'projects', "function cancel(S, C, X, p) { p.claims = [];", "function cancel(S, C, X, p) {"],
  ['recovered goods appear in the store at once', 'projects', "L.post(S, 'recover', r, back, 'built:' + p.id, 'store:' + site(p.id));", "L.post(S, 'recover', r, back, 'built:' + p.id, 'store:yard');"],
  ['a repeated command is carried out again', 'economy', "if (old) return", "if (old && false) return"],
- ['absence is granted twice', 'economy', "seen(now); const m", "const m"],
+ ['absence is granted twice', 'economy', "move(now - left * 1000)", "S.lastSeen"],
  ['a clock set back moves the boundary back', 'economy', "S.lastSeen = Math.max(S.lastSeen, now, core ? core.away().since : 0);", "S.lastSeen = now;"],
  ['frames are rounded to milliseconds', 'economy', "const all = S.rest + seconds,", "const all = S.rest + Math.round(seconds * 1000) / 1000,"],
  ['the rest of a second is lost', 'economy', "S.rest = all - k;", "S.rest = 0;"],
