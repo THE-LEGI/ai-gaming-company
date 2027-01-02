@@ -19,7 +19,7 @@ const VARIANTS = {
 const SCENES = { 'day still': [11, 0], 'day pan': [11, 5], 'night still': [22.2, 0], 'night pan': [22.2, 5] };
 const med = a => { const s = a.slice().sort((x, y) => x - y); return +s[s.length >> 1].toFixed(1); };
 (async () => { const br = await chromium.launch(), out = {};
-  for (let round = 0; round < REPEATS; round++) for (const [name, patch] of Object.entries(VARIANTS)) {       // interleaved, so drift hits all alike
+  for (let round = 0; round < REPEATS; round++) for (const [name, patch] of Object.entries(VARIANTS).filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').includes(n))) {       // interleaved, so drift hits all alike
     const { ctx, game, errors } = await open(patch(html), { browser: br, village, init: name.startsWith('turbo') ? "try{localStorage.setItem('ef-dorf-fast','" + (name === 'turbo on' ? 1 : 0) + "')}catch(_){}" : undefined });
     for (const [scene, [clock, step]] of Object.entries(SCENES)) {
       const r = await game.evaluate(([clock, step]) => { const E = EFWorldPage, g = document.getElementById('cv').getContext('2d'), flush = () => g.getImageData(0, 0, 1, 1); E.mobile.auto && E.mobile.toggle();

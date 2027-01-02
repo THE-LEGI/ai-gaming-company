@@ -5,6 +5,7 @@ Diagnostics only: nothing here is part of the game. Every experiment patches a t
     node ablate.cjs  <game.html> <village.json> [rounds]    # cost of each part of the picture (Android page)
     node front.cjs   <game.html> <village.json>             # which things are repainted in front of moving things
     node soak.cjs    <game.html> <village.json> [minutes]   # does memory keep growing?
+    ONLY="base,turbo off" node ablate.cjs ...                  # only these variants
     node village.cjs <page.html> [rounds]                   # with and without tools/village-art (integrated page)
 
 `<game.html>` is `assets/index.html` of the APK; `village.json` is `alpha10p/tools/village.json` of the same branch.
@@ -37,11 +38,26 @@ Memory over 7 minutes of camera drives, zoom and day/night changes (3.6 page): J
 pictures 36 -> about 75 MiB within the first minute (about 105 canvases), then level, with no upward trend. Canvas memory
 is counted as width x height x 4; GPU copies are not seen. No growth found on this desktop.
 
+### The same on the integration page 3dd0991 (`alpha10/EF-Alpha10G.html`, base for the next phone build)
+"Dorf-Turbo" is on by default there. Script / forced ms per picture:
+
+| variant | day still | day pan | night still | night pan | rounds |
+|---|---|---|---|---|---|
+| as shipped | 5.3 / 11.2 | 4.7 / 10.8 | 4.2 / 9.8 | 4.7 / 11.3 | 5 |
+| turbo off | 7.9 / 15.4 | 8.3 / 16.3 | 7.3 / 15.1 | 7.9 / 16.6 | 5 |
+| no foreground repaint | 5.5 / 11.2 | 5.4 / 11.6 | 4.6 / 10.3 | 5.0 / 11.7 | 3 |
+| no moving things | 3.1 / 7.9 | 3.1 / 8.2 | 2.7 / 7.3 | 3.2 / 8.9 | 3 |
+| no river | 4.6 / 9.5 | 4.7 / 10.2 | 4.0 / 8.9 | 4.4 / 10.5 | 3 |
+
+Removing the foreground repaint altogether gains nothing measurable there: GA-01 and GA-02 are answered by 20d08b4 in this
+scene (small village, vans and animals as they happen to be). An earlier three-round run showed "turbo on" (the same
+setting as shipped) 2-7 ms slower in pans; five rounds did not repeat it: read single differences under 2 ms as noise.
+
 ## Findings
 | id | severity | status | where / owner | finding |
 |---|---|---|---|---|
-| GA-01 | high | CONFIRMED_OPEN | `handover/world/landview.js` `over_` (claude1) | Foreground repaint costs about 4 of 9 ms script, 5 of 17 ms forced, in every picture. Proposal: keep one picture per tree/fence shape, or the whole front of a moving thing, also while the camera moves. |
-| GA-02 | medium | CONFIRMED_OPEN | Android shell, settings (claude1) | "Dorf-Turbo" (`ef-dorf-fast`) is off by default and shows no measurable gain here. |
+| GA-01 | high | FIXED_RETESTED on 3dd0991, open on the phones (3.6) | `handover/world/landview.js` `over_` (claude1) | Foreground repaint costs about 4 of 9 ms script, 5 of 17 ms forced, in every picture. Proposal: keep one picture per tree/fence shape, or the whole front of a moving thing, also while the camera moves. |
+| GA-02 | medium | FIXED_RETESTED on 3dd0991 | Android shell, settings (claude1) | "Dorf-Turbo" (`ef-dorf-fast`) is off by default and shows no measurable gain here. |
 | GA-03 | high | SUSPECTED | device | The owner's phone recording (14.5 s) has 25 gaps over 100 ms, up to 525 ms. Steady drawing cost does not explain them. Candidates, not verified: building landscape tiles (260-360 ms here), the recorder itself, memory. The recording has a variable frame rate. |
 
 Not yet done: allocations and short peaks, cost of zoom and light changes on their own, smoke/figures/vehicles separately, a longer load test, other
