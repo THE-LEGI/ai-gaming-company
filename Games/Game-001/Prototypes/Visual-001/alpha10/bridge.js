@@ -65,12 +65,15 @@
   const env=E.env,cv=document.getElementById('cv'),clock=sound(world)?world:null,goal=want!=='auto'?HOURS[want]:clock?clock.h:EFEnv.civil(E.S.D.site.tz,Date.now()).h
   env.rate=want==='auto'&&clock?PACE:1
   const d=clock&&clock.d,c=env.localCivilTime,old=!!d&&(c.y!==d.y||c.m!==d.m||c.d!==d.d)
-  const set=()=>{env.setClock(goal,d&&d.y,d&&d.m,d&&d.d);if(paused&&look&&raf)cover(E);else E.still()},off=Math.abs((c.h-goal+36)%24-12)
+  const clock_=()=>env.setClock(goal,d&&d.y,d&&d.m,d&&d.d),set=()=>{clock_();if(paused&&look&&raf)cover(E);else E.still()},off=Math.abs((c.h-goal+36)%24-12)
+  // ALPHA 12 I4: a step of the running world clock only sets the clock. The pictures that follow draw the new light in slices; a picture
+  // painted at once stopped the game for 0.2 s and more, every 46 seconds. Where no picture follows (covered, hidden, calm) it is painted as before.
+  const step=()=>{if(paused||document.hidden||E.R.ui.reduceMotion)set();else clock_()}
   if(look!==want){
    const first=!look;if(first)set();look=want
    if(first);else if(paused||off<.1||E.R.ui.reduceMotion)set()
    else{cv.classList.add('dim');setTimeout(()=>{set();cv.classList.remove('dim')},360)}
-  }else if((off>(paused?1:.1)||old&&!paused)&&!cv.classList.contains('dim'))set()       // under another section the picture is only redrawn for a real change
+  }else if((off>(paused?1:.1)||old&&!paused)&&!cv.classList.contains('dim'))step()       // under another section the picture is only redrawn for a real change
   // a cosy night: the lamps stay warm and the plant stays readable
   const b=Math.round(env.dark*20)/20
   if(b!==bright){bright=b;cv.style.filter=b?'contrast('+(1-.05*b)+') brightness('+(1+.5*b)+') sepia('+.28*b+') saturate('+(1+.15*b)+')':'';document.body.classList.toggle('night',b>.5)}

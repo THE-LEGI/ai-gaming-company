@@ -5,6 +5,7 @@
 | All suites (`--all --slow`) | `d019363` | 120 run, **118 passed, 2 failed**, 0 not run |
 | Suites of both pages (alpha09, alpha10) after the two fixes | `6de59f9` | 59 run, 59 passed |
 | Suites of the game page (alpha10) after the roof fix | `34be29c` | 19 run, 19 passed |
+| Suites of the game page (alpha10) after the halt fix | HALT_COMMIT | HALT_RESULT |
 
 `economy:all` passed on its own after its fix (`2ded7bd`). The runner also names one script that no suite runs:
 `tools/village-art/tests/compare.cjs`. It makes before/after pictures and is not a check (owner of the file: claude3).
@@ -24,6 +25,21 @@
   page the detail limit is lowered to match (`world.browser`: spread of brightness on the roof 0 before, 13.7 after).
   The shared drawing code and the older pages are unchanged. Android 3.6 as it is very likely shows the same flat roof
   (same start size and limit); not seen on a phone.
+
+## Halts (long stops of the picture) on the I4 page
+
+Measured with the CPU slowed four times: a played village, about two minutes of idle, panning, zoom, buying, building,
+a jump to night. Every stretch over 150 ms was listed with the functions in it.
+
+| Halt | Desktop, not slowed | Since | State |
+|---|---|---|---|
+| Each step of the world clock painted the whole ground at once, every 46 s | 0.22–0.36 s | ALPHA 11D | fixed (K-147; `daylight.browser`: 4 halts before, 0 after) |
+| Building in the village paints the whole ground at once | 0.4–0.5 s | 3.6 and before | open (K-148) |
+| Opening again after a long absence: the absence is counted at once | about 0.45 s for 1.8 h | economy | open (K-149, I5) |
+| First picture of the country | behind the loading screen | | no change |
+
+The halts of the owner's recording of 3.6 (up to 525 ms) were not traced on that recording; what is found here is on
+the I4 page, on a desktop.
 
 ## Checks that changed (old, new, why)
 

@@ -28,6 +28,15 @@ const choose = async (t, k) => { await t.page.evaluate(k => document.getElementB
   ok('day chosen by hand is day', near(a.h, 11) && (await ui(t)).text === 'Jetzt: Tag', a)
   await later(t, 15 * 86400); await choose(t, 'auto'); a = await sky(t)
   ok('half a game year later the sun stands as in autumn', a.m >= 9 && a.m <= 10, a)
+  // ALPHA 12 I4: while the game runs, a step of the world clock draws the new light over several pictures, not in one halt
+  await later(t, 15 * 86400); await choose(t, 'auto')
+  await later(t, (18.5 - (await sky(t)).h + 24) % 24 / 24 * DAY)      // shortly before dusk: the light changes with every step
+  // what is built inside a call that does not return before the whole view is painted stops the picture (0.24 to 0.38 s each, on a desktop)
+  await t.world(w => { const E = w.EFWorldPage, still = E.still; w.__halts = []; w.__from = E.R.stats.detailBuilds; E.still = () => { const n = E.R.stats.detailBuilds, at = performance.now(); still(); w.__halts.push([E.R.stats.detailBuilds - n, Math.round(performance.now() - at)]) } })
+  const dark = () => t.world(w => w.EFWorldPage.env.dark), before = await dark()
+  for (let i = 0; i < 4; i++) await t.pass(90, 3000)
+  const drawn = await t.world(w => ({ halts: w.__halts, tiles: w.EFWorldPage.R.stats.detailBuilds - w.__from }))
+  ok('a step of the world clock draws the new light over several pictures, without a halt', (await dark()) > before + 0.2 && drawn.tiles >= 8 && drawn.halts.length === 0, drawn)
   ok('no errors', t.errors.length === 0, t.errors)
   await browser.close()
   done()
