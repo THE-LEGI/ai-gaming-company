@@ -73,7 +73,7 @@ FP=json.loads((T/'early-industry/footprints.json').read_text())
 modules=[*ECONOMY,*VILLAGE,*names('settlement-world/src/','ground route footprints plots place capacity text'),'settlement-world/index.js',
     *names('settlement-world/src/','region resources sites forest'),*names('world-expansion/src/','expand supply'),'world-expansion/index.js',
     *names('early-industry/src/','scale-spec figure spec process kit common forestry sawmill quarry adapter'),'early-industry/environment/assets.js',
-    'visual-study/src/vegetation.js','world-logic-audit/rules.js']
+    'visual-study/src/vegetation.js','world-logic-audit/rules.js','world-expansion/src/geography.js']
 own=(D/'wellspot.js').read_text()+'\n'+(D/'shore.js').read_text()+'\n'+(D/'world10.js').read_text()
 assert '</script' not in own.lower()
 # ALPHA 12 I4: the drawings of the village buildings, in their load order; only the page draws, so the worker does not get them
@@ -92,6 +92,9 @@ added=(MARK+'\n'.join(src(f) for f in modules)+'</script>\n'+MARK+'window.EF10_F
 starts=[m for m in re.finditer(r'<script>([\s\S]*?)</script>',world) if "const $ = id => document.getElementById(id), hash = " in m.group(1)]
 assert len(starts)==1,'start script of the world page'
 world=world[:starts[0].start()]+added+world[starts[0].start():]
+# ALPHA 12 I5: one line of claude2's region maker, adapted for the game only (see region.patch.json); the build stops if that line changes
+P=json.loads((D/'region.patch.json').read_text())
+patch(P['old'],P['new'])
 # the picture takes only a few checked values from the page around it: speed step, machine counts, day or night, pause, large view, and what stands where
 # ALPHA 12 I4: what the Android builds 3.1 to 3.6 changed in the world page, kept here so that a new build does not lose it (alpha10p patched a finished page).
 # Wider start view and at most 200 % (3.x); 'Bildautomatik'; the saved country on the device (bridge.js efLocalCountry) and the village in the very first picture.
@@ -139,19 +142,24 @@ rules='\n'.join(f.read_text() for f in [W/'progress.js',*sorted((W/'shell').glob
 assert rules.count('P.define(')==3 and 'getContext' not in rules and '</script' not in rules.lower()
 t=t.replace('/*PROGRESS*/',rules)
 # ALPHA 11D: the residents (tools/identity, 11A.2, as it is) and the world clock beside the economy
-economy='\n'.join(src(f) for f in [*ECONOMY,'economy/src/core-adapter.js',*VILLAGE,'trade/src/trade.js','trade/index.js',*names('identity/src/','rng calendar names person registry')])
+economy='\n'.join(src(f) for f in [*ECONOMY,'economy/src/core-adapter.js',*VILLAGE,'trade/src/trade.js','trade/index.js',*names('identity/src/','rng calendar names person registry'),
+    *names('exploration/src/','exploration supplies')])
 assert '</script' not in (D/'clock.js').read_text().lower()
 economy+='\n'+(D/'clock.js').read_text()
 # the generator's limits for ground water, taken from its source (the module itself needs the whole ground generator)
 _res=src('settlement-world/src/resources.js')
+# the size of an area of the expedition map, taken from its source (the module needs the ground, which only the picture has)
+economy+='\nconst EF10_AREA='+re.search(r'const SIZE = (\d+)',src('world-expansion/src/geography.js')).group(1)+';'
 economy+='\nconst EF10_WATER={'+','.join(k+':'+re.search(r'const %s = (\{.*?\});'%k,_res).group(1) for k in ('DEPTH','WELL'))+'};'
 def own_js(f):
     js=f.read_text()
     assert '</script' not in js.lower(),f
     return js
+# ALPHA 12 I5: the expeditions go in with the game (host) and with the village screen
+EXTRA={'GAME':D/'expeditions.js','VILLAGE':D/'expeditionview.js'}
 for k,f in [('CORE',D/'../../../Development/web/game-core.js'),('SAVES',D/'../../../Development/web/saves.js'),('MODEL',D/'model.js'),('STORE',D/'store.js'),('ICONS',D/'icons.js'),('TESTLAND',D/'testland.js'),('GAME',D/'game.js'),('VILLAGE',D/'village.js'),('UI',D/'ui.js')]:
     assert '/*'+k+'*/' in t,k
-    t=t.replace('/*'+k+'*/',own_js(f))
+    t=t.replace('/*'+k+'*/',(own_js(EXTRA[k])+'\n' if k in EXTRA else '')+own_js(f))
 assert '/*ECONOMY*/' in t
 t=t.replace('/*ECONOMY*/',economy)
 t=t.replace('/*WORLD*/',json.dumps(world,ensure_ascii=False).replace('<',r'\u003c'))

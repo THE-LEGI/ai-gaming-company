@@ -16,7 +16,10 @@ const bank = (r, water) => { const got = Art.fit(Art.object('fishing_hut', { id:
 // arid 2: no bank on free land anywhere, the one exception: a net store at its ground
 for (const [biome, seed, kind] of [['alpine', 1, 'here'], ['alpine', 6, 'moved'], ['alpine', 4, 'bank'], ['lowland', 1, 'bank'], ['lowland', 16, 'far'], ['arid', 2, 'none']]) {
   const name = biome + ' ' + seed, w = regionOf(biome, seed), water = S.waterOf(w.ground)
-  const near = w.region.sites.find(p => p.kind === 'fish').at
+  // land for fishing only where a new hut can have its water (owner, 2027-01-02; claude2's rule together with the shore placement of the game)
+  const fish = w.region.sites.find(p => p.kind === 'fish')
+  ok(name + (kind === 'none' ? ': with no water to reach there is no fishing land' : ': the new game has its fishing land'), kind === 'none' ? !fish : !!fish, fish)
+  const near = fish ? fish.at : w.huts[0]
   const r = Shore.place('fishing_hut', near, { ground: w.ground, things: [], sites: S, gr: Gr, owner: w.found.owner }), parts = Shore.parts('fishing_hut', [r.x, r.y], r.axis, S)
   ok(name + ': the hut never stands in water', !samples(parts.hut).some(p => water(...p)), [near, r, parts.hut])
   const away = Math.hypot(r.x - near[0], r.y - near[1])

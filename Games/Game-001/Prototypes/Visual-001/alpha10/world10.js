@@ -130,6 +130,8 @@
     }
     return region
   }
+  // ALPHA 12 I5: fishing land stays where a new hut can get to water (shore.js, region.patch.json)
+  W.EF10_REACHES = (q, wide, sites) => W.EF11Shore.reaches(q, wide, sites, W.EFWorldGround)
   function regionOf(biome) { const q = settled(); if (!q.region) q.region = q.X.region(biome); return q.region }
   // a free place for a building of the village: the plot it is meant for first, standing buildings of the player are kept, and so is the ground of
   // works that may still come (about.reserve). A well: alphaWellSpot, over ground water of its class (about.near, about.cls).
@@ -176,6 +178,10 @@
   // where a thing is on the screen, for tests and for "show me"
   function screenOf(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); return it ? E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it))]) : null }
   function goto(key) { const E = W.EFWorldPage, it = items.find(i => i.key === key); if (!it) return false; const c = E.cam.get(), p = E.R.P([it.at[0], it.at[1], groundAt(land || E.site, rect(it)) + 0.8])
+    E.cam.animateTo({ z: E.cam.home, tx: E.cam.w / 2 - (p[0] - c.tx) / c.z * E.cam.home, ty: E.cam.h / 2 - (p[1] - c.ty) / c.z * E.cam.home }, 0.6); if (document.hidden) E.still(); return true }
+
+  // the camera goes to a place of the country that has nothing of the player's on it
+  function lookAt(at) { const E = W.EFWorldPage, c = E.cam.get(), p = E.R.P([at[0], at[1], groundAt(land || E.site, [at[0] - 0.5, at[1] - 0.5, at[0] + 0.5, at[1] + 0.5])])
     E.cam.animateTo({ z: E.cam.home, tx: E.cam.w / 2 - (p[0] - c.tx) / c.z * E.cam.home, ty: E.cam.h / 2 - (p[1] - c.ty) / c.z * E.cam.home }, 0.6); if (document.hidden) E.still(); return true }
 
   // ---- the drawn works run on the pace of the picture, not on the quantities of the game
@@ -256,6 +262,9 @@
     })
   }
   const regionOfLater = biome => ask('region', [biome], () => regionOf(biome))
+  // ALPHA 12 I5: the areas of the one country for expeditions, from its ground (world-expansion/src/geography.js)
+  function areas(parcels) { return W.EFWorldGeography.areas(settled().X.wide.ground, parcels) }
+  const areasLater = parcels => ask('areas', [parcels], () => areas(parcels))
   function spotLater(type, standing, about) { const list = (standing || []).map(i => ({ type: i.type, view: i.view, at: i.at, variant: i.variant, axis: i.axis })); return ask('spot', [type, list, about || {}], () => spot(type, list, about)) }
 
   // inside the worker
@@ -270,7 +279,7 @@
           const L = W.EFLandscape.create({ base: W.EFSite.create(S.D, c.site) }), got = L.choose(c.record, c.art)
           W.EFWorldPage = { site: got.site, landscape: got.state }; region = null; built = key
         }
-        W.postMessage({ id, value: op === 'region' ? regionOf(...args) : spot(...args) })
+        W.postMessage({ id, value: op === 'region' ? regionOf(...args) : op === 'areas' ? areas(...args) : spot(...args) })
       } catch (err) { W.postMessage({ id, error: String(err && err.message || err) }) }
     }
   }
@@ -281,6 +290,6 @@
     W.EFEI.register(); W.EFEnvAssets.register(); W.EFVillage.register()
     W.requestAnimationFrame(frame)
   }
-  W.EF10World = { start, set, site, regionOf, spot, regionOfLater, spotLater, pick, screenOf, goto, rect, size, items: () => items, land: () => land || W.EFWorldPage.site,
+  W.EF10World = { start, set, site, regionOf, spot, regionOfLater, spotLater, areasLater, look: lookAt, pick, screenOf, goto, rect, size, items: () => items, land: () => land || W.EFWorldPage.site,
     state: () => ({ items: items.length, objects: mine.map(o => o.type), drawn: mine.map(o => [o.efKey, o.type, o.axis || '', o.env && o.env.occupied !== undefined ? o.env.occupied : null, o.env && o.env.shore || '', !!(o.env && o.env.base)]), shape, builds, worked, why }) }
 })()

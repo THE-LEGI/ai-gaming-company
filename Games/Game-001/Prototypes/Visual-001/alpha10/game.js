@@ -4,6 +4,9 @@
 //   alphaGame(G, s, libs): s is the GameCore state object of the page, libs { Trade, Adapter, World, Water, Identity, Clock }
 function alphaGame(G, s, libs) {
   const { Trade, Adapter, World, Water, Identity, Clock } = libs
+  // ALPHA 12 I5: expeditions, where the page brings them along
+  const journeys = libs.Exploration ? (typeof module !== 'undefined' ? require('./expeditions.js') : alphaExpeditions)({ Exploration: libs.Exploration, Supplies: libs.Supplies, Geography: libs.Geography,
+    eco: () => eco, people: () => problem ? null : people, now: () => Math.floor((clock ? clock.high : 0) + Clock.MORNING), parcels: () => { const E = state() && state().ext.settlements; return E && E.region.parcels || [] } }) : null
   // the generator's two classes of ground water: a priced well by its price, a well that came with the village by its depth in metres
   const deep = w => w.cost ? w.cost >= Water.WELL.deep.cost : w.depth > Water.DEPTH.shallow
   const LEVEL_SHARE = 0.3       // picture only: of one preparation time, levelling comes first and takes this part, then the digging
@@ -23,7 +26,7 @@ function alphaGame(G, s, libs) {
   // ---- ALPHA 11D: clock and residents. The clock is the real time since the world began; the economy keeps its own offline limit.
   // Residents follow the households of the village: the registry is told who there is, never the other way round.
   let clock = null, now = null, people = null, kept = null, problem = null, built = [], synced = ''
-  const forget = () => { clock = null; now = null; people = null; kept = null; problem = null; built = []; synced = '' }
+  const forget = () => { clock = null; now = null; people = null; kept = null; problem = null; built = []; synced = ''; if (journeys) journeys.drop() }
   const households = () => { const E = state() && state().ext.settlements; return E && E.towns.t1.households || [] }
   function time(at) {
     if (!eco || !Number.isFinite(at)) return
@@ -86,6 +89,8 @@ function alphaGame(G, s, libs) {
     if (clock) g10.clock = { founded: clock.founded, high: clock.high }
     const identity = problem ? kept : people && people.save()
     if (identity) g10.identity = identity       // what cannot be read goes back word for word
+    const trips = journeys && journeys.save()
+    if (trips) g10.expeditions = trips
     return { economy: JSON.parse(Trade.write(state(), ++revision)), g10 }
   }
   function load(raw) {
@@ -103,6 +108,7 @@ function alphaGame(G, s, libs) {
       if (got.ok) people = got.registry
       else { kept = g10.identity; problem = got.error }
     }
+    if (journeys) journeys.load(g10.expeditions)
     return { ok: true }
   }
 
@@ -188,8 +194,10 @@ function alphaGame(G, s, libs) {
     ready: () => !!eco,
     steelworks: () => finished('iron_mine'),
     advance: dt => { const r = eco.advance(dt); if (now !== null) sync(); return r },
-    seen: at => { const r = eco.seen(at); time(at); sync(); return r },
-    absence: at => { if (!clock && Number.isFinite(at)) time(at); const r = eco.absence(at); time(at); sync(); return r },       // the clock of a game from before is set before the time away is counted
+    seen: at => { const r = eco.seen(at); time(at); sync(); if (journeys) journeys.advance(); return r },
+    explore: journeys && Object.assign({}, journeys, { open: map => journeys.open(map, worldOf(record)) }),
+    // ALPHA 12 I5: with somebody away the time is counted in the order of things, so the village works short-handed until they are home
+    absence: at => { if (!clock && Number.isFinite(at)) time(at); const trips = journeys && journeys.out(); if (trips) time(at); const r = trips && journeys.offline(at) || eco.absence(at); time(at); sync(); return r },       // the clock of a game from before is set before the time away is counted
     run: (name, args, id) => { const r = eco.run(name, args, id); sync(); return r },
     residents: () => eco && people, residentsProblem: () => problem, households: homes, calendar, clock: () => clock && { founded: clock.founded, high: clock.high },
     view: () => eco && view(), trade: () => eco && eco.trade(), settlement: () => eco && eco.settlement(), parcels: () => { const E = state() && state().ext.settlements; return E && E.region.parcels || [] },

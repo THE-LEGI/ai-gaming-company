@@ -7,7 +7,7 @@
  const env={local:()=>window.localStorage,idb:()=>window.indexedDB,now:()=>Date.now()}
  const store=alphaStore(g,Saves,env),extra=()=>({played:Math.round(played),qty,raw:one.ready()?one.save():unread10})
  // ALPHA 10G: one game. `one` is the economy joined to GameCore; `unread10` keeps a village part that could not be read, untouched
- const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER,Identity:EFIdentity,Clock:EF11Clock})
+ const one=alphaGame(g,s,{Trade:EFTrade,Adapter:EFEcoCoreAdapter,World:EFEcoWorld,Water:EF10_WATER,Identity:EFIdentity,Clock:EF11Clock,Exploration:EFExploration,Supplies:EFExSupplies,Geography:{of:p=>'g:'+Math.floor(p[0]/EF10_AREA)+':'+Math.floor(p[1]/EF10_AREA)}})
  let unread10=null,pictured=false,waiting10=null,starting=false,wasEarly=false
  const world10=()=>$('world').contentWindow.EF10World
  // a saved game can be read before the picture is there: then nothing is asked yet
@@ -25,7 +25,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
  function tick(){
   if(!loaded||away!==null)return
   const now=Date.now(),dt=(now-lastTick)/1000;lastTick=now
-  if(dt>5)offline();else if(dt>0){if(one.ready()){one.advance(dt);one.seen(now)}else m.advance(dt);played+=dt}
+  if(dt>5)offline();else if(dt>0){if(one.ready()){one.advance(dt);one.seen(now);const news=village.trips&&village.trips.fresh();if(news)say(news,4200)}else m.advance(dt);played+=dt}
   if(!one.ready())s.lastSeen=now
  }
  const span=sec=>{const h=Math.floor(sec/3600),min=Math.floor(sec%3600/60);return h?h+' h '+min+' min':min?min+' min '+Math.floor(sec%60)+' s':Math.floor(sec)+' s'}
@@ -40,7 +40,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
    r=v?{awaySeconds:v.away,countedSeconds:v.counted,capped:v.capped,earned:v.money,village:v}:g.applyOffline(s,Date.now());lastTick=Date.now()
   if(r.awaySeconds<60&&!note){if(r.earned>=1)say('Zurück · +'+fmt(Math.floor(r.earned))+' Geld');return}
   const away=r.awaySeconds<60?'':'Du warst '+span(r.awaySeconds)+' weg.\n'+(r.capped?'Gewertet: '+span(r.countedSeconds)+' (mehr zählt nicht).\n':'')+
-   'Geld: '+signed(r.earned)+(r.village?villageAway(r.village):'')+(!r.village||one.steelworks()?'\nErz: '+signed(have('ore')-before.ore)+' · Stahl: '+signed(have('steel')-before.steel):'')+reserved(before.held)+earnedAway()
+   'Geld: '+signed(r.earned)+(r.village?villageAway(r.village):'')+(!r.village||one.steelworks()?'\nErz: '+signed(have('ore')-before.ore)+' · Stahl: '+signed(have('steel')-before.steel):'')+reserved(before.held)+earnedAway()+(village.trips&&village.trips.summary()?'\n'+village.trips.summary():'')
   const show=()=>{welcome=true;dialog('Willkommen zurück',[note,away].filter(Boolean).join('\n'),{yes:['Weiter',()=>{unread=[]}]})}
   if(shown&&!welcome)next=show;else show()       // a question or a code field that is open stays; the summary follows
  }
@@ -344,7 +344,8 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
  const land=alphaLand.connect({$,set,say,send:()=>send(),open:()=>{tick();make(one.ready()&&!one.steelworks()?'village':shop)},
   world:record=>dialog('Neue Welt beginnen?','Dein jetziger Spielstand in dieser Testversion wird ersetzt. Sichere ihn vorher als Code, wenn du ihn behalten willst.',{no:['Abbrechen'],yes:['Neu beginnen',()=>{fresh(g.newState(Date.now()),{played:0,qty:1},record);say('Neue Welt.')}]})})
  const village=alphaVillage({$,game:one,say:v=>say(v),dialog,save:()=>save(),spot:type=>{const q=ask(type,one.items(spot));return found.has(q.k)?Promise.resolve(found.get(q.k)):q.later()},refresh:()=>render(),
-  show:key=>{send();setTimeout(()=>{try{world10().goto(key)}catch(e){}},120)},lib:{Clock:EF11Clock,Calendar:EFIdCalendar,Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight,Content:EFSetContent,Land:EFSetLand}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
+  map:()=>world10().areasLater(one.parcels()),
+  show:key=>{send();setTimeout(()=>{try{const w=world10(),a=/^area:g:(-?\d+):(-?\d+)$/.exec(key);if(a)w.look([(+a[1]+.5)*EF10_AREA,(+a[2]+.5)*EF10_AREA]);else w.goto(key)}catch(e){}},120)},lib:{Clock:EF11Clock,Calendar:EFIdCalendar,Text:EFSetText,Progression:EFEcoProgression,Insight:EFEcoInsight,Content:EFSetContent,Land:EFSetLand}})       // the button that was pressed is hidden now: the focus goes to the section that is shown
  // never the counts of a game that is not loaded yet
  function send(){
   if(!loaded&&!waiting10)return

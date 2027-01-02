@@ -18,6 +18,9 @@ function alphaVillage(o) {
   const card = (title, body) => body ? '<div class="card"><h2>' + esc(title) + '</h2>' + body + '</div>' : ''
   const open = {}
   let focus = null
+  // ALPHA 12 I5: the screen of the expeditions, in "Land" and, with news, on "Dorf"
+  let side = 'plots'          // "Land" has two sides: the plots and the expeditions
+  const trips = game.explore && alphaExpeditionView({ game, say, save, refresh: () => o.refresh(), redraw: () => render(), map: o.map, show: o.show, row, card, button, esc })
 
   // ---- ALPHA 11D.1: five areas, one at a time. An area is made of blocks; only a block whose content changed is replaced.
   const ICON = { home: 'M3 11 12 3 21 11M5 10V21H19V10M10 21V14H14V21', build: 'M3 21 13 11M7 5 10 2 22 14 19 17 14 12 12 14 8 10 10 8Z', works: 'M3 21V4H7V12L14 8V12L21 8V21ZM7 16h1M12 16h1M17 16h1',
@@ -51,7 +54,7 @@ function alphaVillage(o) {
       if (b.el !== at) el.insertBefore(b.el, at); else at = at.nextSibling
     }
   }
-  function select(id) { if (!TABS.some(t => t[0] === id)) return; tab = id; focus = null; $('village').scrollTop = 0; render() }
+  function select(id) { if (!TABS.some(t => t[0] === id)) return; tab = id; side = 'plots'; focus = null; $('village').scrollTop = 0; render() }
 
   // ---- ALPHA 11D: households and residents (tools/identity). Nothing is changed from here; it only shows what is known of each person.
   const SEASON = { spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' }
@@ -241,9 +244,13 @@ function alphaVillage(o) {
   function areaBlocks(view, v) {
     if (tab === 'build') return [['sites', card('Baustellen', projects(view))], ['offers', card('Bauen', offers(view)) || card('Bauen', '<p class="note">Zurzeit gibt es keine neuen Baupläne.</p>')]]
     if (tab === 'works') return [['works', card('Betriebe', works(view))]]
-    if (tab === 'land') return [['later', early('land') ? card('Noch nicht nötig', LATER) : ''], ['land', card('Land', areas(v) + land() || '<p class="note">Noch keine freien Grundstücke entdeckt.</p>')]]
+    if (tab === 'land') {
+      const sides = trips ? '<div class="vchips">' + [['plots', 'Grundstücke'], ['explore', 'Erkunden']].map(([id, name]) => '<button data-v="side:' + id + '" aria-pressed="' + (side === id) + '">' + name + '</button>').join('') + '</div>' : ''
+      if (trips && side === 'explore') return [['side', sides], ['ex', trips.land()]]
+      return [['side', sides], ['later', early('land') ? card('Noch nicht nötig', LATER) : ''], ['land', card('Land', areas(v) + land() || '<p class="note">Noch keine freien Grundstücke entdeckt.</p>')]]
+    }
     if (tab === 'trade') return [['later', early('trade') ? card('Noch nicht nötig', LATER) : ''], ['trade', card('Handel', trade() || '<p class="note">Noch kein Handel möglich.</p>')]]
-    return [['sites', card('Baustellen', projects(view))],
+    return [['news', trips ? trips.news() : ''], ['sites', card('Baustellen', projects(view))],
       ['people', v ? folded('people', 'Bewohner · ' + v.people + ' von ' + v.capacity + ' Plätzen', people(v, view)) : ''],
       ['stock', folded('stock', 'Vorräte', stocks(view, v))]]
   }
@@ -284,6 +291,8 @@ function alphaVillage(o) {
   }
   function press(act) {
     const [a, ...rest] = act.split(':'), v = rest.join(':')
+    if (a === 'ex') { if (v !== 'open') return trips.press(act); select('land'); side = 'explore'; return render() }
+    if (a === 'side') { side = v; $('village').scrollTop = 0; return render() }
     if (a === 'build') return build(v)
     if (a === 'begin') return run('begin', { project: v }, 'Der Bau beginnt.')
     if (a === 'pause' || a === 'resume') return run(a, { project: v })
@@ -319,7 +328,7 @@ function alphaVillage(o) {
     const project = game.view().projects.find(p => p.id === key), home = game.households().find(h => h.home === key)
     focus = key
     if (home) { open.people = true; house = home.id; person = null; focus = 'house:' + home.id; tab = 'home' }
-    else if (key.startsWith('well:') || key.startsWith('forest:') || key.startsWith('earth:')) { focus = key.replace(/^(well|forest|earth):/, ''); tab = 'land' }
+    else if (key.startsWith('well:') || key.startsWith('forest:') || key.startsWith('earth:')) { focus = key.replace(/^(well|forest|earth):/, ''); tab = 'land'; side = 'plots' }
     else if (project && project.type === 'timber_house' && project.status === 'done') { open.people = true; tab = 'home' }
     else if (project && project.status !== 'done') tab = 'build'
     else tab = 'works'
@@ -327,5 +336,5 @@ function alphaVillage(o) {
     const el = $('village').querySelector && $('village').querySelector('[data-key="' + focus + '"]')
     if (el) el.scrollIntoView({ block: 'nearest' })
   }
-  return { render, goal, press, pick, select, reset: () => { focus = null; tab = 'home'; house = person = null; $('village').scrollTop = 0 } }
+  return { render, goal, press, pick, select, trips, reset: () => { focus = null; tab = 'home'; side = 'plots'; house = person = null; if (trips) trips.reset(); $('village').scrollTop = 0 } }
 }

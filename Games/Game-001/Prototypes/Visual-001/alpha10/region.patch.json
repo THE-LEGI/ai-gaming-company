@@ -1,0 +1,5 @@
+{
+ "why": "claude2 drops fishing land whose first hut stands dry; the game places a new hut at water, so it keeps that land where water can be reached",
+ "old": "const wet = b.filter(q => !(Sites.SHORE[q.type] && q.shore === false));",
+ "new": "const wet = b.filter(q => !(Sites.SHORE[q.type] && q.shore === false && !(root.EF10_REACHES && root.EF10_REACHES(q, wide, Sites))));"
+}

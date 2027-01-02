@@ -28,6 +28,6 @@
     const d = Cal.date(day)
     return { day, season: d.season, dayOfSeason: d.day }
   }
-  const api = { DAY, YEAR, valid, begin, tick, at, birthday }
+  const api = { DAY, YEAR, MORNING, valid, begin, tick, at, birthday }
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EF11Clock = api
 })(typeof globalThis !== 'undefined' ? globalThis : this)

@@ -57,6 +57,8 @@
     const rect = r => { const p = put(r[0], r[1]), q = put(r[2], r[3]); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])] }
     return { hut: rect(s.dry[0]), deck: type === 'fishing_hut' ? rect(JETTY) : null, wheel: type === 'watermill' ? rect(s.clear[0]) : null }
   }
-  const api = { TYPES, BANKS, place, parts }
+  // Can a new fishing hut near this building have water? (region.patch.json: then its fishing land stays)
+  const reaches = (q, wide, sites, gr) => q.type === 'fishing_hut' && ['x', 'y'].includes(place('fishing_hut', [(q.box[0] + q.box[2]) / 2, (q.box[1] + q.box[3]) / 2], { ground: wide.ground, things: [], sites, gr, owner: wide.found.owner }).axis)
+  const api = { TYPES, BANKS, place, parts, reaches }
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EF11Shore = api
 })(typeof globalThis !== 'undefined' ? globalThis : this);

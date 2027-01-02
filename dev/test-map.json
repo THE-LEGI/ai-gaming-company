@@ -858,6 +858,20 @@
    ]
   },
   {
+   "id": "alpha10:expedition.check",
+   "cmd": "node tests/expedition.check.cjs",
+   "cwd": "alpha10"
+  },
+  {
+   "id": "alpha10:expedition.browser",
+   "cmd": "node tests/expedition.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
    "id": "alpha10:frontcache.browser",
    "cmd": "node tests/frontcache.browser.cjs",
    "cwd": "alpha10",
@@ -1118,7 +1132,9 @@
     "exploration:check",
     "exploration:absence",
     "exploration:supplies",
-    "exploration:preview"
+    "exploration:preview",
+    "alpha10:expedition.check",
+    "alpha10:expedition.browser"
    ]
   },
   {
@@ -1305,7 +1321,9 @@
     "alpha10:village.check",
     "alpha10:village.browser",
     "alpha10:frontcache.browser",
-    "alpha10:android.browser"
+    "alpha10:android.browser",
+    "alpha10:expedition.check",
+    "alpha10:expedition.browser"
    ]
   }
  ],
