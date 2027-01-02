@@ -879,6 +879,36 @@
    "id": "world-expansion:geography",
    "cmd": "node tests/geography.cjs",
    "cwd": "tools/world-expansion"
+  },
+  {
+   "id": "exploration:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/exploration"
+  },
+  {
+   "id": "exploration:absence",
+   "cmd": "node tests/absence.cjs",
+   "cwd": "tools/exploration"
+  },
+  {
+   "id": "exploration:supplies",
+   "cmd": "node tests/supplies.cjs",
+   "cwd": "tools/exploration"
+  },
+  {
+   "id": "exploration:preview",
+   "cmd": "node tests/preview.cjs",
+   "cwd": "tools/exploration"
+  },
+  {
+   "id": "settlement-world:groundwork",
+   "cmd": "node tests/groundwork.cjs",
+   "cwd": "tools/settlement-world"
+  },
+  {
+   "id": "world-expansion:logic",
+   "cmd": "node tests/logic.cjs",
+   "cwd": "tools/world-expansion"
   }
  ],
  "modules": [
@@ -1059,7 +1089,9 @@
     "settlement-world:world",
     "settlement-world:preview",
     "alpha10:journey.check",
-    "alpha10:game.check"
+    "alpha10:game.check",
+    "exploration:absence",
+    "exploration:supplies"
    ]
   },
   {
@@ -1072,7 +1104,21 @@
     "settlement-world:world",
     "settlement-world:preview",
     "alpha10:journey.check",
-    "alpha10:game.check"
+    "alpha10:game.check",
+    "exploration:absence",
+    "exploration:supplies"
+   ]
+  },
+  {
+   "id": "exploration",
+   "paths": [
+    "tools/exploration/**"
+   ],
+   "tests": [
+    "exploration:check",
+    "exploration:absence",
+    "exploration:supplies",
+    "exploration:preview"
    ]
   },
   {
@@ -1095,7 +1141,9 @@
     "settlement-world:resources",
     "alpha10:logic.browser",
     "alpha10:ground.check",
-    "alpha10:shore.check"
+    "alpha10:shore.check",
+    "settlement-world:groundwork",
+    "world-expansion:logic"
    ]
   },
   {
@@ -1113,7 +1161,8 @@
     "settlement-world:preview",
     "alpha10:world.browser",
     "world-expansion:audit",
-    "world-expansion:geography"
+    "world-expansion:geography",
+    "world-expansion:logic"
    ]
   },
   {
@@ -1311,6 +1360,9 @@
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"
+  ],
+  "picture tools": [
+   "tools/village-art/tests/compare.cjs"
   ]
  },
  "scan": [
