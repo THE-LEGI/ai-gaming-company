@@ -33,3 +33,8 @@
 - Done: trial prices; absent do not eat; time away in order and in pieces; ways only over walkable ground; groundwork(); station data for village-art.
 - Changed test: economy/tests/faults.cjs, the planted fault "absence without a limit" follows the new code line (37/37).
 - 19 selected suites pass (economy:all after that fix), 121/121 countries. Open for the owner: move dry fishing huts (changes existing worlds)?
+
+## Alpha 12 world logic and reach (branch feature/alpha12-world-logic, from 84f669e)
+- Done: new fishing land only at water; levelling data (pads); gear on real ways; promised discoveries; catch-up in steps; country audit (world-expansion/tests/logic.cjs).
+- 121 countries: 121 steel and independent; audit 0 contradictions, 665 of 1675 buildings to level (264 with a wall), 32 fishing parcels all at water.
+- Open: drawing of the levelling (host); no marsh (sunken bell, boots); arid has no forest. 14 test scripts not in dev/test-map.json.
