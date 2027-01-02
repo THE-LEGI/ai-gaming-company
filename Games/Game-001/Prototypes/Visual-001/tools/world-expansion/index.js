@@ -25,9 +25,11 @@
     // where a new game starts: see settlement-world/src/region.js
     const region = biome => { const Reg = req('EFWorldRegion', '../settlement-world/src/region.js'), Sites = req('EFWorldSites', '../settlement-world/src/sites.js'), g = wide.ground, shown = showcase(wide), resources = req('EFWorldResources', '../settlement-world/src/resources.js').find(g);
       const b = Sites.settle({ ground: g, found: wide.found, buildings: shown, standing: Reg.built({ ground: g, found: wide.found, buildings: shown, supply: resources.supply }) });
+      // a new fishing hut needs its water (Alpha 12): one that stayed dry is scenery, not land to start with or to build on. Saved games keep their parcels.
+      const wet = b.filter(q => !(Sites.SHORE[q.type] && q.shore === false));
       const C = Reg.cells(g), F = Reg.spread(C, C.of(g.idx(Reg.WORKS[0], Reg.WORKS[1])));
-      const sites = Sites.find({ ground: g, found: wide.found, resources, footprints: o.footprints, catalog: o.catalog, Place: Settle.Place, far: c => F.d[c], food: g.dry && !b.some(q => q.type === 'fishing_hut' || q.type === 'farm' && resources.supply(q.at[0], q.at[1])), reserved: b.filter(q => q.type === 'sawmill').map(q => q.box), standing: Reg.built({ ground: g, found: wide.found, buildings: b, supply: resources.supply }).map(t => t.b) });
-      return Object.assign(Reg.find({ ground: g, found: wide.found, buildings: b, bridged: b.bridged, sites, biome, old: land.inCore, supply: resources.supply }), { resources: resources.deposits.map(d => ({ id: d.id, kind: d.kind, method: d.method, amount: d.amount, exposed: d.exposed, at: resources.centre(d.cells[0]) })) }); };
+      const sites = Sites.find({ ground: g, found: wide.found, resources, footprints: o.footprints, catalog: o.catalog, Place: Settle.Place, far: c => F.d[c], food: g.dry && !wet.some(q => q.type === 'fishing_hut' || q.type === 'farm' && resources.supply(q.at[0], q.at[1])), reserved: b.filter(q => q.type === 'sawmill').map(q => q.box), standing: Reg.built({ ground: g, found: wide.found, buildings: b, supply: resources.supply }).map(t => t.b) });
+      return Object.assign(Reg.find({ ground: g, found: wide.found, buildings: wet, bridged: b.bridged, sites, biome, old: land.inCore, supply: resources.supply }), { resources: resources.deposits.map(d => ({ id: d.id, kind: d.kind, method: d.method, amount: d.amount, exposed: d.exposed, at: resources.centre(d.cells[0]) })) }); };
     return { core, wide, land, showcase, region, supply: () => Supply.measure(core, wide), areas: () => Supply.areas(land, wide) };
   }
   const api = { VERSION: 1, widen, Expand, Supply }; if (node) module.exports = api; else root.EFWidened = api;

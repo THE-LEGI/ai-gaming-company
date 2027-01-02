@@ -34,3 +34,9 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
 - Build it from the country's ground before player roads, and keep ids beside the world id.
 - The land register decides ownership and access. After a purchase call `known(parcels)` and mark those areas in the exploration state, so nothing bought is discovered again.
 - Terrain never says `marsh`: the ground does not tell it.
+
+## Alpha 12: world logic and reach
+- New games only: a fishing hut that found no water is scenery, not land (`region()`); saved parcels are read as saved.
+- Expedition areas carry `needs` ('rope' for ground too steep to walk, 'boat' for water or land beyond it); `route(ground, areaId, needs)` is the way.
+  Forest now means as many trees as a forest deposit (24) per area. There is no marsh in these countries, so boots are never needed.
+- Levelling: `EFWorldGround.pads(ground, P.list())` -> per building `{ level, floor, cut, fill, skirt, edge: 'slope'|'wall', against }`. Data only.

@@ -44,3 +44,5 @@ Page 11D: new game 19 s, longest freeze 3.0 s; saved game 16 s, 3.5 s (one run e
 Largest costs, in order: (1) ground drawing and painting (shared renderer, Claude 1); (2) waiting for `widen` + `region` on a new game
 (1.2-3.6 s per country in Node; mine); (3) catching up after time away (about 0.33 s per 8 h in Node, several times that on a slow phone; mine).
 Tried for (3): keeping the food list and one pass for homes: no measurable gain, not kept. A real gain needs the host to run the catch-up in pieces.
+
+- W5.1: candidate spots in the plot search are never asked twice (counted), a cache there would not help. Catch-up can now run in pieces (`catching`).

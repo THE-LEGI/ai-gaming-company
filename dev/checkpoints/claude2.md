@@ -28,3 +28,19 @@
 - New game until playable 37.7 -> 27.2 s, longest freeze 24.5 -> 14.6 s (emulation); saved game unchanged. 19/19 suites, integrity.cjs, rule.cjs passed.
 - Open: tools/economy/PERFORMANCE_10G4.md. Integration by Claude 1 (integration/alpha11d1-usability).
 - Alpha 12 (coordination/alpha12, not merged): claude2 owns W1-W6.
+
+## Alpha 12 (plan on coordination/alpha12)
+- W1 measured (tools/economy/PERFORMANCE_10G4.md). W2: 10G.4 is the fix made; catch-up after time away not improved (tried, no gain).
+- W3 areas with neighbours (world-expansion/src/geography.js). W4, W5 on feature/alpha12-expedition-supplies (exploration/src/supplies.js).
+- Open for the owner: equipment prices; do absent residents still eat at home. W6 waits for I5.
+- 121 countries (EF_PER=40, trade/tests/countries.cjs) with W4/W5: 121 steel, 121 independent, none unplayable.
+
+## W5.1 (owner 2027-01-01)
+- Done: trial prices; absent do not eat; time away in order and in pieces; ways only over walkable ground; groundwork(); station data for village-art.
+- Changed test: economy/tests/faults.cjs, the planted fault "absence without a limit" follows the new code line (37/37).
+- 19 selected suites pass (economy:all after that fix), 121/121 countries. Open for the owner: move dry fishing huts (changes existing worlds)?
+
+## Alpha 12 world logic and reach (branch feature/alpha12-world-logic, from 84f669e)
+- Done: new fishing land only at water; levelling data (pads); gear on real ways; promised discoveries; catch-up in steps; country audit (world-expansion/tests/logic.cjs).
+- 121 countries: 121 steel and independent; audit 0 contradictions, 665 of 1675 buildings to level (264 with a wall), 32 fishing parcels all at water.
+- Open: drawing of the levelling (host); no marsh (sunken bell, boots); arid has no forest. 14 test scripts not in dev/test-map.json.

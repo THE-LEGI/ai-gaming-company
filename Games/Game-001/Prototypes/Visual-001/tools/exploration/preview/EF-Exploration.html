@@ -1,0 +1,594 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Erkundung</title>
+<style>
+:root{--bg:#0c3033;--panel:#153e40;--raised:#215052;--line:#2f5e5d;--text:#fff1d5;--muted:#c3d2c4;--btn:#f5b640;--ink:#33210a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}h1{font-size:18px}h2{font-size:16px;margin:18px 0 8px}.m{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+input,select,button{min-height:44px;border-radius:10px;border:0;font:inherit;padding:4px 10px;background:var(--raised);color:var(--text);max-width:100%}button{font-weight:650;cursor:pointer}button.go{background:var(--btn);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.who{width:100%;text-align:left;margin:0 0 6px}.dot{display:inline-block;width:16px;height:16px;border-radius:8px;vertical-align:middle;margin-right:4px}
+</style></head><body><main>
+<style>.map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.map button{min-height:60px;padding:2px;font-size:10.5px;overflow-wrap:anywhere}.map .unknown{opacity:.55}.map .owned{outline:2px solid #f5b640}.map .accessible{outline:2px solid #77dfb2}.map .discovered{outline:2px dashed #ffb27a}.map .sel{background:var(--btn);color:var(--ink)}label{display:inline-flex;gap:4px;align-items:center;min-height:44px;margin-right:8px}input[type=number]{width:90px}</style></head><body><main>
+<h1>Erkundung</h1><p class="m">Demonstration mit Beispieldaten; Vorräte und Geld sind frei erfunden.</p>
+<div class="row"><span id="clock"></span><button data-wait="1">+1 Stunde</button><button data-wait="8">+8 Stunden</button><button id="mode"></button></div>
+<div id="news"></div><h2>Karte</h2><div class="map" id="map"></div><p class="m">Gold: eigen · grün: zugänglich · gestrichelt: entdeckt · blass: unbekannt</p>
+<div class="card" id="prep"></div><h2>Unterwegs</h2><div id="away"></div><h2>Berichte</h2><div id="reports"></div>
+</main>
+<script>
+// Deterministic numbers from text. One stream per purpose, so that a new purpose never shifts an old one.
+(function (root) {
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+  function stream(...key) {
+    let a = hash(key.join('/'));
+    const next = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    next.int = (lo, hi) => lo + Math.floor(next() * (hi - lo + 1));
+    next.pick = list => list[Math.floor(next() * list.length)];
+    next.weighted = (list, weight) => { const w = list.map(weight), sum = w.reduce((x, y) => x + y, 0); let r = next() * sum; for (let i = 0; i < list.length; i++) if ((r -= w[i]) < 0) return list[i]; return list[list.length - 1]; };
+    return next;
+  }
+  const api = { hash, stream };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdRng = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// The world clock (decision GD-016): 185 real minutes a game day, 30 real days a game year, 7.5 real days a season.
+// A year is 43,200 minutes, about 233.5 game days, so years and seasons do not begin on whole days. Every world starts in spring.
+// `day` everywhere = whole game days since the world was founded.
+(function (root) {
+  const MINUTES_PER_DAY = 185, MINUTES_PER_YEAR = 30 * 24 * 60, SEASONS = ['spring', 'summer', 'autumn', 'winter'], MINUTES_PER_SEASON = MINUTES_PER_YEAR / 4;
+  const year = day => Math.floor(day * MINUTES_PER_DAY / MINUTES_PER_YEAR);
+  const season = day => SEASONS[((Math.floor(day * MINUTES_PER_DAY / MINUTES_PER_SEASON) % 4) + 4) % 4];
+  const firstDay = (k, length) => Math.ceil(k * length / MINUTES_PER_DAY);          // first day of year or season number k
+  const date = day => { const k = Math.floor(day * MINUTES_PER_DAY / MINUTES_PER_SEASON); return { year: year(day), season: season(day), day: day - firstDay(k, MINUTES_PER_SEASON) + 1 }; };
+  const years = (from, to) => Math.floor((to - from) * MINUTES_PER_DAY / MINUTES_PER_YEAR);
+  // a birth day that is exactly `age` full years before `day`; part = 0..1 of the year already gone since the last birthday
+  const born = (day, age, part) => { const lo = firstDay(age, MINUTES_PER_YEAR), hi = firstDay(age + 1, MINUTES_PER_YEAR) - 1; return day - Math.min(hi, lo + Math.floor(part * (hi - lo + 1))); };
+  const api = { MINUTES_PER_DAY, MINUTES_PER_YEAR, SEASONS, year, season, date, years, born };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdCalendar = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// Naming cultures. A culture is chosen for a world or a household, never derived from the biome. Names that were given are stored
+// with their owner, so a culture's lists may grow without renaming anybody.
+(function (root) {
+  const R = typeof module !== 'undefined' && module.exports ? require('./rng.js') : root.EFIdRng;
+  const KINDS = ['settlement', 'river', 'lake', 'forest', 'mountain', 'valley', 'region', 'ruin', 'discovery'];
+  const words = s => s.split(' ');
+  const cultures = {};
+  // places: kind -> patterns; {r} is a root word of the culture. Every pattern is grammatical with every root.
+  function add(def) {
+    const bad = !def || !/^[a-z][a-z_]{1,20}$/.test(def.id || '') || cultures[def.id] || !def.label || !def.first || !['f', 'm', 'x'].every(g => def.first[g] && def.first[g].length) ||
+      !(def.family && def.family.length) || !(def.roots && def.roots.length) || !def.places || !KINDS.every(k => def.places[k] && def.places[k].length);
+    if (bad) throw new Error('identity: incomplete or duplicate naming culture');
+    cultures[def.id] = def; return def.id;
+  }
+  const places = {
+    settlement: ['{r}dorf', '{r}hausen', '{r}bach', '{r}feld', '{r}heim', '{r}rode', '{r}stedt'],
+    river: ['{r}bach', '{r}ach', '{r}fluss'], lake: ['{r}see', '{r}weiher', '{r}teich'], forest: ['{r}wald', '{r}forst', '{r}holz'],
+    mountain: ['{r}berg', '{r}kopf', '{r}stein', '{r}horn'], valley: ['{r}tal', '{r}grund'], region: ['{r}land', '{r}gau', '{r}mark'],
+    ruin: ['Ruine {r}burg', 'Alte {r}mühle', 'Turm von {r}eck'], discovery: ['{r}quelle', '{r}höhle', '{r}eiche', '{r}fels'],
+  };
+  add({ id: 'de', label: 'Deutsch (Mitteleuropa)', places,
+    first: { f: words('Anna Clara Emma Greta Hanna Ida Johanna Lena Lotte Marie Martha Frieda Paula Sophie Elsa Katharina Lina Mathilda Nele Ronja Theresa Jule Amelie Helene'),
+      m: words('Anton Ben Carl Emil Felix Georg Hannes Jakob Johann Jonas Karl Leon Lukas Moritz Oskar Paul Theo Till Valentin Friedrich Henri Matthis Julius Konrad'),
+      x: words('Alex Charlie Kim Luca Mika Noa Robin Sam Toni Jona Kai Sascha') },
+    family: words('Albers Bauer Becker Berger Brandt Busch Ebert Fischer Förster Fuchs Gärtner Hartmann Hoffmann Huber Kaiser Keller Koch Köhler Krause Lange Lehmann Maurer Meyer Müller Neumann Richter Sander Schäfer Schmidt Schneider Schreiner Schubert Seiler Sommer Stein Vogel Wagner Weber Winter Wolff Ziegler Zimmermann'),
+    roots: words('Ahorn Birken Buchen Eichen Erlen Eschen Tannen Linden Weiden Hasel Rosen Stein Sand Kiesel Fuchs Hirsch Raben Falken Adler Wolfs Bären Reh Sonnen Mond Nebel Morgen Sommer Herbst Silber Kupfer Schwarz Weiß Rot Grün Klar Kalt Lang Hohen Ober Unter Mühl Korn Heide Moor') });
+  add({ id: 'de_alpine', label: 'Deutsch (Alpenraum)',
+    places: Object.assign({}, places, { settlement: ['{r}dorf', '{r}egg', '{r}au', '{r}berg', '{r}hofen', '{r}wang'], mountain: ['{r}spitze', '{r}horn', '{r}kogel', '{r}joch'], lake: ['{r}see', '{r}lacke'] }),
+    first: { f: words('Vroni Resi Leni Moni Kathi Franziska Magdalena Rosina Annelie Burgi Traudl Zita Agnes Walburga Heidi Christl'),
+      m: words('Sepp Xaver Vinzenz Korbinian Florian Alois Luis Hias Ferdl Gregor Ignaz Quirin Severin Wastl Loisl Andreas'),
+      x: words('Alex Kim Luca Mika Noa Toni Sam Kai') },
+    family: words('Gruber Huber Pichler Steiner Moser Hofer Leitner Egger Brunner Auer Wimmer Eder Lechner Wieser Haas Reiter Aigner Riedl Holzer Kofler Oberhofer Zangerl'),
+    roots: words('Alm Zirben Lärchen Arven Enzian Gams Murmel Adler Firn Gletscher Schnee Stein Fels Sonn Schatten Ober Nieder Hinter Vorder Ross Kuh Geiß Wetter Föhn Tannen Birken') });
+
+  const get = id => cultures[id] || null, list = () => Object.values(cultures).map(c => ({ id: c.id, label: c.label }));
+  const need = id => { const c = cultures[id]; if (!c) throw new Error('identity: unknown naming culture ' + id); return c; };
+  const first = (culture, gender, rnd) => rnd.pick(need(culture).first[gender]);
+  const family = (culture, rnd) => rnd.pick(need(culture).family);
+  // the same world, kind, place and try give the same name
+  function place(culture, kind, seed, id, attempt) {
+    const c = need(culture); if (!KINDS.includes(kind)) throw new Error('identity: unknown place kind ' + kind);
+    const rnd = R.stream(seed, 'place', culture, kind, id, attempt || 0), pattern = rnd.pick(c.places[kind]), word = rnd.pick(c.roots);
+    return pattern.replace('{r}', word);
+  }
+  const api = { KINDS, add, get, list, first, family, place };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdNames = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// What is derived from the world seed and a resident's id: personality, interests, talents and appearance. Nothing here is stored.
+// The tables belong to generation 1. A resident keeps the look and character of its generation: changing a table's content or order
+// needs a new generation, never an edit here (tests/check.cjs holds a sample that notices it).
+(function (root) {
+  const R = typeof module !== 'undefined' && module.exports ? require('./rng.js') : root.EFIdRng;
+  const GEN = 1;
+  const TRAITS = ['curious', 'cautious', 'adventurous', 'creative', 'sociable', 'helpful', 'nature_loving', 'ambitious', 'home_loving', 'dreamy', 'patient', 'independent'];
+  const CLASH = [['cautious', 'adventurous'], ['adventurous', 'home_loving'], ['ambitious', 'dreamy'], ['sociable', 'independent']];
+  const INTERESTS = { reading: ['curious', 'dreamy'], gardening: ['nature_loving', 'patient'], cooking: ['home_loving', 'helpful'], music: ['creative', 'sociable'], woodwork: ['creative', 'patient'],
+    hiking: ['adventurous', 'nature_loving'], stargazing: ['dreamy', 'curious'], fishing: ['patient', 'independent'], games: ['sociable'], animals: ['nature_loving', 'helpful'], maps: ['curious', 'adventurous'], mending: ['cautious', 'ambitious'] };
+  const JOBS = { farmer: ['patient', 'nature_loving'], forester: ['nature_loving', 'independent'], sawyer: ['patient', 'ambitious'], stonemason: ['creative', 'patient'], builder: ['helpful', 'ambitious'],
+    miner: ['cautious', 'independent'], smelter: ['ambitious', 'cautious'], fisher: ['patient', 'dreamy'], carrier: ['sociable', 'helpful'], scout: ['curious', 'adventurous'] };
+  const WISHES = { garden: ['nature_loving', 'home_loving'], bigger_home: ['home_loving', 'ambitious'], see_far: ['adventurous', 'curious'], bench_by_water: ['dreamy', 'patient'], workshop: ['creative', 'independent'], village_feast: ['sociable', 'helpful'] };
+  const SKIN = ['#f1d3bc', '#e0b696', '#cea486', '#b48763', '#966c50', '#6e4b36'];
+  const HAIR = ['#2b1f18', '#5c3e28', '#8a5a32', '#b08448', '#d8b878', '#9a4a2a'], GREY = ['#8d8a84', '#c9c6bf'];
+  const STYLES = ['short', 'cropped', 'medium', 'long', 'braid', 'bun', 'curls'];
+  const CLOTH = { spring: ['#6f8f5a', '#b5794a', '#5d7d92'], summer: ['#c9a24e', '#a3b58a', '#c2705c'], autumn: ['#8c5a3c', '#7a6b42', '#6b4a5e'], winter: ['#4a5a6e', '#5a4636', '#70413a'] };
+  const WORK = { farmer: 'apron', forester: 'felling_jacket', sawyer: 'leather_apron', stonemason: 'dust_apron', builder: 'tool_belt', miner: 'helmet', smelter: 'heat_apron', fisher: 'oilskin', carrier: 'shoulder_strap', scout: 'satchel' };
+  const EXTRAS = ['none', 'scarf', 'hat', 'cap', 'glasses', 'kerchief', 'satchel', 'ribbon'];
+  const METRE_ADULT = [1.60, 1.90], BASE = 1.76;                      // the approved physical scale (early-industry/src/scale-spec.js)
+
+  const fits = (set, t) => !CLASH.some(([a, b]) => (a === t && set.includes(b)) || (b === t && set.includes(a)));
+  const like = traits => tags => 1 + 3 * tags.filter(t => traits.includes(t)).length;
+  function several(rnd, keys, n, weight) { const left = keys.slice(), out = []; while (out.length < n && left.length) { const k = rnd.weighted(left, weight); left.splice(left.indexOf(k), 1); out.push(k); } return out; }
+
+  function character(seed, id) {
+    const rt = R.stream(seed, id, 'traits'), n = rt.int(2, 4), traits = [];
+    while (traits.length < n) { const t = rt.pick(TRAITS); if (!traits.includes(t) && fits(traits, t)) traits.push(t); }
+    const w = like(traits), ri = R.stream(seed, id, 'interests'), interests = several(ri, Object.keys(INTERESTS), ri.int(2, 3), k => w(INTERESTS[k]));
+    const talents = several(R.stream(seed, id, 'talents'), Object.keys(JOBS), 2, k => w(JOBS[k]));
+    const rp = R.stream(seed, id, 'prefers'), likes = rp.weighted(Object.keys(JOBS), k => w(JOBS[k])), dislikes = rp.pick(Object.keys(JOBS).filter(k => k !== likes && !talents.includes(k)));
+    const rw = R.stream(seed, id, 'wish'), wish = rw() < 0.6 ? rw.weighted(Object.keys(WISHES), k => w(WISHES[k])) : null;
+    return { traits, interests, talents, likes, dislikes, wish };
+  }
+  const ageGroup = a => a < 13 ? 'child' : a < 18 ? 'youth' : a < 65 ? 'adult' : 'elder';
+  // share of the adult height at an age: design values, provisional
+  const grown = a => a >= 18 ? 1 : [0.30, 0.43, 0.50, 0.55, 0.59, 0.62, 0.66, 0.70, 0.73, 0.76, 0.79, 0.82, 0.85, 0.89, 0.93, 0.96, 0.98, 0.99][Math.max(0, a)];
+  function appearance(seed, p, o) {
+    const age = o.age, season = CLOTH[o.season] ? o.season : 'spring', r = R.stream(seed, p.id, 'body'), adult = METRE_ADULT[0] + (METRE_ADULT[1] - METRE_ADULT[0]) * (r() + r()) / 2;
+    const build = Math.round((0.9 + 0.2 * r()) * 100) / 100, skin = r.pick(SKIN), hair = r.pick(HAIR), style = r.pick(STYLES), greyAt = r.int(45, 70), extra = r.pick(EXTRAS), height = Math.round(adult * grown(age) * (age >= 70 ? 0.98 : 1) * 100) / 100;
+    return { ageGroup: ageGroup(age), height, heightTiles: Math.round(height / 2 * 1000) / 1000, heightFactor: Math.round(height / BASE * 1000) / 1000, headsTall: age >= 18 ? 5.75 : Math.round((4 + 1.75 * age / 18) * 100) / 100,
+      build, skin, hair: { color: age >= greyAt ? GREY[r.int(0, 1)] : hair, style }, clothing: { color: R.stream(seed, p.id, 'cloth', season).pick(CLOTH[season]), layer: season === 'winter' ? 'coat' : season === 'summer' ? 'light' : 'jacket', work: p.job && age >= 16 ? WORK[p.job] : null }, accessory: extra, season };
+  }
+  const api = { GEN, TRAITS, CLASH, INTERESTS: Object.keys(INTERESTS), JOBS: Object.keys(JOBS), WISHES: Object.keys(WISHES), character, appearance, ageGroup };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFIdPerson = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// The stored part of identity: who exists, their names, families, homes, work, memories, favourites and renamed places.
+// Ids are counters and never reused; nothing here depends on the size of the world.
+(function (root) {
+  const node = typeof module !== 'undefined' && module.exports, R = node ? require('./rng.js') : root.EFIdRng, N = node ? require('./names.js') : root.EFIdNames, P = node ? require('./person.js') : root.EFIdPerson, C = node ? require('./calendar.js') : root.EFIdCalendar;
+  const SCHEMA = 2, MEMORY_MOST = 24;
+  // memory kinds; "keep" ones are never dropped when a person's list is full
+  const MEMORIES = { moved_in: { keep: true }, built: {}, expedition: {}, discovery: {}, career: { keep: true }, family: { keep: true }, wish: { keep: true }, relocated: {}, departed: { keep: true } };
+  // a later game mode may want aging and natural death: the mode is kept with the save, but this version acts on neither
+  const MODES = { still: { aging: false, death: false }, natural: { aging: true, death: true } };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  const text = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 40 && !/[<>\u0000-\u001f]/.test(v);
+  const ref = v => v === null || (typeof v === 'string' && /^[\w.:/-]{1,60}$/.test(v));
+  const fail = error => ({ ok: false, error }), ok = extra => Object.assign({ ok: true }, extra);
+
+  function empty(seed, o) {
+    const culture = (o && o.culture) || 'de'; if (!N.get(culture)) throw new Error('identity: unknown naming culture ' + culture);
+    return { schema: SCHEMA, seed: String(seed), culture, mode: own(MODES, (o && o.mode) || 'still') ? (o && o.mode) || 'still' : 'still', next: { r: 1, h: 1 }, people: {}, households: {}, events: {}, places: {} };
+  }
+
+  // a resident is stored without what it does not have: that halves a large save
+  const blank = () => ({ birthplace: null, parents: [], partner: null, friends: [], job: null, jobSince: null, xp: {}, places: [], wish: null, favorite: false, memories: [], left: null, leftHome: null, died: null });
+  const thin = (k, v) => { if (!v || typeof v !== 'object' || !v.born && v.born !== 0) return v; const b = blank(), o = {}; for (const [n, x] of Object.entries(v)) if (!(n in b) || JSON.stringify(x) !== JSON.stringify(b[n])) o[n] = x; return o; };
+
+  function make(data) {
+    const D = data, kids = new Map(), usedNames = new Set(Object.values(D.places).map(p => p.name));
+    const byKey = new Map(Object.values(D.households).filter(h => h.key).map(h => [h.key, h]));
+    const link = (child, parent) => { if (!kids.has(parent)) kids.set(parent, []); kids.get(parent).push(child); };
+    for (const p of Object.values(D.people)) for (const q of p.parents) link(p.id, q);
+    const person = id => own(D.people, id) ? D.people[id] : null;
+    const children = id => (kids.get(id) || []).slice();
+    const siblings = id => { const p = person(id); if (!p) return []; const out = new Set(); for (const q of p.parents) for (const k of children(q)) if (k !== id) out.add(k); return [...out]; };
+    const rules = () => MODES[D.mode];
+    // nobody ages yet: a resident keeps the age it arrived with
+    const age = id => { const p = person(id); return Math.max(0, C.years(p.born, p.since)); };
+    const birthDate = id => C.date(person(id).born);
+    const working = id => { const a = age(id); return a >= 18 && a < 65; };
+
+    function addHousehold(o) { o = o || {}; const home = o.home === undefined ? null : o.home; if (!ref(home)) return fail('bad_reference'); const id = 'h' + D.next.h++; D.households[id] = { id, home, members: [] }; return ok({ id }); }
+    // o: { household, day, age?, gender?, family?, culture?, birthplace?, parents? }
+    function addResident(o) {
+      o = o || {}; const hh = own(D.households, o.household) ? D.households[o.household] : null, day = o.day || 0, culture = o.culture || D.culture, birthplace = o.birthplace === undefined ? null : o.birthplace;
+      if (!hh) return fail('unknown_household'); if (!N.get(culture)) return fail('unknown_culture'); if (!int(day, 0, 1e9) || !ref(birthplace)) return fail('bad_argument');
+      const id = 'r' + D.next.r, r = R.stream(D.seed, id, 'identity'), x = r(), gender = o.gender || (x < 0.49 ? 'f' : x < 0.98 ? 'm' : 'x'), years = o.age === undefined ? r.int(18, 62) : o.age;
+      if (!['f', 'm', 'x'].includes(gender) || !int(years, 0, 110) || (o.family !== undefined && !text(o.family))) return fail('bad_argument');
+      let first = N.first(culture, gender, r); const taken = new Set(hh.members.map(m => D.people[m].first));
+      for (let i = 0; i < 12 && taken.has(first); i++) first = N.first(culture, gender, r);
+      const p = Object.assign({ id, gen: P.GEN, culture, first, family: o.family || N.family(culture, r), gender, born: C.born(day, years, r()), since: day, household: hh.id }, blank(), { birthplace });
+      D.next.r++; D.people[id] = p; hh.members.push(id);
+      return ok({ id });
+    }
+    const related = (a, b) => a === b || D.people[a].parents.includes(b) || D.people[b].parents.includes(a) || siblings(a).includes(b);
+    function relate(type, a, b) {
+      const x = person(a), y = person(b); if (!x || !y) return fail('unknown_person'); if (a === b) return fail('same_person');
+      if (type === 'parent') {                                        // a is a parent of b
+        if (y.parents.includes(a)) return ok({ already: true }); if (y.parents.length >= 2) return fail('two_parents'); if (C.years(x.born, y.born) < 16) return fail('too_young'); if (x.partner === b) return fail('partners');
+        y.parents.push(a); link(b, a); return ok();
+      }
+      if (type === 'partner') {
+        if (x.partner === b) return ok({ already: true }); if (x.partner || y.partner) return fail('has_partner'); if (age(a) < 18 || age(b) < 18) return fail('too_young'); if (related(a, b)) return fail('family');
+        x.partner = b; y.partner = a; return ok();
+      }
+      if (type === 'friend') { if (x.friends.includes(b)) return ok({ already: true }); x.friends.push(b); y.friends.push(a); return ok(); }
+      return fail('unknown_relation');
+    }
+    function unrelate(type, a, b) { const x = person(a), y = person(b); if (!x || !y) return fail('unknown_person');
+      if (type === 'partner' && x.partner === b) { x.partner = y.partner = null; return ok(); }
+      if (type === 'friend') { x.friends = x.friends.filter(i => i !== b); y.friends = y.friends.filter(i => i !== a); return ok(); } return fail('unknown_relation'); }
+
+    // one event, shared by everybody who was there; the id says what it was, so the same thing is told once
+    function remember(type, key, day, who) {
+      if (!own(MEMORIES, type)) return fail('unknown_memory'); if (!ref(key) || key === null || !int(day, 0, 1e9) || !Array.isArray(who) || !who.every(person)) return fail('bad_argument');
+      const id = type + ':' + key, e = D.events[id] || (D.events[id] = { type, key, day });
+      let added = 0;
+      for (const w of who) { const m = D.people[w].memories; if (m.includes(id)) continue; m.push(id); added++;
+        if (m.length > MEMORY_MOST) { const i = m.findIndex(v => !MEMORIES[D.events[v].type].keep); m.splice(i < 0 ? 0 : i, 1); } }
+      return ok({ id, added, day: e.day });
+    }
+    const memories = id => person(id).memories.map(k => Object.assign({ id: k }, D.events[k])).sort((a, b) => a.day - b.day || (a.id < b.id ? -1 : 1));
+
+    function setJob(id, job, day) { const p = person(id); if (!p) return fail('unknown_person'); if (job !== null && !P.JOBS.includes(job)) return fail('unknown_job'); if (job && age(id) < 16) return fail('too_young'); p.job = job; p.jobSince = job ? day : null; return ok(); }
+    function addExperience(id, job, days) { const p = person(id); if (!p) return fail('unknown_person'); if (!P.JOBS.includes(job) || !(days > 0 && days < 1e7)) return fail('bad_argument'); p.xp[job] = (p.xp[job] || 0) + days; return ok(); }
+    function favorite(id, on) { const p = person(id); if (!p) return fail('unknown_person'); p.favorite = !!on; return ok(); }
+    function likePlace(id, place) { const p = person(id); if (!p) return fail('unknown_person'); if (!ref(place) || place === null) return fail('bad_reference'); if (!p.places.includes(place)) p.places = p.places.concat(place).slice(-5); return ok(); }
+    function fulfilWish(id, day) { const p = person(id); if (!p) return fail('unknown_person'); const w = P.character(D.seed, id).wish; if (!w || p.wish !== null) return fail('no_open_wish'); p.wish = day; return remember('wish', id + '/' + w, day, [id]); }
+
+    // the name a player gives is kept beside the generated one; null takes it back
+    function rename(id, first, family) { const p = person(id); if (!p) return fail('unknown_person'); if (first === null) { delete p.as; return ok(); } if (!text(first) || !text(family)) return fail('bad_name'); p.as = [first.trim(), family.trim()]; return ok(); }
+    const fullName = id => { const p = person(id); return p.as ? p.as.join(' ') : p.first + ' ' + p.family; };
+
+    // the name of a place: made on first asking and then stored
+    function place(kind, placeId, culture) {
+      if (!N.KINDS.includes(kind) || !ref(placeId) || placeId === null) return null; const id = kind + ':' + placeId;
+      if (own(D.places, id)) return D.places[id].custom || D.places[id].name;
+      const c = culture || D.culture; let name = N.place(c, kind, D.seed, placeId, 0);
+      for (let i = 1; i < 40 && usedNames.has(name); i++) name = N.place(c, kind, D.seed, placeId, i);
+      if (usedNames.has(name)) { let n = 2; while (usedNames.has(name + ' ' + n)) n++; name += ' ' + n; }
+      usedNames.add(name); D.places[id] = { kind, name, culture: c }; return name;
+    }
+    function renamePlace(kind, placeId, name) { const e = D.places[kind + ':' + placeId]; if (!e) return fail('unknown_place'); if (name === null) { delete e.custom; return ok(); } if (!text(name)) return fail('bad_name'); e.custom = name.trim(); return ok(); }
+
+    function view(id, o) {
+      const p = person(id); if (!p) return null; const years = age(id), c = P.character(D.seed, id);
+      return Object.assign({ id, name: fullName(id), first: p.first, family: p.family, renamed: !!p.as, gender: p.gender, age: years, birthDate: birthDate(id), left: p.left, home: p.left === null ? D.households[p.household].home : p.leftHome, household: p.household, birthplace: p.birthplace,
+        job: p.job, experience: Object.assign({}, p.xp), favorite: p.favorite, parents: p.parents.slice(), children: children(id), siblings: siblings(id), partner: p.partner, friends: p.friends.slice(), favoritePlaces: p.places.slice(),
+        wishFulfilled: p.wish, memories: memories(id), appearance: P.appearance(D.seed, p, { age: years, season: (o && o.season) || C.season((o && o.day) || 0) }) }, c);
+    }
+
+    // Somebody moves out: kept with name, family, memories and the address left from.
+    function depart(hh, id, day) { hh.members = hh.members.filter(m => m !== id); Object.assign(D.people[id], { left: day, leftHome: hh.home }); remember('departed', id + '/' + day, day, [id]); }
+    // Who goes when a household shrinks by `many`. A minor only goes along with a parent living there (with any adult, having none there),
+    // and no minor stays without an adult. As few minors as possible; workers stay where they can; newest first. null = not possible.
+    function leaving(hh, many, workers) {
+      const newest = hh.members.slice().reverse(), adults = newest.filter(m => age(m) >= 18), minors = newest.filter(m => age(m) < 18);
+      if (many === newest.length) return newest;
+      for (let m = 0; m <= Math.min(many, minors.length); m++) {
+        const a = many - m; if (a > adults.length || (m && !a) || (minors.length > m && a >= adults.length)) continue;
+        let spare = hh.members.filter(working).length - workers;
+        const parent = x => m > 0 && minors.some(c => D.people[c].parents.includes(x));
+        const out = adults.slice().sort((x, y) => parent(y) - parent(x) || working(x) - working(y)).slice(0, a);
+        const along = minors.filter(c => { const ps = D.people[c].parents.filter(q => hh.members.includes(q)); return !ps.length || ps.some(q => out.includes(q)); });
+        if (along.length >= m) return out.concat(along.slice(0, m));
+      }
+      return null;
+    }
+    // Gives the game's households (which know only numbers) their people. list: [{ key, size, workers, home }]; key is the game's household id.
+    // Moves them with their household, adds who is missing and lets the surplus leave; nobody is ever deleted. `short`: workers for whom
+    // the household has no adult of working age (ages do not change).
+    function populate(list, o) {
+      o = o || {}; const day = o.day || 0; let added = 0, left = 0, moved = 0, short = 0, held = 0;
+      for (const h of list) {
+        if (!ref(h.key) || h.key === null || !int(h.size, 0, 40) || (h.home !== undefined && !ref(h.home))) continue;
+        const workers = int(h.workers, 0, 40) ? Math.min(h.workers, h.size) : 0;
+        let hh = byKey.get(h.key);
+        if (!hh) { hh = D.households[addHousehold({ home: h.home === undefined ? null : h.home }).id]; hh.key = h.key; byKey.set(h.key, hh); }
+        // first who leaves, from the old address; then the household moves
+        let many = hh.members.length - h.size, going = null; while (many > 0 && !(going = leaving(hh, many, workers))) { many--; held++; }
+        if (going) for (const id of going) { depart(hh, id, day); left++; }
+        if (h.home !== undefined && h.home !== hh.home) {
+          hh.home = h.home; moved++;
+          if (h.home !== null) for (const id of hh.members) remember('relocated', hh.id + '/' + day + '/' + R.hash(h.home), day, [id]);
+        }
+        const r = R.stream(D.seed, 'household', h.key);
+        while (hh.members.length < h.size) {
+          const n = hh.members.length, head = n ? D.people[hh.members[0]] : null, other = n > 1 ? D.people[hh.members[1]] : null, couple = head && head.partner && other && head.partner === other.id;
+          const need = workers - hh.members.filter(working).length, must = need >= h.size - n;          // every remaining place has to be a worker
+          let opts = { household: hh.id, day, birthplace: o.birthplace === undefined ? null : o.birthplace };
+          if (!n) opts.age = r.int(22, 55);
+          else if (n === 1 && (h.size > 2 ? r() < 0.8 : r() < 0.55)) opts.age = Math.min(must ? 64 : 110, Math.max(20, age(head.id) + r.int(-6, 6)));
+          else if (!must && couple && Math.min(age(head.id), age(other.id)) >= 20) { const young = Math.min(age(head.id), age(other.id)); opts.age = r.int(0, Math.min(17, young - 18)); opts.family = head.family; }
+          else opts.age = r.int(18, 60);
+          const id = addResident(opts).id, p = D.people[id]; added++;
+          if (n === 1 && h.size > 1 && opts.age >= 20 && Math.abs(opts.age - age(head.id)) <= 6) { if (relate('partner', head.id, id).ok) p.family = r() < 0.5 ? head.family : p.family; }
+          else if (couple && p.family === head.family && opts.age < 18) { relate('parent', head.id, id); relate('parent', other.id, id); }
+          remember('moved_in', hh.id + '/' + day, day, [id]);
+        }
+        short += Math.max(0, workers - hh.members.filter(working).length);
+      }
+      return ok({ added, left, moved, short, held });
+    }
+
+    // every contradiction in the stored data, as text; empty means consistent
+    function check() {
+      const out = [], bad = (id, m) => out.push(id + ': ' + m), seen = new Set();
+      for (const [key, p] of Object.entries(D.people)) {
+        if (p.id !== key || seen.has(p.id) || +p.id.slice(1) >= D.next.r) bad(key, 'id'); seen.add(p.id);
+        const hh = D.households[p.household]; if (!hh || hh.members.includes(p.id) !== (p.left === null)) bad(key, 'household');
+        if (p.parents.length > 2 || new Set(p.parents).size !== p.parents.length || !p.parents.every(q => person(q) && C.years(D.people[q].born, p.born) >= 16)) bad(key, 'parents');
+        if (p.partner && (!person(p.partner) || D.people[p.partner].partner !== p.id || related(p.id, p.partner))) bad(key, 'partner');
+        if (!p.friends.every(q => person(q) && q !== p.id && D.people[q].friends.includes(p.id)) || new Set(p.friends).size !== p.friends.length) bad(key, 'friends');
+        if (!p.memories.every(m => own(D.events, m)) || new Set(p.memories).size !== p.memories.length || p.memories.length > MEMORY_MOST) bad(key, 'memories');
+      }
+      for (const h of Object.values(D.households)) if (!h.members.every(m => person(m) && D.people[m].household === h.id)) bad(h.id, 'members');
+      return out;
+    }
+
+    return { data: D, person, view, age, birthDate, children, siblings, fullName, addHousehold, addResident, relate, unrelate, remember, memories, setJob, addExperience, favorite, likePlace, fulfilWish, rename, place, renamePlace, populate, check,
+      rules, ids: () => Object.keys(D.people), save: () => JSON.stringify(D, thin) };
+  }
+
+  const create = (seed, o) => make(empty(seed, o));
+  // schema 1 counted years of 360 days: the age at arrival is kept, the birth day is set on the world clock. Days of events stay.
+  function fromSchema1(d) { for (const p of Object.values(d.people)) { const y = (p.since - p.born) / 360; p.born = C.born(p.since, Math.max(0, Math.floor(y)), y - Math.floor(y)); } d.schema = 2; }
+  // never regenerates: what cannot be read is reported, and the caller keeps the text
+  function load(saved) {
+    let d; try { d = typeof saved === 'string' ? JSON.parse(saved) : JSON.parse(JSON.stringify(saved)); } catch (e) { return fail('damaged'); }
+    if (!d || typeof d !== 'object' || !Number.isInteger(d.schema)) return fail('damaged'); if (d.schema > SCHEMA) return fail('newer_save');
+    const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    if ((d.schema !== SCHEMA && d.schema !== 1) || typeof d.seed !== 'string' || !own(MODES, d.mode) || !obj(d.next) || !obj(d.people) || !obj(d.households) || !obj(d.events) || !obj(d.places)) return fail('damaged');
+    let api; try { for (const k of Object.keys(d.people)) { const q = d.people[k]; for (const [n, x] of Object.entries(blank())) if (!(n in q)) q[n] = x; } if (d.schema === 1) fromSchema1(d); api = make(d); if (api.check().length) return fail('damaged'); } catch (e) { return fail('damaged'); }
+    return ok({ registry: api });
+  }
+  const api = { SCHEMA, MEMORY_MOST, MODES, MEMORIES: Object.keys(MEMORIES), create, load };
+  if (node) module.exports = api; else root.EFIdentity = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// An example country for tests and the preview: a square of areas with terrain from the seed. In the game the host supplies the
+// areas itself; exploration only needs { id, terrain, x, y } and the ids that are known at the start.
+(function (root) {
+  const R = typeof module !== 'undefined' && module.exports ? require('../../identity/src/rng.js') : root.EFIdRng;
+  function demo(seed, n) {
+    n = n || 5; const mid = Math.floor(n / 2), areas = [], start = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const id = 'a' + x + '_' + y, r = R.stream(seed, 'terrain', id), near = Math.abs(x - mid) + Math.abs(y - mid);
+      const terrain = near === 0 ? 'meadow' : near === 1 ? r.pick(['meadow', 'forest', 'hills']) : r.pick(['meadow', 'forest', 'forest', 'hills', 'hills', 'mountain', 'marsh', 'dry', 'water']);
+      const detour = terrain === 'marsh' && r() < 0.6 ? { avoids: ['boots'], factor: 2 } : terrain === 'mountain' && r() < 0.5 ? { avoids: ['rope'], factor: 2.5 } : null;          // firm ground, a pass
+      areas.push({ id, x, y, terrain, detour }); if (near <= 1) start.push(id);
+    }
+    return { areas, start, home: 'a' + mid + '_' + mid };
+  }
+  const api = { demo };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFExMap = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// Exploration and expeditions (ALPHA 11B). Logic only. Time `now` = real seconds since the world was founded.
+// An expedition's course is decided when it leaves (seed, area, attempt), so looking once or often gives the same result.
+// Nothing is charged here: supplies and money are the host's. Figures are EXPERIMENTAL.
+(function (root) {
+  const node = typeof module !== 'undefined' && module.exports, R = node ? require('../../identity/src/rng.js') : root.EFIdRng, C = node ? require('../../identity/src/calendar.js') : root.EFIdCalendar;
+  const SCHEMA = 2, DAY = C.MINUTES_PER_DAY * 60, STATES = ['unknown', 'discovered', 'accessible', 'owned'];
+  const STEP = 20 * 60, SEARCH = 30 * 60, DECIDE = 8 * 3600, PARTY = 4, HISTORY = 200, FUND = 60, DETOUR_AFTER = 2, NOTICES = 100;
+  const TERRAIN = { meadow: { pace: 1, forage: 2, needs: [] }, forest: { pace: 1.3, forage: 2, needs: [] }, hills: { pace: 1.4, forage: 2.5, needs: [] }, mountain: { pace: 2, forage: 3.5, needs: ['rope', 'warm_clothes'] },
+    marsh: { pace: 1.7, forage: 3, needs: ['boots'] }, dry: { pace: 1.5, forage: 4, needs: ['water_skins'] }, water: { pace: 1.6, forage: 2.5, needs: ['boat'] } };
+  const PHYSICAL = ['boat'];          // no way round can replace these
+  const EQUIPMENT = ['rope', 'warm_clothes', 'boots', 'water_skins', 'boat'];
+  const FRIGHTS = { meadow: ['strange_lights'], forest: ['strange_noises', 'old_bones'], hills: ['dark_cave', 'old_bones'], mountain: ['rockfall', 'dark_cave'], marsh: ['thick_fog', 'strange_lights'], dry: ['sand_storm', 'old_bones'], water: ['thick_fog', 'dark_shape'] };
+  const FINDS = { meadow: ['herbs', 'old_path'], forest: ['berries', 'animal_tracks'], hills: ['clay_bank', 'viewpoint'], mountain: ['viewpoint', 'spring'], marsh: ['reeds', 'old_path'], dry: ['old_well', 'viewpoint'], water: ['shells', 'driftwood'] };
+  const RARE = { meadow: 'stone_circle', forest: 'ancient_oak', hills: 'ruined_mill', mountain: 'crystal_cave', marsh: 'sunken_bell', dry: 'painted_rock', water: 'old_wreck' };
+  const fail = (error, more) => Object.assign({ ok: false, error }, more), ok = more => Object.assign({ ok: true }, more);
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  const dayOf = t => Math.floor(t / DAY);
+
+  const stock = v => Array.isArray(v) && v.every(i => EQUIPMENT.includes(i));
+  // The host's geography: areas { id, terrain, x, y, links?, distance?, detour? }. links = neighbouring ids (else the grid), distance =
+  // steps from home (else grid), detour = { avoids: [items], factor } only where the land really has a way round.
+  function create(seed, map, o) {
+    const areas = {}; for (const a of map.areas) { if (!TERRAIN[a.terrain]) throw new Error('exploration: unknown terrain ' + a.terrain);
+      const d = a.detour; if (d && (!stock(d.avoids) || d.avoids.some(i => PHYSICAL.includes(i)) || !(d.factor >= 1))) throw new Error('exploration: impossible detour at ' + a.id);
+      areas[a.id] = { id: a.id, x: a.x, y: a.y, terrain: a.terrain, state: 'unknown', tries: 0, unequipped: 0, finds: [], links: a.links ? a.links.slice() : null, distance: a.distance || null, detour: d ? { avoids: d.avoids.slice(), factor: d.factor } : null }; }
+    for (const a of Object.values(areas)) for (const l of a.links || []) if (!areas[l] || !(areas[l].links || []).includes(a.id)) throw new Error('exploration: one-sided link at ' + a.id);
+    for (const id of map.start) areas[id].state = id === map.home ? 'owned' : 'accessible';
+    return make({ schema: SCHEMA, seed: String(seed), home: map.home, mode: (o && o.mode) === 'cozy' ? 'cozy' : 'normal', next: 1, now: 0, areas, expeditions: [], history: [], notices: [], notice: 1, keys: [], cozy: null });
+  }
+
+  // people: the identity registry (tools/identity), or anything with view(id), remember(type, key, day, who)
+  // host.canLeave(id): false while the resident is needed elsewhere
+  function make(data, people, host) {
+    const D = data;
+    const area = id => Object.prototype.hasOwnProperty.call(D.areas, id) ? D.areas[id] : null;
+    const neighbours = a => a.links ? a.links.map(l => D.areas[l]) : Object.values(D.areas).filter(b => !b.links && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1);
+    const steps = a => { if (a.distance) return a.distance; const h = D.areas[D.home]; return Math.max(1, Math.abs(a.x - h.x) + Math.abs(a.y - h.y)); };
+    const active = () => D.expeditions.filter(e => e.phase !== 'done');
+    const away = () => new Set(active().flatMap(e => e.party));
+    // where one can set out to: not yet opened (unknown, or only discovered) and next to ground with a way
+    const open = b => b.state === 'accessible' || b.state === 'owned';
+    const targets = () => Object.values(D.areas).filter(a => !open(a) && neighbours(a).some(open) && !active().some(e => e.area === a.id));
+
+    function party(ids) {
+      if (!Array.isArray(ids) || !ids.length || ids.length > PARTY || new Set(ids).size !== ids.length) return fail('party_size');
+      const busy = away(), out = [];
+      for (const id of ids) { const v = people && people.view(id); if (!v || v.left !== null) return fail('unknown_resident', { id }); if (v.age < 18 || v.age >= 65) return fail('not_of_age', { id }); if (busy.has(id)) return fail('already_away', { id }); if (host && host.canLeave && !host.canLeave(id)) return fail('busy_elsewhere', { id }); out.push(v); }
+      return ok({ views: out });
+    }
+    // What this journey would need and how it would go with what is offered. supplies: { food, items: [] }
+    function plan(areaId, ids, supplies, now) {
+      const a = area(areaId); if (!a) return fail('unknown_area'); if (!targets().includes(a)) return fail('not_reachable');
+      const p = party(ids); if (!p.ok) return p;
+      const food = supplies && supplies.food !== undefined ? supplies.food : 0, items = (supplies && supplies.items) || [];
+      if (!int(food, 0, 1e6)) return fail('bad_supplies'); if (!stock(items)) return fail('unknown_item');
+      const t = TERRAIN[a.terrain], winter = C.season(dayOf(now || D.now)) === 'winter', needs = t.needs.slice(); if (winter && !needs.includes('warm_clothes') && (a.terrain === 'hills' || a.terrain === 'forest')) needs.push('warm_clothes');
+      let missing = needs.filter(i => !items.includes(i)); const d = a.detour, detour = missing.length > 0 && !!d && a.unequipped >= DETOUR_AFTER && missing.every(i => d.avoids.includes(i)); if (detour) missing = [];
+      const way = Math.round(steps(a) * STEP * t.pace * (detour ? d.factor : 1)), need = ids.length * Math.max(1, Math.ceil((2 * way + SEARCH) / 3600));
+      // what is not carried is gathered on the way: every ration brought shortens the journey
+      const share = Math.max(0, need - food) / need, factor = 1 + share * (t.forage + (winter ? 1 : 0) - 1);
+      return ok({ area: areaId, terrain: a.terrain, needs, missing, detour, food: need, forage: share > 0, short: share > 0, travel: Math.round(way * factor), search: Math.round(SEARCH * factor), steps: steps(a) });
+    }
+    function notice(type, e, at) { D.notices.push({ n: D.notice++, type, expedition: e.id, area: e.area, at, seen: false }); while (D.notices.length > NOTICES) D.notices.shift(); }
+    function launch(areaId, ids, supplies, now, owner) {
+      const q = plan(areaId, ids, supplies, now); if (!q.ok) return q;
+      const a = area(areaId), id = 'x' + D.next++, attempt = ++a.tries, r = R.stream(D.seed, 'journey', areaId, attempt), food = (supplies && supplies.food) || 0;
+      const traits = new Set(ids.flatMap(i => people.view(i).traits)), brave = traits.has('adventurous') || traits.has('curious'), careful = traits.has('cautious');
+      const e = { id, owner, area: areaId, party: ids.slice(), food, ration: Math.min(food, q.food), items: ((supplies && supplies.items) || []).slice(), left: now, travel: q.travel, search: q.search, phase: 'outbound', at: now + Math.max(1, q.travel), total: 2 * q.travel + q.search, outcome: null, notes: [], learned: [], brave, careful, funded: 0, returned: null };
+      if (q.forage) e.notes.push('foraging'); if (q.detour) e.notes.push('detour');
+      if (q.missing.length) { e.outcome = 'unequipped'; e.missing = q.missing; }
+      if (r() < 0.15) e.notes.push('bad_weather'), e.at += Math.round(q.travel * 0.25);
+      e.fright = r() < (careful ? 0.35 : 0.25) ? r.pick(FRIGHTS[a.terrain]) : null;
+      D.expeditions.push(e); return ok({ id, plan: q });
+    }
+    function start(areaId, ids, supplies, now) {
+      if (!int(now, D.now, 1e12)) return fail('bad_time'); advance(now);
+      return launch(areaId, ids, supplies, now, 'manual');
+    }
+
+    // turn for home at time t
+    function turnBack(e, t, outcome) { e.outcome = outcome; e.phase = 'returning'; e.at = t + Math.max(1, e.travel); }
+    function explore(e, t) { e.phase = 'searching'; e.at = t + e.search; }
+    const know = (a, state) => { if (STATES.indexOf(state) > STATES.indexOf(a.state)) a.state = state; };
+    // What a party finds stays with it until it is home; only a call for a decision tells of the place earlier.
+    function step(e) {
+      const a = area(e.area), t = e.at;
+      if (e.phase === 'outbound') {
+        if (e.outcome === 'unequipped') return turnBack(e, t, 'unequipped');
+        e.reached = true;
+        if (e.fright) {
+          e.notes.push(e.fright);
+          if (e.owner === 'cozy') return e.brave ? explore(e, t) : turnBack(e, t, 'frightened');          // automation never spends
+          know(a, 'discovered'); notice('decision', e, t); e.phase = 'waiting'; e.at = t + DECIDE; return;
+        }
+        return explore(e, t);
+      }
+      if (e.phase === 'waiting') return turnBack(e, t, 'frightened');          // no answer: they come home safely
+      if (e.phase === 'searching') {
+        const find = R.stream(D.seed, 'find', e.area).pick(FINDS[a.terrain]); if (!a.finds.includes(find)) e.learned.push('find:' + find);
+        const rare = RARE[a.terrain]; if (R.stream(D.seed, 'rare', e.area)() < 0.18 && !a.finds.includes(rare)) e.learned.push('rare:' + rare);
+        e.searched = true; return turnBack(e, t, 'explored');
+      }
+      // home: now the village learns what they saw
+      e.phase = 'done'; if (e.reached) know(a, 'discovered'); if (e.searched) know(a, 'accessible'); if (e.outcome === 'unequipped') a.unequipped++;
+      for (const n of e.learned) { const f = n.slice(n.indexOf(':') + 1); if (!a.finds.includes(f)) a.finds.push(f); e.notes.push(n); }
+      const eaten = Math.min(e.ration, Math.ceil(e.ration * Math.min(1, (t - e.left) / e.total))); e.returned = { food: e.food - eaten, items: e.items.slice() };
+      const rare = e.notes.filter(n => n.startsWith('rare:'));
+      D.history.push({ id: e.id, owner: e.owner, area: e.area, party: e.party.slice(), left: e.left, back: t, outcome: e.outcome, notes: e.notes.slice(), state: a.state, funded: e.funded });
+      while (D.history.length > HISTORY) { const i = D.history.findIndex(h => !h.notes.some(n => n.startsWith('rare:'))); D.history.splice(i < 0 ? 0 : i, 1); }
+      notice(rare.length ? 'rare' : 'returned', e, t);
+      if (people) { people.remember('expedition', e.id, dayOf(t), e.party.filter(i => people.view(i))); if (rare.length) people.remember('discovery', e.area + '/' + rare[0].slice(5), dayOf(t), e.party.filter(i => people.view(i))); }
+      // cozy supplies go back into the cozy stock; without an order they wait to be collected, like manual ones
+      if (e.owner === 'cozy' && D.cozy) { D.cozy.food += e.returned.food; D.cozy.items.push(...e.returned.items); D.expeditions = D.expeditions.filter(x => x !== e); }
+    }
+    // the automatic order of the Cozy mode: the nearest area that the deposited stock can reach properly
+    function send(t) {
+      const c = D.cozy; if (!c || D.mode !== 'cozy' || !people || active().some(e => e.owner === 'cozy')) return false;
+      const free = away(), ids = c.party.filter(i => { const v = people.view(i); return v && v.left === null && v.age >= 18 && v.age < 65 && !free.has(i) && !(host && host.canLeave && !host.canLeave(i)); }); if (!ids.length) return false;
+      for (const a of targets().sort((x, y) => steps(x) - steps(y) || (x.id < y.id ? -1 : 1))) {
+        const q = plan(a.id, ids, { food: c.food, items: [...new Set(c.items)] }, t); if (!q.ok || q.short || q.missing.length) continue;
+        const take = []; for (const item of q.needs) { const i = c.items.indexOf(item); if (i >= 0) take.push(...c.items.splice(i, 1)); }
+        c.food -= q.food; launch(a.id, ids, { food: q.food, items: take }, t, 'cozy'); return true;
+      }
+      return false;
+    }
+    // every step that is due, in the order of its time
+    function advance(now) {
+      if (!int(now, 0, 1e12) || now < D.now) return fail('bad_time');
+      for (let guard = 0; guard < 100000; guard++) {
+        const e = active().sort((x, y) => x.at - y.at || (x.id < y.id ? -1 : 1))[0]; if (!e || e.at > now) break;
+        D.now = e.at; step(e); if (e.phase === 'done') send(D.now);          // a return may free people for the order
+      }
+      D.now = now; return ok();
+    }
+    // choice: 'return' | 'fund' (the host has taken FUND money) | 'continue' (only a brave party)
+    function decide(id, choice, now) {
+      const r = advance(now); if (!r.ok) return r; const e = D.expeditions.find(x => x.id === id); if (!e || e.phase !== 'waiting') return fail('nothing_to_decide');
+      if (choice === 'return') turnBack(e, now, 'frightened'); else if (choice === 'fund') { e.funded = FUND; explore(e, now); } else if (choice === 'continue' && e.brave) explore(e, now); else return fail('not_possible');
+      for (const n of D.notices) if (n.type === 'decision' && n.expedition === id) n.seen = true;
+      return ok({ money: choice === 'fund' ? FUND : 0 });
+    }
+    const options = id => { const e = D.expeditions.find(x => x.id === id); return !e || e.phase !== 'waiting' ? [] : [{ id: 'return' }, { id: 'fund', money: FUND }].concat(e.brave ? [{ id: 'continue' }] : []); };
+    // call home an expedition that has not turned yet
+    function recall(id, now) { const r = advance(now); if (!r.ok) return r; const e = D.expeditions.find(x => x.id === id); if (!e || !['outbound', 'waiting', 'searching'].includes(e.phase)) return fail('not_possible');
+      const way = e.phase === 'outbound' ? Math.min(e.travel, now - e.left) : e.travel; e.outcome = 'recalled'; e.phase = 'returning'; e.at = now + Math.max(1, way); return ok(); }
+    // what came back unused, once; the host puts it into its stores
+    function collect(id) { const e = D.expeditions.find(x => x.id === id); if (!e || e.phase !== 'done') return fail('not_back'); const s = e.returned || { food: 0, items: [] }; D.expeditions = D.expeditions.filter(x => x !== e); return ok({ food: s.food, items: s.items, owner: e.owner }); }
+    function claim(areaId) { const a = area(areaId); if (!a) return fail('unknown_area'); if (a.state !== 'accessible') return fail(a.state === 'owned' ? 'already_owned' : 'not_accessible'); a.state = 'owned'; return ok(); }
+    // changes what is sent from now on; a journey keeps the rules it left with
+    function setMode(mode) { if (mode !== 'normal' && mode !== 'cozy') return fail('unknown_mode'); D.mode = mode; return ok(); }
+    // deposit supplies for the automatic order; null ends it and gives the stock back. order.key makes a repeated command harmless.
+    function cozyOrder(order, now) {
+      const r = advance(now); if (!r.ok) return r;
+      if (order === null) { const c = D.cozy || { food: 0, items: [] }; D.cozy = null; return ok({ food: c.food, items: c.items }); }
+      if (D.mode !== 'cozy') return fail('not_cozy'); if (!order || !Array.isArray(order.party) || !int(order.food, 0, 1e6)) return fail('bad_order'); if (!stock(order.items || [])) return fail('unknown_item');
+      if (order.key !== undefined) { if (D.keys.includes(order.key)) return ok({ already: true }); D.keys = D.keys.concat(String(order.key)).slice(-50); }
+      const c = D.cozy || { party: [], food: 0, items: [] }; c.party = order.party.slice(0, PARTY); c.food += order.food; c.items.push(...(order.items || [])); D.cozy = c; send(now); return ok();
+    }
+    // what the village may know of the journeys under way; a fright only while it waits for an answer
+    const expeditions = () => D.expeditions.map(e => ({ id: e.id, owner: e.owner, area: e.area, party: e.party.slice(), phase: e.phase, left: e.left, fright: e.phase === 'waiting' ? e.fright : null, deadline: e.phase === 'waiting' ? e.at : null }));
+    // equipment without which some place within reach stays shut: the host has to make it obtainable
+    const needed = () => [...new Set(targets().flatMap(a => TERRAIN[a.terrain].needs.filter(i => !(a.detour && a.detour.avoids.includes(i)))))].sort();
+    // for the home screen: unseen notices, oldest first
+    const notices = () => D.notices.filter(n => !n.seen).map(n => Object.assign({}, n));
+    function acknowledge(n) { const x = D.notices.find(q => q.n === n); if (!x) return fail('unknown_notice'); x.seen = true; return ok(); }
+    // for the workforce: who is gone, and how many of each of the game's households
+    function absent() { const ids = [...away()], households = {}; for (const id of ids) { const p = people && people.person(id), h = p && people.data.households[p.household]; if (h && h.key && p.left === null) households[h.key] = (households[h.key] || 0) + 1; } return { ids, households }; }
+    function view(areaId) { const a = area(areaId); if (!a) return null; const seen = a.state !== 'unknown', edge = !seen && neighbours(a).some(open);
+      return { id: a.id, x: a.x, y: a.y, state: a.state, terrain: seen || edge ? a.terrain : null, frontier: edge, finds: seen ? a.finds.slice() : [] }; }
+
+    return { data: D, advance, plan, start, decide, options, recall, collect, claim, setMode, cozyOrder, view, expeditions, notices, acknowledge, absent, needed, targets: () => targets().map(a => a.id), away: () => [...away()], save: () => JSON.stringify(D) };
+  }
+
+  // never starts anew by itself: what cannot be read is reported
+  function load(saved, people, host) {
+    let d; try { d = typeof saved === 'string' ? JSON.parse(saved) : JSON.parse(JSON.stringify(saved)); } catch (e) { return fail('damaged'); }
+    if (!d || typeof d !== 'object' || !Number.isInteger(d.schema)) return fail('damaged'); if (d.schema > SCHEMA) return fail('newer_save'); if (d.schema < SCHEMA) return fail('older_save');
+    const journey = e => !!e && d.areas[e.area] && ['manual', 'cozy'].includes(e.owner) && Array.isArray(e.party) && stock(e.items) && int(e.food, 0, 1e6) && int(e.ration, 0, e.food) && e.total > 0 && Array.isArray(e.notes) && Array.isArray(e.learned) && ['outbound', 'waiting', 'searching', 'returning', 'done'].includes(e.phase) && int(e.at, 0, 1e13);
+    const good = typeof d.seed === 'string' && d.areas && d.areas[d.home] && int(d.next, 1, 1e9) && int(d.now, 0, 1e12) && Array.isArray(d.history) && Array.isArray(d.notices) && Array.isArray(d.keys) && int(d.notice, 1, 1e9) && (d.cozy === null || !!d.cozy && int(d.cozy.food, 0, 1e9) && stock(d.cozy.items) && Array.isArray(d.cozy.party)) &&
+      Object.values(d.areas).every(a => TERRAIN[a.terrain] && STATES.includes(a.state) && Array.isArray(a.finds)) && Array.isArray(d.expeditions) && d.expeditions.every(journey);
+    const gone = good ? d.expeditions.filter(e => e.phase !== 'done').flatMap(e => e.party) : [];
+    return good && new Set(gone).size === gone.length ? ok({ game: make(d, people, host) }) : fail('damaged');
+  }
+  const api = { SCHEMA, STATES, TERRAIN, EQUIPMENT, FUND, PARTY, DECIDE, create: (seed, map, o) => make(create(seed, map, o).data, o && o.people, o && o.host), load };
+  if (node) module.exports = api; else root.EFExploration = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+(function () {
+  const Ex = window.EFExploration, Id = window.EFIdentity, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), H = 3600;
+  const DE = { meadow: 'Wiese', forest: 'Wald', hills: 'Hügel', mountain: 'Gebirge', marsh: 'Moor', dry: 'Trockenland', water: 'Gewässer', unknown: 'unbekannt', discovered: 'entdeckt', accessible: 'zugänglich', owned: 'eigen',
+    rope: 'Seil', warm_clothes: 'warme Kleidung', boots: 'Stiefel', water_skins: 'Wasserschläuche', boat: 'Boot', outbound: 'auf dem Hinweg', waiting: 'wartet auf dich', searching: 'sieht sich um', returning: 'auf dem Heimweg', done: 'zurück',
+    explored: 'Gebiet erschlossen', hungry: 'Proviant reichte nicht, sicher umgekehrt', unequipped: 'Ausrüstung fehlte, sicher umgekehrt', frightened: 'Etwas Unheimliches, sicher umgekehrt', recalled: 'zurückgerufen',
+    strange_lights: 'seltsame Lichter', strange_noises: 'unheimliche Geräusche', old_bones: 'alte Knochen', dark_cave: 'eine dunkle Höhle', rockfall: 'Steinschlag', thick_fog: 'dichter Nebel', sand_storm: 'Sandsturm', dark_shape: 'ein dunkler Schatten im Wasser',
+    herbs: 'Kräuter', old_path: 'ein alter Pfad', berries: 'Beeren', animal_tracks: 'Tierspuren', clay_bank: 'Lehm', viewpoint: 'ein Aussichtspunkt', spring: 'eine Quelle', reeds: 'Schilf', old_well: 'ein alter Brunnen', shells: 'Muscheln', driftwood: 'Treibholz',
+    stone_circle: 'Steinkreis', ancient_oak: 'uralte Eiche', ruined_mill: 'verfallene Mühle', crystal_cave: 'Kristallhöhle', sunken_bell: 'versunkene Glocke', painted_rock: 'bemalter Fels', old_wreck: 'altes Wrack', bad_weather: 'schlechtes Wetter', foraging: 'ohne Proviant, sammelnd', detour: 'auf dem langen Umweg' };
+  const t = k => DE[k] || k, note = n => n.startsWith('find:') ? 'Fund: ' + t(n.slice(5)) : n.startsWith('rare:') ? '★ Seltene Entdeckung: ' + t(n.slice(5)) : t(n);
+  let people, game, now = 0, sel = null; const chosen = new Set(), items = new Set(); let food = 12;
+  const name = id => people.fullName(id);
+  function make() {
+    people = Id.create('Morgental'); people.populate([{ key: 'one', size: 6, workers: 6, home: 'haus.1' }]); game = Ex.create('Morgental', window.EFExMap.demo('Morgental', 5), { people });
+    // two examples so that there is something to read: one well prepared, one without food enough
+    const who = people.ids(); let targets = game.targets(); game.start(targets[0], who.slice(0, 2), { food: 40, items: Ex.EQUIPMENT }, now); game.start(targets[1], who.slice(2, 4), { food: 1, items: [] }, now);
+    wait(48); sel = game.targets()[0];
+  }
+  function wait(hours) { now += hours * H; game.advance(now); }
+  function draw() {
+    $('clock').textContent = 'Stunde ' + Math.round(now / H); $('mode').textContent = game.data.mode === 'cozy' ? 'Modus: Gemütlich' : 'Modus: Normal';
+    $('map').innerHTML = Object.keys(game.data.areas).map(id => { const v = game.view(id); return `<button class="${v.state} ${id === sel ? 'sel' : ''}" data-area="${id}">${id === game.data.home ? 'Dorf' : v.terrain ? t(v.terrain) : '?'}</button>`; }).join('');
+    const busy = new Set(game.away()), free = people.ids().filter(i => !busy.has(i) && people.view(i).age >= 18 && people.view(i).age < 65), v = sel && game.view(sel);
+    let html = '<p class="m">Wähle ein Gebiet neben zugänglichem Land.</p>';
+    if (v) {
+      html = `<b>${v.terrain ? t(v.terrain) : 'Unbekannt'}</b> <span class="m">(${t(v.state)})</span>${v.finds.length ? '<p>Gefunden: ' + v.finds.map(t).join(', ') + '</p>' : ''}`;
+      if (game.targets().includes(sel)) {
+        const q = chosen.size ? game.plan(sel, [...chosen], { food, items: [...items] }, now) : null;
+        html += `<div>${free.map(i => `<label><input type="checkbox" data-who="${i}" ${chosen.has(i) ? 'checked' : ''}>${esc(name(i))}</label>`).join('')}</div><label>Proviant <input type="number" id="food" min="0" max="999" value="${food}"></label>
+          <div>${Ex.EQUIPMENT.map(i => `<label><input type="checkbox" data-item="${i}" ${items.has(i) ? 'checked' : ''}>${t(i)}</label>`).join('')}</div>
+          <p class="m">${q && q.ok ? `Nötig: ${q.food} Proviant, Hinweg ${(q.travel / H).toFixed(1).replace('.', ',')} h.${q.missing.length ? ' Fehlt: ' + q.missing.map(t).join(', ') + '.' : ''}${q.forage ? ' Proviant reicht nicht: sie sammeln unterwegs, das dauert länger.' : ''}${q.detour ? ' Der lange Umweg ist bekannt.' : ''}` : 'Wähle bis zu vier Personen.'}</p>
+          <button class="go" data-go="1" ${q && q.ok ? '' : 'disabled'}>Losschicken</button>`;
+      } else if (v.state === 'accessible') html += '<p><button data-claim="1">In Besitz nehmen</button></p>';
+    }
+    $('prep').innerHTML = html;
+    const es = game.expeditions().filter(e => e.phase !== 'done'), news = game.notices();
+    $('news').innerHTML = news.map(n => `<div class="card row"><span>${n.type === 'decision' ? 'Eine Gruppe braucht eine Entscheidung' : n.type === 'rare' ? '★ Rückkehr mit seltener Entdeckung' : 'Eine Gruppe ist zurück'}</span><button data-seen="${n.n}">Gelesen</button></div>`).join('');
+    $('away').innerHTML = es.length ? es.map(e => `<div class="card">${e.party.map(i => esc(name(i))).join(', ')} – ${t(e.phase)}${e.fright ? ': ' + t(e.fright) : ''}<div class="row">${game.options(e.id).map(o => `<button data-do="${e.id}:${o.id}">${o.id === 'fund' ? 'Zusatzgeld ' + o.money : o.id === 'return' ? 'Sicher umkehren' : 'Mutig weiter'}</button>`).join('')}${e.phase !== 'returning' && e.phase !== 'waiting' ? `<button data-recall="${e.id}">Zurückrufen</button>` : ''}</div></div>`).join('') : '<p class="m">Niemand ist unterwegs.</p>';
+    $('reports').innerHTML = game.data.history.slice().reverse().map(h => `<div class="card"><b>${t(h.outcome)}</b> <span class="m">${t(game.view(h.area).terrain || 'unknown')} · Stunde ${Math.round(h.back / H)}</span><p class="m">${h.party.map(i => esc(name(i))).join(', ')}</p>${h.notes.map(n => `<p>${note(n)}</p>`).join('')}${h.funded ? '<p>Zusatzgeld bezahlt: ' + h.funded + '</p>' : ''}</div>`).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.area) sel = d.area; else if (d.wait) wait(+d.wait); else if (b.id === 'mode') game.setMode(game.data.mode === 'cozy' ? 'normal' : 'cozy');
+    else if (d.go) { game.start(sel, [...chosen], { food, items: [...items] }, now); chosen.clear(); }
+    else if (d.do) { const [id, c] = d.do.split(':'); game.decide(id, c, now); } else if (d.recall) game.recall(d.recall, now); else if (d.claim) game.claim(sel); else if (d.seen) game.acknowledge(+d.seen); else return;
+    draw();
+  });
+  document.addEventListener('change', e => { const d = e.target.dataset; if (d.who) e.target.checked && chosen.size < 4 ? chosen.add(d.who) : chosen.delete(d.who); else if (d.item) e.target.checked ? items.add(d.item) : items.delete(d.item); else if (e.target.id === 'food') food = Math.max(0, Math.floor(+e.target.value || 0)); draw(); });
+  make(); draw(); window.EF_EXPLORATION_PAGE = { game: () => game };
+})();
+
+</script></body></html>
