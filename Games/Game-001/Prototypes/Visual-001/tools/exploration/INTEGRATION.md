@@ -27,12 +27,12 @@
 - Time away: do not call the economy's `absence` while somebody is out. `su.offline(fromExpeditionSeconds, toExpeditionSeconds, realNowMs).step(seconds)`
   until it answers with the report: the village works short-handed until the second the party is home.
 - Without expeditions a host can use `eco.catching(realNow).step(600)` between pictures instead of `eco.absence(realNow)` (same result).
-- Ways: `areas()` links only follow walkable squares (or boat from a shore); `route(ground, areaId)` gives the walk. Build areas from the current ground.
+- Ways: `areas()` links only follow real squares; `route(ground, areaId, needs)` gives the way with that gear. Build areas from the current ground.
 - Levelling and foundations: `EFWorldGround.groundwork(ground, box)`.
 
 ## Alpha 12: reach and catch-up
-- `areas[].needs` from the world are asked for on top of what the land asks for. Each reachable kind of land holds its rare discovery and both finds
-  (decided when the world is made; start areas are already open and hold none).
+- `areas[].needs` from the world are asked for on top of what the land asks for. Both ordinary finds of each reachable kind of land are sure
+  (decided when the world is made; start areas are already open and hold none). Rare discoveries are left to chance: not every world has each.
 - Catch-up per picture: `const c = su.offline(...); loop: r = c.stepFor(8, () => performance.now()); bar.value = c.progress()` until `r`.
   Until then run no commands and no `advance` (`eco.busy()` is true; `seen` does nothing). Saved or closed half way, the rest is counted next time.
 - Shop: show only `su.offers()` (`[{ item, price }]`); `buy` answers `no_use` for gear that opens nothing in this world. Boots need a marsh in reach.

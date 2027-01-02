@@ -37,9 +37,10 @@
 ## Alpha 12 world logic and reach (branch feature/alpha12-world-logic, from 84f669e)
 - Done: new fishing land only at water; levelling data (pads); gear on real ways; promised discoveries; catch-up in steps; country audit (world-expansion/tests/logic.cjs).
 - 121 countries: 121 steel and independent; audit 0 contradictions, 665 of 1675 buildings to level (264 with a wall), 32 fishing parcels all at water.
-- Open: drawing of the levelling (host); no marsh (sunken bell, boots); arid has no forest. 14 test scripts not in dev/test-map.json.
+- Open: drawing of the levelling (host); no marsh (superseded by the addendum below); arid has no forest. 14 test scripts not in dev/test-map.json.
 
 ## Alpha 12 addendum: wetlands (same branch)
 - Done: marsh from the ground (rules 2, none in dry country); shop offers only useful gear; areas classed open/equipment/infrastructure/natural/fault; edge slivers are scenery; audit covers whole ground plans, ways, bridges, resource land, movement.
-- 121 countries: 62 with marsh; areas open 22710, equipment 3726, infrastructure 85, natural 226, fault 0 (12 edge slivers dropped); audit 0 contradictions; 121/121 steel and independent.
+- 121 countries: 57 with marsh (62 before the distance fix of the wetland rule); areas open 22710, equipment 3726, infrastructure 85, natural 226, fault 0 (12 edge slivers dropped); audit 0 contradictions; 121/121 steel and independent.
 - Open: host stores region.rules in new saves; drawing of reeds and levelling (claude1/claude3).
+- Review fix: water counts only within 1.5 tiles in a straight line, and every water square there is looked at (tests in world-expansion/tests/geography.cjs).

@@ -13,9 +13,11 @@
   const of = p => id(...at(p[0], p[1]));
   // RULES 2 (Alpha 12): wetlands. A world made with rules 1 is read with rules 1; a saved exploration keeps the areas it was made with anyway.
   const RULES = 2, DAMP = 0.12;
-  // wet ground: flat, open, at most 1.5 tiles from water and hardly higher than it. Never in dry country.
-  function damp(g, k) { if (g.dry || g.code[k] === Gr.IS.OUT || g.wet[k] || g.solid[k] || g.lie[k] > 0.15) return false; const i = k % g.nx, j = (k - i) / g.nx;
-    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = i + dx, y = j + dy; if (x < 0 || y < 0 || x >= g.nx || y >= g.ny || !g.wet[y * g.nx + x]) continue; return g.height(...g.mid(k)) - g.height(...g.mid(y * g.nx + x)) <= 0.25; }
+  // wet ground: flat, open, with water at most NEAR tiles away in a straight line (middle to middle) that it hardly stands above. Never in dry country.
+  const NEAR = 1.5;
+  function damp(g, k) { if (g.dry || g.code[k] === Gr.IS.OUT || g.wet[k] || g.solid[k] || g.lie[k] > 0.15) return false; const i = k % g.nx, j = (k - i) / g.nx, r = Math.floor(NEAR / Gr.STEP);
+    let here; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = i + dx, y = j + dy; if (x < 0 || y < 0 || x >= g.nx || y >= g.ny || Math.hypot(dx, dy) * Gr.STEP > NEAR || !g.wet[y * g.nx + x]) continue;
+      if (here === undefined) here = g.height(...g.mid(k)); if (here - g.height(...g.mid(y * g.nx + x)) <= 0.25) return true; }          // one suitable water is enough; one too deep says nothing about the rest
     return false; }
   // where the reeds of a marsh area stand, for drawing: the middles of its wet squares
   function marsh(g, areaId) { const out = []; for (let k = 0; k < g.N; k++) if (of(g.mid(k)) === areaId && damp(g, k)) out.push(g.mid(k)); return out; }

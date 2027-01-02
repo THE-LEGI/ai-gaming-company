@@ -23,27 +23,28 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
 - Claude 3: the access track and the lane sides asked about in 10E are settled by 10A.1 and 10A.2 (`access.path`, `external`, `lanes`). Both sawmill lanes are mandatory and kept.
 
 ## Geographical ids for exploration (10G.2, not connected)
-`src/geography.js`: `areas(W.wide.ground, region.sites)` -> `{ size, home, start, areas: [{ id: 'g:<x>:<y>', x, y, terrain, distance, links, parcels }] }`.
+`src/geography.js`: `areas(W.wide.ground, region.sites)` -> `{ rules, size, home, start, owned, scenery, areas: [{ id: 'g:<x>:<y>', x, y, terrain, distance, links, needs, reach, detour, parcels }] }`.
 - The shape `tools/exploration` (`create(seed, map)`) expects. Keep the world's id beside the area ids; `geography.of([x, y])` gives the area of any place.
-- Ids come from world coordinates: stable across saves and frame sizes. Terrain is derived (water, mountain, hills, forest, dry, meadow); there is no marsh and no declared way round.
+- Ids come from world coordinates: stable across saves and frame sizes. Terrain is derived (water, mountain, hills, marsh, forest, dry, meadow; see the Alpha 12 sections below).
 - Land of the register is not replaced: `parcels` maps it to areas. Exploration states stay separate from ownership.
 - `start` = the home area and those with accessible or owned land. The host still has to make equipment obtainable before it is required.
 
 ### Alpha 12 W3: neighbours and ways
-`areas(ground, parcels)` gives exploration's host geography: `links` (symmetric, crossable on foot, or by boat next to water), `distance` (links from home; `null`: unreachable), `detour` (mountain crossed by a way), `start`, `owned`.
+`areas(ground, parcels)` gives exploration's host geography: `links` (symmetric; real ways over real squares, with the gear in `needs`), `distance` (links from home; `null`: unreachable), `detour` (mountain crossed by a way), `start`, `owned`.
 - Build it from the country's ground before player roads, and keep ids beside the world id.
 - The land register decides ownership and access. After a purchase call `known(parcels)` and mark those areas in the exploration state, so nothing bought is discovered again.
-- Terrain never says `marsh`: the ground does not tell it.
+- `marsh` exists from rules 2 on (addendum below).
 
 ## Alpha 12: world logic and reach
 - New games only: a fishing hut that found no water is scenery, not land (`region()`); saved parcels are read as saved.
 - Expedition areas carry `needs` ('rope' for ground too steep to walk, 'boat' for water or land beyond it); `route(ground, areaId, needs)` is the way.
-  Forest now means as many trees as a forest deposit (24) per area. There is no marsh in these countries, so boots are never needed.
+  Forest (rules 2) means as many trees as a forest deposit (24) per area.
 - Levelling: `EFWorldGround.pads(ground, P.list())` -> per building `{ level, floor, cut, fill, skirt, edge: 'slope'|'wall', against }`. Data only.
 
 ## Alpha 12 addendum: wetlands and rules version
 - `region.rules` is 2. Keep it in a new save; a save without it is rules 1: pass `{ rules: 1 }` to `W.region(biome, o)` and `areas(ground, parcels, o)`.
-- Rules 2: `marsh` areas where at least 12 % of the ground is flat, low and within 1.5 tiles of water (never in dry country). Forest by tree count.
+- Rules 2: `marsh` areas where at least 12 % of the ground is damp: flat, open, with water at most 1.5 tiles away in a straight line
+  (middle to middle of the 0.5-tile squares) that it stands at most 0.25 above. Never in dry country. Forest by tree count.
 - For drawing: `EFWorldGeography.marsh(ground, areaId)` -> `[[x, y], ...]`, the wet squares (reeds). The ground itself is unchanged and stays walkable.
 - `areas[].reach`: 'open' | 'equipment' | 'infrastructure' (a road, cut or bridge would do it) | 'natural' | 'fault'.
 - `scenery`: ids of land cut off only by the edge of the made country. It is drawn as before but is no expedition area (12 in 121 countries).
