@@ -20,6 +20,13 @@ Screen: "Land" has two sides, "Grundstücke" and "Erkunden" (`expeditionview.js`
 - Counting a long absence in slices (K-149, I6).
 - Fog on the areas (I6, with claude3's `c7b17d7`).
 
+## Fishing land (two rules joined)
+claude2's `region()` drops fishing land whose first hut stands dry. The game places a new hut at water since I4. Taken as merged, 26 of 60 tested countries (20 per biome) lost their fishing ground, in 25 of them with water within reach (the hut moves 2 to 26 tiles). The build adapts that one line for the game only (`alpha10/region.patch.json`): the land stays where a new hut can reach water, and goes where it cannot. claude2's module and tests are unchanged.
+
+**Proposal for claude2:** let `region()` take a question "can a hut here reach water?" from its host, so that the build does not have to change the line.
+
+The parcel keeps the dry position in the data; the picture places the hut on the shore, as since I4.
+
 ## For the save
 A save with somebody away cannot be read by Android 3.6 or older (K-152). The save grows by about 44,000 characters (K-153).
 

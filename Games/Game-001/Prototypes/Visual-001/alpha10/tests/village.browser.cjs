@@ -3,7 +3,7 @@
 'use strict'
 const { chromium } = require('playwright')
 const { open } = require('./page.cjs')
-const { ok, done } = require('./kit.cjs')
+const { ok, done, regionOf } = require('./kit.cjs')
 const V = require('../village10.js')
 const record = (biome, seed) => ({ schema: 1, generator: 2, layout: 'alpha07/1', biome, seed })
 
@@ -37,7 +37,10 @@ const record = (biome, seed) => ({ schema: 1, generator: 2, layout: 'alpha07/1',
     const name = biome + ' ' + seed, context = await browser.newContext({ viewport: { width: 412, height: 915 } })
     await context.addInitScript(r => { if (self === top && !localStorage.getItem('ef-alpha10-landscape')) localStorage.setItem('ef-alpha10-landscape', JSON.stringify({ record: r, art: true, quality: null })) }, record(biome, seed))
     const t = await open({ browser, context }); await t.ready(); await t.close(); await t.pass(3, 1500)
-    const got = await t.world(`async w => { const E = w.EF10World, near = (await E.regionOfLater('${biome}')).sites.find(p => p.kind === 'fish').at, kept = E.items().filter(i => i.view === 'works')
+    const land = await t.world(`async w => ((await w.EF10World.regionOfLater('${biome}')).sites.find(p => p.kind === 'fish') || {}).at || null`)
+    ok(name + (water ? ': the new game has its fishing land' : ': with no water to reach there is no fishing land'), water ? !!land : !land, land)
+    const at = land || regionOf(biome, seed).huts[0]
+    const got = await t.world(`async w => { const E = w.EF10World, near = ${JSON.stringify(at)}, kept = E.items().filter(i => i.view === 'works')
       const p = E.spot('fishing_hut', kept, { shore: true, near: [near[0], near[1]] })
       E.set(kept.concat({ key: 'probe', type: 'fishing_hut', view: 'works', at: [p.x, p.y], axis: p.axis }))   // read at once: the game sends its own list again with its next picture
       return { place: p, drawn: E.state().drawn.find(d => d[0] === 'probe') } }`)

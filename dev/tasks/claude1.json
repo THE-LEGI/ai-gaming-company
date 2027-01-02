@@ -216,6 +216,24 @@
         "review by owner and ChatGPT",
         "Android build and phone test (ChatGPT, owner)"
       ]
+    },
+    {
+      "id": "ALPHA-12-I5",
+      "title": "Expeditions with real residents in the playable game (Android 6)",
+      "owner": "claude1",
+      "status": "in_progress",
+      "dependsOn": [
+        "ALPHA-12-I4"
+      ],
+      "baseline": "af25254",
+      "writable": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10",
+        "Games/Game-001/Prototypes/Visual-001/docs",
+        "dev"
+      ],
+      "acceptance": [
+        "Games/Game-001/Prototypes/Visual-001/alpha10/evidence12i5/EXPEDITIONS.md"
+      ]
     }
   ]
 }

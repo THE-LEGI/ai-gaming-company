@@ -39,7 +39,7 @@ const step = () => {
   if (ask && ask[0] !== '@') go.click()
   const tabs = [...document.querySelectorAll('#vnav button')].map(b => b.dataset.tab), open = tab => { document.querySelector('#vnav button[data-tab="' + tab + '"]').click(); for (const d of v.querySelectorAll('details')) d.open = true }
   const btn = [], seen = []
-  for (const tab of tabs) { open(tab); seen.push(v.textContent); for (const x of v.querySelectorAll('button[data-v]')) btn.push({ tab, act: x.dataset.v, row: x.closest('.vrow').textContent }) }
+  for (const tab of tabs) { open(tab); seen.push(v.textContent); for (const x of v.querySelectorAll('.vrow button[data-v]')) btn.push({ tab, act: x.dataset.v, row: x.closest('.vrow').textContent }) }
   const text = seen.join(' ')
   const has = a => btn.find(q => q.act === a), land = re => btn.find(q => /^(access|acquire|develop|well):/.test(q.act) && re.test(q.row))
   const word = goal.match(/Sägewerk|Holzbrücke|Steinbruch|Steinstraße|Eisenbergwerk/), type = { 'Sägewerk': 'sawmill', 'Holzbrücke': 'bridge_wood', 'Steinbruch': 'quarry', 'Steinstraße': 'road_stone', 'Eisenbergwerk': 'iron_mine' }[word && word[0]]
