@@ -195,14 +195,15 @@
       "id": "ALPHA-12-I4",
       "title": "Village drawings and verified performance changes (Android 5)",
       "owner": "claude1",
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": [
         "ALPHA-11D.1"
       ],
       "baseline": "1c0edb3",
       "writable": [
         "Games/Game-001/Prototypes/Visual-001/alpha10",
-        "Games/Game-001/Prototypes/Visual-001/tools/handover/world/landview.js",
+        "Games/Game-001/Prototypes/Visual-001/alpha09",
+        "Games/Game-001/Prototypes/Visual-001/tools/handover/world",
         "Games/Game-001/Prototypes/Visual-001/docs",
         "dev"
       ],
@@ -210,8 +211,11 @@
         "Games/Game-001/Prototypes/Visual-001/alpha10/evidence12i4/VILLAGE.md",
         "Games/Game-001/Prototypes/Visual-001/alpha10/evidence12i4/regression.md"
       ],
-      "result": null,
-      "blockers": []
+      "result": "34be29c",
+      "blockers": [
+        "review by owner and ChatGPT",
+        "Android build and phone test (ChatGPT, owner)"
+      ]
     }
   ]
 }
