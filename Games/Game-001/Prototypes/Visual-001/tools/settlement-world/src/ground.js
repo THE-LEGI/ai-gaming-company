@@ -70,6 +70,14 @@
   function groundwork(g, box) { const h = []; const nx = Math.max(2, Math.ceil((box[2] - box[0]) / STEP)), ny = Math.max(2, Math.ceil((box[3] - box[1]) / STEP));
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) h.push(g.height(box[0] + (box[2] - box[0]) * i / nx, box[1] + (box[3] - box[1]) * j / ny));
     h.sort((a, b) => a - b); const low = h[0], high = h[h.length - 1], floor = h[h.length >> 1]; return { floor, low, high, cut: high - floor, fill: floor - low }; }
-  const api = { read, IS, WHY, LAY, FLOOR, STEP, walkable, groundwork, inPoly, distSeg, distLine };
+  // Which of the placed things stand on ground that falls further than their foundations reach, and what a drawing of the levelling needs (Alpha 12).
+  // things: [{ id, box }] as the plot search lists them. fall: highest minus lowest; level: more than REACH, draw it; floor: where to seat it;
+  // cut, fill; skirt: the levelled area, a slope twice as wide as the step; edge 'wall' instead where a slope would run into water, a way or a neighbour.
+  const REACH = 0.3;
+  function pads(g, things) { return things.map(t => { const w = groundwork(g, t.box), fall = w.high - w.low, level = fall > REACH, m = level ? Math.max(0.5, 2 * Math.max(w.cut, w.fill)) : 0, skirt = [t.box[0] - m, t.box[1] - m, t.box[2] + m, t.box[3] + m], against = [];
+      if (level) { let wet = false, way = false; g.each(Math.max(skirt[0], g.x0), Math.max(skirt[1], g.y0), Math.min(skirt[2], g.x0 + g.nx * STEP - 0.01), Math.min(skirt[3], g.y0 + g.ny * STEP - 0.01), (k, x, y) => { if (x > t.box[0] && x < t.box[2] && y > t.box[1] && y < t.box[3]) return; if (g.wet[k]) wet = true; if (g.way[k]) way = true; });
+        if (wet) against.push('water'); if (way) against.push('way'); if (things.some(o => o !== t && o.box[0] < skirt[2] && o.box[2] > skirt[0] && o.box[1] < skirt[3] && o.box[3] > skirt[1])) against.push('neighbour'); }
+      return { id: t.id, fall, level, floor: w.floor, cut: w.cut, fill: w.fill, box: t.box, skirt, edge: !level ? null : against.length ? 'wall' : 'slope', against }; }); }
+  const api = { read, IS, WHY, LAY, FLOOR, STEP, walkable, pads, REACH, groundwork, inPoly, distSeg, distLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFWorldGround = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

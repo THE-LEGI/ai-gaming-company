@@ -10,8 +10,13 @@ for (const [b, s] of [['original', 0], ['alpine', 1], ['alpine', 2], ['alpine', 
 
     b + ' ' + s + ': ' + reach.length + ' of ' + m.areas.length + ' areas reachable, farthest ' + Math.max(...reach.map(a => a.distance)) + ' links, ' + m.areas.filter(a => a.detour).length + ' passes', { oneSided: oneSided.length, owned })
   const Gr = require('../../settlement-world/src/ground.js'), g = w.ground, land = reach.filter(a => a.id !== m.home && a.terrain !== 'water'), tried = land.filter((a, i) => i % 9 === 0)
-  const bad = tried.filter(a => { const r = G.route(g, a.id); return !r || r.some((p, i) => { const k = g.idx(p[0], p[1]); return !Gr.walkable(g, k) || i && Math.abs(Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) - 0.5) > 1e-6 }) })
-  ok(tried.length > 5 && !bad.length, b + ' ' + s + ': the way into ' + tried.length + ' areas is walkable step by step', bad.map(a => a.id).slice(0, 5))
+  const bad = tried.filter(a => { const r = G.route(g, a.id, a.needs); return !r || r.some((p, i) => { const k = g.idx(p[0], p[1]); return !G.passes(g, k, a.needs) || i && Math.abs(Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) - 0.5) > 1e-6 }) })
+  ok(tried.length > 5 && !bad.length, b + ' ' + s + ': the way into ' + tried.length + ' areas holds step by step with its gear', bad.map(a => a.id).slice(0, 5))
+  const count = n => reach.filter(a => a.needs.join() === n).length; console.log('     without gear ' + count('') + ', rope ' + count('rope') + ', boat ' + count('boat') + ', both ' + count('rope,boat') + ', never ' + (m.areas.length - reach.length) + '; forest ' + m.areas.filter(a => a.terrain === 'forest').length)
+  if (Ex) { const e = Ex.create('t', m, {}), D = e.data.areas, missing = []
+    for (const terrain of new Set(reach.filter(a => D[a.id].state === 'unknown').map(a => a.terrain))) { const list = reach.map(a => D[a.id]).filter(a => a.terrain === terrain && a.state === 'unknown'), Rn = require(path.resolve(process.argv[2], '../identity/src/rng.js'))
+      if (!list.some(a => a.rare || Rn.stream('t', 'rare', a.id)() < 0.18)) missing.push(terrain) }
+    ok(!missing.length, b + ' ' + s + ': every explorable kind of land has its rare discovery in reach', missing) }
   if (Ex) { let good = true, why = ''; try { const e = Ex.create('t', m, {}); good = e.targets().length > 0 } catch (x) { good = false; why = x.message } ok(good, b + ' ' + s + ': exploration takes the map and has somewhere to go', why) }
 }
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0)

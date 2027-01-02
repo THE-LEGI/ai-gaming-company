@@ -9,10 +9,20 @@
     marsh: { pace: 1.7, forage: 3, needs: ['boots'] }, dry: { pace: 1.5, forage: 4, needs: ['water_skins'] }, water: { pace: 1.6, forage: 2.5, needs: ['boat'] } };
   const PHYSICAL = ['boat'];          // no way round can replace these
   const EQUIPMENT = ['rope', 'warm_clothes', 'boots', 'water_skins', 'boat'];
-  const FRIGHTS = { meadow: ['strange_lights'], forest: ['strange_noises', 'old_bones'], hills: ['dark_cave', 'old_bones'], mountain: ['rockfall', 'dark_cave'], marsh: ['thick_fog', 'strange_lights'], dry: ['sand_storm', 'old_bones'], water: ['thick_fog', 'dark_shape'] };
+  const RARELY = 0.18, FRIGHTS = { meadow: ['strange_lights'], forest: ['strange_noises', 'old_bones'], hills: ['dark_cave', 'old_bones'], mountain: ['rockfall', 'dark_cave'], marsh: ['thick_fog', 'strange_lights'], dry: ['sand_storm', 'old_bones'], water: ['thick_fog', 'dark_shape'] };
   const FINDS = { meadow: ['herbs', 'old_path'], forest: ['berries', 'animal_tracks'], hills: ['clay_bank', 'viewpoint'], mountain: ['viewpoint', 'spring'], marsh: ['reeds', 'old_path'], dry: ['old_well', 'viewpoint'], water: ['shells', 'driftwood'] };
   const RARE = { meadow: 'stone_circle', forest: 'ancient_oak', hills: 'ruined_mill', mountain: 'crystal_cave', marsh: 'sunken_bell', dry: 'painted_rock', water: 'old_wreck' };
   const needsOf = (terrain, t) => { const needs = TERRAIN[terrain].needs.slice(); if (C.season(dayOf(t)) === 'winter' && !needs.includes('warm_clothes') && (terrain === 'hills' || terrain === 'forest')) needs.push('warm_clothes'); return needs; };
+  const gearFor = (a, t) => [...new Set(needsOf(a.terrain, t).concat(a.access || []))];          // what the land asks for and what the way there asks for
+  // Nothing important stays out of reach by bad luck (Alpha 12): of every kind of land that can be explored, its rare discovery and both of its finds
+  // lie somewhere one can get to. Decided once, when the world is made.
+  function promise(areas, seed) {
+    const open = Object.values(areas).filter(a => a.state !== 'unknown').map(a => a.id), reach = new Set(open), next = a => a.links ? a.links : Object.values(areas).filter(b => !b.links && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1).map(b => b.id);
+    for (const q = open.slice(); q.length;) for (const id of next(areas[q.shift()])) if (!reach.has(id)) { reach.add(id); q.push(id); }
+    for (const terrain of Object.keys(TERRAIN)) { const list = [...reach].map(id => areas[id]).filter(a => a.state === 'unknown' && a.terrain === terrain).sort((a, b) => (a.id < b.id ? -1 : 1)); if (!list.length) continue;
+      const found = a => a.find || R.stream(seed, 'find', a.id).pick(FINDS[terrain]); if (!list.some(a => R.stream(seed, 'rare', a.id)() < RARELY)) R.stream(seed, 'promise', terrain).pick(list).rare = true;
+      const free = list.slice(); for (const f of FINDS[terrain]) { let at = free.findIndex(a => found(a) === f); if (at < 0 && free.length) { at = 0; free[0].find = f; } if (at >= 0) free.splice(at, 1); } }
+  }
   const fail = (error, more) => Object.assign({ ok: false, error }, more), ok = more => Object.assign({ ok: true }, more);
   const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
   const dayOf = t => Math.floor(t / DAY);
@@ -23,9 +33,11 @@
   function create(seed, map, o) {
     const areas = {}; for (const a of map.areas) { if (!TERRAIN[a.terrain]) throw new Error('exploration: unknown terrain ' + a.terrain);
       const d = a.detour; if (d && (!stock(d.avoids) || d.avoids.some(i => PHYSICAL.includes(i)) || !(d.factor >= 1))) throw new Error('exploration: impossible detour at ' + a.id);
-      areas[a.id] = { id: a.id, x: a.x, y: a.y, terrain: a.terrain, state: 'unknown', tries: 0, unequipped: 0, finds: [], links: a.links ? a.links.slice() : null, distance: a.distance || null, detour: d ? { avoids: d.avoids.slice(), factor: d.factor } : null }; }
+      if (a.needs && !stock(a.needs)) throw new Error('exploration: unknown gear at ' + a.id);
+      areas[a.id] = { access: a.needs ? a.needs.slice() : [], id: a.id, x: a.x, y: a.y, terrain: a.terrain, state: 'unknown', tries: 0, unequipped: 0, finds: [], links: a.links ? a.links.slice() : null, distance: a.distance || null, detour: d ? { avoids: d.avoids.slice(), factor: d.factor } : null }; }
     for (const a of Object.values(areas)) for (const l of a.links || []) if (!areas[l] || !(areas[l].links || []).includes(a.id)) throw new Error('exploration: one-sided link at ' + a.id);
     for (const id of map.start) areas[id].state = id === map.home ? 'owned' : 'accessible';
+    promise(areas, String(seed));
     return make({ schema: SCHEMA, seed: String(seed), home: map.home, mode: (o && o.mode) === 'cozy' ? 'cozy' : 'normal', next: 1, now: 0, areas, expeditions: [], history: [], notices: [], notice: 1, keys: [], cozy: null });
   }
 
@@ -57,7 +69,7 @@
       const p = party(ids); if (!p.ok) return p;
       const food = supplies && supplies.food !== undefined ? supplies.food : 0, items = (supplies && supplies.items) || [];
       if (!int(food, 0, 1e6)) return fail('bad_supplies'); if (!stock(items)) return fail('unknown_item');
-      const t = TERRAIN[a.terrain], winter = C.season(dayOf(now || D.now)) === 'winter', needs = needsOf(a.terrain, now || D.now);
+      const t = TERRAIN[a.terrain], winter = C.season(dayOf(now || D.now)) === 'winter', needs = gearFor(a, now || D.now);
       let missing = needs.filter(i => !items.includes(i)); const d = a.detour, detour = missing.length > 0 && !!d && a.unequipped >= DETOUR_AFTER && missing.every(i => d.avoids.includes(i)); if (detour) missing = [];
       const way = Math.round(steps(a) * STEP * t.pace * (detour ? d.factor : 1)), need = ids.length * Math.max(1, Math.ceil((2 * way + SEARCH) / 3600));
       // what is not carried is gathered on the way: every ration brought shortens the journey
@@ -100,8 +112,8 @@
       }
       if (e.phase === 'waiting') return turnBack(e, t, 'frightened');          // no answer: they come home safely
       if (e.phase === 'searching') {
-        const find = R.stream(D.seed, 'find', e.area).pick(FINDS[a.terrain]); if (!a.finds.includes(find)) e.learned.push('find:' + find);
-        const rare = RARE[a.terrain]; if (R.stream(D.seed, 'rare', e.area)() < 0.18 && !a.finds.includes(rare)) e.learned.push('rare:' + rare);
+        const find = a.find || R.stream(D.seed, 'find', e.area).pick(FINDS[a.terrain]); if (!a.finds.includes(find)) e.learned.push('find:' + find);
+        const rare = RARE[a.terrain]; if ((a.rare || R.stream(D.seed, 'rare', e.area)() < RARELY) && !a.finds.includes(rare)) e.learned.push('rare:' + rare);
         e.searched = true; return turnBack(e, t, 'explored');
       }
       // home: now the village learns what they saw
@@ -163,7 +175,7 @@
     // what the village may know of the journeys under way; a fright only while it waits for an answer
     const expeditions = () => D.expeditions.map(e => ({ id: e.id, owner: e.owner, area: e.area, party: e.party.slice(), phase: e.phase, left: e.left, fright: e.phase === 'waiting' ? e.fright : null, deadline: e.phase === 'waiting' ? e.at : null }));
     // equipment without which some place within reach stays shut: the host has to make it obtainable
-    const needed = now => [...new Set(targets().flatMap(a => needsOf(a.terrain, now || D.now).filter(i => !(a.detour && a.detour.avoids.includes(i)))))].sort();          // with what this season asks for
+    const needed = now => [...new Set(targets().flatMap(a => gearFor(a, now || D.now).filter(i => !(a.detour && a.detour.avoids.includes(i)))))].sort();          // with what this season asks for
     // for the home screen: unseen notices, oldest first
     const notices = () => D.notices.filter(n => !n.seen).map(n => Object.assign({}, n));
     function acknowledge(n) { const x = D.notices.find(q => q.n === n); if (!x) return fail('unknown_notice'); x.seen = true; return ok(); }
