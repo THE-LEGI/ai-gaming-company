@@ -76,7 +76,7 @@
       if (snow) { if (t.kind !== 'broadleaf') for (let j = 0; j < 3; j++) { const z = t.z + h * (0.3 + 0.2 * j), r = h * 0.2 * (1 - 0.25 * j); poly(c, [[t.x - r, t.y + r * 0.2, z], [t.x, t.y, z + h * 0.3], [t.x + r, t.y - r * 0.2, z], [t.x, t.y + r * 0.5, z + h * 0.06]], snowCss(0.9)); } else { const q = P([t.x, t.y, t.z + h * 0.82]); c.fillStyle = snowCss(0.85); c.beginPath(); c.ellipse(q[0], q[1] - h * 6 * sc, h * 20 * sc, h * 7 * sc, 0, 0, TAU); c.fill(); } return; }
       line(c, [b, [t.x, t.y, t.z + h * (t.kind === 'broadleaf' ? 0.5 : 0.75)]], css(mix(lit([84, 62, 44], null))), Math.max(1, h * 3.2 * sc));
       if (t.kind === 'broadleaf') { const base = [[70, 112, 58], [86, 126, 62], [102, 130, 60], [64, 100, 66]][(t.s * 4) | 0], autumn = B.name === 'arid' ? [128, 124, 70] : base; for (let j = 0; j < 5; j++) { const a = t.s * 9 + j * 1.9, rr = h * (0.2 + 0.06 * ((j * 7) % 3)), q = P([t.x + Math.cos(a) * h * 0.14, t.y + Math.sin(a) * h * 0.14, t.z + h * (0.55 + 0.11 * (j % 3))]), sh = j < 2 ? 0.72 : j < 4 ? 0.95 : 1.12; c.fillStyle = css(mix(lit(autumn.map(v => v * sh), j < 2 ? null : NZ))); c.beginPath(); c.ellipse(q[0], q[1], rr * 62 * sc, rr * 50 * sc, 0, 0, TAU); c.fill(); } }
-      else { const tiers = t.kind === 'spruce' ? 6 : 4, w0 = h * (t.kind === 'spruce' ? 0.2 : 0.27), dark = t.kind === 'spruce' ? [34, 74, 60] : [48, 92, 66]; for (let j = 0; j < tiers; j++) { const z = t.z + h * (0.16 + 0.62 * j / tiers), r = w0 * (1 - 0.72 * j / tiers), tip = [t.x, t.y, z + h * (0.9 / tiers + 0.14)], k = 1 + 0.1 * ((j + (t.s * 10 | 0)) % 2);
+      else { const tiers = h*sc*60<17?3:h*sc*60<28?4:t.kind === 'spruce' ? 6 : 4, w0 = h * (t.kind === 'spruce' ? 0.2 : 0.27), dark = t.kind === 'spruce' ? [34, 74, 60] : [48, 92, 66]; for (let j = 0; j < tiers; j++) { const z = t.z + h * (0.16 + 0.62 * j / tiers), r = w0 * (1 - 0.72 * j / tiers), tip = [t.x, t.y, z + h * (0.9 / tiers + 0.14)], k = 1 + 0.1 * ((j + (t.s * 10 | 0)) % 2);
           poly(c, [[t.x - r, t.y + r, z], [t.x + 0.12 * r, t.y + 0.4 * r, z - 0.03 * h], tip], css(mix(lit(dark.map(v => v * 1.25 * k), [-0.3, 0.6, 0.74])))); poly(c, [[t.x + r, t.y - r, z], [t.x + 0.12 * r, t.y + 0.4 * r, z - 0.03 * h], tip], css(mix(lit(dark.map(v => v * 0.8 * k), [0.7, -0.2, 0.68])))); } } }
     function rock(c, r, snow) { const q = P([r.x, r.y, r.z]), R = r.r * 60 * sc; if (snow) { c.fillStyle = snowCss(0.9); c.beginPath(); c.ellipse(q[0] - R * 0.1, q[1] - R * 0.45, R * 0.7, R * 0.3, 0, 0, TAU); c.fill(); return; } c.fillStyle = css(lit(site.biome.rock.map(v => v * 0.62), null)); c.beginPath(); c.ellipse(q[0], q[1] - R * 0.25, R, R * 0.62, 0, 0, TAU); c.fill(); c.fillStyle = css(lit(site.biome.rock, NZ)); c.beginPath(); c.ellipse(q[0] - R * 0.18, q[1] - R * 0.42, R * 0.7, R * 0.4, -0.3, 0, TAU); c.fill(); }
     const bankStone = i => { const R = site.river, bd = site.bounds, x = bd.x[0] + (bd.x[1] - bd.x[0]) * hash(i, 911), side = i % 2 ? 1 : -1; return { x, y: R.c(x) + side * (R.half(x) + 0.04 + 0.3 * hash(i, 912)), z: R.surface + 0.04, r: 0.035 + 0.06 * hash(i, 913) }; };
@@ -112,7 +112,7 @@
       poly(c, strip(1, 0.42), css(lit(B.soil.map(v => v * 0.8), NZ))); poly(c, strip(1, 0.2), css(lit([150, 146, 132], NZ)));
       if (R.seasonalBed) { poly(c, strip(1, 0), css(lit([168, 150, 118], NZ))); poly(c, strip(0.34, 0), css(skyMix(wat))); }
       else { poly(c, strip(1, 0), css(skyMix(wat.map(v => v * 1.5 + 30)))); poly(c, strip(0.8, 0), css(skyMix(wat.map(v => v * 1.15)))); poly(c, strip(0.52, 0), css(skyMix(wat.map(v => v * 0.86)))); poly(c, strip(0.26, 0), css(skyMix(wat.map(v => v * 0.68)))); }
-      { const rp = new Path2D(); strip(R.seasonalBed ? 0.34 : 1, 0).forEach((p, i) => { const q = P(p); i ? rp.lineTo(q[0], q[1]) : rp.moveTo(q[0], q[1]); }); rp.closePath(); building.river = rp; }
+      { const rp = new Path2D(), limits=[-Infinity,-Infinity,-Infinity,-Infinity,-Infinity,-Infinity,-Infinity,-Infinity]; strip(R.seasonalBed ? 0.34 : 1, 0).forEach((p, i) => { const q = P(p),x=q[0],y=q[1];[x,-x,y,-y,x+2*y,-x-2*y,x-2*y,2*y-x].forEach((v,i)=>limits[i]=Math.max(v,limits[i])); i ? rp.lineTo(q[0], q[1]) : rp.moveTo(q[0], q[1]); }); rp.closePath(); building.river = rp; riverLimits.set(rp,limits); }
       for (let i = 0; i < 300; i++) { const x = bd.x[0] + (bd.x[1] - bd.x[0]) * hash(i, 901), y = R.c(x) + (hash(i, 902) - 0.5) * 2 * R.half(x) * 0.95, q = P([x, y, R.surface - 0.02]); if (LV && !inReach([x, y, 0], 20, 20)) continue; c.fillStyle = 'rgba(30,50,48,.28)'; c.beginPath(); c.ellipse(q[0], q[1], (3 + 6 * hash(i, 903)) * sc, (1.6 + 3 * hash(i, 904)) * sc, 0, 0, TAU); c.fill(); }
       for (let i = 0; i < 520; i++) { const s = bankStone(i), x = s.x, y = s.y; if (LV && !inReach([x, y, 0], 20, 16)) continue; rock(c, s); if (hash(i, 914) < 0.5) rock(sn, { x, y, z: R.surface + 0.04, r: 0.05 }, true); }
       for (const r of R.rocks) rock(c, { x: r.x, y: r.y, z: R.surface, r: r.r });
@@ -277,11 +277,31 @@
       if (home && home[name] && !(full && dUse)) { c.imageSmoothingEnabled = !coarse; c.imageSmoothingQuality = 'low'; if (z === 1 && !sx && !sy) c.drawImage(home[name], 0, 0); else c.drawImage(home[name], cam.tx + sx, cam.ty + sy, CW * z, CH * z); if (z > 1.001) stats.homeFrames++; }
       if (dUse && (name === 'ground' || full)) { if (Math.abs(k - 1) < 1e-9) c.drawImage(detail[name], Math.round(ox - detail.cam.ox) + sx, Math.round(oy - detail.cam.oy) + sy); else { c.imageSmoothingEnabled = !coarse; c.imageSmoothingQuality = 'low'; c.drawImage(detail[name], ox + sx - detail.cam.ox * k, oy + sy - detail.cam.oy * k, detail.cam.W * k, detail.cam.H * k); } }
       c.imageSmoothingEnabled = true; }
-    const livePath = path => { if (LV) { const h = home.cam, k = sc / h.sc, q = new Path2D(); q.addPath(path, new DOMMatrix([k, 0, 0, k, ox - h.ox * k, oy - h.oy * k])); return q; } if (cam.z === 1 && !cam.tx && !cam.ty) return path; const q = new Path2D(); q.addPath(path, new DOMMatrix([cam.z, 0, 0, cam.z, cam.tx, cam.ty])); return q; };
+    const riverLimits=new WeakMap(), projectedPaths=new WeakMap();
+    function noRiver(){
+      if(!LV||!home||!riverPath||ui.faults&&ui.faults.reflectionUnclipped)return false;
+      const b=riverLimits.get(riverPath);if(!b)return false;
+      const h=home.cam,k=sc/h.sc,x=ox-h.ox*k,y=oy-h.oy*k;
+      return b[0]*k+x < -4||b[1]*k-x < -CW-4||b[2]*k+y < -4||b[3]*k-y < -CH-4||
+        b[4]*k+x+2*y < -12||b[5]*k-x-2*y < -CW-2*CH-12||
+        b[6]*k+x-2*y < -2*CH-12||b[7]*k-x+2*y < -CW-12;
+    }
+    const livePath = path => { if (LV) {
+      const h=home.cam,k=sc/h.sc,x=ox-h.ox*k,y=oy-h.oy*k,prev=projectedPaths.get(path);
+      if(prev&&prev.k===k&&prev.x===x&&prev.y===y)return prev.q;
+      const q=new Path2D();q.addPath(path,new DOMMatrix([k,0,0,k,x,y]));
+      projectedPaths.set(path,{k,x,y,q});return q;
+    } if (cam.z === 1 && !cam.tx && !cam.ty) return path; const q = new Path2D(); q.addPath(path, new DOMMatrix([cam.z, 0, 0, cam.z, cam.tx, cam.ty])); return q; };
     // ------------------------------------------------------------------ water, wetness, snow, cloud shadows
     const gaps = () => site.trees.map(tr => (site.river.c(tr.x) - site.river.half(tr.x)) - tr.y); let bankGap = gaps();       // how far each tree stands behind the far bank; trees and river do not move
+    let waveSite, waves=[], reflections=[];
     function water(dt) {
+      if(noRiver()){if(!(ui.faults&&ui.faults.riverOverTrees))LV.blit(g,'near');return;}
       const R = site.river, bd = site.bounds, mot = ui.calm || ui.reduceMotion ? 0 : 1, t = tNow * mot, n = Q.level === 'LOW' ? 70 : Q.level === 'HIGH' ? 300 : 170, k = lightK;
+      if(waveSite!==site){
+        waves=[];reflections=[];waveSite=site;
+        for(let i=0;i<site.trees.length;i+=2)if(!(bankGap[i]<0||bankGap[i]>2.4))reflections.push(i);
+      }
       g.save(); if (!(ui.faults && ui.faults.reflectionUnclipped)) g.clip(livePath(riverPath));
       // the bridge stands in the cached ground layer: the live water is drawn around it, never over deck, railings, abutments or pier
       if (bridgeCut && !(ui.faults && ui.faults.waterOverBridge)) for (const cut of bridgeCut) g.clip(livePath(cut), 'evenodd');
@@ -289,14 +309,14 @@
       if (Q.level !== 'LOW') { g.globalAlpha = 0.22 * (0.4 + 0.6 * (1 - env.cloud)) * (1 - 0.7 * env.dark) + 0.02; const oldR = ui.faults && ui.faults.reflectionOffset;
         // A reflection is the mirror image in the water surface: a point at height s above the water appears at the same screen x, s below
         // the surface (TASK-003a: tree reflections were pushed sideways by up to 1.6 tiles, the bridge reflection by a fixed half tile).
-        for (let i = 0; i < site.trees.length; i += 2) { const tr = site.trees[i], dd = bankGap[i]; if (dd < 0 || dd > (oldR ? 1.6 : 2.4) || !onScreen([tr.x, tr.y, 0], 60)) continue; const q = oldR ? P([tr.x + dd * 0.5 + 0.35, tr.y + dd + 0.35 + dd * 0.5, R.surface]) : P([tr.x, tr.y, 2 * R.surface - tr.z - tr.h * 0.5]); g.fillStyle = '#12281f'; g.beginPath(); g.ellipse(q[0] + 2 * sc * Math.sin(t * 1.3 + i), q[1], tr.h * (oldR ? 9 : 11) * sc, tr.h * (oldR ? 26 : 0.42 * ZPX) * sc, 0, 0, TAU); g.fill(); }
+        for (const i of reflections) { const tr = site.trees[i], dd = bankGap[i]; if (dd < 0 || dd > (oldR ? 1.6 : 2.4) || !onScreen([tr.x, tr.y, 0], 60)) continue; const q = oldR ? P([tr.x + dd * 0.5 + 0.35, tr.y + dd + 0.35 + dd * 0.5, R.surface]) : P([tr.x, tr.y, 2 * R.surface - tr.z - tr.h * 0.5]); g.fillStyle = '#12281f'; g.beginPath(); g.ellipse(q[0] + 2 * sc * Math.sin(t * 1.3 + i), q[1], tr.h * (oldR ? 9 : 11) * sc, tr.h * (oldR ? 26 : 0.42 * ZPX) * sc, 0, 0, TAU); g.fill(); }
         if (oldR) { const br = site.bridge, q0 = P([br.a[0] + 0.5, br.a[1] + 0.5, R.surface]), q1 = P([br.b[0] + 0.5, br.b[1] + 0.5, R.surface]); g.strokeStyle = '#141c22'; g.lineWidth = 26 * sc; g.beginPath(); g.moveTo(q0[0], q0[1]); for (let s = 1; s <= 6; s++) g.lineTo(lerp(q0[0], q1[0], s / 6) + 2.5 * sc * Math.sin(t * 2 + s), lerp(q0[1], q1[1], s / 6)); g.stroke(); }
         else { const G = bridgeGeom(), zm = 2 * R.surface - (G.z - 0.12), wob = k => 2.5 * sc * Math.sin(t * 2 + k); g.fillStyle = '#141c22'; g.beginPath(); [G.at(-0.05, -1, zm), G.at(1.05, -1, zm), G.at(1.05, 1, zm), G.at(-0.05, 1, zm)].forEach((p, k) => { const q = P(p); k ? g.lineTo(q[0] + wob(k), q[1]) : g.moveTo(q[0] + wob(k), q[1]); }); g.closePath(); g.fill(); }       // the underside of the deck, mirrored
         g.globalAlpha = 1; }
       // ripples follow the local tangent; faster in the channel, slower at the banks
       const bright = css([lerp(150, 255, 1 - env.dark), lerp(170, 255, 1 - env.dark), lerp(200, 255, 1 - env.dark)], 0.2 + 0.25 * k.sunI + 0.12 * env.wind.speed);
       g.strokeStyle = bright; g.lineWidth = Math.max(1, 1.3 * sc); g.beginPath();
-      for (let i = 0; i < n; i++) { const q = (hash(i, 31) - 0.5) * 1.8, x0 = bd.x[0] + (bd.x[1] - bd.x[0]) * hash(i, 32), sp = R.speed(x0, R.c(x0) + q * R.half(x0)), span = 6 + 6 * hash(i, 33), x = bd.x[0] + ((x0 - bd.x[0] + t * sp * 1.1) % (bd.x[1] - bd.x[0])), y = R.c(x) + q * R.half(x), sl = R.slope(x), len = (0.12 + 0.3 * sp) * (0.6 + 0.8 * hash(i, 34));
+      for (let i = 0; i < n; i++) { if(!waves[i]){const q = (hash(i, 31) - 0.5) * 1.8, x0 = bd.x[0] + (bd.x[1] - bd.x[0]) * hash(i, 32), sp = R.speed(x0, R.c(x0) + q * R.half(x0)), span = 6 + 6 * hash(i, 33);waves[i]={q,x0,sp,span};} const {q,x0,sp,span}=waves[i], x = bd.x[0] + ((x0 - bd.x[0] + t * sp * 1.1) % (bd.x[1] - bd.x[0])), y = R.c(x) + q * R.half(x), sl = R.slope(x), len = (0.12 + 0.3 * sp) * (0.6 + 0.8 * hash(i, 34));
         if (R.seasonalBed && Math.abs(q) > 0.3) continue; const a = P([x, y, R.surface]), b = P([x + len, y + sl * len, R.surface]); if (a[0] < -20 || a[0] > CW + 20 || a[1] < -20 || a[1] > CH + 20) continue; g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); void span; }
       g.stroke();
       // wind ripples across the current (they do not reverse it)

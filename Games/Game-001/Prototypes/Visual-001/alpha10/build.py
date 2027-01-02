@@ -3,7 +3,7 @@
 #   python3 build.py                 -> EF-Alpha10G.html
 #   python3 build.py - <out.html>    -> the same, written elsewhere (to check that the file is up to date)
 from pathlib import Path
-import json,re,subprocess,sys,tempfile
+import hashlib,json,re,subprocess,sys,tempfile
 D=Path(__file__).resolve().parent
 T=D/'../tools'
 if len(sys.argv)>1 and sys.argv[1]!='-':world=Path(sys.argv[1]).read_text()
@@ -93,7 +93,35 @@ starts=[m for m in re.finditer(r'<script>([\s\S]*?)</script>',world) if "const $
 assert len(starts)==1,'start script of the world page'
 world=world[:starts[0].start()]+added+world[starts[0].start():]
 # the picture takes only a few checked values from the page around it: speed step, machine counts, day or night, pause, large view, and what stands where
-world=world.replace('</head>','<style>'+(D/'world.css').read_text()+'</style><script>'+(D/'bridge.js').read_text()+'</script></head>',1)
+# ALPHA 12 I4: what the Android builds 3.1 to 3.6 changed in the world page, kept here so that a new build does not lose it (alpha10p patched a finished page).
+# Wider start view and at most 200 % (3.x); 'Bildautomatik'; the saved country on the device (bridge.js efLocalCountry) and the village in the very first picture.
+patch('cam.home = innerWidth < 380 ? 0.85 : 0.7;',
+      'cam.home = innerWidth < 380 ? 0.78 : 0.65;')
+patch('px, min: 0.4 }); cam.onTap',
+      'px, min: 0.4, max: 2 }); cam.onTap')
+patch('cam.z >= 2.999',
+      'cam.z >= cam.max - 0.001')
+patch('Math.min(3, Math.max(1, c.z * Math.exp',
+      'Math.min(cam.max, Math.max(cam.min, c.z * Math.exp')
+patch('cam.focus(p.id, f.b, f.z)',
+      'cam.focus(p.id, f.b, Math.min(cam.max,f.z))')
+patch('  function setQuality(q) {',(D/'mobile10.js').read_text()+'  function setQuality(q) {')
+patch('R.Q.level = q; refit(); frameT.length',
+      'R.Q.level = q; R.Q.resScale=1; mobile.reset(); refit(); frameT.length')
+patch('window.EFWorldPage = { S, W,',
+      'window.EFWorldPage = { mobile, S, W,')
+patch('if (hash.manual) return; const dt = lastT',
+      'if (hash.manual) return; mobile.sample(now,now-lastT); const dt = lastT')
+patch('const start = () => { setup(); if (ui.obs)',
+      "const start = () => {\n    let v;try{v=parent!==window&&parent.efStartup}catch(_){}\n    if(v&&window.EF10World&&JSON.stringify(v.record||null)===JSON.stringify(record||null)){\n      EF10World.set(v.items,1);\n      if(v.light==='night'||v.light==='day')ui.clock=v.light==='night'?22.2:11;\n    }\n    setup(); if (ui.obs)")
+patch('text = JSON.stringify(generate(config));',
+      "text = JSON.stringify(typeof window!=='undefined'&&window.efLocalCountry?window.efLocalCountry('plan',S.key,()=>generate(config),p=>p.validation.ok&&p.metadata&&p.terrain&&p.water&&Array.isArray(p.roads)):generate(config));")
+patch('if (whole) return whole; const add = {}; for (const n of LISTS)',
+      'if (whole) return whole;\n      const generateOuter=()=>{const add = {}; for (const n of LISTS)')
+patch('add[n].push(t); }\n      const inside',
+      "add[n].push(t); } return add};\n      const add=typeof window!=='undefined'&&window.efLocalCountry?\n        window.efLocalCountry('rim',JSON.stringify([world,SCHEMA,factor,site.seed,site.biome.name,!!site.regional,core]),generateOuter,a=>LISTS.every(n=>Array.isArray(a[n]))):generateOuter();\n      const inside")
+land=hashlib.sha256(world.encode()).hexdigest()[:12]      # the stamp of this code, for the country kept on the device
+world=world.replace('</head>','<style>'+(D/'world.css').read_text()+'</style><script>window.EF10_LAND="'+land+'";'+(D/'bridge.js').read_text()+'</script></head>',1)
 t=(D/'screen.html').read_text()
 css=(D/'style.css').read_text()
 assert '</style' not in css.lower()

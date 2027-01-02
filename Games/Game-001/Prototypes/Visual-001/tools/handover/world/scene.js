@@ -93,7 +93,7 @@
     function rayHits(p, o) { let t0 = 1e-6, t1 = 1e9; for (let a = 0; a < 3; a++) { const lo = (o.min[a] - p[a]) / VIEW[a], hi = (o.max[a] - p[a]) / VIEW[a]; t0 = Math.max(t0, Math.min(lo, hi)); t1 = Math.min(t1, Math.max(lo, hi)); } if (t0 >= t1) return false;
       if (!o.top) return true; for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8, q = [p[0] + VIEW[0] * t, p[1] + VIEW[1] * t, p[2] + VIEW[2] * t]; if (q[2] <= o.top(q[0], q[1])) return true; } return false; }
     const SLOTS = ['mine', 'furnace', 'hall', 'caster'];
-    function slotOf(x, y, h) { const occ = occluders(); for (const sl of SLOTS) for (const o of occ) if (o.slot === sl) for (const z of [0.02, h * 0.5, h]) if (rayHits([x, y, z], o)) return sl; return 'open'; }
+    function slotOf(x, y, h, occ = occluders()) { for (const sl of SLOTS) for (const o of occ) if (o.slot === sl) for (const z of [0.02, h * 0.5, h]) if (rayHits([x, y, z], o)) return sl; return 'open'; }
     Object.assign(K, { occluders, rayHits, slotOf, VIEW });
     // Plan of the solid things outside the mine as named boxes in world tiles (TASK-003a): what stands where, for the checks of overlap, support and walking
     // routes. 'g' groups parts of one object (parts of a group may touch); z0 > 0 without 'on' means: carried by the named neighbour.
@@ -279,7 +279,14 @@
     // where the camera goes for a building: a point of the 100 % picture and a zoom that shows it whole
     function focusOf(id) { const pts = []; for (const pc of pieces()) if (pc.id === id && pc.part !== 'conveyor') for (const p of pc.pts) pts.push(P(p)); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), c = K.cam;
       const b = [((x0 + x1) / 2 - c.tx) / c.z, ((y0 + y1) / 2 - c.ty) / c.z], fit = Math.min(K.CW / ((x1 - x0) / c.z), K.CH * 0.8 / ((y1 - y0) / c.z)) * 0.92; return { b, z: clamp(fit, 1.9, 3) }; }
-    Object.assign(K, { pick, pieces, focusOf, groundAt, hullOf, workLights });
+    let previousHit;
+    function centerHit(x,y){
+      const o=P([0,0,0]),m=mine3(),shape=m&&m.hitShape(),p=previousHit;
+      if(p&&p.design===K.D&&p.m===m&&p.shape===shape&&p.x===x&&p.y===y&&p.s===K.sc&&p.ox===o[0]&&p.oy===o[1])return p.result;
+      const result=pick(x,y,true);
+      previousHit={design:K.D,m,shape,x,y,s:K.sc,ox:o[0],oy:o[1],result};return result;
+    }
+    Object.assign(K, { pick, centerHit, pieces, focusOf, groundAt, hullOf, workLights });
     // ---------------------------------------------------------------- the frame
     let GROWTH = null;
     K.lampPools = []; K.order = []; const note = name => { K.order.push(name); };       // K.order: the groups of the last frame in painting order (read by the audit checks)
@@ -297,9 +304,10 @@
       const tr = S.truck, cr = S.crane, lamps = K.site.props.lamps.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y));
       // TASK-003a. Free-standing things by depth: slot[k] holds what must be painted before building k (see slotOf); 'open' is in front of every building.
       const OM = ui.omit || {}, slots = { mine: [], furnace: [], hall: [], caster: [], open: [] }, top = !!RF().peopleOnTop;
-      for (const l of lamps) slots[top ? (l.y < 3 ? 'mine' : 'open') : (l.y < 3 ? 'mine' : slotOf(l.x, l.y, l.h))].push(() => lamp(l));
-      if (!OM.people) for (const w of (K.people ? K.people.list : [])) { const sl = top ? 'open' : slotOf(w.pos[0], w.pos[1], 0.9 * (w.build || 1)); w.slot = sl; if (sl !== 'open') slots[sl].push(() => person(w)); }
-      if (!OM.people && K.people && K.people.props) for (const k of Object.keys(K.people.props)) { const pr = K.people.props[k]; slots[top ? 'open' : slotOf(pr.p[0], pr.p[1], 0.12)].push(() => handProp(k, pr)); }
+      const solids=top?null:occluders(), depthSlot=(x,y,h)=>slotOf(x,y,h,solids);
+      for (const l of lamps) slots[top ? (l.y < 3 ? 'mine' : 'open') : (l.y < 3 ? 'mine' : depthSlot(l.x, l.y, l.h))].push(() => lamp(l));
+      if (!OM.people) for (const w of (K.people ? K.people.list : [])) { const sl = top ? 'open' : depthSlot(w.pos[0], w.pos[1], 0.9 * (w.build || 1)); w.slot = sl; if (sl !== 'open') slots[sl].push(() => person(w)); }
+      if (!OM.people && K.people && K.people.props) for (const k of Object.keys(K.people.props)) { const pr = K.people.props[k]; slots[top ? 'open' : depthSlot(pr.p[0], pr.p[1], 0.12)].push(() => handProp(k, pr)); }
       // ALPHA 02: extensions bought in the page around the world (world/growth.js); dormant without ui.growth
       const GR = ui.growth && root.EFGrowth ? (GROWTH || (GROWTH = K.growth = root.EFGrowth.create(K))) : null; if (GR) GR.place(slots);
       const paintSlot = k => { note('slot:' + k); for (const f of slots[k]) f(); };

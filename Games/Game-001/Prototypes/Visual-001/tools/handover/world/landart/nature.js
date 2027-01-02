@@ -39,7 +39,10 @@
     const put = (pts, up) => { const nn = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))); if (dot(nn, VIEW) > 0) face(c, K, pts, K.col(mix(mul(rgb, up === 0 ? 0.8 : 1), MOSS, up * moss), nn)); };
     for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; put([R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]], k ? 0.55 * (K.hash(sd, i + 50) > 0.45 ? 1 : 0.15) : 0); } put(R[2], 1); }
   // leafy clump with a bumpy outline, one path
-  function leaves(c, K, p, r, sd, css, n = 8) { const q = K.P(p), R = px(K, r); c.beginPath(); c.moveTo(q[0] + R * 0.78, q[1]); c.ellipse(q[0], q[1], R * 0.78, R * 0.7, 0, 0, TAU); for (let i = 0; i < n; i++) { const a = (i + K.hash(sd, i) * 0.7) / n * TAU, x = q[0] + R * 0.68 * cos(a), y = q[1] + R * 0.6 * sin(a), e = R * (0.28 + 0.13 * K.hash(sd, i + 20)); c.moveTo(x + e, y); c.arc(x, y, e, 0, TAU); } c.fillStyle = css; c.fill(); }
+  const leafPaths=new Array(256);
+  function leaves(c, K, p, r, sd, css, n = 8) { const q = K.P(p), R = px(K, r); const slot=(Math.imul(sd|0,41)^((q[0]*73)|0)^((q[1]*107)|0))&255,prev=leafPaths[slot];
+    if(prev&&prev.x===q[0]&&prev.y===q[1]&&prev.r===R&&prev.n===n&&prev.sd===sd){c.fillStyle=css;c.fill(prev.path);return}
+    const path=new Path2D(); path.moveTo(q[0] + R * 0.78, q[1]); path.ellipse(q[0], q[1], R * 0.78, R * 0.7, 0, 0, TAU); for (let i = 0; i < n; i++) { const a = (i + K.hash(sd, i) * 0.7) / n * TAU, x = q[0] + R * 0.68 * cos(a), y = q[1] + R * 0.6 * sin(a), e = R * (0.28 + 0.13 * K.hash(sd, i + 20)); path.moveTo(x + e, y); path.arc(x, y, e, 0, TAU); } leafPaths[slot]={x:q[0],y:q[1],r:R,n,sd,path};c.fillStyle=css;c.fill(path); }
   // crown from clumps [point, radius, normal, seed]: far to near, each with a shaded body, a lit cap towards the light and single bright leaves
   function crown(c, K, list, rgb, L, dab = 1, soft = 0) { for (const [p, r, n, sd] of list) { const k = 0.94 + 0.14 * K.hash(sd, 3), g = mul(rgb, k), nn = norm(add(n, [0, 0, 0.25]));
       leaves(c, K, p, r, sd, K.col(mul(g, 0.8 + 0.14 * soft), norm(add(nn, L, -0.45 + 0.3 * soft)))); leaves(c, K, add(add(p, L, r * 0.2), [0, 0, r * 0.06]), r * 0.8, sd + 5, K.col(mul(g, 0.95), nn)); if (K.sc < 0.3 || !dab) continue;

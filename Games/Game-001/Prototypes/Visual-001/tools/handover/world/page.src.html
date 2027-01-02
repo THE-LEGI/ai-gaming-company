@@ -104,7 +104,7 @@ label.sl{display:flex;align-items:center;gap:8px;min-height:48px}label.sl input{
     // Which building is inspected: during a pinch, what lies between the fingers (open ground there means: none). After a pinch on open
     // ground nothing opens until the user pans, taps a button or double taps. Otherwise the building in the middle of the screen; an open
     // building stays selected while it is still around the middle.
-    const w = cv.width, h = cv.height, mid = id_ => { const q = R.pick(w / 2, h / 2, true); return q.kind === 'building' ? q.id : null; };
+    const w = cv.width, h = cv.height, mid = id_ => { const q = R.centerHit(w / 2, h / 2); return q.kind === 'building' ? q.id : null; };
     if (cam.focal) { const q = R.pick(cam.focal[0], cam.focal[1], true); target = q.kind === 'building' ? q.id : null; lockNone = !target; held = target && R.opens(target) && hold(target); }       // (without the looks the furnace has no inside to keep open)
     else if (moving()) lockNone = false;
     else { if (cam.anim || cam.z <= 1.001) lockNone = false; if (held) { const d = away(held.p); if (d > held.r || cam.reveal <= 0 || cam.focused && cam.focused !== held.id) held = null; else held.r = Math.min(held.r, d + play()); } const id = lockNone ? null : held ? held.id : mid();

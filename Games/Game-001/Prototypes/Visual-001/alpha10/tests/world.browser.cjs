@@ -43,10 +43,10 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     ok(g.biome === biome && g.n >= 5 && !g.bad.length, biome + ': the player buildings stand on free, dry ground', { n: g.n, biome: g.biome, bad: g.bad.slice(0, 5) })
     await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
     const home = await t.world(view); await t.shot('world-' + biome)
-    ok(home.z === 70 && home.dark === 0 && home.season === 4 && home.snow === 0, biome + ': starts at 70 % by day, in spring without snow', home)
+    ok(home.z === 65 && home.dark === 0 && home.season === 4 && home.snow === 0, biome + ': starts at 65 % by day, in spring without snow', home)
     await zoom(t, 'zMinus', 5); const far = await t.world(view); await t.shot('far-' + biome)
     await zoom(t, 'zPlus', 10); const near = await t.world(view)
-    ok(far.z === 40 && near.z === 300, biome + ': the zoom runs from 40 to 300 %', [far.z, near.z])
+    ok(far.z === 40 && near.z === 200, biome + ': the zoom runs from 40 to 200 %', [far.z, near.z])
     ok(!t.errors.length, biome + ': no page errors', t.errors.slice(0, 3))
     await t.context.close()
   }
@@ -82,7 +82,7 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { for (let i = 0; i < 6; i++) await drag([[mid[0] - dx * box[2] * 0.4, mid[1] - dy * box[3] * 0.4]], [[mid[0] + dx * box[2] * 0.4, mid[1] + dy * box[3] * 0.4]]); await t.pass(1, 900); edges.push(await cam()) }
     ok(edges.every(e => e.region && e.kept) && Math.hypot(edges[0].m[0] - edges[1].m[0], edges[0].m[1] - edges[1].m[1]) > 50, 'camera: dragging moves the picture and stops at the edge of the explored country', edges.map(e => e.m.map(Math.round)))
     await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500); const h = await cam()
-    ok(Math.abs(h.z - 0.7) < 1e-6 && !t.errors.length, 'camera: the home button returns to the start size', [h.z, t.errors.slice(0, 3)])
+    ok(Math.abs(h.z - 0.65) < 1e-6 && !t.errors.length, 'camera: the home button returns to the start size', [h.z, t.errors.slice(0, 3)])
     await t.context.close()
   }
   {
@@ -110,7 +110,7 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     await t.world(`w=>w.document.getElementById('zHome').click()`); await t.pass(1, 1500)
     const z = (await t.world(view)).z
     ok(m.over <= 0 && m.nav.y + m.nav.h <= m.H + 1 && m.world.h >= 170 && m.village.h >= 120 && !m.small.length, name + ': picture, village and bar fit, buttons large enough', m)
-    ok(z === (width < 380 ? 85 : 70), name + ': start framing', z)
+    ok(z === (width < 380 ? 78 : 65), name + ': start framing', z)      // Android 3.x: a wider view at the start, at most 200 % (I4: taken into the game)
     await t.shot('size-' + name)
     ok(!t.errors.length, name + ': no page errors', t.errors.slice(0, 3))
     await t.context.close()

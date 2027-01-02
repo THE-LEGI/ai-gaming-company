@@ -14,7 +14,13 @@
     // K for the objects: the same helpers plus how strongly windows are lit; `bare` leaves out ground shadows (for painting a thing once more)
     const pen = Object.create(K, { dusk: { get: () => sm((env.dark - 0.15) / 0.5) } }), bare = Object.create(pen, { contact: { value: () => {} }, shadow: { value: () => {} } });
     // the level of the ground where a soft shadow lies (0 on the valley floor), and the cast shadow of an object at the height of its own ground
-    const floor = (x, y) => y > 15.5 || y < -7 || x > 31 ? Math.max(0, site.height(x, y)) : 0; let own = 0;
+    const sx=new Float64Array(2048).fill(NaN),sy=new Float64Array(2048),sz=new Float64Array(2048);
+    const floor=(x,y)=>{
+      if(!(y>15.5||y< -7||x>31))return 0;
+      const i=(Math.imul(x*1999|0,7919)^Math.imul(y*2003|0,3413))&2047;
+      if(sx[i]===x&&sy[i]===y)return sz[i];
+      const v=Math.max(0,site.height(x,y));sx[i]=x;sy[i]=y;sz[i]=v;return v;
+    }; let own = 0;
     Object.defineProperty(pen, 'shadow', { value: (c, pts, k) => { const a = K.lightK.shadowA * (k || 1); if (a < 0.02) return; const h = I.hull(pts.map(I.shPt)); if (h.length > 2) K.poly(c, h.map(p => [p[0], p[1], own + 0.006]), 'rgba(8,16,30,' + a.toFixed(3) + ')'); } });
     const X = (x, y) => (x - y) * 60, Y = (x, y, z) => (x + y) * 30 - (z || 0) * V;
     const mode = () => ui.frame || 'A';
@@ -103,7 +109,14 @@
     const snowOn = () => env.snowCover > 0.005 || (env.precip.type === 'snow' && env.precip.rate > 0.02);
     const id = (set, x, y) => set.id + '|' + x + '|' + y, setOf = (sc, key) => ({ sc, key, id: sc.toFixed(5) + '|' + key });
     // the tiles that cover the view of the given camera at scale set.sc; more: additional border in tiles
-    function cells(set, view, more) { const k = set.sc / view.sc, x0 = -view.ox * k / TILE - more, y0 = -view.oy * k / TILE - more, x1 = (K.CW - view.ox) * k / TILE + more, y1 = (K.CH - view.oy) * k / TILE + more, mx = (x0 + x1) / 2 - 0.5, my = (y0 + y1) / 2 - 0.5, out = [];
+    const recentCells=[null,null];
+    function cells(set, view, more) {
+      const index=more===0?0:1, prev=recentCells[index];
+      if(prev&&prev.scale===set.sc&&prev.sc===view.sc&&prev.x===view.ox&&prev.y===view.oy&&prev.width===K.CW&&prev.height===K.CH&&prev.more===more)return prev.list;
+      const list=orderedCells(set,view,more);
+      recentCells[index]={scale:set.sc,sc:view.sc,x:view.ox,y:view.oy,width:K.CW,height:K.CH,more,list};return list;
+    }
+    function orderedCells(set, view, more) { const k = set.sc / view.sc, x0 = -view.ox * k / TILE - more, y0 = -view.oy * k / TILE - more, x1 = (K.CW - view.ox) * k / TILE + more, y1 = (K.CH - view.oy) * k / TILE + more, mx = (x0 + x1) / 2 - 0.5, my = (y0 + y1) / 2 - 0.5, out = [];
       const lx0 = Math.floor(R.x0 * set.sc / TILE), lx1 = Math.floor(R.x1 * set.sc / TILE), ly0 = Math.floor(R.y0 * set.sc / TILE), ly1 = Math.floor(R.y1 * set.sc / TILE);
       for (let y = Math.max(ly0, Math.floor(y0)); y <= Math.min(ly1, Math.ceil(y1) - 1); y++) for (let x = Math.max(lx0, Math.floor(x0)); x <= Math.min(lx1, Math.ceil(x1) - 1); x++) out.push([x, y, Math.hypot(x - mx, y - my)]); return out.sort((a, b) => a[2] - b[2]); }
     // a used canvas still has the pens of its last picture (round or flat ends of lines: the foot of a trunk looked different after a journey); every picture starts like the first one
@@ -111,6 +124,7 @@
     function begin(set, x, y) { const snow = snowOn(), view = { sc: set.sc, ox: -x * TILE, oy: -y * TILE, W: TILE, H: TILE }, t = { set, x, y, view, ms: 0, used: tick, ground: cv(), front: null, snow: snow ? cv() : null, frontSnow: null }, area = [view.ox / -set.sc, view.oy / -set.sc, (TILE - view.ox) / set.sc, (TILE - view.oy) / set.sc];
       if (things.some(a => a.front && meets(a.r, area))) { t.front = cv(); if (snow) t.frontSnow = cv(); }
       t.gen = I.buildGround(ctx(t.ground), ctx(t.front), ctx(t.snow), ctx(t.frontSnow), t); return t; }
+    let lastDark=null;      // the light of the pictures on hand: after a sudden jump none of them stands in
     function beginOver(key) { const w = Math.ceil((R.x1 - R.x0) * OVERVIEW), h = Math.ceil((R.y1 - R.y0) * OVERVIEW), mk = () => { stats.cacheAllocs++; return new OffscreenCanvas(w, h); }, old = over && over.spare, snow = snowOn(), view = { sc: OVERVIEW, ox: Math.round(-R.x0 * OVERVIEW), oy: Math.round(-R.y0 * OVERVIEW), W: w, H: h }, t = { over: true, key, view, cam: { sc: view.sc, ox: view.ox, oy: view.oy }, ms: 0, ground: old ? old.ground : mk(), front: old ? old.front : mk(), snow: snow ? old && old.snow || mk() : null, frontSnow: snow ? old && old.frontSnow || mk() : null };
       if (over) over.spare = null; t.gen = I.buildGround(ctx(t.ground), ctx(t.front), ctx(t.snow), ctx(t.frontSnow), t); return t; }
     // run the current job for at most `budget` milliseconds; true when it is finished
@@ -120,7 +134,10 @@
     function complete(set, view) { return cells(set, view, 0).every(c => tiles.has(id(set, c[0], c[1]))); }
     let frameMs = 16.7, lastAt = 0;
     function ensure(sync) { tick++; const now = performance.now(), key = K.contentKey(), here = { sc: K.sc, ox: I.ox, oy: I.oy }, w = I.want, there = w ? { sc: K.base.sc * w.z, ox: K.base.ox * w.z + w.tx, oy: K.base.oy * w.z + w.ty } : here; if (lastAt) frameMs += (Math.min(200, now - lastAt) - frameMs) * 0.1; lastAt = now;
-      if (!over) { stop(); job = beginOver(key); run(1e9); }       // later lights renew the small copy in slices: it is not seen while every place has its tile
+      const jump=lastDark!==null&&Math.abs(lastDark-env.dark)>.42;
+      lastDark=env.dark;
+      if(jump)invalidate();
+      if(!over||jump){stop();job=beginOver(key);run(1e9);}       // later lights renew the small copy in slices: it is not seen while every place has its tile
       const zooming = !w && now - I.zMovedAt < 90 && !sync, want = zooming && shown && shown.key === key ? shown : setOf(there.sc, key); target = want;
       if (job && !job.over && job.set.id !== want.id && !sync) stop();
       // what is needed: the places in view first, then a border around them while nothing else is to do
@@ -169,7 +186,9 @@
     function over_(g, b, keep, draw) { const same = !!keep.f && keep.bx === b[0] && keep.by === b[1], f = same ? keep.f : keep.f = inFront(b, keep.pad, keep.more); keep.bx = b[0]; keep.by = b[1]; const r = f[0]; if (!onView(r)) return false; draw(); if (!f[1].length) return true;
       const s = K.sc, x0 = Math.floor(I.ox + r[0] * s), y0 = Math.floor(I.oy + r[1] * s), w = Math.ceil(I.ox + r[2] * s) - x0, h = Math.ceil(I.oy + r[3] * s) - y0;
       if (!same) letGo(keep);
-      const pic = same && keepFront ? keptFront(keep, f, x0, y0, w, h) : null;
+      // (Android 'Dorf-Turbo': it can be switched off; the pictures kept are given back then)
+      const quick = same && keepFront && (typeof window === 'undefined' || window.EFQuickFront !== false); if (same && !quick) letGo(keep);
+      const pic = quick ? keptFront(keep, f, x0, y0, w, h) : null;
       if (pic) g.drawImage(pic, x0, y0); else { g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); paintFront(g, f[1]); g.restore(); }
       g.lineJoin = g.lineCap = 'round'; return true; }
     const shimmer = new Path2D(); L.lake.shore(0.96).forEach((p, i) => i ? shimmer.lineTo(X(p[0], p[1]), Y(p[0], p[1], L.lake.z)) : shimmer.moveTo(X(p[0], p[1]), Y(p[0], p[1], L.lake.z)));

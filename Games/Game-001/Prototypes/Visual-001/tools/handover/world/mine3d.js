@@ -331,7 +331,11 @@
       if (scratch) { list.push({ level: 0, name: 'scratch', w: scratch.width, h: scratch.height }); bytes += scratch.width * scratch.height * 4; }
       // inUse: everything decoded that this file holds now, with the picture of the moving parts (the packed files of the other looks are not decoded)
       return { graded: list, gradedBytes: bytes, prepared: prep.canvases, preparedBytes: prep.bytes, images: prep.images, imageBytes: prep.imageBytes, builds: stats.builds, lastBuildMs: stats.buildMs, cleanedOutlinePixels: prep.cleaned, houses: others, longestSliceMs: stats.slice, inUse: bytes + others.reduce((a, h) => a + h.sourceBytes + h.maskBytes, 0) + img.parts.naturalWidth * img.parts.naturalHeight * 4 }; }
-    return { draw, rest, ground, pieces, probe, lamps, stats, cacheInfo, man, ready };
+    function hitShape(){
+      const q=looking()?house(K.shell.look('mine').stage):{prep};
+      return q.prep.hulls || (q!==shown && shown && shown.prep.hulls);
+    }
+    return { draw, rest, ground, pieces, probe, lamps, stats, cacheInfo, man, ready, hitShape };
   }
   const api = { create, prepare, open };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EFMine3D = api;

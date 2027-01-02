@@ -73,7 +73,18 @@
     const height = (x, y) => { const dn = (rc(x) - rhalf(x) - 4.5) - y, ds = y - 16.5, de = 0, n = fbm(seed + 11, x / 7, y / 7);
       let h = sm(dn / 15) * B.hillN * (0.45 + 1.1 * n) + sm(ds / 17) * B.hillS * (0.5 + n) + 0.06 * (fbm(seed + 5, x / 2.3, y / 2.3) - 0.5) * (inPoly(yard, x, y) ? 0 : 1) * sm((Math.abs(y - TK.mainY) - 1.2) / 2);
       const q = Math.abs(y - rc(x)) / (rhalf(x) + 0.55); if (q < 1) h = Math.min(h, river.surface - 0.3 * (1 - q * q)) * 1 + 0 * de; else if (q < 1.6) h *= sm((q - 1) / 0.6); return land ? land.height(x, y, h) : h; };
-    const roadDist = (x, y) => { let d = 1e9; for (const r of roads) d = Math.min(d, distLine(x, y, r.pts) - r.w / 2); return d; };
+    const roadDist = (x,y) => {
+      let d=1e9;
+      for(const r of roads){
+        const half=r.w/2,pts=r.pts;
+        for(let i=1;i<pts.length;i++){
+          const a=pts[i-1],b=pts[i],m=d+half+1e-6;
+          if(m<0||(x-a[0]>m&&x-b[0]>m)||(a[0]-x>m&&b[0]-x>m)||(y-a[1]>m&&y-b[1]>m)||(a[1]-y>m&&b[1]-y>m))continue;
+          d=Math.min(d,distSeg(x,y,a,b)-half);
+        }
+      }
+      return d;
+    };
     // ---- drainage: a channel along the low north edge of the yard to a culvert at the river; low points collect puddles
     const drain = { channel: [[0.6, 1.15], [11.6, 1.15], [11.6, 0.9]], culvert: [[11.6, 0.9], [11.6, rc(11.6) + rhalf(11.6) + 0.15]], grates: [[3.2, 1.15], [8.4, 1.15], [C.x + 1.3, C.y0 + 1.6], [TK.stopX - 1.9, TK.y - 0.9]] };
     const lowPoints = [[5.9, 6.6, 0.55], [2.4, 8.3, 0.7], [10.9, 7.4, 0.45], [17.7, 8.6, 0.5], [TK.stopX + 3.4, TK.y + 0.1, 0.45], [7.0, TK.mainY - 0.5, 0.6], [16.0, 2.9, 0.4]].map(p => ({ x: p[0], y: p[1], r: p[2] }));

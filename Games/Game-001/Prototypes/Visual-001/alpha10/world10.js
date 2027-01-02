@@ -96,7 +96,8 @@
     look = ({ alpine: 'alpine', arid: 'arid', lowland: 'lowland' })[record && record.biome] || 'alpine'
     const X = widen(plan, record), base = levelled(X.site), boxes = items.map(cleared), free = (x, y, m) => !boxes.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m)
     mine = items.map(it => { const o = object(base, it); o.efKey = it.key; update(o, it); return o })
-    const green = grown(base, boxes), out = Object.assign({}, base, { trees: green.trees.filter(t => free(t.x, t.y, 0.6)) }), all = Object.assign({}, base, { shrubs: green.shrubs })
+    const green = (W.efLocalCountry || ((slot, key, make) => make()))('green' + (items.length ? 1 : 0), JSON.stringify([identity(record), record, plan.seed, plan.biome.name, !!plan.regional,
+      items.map((i, n) => JSON.stringify([boxes[n], i.type, i.view, i.variant, i.levelled, i.at])).sort()]), () => grown(base, boxes), v => Array.isArray(v.trees) && Array.isArray(v.shrubs)), out = Object.assign({}, base, { trees: green.trees.filter(t => free(t.x, t.y, 0.6)) }), all = Object.assign({}, base, { shrubs: green.shrubs })
     for (const k of ['shrubs', 'rocks', 'tufts', 'flowers']) if (Array.isArray(base[k])) out[k] = all[k].filter(t => free(t.x === undefined ? t[0] : t.x, t.y === undefined ? t[1] : t.y, 0.2))
     if (base.land) out.land = Object.assign({}, base.land, { objects: base.land.objects.filter(o => o.x === undefined || o.y === undefined || free(o.x, o.y, 0.1)).concat(mine) })
     if (base.land && base.land.meadows) out.land.meadows = base.land.meadows.concat(MEADOWS.filter(m => free(m[0], m[1], 1.5)))

@@ -867,6 +867,15 @@
    ]
   },
   {
+   "id": "alpha10:android.browser",
+   "cmd": "node tests/android.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
    "id": "world-expansion:geography",
    "cmd": "node tests/geography.cjs",
    "cwd": "tools/world-expansion"
@@ -904,7 +913,8 @@
     "inside.browser",
     "registry.check",
     "panning.browser",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   },
   {
@@ -929,7 +939,8 @@
     "upgrade.browser@320x568",
     "upgrade.browser@360x640",
     "upgrade.browser@360x740",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   },
   {
@@ -957,7 +968,8 @@
     "structure.check",
     "panning.browser",
     "alpha10:world.browser",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   },
   {
@@ -975,7 +987,8 @@
     "land.browser",
     "biomes.browser",
     "procgen.browser",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   },
   {
@@ -988,7 +1001,8 @@
     "lod.check",
     "lod.browser",
     "lod.preview",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   },
   {
@@ -1166,7 +1180,8 @@
    "tests": [
     "camera.check",
     "camera.regression",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   },
   {
@@ -1240,7 +1255,8 @@
     "alpha10:shore.check",
     "alpha10:village.check",
     "alpha10:village.browser",
-    "alpha10:frontcache.browser"
+    "alpha10:frontcache.browser",
+    "alpha10:android.browser"
    ]
   }
  ],

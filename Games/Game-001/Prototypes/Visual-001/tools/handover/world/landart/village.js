@@ -10,7 +10,18 @@
   const hull = p => { p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = q => { const h = []; for (const v of q) { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (v[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (v[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(v); } return h.slice(0, -1); }; return half(p).concat(half(p.reverse())); };
 
   // ---------------------------------------------------------------- drawing kit in local axes; many small shapes share one path
-  function kit(c, K, o, axis) { const X = axis !== 'y', z0 = o.z || 0, s = K.sc, dusk = K.dusk || 0, hi = (rgb, a) => K.css(K.dim(rgb), a), day = 0.35 + 0.65 * (1 - dusk), ground = (x, y) => K.site && K.site.height ? K.site.height(x, y) : z0;
+  const terrainSamples = new WeakMap();
+  function sampleGround(site,x,y) {
+    let m=terrainSamples.get(site);
+    if (!m || m.fn!==site.height) {
+      m={fn:site.height,x:new Float64Array(4096),y:new Float64Array(4096),z:new Float64Array(4096)};
+      m.x.fill(NaN); terrainSamples.set(site,m);
+    }
+    const i=(Math.imul(x*8191|0,1597334677)^Math.imul(y*8179|0,3812015801))&4095;
+    if(Object.is(m.x[i],x)&&Object.is(m.y[i],y))return m.z[i];
+    const z=site.height(x,y);m.x[i]=x;m.y[i]=y;m.z[i]=z;return z;
+  }
+  function kit(c, K, o, axis) { const X = axis !== 'y', z0 = o.z || 0, s = K.sc, dusk = K.dusk || 0, hi = (rgb, a) => K.css(K.dim(rgb), a), day = 0.35 + 0.65 * (1 - dusk), ground = (x, y) => K.site && K.site.height ? sampleGround(K.site,x,y) : z0;
     const W = p => X ? [o.x + p[0], o.y + p[1], z0 + (p[2] || 0)] : [o.x + p[1], o.y + p[0], z0 + (p[2] || 0)], N = (a, b, z) => X ? [a, b, z || 0] : [b, a, z || 0];
     const F = { c, K, s, dusk, W, N, hi, fine: s > 0.3, g: (a, b) => { const w = W([a, b]); return Math.min(0.1, ground(w[0], w[1]) - z0); },
       path(ps, open) { c.beginPath(); for (const p of ps) { p.forEach((v, i) => { const q = K.P(W(v)); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); if (!open) c.closePath(); } },

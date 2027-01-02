@@ -4,6 +4,10 @@
  const raf=window.requestAnimationFrame?.bind(window),HOURS={day:11,night:22.2};let paused=false,held=[],look='',bright=-1,game
  // the buildings begin in the look of a new game; until the page around has told the counts of the loaded one, the picture stays dark
  window.EFStartLook={mine:1,furnace:1,depot:1}
+ // Android (3.4 on): the page around the game may keep the worked out country on the device (top.EFMap, apart from the save). The key carries the stamp of
+ // this page's code, so another build never gets the country of this one. Without that page around, everything is worked out as before.
+ window.efLocalCountry=(slot,key,create,valid)=>{let store;try{store=top.EFMap}catch(_){}return store?store.use(slot,window.EF10_LAND+'|'+key,create,valid):create()}
+ try{window.EFQuickFront=localStorage.getItem('ef-dorf-fast')!=='0'}catch(_){window.EFQuickFront=true}
  // the landscape of the first picture, put in by the page around (testland.js); null: the country of Alpha 07
  window.EFStartWorld=/*START*/null
  // and whether its tiles are kept by the soft level of detail (taken over once by render.js, soft())
@@ -11,7 +15,7 @@
  if(parent!==window)addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('cv');c.classList.add('dim');setTimeout(()=>{if(game===undefined)c.classList.remove('dim')},2500)})
  // The pictures of a look may still have to be made ready (the mine). Until then its building would stand there in another look, so the first
  // picture waits for them (also after another game was loaded), and so does the first answer to the page around, which shows its own text meanwhile; at most 2.5 s.
- const tell=E=>parent.postMessage({efReady:1,efShown:E.landscape&&E.landscape.record||null,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null,efLod:lod()},'*');let waiting=false
+ let gameReady=false;const tell=E=>parent.postMessage({efReady:1,efPresented:gameReady,efShown:E.landscape&&E.landscape.record||null,efDay:E.env?E.env.daylight:1,efLand:E.landscape?{...E.landscape,n:order}:null,efLod:lod()},'*');let waiting=false
  // Another landscape (testland.js): every order is carried out once. The answer goes out when the new country is painted, at most 2.5 s later, so that
  // the page around can take its text away from a finished picture. A picture that rests under another section is painted at once: a new country or quality
  // empties the canvas, and the player would come back to a bare place. Whatever cannot be shown ends in the country of Alpha 07 (tools/handover/world/landscape.js).
@@ -101,6 +105,7 @@
   if(typeof d.efLarge==='boolean')wide(around(d.efLarge))
   E.R.ui.corner=document.body.classList.contains('large')?null:[document.getElementById('zHome').disabled?56:112,56]       // CSS pixels under the full-screen button and, when zoomed in, the way back beside it: no sign there
   if(typeof d.efPause==='boolean'&&d.efPause!==paused){paused=d.efPause;if(!paused){const list=held;held=[];list.forEach(f=>raf(f))}}
+  if(d.efPlaying)gameReady=true      // the loading screen of Android waits for the first picture of the running game
   if(!waiting)tell(E)
  })
 })()

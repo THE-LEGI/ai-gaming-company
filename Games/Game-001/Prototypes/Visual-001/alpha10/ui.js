@@ -53,7 +53,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
  let shown=false,welcome=false,next=null,quiet='dlgYes'       // quiet: the button that only closes the dialog; it gets the focus, and Escape presses it
  const focus=el=>el?.focus?.({preventScroll:true});let from=null
  function close(){$('dialog').hidden=true;$('app').inert=shown=welcome=false;closedAt=performance.now();settle();focus(from);if(next){const show=next;next=null;show()}}
- function dialog(title,text,o){
+ function dialog(title,text,o){window.efDialog=true      // (Android: the loading screen gives way to a question)
   const opened=performance.now();if(!shown)from=document.activeElement;shown=true;$('notice').hidden=true;set($('award'),'');set($('message'),'')       // a double tap must not answer what has only just appeared; an older message must not lie over it
   set($('dlgTitle'),title);set($('dlgText'),text)
   const code=$('dlgCode');code.hidden=o.code===undefined;code.value=o.code||'';code.readOnly=!!o.readOnly
@@ -110,7 +110,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
     if(kind==='adopt'){const got=one.adopt({record,region,now:Date.now()});if(!got.ok)say('Dein altes Werk bleibt, wie es ist. Grundstücke ließen sich hier nicht zuordnen.',5200)}
     else{const p=EFTrade.profile(window.localStorage,'ef-alpha10-profile');one.start({record,region,first:p.options(region).first,now:Date.now()});p.created()}
     await settle10();waiting10=null;loaded=true;lastTick=Date.now();$('loading').hidden=true;if(one.steelworks())make(mode==='village'?'buy':mode);else{make('village');send();setTimeout(()=>{try{world10().goto('forestry')||world10().goto('farm')}catch(e){}},400)}then()
-   }catch(e){waiting10=null;set($('loading'),'Die Welt ließ sich nicht vorbereiten: '+e.message)}
+   }catch(e){window.efLoadError=true;waiting10=null;set($('loading'),'Die Welt ließ sich nicht vorbereiten: '+e.message)}
    starting=false
   },60)
  }
@@ -350,7 +350,9 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   if(!loaded&&!waiting10)return
   const open=!one.ready()||one.steelworks(),items=one.ready()?one.items(spot):[]
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
-  $('world').contentWindow?.postMessage({...land.message(),efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
+  // Android: the village as it stands, for the very first picture of the world (no stock, money or places to choose)
+  if(loaded&&!waiting10&&!pictured&&!asking&&items.length)window.efStartup={record:land.record(),items,light,locked:!open}
+  $('world').contentWindow?.postMessage({...land.message(),efPlaying:loaded&&!waiting10,efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
  // ---- ALPHA 11D.1: the button beside the goal. '@name' opens a section, everything else is a button of the village
  const ACTION={buy:'Kaufen',research:'Forschung',company:'Firma'}
@@ -521,6 +523,7 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   if(d.efEscape)return escape()
   if(d.efPick){if(one.ready()){make('village');village.pick(d.efPick)}return}
   if(!d.efReady)return
+  if(d.efPresented&&loaded)window.efPresented=true
   if(!ready)setTimeout(()=>{if(!land.busy()&&!waiting10)$('loading').hidden=true},180)       // the first picture seen already has the right light
   if(!ready)try{$('world').contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')e.preventDefault()})}catch(e){}       // the picture reports the key itself
   ready=true;pictured=true;if(d.efShown!==undefined)shownCountry=d.efShown;land.answer(d.efLand,d.efLod);tryStart()
