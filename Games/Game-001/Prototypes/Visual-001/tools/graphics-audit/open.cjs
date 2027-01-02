@@ -11,7 +11,8 @@ module.exports = async function open(html, o = {}) {
   if (!game) throw new Error('the game did not start');
   await page.waitForTimeout(o.settle || 14000);
   const shell = page.frames().find(q => q.parentFrame() === page.mainFrame() && q !== game);
-  if (o.full !== false) { await shell.locator('#large').tap(); await page.waitForTimeout(1200); }
+  if (o.full !== false && shell) { await shell.locator('#large').tap();       // a bare game page has no shell around it
+    await page.waitForTimeout(1200); }
   if (o.village) { await game.evaluate(v => EF10World.set(v.message.efItems, 1), o.village); await page.waitForTimeout(5000); }
   return { br, ctx, page, shell, game, errors };
 };

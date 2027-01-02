@@ -6,7 +6,8 @@ const fs = require('fs'), open = require('./open.cjs'), { chromium } = require('
 const html = fs.readFileSync(process.argv[2], 'utf8'), village = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), REPEATS = +process.argv[4] || 3;
 const off = (sig, body) => h => { if (h.split(sig).length !== 2) throw new Error('not found exactly once: ' + sig); return h.replace(sig, sig + body); };
 const VARIANTS = {
-  base: h => h,
+  base: h => h,       // as the page ships
+  'turbo off': h => h,
   'turbo on': h => h,
   'no foreground repaint': off('function over_(g, b, keep, draw) { ', 'draw(); return true; '),
   'no moving things': off('function paintLive(g, south) { ', 'return; '),
@@ -19,7 +20,7 @@ const SCENES = { 'day still': [11, 0], 'day pan': [11, 5], 'night still': [22.2,
 const med = a => { const s = a.slice().sort((x, y) => x - y); return +s[s.length >> 1].toFixed(1); };
 (async () => { const br = await chromium.launch(), out = {};
   for (let round = 0; round < REPEATS; round++) for (const [name, patch] of Object.entries(VARIANTS)) {       // interleaved, so drift hits all alike
-    const { ctx, game, errors } = await open(patch(html), { browser: br, village, init: name === 'turbo on' ? "try{localStorage.setItem('ef-dorf-fast','1')}catch(_){}" : "try{localStorage.setItem('ef-dorf-fast','0')}catch(_){}" });
+    const { ctx, game, errors } = await open(patch(html), { browser: br, village, init: name.startsWith('turbo') ? "try{localStorage.setItem('ef-dorf-fast','" + (name === 'turbo on' ? 1 : 0) + "')}catch(_){}" : undefined });
     for (const [scene, [clock, step]] of Object.entries(SCENES)) {
       const r = await game.evaluate(([clock, step]) => { const E = EFWorldPage, g = document.getElementById('cv').getContext('2d'), flush = () => g.getImageData(0, 0, 1, 1); E.mobile.auto && E.mobile.toggle();
         E.env.setClock(clock); const c0 = Object.assign({}, E.cam.get()); for (let i = 0; i < 20; i++) E.frame(1 / 60); flush(); const script = [], forced = []; let dir = 1;
