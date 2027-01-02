@@ -13,10 +13,7 @@ for (const [b, s] of [['original', 0], ['alpine', 1], ['alpine', 2], ['alpine', 
   const bad = tried.filter(a => { const r = G.route(g, a.id, a.needs); return !r || r.some((p, i) => { const k = g.idx(p[0], p[1]); return !G.passes(g, k, a.needs) || i && Math.abs(Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) - 0.5) > 1e-6 }) })
   ok(tried.length > 5 && !bad.length, b + ' ' + s + ': the way into ' + tried.length + ' areas holds step by step with its gear', bad.map(a => a.id).slice(0, 5))
   const count = n => reach.filter(a => a.needs.join() === n).length; console.log('     without gear ' + count('') + ', rope ' + count('rope') + ', boat ' + count('boat') + ', both ' + count('rope,boat') + ', never ' + (m.areas.length - reach.length) + '; forest ' + m.areas.filter(a => a.terrain === 'forest').length)
-  if (Ex) { const e = Ex.create('t', m, {}), D = e.data.areas, missing = []
-    for (const terrain of new Set(reach.filter(a => D[a.id].state === 'unknown').map(a => a.terrain))) { const list = reach.map(a => D[a.id]).filter(a => a.terrain === terrain && a.state === 'unknown'), Rn = require(path.resolve(process.argv[2], '../identity/src/rng.js'))
-      if (!list.some(a => a.rare || Rn.stream('t', 'rare', a.id)() < 0.18)) missing.push(terrain) }
-    ok(!missing.length, b + ' ' + s + ': every explorable kind of land has its rare discovery in reach', missing) }
+  ok(!m.areas.some(a => a.reach === 'fault'), b + ' ' + s + ': no area is cut off by the generator'); ok(b !== 'arid' || !m.areas.some(a => a.terrain === 'marsh'), b + ' ' + s + ': no marsh in dry country')
   if (Ex) { let good = true, why = ''; try { const e = Ex.create('t', m, {}); good = e.targets().length > 0 } catch (x) { good = false; why = x.message } ok(good, b + ' ' + s + ': exploration takes the map and has somewhere to go', why) }
 }
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0)

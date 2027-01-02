@@ -14,14 +14,13 @@
   const RARE = { meadow: 'stone_circle', forest: 'ancient_oak', hills: 'ruined_mill', mountain: 'crystal_cave', marsh: 'sunken_bell', dry: 'painted_rock', water: 'old_wreck' };
   const needsOf = (terrain, t) => { const needs = TERRAIN[terrain].needs.slice(); if (C.season(dayOf(t)) === 'winter' && !needs.includes('warm_clothes') && (terrain === 'hills' || terrain === 'forest')) needs.push('warm_clothes'); return needs; };
   const gearFor = (a, t) => [...new Set(needsOf(a.terrain, t).concat(a.access || []))];          // what the land asks for and what the way there asks for
-  // Nothing important stays out of reach by bad luck (Alpha 12): of every kind of land that can be explored, its rare discovery and both of its finds
-  // lie somewhere one can get to. Decided once, when the world is made.
+  // Both ordinary finds of every kind of land that can be explored lie somewhere one can get to. Rare discoveries are left to chance: variety and
+  // rarity are wanted, not every world has everything (owner). Decided once, when the world is made.
   function promise(areas, seed) {
     const open = Object.values(areas).filter(a => a.state !== 'unknown').map(a => a.id), reach = new Set(open), next = a => a.links ? a.links : Object.values(areas).filter(b => !b.links && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1).map(b => b.id);
     for (const q = open.slice(); q.length;) for (const id of next(areas[q.shift()])) if (!reach.has(id)) { reach.add(id); q.push(id); }
     for (const terrain of Object.keys(TERRAIN)) { const list = [...reach].map(id => areas[id]).filter(a => a.state === 'unknown' && a.terrain === terrain).sort((a, b) => (a.id < b.id ? -1 : 1)); if (!list.length) continue;
-      const found = a => a.find || R.stream(seed, 'find', a.id).pick(FINDS[terrain]); if (!list.some(a => R.stream(seed, 'rare', a.id)() < RARELY)) R.stream(seed, 'promise', terrain).pick(list).rare = true;
-      const free = list.slice(); for (const f of FINDS[terrain]) { let at = free.findIndex(a => found(a) === f); if (at < 0 && free.length) { at = 0; free[0].find = f; } if (at >= 0) free.splice(at, 1); } }
+      const found = a => a.find || R.stream(seed, 'find', a.id).pick(FINDS[terrain]), free = list.slice(); for (const f of FINDS[terrain]) { let at = free.findIndex(a => found(a) === f); if (at < 0 && free.length) { at = 0; free[0].find = f; } if (at >= 0) free.splice(at, 1); } }
   }
   const fail = (error, more) => Object.assign({ ok: false, error }, more), ok = more => Object.assign({ ok: true }, more);
   const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -113,7 +112,7 @@
       if (e.phase === 'waiting') return turnBack(e, t, 'frightened');          // no answer: they come home safely
       if (e.phase === 'searching') {
         const find = a.find || R.stream(D.seed, 'find', e.area).pick(FINDS[a.terrain]); if (!a.finds.includes(find)) e.learned.push('find:' + find);
-        const rare = RARE[a.terrain]; if ((a.rare || R.stream(D.seed, 'rare', e.area)() < RARELY) && !a.finds.includes(rare)) e.learned.push('rare:' + rare);
+        const rare = RARE[a.terrain]; if (R.stream(D.seed, 'rare', e.area)() < RARELY && !a.finds.includes(rare)) e.learned.push('rare:' + rare);
         e.searched = true; return turnBack(e, t, 'explored');
       }
       // home: now the village learns what they saw
@@ -175,6 +174,9 @@
     // what the village may know of the journeys under way; a fright only while it waits for an answer
     const expeditions = () => D.expeditions.map(e => ({ id: e.id, owner: e.owner, area: e.area, party: e.party.slice(), phase: e.phase, left: e.left, fright: e.phase === 'waiting' ? e.fright : null, deadline: e.phase === 'waiting' ? e.at : null }));
     // equipment without which some place within reach stays shut: the host has to make it obtainable
+    // equipment that opens something somewhere in this world, now or later: only that is worth buying (winter clothes count for the winter)
+    const useful = () => { const reach = new Set(Object.values(D.areas).filter(open).map(a => a.id)); for (const q = [...reach]; q.length;) for (const b of neighbours(D.areas[q.shift()])) if (!reach.has(b.id)) { reach.add(b.id); q.push(b.id); }
+      const out = new Set(); for (const id of reach) { const a = D.areas[id]; if (open(a)) continue; for (const i of TERRAIN[a.terrain].needs.concat(a.access || [], a.terrain === 'hills' || a.terrain === 'forest' ? ['warm_clothes'] : [])) out.add(i); } return [...out].sort(); };
     const needed = now => [...new Set(targets().flatMap(a => gearFor(a, now || D.now).filter(i => !(a.detour && a.detour.avoids.includes(i)))))].sort();          // with what this season asks for
     // for the home screen: unseen notices, oldest first
     const notices = () => D.notices.filter(n => !n.seen).map(n => Object.assign({}, n));
@@ -184,7 +186,7 @@
     function view(areaId) { const a = area(areaId); if (!a) return null; const seen = a.state !== 'unknown', edge = !seen && neighbours(a).some(open);
       return { id: a.id, x: a.x, y: a.y, state: a.state, terrain: seen || edge ? a.terrain : null, frontier: edge, finds: seen ? a.finds.slice() : [] }; }
 
-    return { data: D, advance, plan, start, decide, options, recall, collect, claim, setMode, cozyOrder, view, expeditions, notices, acknowledge, absent, needed, targets: () => targets().map(a => a.id), away: () => [...away()], save: () => JSON.stringify(D) };
+    return { data: D, advance, plan, start, decide, options, recall, collect, claim, setMode, cozyOrder, view, expeditions, notices, acknowledge, absent, needed, useful, targets: () => targets().map(a => a.id), away: () => [...away()], save: () => JSON.stringify(D) };
   }
 
   // never starts anew by itself: what cannot be read is reported

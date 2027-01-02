@@ -40,3 +40,9 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
 - Expedition areas carry `needs` ('rope' for ground too steep to walk, 'boat' for water or land beyond it); `route(ground, areaId, needs)` is the way.
   Forest now means as many trees as a forest deposit (24) per area. There is no marsh in these countries, so boots are never needed.
 - Levelling: `EFWorldGround.pads(ground, P.list())` -> per building `{ level, floor, cut, fill, skirt, edge: 'slope'|'wall', against }`. Data only.
+
+## Alpha 12 addendum: wetlands and rules version
+- `region.rules` is 2. Keep it in a new save; a save without it is rules 1: pass `{ rules: 1 }` to `W.region(biome, o)` and `areas(ground, parcels, o)`.
+- Rules 2: `marsh` areas where at least 12 % of the ground is flat, low and within 1.5 tiles of water (never in dry country). Forest by tree count.
+- For drawing: `EFWorldGeography.marsh(ground, areaId)` -> `[[x, y], ...]`, the wet squares (reeds). The ground itself is unchanged and stays walkable.
+- `areas[].reach`: 'open' | 'equipment' | 'infrastructure' (a road, cut or bridge would do it) | 'natural' | 'fault' (generator; none found).

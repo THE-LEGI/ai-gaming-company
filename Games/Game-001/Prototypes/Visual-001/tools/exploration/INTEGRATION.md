@@ -35,3 +35,4 @@
   (decided when the world is made; start areas are already open and hold none).
 - Catch-up per picture: `const c = su.offline(...); loop: r = c.stepFor(8, () => performance.now()); bar.value = c.progress()` until `r`.
   Until then run no commands and no `advance` (`eco.busy()` is true; `seen` does nothing). Saved or closed half way, the rest is counted next time.
+- Shop: show only `su.offers()` (`[{ item, price }]`); `buy` answers `no_use` for gear that opens nothing in this world. Boots need a marsh in reach.

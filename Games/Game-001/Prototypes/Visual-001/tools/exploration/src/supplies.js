@@ -46,6 +46,7 @@
     }
     function buy(item, key) {
       if (!PRICES[item]) return fail('unknown_item'); if (key !== undefined && D.keys.includes(key)) return ok({ already: true });
+      if (!game.useful().includes(item)) return fail('no_use');
       if (!pay(PRICES[item])) return fail('no_money', { cost: PRICES[item] }); D.shelf.push(item); if (key !== undefined) D.keys = D.keys.concat(String(key)).slice(-50); return ok({ cost: PRICES[item] });
     }
     // the items the journey asks for are taken from the shelf; what is not there is missing (the party turns back)
@@ -68,7 +69,8 @@
       take(food); remove(items); D.cozy.push(...food.units); sync(); return r;
     }
     sync();
-    return { PRICES, advance, recall, offline, sync, buy, plan, start, collect, decide, cozyOrder, shelf: () => D.shelf.slice(), save: () => JSON.stringify(D) };
+    const offers = () => game.useful().filter(i => !D.shelf.includes(i)).map(i => ({ item: i, price: PRICES[i] }));          // what a shop may show
+    return { PRICES, offers, advance, recall, offline, sync, buy, plan, start, collect, decide, cozyOrder, shelf: () => D.shelf.slice(), save: () => JSON.stringify(D) };
   }
   const api = { PRICES, make };
   if (node) module.exports = api; else root.EFExSupplies = api;
