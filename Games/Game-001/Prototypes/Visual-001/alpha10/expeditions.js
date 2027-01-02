@@ -84,8 +84,17 @@ function alphaExpeditions(h) {
   const recall = act(id => su.recall(id, at()))
   const acknowledge = act(n => ex.acknowledge(n))
 
+  // ALPHA 12 I6: the areas that are known - the works, land that is the player's or that a way leads to, and what expeditions have seen. The fog over the
+  // picture (veil10.js) asks this; before the map is opened the register of land alone says it.
+  function knownAreas() {
+    const ids = new Set([h.Geography.of([9.5, 6])])
+    for (const p of h.parcels()) if (p.at && (p.owned || p.accessible)) ids.add(h.Geography.of(p.at))
+    if (ex) for (const a of Object.values(ex.data.areas)) if (a.state !== 'unknown') ids.add(a.id)
+    return [...ids].sort()
+  }
+
   return {
-    drop, load, save, open, advance, offline, out, residents, targets, expeditions, reports, plan, start, buy, decide, recall, acknowledge,
+    knownAreas, drop, load, save, open, advance, offline, out, residents, targets, expeditions, reports, plan, start, buy, decide, recall, acknowledge,
     ready: () => !!ex, problem: () => problem,
     view: id => ex && ex.view(id), options: id => ex ? ex.options(id) : [], notices: () => ex ? ex.notices() : [],
     shelf: () => su ? su.shelf() : [], prices: () => h.Supplies.PRICES, home: () => ex && ex.data.areas[ex.data.home]

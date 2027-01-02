@@ -195,6 +195,7 @@ function alphaGame(G, s, libs) {
     steelworks: () => finished('iron_mine'),
     advance: dt => { const r = eco.advance(dt); if (now !== null) sync(); return r },
     seen: at => { const r = eco.seen(at); time(at); sync(); if (journeys) journeys.advance(); return r },
+    knownAreas: () => journeys && state() ? journeys.knownAreas() : null,          // ALPHA 12 I6: for the fog over the picture
     explore: journeys && Object.assign({}, journeys, { open: map => journeys.open(map, worldOf(record)) }),
     // ALPHA 12 I5: with somebody away the time is counted in the order of things, so the village works short-handed until they are home
     absence: at => { if (!clock && Number.isFinite(at)) time(at); const trips = journeys && journeys.out(); if (trips) time(at); const r = trips && journeys.offline(at) || eco.absence(at); time(at); sync(); return r },       // the clock of a game from before is set before the time away is counted

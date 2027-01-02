@@ -27,6 +27,12 @@ ok('places next to home can be explored', near(b.X, 3).length === 3)
 const who = b.X.residents()
 ok('grown residents of the village can be chosen', who.length >= 2 && who.every(p => p.name && p.age >= 18 && p.age < 65), who)
 
+// ---- ALPHA 12 I6: which areas are known (the fog lies over the others)
+const early = begin()
+const own = early.game.parcels().filter(p => p.at && (p.owned || p.accessible)).map(p => Geo.of(p.at)), works = Geo.of([9.5, 6])
+ok('before any expedition the works and the player\'s land are known', early.game.knownAreas().includes(works) && own.every(id => early.game.knownAreas().includes(id)), early.game.knownAreas())
+ok('the rest of the country is not', early.game.knownAreas().length < Geo.areas(w.ground, early.game.parcels()).areas.length / 4, early.game.knownAreas().length)
+
 // ---- setting out: real people, the village works without them
 const target = near(b.X)[0], two = [who[0].id, who[1].id]
 const plan = b.X.plan(target.id, two, false)
@@ -50,6 +56,7 @@ ok('the village is told once', m.X.notices().length === 1 && m.X.notices()[0].ty
 m.X.acknowledge(m.X.notices()[0].n)
 ok('read news stay read after loading', reload(m).X.notices().length === 0)
 ok('the explored place is open ground now', m.X.view(target.id).state === 'accessible', m.X.view(target.id))
+ok('and it is known from then on, a place nobody went to is not', m.game.knownAreas().includes(target.id) && !m.game.knownAreas().includes(m.X.targets()[m.X.targets().length - 1].id), [target.id, m.game.knownAreas()])
 
 // ---- coming home while the game was closed: the same rules, counted once
 const c = begin(); c.X.open(map(c.game))

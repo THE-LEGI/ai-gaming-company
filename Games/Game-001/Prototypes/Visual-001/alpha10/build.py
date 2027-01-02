@@ -78,6 +78,8 @@ own=(D/'wellspot.js').read_text()+'\n'+(D/'shore.js').read_text()+'\n'+(D/'world
 assert '</script' not in own.lower()
 # ALPHA 12 I4: the drawings of the village buildings, in their load order; only the page draws, so the worker does not get them
 drawings='\n'.join(src(f) for f in names('village-art/src/','kit village residential food infra'))+'\n'+(D/'village10.js').read_text()
+# ALPHA 12 I6: claude3's fog and the host that tells it what is known (veil10.js)
+drawings+='\n'+'\n'.join(src(f) for f in names('exploration-art/','mist visibility cells'))+'\n'+(D/'veil10.js').read_text()
 assert '</script' not in drawings.lower()
 # ALPHA 11D (K-131): the blocks that work out a country are marked, so that a background worker can run exactly the same code (world10.js)
 MARK='<script data-ef="country">'
@@ -95,6 +97,23 @@ world=world[:starts[0].start()]+added+world[starts[0].start():]
 # ALPHA 12 I5: one line of claude2's region maker, adapted for the game only (see region.patch.json); the build stops if that line changes
 P=json.loads((D/'region.patch.json').read_text())
 patch(P['old'],P['new'])
+# ALPHA 12 I6: what the renderer needs for the fog (claude3's build.cjs makes the same changes to its demo page; here to the game page only):
+# it lends its sorted things to the fog, leaves out what stands in unknown land and lets the fog paint after each picture. Each must match once.
+patch('function* standing(c, fc, sn, fs, tint) {', 'root.EFMistScene = { things, site, K, get pen() { return pen; }, within: (v, f) => I.withView(v, f) };\n    function* standing(c, fc, sn, fs, tint) {')
+patch('const cc = a.front ? fc : c, seen = onView(a.r);', 'if (a.o && root.EFMistHide && root.EFMistHide(a.o)) continue; const cc = a.front ? fc : c, seen = onView(a.r);')
+patch("for (const l of live) { if (l.front !== south || l.o.type === 'birds') continue;", "for (const l of live) { if (l.front !== south || l.o.type === 'birds' || (root.EFMistHide && root.EFMistHide(l.o))) continue;")
+patch('for (const e of lamps) { const o = e.o; if (', 'for (const e of lamps) { const o = e.o; if ((root.EFMistHide && root.EFMistHide(o)) || ')
+patch('const car = () => { const v = cars[ci++],', 'const car = () => { if (root.EFMistAt && root.EFMistAt(cars[ci].o.x, cars[ci].o.y)) { ci++; return; } const v = cars[ci++],')
+patch('for (const r of site.rocks) if (inReach(', 'for (const r of site.rocks) if (!(root.EFMistAt && root.EFMistAt(r.x, r.y)) && inReach(')
+patch('for (const s of site.shrubs) if (inReach(', 'for (const s of site.shrubs) if (!(root.EFMistAt && root.EFMistAt(s.x, s.y)) && inReach(')
+patch('for (const s of site.shrubs) small(s, s.z, 72 * s.r, 100 * s.r, c => {', 'for (const s of site.shrubs) small(s, s.z, 72 * s.r, 100 * s.r, c => { if (root.EFMistAt && root.EFMistAt(s.x, s.y)) return;')
+patch('if (R.seasonalBed && Math.abs(q) > 0.3) continue;', 'if ((R.seasonalBed && Math.abs(q) > 0.3) || (root.EFMistAt && root.EFMistAt(x, y))) continue;')
+patch('function lakeLive(g) { if (', 'function lakeLive(g) { if ((root.EFMistAt && root.EFMistAt(-5, 20)) || ')
+patch('function draw(dtReal) { try { picture(dtReal); } finally { K.work.end(); } }', 'function draw(dtReal) { try { picture(dtReal); if (root.EF10Veil) root.EF10Veil.paint(g, K, dtReal); } finally { K.work.end(); } }')
+
+# what is hidden is part of what the kept ground pictures show: a change is painted the way a new light is, piece by piece behind the old picture
+patch('function contentKey() { const s = env.sun, k = ui.faults && ui.faults.coarseLight ? 1 : 2; return [structKey(), ', 'function contentKey() { const s = env.sun, k = ui.faults && ui.faults.coarseLight ? 1 : 2; return [window.EF10_VEIL || 0, structKey(), ')
+
 # the picture takes only a few checked values from the page around it: speed step, machine counts, day or night, pause, large view, and what stands where
 # ALPHA 12 I4: what the Android builds 3.1 to 3.6 changed in the world page, kept here so that a new build does not lose it (alpha10p patched a finished page).
 # Wider start view and at most 200 % (3.x); 'Bildautomatik'; the saved country on the device (bridge.js efLocalCountry) and the village in the very first picture.
@@ -123,7 +142,7 @@ patch('window.EFWorldPage = { S, W,',
 patch('if (hash.manual) return; const dt = lastT',
       'if (hash.manual) return; mobile.sample(now,now-lastT); const dt = lastT')
 patch('const start = () => { setup(); if (ui.obs)',
-      "const start = () => {\n    let v;try{v=parent!==window&&parent.efStartup}catch(_){}\n    if(v&&window.EF10World&&JSON.stringify(v.record||null)===JSON.stringify(record||null)){\n      EF10World.set(v.items,1);\n      if(v.light==='night'||v.light==='day')ui.clock=v.light==='night'?22.2:11;\n    }\n    setup(); if (ui.obs)")
+      "const start = () => {\n    let v;try{v=parent!==window&&parent.efStartup}catch(_){}\n    if(v&&window.EF10World&&JSON.stringify(v.record||null)===JSON.stringify(record||null)){\n      EF10World.set(v.items,1);\n      window.EF10Veil&&EF10Veil.set(v.known,v.veil,v.items);\n      if(v.light==='night'||v.light==='day')ui.clock=v.light==='night'?22.2:11;\n    }\n    setup(); if (ui.obs)")
 patch('text = JSON.stringify(generate(config));',
       "text = JSON.stringify(typeof window!=='undefined'&&window.efLocalCountry?window.efLocalCountry('plan',S.key,()=>generate(config),p=>p.validation.ok&&p.metadata&&p.terrain&&p.water&&Array.isArray(p.roads)):generate(config));")
 patch('if (whole) return whole; const add = {}; for (const n of LISTS)',

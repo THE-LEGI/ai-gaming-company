@@ -101,7 +101,7 @@
   if(typeof d.efLocked==='boolean'){E.S.opt.stop=d.efLocked;E.S.opt.trucks=E.S.opt.ore=!d.efLocked
    // 10G.1: a steelworks that is not open has dark windows, no work lights and dim lamps at night
    if(!!E.R.ui.closed!==d.efLocked){E.R.ui.closed=d.efLocked;E.R.invalidate();if(paused)E.still()}}
-  dynamic(E,d.efLod);land(E,d.efWorld);if(d.efItems)EF10World.set(d.efItems,d.efSpeed===undefined?1:1+d.efSpeed*0.1);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
+  dynamic(E,d.efLod);land(E,d.efWorld);if(window.EF10Veil&&(d.efKnown!==undefined||d.efVeil!==undefined))EF10Veil.set(d.efKnown,d.efVeil,d.efItems);if(d.efItems)EF10World.set(d.efItems,d.efSpeed===undefined?1:1+d.efSpeed*0.1);if(d.efQuality&&E.setQuality&&E.setQuality(d.efQuality)&&paused)E.still()
   if(['auto','day','night'].includes(d.efTheme))daylight(E,d.efTheme,d.efClock)
   // the framing of the works, and the way into the wide country and back (the camera keeps both states, see tools/handover/world/page.src.html)
   if(['A','B'].includes(d.efFrame))E.setFraming(d.efFrame)

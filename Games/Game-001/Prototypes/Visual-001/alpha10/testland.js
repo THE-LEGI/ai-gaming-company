@@ -5,6 +5,7 @@
 //   to the picture:   efWorld { n, record, art }  n counts the orders, the picture acts once on each; record null is the hand-made country of Alpha 07
 //                     efQuality 'LOW', 'STANDARD' or 'HIGH'
 //                     efLod true or false
+//                     efVeil true or false: ground fog over unknown land (efKnown, the known areas, comes from the game itself)
 //   from the picture: efLand { n, shown, seed, ok, art, wantsArt, reason, problems, diagnostics } (state of tools/handover/world/landscape.js)
 //                     efLod { want, on, failed }  want: the last efLod it has acted on; failed: why the picture went on without it
 // Kept in the browser: { record, art, quality, problem?, lod? }. lod: true, or not there at all; anything else means off. A record that cannot be read or shown stays as it is until the player chooses anew.
@@ -14,10 +15,10 @@ const alphaLand=(()=>{
  const store=f=>{try{return f(window.localStorage)}catch(e){return null}}
  // a record is a few short plain values; anything else (foreign or damaged storage) is only kept as text and never goes to the picture
  const small=v=>v===null||typeof v!=='object'&&String(v).length<=2000,flat=r=>small(r)||!Array.isArray(r)&&Object.keys(r).length<=12&&Object.values(r).every(small)
- const now={n:0,record:null,art:true,quality:null,problem:undefined,lod:false}
- {const text=store(l=>l.getItem(KEY)||l.getItem(OLDER));if(text)try{const v=JSON.parse(text);if(v&&typeof v==='object'&&!Array.isArray(v)){if(v.record!==undefined)now.record=flat(v.record)?v.record:{unreadable:text.slice(0,2000)};if(typeof v.art==='boolean')now.art=v.art;now.lod=v.lod===true;if(QUALITY.includes(v.quality))now.quality=v.quality;now.problem=v.problem}}catch(e){now.record={unreadable:text.slice(0,2000)}}}
- const keep=()=>store(l=>l.setItem(KEY,JSON.stringify({record:now.record,art:now.art,quality:now.quality,problem:now.problem,lod:now.lod||undefined})))
- const start=()=>JSON.stringify({n:now.n,record:now.record,art:now.art,quality:now.quality,lod:now.lod||undefined}).replace(/</g,'\\u003c')
+ const now={n:0,record:null,art:true,quality:null,problem:undefined,lod:false,veil:true}
+ {const text=store(l=>l.getItem(KEY)||l.getItem(OLDER));if(text)try{const v=JSON.parse(text);if(v&&typeof v==='object'&&!Array.isArray(v)){if(v.record!==undefined)now.record=flat(v.record)?v.record:{unreadable:text.slice(0,2000)};if(typeof v.art==='boolean')now.art=v.art;now.lod=v.lod===true;now.veil=v.veil!==false;if(QUALITY.includes(v.quality))now.quality=v.quality;now.problem=v.problem}}catch(e){now.record={unreadable:text.slice(0,2000)}}}
+ const keep=()=>store(l=>l.setItem(KEY,JSON.stringify({record:now.record,art:now.art,quality:now.quality,problem:now.problem,lod:now.lod||undefined,veil:now.veil?undefined:false})))
+ const start=()=>JSON.stringify({n:now.n,record:now.record,art:now.art,quality:now.quality,lod:now.lod||undefined,veil:now.veil}).replace(/</g,'\\u003c')
  function connect({$,set,say,send,open,world}){
   const own=now.record&&Object.keys(EXAMPLE).includes(now.record.biome)?now.record:null,draft={...EXAMPLE};let pick=own?own.biome:'original',state=null,wait=0,begin,limit,note='',lost=false;if(own&&Number.isInteger(own.seed)&&own.seed>=0&&own.seed<=MAX)draft[pick]=own.seed
   const press=(id,on)=>$(id).setAttribute('aria-pressed',String(on)),name=(biome,seed)=>NAME[biome]+(biome==='original'?'':' · Nummer '+seed)
@@ -44,6 +45,8 @@ const alphaLand=(()=>{
   for(const on of [true,false])$('art-'+(on?'on':'off')).onclick=()=>{if(now.art!==on){order({art:on},false);render()}}
   // the same country, only another way to keep its picture: no order, no waiting text
   for(const on of [true,false])$('lod-'+(on?'on':'off')).onclick=()=>{if(now.lod!==on||lost){now.lod=on;lost=false;keep();send();render()}}
+  // the fog over unknown land (ALPHA 12 I6): the same country, only another way to show it
+  for(const on of [true,false])$('veil-'+(on?'on':'off')).onclick=()=>{if(now.veil!==on){now.veil=on;keep();send();render()}}
   for(const q of QUALITY)$('quality-'+q).onclick=()=>{now.quality=q;keep();send();render()}
   if(own)$('landSeed').value=String(draft[pick])
   function answer(s,lod){
@@ -57,10 +60,10 @@ const alphaLand=(()=>{
   const WHY={record:'Die gespeicherte Angabe ist unlesbar.',missing:'Ein Teil des Programms fehlt.',layout:'Sie gehört zu einem anderen Werk.',config:'Diese Angabe gibt es nicht.',version:'Sie stammt aus einer anderen Version.',invalid:'Mit dieser Nummer kam nichts Brauchbares heraus.',error:'Beim Bauen ist ein Fehler aufgetreten.'}
   function render(){
    for(const k of Object.keys(NAME))press('land-'+k,k===pick);$('landSeedRow').hidden=pick==='original'
-   $('landSeed').setAttribute('aria-invalid',String(!!note));press('art-on',now.art);press('art-off',!now.art);press('lod-on',now.lod);press('lod-off',!now.lod);set($('lodNote'),lost?'Ging nicht und ist wieder aus.':'Weichere Übergänge beim Zoomen.');for(const q of QUALITY)press('quality-'+q,q===(now.quality||'STANDARD'))
+   $('landSeed').setAttribute('aria-invalid',String(!!note));press('art-on',now.art);press('art-off',!now.art);press('lod-on',now.lod);press('lod-off',!now.lod);press('veil-on',now.veil);press('veil-off',!now.veil);set($('lodNote'),lost?'Ging nicht und ist wieder aus.':'Weichere Übergänge beim Zoomen.');for(const q of QUALITY)press('quality-'+q,q===(now.quality||'STANDARD'))
    const shown=state?name(state.shown,state.seed):'wird geladen …';set($('landNow'),'Zu sehen: '+shown)
    set($('landNote'),note||(state&&state.reason?(state.ok?'Ohne regionale Zeichnungen: ':'Die gewählte Landschaft ging nicht: ')+(WHY[state.reason]||'Beim Zeichnen ist ein Fehler aufgetreten.'):''))}
-  return {answer,render,busy:()=>!!wait,record:()=>now.record,show:record=>{if(JSON.stringify(record)!==JSON.stringify(now.record)){choose(record?record.biome:'original');order({record},true)}},message:()=>({efWorld:{n:now.n,record:now.record,art:now.art},efLod:now.lod,...(now.quality?{efQuality:now.quality}:{})})}
+  return {answer,render,busy:()=>!!wait,record:()=>now.record,show:record=>{if(JSON.stringify(record)!==JSON.stringify(now.record)){choose(record?record.biome:'original');order({record},true)}},message:()=>({efWorld:{n:now.n,record:now.record,art:now.art},efLod:now.lod,efVeil:now.veil,...(now.quality?{efQuality:now.quality}:{})})}
  }
  return {start,connect}
 })()

@@ -353,9 +353,10 @@ async function settle10(){for(let n=0;n<80;n++){one.items(spot);if(!asking)retur
   const items=one.ready()?one.items(spot):[],whole=!asking&&!unsure      // every building has its place
   const sky=one.ready()?(c=>({h:c.hour,d:c.sun}))(one.calendar()):undefined
   // Android: the village as it stands, for the very first picture of the world (no stock, money or places to choose)
-  if(loaded&&!waiting10&&!pictured&&whole&&items.length)window.efStartup={record:land.record(),items,light,locked:!open}
+  const known=one.ready()&&one.knownAreas()||undefined      // ALPHA 12 I6: the fog lies over the other areas
+  if(loaded&&!waiting10&&!pictured&&whole&&items.length)window.efStartup={record:land.record(),items,light,locked:!open,known,veil:land.message().efVeil}
   $('world').contentWindow?.postMessage({...land.message(),efPlaying:loaded&&!waiting10&&whole,      // the loading screen stays until the village is complete
-    efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
+    efKnown:known,efClock:sky,efSpeed:open?m.speed():0,efGrowth:m.growth(),efGame:game,efTheme:light,efLarge:large,efFrame:framing,efPause:!WORLD.includes(mode)||!!waiting10,efLocked:!open,efItems:asking?undefined:items},'*')      // not while places are still looked for: the ground is drawn once for all
  }
  // ---- ALPHA 11D.1: the button beside the goal. '@name' opens a section, everything else is a button of the village
  const ACTION={buy:'Kaufen',research:'Forschung',company:'Firma'}

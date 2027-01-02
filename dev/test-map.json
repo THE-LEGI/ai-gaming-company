@@ -923,6 +923,26 @@
    "id": "world-expansion:logic",
    "cmd": "node tests/logic.cjs",
    "cwd": "tools/world-expansion"
+  },
+  {
+   "id": "alpha10:veil.browser",
+   "cmd": "node tests/veil.browser.cjs",
+   "cwd": "alpha10",
+   "slow": true,
+   "build": [
+    "alpha10"
+   ]
+  },
+  {
+   "id": "exploration-art:check",
+   "cmd": "node tests/check.cjs",
+   "cwd": "tools/exploration-art"
+  },
+  {
+   "id": "exploration-art:slices",
+   "cmd": "node tests/slices.cjs",
+   "cwd": "tools/exploration-art",
+   "slow": true
   }
  ],
  "modules": [
@@ -1323,7 +1343,19 @@
     "alpha10:frontcache.browser",
     "alpha10:android.browser",
     "alpha10:expedition.check",
-    "alpha10:expedition.browser"
+    "alpha10:expedition.browser",
+    "alpha10:veil.browser"
+   ]
+  },
+  {
+   "id": "exploration art",
+   "paths": [
+    "tools/exploration-art/**"
+   ],
+   "tests": [
+    "exploration-art:check",
+    "exploration-art:slices",
+    "alpha10:veil.browser"
    ]
   }
  ],
@@ -1374,13 +1406,20 @@
    "tools/village-art/tests/records.cjs",
    "tools/village-art/tests/real.cjs",
    "tools/economy/tests/perf-game.cjs",
-   "tools/economy/tests/perf-run.cjs"
+   "tools/economy/tests/perf-run.cjs",
+   "tools/exploration-art/tests/perf.cjs",
+   "tools/exploration-art/tests/perf-game.cjs",
+   "tools/exploration-art/tests/perf-move.cjs"
   ],
   "historical integration check (needs the 08C branch in git)": [
    "tools/handover/world/lod/tests/with08c.cjs"
   ],
   "picture tools": [
-   "tools/village-art/tests/compare.cjs"
+   "tools/village-art/tests/compare.cjs",
+   "tools/exploration-art/tests/compare.cjs",
+   "tools/exploration-art/tests/pictures.cjs",
+   "tools/exploration-art/tests/pictures-d.cjs",
+   "tools/exploration-art/tests/pictures-g5.cjs"
   ]
  },
  "scan": [
