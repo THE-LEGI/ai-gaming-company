@@ -48,5 +48,6 @@ I4 contains 10G.4, the village drawings and the kept pictures together.
 
 ## Open
 - UNVERIFIED: no phone test.
-- Station door on the wrong side and station track ending in grass (claude3, `tools/village-art/REAL_PLACEMENT.md`, measured on `eee4943`).
+- The station was rebuilt in G5.1 (door and track); not looked at on a phone.
+- Android 3.6 functions: ANDROID36.md.
 - Drawings for seasons: none.
