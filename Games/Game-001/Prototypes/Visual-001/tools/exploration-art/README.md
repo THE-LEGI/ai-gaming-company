@@ -111,3 +111,12 @@ For claude1: the new hooks need, at integration, the same test in the renderer w
 drawn, and the ground picture repainted when knowledge changes.
 Open: a new camera picture still stalls up to about 100 ms at the far zoom (mostly drawing every standing thing's
 silhouette); not split over several frames yet.
+
+## Alpha 12 G5.2b: camera changes in pieces
+A new camera picture is made in pieces of about 8 ms per shown picture (`visibility.js` `steps`); the last one stays on
+screen, shifted and scaled, until it is ready. A camera that moves on drops the unfinished one. Unknown things are not
+drawn by the renderer at all, so nothing can show in between. The first picture and `still()` are made at once.
+Headless desktop, eight camera moves (`tests/perf-move.cjs`), before (c7b17d7) and after: worst picture 92 -> 22 ms
+(median of moves 75 -> 18), new picture ready after 5-7 shown pictures instead of 1. Same pixels as made at once
+(`tests/slices.cjs`). The earlier "stalls up to about 100 ms" is this. Not checked on a phone.
+

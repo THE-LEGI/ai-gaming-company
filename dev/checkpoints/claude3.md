@@ -6,7 +6,9 @@ Task:              ALPHA-12-G5.2 (owner): a measure, b fog and camera, c buildin
 Branch:            feature/alpha12-g52 from c7b17d7, with tools/village-art taken over from ea6742f (own branch).
 Decided by owner:  existing fishing huts are not moved; new ones need valid water. A54 5G is the target; no phone test here.
 Found so far:      3.6 holds neither village-art 11H nor the fog. GA-01 foreground repaint is the largest single cost (claude1).
-                   Village art costs under 1 ms. Details: tools/graphics-audit/README.md. G5.2a done in the main; b-f open.
+                   Village art costs under 1 ms. Details: tools/graphics-audit/README.md. G5.2a in the main and G5.2b (camera build in pieces) done.
+                   Open: rest of a (memory, zoom/light changes, long load, landscapes), c, d, e, f; GA-03 cause.
+                   Sent to claude1 (session Endless Factory 1): GA-01, GA-02; waiting for the current phone base.
 
 # Checkpoint claude3 — Alpha 12: G5.1 delivered, G6 waits for I6
 
