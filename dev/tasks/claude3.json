@@ -1,126 +1,126 @@
 {
-  "owner": "claude3",
-  "note": "Kept by claude3.",
-  "tasks": [
-    {
-      "id": "ALPHA-10A",
-      "title": "Early industry buildings and figures (10A to 10A.2)",
-      "owner": "claude3",
-      "status": "review",
-      "dependsOn": [],
-      "baseline": "ad2a4aa",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/early-industry"
-      ],
-      "acceptance": [],
-      "result": "931eb67",
-      "blockers": [
-        "delivered, waiting for review"
-      ]
-    },
-    {
-      "id": "ALPHA-10F",
-      "title": "ALPHA 10F-A: camera distance and nature study, hand contact corrections",
-      "owner": "claude3",
-      "status": "accepted",
-      "dependsOn": [],
-      "baseline": "931eb67",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
-        "Games/Game-001/Prototypes/Visual-001/tools/visual-study"
-      ],
-      "acceptance": [],
-      "result": "3ab02df",
-      "blockers": []
-    },
-    {
-      "id": "ALPHA-10F.1",
-      "title": "Global visual logic audit, terrain-aware quarry, atmosphere demonstrations",
-      "owner": "claude3",
-      "status": "accepted",
-      "dependsOn": [],
-      "baseline": "ab547ab",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
-        "Games/Game-001/Prototypes/Visual-001/tools/visual-study",
-        "Games/Game-001/Prototypes/Visual-001/tools/world-logic-audit",
-        "dev/tasks/claude3.json"
-      ],
-      "acceptance": [],
-      "result": "1abc34e",
-      "blockers": []
-    },
-    {
-      "id": "ALPHA-10F.2",
-      "title": "Missing environment assets: wells, irrigated forest, tree stages, harvest, earthworks",
-      "owner": "claude3",
-      "status": "review",
-      "dependsOn": [],
-      "baseline": "6a3d2f8",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
-        "dev/tasks/claude3.json"
-      ],
-      "acceptance": [],
-      "result": "83a471a",
-      "blockers": []
-    },
-    {
-      "id": "ALPHA-11H-A",
-      "title": "Village architecture and living environment",
-      "owner": "claude3",
-      "status": "accepted",
-      "dependsOn": [],
-      "baseline": "2810227",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
-        "dev/tasks/claude3.json",
-        "dev/checkpoints/claude3.md"
-      ],
-      "acceptance": [],
-      "result": "dd26b77",
-      "blockers": [
-        "accepted provisionally; integration requirements open (tools/village-art/INTEGRATION.md); paused"
-      ]
-    },
-    {
-      "id": "ALPHA-12-G",
-      "title": "Alpha 12 graphics tasks G1-G6 and follow-up G5.1 (dev/alpha12/PLAN.md on coordination/alpha12)",
-      "owner": "claude3",
-      "status": "blocked",
-      "dependsOn": [],
-      "baseline": "f6710b1",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
-        "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
-        "dev/tasks/claude3.json",
-        "dev/checkpoints/claude3.md"
-      ],
-      "acceptance": [],
-      "result": "see branch heads",
-      "blockers": [
-        "G1-G3 (8870230), G4, G5 (497e124) provisionally accepted by the owner",
-        "G5.1 delivered, review open: village d57cb49 on feature/alpha12-village-art, fog and performance on feature/alpha12-fog-d",
-        "G6 waits for I6 (claude1)"
-      ]
-    },
-    {
-      "id": "ALPHA-12-G5.2",
-      "title": "Graphics, performance and visual integrity audit (G5.2a-f)",
-      "owner": "claude3",
-      "status": "in_progress",
-      "dependsOn": [],
-      "baseline": "c7b17d7",
-      "writable": [
-        "Games/Game-001/Prototypes/Visual-001/tools/village-art",
-        "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
-        "Games/Game-001/Prototypes/Visual-001/tools/graphics-audit",
-        "dev/tasks/claude3.json",
-        "dev/checkpoints/claude3.md"
-      ],
-      "acceptance": [],
-      "result": "",
-      "blockers": []
-    }
-  ]
+ "owner": "claude3",
+ "note": "Kept by claude3.",
+ "tasks": [
+  {
+   "id": "ALPHA-10A",
+   "title": "Early industry buildings and figures (10A to 10A.2)",
+   "owner": "claude3",
+   "status": "review",
+   "dependsOn": [],
+   "baseline": "ad2a4aa",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/early-industry"
+   ],
+   "acceptance": [],
+   "result": "931eb67",
+   "blockers": [
+    "delivered, waiting for review"
+   ]
+  },
+  {
+   "id": "ALPHA-10F",
+   "title": "ALPHA 10F-A: camera distance and nature study, hand contact corrections",
+   "owner": "claude3",
+   "status": "accepted",
+   "dependsOn": [],
+   "baseline": "931eb67",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+    "Games/Game-001/Prototypes/Visual-001/tools/visual-study"
+   ],
+   "acceptance": [],
+   "result": "3ab02df",
+   "blockers": []
+  },
+  {
+   "id": "ALPHA-10F.1",
+   "title": "Global visual logic audit, terrain-aware quarry, atmosphere demonstrations",
+   "owner": "claude3",
+   "status": "accepted",
+   "dependsOn": [],
+   "baseline": "ab547ab",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+    "Games/Game-001/Prototypes/Visual-001/tools/visual-study",
+    "Games/Game-001/Prototypes/Visual-001/tools/world-logic-audit",
+    "dev/tasks/claude3.json"
+   ],
+   "acceptance": [],
+   "result": "1abc34e",
+   "blockers": []
+  },
+  {
+   "id": "ALPHA-10F.2",
+   "title": "Missing environment assets: wells, irrigated forest, tree stages, harvest, earthworks",
+   "owner": "claude3",
+   "status": "review",
+   "dependsOn": [],
+   "baseline": "6a3d2f8",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/early-industry",
+    "dev/tasks/claude3.json"
+   ],
+   "acceptance": [],
+   "result": "83a471a",
+   "blockers": []
+  },
+  {
+   "id": "ALPHA-11H-A",
+   "title": "Village architecture and living environment",
+   "owner": "claude3",
+   "status": "accepted",
+   "dependsOn": [],
+   "baseline": "2810227",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+    "dev/tasks/claude3.json",
+    "dev/checkpoints/claude3.md"
+   ],
+   "acceptance": [],
+   "result": "dd26b77",
+   "blockers": [
+    "accepted provisionally; integration requirements open (tools/village-art/INTEGRATION.md); paused"
+   ]
+  },
+  {
+   "id": "ALPHA-12-G",
+   "title": "Alpha 12 graphics tasks G1-G6 and follow-up G5.1 (dev/alpha12/PLAN.md on coordination/alpha12)",
+   "owner": "claude3",
+   "status": "blocked",
+   "dependsOn": [],
+   "baseline": "f6710b1",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+    "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
+    "dev/tasks/claude3.json",
+    "dev/checkpoints/claude3.md"
+   ],
+   "acceptance": [],
+   "result": "see branch heads",
+   "blockers": [
+    "G1-G3 (8870230), G4, G5 (497e124) provisionally accepted by the owner",
+    "G5.1 delivered, review open: village d57cb49 on feature/alpha12-village-art, fog and performance on feature/alpha12-fog-d",
+    "G6 waits for I6 (claude1)"
+   ]
+  },
+  {
+   "id": "ALPHA-12-G5.2",
+   "title": "Graphics, performance and visual integrity audit (G5.2a-f)",
+   "owner": "claude3",
+   "status": "in_progress",
+   "dependsOn": [],
+   "baseline": "c7b17d7",
+   "writable": [
+    "Games/Game-001/Prototypes/Visual-001/tools/village-art",
+    "Games/Game-001/Prototypes/Visual-001/tools/exploration-art",
+    "Games/Game-001/Prototypes/Visual-001/tools/graphics-audit",
+    "dev/tasks/claude3.json",
+    "dev/checkpoints/claude3.md"
+   ],
+   "acceptance": [],
+   "result": "feature/alpha12-g52: c-f delivered on desktop; findings GA-03..06, GV-01..04 open; phone test and full regression not done",
+   "blockers": []
+  }
+ ]
 }

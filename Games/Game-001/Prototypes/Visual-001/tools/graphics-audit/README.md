@@ -89,6 +89,30 @@ neighbour whose pad, rounded up to whole tiles, reaches onto their ground; the f
 not traced. The proposed change is in `pads.cjs` (`keepSrc`), for claude1. Not judged: 216 of 572 pads step more than 0.3 tiles at
 their edge (max 0.51); two houses on a slope looked at on the page showed nothing floating or sunk and no drawn edge.
 
+## Visual check on af25254 (I4 page in headless Chromium; 320x568, 360x740, 412x915, 915x412; day and night; original, alpine, lowland, arid seed 1)
+13 of 15 village types drawn per run (10-14 by country, as many as the game finds places for). Not covered: construction sites,
+expeditions, reduced motion, low quality, fast zoom and pan by eye, a long run.
+- GV-01, CONFIRMED_OPEN (claude1): 915x412, original country: moving river water is painted beside the end of the ground (`evidence/b.jpg`).
+- GV-02, CONFIRMED_OPEN (claude1/claude2, country): lowland seed 1: poles of the power line stand in the river (`evidence/a.jpg`).
+- GV-03, SUSPECTED (owner's judgement): the village is very dark at night; windows and lamps read, ground and trees hardly.
+- GV-04, observation (claude1, layout): 915x412 leaves a strip of about 150 px for the village, partly under two buttons.
+
+## Large village (forced rasterisation, 2 rounds, 26 buildings added)
+Median per picture with village art, placeholder boxes and without the added buildings lies within about 2 ms in three of four
+scenes and within 6 ms (noise, both directions) in the far pan. Building the ground costs about 0.3 s more than with boxes.
+No LOD was added: a simpler far drawing would save nothing measurable per picture.
+
+## For the integration (G5.2f)
+- **Ready:** village art loads nothing (no images, fonts or requests); it is ready once its scripts have run. The ground that holds
+  it is ready when `EFWorldPage.R.land.settled()`. The loading screen waits for every building to have a place (`efPlaying`, 6de59f9);
+  whether it should also wait for `settled()` is claude1's call. Fog demo (not in the game yet): ready when `stats().building` is false.
+- **Cache dependencies:** the static drawing is kept per id, type, axis, place, height, region, growth, shore, rail, stone course,
+  scale, light and darkness (`village.js`). Occupancy and activity change only the moving layer, so `update()` needs no rebuild.
+  Heights depend on the pads, pads on all items: any change of type, place or view must rebuild (it does, `shapeOf`).
+- **Tests to map:** `graphics-audit/probe.check.cjs` (browser), `exploration-art/tests/check.cjs` and `slices.cjs`,
+  `village-art/tests/check.cjs`, `records.cjs`, `placement.cjs`. The first two village tests need `settlement-world/src/footprints.js`
+  and therefore run on the integration branch, not on this one (run there 2027-01-02: 639 passed, 0 failed; records exit 0).
+
 ## Findings
 | id | severity | status | where / owner | finding |
 |---|---|---|---|---|

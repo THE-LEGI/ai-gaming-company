@@ -31,3 +31,9 @@ Tests:             village check 639/0, exploration check 66/0, browser checks p
 Fog D decision (owner): A at the border, B over unexplored land, C far away, by world distance; local density ±15-25 %;
 darker warm grey by day, blue-grey by night; hide unknown buildings, resources, discoveries; reduced motion, performance.
 Art direction (owner approved): V/docs/art-direction/ on docs/visual-reference-pq, commit 24fbecd.
+
+## 2027-01-02, G5.2 c-f (branch feature/alpha12-g52)
+- Halts attributed (GA-04 K-148, run(1e9)); recorder `tools/graphics-audit/probe.js`. c: pads measured (`pads.cjs`, GA-06). d: no LOD.
+  e: views checked on af25254, GV-01..04. f: notes in graphics-audit/README.md. All sent to claude1; answers open.
+- Not done: phone test, full regression, construction sites, reduced motion, long run. G6 waits for I6.
+
