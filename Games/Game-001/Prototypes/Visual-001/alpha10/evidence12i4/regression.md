@@ -5,7 +5,7 @@
 | All suites (`--all --slow`) | `d019363` | 120 run, **118 passed, 2 failed**, 0 not run |
 | Suites of both pages (alpha09, alpha10) after the two fixes | `6de59f9` | 59 run, 59 passed |
 | Suites of the game page (alpha10) after the roof fix | `34be29c` | 19 run, 19 passed |
-| Suites of the game page (alpha10) after the halt fix | HALT_COMMIT | HALT_RESULT |
+| Suites of the game page (alpha10) after the halt fix | `613d9d0` | 19 run, 19 passed |
 
 `economy:all` passed on its own after its fix (`2ded7bd`). The runner also names one script that no suite runs:
 `tools/village-art/tests/compare.cjs`. It makes before/after pictures and is not a check (owner of the file: claude3).
