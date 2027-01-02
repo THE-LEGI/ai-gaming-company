@@ -1,0 +1,50 @@
+[
+ {
+  "letter": "a",
+  "shows": "bridge at the edge of the known land",
+  "when": "before",
+  "time": "day"
+ },
+ {
+  "letter": "b",
+  "shows": "bridge at the edge of the known land",
+  "when": "after",
+  "time": "day"
+ },
+ {
+  "letter": "c",
+  "shows": "bridge, night",
+  "when": "before",
+  "time": "night"
+ },
+ {
+  "letter": "d",
+  "shows": "bridge, night",
+  "when": "after",
+  "time": "night"
+ },
+ {
+  "letter": "e",
+  "shows": "stones and bushes in unknown land",
+  "when": "before",
+  "time": "day"
+ },
+ {
+  "letter": "f",
+  "shows": "stones and bushes in unknown land",
+  "when": "after",
+  "time": "day"
+ },
+ {
+  "letter": "g",
+  "shows": "far",
+  "when": "before",
+  "time": "day"
+ },
+ {
+  "letter": "h",
+  "shows": "far",
+  "when": "after",
+  "time": "day"
+ }
+]

@@ -1,0 +1,85 @@
+{
+ "environment": "headless desktop Chromium, not a phone",
+ "checks": {
+  "ground": {
+   "knownSamples": 70,
+   "maxAlphaOnKnown": 0,
+   "unknownSamples": 2349,
+   "minAlphaOnUnknown": 76
+  },
+  "groups": [
+   {
+    "alphaAtGroup": 0,
+    "placeKnown": true
+   },
+   {
+    "alphaAtGroup": 0,
+    "placeKnown": true
+   }
+  ],
+  "objects": {
+   "total": 62,
+   "hiddenInUnknownLand": 25,
+   "shownInUnknownLand": 0
+  },
+  "walking": {
+   "frames": 120,
+   "groupsMoved": true,
+   "knowledgeRebuilds": 6,
+   "landShapeRebuilds": 0,
+   "frameWithGameMedianMs": 13.6,
+   "frameP95Ms": 104.3
+  },
+  "reducedMotion": {
+   "groupsStill": true,
+   "mistStill": true
+  }
+ },
+ "images": [
+  {
+   "letter": "a",
+   "shows": "trees and square edge",
+   "time": "day"
+  },
+  {
+   "letter": "b",
+   "shows": "trees and square edge",
+   "time": "night"
+  },
+  {
+   "letter": "c",
+   "shows": "halls",
+   "time": "day"
+  },
+  {
+   "letter": "d",
+   "shows": "halls",
+   "time": "night"
+  },
+  {
+   "letter": "e",
+   "shows": "bridge and river",
+   "time": "day"
+  },
+  {
+   "letter": "f",
+   "shows": "hill in unknown land",
+   "time": "day"
+  },
+  {
+   "letter": "g",
+   "shows": "people under way",
+   "time": "day"
+  },
+  {
+   "letter": "h",
+   "shows": "people under way",
+   "time": "night"
+  },
+  {
+   "letter": "i",
+   "shows": "far",
+   "time": "day"
+  }
+ ]
+}

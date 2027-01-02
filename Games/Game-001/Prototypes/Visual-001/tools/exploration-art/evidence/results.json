@@ -1,0 +1,170 @@
+{
+ "environment": "headless desktop Chromium, not a phone",
+ "checks": {
+  "A": {
+   "samplesOnWorks": 54,
+   "maxOnWorks": 0,
+   "shareOfScreenMisted": 0.295
+  },
+  "B": {
+   "samplesOnWorks": 54,
+   "maxOnWorks": 0,
+   "shareOfScreenMisted": 0.347
+  },
+  "C": {
+   "samplesOnWorks": 54,
+   "maxOnWorks": 0,
+   "shareOfScreenMisted": 0.379
+  }
+ },
+ "timing": [
+  {
+   "style": "A",
+   "frameMedianMs": 7.4,
+   "frameP95Ms": 7.9,
+   "cameraBuildMedianMs": 93,
+   "cameraBuildMaxMs": 154
+  },
+  {
+   "style": "B",
+   "frameMedianMs": 7.5,
+   "frameP95Ms": 7.8,
+   "cameraBuildMedianMs": 43,
+   "cameraBuildMaxMs": 177
+  },
+  {
+   "style": "C",
+   "frameMedianMs": 7.3,
+   "frameP95Ms": 7.7,
+   "cameraBuildMedianMs": 43,
+   "cameraBuildMaxMs": 155
+  }
+ ],
+ "images": [
+  {
+   "letter": "a",
+   "style": "A",
+   "view": "industry",
+   "time": "day"
+  },
+  {
+   "letter": "b",
+   "style": "B",
+   "view": "industry",
+   "time": "day"
+  },
+  {
+   "letter": "c",
+   "style": "C",
+   "view": "industry",
+   "time": "day"
+  },
+  {
+   "letter": "d",
+   "style": "A",
+   "view": "forest",
+   "time": "day"
+  },
+  {
+   "letter": "e",
+   "style": "B",
+   "view": "forest",
+   "time": "day"
+  },
+  {
+   "letter": "f",
+   "style": "C",
+   "view": "forest",
+   "time": "day"
+  },
+  {
+   "letter": "g",
+   "style": "A",
+   "view": "river",
+   "time": "day"
+  },
+  {
+   "letter": "h",
+   "style": "B",
+   "view": "river",
+   "time": "day"
+  },
+  {
+   "letter": "i",
+   "style": "C",
+   "view": "river",
+   "time": "day"
+  },
+  {
+   "letter": "j",
+   "style": "A",
+   "view": "industry",
+   "time": "night"
+  },
+  {
+   "letter": "k",
+   "style": "B",
+   "view": "industry",
+   "time": "night"
+  },
+  {
+   "letter": "l",
+   "style": "C",
+   "view": "industry",
+   "time": "night"
+  },
+  {
+   "letter": "m",
+   "style": "A",
+   "view": "far",
+   "time": "day"
+  },
+  {
+   "letter": "n",
+   "style": "B",
+   "view": "far",
+   "time": "day"
+  },
+  {
+   "letter": "o",
+   "style": "C",
+   "view": "far",
+   "time": "day"
+  },
+  {
+   "letter": "p",
+   "style": "A",
+   "view": "near",
+   "time": "day"
+  },
+  {
+   "letter": "q",
+   "style": "B",
+   "view": "near",
+   "time": "day"
+  },
+  {
+   "letter": "r",
+   "style": "C",
+   "view": "near",
+   "time": "day"
+  }
+ ],
+ "videos": [
+  {
+   "letter": "s",
+   "style": "A",
+   "shows": "drift and clearing along the expedition route"
+  },
+  {
+   "letter": "t",
+   "style": "B",
+   "shows": "drift and clearing along the expedition route"
+  },
+  {
+   "letter": "u",
+   "style": "C",
+   "shows": "drift and clearing along the expedition route"
+  }
+ ]
+}
