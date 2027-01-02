@@ -4,21 +4,28 @@ const { regionOf, ok, done, fresh } = require('./kit.cjs')
 const S = require('../../tools/settlement-world/src/sites.js'), Gr = require('../../tools/settlement-world/src/ground.js'), Shore = require('../shore.js')
 
 const samples = r => { const out = []; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) out.push([r[0] + (r[2] - r[0]) * i / 6, r[1] + (r[3] - r[1]) * j / 6]); return out }
-// alpine 1: the fishing ground itself is a shore; alpine 6: the shore is a few steps away; alpine 4: the near shore belongs to a works and a
-// landmark, so the rules refuse it; lowland 1: no still water near
-for (const [biome, seed, kind] of [['alpine', 1, 'here'], ['alpine', 6, 'moved'], ['alpine', 4, 'dry'], ['lowland', 1, 'dry']]) {
+globalThis.EFRegionalKit = { hull: q => q }; globalThis.EFEIScale = require('../../tools/early-industry/src/scale-spec.js'); globalThis.EFEIFigure = require('../../tools/early-industry/src/figure.js'); globalThis.EFEIKit = require('../../tools/early-industry/src/kit.js')
+const Art = require('../../tools/village-art/src/village.js'); require('../../tools/village-art/src/food.js')
+// the banks a new hut may take are exactly those the drawings have (village art G5.1)
+ok('the placement knows the same banks as the drawings', ['lake', 'short', 'river'].every(k => ['wet', 'dry', 'walk', 'needs'].every(f => JSON.stringify(Shore.BANKS[k][f]) === JSON.stringify(Art.HUTS[k][f]))), Shore.BANKS)
+// the water a drawing at this place would stand on, or null
+const bank = (r, water) => { const got = Art.fit(Art.object('fishing_hut', { id: 'probe', x: r.x, y: r.y }), { water }); return got && got.shore !== 'store' ? got.shore : null }
+
+// A new fishing hut needs water (owner, 2027-01-02). alpine 1: the fishing ground itself is a shore; alpine 6: a lake shore a few steps away;
+// alpine 4 and lowland 1: no lake shore the rules accept near, but a bank with a short landing; lowland 16: water only farther out;
+// arid 2: no bank on free land anywhere, the one exception: a net store at its ground
+for (const [biome, seed, kind] of [['alpine', 1, 'here'], ['alpine', 6, 'moved'], ['alpine', 4, 'bank'], ['lowland', 1, 'bank'], ['lowland', 16, 'far'], ['arid', 2, 'none']]) {
   const name = biome + ' ' + seed, w = regionOf(biome, seed), water = S.waterOf(w.ground)
   const near = w.region.sites.find(p => p.kind === 'fish').at
   const r = Shore.place('fishing_hut', near, { ground: w.ground, things: [], sites: S, gr: Gr, owner: w.found.owner }), parts = Shore.parts('fishing_hut', [r.x, r.y], r.axis, S)
   ok(name + ': the hut never stands in water', !samples(parts.hut).some(p => water(...p)), [near, r, parts.hut])
-  if (kind === 'dry') ok(name + ': without a suiting shore it is a dry stand-in at its ground, no jetty', r.axis === 'dry' && r.x === near[0] && r.y === near[1] && !parts.deck && !parts.wheel, [r, parts])
+  const away = Math.hypot(r.x - near[0], r.y - near[1])
+  if (kind === 'none') ok(name + ': with no water to reach it stays at its ground, without jetty', r.axis === 'dry' && away === 0 && !parts.deck, [r, parts])
   else {
-    const check = S.shoreCheck('fishing_hut', [r.x, r.y], r.axis, { water })
-    ok(name + ': it stands on a shore that the land rules accept', (r.axis === 'x' || r.axis === 'y') && check.ok, [r, check.problems])
-    const far = parts.deck && samples(parts.deck).filter(p => water(...p) === 'still').length
-    ok(name + ': its jetty reaches into still water', far > 0, [parts.deck, far])
-    if (kind === 'here') ok(name + ': where the ground suits, it stays', r.x === near[0] && r.y === near[1], [near, r])
-    else ok(name + ': else it moves only a short way', Math.hypot(r.x - near[0], r.y - near[1]) > 0 && Math.hypot(r.x - near[0], r.y - near[1]) <= 8 * Math.SQRT2, [near, r])
+    ok(name + ': it has water beside it, and its drawing fits there', (r.axis === 'x' || r.axis === 'y') && !!bank(r, water), [near, r, bank(r, water)])
+    if (kind === 'here') ok(name + ': where the ground suits, it stays', away === 0, [near, r])
+    if (kind === 'moved' || kind === 'bank') ok(name + ': else it moves only a short way', away > 0 && away <= 8 * Math.SQRT2, [near, r, away])
+    if (kind === 'far') ok(name + ': where no water is near, it goes to the nearest there is', away > 8 && away <= 40 * Math.SQRT2, [near, r, away])
   }
 }
 

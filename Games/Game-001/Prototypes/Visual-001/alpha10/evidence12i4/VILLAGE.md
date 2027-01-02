@@ -6,13 +6,19 @@ Branch `integration/alpha12-i4-villages` (from 11D.1 `1c0edb3`, with 10G.4 `2f32
 | building | drawn as |
 |---|---|
 | timber house, house, brick house, apartment, farm, windmill, warehouse, granary, bakery, station, tower, garden, grain field | its own drawing `vl_<type>`, region of the country |
-| fishing hut, water mill, place with a shore (`axis` x or y) | own drawing, turned to the water |
-| fishing hut, water mill, dry place (`axis` dry) | SUBSTITUTE: dry hut without jetty or wheel |
-| fishing hut, water mill of an older save | not moved; own drawing if the water at its place allows it (10G.3 check), else the substitute |
+| fishing hut | drawn for the water at its place (village art G5.1 `ea6742f`): jetty (lake), short landing (lake or river), net store where there is none |
+| water mill at running water | own drawing, turned to the water |
+| water mill without it | SUBSTITUTE: dry house without wheel |
+| new fishing hut | needs water (owner, 2027-01-02): lake shore within 8 tiles as 10G.3, else the nearest bank on free land within 40 tiles |
+| fishing hut already kept in a save | never moved, only drawn anew |
 | any building while it is built | construction site, as before |
 
 Homes with a household have lit windows at night. The ground under a village building is levelled when it differs by more than 0.15 tiles
-(before: 0.3); without this, houses stood on slopes of up to 0.5 tiles (`tests/village.browser.cjs`).
+(before: 0.3); without this, houses stood on slopes of up to 0.5 tiles (`tests/village.browser.cjs`). What is left of a slope is covered by a stone
+course under the building (`EFVillage.seat`, G5.1).
+
+Of 60 countries with a fishing ground (alpine, lowland, arid 1 to 30) 59 have a bank within 40 tiles for a new hut; arid 2 has none (net store).
+A hut far from its ground can stand up to 29 tiles from the fishing ground (alpine 1).
 
 ## Performance (10G.4 suggestion 1, `tools/handover/world/landview.js`)
 The things in front of smoke, flags and sails that stay put are painted once and laid on again in every picture, renewed on camera or light change.

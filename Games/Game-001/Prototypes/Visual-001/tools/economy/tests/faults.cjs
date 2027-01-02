@@ -22,7 +22,7 @@ const F = [
  ['a clock set back moves the boundary back', 'economy', "S.lastSeen = Math.max(S.lastSeen, now, core ? core.away().since : 0);", "S.lastSeen = now;"],
  ['frames are rounded to milliseconds', 'economy', "const all = S.rest + seconds,", "const all = S.rest + Math.round(seconds * 1000) / 1000,"],
  ['the rest of a second is lost', 'economy', "S.rest = all - k;", "S.rest = 0;"],
- ['absence without a limit', 'economy', "advance(a.counted)", "advance(a.away)"],
+ ['absence without a limit', 'economy', "let left = a.counted", "let left = a.away"],
  ['money for a building is not taken', 'economy', "if (!pay(p.cost)) return no('no_money', { cost: p.cost });", ""],
  ['an improvement counts for every copy', 'transport', "by[e.key] = e;", "by[e.key + id] = e;"],
  ['a demolished improvement goes on working', 'transport', "if (p.status === 'done') for", "if (p.ended !== null) for"],

@@ -11,7 +11,8 @@
   // ALPHA 12 I4: the buildings of the village have the drawings of tools/village-art (village10.js says which, or which substitute)
   // the water of the drawn land, for a building saved before places knew their shore: the river flows, the other water stands
   const drawnWater = site => (x, y) => site.inRiver && site.inRiver(x, y, 0) ? 'flowing' : site.land && site.land.inWater && site.land.inWater(x, y, 0) ? 'still' : null
-  const drawing = (site, it) => W.EF11Village.of(it, { shore: (type, at, axis) => W.EFWorldSites.shoreCheck(type, at, axis, { water: drawnWater(site) }).ok })
+  const onBank = (site, at, axis, shore) => !W.EFVillage.check(W.EFVillage.object('fishing_hut', { id: 'probe', x: at[0], y: at[1], axis, state: { shore } }), { water: drawnWater(site) }).length
+  const drawing = (site, it) => W.EF11Village.of(it, { shore: (type, at, axis, variant) => variant ? onBank(site, at, axis, variant) : W.EFWorldSites.shoreCheck(type, at, axis, { water: drawnWater(site) }).ok })
   const OLD_WORKS = [-1, -1.5, 19.5, 11.8]      // the ground of the steelworks
   let items = [], shape = '', mine = [], cache = null, land = null, region = null, onPick = null, speed = 1
 
@@ -22,7 +23,7 @@
   // a building on a shore (10G.3) is as large as its hut, jetty and wheel together
   const shoreParts = it => W.EF11Shore.parts(it.type, it.at, it.axis, W.EFWorldSites)
   const bound = rects => rects.reduce((b, r) => r ? [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] : b, [1e9, 1e9, -1e9, -1e9])
-  const rect = it => { if (it.axis) { const p = shoreParts(it), h = it.axis === 'dry' ? 0 : W.EFWorldSites.SHORE[it.type].size / 2
+  const rect = it => { if (it.axis) { const p = shoreParts(it), h = it.axis === 'dry' && it.type !== 'fishing_hut' ? 0 : W.EFWorldSites.SHORE[it.type].size / 2
       return bound([p.hut, p.deck, p.wheel, h ? [it.at[0] - h, it.at[1] - h, it.at[0] + h, it.at[1] + h] : null]) }
     const [w, d] = it.view === 'well' ? [1.2, 1.2] : size(it.type); return [it.at[0] - w / 2, it.at[1] - d / 2, it.at[0] + w / 2, it.at[1] + d / 2] }
   // the ground a thing needs free: a quarry its whole variant ground, the drawn works their lanes before and behind
@@ -40,7 +41,8 @@
     if (it.view === 'forest') return W.EFEnvAssets.object('forest', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { hours: it.hours || 0, harvested: it.harvested || 0, irrigated: !!it.irrigated } })
     if (it.view === 'earth') return W.EFEnvAssets.object('earthwork', { id, x: r[0], y: r[1], z, w: box.w, d: box.d, region, state: { kind: it.work || 'level', progress: it.progress, active: it.progress < 1 } })
     const v = drawing(site, it)
-    if (v && v.draw) return W.EFVillage.object(v.draw, { id, x: it.at[0], y: it.at[1], z: it.axis ? groundAt(site, shoreParts(it).hut) : z, axis: v.axis, region, state: state(it) })
+    // the drawing seats itself on what is left of a slope (stone course, village art G5.1); more than that is levelled (levelled() below)
+    if (v && v.draw) { const o = W.EFVillage.object(v.draw, { id, x: it.at[0], y: it.at[1], z, axis: v.axis, region, state: Object.assign(state(it), v.shore ? { shore: v.shore } : {}) }); W.EFVillage.seat(o, site.height); return o }
     if (it.axis || v) { const p = shoreParts(Object.assign({}, it, { axis: 'dry' })), b = { x: p.hut[0], y: p.hut[1], w: p.hut[2] - p.hut[0], d: p.hut[3] - p.hut[1] }, zz = groundAt(site, p.hut)
       if (it.view !== 'works') return { type: 'ef10_site', x: b.x, y: b.y, z: zz, id, ef: { w: b.w, d: b.d, h: 1.2, progress: it.view === 'plan' ? -1 : it.progress || 0 } }
       return { type: 'ef10_shore', x: b.x, y: b.y, z: zz, id, ef: { w: b.w, d: b.d, h: 1.6, progress: 1, hut: p.hut, deck: null, wheel: null } } }
@@ -279,5 +281,5 @@
     W.requestAnimationFrame(frame)
   }
   W.EF10World = { start, set, site, regionOf, spot, regionOfLater, spotLater, pick, screenOf, goto, rect, size, items: () => items, land: () => land || W.EFWorldPage.site,
-    state: () => ({ items: items.length, objects: mine.map(o => o.type), drawn: mine.map(o => [o.efKey, o.type, o.axis || '', o.env && o.env.occupied !== undefined ? o.env.occupied : null]), shape, builds, worked, why }) }
+    state: () => ({ items: items.length, objects: mine.map(o => o.type), drawn: mine.map(o => [o.efKey, o.type, o.axis || '', o.env && o.env.occupied !== undefined ? o.env.occupied : null, o.env && o.env.shore || '', !!(o.env && o.env.base)]), shape, builds, worked, why }) }
 })()

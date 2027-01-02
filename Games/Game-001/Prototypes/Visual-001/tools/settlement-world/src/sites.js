@@ -17,7 +17,8 @@
   // water: the area it must cover and the line up to which the ground must reach. cart: ground where a cart stands.
   const ART = { timber_house: { step: [-0.52, 1.3] }, house: { step: [-0.14, 1.79] }, brick_house: { step: [0.44, 1.79] }, apartment: { step: [-0.06, 1.7] }, farm: { step: [-0.35, 1.6] }, bakery: { step: [-0.72, 1.5] },
     garden: { step: [0, 1.8] }, granary: { step: [-0.1, 1.5] }, tower: { step: [0, 1.2] }, windmill: { step: [1.28, 0.04], sails: { area: [-1.77, 0.86, 1.77, 0.98], from: 1.68 } },
-    warehouse: { step: [2.3, 0.74], cart: [-2, 1.5, 2, 2.4] }, station: { step: [3.3, 0.26], rail: [[-3, 0.92], [3, 0.92]] } };          // the cart strip's depth 0.9 is assumed
+    warehouse: { step: [2.3, 0.74], cart: [-2, 1.5, 2, 2.4] }, station: { step: [0.3, 1.8], rail: [[-3, -0.92], [3, -0.92]] } };          // entered from +b, the track behind (village-art d57cb49)
+            // the cart strip's depth 0.9 is assumed
   const put = (t, axis, a, b) => axis === 'y' ? [t.at[0] + b, t.at[1] + a] : [t.at[0] + a, t.at[1] + b];
   const area = (t, axis, r) => { const p = put(t, axis, r[0], r[1]), q = put(t, axis, r[2], r[3]); return [p[0], p[1], q[0], q[1]]; };
   // ---- shoreline buildings: the only ones whose parcel may reach into water, each with its areas in local [a, b]. dry: foundation, never water.
@@ -25,7 +26,7 @@
   // country's ways. clear: moving things (jetty and boat, wheel), nothing else there. A new shoreline building is one more entry.
   // fishing_hut: the drawn route (b 0.32) runs over the water the drawing needs (b from 0.24): here it leaves along b 0.04 (KNOWN_ISSUES.md).
   const SHORE = { fishing_hut: { size: 2, water: 'still', dry: [[-1, -1, 1, -0.3], [-0.92, -0.3, 0.34, 0]], wet: [[-0.34, 0.24, 0.8, 1]], walk: [[-0.06, -0.08], [-0.06, 0.04], [-1, 0.04], [-1.3, -0.5]], clear: [[-0.34, 0.02, 0.8, 1.04]] },
-    watermill: { size: 2.6, water: 'flowing', dry: [[-1.3, -1.3, 0.4, 1.3]], wet: [[0.5, -1.3, 1.3, 1.3]], walk: [[-0.72, 0.75], [-0.72, 1.6]], clear: [[0.67, -0.8, 0.97, 0.8]] } };
+    watermill: { size: 2.6, water: 'flowing', dry: [[-1.3, -1.3, 0.4, 1.3]], wet: [[0.67, -0.8, 0.97, 0.8]], walk: [[-0.72, 0.75], [-0.72, 1.6]], clear: [[0.67, -0.8, 0.97, 0.8]] } };
   // 'still' | 'flowing' | 'bed' (carries water only at times: neither water to use nor ground to build on) | null
   const waterOf = g => (x, y) => !g.inWater(x, y) ? null : g.still.length && g.lakeAt(x, y) < 1 ? 'still' : g.dry && Math.abs(y - g.riverAt(x)) < g.riverHalf(x) ? 'bed' : 'flowing';
   const samples = r => { const out = [], nx = Math.max(1, Math.ceil((r[2] - r[0]) / 0.25)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / 0.25)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) out.push([r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny]); return out; };

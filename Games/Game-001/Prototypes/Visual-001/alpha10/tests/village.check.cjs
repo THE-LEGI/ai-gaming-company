@@ -10,13 +10,25 @@ ok('all fifteen village buildings are known', V.TYPES.length === 15 && V.TYPES.e
 const item = (type, o) => Object.assign({ key: 'k', type, view: 'works', at: [4, 5] }, o)
 const water = axes => ({ shore: (type, at, axis) => axes.includes(axis) })
 for (const t of V.TYPES) if (!V.SHORE.includes(t)) { const r = V.of(item(t), water([])); ok(t + ': drawn by its own drawing', r && r.draw === t && r.axis === 'x', r) }
-for (const t of V.SHORE) {
+// the water mill: its drawing at running water, else the documented substitute
+{
+  const t = 'watermill'
   ok(t + ': on a shore it faces as its place says', V.of(item(t, { axis: 'y' }), water([])).axis === 'y' && V.of(item(t, { axis: 'y' }), water([])).draw === t)
   const dry = V.of(item(t, { axis: 'dry' }), water(['x', 'y']))
   ok(t + ': a dry place gets the documented substitute, nothing in the water', !dry.draw && dry.substitute === 'dry' && dry.why, dry)
   const old = V.of(item(t), water(['y']))
   ok(t + ': a building of an older save keeps its place and is drawn towards the water', old.draw === t && old.axis === 'y', old)
   ok(t + ': an older place without water gets the substitute', V.of(item(t), water([])).substitute === 'dry')
+}
+// the fishing hut (village art G5.1): the variant that the water at its place allows, never moved, never made water
+{
+  const t = 'fishing_hut', bank = (shore, axis) => ({ shore: (type, at, a, variant) => a === axis && (variant || 'lake') === shore })
+  for (const [shore, axis] of [['lake', 'y'], ['short', 'x'], ['river', 'y']]) { const r = V.of(item(t), bank(shore, axis)); ok(t + ': ' + shore + ' water beside it: drawn so, turned to it', r.draw === t && r.shore === shore && r.axis === axis, r) }
+  const kept = V.of(item(t, { axis: 'dry' }), bank('short', 'y'))
+  ok(t + ': a place kept as dry gets the landing its water allows', kept.shore === 'short' && kept.axis === 'y', kept)
+  const none = V.of(item(t), water([]))
+  ok(t + ': without water it is a net store, no jetty and no boat', none.draw === t && none.shore === 'store', none)
+  ok(t + ': a place the planner turned to its water keeps that side', V.of(item(t, { axis: 'y' }), water([])).axis === 'y' && V.of(item(t, { axis: 'y' }), water([])).shore === 'lake')
 }
 ok('a building site and other things are left alone', V.of(item('house', { view: 'site' }), water([])) === null && V.of(item('forestry'), water([])) === null && V.of(item('quarry'), water([])) === null)
 
