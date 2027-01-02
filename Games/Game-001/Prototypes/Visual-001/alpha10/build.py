@@ -108,6 +108,10 @@ patch('cam.focus(p.id, f.b, f.z)',
 # fewer layers on small firs (3.x): a little less detail, so in the game page only; the older pages and their comparisons keep all layers
 patch("const tiers = t.kind === 'spruce' ? 6 : 4, w0",
       "const tiers = h*sc*60<17?3:h*sc*60<28?4:t.kind === 'spruce' ? 6 : 4, w0")
+# The wider start view takes no detail away: fine detail begins above a scale of 0.3, which the start view of 0.7 reached on a wide phone
+# and the one of 0.65 misses (0.275 = 0.3 * 0.65 / 0.7, and just under 0.3 * 0.78 / 0.85 for a narrow one). Game page only.
+world,limits=re.subn(r'(K\.sc [<>] )0\.3(?![0-9])',r'\g<1>0.275',world)
+assert limits==20,limits
 patch('  function setQuality(q) {',(D/'mobile10.js').read_text()+'  function setQuality(q) {')
 patch('R.Q.level = q; refit(); frameT.length',
       'R.Q.level = q; R.Q.resScale=1; mobile.reset(); refit(); frameT.length')

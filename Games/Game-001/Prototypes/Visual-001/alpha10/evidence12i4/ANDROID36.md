@@ -5,6 +5,7 @@ part of the sources. The app itself (shell, channel, signing) is unchanged.
 
 | Function of 3.x | Where it is now | State |
 |---|---|---|
+| Fine detail stays as at the old start size: the wider start view had left it out on some phone widths (roof boards, small details of nature and moving things) | `alpha10/build.py`, game page only: the limit 0.3 is 0.275 there | `world.browser`: the warehouse roof shows its boards on a wide phone |
 | Loading screen leaves at the first picture of the running game, once every building has its place | `alpha10/{bridge.js, ui.js}` | tested |
 | Country kept on the device (`top.EFMap`), village in the very first picture | `alpha10/{bridge.js, world10.js, ui.js, build.py}` | tested |
 | 'Leistung' panel, 'Bildautomatik' | `alpha10/mobile10.js`, `build.py` | tested (switches); the automatic lowering itself not measured |

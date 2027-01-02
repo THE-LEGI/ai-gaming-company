@@ -2,7 +2,7 @@
 // thresholds, day and night; four phone sizes; time per picture and retained memory. Needs: python3 build.py
 //   node tests/world.browser.cjs [folder for pictures]
 'use strict'
-const path = require('path'), { chromium } = require('playwright'), { open, START } = require('./page.cjs')
+const path = require('path'), { chromium } = require('playwright'), { open, START } = require('./page.cjs'), { stages, T0 } = require('./stages.cjs')
 const SHOTS = process.argv[2] || null
 let failed = 0
 const ok = (cond, what, more) => { if (!cond) failed++; console.log((cond ? 'PASS ' : 'FAIL ') + what + (more === undefined ? '' : ' ' + JSON.stringify(more))) }
@@ -130,6 +130,18 @@ const zoom = async (t, id, n) => { for (let i = 0; i < n; i++) { await t.world(`
     ok(last - first <= 30, 'memory is not retained over repeated zooming', [first, last])
     ok(!t.errors.length, 'measurement: no page errors', t.errors.slice(0, 3))
     await t.context.close()
+  }
+  // ALPHA 12 I4: the wider start view of the 3.x builds takes no detail away: the boards of the warehouse roof are drawn, as at 0.7
+  { const save = stages('arid', 12, [14400])[0], context = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 })
+    await context.addInitScript(([x, r]) => { if (self === top && !sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); localStorage.setItem('ef-alpha10-save', x); localStorage.setItem('ef-alpha10-landscape', JSON.stringify({ record: r, art: true, quality: null })) } }, [save.text, save.record])
+    const t = await open({ browser, context, now: T0 + 1000 }); await t.ready(); await t.close(); await t.pass(2, 1500); await t.close()
+    await t.world(w => { const W = w.EF10World; W.goto(W.items().find(i => i.view === 'works' && /house|apartment/.test(i.type)).key) })
+    await t.pass(6, 2500); await t.close(); await t.page.waitForTimeout(700)
+    const png = (await t.page.screenshot({ clip: { x: 340, y: 408, width: 24, height: 14 } })).toString('base64')
+    const spread = await t.page.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0)
+      const d = g.getImageData(0, 0, c.width, c.height).data, v = []; for (let n = 0; n < d.length; n += 4) v.push(0.3 * d[n] + 0.59 * d[n + 1] + 0.11 * d[n + 2]); const m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) }, png)
+    ok(spread > 10, 'start view on a wide phone: the warehouse roof shows its boards', Math.round(spread * 10) / 10)
+    await context.close()
   }
   await browser.close()
   console.log(failed ? failed + ' failed' : 'all passed'); process.exitCode = failed ? 1 : 0
