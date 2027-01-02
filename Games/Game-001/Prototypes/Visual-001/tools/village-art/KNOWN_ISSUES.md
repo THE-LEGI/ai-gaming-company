@@ -13,3 +13,9 @@
 - Building sprites use up to 16 MB on top of the renderer's tiles.
 - Arid homes keep tall chimneys above their flat roofs.
 - Flat drawings on sloped places, and the station approach from the track side: REAL_PLACEMENT.md.
+
+## G5.1
+- `seat` only covers falls up to 0.3 tiles (60 cm); more needs levelling by the host. Yard items stay at `o.z`.
+- 37 of 61 real fishing huts are drawn as net stores until claude2 places them at water.
+- Station: claude2's `ART.station` still has the old step and rail (INTEGRATION.md point 7); a rail line must meet b = -0.92.
+- No phone test.

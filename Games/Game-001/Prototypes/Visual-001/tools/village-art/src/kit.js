@@ -40,7 +40,18 @@
     // shade under what sits on top
     for (const [s, c, u0, u1] of [['A', b[2], b[1], b[3]], ['B', b[3], b[0], b[2]]]) quad(G, s, c, u0, u1, z1 - 0.09, z1, [30, 22, 20], 0.005, 0.18);
   }
-  const plinth = (G, b, h, pal, seed) => { for (const [s, c, u0, u1] of [['A', b[2] + 0.02, b[1] - 0.02, b[3] + 0.02], ['B', b[3] + 0.02, b[0] - 0.02, b[2] + 0.02]]) surface(G, s, c, u0, u1, 0, h, 'stone', pal.stone, seed); G.face([[b[0] - 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[3] + 0.02, h], [b[0] - 0.02, b[3] + 0.02, h]], mul(pal.stone, 1.08), NZ); };
+  // foundation course: a small stone ledge round the foot of a wall, carried down to the ground where it falls away.
+  // pts: the foot line on the visible sides (local [a, b]), each piece with its outward normal; G.drop(a, b): how far the ground lies below z = 0
+  const LEDGE = 0.07, OUT = 0.06;
+  function foundation(G, pts, pal) {
+    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l, 0], k = Math.max(1, Math.ceil(l / 0.25));
+      const at = j => [p[0] + dx * j / k, p[1] + dy * j / k], low = j => -(G.drop ? G.drop(...at(j)) : 0);
+      for (let j = 0; j < k; j++) { const a = at(j), b = at(j + 1); G.face([[a[0], a[1], low(j)], [b[0], b[1], low(j + 1)], [b[0], b[1], LEDGE], [a[0], a[1], LEDGE]], mul(pal.stone, j % 2 ? 0.8 : 0.86), n);
+        G.face([[a[0], a[1], LEDGE], [b[0], b[1], LEDGE], [b[0] - n[0] * OUT, b[1] - n[1] * OUT, LEDGE], [a[0] - n[0] * OUT, a[1] - n[1] * OUT, LEDGE]], mul(pal.stone, 1.12), NZ); } }
+  }
+  // the visible foot line of a rectangle [a0, b0, a1, b1]: along +a, then along +b (its outward normals follow from the direction)
+  const footLine = (b, o) => { o = o === undefined ? OUT : o; return [[b[2] + o, b[1] - o], [b[2] + o, b[3] + o], [b[0] - o, b[3] + o]]; };
+  const plinth = (G, b, h, pal, seed) => { foundation(G, footLine(b), pal); for (const [s, c, u0, u1] of [['A', b[2] + 0.02, b[1] - 0.02, b[3] + 0.02], ['B', b[3] + 0.02, b[0] - 0.02, b[2] + 0.02]]) surface(G, s, c, u0, u1, 0, h, 'stone', pal.stone, seed); G.face([[b[0] - 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[1] - 0.02, h], [b[2] + 0.02, b[3] + 0.02, h], [b[0] - 0.02, b[3] + 0.02, h]], mul(pal.stone, 1.08), NZ); };
 
   // settled snow as the renderer reports it (kept pictures are painted anew when it starts or ends)
   const snowOn = G => G.K && G.K.env && G.K.env.snowCover > 0.05 ? Math.min(0.92, G.K.env.snowCover * 1.2) : 0;
@@ -125,6 +136,6 @@
   function crate(G, x, y, s, pal, seed) { G.foot(x, y, s, s, 0.24); G.box(x - s / 2, y - s / 2, 0, x + s / 2, y + s / 2, s, mul(pal.plank, 0.9 + 0.2 * hash(seed, 1))); G.soft(0.36, () => { G.line([[x + s / 2, y - s / 2, 0], [x + s / 2, y + s / 2, s]], G.col(pal.wood, NA), G.lw(1.6)); G.line([[x - s / 2, y + s / 2, 0], [x + s / 2, y + s / 2, s]], G.col(pal.wood, NB), G.lw(1.6)); }); }
   function sack(G, x, y, z, rgb) { rgb = mul(rgb, 0.78); G.foot(x, y, 0.1, 0.1, z ? 0 : 0.22); dot(G, [x, y, z + 0.09], 0.11, rgb); dot(G, [x, y, z + 0.17], 0.075, mul(rgb, 1.08)); dot(G, [x, y, z + 0.24], 0.03, mul(rgb, 0.7)); }
 
-  const api = { DOOR, DOOR_W, STOREY, REGION, region, pick, on, quad, seg, surface, walls, plinth, roof, flatRoof, window: window_, glass, door, chimney, smoke, plant, laundry, ground, path, fence, barrel, crate, sack, dot, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
+  const api = { DOOR, DOOR_W, STOREY, REGION, region, pick, on, quad, seg, surface, walls, plinth, foundation, footLine, LEDGE, roof, flatRoof, window: window_, glass, door, chimney, smoke, plant, laundry, ground, path, fence, barrel, crate, sack, dot, mul, mix, hash, clamp, lerp, TAU, NA, NB, NZ };
   root.EFVillageKit = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

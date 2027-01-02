@@ -34,7 +34,7 @@ All 15 footprints equal the existing parcel boxes; no building was shrunk. Point
    be behind the house.
 3. **Fishing hut**: jetty at local +b. Still water must lie on the +y side (`'x'`) or +x side (`'y'`).
 4. **Windmill**: sails reach 0.85 tiles beyond the parcel, only above 1.2 tiles height.
-5. **Station**: its own track runs along local a at b = +0.92 across the whole parcel; rail lines must meet both short sides.
+5. **Station** (changed by G5.1): the way in is on the +b side, the track runs at b = -0.92; see point 7.
 6. **Grain field** needs 6 x 6 tiles of level ground; **farm** draws only the barn box, the 6 x 4 yard stays free ground.
 7. Road check: the test world's works road covers y = 11.55 to 13.05; parcels must keep off it.
 
@@ -55,7 +55,7 @@ world = (x + a, y + b); axis `y`: world = (x + b, y + a). 1 tile = 2 m.
 against the parcel box and the fences, not against loose props.
 - Houses, farm barn, bakery, watermill, tower, garden: leave at the +b edge. The front of the parcel must face the street.
 - Windmill: +a edge. Fishing hut: -a edge (water in front). Warehouse: along the dock and ramp to the +a edge.
-- Station: along the platform ramp to the +a edge; never route people over the track in front.
+- Station: one access at (0.3, 1.5), the +b edge; from there to the door and the ramp. The track is behind.
 - Grain field: any side. The farm's second door opens into its yard only.
 - Warehouse cart access: a cart stands outside the +b edge; keep that strip free.
 
@@ -71,9 +71,8 @@ Neighbours in that strip must stay below 1.68 tiles.
 | fishing hut | still | a -0.34..0.8, b 0.24..1.0 | as 10G.3 | door, b 0.04, -a edge |
 
 Fishing hut: identical with settlement-world 10G.3 (eee4943 `SHORE`); the drawing now follows its walk line.
-**Open for claude2, watermill:** 10G.3 asks for water over a 0.5..1.3, b -1.3..1.3. A search of the demo's test world
-(axis y, three regions) found no place with that; with water under the wheel alone it finds over 200 in each.
-Proposal: take the wheel area as `wet`. Until decided, `shoreCheck` and this check differ for the mill.
+Watermill: settled. settlement-world takes the wheel area as `wet` (claude2, 84f669e on feature/alpha12-expedition-supplies),
+as this check does.
 
 ### 4. Heights and depth sorting (claude1)
 Use `sortBox` (parcel and art height) instead of the provisional parcel heights; `liveBox` covers smoke, markers and sails.
@@ -84,7 +83,35 @@ Footprints, doors and routes are the same in all regions. Materials: `REGION` in
 Bench, barrel, plants, laundry poles and fences are part of each home inside its parcel (`surroundings`, `fences`):
 the host adds nothing there. Shared gardens, street furniture and paths between parcels are not provided.
 
-### 6. Slow frames (investigated, desktop only; Alpha 12 G3)
+### 6. Foundations and uneven ground (G5.1; claude1, claude2)
+Levelling the terrain stays with the host (claude2's quarry levelling, claude1's pad in I4). The drawing only seats itself:
+
+    const r = EFVillage.seat(o, site.height);   // sets o.z and o.env.base; -> { z, fall, needsLevelling }
+
+`z` is the highest ground under the parcel (nothing sinks); a 14 cm stone course stands round every building and reaches
+down to lower ground, at most `EFVillage.DEEPEST` = 0.3 tiles (60 cm). `needsLevelling`: the fall is larger than that.
+Call it again after the ground changes. Without `seat` a plain course shows on level ground. Yard items (bench, fence,
+crates) stay at `o.z`: on a levelled pad this is invisible, on an unlevelled slope they can hang by the fall.
+
+### 7. Station access (G5.1; taken over in `settlement-world/src/sites.js` `ART`, claude2 84f669e)
+| | before | now, drawing and `ART` |
+|---|---|---|
+| `step` | [3.3, 0.26] | [0.3, 1.8] |
+| `rail` | y +0.92 | [[-3, -0.92], [3, -0.92]] |
+The world's way already arrives at the +b side (0.3, 2.3) in all 54 places, so no way has to move. `o.env.rail =
+{ west: bool, east: bool }` says where a line goes on; without it the track ends in buffer stops inside the parcel.
+
+### 8. Fishing hut shores (G5.1; claude1, claude2)
+`EFVillage.fit(o, { water })` -> `{ shore, axis }` at the given place; put `shore` into `o.env.shore`:
+| shore | water needed (local a, b) | drawn |
+|---|---|---|
+| `lake` | still, a -0.34..0.8, b 0.24..1.0 (as 10G.3) | jetty, boat lengthwise |
+| `short` | still, a -0.5..0.8, b 0.66..1.0 | short landing, boat along the bank |
+| `river` | flowing, same strip as `short` | short landing, boat along the bank |
+| `store` | none | net store with drying racks, no boat, no jetty (replaces I4's dry substitute) |
+No water is ever drawn. Water behind the hut (-a, -b) is not supported.
+
+### 9. Slow frames (investigated, desktop only; Alpha 12 G3)
 Headless Chromium queues canvas commands and rasterises them in one batch about every 12th picture; that batch is the
 80 to 100 ms frame, with and without the village. With a flush after every picture no such peak remains.
 Cost of the buildings (`evidence/measure.json`, middle of five runs, fresh page each): village view 10.4 against 9.3 ms

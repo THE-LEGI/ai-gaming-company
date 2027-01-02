@@ -19,9 +19,24 @@
   function footprint(o) { const b = TYPES[o.type.slice(3)].box; return o.axis === 'y' ? [o.x + b[1], o.y + b[0], o.x + b[3], o.y + b[2]] : [o.x + b[0], o.y + b[1], o.x + b[2], o.y + b[3]]; }
   // the pen of this object; a mirrored building swaps a and b, which keeps the painting order (same depth a + b)
   function pen(K, c, o) {
+    const G = penFor(K, c, o); G.drop = (a, b) => dropAt(o.env && o.env.base, a, b); return G;
+  }
+  function penFor(K, c, o) {
     if (o.axis !== 'y') return Kit.pen(K, c, [o.x, o.y, o.z]);
     const M = Object.create(K); Object.defineProperty(M, 'sc', { get: () => K.sc }); M.P = p => K.P([o.x + (p[1] - o.y), o.y + (p[0] - o.x), p[2]]); M.lit = (rgb, n) => K.lit(rgb, n && [n[1], n[0], n[2]]);
     return Kit.pen(M, c, [o.x, o.y, o.z]);
+  }
+  // ---- standing on real ground. The host owns the terrain and levels it (claude2); this only seats the drawing so that it neither
+  // floats nor sinks on what is left over: z = the highest ground under the parcel, the foundation course reaches down to the rest.
+  const DEEPEST = 0.3, GRID = 0.25;
+  function dropAt(B, a, b) { if (!B) return 0; const i = Math.max(0, Math.min(B.nx - 1, Math.round((a - B.a0) / GRID))), j = Math.max(0, Math.min(B.ny - 1, Math.round((b - B.b0) / GRID))); return B.d[j * B.nx + i]; }
+  function seat(o, height) {
+    const box = TYPES[o.type.slice(3)].box, a0 = box[0] - 0.1, b0 = box[1] - 0.1, nx = Math.ceil((box[2] + 0.1 - a0) / GRID) + 1, ny = Math.ceil((box[3] + 0.1 - b0) / GRID) + 1, h = [];
+    const at = (a, b) => o.axis === 'y' ? height(o.x + b, o.y + a) : height(o.x + a, o.y + b), clampA = a => V.clamp(a, box[0], box[2]), clampB = b => V.clamp(b, box[1], box[3]);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) h.push(at(clampA(a0 + i * GRID), clampB(b0 + j * GRID)));
+    const z = Math.max(...h), fall = z - Math.min(...h);
+    o.z = z; o.env.base = { a0, b0, nx, ny, d: h.map(v => +Math.min(DEEPEST, z - v).toFixed(3)) };
+    return { z, fall: +fall.toFixed(3), needsLevelling: fall > DEEPEST };
   }
   const lightness = K => V.clamp((K.env.dark - 0.18) / 0.3, 0, 1);
   function paint(K, c, o) { const ctx = context(o), G = pen(K, c, o); c.save(); c.lineJoin = c.lineCap = 'round'; ctx.T.draw(G, ctx); c.restore(); }
@@ -48,13 +63,23 @@
     // mill: 10G.3 asks for water along the whole side (a 0.5..1.3, b -1.3..1.3), which no bank of the test world gives; here: under the wheel
     watermill: { wet: [[0.67, -0.8, 0.97, 0.8]], dry: [[-1.3, -1.3, 0.4, 1.3]], walk: [[-0.72, 0.75], [-0.72, 1.3]] } };
   const samples = r => { const out = [], nx = Math.max(1, Math.ceil((r[2] - r[0]) / 0.25)), ny = Math.max(1, Math.ceil((r[3] - r[1]) / 0.25)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) out.push([r[0] + (r[2] - r[0]) * i / nx, r[1] + (r[3] - r[1]) * j / ny]); return out; };
+  // other shores, without any made water. lake: the jetty above. short: the water begins farther out, the boat lies along the bank.
+  // river: the same short landing in running water. store: no water within reach, a net store with drying racks and no boat.
+  const LANDING = { wet: [[-0.5, 0.66, 0.8, 1]], dry: SHORE.fishing_hut.dry, walk: SHORE.fishing_hut.walk };
+  const HUTS = { lake: Object.assign({ needs: 'still' }, SHORE.fishing_hut), short: Object.assign({ needs: 'still' }, LANDING), river: Object.assign({ needs: 'flowing' }, LANDING),
+    store: { needs: null, wet: [], dry: SHORE.fishing_hut.dry.concat([[-0.34, 0.24, 0.8, 1]]), walk: SHORE.fishing_hut.walk } };
+  const shoreOf = o => o.type === 'vl_fishing_hut' ? HUTS[o.env && o.env.shore] || HUTS.lake : SHORE[o.type.slice(3)];
+  // the fishing hut that suits this ground, without moving it: the first variant and turning that passes the check
+  function fit(o, world) { for (const shore of ['lake', 'short', 'river', 'store']) for (const axis of ['x', 'y']) {
+      const t = Object.assign({}, o, { axis, env: Object.assign({}, o.env, { shore }) }); if (!check(t, { water: world.water }).length) return { shore, axis }; }
+    return null; }
   // what the parcel and the world must offer; water(x, y) -> 'flowing' | 'still' | null
   function check(o, world) {
     const T = TYPES[o.type.slice(3)], ctx = context(o), out = [], P = ctx.plan, f = footprint(o);
     const at = p => o.axis === 'y' ? [o.x + p[1], o.y + p[0]] : [o.x + p[0], o.y + p[1]];
-    const S = SHORE[o.type.slice(3)], water = p => world && world.water ? world.water(...at(p)) : null;
+    const S = shoreOf(o), need = S && S.needs !== undefined ? S.needs : T.needs, water = p => world && world.water ? world.water(...at(p)) : null;
     if (S) { const name = o.type.slice(3);
-      if (!S.wet.every(r => samples(r).every(p => water(p) === T.needs))) out.push(name + ' needs ' + T.needs + ' water under its whole ' + (T.needs === 'flowing' ? 'wheel side' : 'jetty'));
+      if (!S.wet.every(r => samples(r).every(p => water(p) === need))) out.push(name + ' needs ' + need + ' water under its whole ' + (name === 'watermill' ? 'wheel side' : 'jetty'));
       if (S.dry.some(r => samples(r).some(water))) out.push(name + ' foundation stands in water');
       if (S.walk.some((p, i) => i && samples([0, 0, 1, 0]).some(([k]) => water([S.walk[i - 1][0] + (p[0] - S.walk[i - 1][0]) * k, S.walk[i - 1][1] + (p[1] - S.walk[i - 1][1]) * k])))) out.push(name + ' way to the door runs through water'); }
     for (const other of (world && world.others) || []) { if (other === o) continue; const g = footprint(other); if (f[0] < g[2] - 1e-6 && g[0] < f[2] - 1e-6 && f[1] < g[3] - 1e-6 && g[1] < f[3] - 1e-6) out.push('overlaps ' + other.id); }
@@ -69,11 +94,11 @@
   function sprite(K, c, o) {
     const L = K.lightK; if (typeof OffscreenCanvas === 'undefined' || !c.drawImage || !L || !L.L) return false;
     const T = TYPES[o.type.slice(3)], f = footprint(o), z = o.z || 0, sx = -L.L[0] / L.lz * T.height, sy = -L.L[1] / L.lz * T.height, m = 40 * K.sc + 4;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]]) for (const p of [[x, y, z - 0.4], [x, y, z + T.height + 0.2], L.shadowA > 0.02 ? [x + sx, y + sy, z] : [x, y, z]]) { const q = K.P(p); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of [[f[0], f[1]], [f[2], f[1]], [f[0], f[3]], [f[2], f[3]]]) for (const p of [[x, y, z - 0.4 - DEEPEST], [x, y, z + T.height + 0.2], L.shadowA > 0.02 ? [x + sx, y + sy, z] : [x, y, z]]) { const q = K.P(p); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
     const at = K.P([o.x, o.y, z]), ax = Math.floor(at[0]), ay = Math.floor(at[1]), dx = ax - Math.ceil(at[0] - x0 + m), dy = ay - Math.ceil(at[1] - y0 + m), W = Math.ceil(x1 + m) - dx + 1, H = Math.ceil(y1 + m) - dy + 1;
     if (!(W > 0 && H > 0) || W * H > LARGEST) return false;
     const light = n => K.lit([200, 150, 100], n).map(v => Math.round(v / 3)).join();
-    const key = [o.id, o.type, o.axis, o.x, o.y, o.env.region, o.env.growth, K.sc.toFixed(4), (at[0] - ax).toFixed(1), (at[1] - ay).toFixed(1), light([1, 0, 0]), light([0, 0, 1]), K.env.dark.toFixed(1), (K.env.snowCover || 0).toFixed(1), (L.shadowA || 0).toFixed(1), Math.round(sx * 5), Math.round(sy * 5)].join('|');
+    const key = [o.id, o.type, o.axis, o.x, o.y, z, o.env.region, o.env.growth, o.env.shore, o.env.rail && [!!o.env.rail.west, !!o.env.rail.east], o.env.base && o.env.base.d.join(), K.sc.toFixed(4), (at[0] - ax).toFixed(1), (at[1] - ay).toFixed(1), light([1, 0, 0]), light([0, 0, 1]), K.env.dark.toFixed(1), (K.env.snowCover || 0).toFixed(1), (L.shadowA || 0).toFixed(1), Math.round(sx * 5), Math.round(sy * 5)].join('|');
     let s = kept.get(key);
     if (s) { hits++; kept.delete(key); kept.set(key, s); }
     else { misses++; s = new OffscreenCanvas(W, H); const M = Object.create(K); Object.defineProperty(M, 'sc', { get: () => K.sc }); M.P = p => { const q = K.P(p); return [q[0] - dx, q[1] - dy]; };
@@ -96,6 +121,6 @@
     return { type, phase: T.phase, footprint: T.box, height: T.height, provisionalHeight: T.provisionalHeight, cartAccess: T.cart, needsWater: T.needs, occupants: T.occupants,
       entrances: (P.doors || []).map(d => ({ at: V.on(d.s, d.c, d.u, d.z || 0).map(v => +v.toFixed(2)), widthM: +((d.w || V.DOOR_W) * 2).toFixed(2), heightM: +((d.h || V.DOOR) * 2).toFixed(2) })),
       windows: (P.windows || []).length, animated: T.animated || [], airReach: T.reach || 0 }; };
-  const api = { SHORE, memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
+  const api = { SHORE, HUTS, fit, seat, DEEPEST, memory, add, object, footprint, context, check, paint, paintLive, lights, register, record, seedOf, TYPES };
   root.EFVillage = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
