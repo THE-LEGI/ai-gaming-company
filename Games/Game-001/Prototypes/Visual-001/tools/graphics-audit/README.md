@@ -7,6 +7,7 @@ Diagnostics only: nothing here is part of the game. Every experiment patches a t
     node soak.cjs    <game.html> <village.json> [minutes]   # does memory keep growing?
     ONLY="base,turbo off" node ablate.cjs ...                  # only these variants
     node hitch.cjs   <game.html> <village.json> [slow] [idle s]  # where do halts come from?
+    node pads.cjs    <export of the integration branch>          # levelled ground under the village drawings
     node probe.check.cjs                                         # the recorder's own check
     node village.cjs <page.html> [rounds]                   # with and without tools/village-art (integrated page)
 
@@ -76,6 +77,18 @@ a button in Settings > Leistung shows `EFPerfProbe.report()` as text to copy. Me
 stored values only the length. "not in measured calls" includes the browser's drawing and memory collection. Its own cost
 did not show above the noise of four runs (13-21 ms per forced picture with and without).
 
+## Foundations on af25254 (`pads.cjs`: 917 village buildings, 91 countries, shore buildings not included)
+| host rule | needs levelling (fall > 0.3) | drawing raised above its pad |
+|---|---|---|
+| as it is | 17 | 8 (up to 0.43 tiles) |
+| nearest own ground decides | 4 | 0 |
+| and no rounded margin on another building's ground | 2 | 0 |
+
+The drawings seat as agreed (`EFVillage.seat` is called on the levelled height). The 17 are timber houses next to a sawmill or a
+neighbour whose pad, rounded up to whole tiles, reaches onto their ground; the first pad in the list wins. The two that remain were
+not traced. The proposed change is in `pads.cjs` (`keepSrc`), for claude1. Not judged: 216 of 572 pads step more than 0.3 tiles at
+their edge (max 0.51); two houses on a slope looked at on the page showed nothing floating or sunk and no drawn edge.
+
 ## Findings
 | id | severity | status | where / owner | finding |
 |---|---|---|---|---|
@@ -83,6 +96,7 @@ did not show above the noise of four runs (13-21 ms per forced picture with and 
 | GA-02 | medium | FIXED_RETESTED on 3dd0991 | Android shell, settings (claude1) | "Dorf-Turbo" (`ef-dorf-fast`) is off by default and shows no measurable gain here. |
 | GA-04 | high | CONFIRMED_OPEN (claude1, K-148) | every new building | 1.1 s halt on desktop. Proposal: on a new landscape or a light jump keep the old overview and tiles on screen and paint the new overview in slices instead of `run(1e9)`. |
 | GA-05 | medium | CONFIRMED_OPEN on 3.6, fixed in I4 (claude1, K-147) | world clock step | halt every 46 s in the running game; not reproduced in this session, taken from claude1. |
+| GA-06 | medium | CONFIRMED_OPEN (claude1) | `pads.cjs`, e.g. alpine6 house at -18.5/21.5 | a neighbour's pad takes part of a house's ground: 17 of 917 stand partly lower. |
 | GA-03 | high | SUSPECTED | device | The owner's phone recording (14.5 s) has 25 gaps over 100 ms, up to 525 ms. Steady drawing cost does not explain them. Candidates, not verified: K-147 (3.6), start and full screen, the screen recorder itself. The recording has a variable frame rate. |
 
 Not yet done: allocations and short peaks, cost of zoom and light changes on their own, smoke/figures/vehicles separately, a longer load test, other
