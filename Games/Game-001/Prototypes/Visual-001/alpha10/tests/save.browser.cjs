@@ -59,13 +59,17 @@ const state = t => t.saved().then(j => j && JSON.stringify(j.economy.state).repl
   ok('the old works runs on and forestry, sawmill and quarry stand beside it', !world.locked && ['ei_forestry', 'ei_sawmill', 'ei_quarry'].every(k => world.items.objects.includes(k)), world)
   ok('no errors in the page', !n.errors.length, n.errors.slice(0, 3))
 
-  // a damaged village part is kept and not written over; it is damaged while no page of this version is open
+  // a damaged village part is kept and not written over. It is damaged as the new page starts, before any of its scripts runs:
+  // damaged from a page in between, a late last save of the page just closed could make it whole again (seen once)
   await n.page.close()
-  const y = await open({ url: old, browser: t.browser, context: o.context, now: n.now + 500 })
-  await y.page.evaluate(() => { const j = JSON.parse(localStorage.getItem('ef-alpha10-save')); j.economy.sum = 'x'; localStorage.setItem('ef-alpha10-save', JSON.stringify(j)); localStorage.removeItem('ef-alpha10-backup') })
-  const damaged = await y.page.evaluate(() => localStorage.getItem('ef-alpha10-save'))
-  await y.page.close()
+  await o.context.addInitScript(() => {
+    if (window !== top || sessionStorage.getItem('damaged')) return
+    const j = JSON.parse(localStorage.getItem('ef-alpha10-save')); j.economy.sum = 'x'
+    localStorage.setItem('ef-alpha10-save', JSON.stringify(j)); localStorage.removeItem('ef-alpha10-backup')
+    sessionStorage.setItem('damaged', localStorage.getItem('ef-alpha10-save'))
+  })
   const d = await open({ browser: t.browser, context: o.context, now: n.now + 1000 })
+  const damaged = await d.page.evaluate(() => sessionStorage.getItem('damaged'))
   await d.page.waitForTimeout(6000)
   const said = await d.page.evaluate(() => document.getElementById('dialog').hidden ? '' : document.getElementById('dlgTitle').textContent)
   ok('a village part that cannot be read is told', /nicht lesbar/.test(said), said)
