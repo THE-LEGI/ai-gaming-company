@@ -45,4 +45,5 @@ then Claude 3's early-industry sources. `EFWorld` is the game's renderer factory
 - `region.rules` is 2. Keep it in a new save; a save without it is rules 1: pass `{ rules: 1 }` to `W.region(biome, o)` and `areas(ground, parcels, o)`.
 - Rules 2: `marsh` areas where at least 12 % of the ground is flat, low and within 1.5 tiles of water (never in dry country). Forest by tree count.
 - For drawing: `EFWorldGeography.marsh(ground, areaId)` -> `[[x, y], ...]`, the wet squares (reeds). The ground itself is unchanged and stays walkable.
-- `areas[].reach`: 'open' | 'equipment' | 'infrastructure' (a road, cut or bridge would do it) | 'natural' | 'fault' (generator; none found).
+- `areas[].reach`: 'open' | 'equipment' | 'infrastructure' (a road, cut or bridge would do it) | 'natural' | 'fault'.
+- `scenery`: ids of land cut off only by the edge of the made country. It is drawn as before but is no expedition area (12 in 121 countries).

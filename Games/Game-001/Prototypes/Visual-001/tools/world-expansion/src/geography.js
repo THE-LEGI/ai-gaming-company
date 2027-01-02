@@ -44,7 +44,9 @@
     // stand on and only the edge of the made country keeps one from it). 'equipment' marks what gear opens.
     const infra = walk(g, ['rope', 'boat', 'works']), stand = new Set(), built = new Set(); for (let k = 0; k < g.N; k++) { if (g.code[k] === Gr.IS.OUT) continue; if (Gr.walkable(g, k)) stand.add(of(g.mid(k))); if (infra.from[k] >= 0) built.add(of(g.mid(k))); }
     for (const a of out) a.reach = need.has(a.id) ? (a.needs.length ? 'equipment' : 'open') : built.has(a.id) ? 'infrastructure' : stand.has(a.id) ? 'fault' : 'natural';
-    return { rules, size: SIZE, home, start, owned: k.owned.filter(q => index.has(q)), areas: out };
+    // A piece of land that only the edge of the made country cuts off, with no land anyone could own on it, is scenery, not a place to set out for.
+    const scenery = rules > 1 ? out.filter(a => a.reach === 'fault' && !a.parcels.length).map(a => a.id) : [];
+    return { rules, size: SIZE, home, start, owned: k.owned.filter(q => index.has(q)), areas: out.filter(a => !scenery.includes(a.id)), scenery };
   }
   const TIERS = [[], ['rope'], ['boat'], ['rope', 'boat']], UNION = [[0, 1, 2, 3], [1, 1, 3, 3], [2, 3, 2, 3], [3, 3, 3, 3]], FOREST = 24;          // FOREST: trees that make a forest deposit
   const CLIMB = new Set([Gr.IS.FREE, Gr.IS.FIELD, Gr.IS.STEEP, Gr.IS.LANDMARK]);
